@@ -21,7 +21,7 @@ phase has its own plan file with tasks, file paths and acceptance criteria. The 
 | P1b Content batch 1 (9 classical ML modules, 30 model profiles, 2 cases) | Done                                |
 | P2 Architecture, scaffold, loader, DB schema, progress API, CI           | Done                                |
 | P3 Design system and animations                                          | Done, with open items (see plan 03) |
-| P4 Practice engine                                                       | **Next**                            |
+| P4 Practice engine                                                       | P4-A done, awaiting owner review    |
 | P5 Content batches 2–10                                                  | Planned (can interleave, see below) |
 | P6 Launch                                                                | Planned                             |
 
