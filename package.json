@@ -19,7 +19,8 @@
     "validate:content": "node scripts/build-curriculum.mjs --check && tsx scripts/validate-content.ts",
     "validate:links": "tsx scripts/validate-content.ts --links",
     "sources:md": "node scripts/build-sources-md.mjs",
-    "prepare": "husky"
+    "prepare": "husky",
+    "plans:build": "node scripts/build-plan-docs.mjs"
   },
   "devDependencies": {
     "@playwright/test": "^1.65.1",
