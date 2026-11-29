@@ -1,0 +1,163 @@
+{
+  "moduleId": "ds.ml.knn",
+  "status": "drafted",
+  "definitions": [
+    {
+      "term": "k-nearest neighbors (kNN)",
+      "definition": "A non-parametric method that predicts for a query point by aggregating the targets of the $k$ training points closest to it: majority vote for classification, average for regression.",
+      "plain": "To guess about something new, look at the k most similar things you have seen and go with what they say.",
+      "related": ["instance-based learning", "distance metric"]
+    },
+    {
+      "term": "Instance-based (lazy) learning",
+      "definition": "Learning that stores the training data and postpones computation to prediction time, instead of fitting parameters up front.",
+      "plain": "No studying in advance; it looks things up when asked.",
+      "related": ["eager learning", "memory-based learning"]
+    },
+    {
+      "term": "Distance metric",
+      "definition": "A function measuring dissimilarity between points, e.g. Euclidean $\\sqrt{\\sum_j (a_j-b_j)^2}$, Manhattan $\\sum_j |a_j - b_j|$, or cosine distance $1 - \\frac{a\\cdot b}{\\lVert a\\rVert\\lVert b\\rVert}$.",
+      "plain": "The ruler you use to decide which points count as close.",
+      "related": ["Minkowski distance", "feature scaling"]
+    },
+    {
+      "term": "Curse of dimensionality",
+      "definition": "In high dimensions, data becomes sparse and distances concentrate: the nearest and farthest neighbors of a point end up at similar distances, so 'nearest' carries little information.",
+      "plain": "With many features, everything is far from everything, so nobody is meaningfully a neighbor.",
+      "related": ["distance concentration", "dimensionality reduction"]
+    },
+    {
+      "term": "Feature scaling",
+      "definition": "Transforming features to comparable ranges (standardization to mean 0 and variance 1, or min-max scaling) so that no feature dominates the distance just because of its units.",
+      "plain": "Make sure income in dollars doesn't drown out age in years just because its numbers are bigger.",
+      "related": ["standardization", "normalization"]
+    },
+    {
+      "term": "Distance-weighted kNN",
+      "definition": "A variant where each neighbor's vote or value is weighted, typically by $1/d$, so closer neighbors count more.",
+      "plain": "Your closest neighbors get a louder voice.",
+      "related": ["kernel regression"]
+    },
+    {
+      "term": "Approximate nearest neighbor (ANN) search",
+      "definition": "Index structures (e.g. graph-based HNSW, inverted files, product quantization) that return near-optimal neighbors far faster than exhaustive search, trading a little recall for speed.",
+      "plain": "A fast lookup that finds almost the closest items without checking every single one.",
+      "related": ["vector database", "KD-tree", "ball tree"]
+    }
+  ],
+  "formulas": [
+    {
+      "name": "kNN prediction",
+      "latex": "\\hat y(x) = \\frac{1}{k}\\sum_{i \\in N_k(x)} y_i \\quad\\text{(regression)}, \\qquad \\hat y(x) = \\arg\\max_c \\sum_{i \\in N_k(x)} \\mathbb{1}[y_i = c] \\quad\\text{(classification)}",
+      "symbols": [
+        { "symbol": "N_k(x)", "meaning": "the indices of the k training points closest to x" },
+        { "symbol": "\\mathbb{1}[\\cdot]", "meaning": "1 if the condition holds, else 0" }
+      ],
+      "intuition": "Average or vote over the local neighborhood; k sets how local 'local' is."
+    },
+    {
+      "name": "Neighborhood edge length in a unit hypercube",
+      "latex": "e_p(r) = r^{1/p}",
+      "symbols": [
+        { "symbol": "r", "meaning": "fraction of uniformly distributed data you want in the neighborhood" },
+        { "symbol": "p", "meaning": "number of dimensions" }
+      ],
+      "intuition": "To capture 1% of the data in 10 dimensions you need a cube spanning 63% of each feature's range, so the neighborhood is no longer local."
+    }
+  ],
+  "comparisons": [
+    {
+      "title": "Small k vs large k",
+      "dimensions": ["Bias", "Variance", "Boundary", "Training error"],
+      "items": [
+        { "name": "k = 1", "values": ["Low", "High", "Jagged, follows every point", "Zero (unless duplicate points disagree)"] },
+        { "name": "Moderate k", "values": ["Moderate", "Moderate", "Smooth but local", "Small, nonzero"] },
+        { "name": "k = n", "values": ["Maximal", "Minimal", "None: predicts the overall majority or mean", "Large"] }
+      ],
+      "verdict": "Choose k by cross-validation. Odd k avoids ties in binary classification, and distance weighting reduces sensitivity to the exact choice."
+    },
+    {
+      "title": "Eager models vs kNN",
+      "dimensions": ["Training cost", "Prediction cost", "Memory at prediction time", "Adding new data"],
+      "items": [
+        { "name": "Eager (e.g. logistic regression)", "values": ["Paid up front", "Cheap", "Only the parameters", "Retrain or update"] },
+        { "name": "kNN", "values": ["Almost none (store the data, maybe build an index)", "Expensive: distances to many points", "The full training set", "Just insert it"] }
+      ],
+      "verdict": "kNN suits small data or settings with a fast index and frequently changing data. It is a poor fit for high-throughput, low-latency serving over huge datasets without ANN indexes."
+    }
+  ],
+  "workedExamples": [
+    {
+      "title": "Why scaling changes the answer",
+      "problem": "Two training customers: A = (age 25, income 50,000), churned; B = (age 60, income 52,000), stayed. Query Q = (age 27, income 52,500). Using 1-NN with Euclidean distance on raw features, then on features scaled by their standard deviations (age SD = 15, income SD = 20,000), who is Q's neighbor?",
+      "solution": "Raw:\n- d(Q, A) = $\\sqrt{2^2 + 2500^2} \\approx 2500.0$\n- d(Q, B) = $\\sqrt{33^2 + 500^2} \\approx 501.1$\n\nB is nearest, so predict 'stayed'. Income's large units dominate.\n\nScaled (divide age by 15 and income by 20,000):\n- d(Q, A) = $\\sqrt{(2/15)^2 + (2500/20000)^2} = \\sqrt{0.0178 + 0.0156} \\approx 0.183$\n- d(Q, B) = $\\sqrt{(33/15)^2 + (500/20000)^2} = \\sqrt{4.84 + 0.0006} \\approx 2.20$\n\nNow A is nearest, so predict 'churned'. The prediction flipped just by changing units. kNN's notion of similarity is whatever your scaling says it is."
+    },
+    {
+      "title": "The curse of dimensionality in numbers",
+      "problem": "Data is uniform in the unit hypercube. You want each neighborhood to contain 1% of the data. How wide must a cubic neighborhood be in 1, 2, 10 and 100 dimensions?",
+      "solution": "Edge length $= 0.01^{1/p}$:\n- $p = 1$: 0.01 (1% of the range)\n- $p = 2$: 0.1\n- $p = 10$: $0.01^{0.1} \\approx 0.63$\n- $p = 100$: $0.01^{0.01} \\approx 0.955$\n\nIn 100 dimensions a 'local' neighborhood spans 95% of every feature's range, so it averages over points that are not similar at all. This is why kNN needs dimensionality reduction or learned embeddings when there are many features."
+    }
+  ],
+  "pitfalls": [
+    {
+      "title": "Forgetting to scale features",
+      "explanation": "Distances are dominated by whichever features have the largest numeric range. Standardize (or choose a metric deliberately) before using kNN, and fit the scaler on training data only.",
+      "interviewerSignal": "This is the number one kNN question. Missing it suggests the candidate has never used the method."
+    },
+    {
+      "title": "Thinking kNN has no training cost, so it is 'cheap'",
+      "explanation": "The cost moves to prediction: brute force is $O(np)$ per query. Production kNN over large datasets needs indexes (KD-trees, ball trees in low dimensions; ANN such as HNSW for embeddings).",
+      "interviewerSignal": "Shows whether the candidate thinks about serving, not just accuracy."
+    },
+    {
+      "title": "Using kNN on many raw features",
+      "explanation": "Distance concentration makes neighbors meaningless and irrelevant features add noise to every distance. Select features, reduce dimensions, or learn an embedding first.",
+      "interviewerSignal": "Being able to explain the curse of dimensionality, not just name it, is the expected bar."
+    },
+    {
+      "title": "Ignoring class imbalance in the vote",
+      "explanation": "With a rare class, a query's neighborhood is usually filled with majority-class points, so plain voting rarely predicts the minority. Use distance weighting, adjust the vote threshold, or rebalance.",
+      "interviewerSignal": "Connects the algorithm's mechanism to evaluation."
+    }
+  ],
+  "animations": [
+    {
+      "id": "knn-vote",
+      "title": "Ask the neighbors",
+      "teaches": "kNN predicts by a local vote, and k controls how smooth the decision boundary is.",
+      "controls": ["Click anywhere to place a query point", "Slider: k from 1 to 51", "Toggle distance weighting", "Toggle Euclidean / Manhattan"],
+      "frames": [
+        "2-D scatter of two classes with a placed query point.",
+        "A circle grows from the query until it contains k points; lines connect the query to each neighbor.",
+        "Votes tally in a small bar; the query takes the winning color.",
+        "Background decision regions are shaded; at k = 1 they are jagged islands around single points.",
+        "As k increases, islands disappear and the boundary smooths; at very large k one class swallows the plane."
+      ],
+      "takeaway": "Small k memorizes; large k generalizes until it stops seeing local structure.",
+      "reducedMotion": "Three static decision-region maps for k = 1, 15 and 101 with one annotated query."
+    },
+    {
+      "id": "curse-of-dimensionality",
+      "title": "Where did all the neighbors go?",
+      "teaches": "As dimensions grow, neighborhoods must span most of the space and nearest and farthest distances become similar.",
+      "controls": ["Slider: number of dimensions from 1 to 200", "Slider: target neighborhood fraction"],
+      "frames": [
+        "A 1-D line with points and a short highlighted interval holding 1% of them.",
+        "In 2-D, a square holding 1% of points spans 10% of each axis.",
+        "A chart of required edge length vs dimension climbs toward 1.",
+        "A histogram of pairwise distances for random points narrows and shifts right as dimensions increase; labels show the min/max distance ratio approaching 1."
+      ],
+      "takeaway": "In high dimensions, 'nearest' stops meaning 'similar'.",
+      "reducedMotion": "Static edge-length curve plus distance histograms for 2, 20 and 200 dimensions."
+    }
+  ],
+  "furtherReading": [
+    { "title": "An Introduction to Statistical Learning, ch. 2.2 and 4: KNN", "url": "https://www.statlearning.com/", "sourceId": "src.islp" },
+    { "title": "The Elements of Statistical Learning, ch. 2.5 and 13", "url": "https://hastie.su.domains/ElemStatLearn/", "sourceId": "src.esl" },
+    { "title": "scikit-learn: Nearest Neighbors", "url": "https://scikit-learn.org/stable/modules/neighbors.html", "sourceId": "src.sklearn-docs" }
+  ],
+  "sources": ["src.islp", "src.esl", "src.sklearn-docs"],
+  "versionNotes": [],
+  "needsReview": [],
+  "lastReviewedAt": "2026-11-29"
+}

@@ -81,6 +81,7 @@ OK = HTTP 200 on 2026-11-29. BOT-BLOCKED = the site rejects automated requests (
 
 | ID | Source | License | Usage | Link | Why trusted |
 |---|---|---|---|---|---|
+| `src.ng-jordan-2001` | [Ng & Jordan (2001): On Discriminative vs. Generative Classifiers](https://papers.nips.cc/paper_files/paper/2001/hash/7b7a53e239400a13bd6be6c91c4f6c4e-Abstract.html) (NeurIPS) | Paper (link only) | facts | OK | Peer-reviewed original source for the generative-vs-discriminative sample-efficiency result. |
 | `src.deng-cuped` | [Deng et al. 2013: Improving the Sensitivity of Online Controlled Experiments by Utilizing Pre-Experiment Data (CUPED)](https://exp-platform.com/Documents/2013-02-CUPED-ImprovingSensitivityOfControlledExperiments.pdf) (Microsoft ExP) | Paper (link only) | facts | OK | Original CUPED paper. |
 | `src.srm-paper` | [Fabijan et al. 2019: Diagnosing Sample Ratio Mismatch in Online Controlled Experiments](https://exp-platform.com/Documents/2019_KDDFabijanGupchupFuptaOmhoverVermeerDmitriev.pdf) (Microsoft ExP) | Paper (link only) | facts | OK | Primary source on SRM taxonomy. |
 

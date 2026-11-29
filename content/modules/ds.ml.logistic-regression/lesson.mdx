@@ -1,0 +1,177 @@
+---
+moduleId: ds.ml.logistic-regression
+title: Logistic Regression
+readingMinutes: 20
+updatedAt: "2026-11-29"
+---
+
+## The problem with predicting 0 and 1 with a line
+
+Suppose the target is "did the customer churn?", coded 1 for yes and 0 for no. Fitting ordinary least
+squares to it (the *linear probability model*) runs into trouble fast. The line happily predicts −0.2
+or 1.3, which are not probabilities. And because squared error keeps charging for distance, customers
+who are obviously loyal, far from any decision, still pull on the line and shift it for everyone else.
+
+Logistic regression keeps the part of linear regression that works, a linear score
+$z = \beta_0 + x^\top\beta$, and changes two things: how the score becomes a prediction, and how
+mistakes are charged.
+
+## From score to probability
+
+The score passes through the **sigmoid**:
+
+$$
+p = P(y = 1 \mid x) = \sigma(z) = \frac{1}{1 + e^{-z}}
+$$
+
+Large positive scores give probabilities near 1, large negative ones near 0, and $z = 0$ gives exactly
+0.5. Invert the sigmoid and you find what the model actually assumes:
+
+$$
+\ln \frac{p}{1 - p} = \beta_0 + \beta_1 x_1 + \dots + \beta_p x_p
+$$
+
+**Logistic regression is a linear model of the log-odds.** That one sentence answers most
+interpretation questions.
+
+<Animation id="sigmoid-boundary" />
+
+### Reading coefficients
+
+Because the model is linear in log-odds:
+
+- $\beta_j$ is the change in **log-odds** for a one-unit increase in $x_j$, holding the other features fixed.
+- $e^{\beta_j}$ is the **odds ratio**: the odds are *multiplied* by $e^{\beta_j}$ per unit.
+- The change in **probability** is *not* constant. Its slope is $\beta_j\,p(1-p)$, which is largest
+  at $p = 0.5$ (a quarter of $\beta_j$) and shrinks toward 0 near the extremes.
+
+The worked example makes this concrete: one coefficient of 0.8 adds about 5 percentage points of
+churn risk for the first support ticket but about 18 points going from the fourth to the fifth.
+When you talk to stakeholders, report probability changes *at a stated baseline*, or show a curve.
+
+The intercept sets the base rate. With rare events (1% positives), the intercept is very negative and
+most predictions sit far down the left tail of the sigmoid, where effects on probability look small
+even when odds ratios are large.
+
+## How it is fitted: maximum likelihood and log loss
+
+There is no "residual" in the usual sense, so logistic regression is fitted by **maximum likelihood**:
+choose $\beta$ to make the observed labels as probable as possible. Each label is a Bernoulli
+outcome with probability $p_i$, so the log-likelihood is
+
+$$
+\ell(\beta) = \sum_i \big[y_i \ln p_i + (1 - y_i)\ln(1 - p_i)\big]
+$$
+
+and minimizing its negative average is minimizing **log loss** (binary cross-entropy). Three
+properties matter.
+
+1. **It is convex in $\beta$**, so there is a single global optimum, found by Newton's method (IRLS),
+   L-BFGS or gradient descent. There is no closed form.
+2. **Its gradient is $X^\top(y - p)$**, features times errors, the same shape as in linear regression.
+   This is why the two models feel like siblings.
+3. **It punishes confident mistakes without limit.** Predicting 0.01 for a true positive costs
+   $-\ln 0.01 \approx 4.6$, against 0.01 for predicting 0.99. Log loss is a *proper scoring rule*: it
+   is minimized in expectation by reporting your true belief. That is why logistic regression tends
+   to produce reasonably calibrated probabilities when it is well specified.
+
+Why not keep squared error and just add the sigmoid? Squared error composed with a sigmoid is
+non-convex in $\beta$ and has flat regions that slow learning. Log loss falls straight out of the
+likelihood and avoids both problems. This is the "pick the loss that matches the noise model" idea
+from linear regression again, with Bernoulli noise instead of Gaussian.
+
+## The decision boundary is a straight line
+
+To classify, pick a threshold $t$ and predict 1 when $p \ge t$. Since the sigmoid only ever goes up,
+$p \ge t$ is the same as $z \ge \operatorname{logit}(t)$, and $\{x : x^\top\beta = \text{const}\}$ is a
+**hyperplane**. The curve of the S never appears in feature space. Logistic regression is a linear
+classifier. To get curved boundaries you must add transformed features or interactions, exactly as in
+linear regression.
+
+The threshold is a **business decision**, not a model parameter. A threshold of 0.5 minimizes the
+error rate only when false positives and false negatives cost the same. For fraud, cancer screening or
+churn outreach, pick the threshold from costs, capacity ("we can call 500 customers a week") or a
+precision or recall target. The evaluation module covers this in depth.
+
+## When things go wrong
+
+**Perfect separation.** If some hyperplane splits the training classes perfectly, the likelihood can
+always be improved by scaling $\beta$ up, so the coefficients diverge toward infinity and their
+standard errors explode. It happens with tiny datasets, rare categories, or a feature that leaks the
+label. Regularization keeps the estimates finite (scikit-learn applies an L2 penalty by default), but
+check for leakage first.
+
+**Nonlinearity and interactions.** As with OLS, effects are additive on the log-odds scale. If risk
+jumps at a threshold or depends on combinations of features, you need to engineer that, or use trees.
+
+**Class imbalance.** Logistic regression handles imbalance better than people fear: the intercept
+absorbs the base rate and the probabilities stay meaningful. The common failure is not the model but
+evaluating it with accuracy and a 0.5 threshold. Class weights change the probabilities (they are no
+longer calibrated to the true base rate). Use them deliberately, or move the threshold instead.
+
+**Multicollinearity.** Same story as linear regression: individual coefficients become unstable while
+predictions can stay fine.
+
+## More than two classes
+
+**Softmax (multinomial) regression** gives each class its own score $z_k = x^\top\beta_k$ and turns
+the scores into probabilities with $e^{z_k} / \sum_m e^{z_m}$. The boundaries between classes are
+still linear. The alternative, *one-vs-rest*, fits one binary model per class. Softmax gives
+probabilities that are consistent with each other and is the default in most libraries. It is also
+exactly the final layer of most neural network classifiers.
+
+## Logistic regression next to other classifiers
+
+<ModelCompare ids={["logistic-regression", "naive-bayes", "lda", "svm", "gradient-boosting", "random-forest"]} />
+
+- **Versus Naive Bayes**: both give linear boundaries in common cases, but Naive Bayes is
+  *generative* (it models how features arise in each class, assuming independence) while logistic
+  regression is *discriminative* (it models $P(y \mid x)$ directly). Naive Bayes often wins with very
+  little data. Logistic regression usually wins as data grows and when features are correlated.
+- **Versus LDA**: LDA assumes Gaussian classes with a shared covariance, which gives the same linear
+  log-odds form. When those assumptions hold, LDA is more data-efficient. When they don't (binary
+  features, outliers), logistic regression is more robust.
+- **Versus linear SVMs**: both draw a hyperplane. The SVM's hinge loss ignores points beyond the
+  margin and gives no probabilities. Logistic regression's log loss uses every point and gives
+  probabilities directly.
+- **Versus boosted trees**: boosting captures interactions and thresholds automatically and usually
+  wins on raw accuracy for tabular data. Logistic regression wins on interpretability, stability,
+  calibration out of the box, and auditability.
+
+### When to use it
+
+- You need **probabilities** (for ranking, expected-value decisions or downstream models).
+- You need **interpretable, auditable** effects: credit scoring, healthcare, policy.
+- As the **baseline** for every binary classification problem.
+- High-dimensional sparse data such as text bag-of-words, with regularization.
+
+### When to avoid it
+
+- Strongly **nonlinear** boundaries or interactions you cannot specify.
+- When the best possible accuracy on tabular data matters more than interpretability. Try boosting
+  and compare honestly.
+
+## The interview angle
+
+"Explain logistic regression" → a linear model of log-odds, passed through a sigmoid to give
+probabilities, fitted by maximum likelihood, which equals minimizing log loss. It is convex, has no
+closed form, and gives a linear decision boundary.
+
+Common follow-ups:
+
+- *Why not linear regression?* Probabilities outside [0, 1], and squared error on a 0/1 target keeps
+  charging confidently correct points far from the boundary.
+- *Interpret a coefficient of 0.7.* Odds × 2.0 per unit. The probability effect depends on the
+  baseline.
+- *Why log loss and not MSE?* It comes from the Bernoulli likelihood, it is convex, and it is a
+  proper scoring rule.
+- *Coefficients are enormous. Why?* Perfect or quasi-separation, often from leakage. Regularize and
+  investigate.
+
+## Summary
+
+- Logistic regression = linear score → sigmoid → probability. Linear in log-odds.
+- Coefficients are log-odds changes, $e^\beta$ is an odds ratio, and probability effects depend on the baseline.
+- It is fitted by maximum likelihood (log loss): convex, iterative, and punishing for confident errors.
+- The boundary is a hyperplane, and the threshold is a business choice.
+- Watch for separation, missing nonlinearity, and evaluation mistakes under imbalance.

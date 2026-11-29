@@ -1,0 +1,81 @@
+{
+  "id": "knn",
+  "name": "k-Nearest Neighbors",
+  "aliases": ["kNN", "k-NN", "nearest neighbor classifier"],
+  "moduleId": "ds.ml.knn",
+  "family": "instance-based",
+  "tasks": ["classification", "regression"],
+  "paradigm": "supervised",
+  "type": "non-parametric",
+  "approach": "discriminative",
+  "oneLiner": "Predicts from a vote or average of the k most similar training points.",
+  "intuition": "You are like your neighbors. Find the closest examples you have seen and copy what they say.",
+  "howItWorks": "1. Scale features and choose a distance metric.\n2. Store the training data (optionally in a KD-tree, ball tree or ANN index).\n3. For a query, find the k nearest training points.\n4. Classification: majority (optionally distance-weighted) vote. Regression: (weighted) mean.",
+  "decisionBoundary": "Arbitrary, piecewise boundaries following the data; jagged for small k, smooth for large k.",
+  "assumptions": [
+    "Points that are close under the chosen metric have similar targets",
+    "Features are scaled so the metric reflects real similarity",
+    "Few irrelevant features and moderate dimensionality"
+  ],
+  "hyperparameters": [
+    { "name": "k (n_neighbors)", "effect": "Size of the neighborhood", "whenIncreased": "Smoother boundary, higher bias, lower variance" },
+    { "name": "weights", "effect": "Uniform vs distance-weighted votes", "whenIncreased": "Distance weighting gives closer points more influence and reduces sensitivity to k" },
+    { "name": "metric", "effect": "Defines similarity (Euclidean, Manhattan, cosine, ...)", "whenIncreased": "n/a; choose to match the data's geometry" }
+  ],
+  "strengths": [
+    "No assumptions about the shape of the decision boundary",
+    "No training; new data can be added instantly",
+    "Simple to explain by showing similar examples",
+    "Excellent with good embeddings and ANN search"
+  ],
+  "weaknesses": [
+    "Prediction is slow and memory-hungry without an index",
+    "Very sensitive to feature scaling and irrelevant features",
+    "Degrades badly in high dimensions",
+    "Cannot extrapolate beyond the training targets"
+  ],
+  "whenToUse": [
+    "Small, low-dimensional, well-scaled datasets",
+    "Similarity search, recommendation and retrieval over learned embeddings",
+    "Quick assumption-free baselines and kNN imputation",
+    "When the data changes constantly and retraining is impractical"
+  ],
+  "whenToAvoid": [
+    "Many raw or irrelevant features",
+    "Large datasets with tight latency limits and no ANN index",
+    "When you need a compact model or global explanations"
+  ],
+  "ratings": {
+    "interpretability": 3,
+    "accuracyOnTabular": 2,
+    "trainingSpeed": 5,
+    "predictionSpeed": 1,
+    "smallDataFriendliness": 3,
+    "highDimensionality": 1,
+    "robustnessToOutliers": 3,
+    "easeOfTuning": 4
+  },
+  "practical": {
+    "needsFeatureScaling": true,
+    "handlesMissingNatively": false,
+    "handlesCategoricalNatively": false,
+    "outputsCalibratedProbabilities": "roughly",
+    "canExtrapolate": false,
+    "trainingComplexity": "O(1) to store; O(n log n) to build a tree index",
+    "predictionComplexity": "O(n p) per query by brute force; sublinear with an index in low dimensions or with ANN"
+  },
+  "comparesWith": [
+    { "modelId": "linear-regression", "difference": "Opposite assumptions: linear models assume a global shape and need little data; kNN assumes only local smoothness and needs much more data." },
+    { "modelId": "decision-tree", "difference": "Both predict locally, but trees learn which features define the neighborhood and ignore irrelevant ones." },
+    { "modelId": "random-forest", "difference": "Forests are adaptive, feature-selecting local averagers and usually far more accurate on tabular data." },
+    { "modelId": "svm", "difference": "RBF SVMs also use similarity but compress the data into support vectors and a margin instead of keeping and polling every point." }
+  ],
+  "interviewQuestions": [
+    "Why must features be scaled for kNN?",
+    "How does the choice of k affect bias and variance?",
+    "Explain the curse of dimensionality and its effect on kNN.",
+    "How would you run nearest-neighbor search over 100 million vectors?"
+  ],
+  "sourceRefs": ["src.islp", "src.esl", "src.sklearn-docs"],
+  "needsReview": []
+}

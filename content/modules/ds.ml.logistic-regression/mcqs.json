@@ -1,0 +1,353 @@
+[
+  {
+    "id": "ds.ml.logistic-regression.q01",
+    "moduleId": "ds.ml.logistic-regression",
+    "type": "single",
+    "stem": "On which scale is logistic regression a **linear** model of the features?",
+    "options": [
+      {
+        "id": "a",
+        "text": "Probability $p$",
+        "isCorrect": false,
+        "explanation": "Probability is a sigmoid (S-shaped) function of the features, not a linear one."
+      },
+      {
+        "id": "b",
+        "text": "Odds $p/(1-p)$",
+        "isCorrect": false,
+        "explanation": "Odds change *multiplicatively*: each unit multiplies them by $e^{\\beta}$. That is exponential, not linear."
+      },
+      {
+        "id": "c",
+        "text": "Log-odds $\\ln\\frac{p}{1-p}$",
+        "isCorrect": true,
+        "explanation": "Inverting the sigmoid gives $\\operatorname{logit}(p) = \\beta_0 + x^\\top\\beta$, which is exactly linear."
+      },
+      {
+        "id": "d",
+        "text": "Log-probability $\\ln p$",
+        "isCorrect": false,
+        "explanation": "A model linear in $\\ln p$ is a log-binomial model, a different GLM with a different link."
+      }
+    ],
+    "explanation": "Logistic regression uses the logit link: the log-odds are a linear function of the features. Coefficients add on that scale.",
+    "difficulty": 1,
+    "tags": [
+      "logistic-regression",
+      "definitions",
+      "log-odds"
+    ],
+    "estimatedSeconds": 30,
+    "sourceRefs": [
+      "src.islp",
+      "src.openintro-stats"
+    ]
+  },
+  {
+    "id": "ds.ml.logistic-regression.q02",
+    "moduleId": "ds.ml.logistic-regression",
+    "type": "single",
+    "stem": "In a fraud model, the coefficient on `is_new_device` is 0.7. Which interpretation is correct?",
+    "options": [
+      {
+        "id": "a",
+        "text": "A new device raises the probability of fraud by 0.7 percentage points",
+        "isCorrect": false,
+        "explanation": "Coefficients are not in probability units. The probability change depends on the baseline risk."
+      },
+      {
+        "id": "b",
+        "text": "A new device multiplies the odds of fraud by about 2.0, holding other features fixed",
+        "isCorrect": true,
+        "explanation": "$e^{0.7} \\approx 2.01$ is the odds ratio. It is the same at every baseline, which is why it is the standard way to report the effect."
+      },
+      {
+        "id": "c",
+        "text": "A new device makes fraud 70% more likely",
+        "isCorrect": false,
+        "explanation": "This reads the coefficient as a relative change in probability. The relative change in odds is about 101%, and the change in probability depends on the baseline."
+      },
+      {
+        "id": "d",
+        "text": "A new device doubles the probability of fraud",
+        "isCorrect": false,
+        "explanation": "Odds double, not probability. The two are close only when the probability is small."
+      }
+    ],
+    "explanation": "One unit of a feature adds $\\beta$ to the log-odds and multiplies the odds by $e^{\\beta}$. Probability effects depend on where you start, through $\\beta\\,p(1-p)$.",
+    "difficulty": 2,
+    "tags": [
+      "logistic-regression",
+      "interpretation",
+      "odds-ratio"
+    ],
+    "estimatedSeconds": 60,
+    "sourceRefs": [
+      "src.islp",
+      "src.openintro-stats"
+    ]
+  },
+  {
+    "id": "ds.ml.logistic-regression.q03",
+    "moduleId": "ds.ml.logistic-regression",
+    "type": "single",
+    "stem": "A logistic regression uses two raw features, $x_1$ and $x_2$, with no transformations. What shape is its decision boundary in the $(x_1, x_2)$ plane?",
+    "options": [
+      {
+        "id": "a",
+        "text": "An S-shaped curve",
+        "isCorrect": false,
+        "explanation": "The S-curve is the probability as a function of the score. It does not appear in feature space."
+      },
+      {
+        "id": "b",
+        "text": "A straight line",
+        "isCorrect": true,
+        "explanation": "$p \\ge t$ is equivalent to $\\beta_0 + \\beta_1 x_1 + \\beta_2 x_2 \\ge \\operatorname{logit}(t)$, which is a half-plane bounded by a straight line."
+      },
+      {
+        "id": "c",
+        "text": "A circle around the positive class",
+        "isCorrect": false,
+        "explanation": "A circular boundary needs squared features like $x_1^2 + x_2^2$, which this model does not have."
+      },
+      {
+        "id": "d",
+        "text": "It depends on the threshold: curved for 0.5, straight otherwise",
+        "isCorrect": false,
+        "explanation": "The threshold only shifts the line parallel to itself. Every threshold gives a straight boundary."
+      }
+    ],
+    "explanation": "The sigmoid only ever goes up, so thresholding the probability is the same as thresholding the linear score. Logistic regression is a linear classifier.",
+    "difficulty": 2,
+    "tags": [
+      "logistic-regression",
+      "decision-boundary"
+    ],
+    "estimatedSeconds": 45,
+    "sourceRefs": [
+      "src.islp",
+      "src.esl"
+    ]
+  },
+  {
+    "id": "ds.ml.logistic-regression.q04",
+    "moduleId": "ds.ml.logistic-regression",
+    "type": "multi",
+    "stem": "Why is logistic regression trained with log loss rather than squared error on the probabilities? Select all that apply.",
+    "options": [
+      {
+        "id": "a",
+        "text": "Log loss is the negative log-likelihood of Bernoulli outcomes, so minimizing it is maximum likelihood",
+        "isCorrect": true,
+        "explanation": "Each label is a Bernoulli draw with probability $p_i$. The log of that likelihood is exactly the negative of log loss."
+      },
+      {
+        "id": "b",
+        "text": "With a sigmoid model, log loss is convex in the coefficients, while squared error is not",
+        "isCorrect": true,
+        "explanation": "Squared error composed with a sigmoid creates a non-convex surface with flat regions. Log loss stays convex, so there is one global optimum."
+      },
+      {
+        "id": "c",
+        "text": "Log loss has a closed-form solution",
+        "isCorrect": false,
+        "explanation": "There is no closed form. Logistic regression is solved iteratively (Newton/IRLS, L-BFGS, gradient descent)."
+      },
+      {
+        "id": "d",
+        "text": "Log loss is a proper scoring rule that rewards honest probabilities",
+        "isCorrect": true,
+        "explanation": "Expected log loss is minimized by predicting the true probability, which encourages calibrated outputs."
+      }
+    ],
+    "explanation": "Log loss comes from the likelihood, keeps the optimization convex, and rewards calibrated probabilities. The cost is that it has no closed-form solution.",
+    "difficulty": 3,
+    "tags": [
+      "logistic-regression",
+      "loss-functions",
+      "maximum-likelihood"
+    ],
+    "estimatedSeconds": 75,
+    "sourceRefs": [
+      "src.esl",
+      "src.islp"
+    ]
+  },
+  {
+    "id": "ds.ml.logistic-regression.q05",
+    "moduleId": "ds.ml.logistic-regression",
+    "type": "single",
+    "stem": "An unregularized logistic regression on 300 rows returns a coefficient of 48.6 with a standard error of 10,000 on `account_closed_flag`. What is the most likely cause?",
+    "options": [
+      {
+        "id": "a",
+        "text": "The feature was not scaled",
+        "isCorrect": false,
+        "explanation": "A binary flag is already on a 0/1 scale. Scaling changes coefficient units but would not cause divergence."
+      },
+      {
+        "id": "b",
+        "text": "The feature perfectly (or almost perfectly) separates the classes, so the maximum likelihood estimate does not exist",
+        "isCorrect": true,
+        "explanation": "If the flag predicts the label exactly, the likelihood keeps improving as the coefficient grows, so the optimizer stops at an arbitrary huge value with enormous uncertainty. A flag like this often leaks the label."
+      },
+      {
+        "id": "c",
+        "text": "The classes are imbalanced",
+        "isCorrect": false,
+        "explanation": "Imbalance mainly shifts the intercept. It does not by itself make one coefficient diverge."
+      },
+      {
+        "id": "d",
+        "text": "The model needs more iterations to converge",
+        "isCorrect": false,
+        "explanation": "More iterations would only make the coefficient larger. There is no finite optimum to converge to."
+      }
+    ],
+    "explanation": "Huge coefficients with huge standard errors are the signature of perfect or quasi-separation. Check for label leakage (an account-closed flag in a churn model is a classic). Regularization keeps estimates finite but does not fix a leak.",
+    "difficulty": 4,
+    "tags": [
+      "logistic-regression",
+      "separation",
+      "leakage"
+    ],
+    "estimatedSeconds": 75,
+    "sourceRefs": [
+      "src.esl",
+      "src.sklearn-docs"
+    ]
+  },
+  {
+    "id": "ds.ml.logistic-regression.q06",
+    "moduleId": "ds.ml.logistic-regression",
+    "type": "single",
+    "stem": "A churn model outputs probabilities. The retention team can call 500 of 20,000 customers each week. How should the classification threshold be chosen?",
+    "options": [
+      {
+        "id": "a",
+        "text": "Use 0.5, since that is where the model is undecided",
+        "isCorrect": false,
+        "explanation": "0.5 minimizes error only when both errors cost the same and classes are balanced. Neither is true here, and it ignores the 500-call limit."
+      },
+      {
+        "id": "b",
+        "text": "Rank customers by predicted probability and call the top 500 (or set the threshold where expected value per call turns negative)",
+        "isCorrect": true,
+        "explanation": "The decision is driven by capacity and costs. Ranking by probability uses the model's output directly, and an expected-value threshold works if capacity is flexible."
+      },
+      {
+        "id": "c",
+        "text": "Use the base churn rate as the threshold",
+        "isCorrect": false,
+        "explanation": "It is a common heuristic, but it ignores both capacity and the cost of each type of error."
+      },
+      {
+        "id": "d",
+        "text": "Pick the threshold that maximizes accuracy on the test set",
+        "isCorrect": false,
+        "explanation": "With rare churners, maximum accuracy is often 'call nobody'. Accuracy does not reflect what each outcome costs."
+      }
+    ],
+    "explanation": "The threshold turns probabilities into actions, so it comes from costs and constraints, not from the model. Ranking by probability under a capacity limit is common and defensible.",
+    "difficulty": 3,
+    "tags": [
+      "logistic-regression",
+      "thresholds",
+      "decision-making"
+    ],
+    "estimatedSeconds": 60,
+    "sourceRefs": [
+      "src.islp",
+      "src.google-ml-crash-course"
+    ]
+  },
+  {
+    "id": "ds.ml.logistic-regression.q07",
+    "moduleId": "ds.ml.logistic-regression",
+    "type": "single",
+    "stem": "A coefficient is $\\beta = 1.2$. At which baseline probability does a one-unit increase in that feature change the predicted probability the **most**?",
+    "options": [
+      {
+        "id": "a",
+        "text": "Near 0.01",
+        "isCorrect": false,
+        "explanation": "Near the extremes $p(1-p)$ is tiny, so the probability barely moves even though the odds still multiply by $e^{1.2}$."
+      },
+      {
+        "id": "b",
+        "text": "Near 0.5",
+        "isCorrect": true,
+        "explanation": "The slope $\\beta\\,p(1-p)$ peaks at $p = 0.5$, where it equals $\\beta/4 = 0.3$, the steepest part of the sigmoid."
+      },
+      {
+        "id": "c",
+        "text": "Near 0.99",
+        "isCorrect": false,
+        "explanation": "Like near 0.01, the sigmoid is flat here, so probability changes are small."
+      },
+      {
+        "id": "d",
+        "text": "The change is the same at every baseline",
+        "isCorrect": false,
+        "explanation": "That is true for log-odds and odds ratios, not for probabilities."
+      }
+    ],
+    "explanation": "$\\partial p / \\partial x = \\beta\\,p(1-p)$ is largest at the middle of the S-curve. That is the 'divide by four' rule for the maximum effect on probability.",
+    "difficulty": 3,
+    "tags": [
+      "logistic-regression",
+      "marginal-effects"
+    ],
+    "estimatedSeconds": 45,
+    "sourceRefs": [
+      "src.islp",
+      "src.esl"
+    ]
+  },
+  {
+    "id": "ds.ml.logistic-regression.q08",
+    "moduleId": "ds.ml.logistic-regression",
+    "type": "single",
+    "stem": "You have 40 labeled examples and 15 binary features for a medical triage classifier. Compare Naive Bayes and logistic regression. Which statement is most defensible?",
+    "options": [
+      {
+        "id": "a",
+        "text": "Logistic regression always wins because it makes fewer assumptions",
+        "isCorrect": false,
+        "explanation": "Fewer assumptions mean more parameters to estimate from data. With 40 rows that can cost more than the bias it avoids."
+      },
+      {
+        "id": "b",
+        "text": "Naive Bayes may well do better at this size because its strong independence assumption means it needs less data, but logistic regression tends to catch up and win as data grows",
+        "isCorrect": true,
+        "explanation": "This is the classic generative-vs-discriminative trade-off: the generative model converges faster to its (possibly biased) best, while the discriminative model has lower asymptotic error. With 40 rows, faster convergence matters."
+      },
+      {
+        "id": "c",
+        "text": "They produce identical predictions because both are linear classifiers",
+        "isCorrect": false,
+        "explanation": "Both can give linear boundaries, but they estimate the parameters differently and will generally disagree, especially on small samples."
+      },
+      {
+        "id": "d",
+        "text": "Neither can be used with binary features",
+        "isCorrect": false,
+        "explanation": "Both handle binary features well (Bernoulli Naive Bayes is built for them)."
+      }
+    ],
+    "explanation": "Generative models with strong assumptions (Naive Bayes) can need far fewer examples to approach their best performance. Discriminative models (logistic regression) usually win with more data. A strong answer names the trade-off and suggests regularization and cross-validation to decide.",
+    "difficulty": 5,
+    "tags": [
+      "logistic-regression",
+      "naive-bayes",
+      "generative-vs-discriminative",
+      "small-data"
+    ],
+    "estimatedSeconds": 90,
+    "sourceRefs": [
+      "src.ng-jordan-2001",
+      "src.esl"
+    ]
+  }
+]

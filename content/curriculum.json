@@ -1783,7 +1783,7 @@
         "knn"
       ],
       "batch": 1,
-      "status": "planned"
+      "status": "drafted"
     },
     {
       "id": "ds.ml.logistic-regression",
@@ -1814,7 +1814,7 @@
         "logistic-regression"
       ],
       "batch": 1,
-      "status": "planned"
+      "status": "drafted"
     },
     {
       "id": "ds.ml.bias-variance",
