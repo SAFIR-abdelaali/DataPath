@@ -8,3 +8,4 @@ playwright-report
 test-results
 content/**/*.json
 docs/plans/generated
+src/animations/registry.ts

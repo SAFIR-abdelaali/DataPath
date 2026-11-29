@@ -4,6 +4,7 @@ import remarkMath from "remark-math";
 import rehypeKatex from "rehype-katex";
 import type { AnimationSpec } from "@content/schema";
 import { AnimationPlaceholder } from "./animation";
+import { AnimationMount } from "@/animations/runtime/animation-mount";
 import { ModelCompare } from "./model-compare";
 import { Callout } from "./callout";
 
@@ -18,7 +19,11 @@ export async function Lesson({ source, animations }: { source: string; animation
       blockDangerousJS: true,
     },
     components: {
-      Animation: ({ id }: { id: string }) => <AnimationPlaceholder spec={specs.get(id)} id={id} />,
+      Animation: ({ id }: { id: string }) => {
+        const spec = specs.get(id);
+        const fallback = <AnimationPlaceholder spec={spec} id={id} />;
+        return spec ? <AnimationMount spec={spec} fallback={fallback} /> : fallback;
+      },
       ModelCompare,
       Callout,
     },

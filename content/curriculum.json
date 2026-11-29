@@ -5976,7 +5976,7 @@
       "id": "least-squares-residuals",
       "moduleId": "ds.ml.linear-regression",
       "engine": "plot2d",
-      "status": "planned"
+      "status": "built"
     },
     {
       "id": "projection-geometry",
@@ -5988,7 +5988,7 @@
       "id": "knn-vote",
       "moduleId": "ds.ml.knn",
       "engine": "plot2d",
-      "status": "planned"
+      "status": "built"
     },
     {
       "id": "curse-of-dimensionality",
@@ -6000,7 +6000,7 @@
       "id": "sigmoid-boundary",
       "moduleId": "ds.ml.logistic-regression",
       "engine": "plot2d",
-      "status": "planned"
+      "status": "built"
     },
     {
       "id": "bias-variance-slider",
@@ -6054,7 +6054,7 @@
       "id": "svm-margin",
       "moduleId": "ds.ml.svm",
       "engine": "plot2d",
-      "status": "planned"
+      "status": "built"
     },
     {
       "id": "kernel-lift",
@@ -6066,25 +6066,25 @@
       "id": "tree-splits",
       "moduleId": "ds.ml.decision-trees",
       "engine": "plot2d",
-      "status": "planned"
+      "status": "built"
     },
     {
       "id": "tree-depth-overfit",
       "moduleId": "ds.ml.decision-trees",
       "engine": "plot2d",
-      "status": "planned"
+      "status": "built"
     },
     {
       "id": "bagging-vote",
       "moduleId": "ds.ml.random-forests",
       "engine": "plot2d",
-      "status": "planned"
+      "status": "built"
     },
     {
       "id": "boosting-residuals",
       "moduleId": "ds.ml.gradient-boosting",
       "engine": "plot2d",
-      "status": "planned"
+      "status": "built"
     },
     {
       "id": "shrinkage-steps",
@@ -6174,7 +6174,7 @@
       "id": "decision-boundary-gallery",
       "moduleId": "ds.ml.choosing-a-model",
       "engine": "plot2d",
-      "status": "planned"
+      "status": "built"
     },
     {
       "id": "stacking-layers",
