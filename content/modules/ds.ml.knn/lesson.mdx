@@ -1,0 +1,158 @@
+---
+moduleId: ds.ml.knn
+title: k-Nearest Neighbors
+readingMinutes: 16
+updatedAt: "2026-11-29"
+---
+
+## The laziest good idea in machine learning
+
+Linear and logistic regression make a strong bet about the *shape* of the relationship, a weighted
+sum, and spend their effort estimating a handful of weights. k-nearest neighbors makes almost the
+opposite bet: assume nothing about shape, only that **similar inputs have similar outputs**. To predict
+for a new point, find the $k$ training points closest to it and let them vote (classification) or
+average their targets (regression).
+
+There is no training step beyond storing the data. That is why kNN is called *lazy* or
+*instance-based* learning. All the work happens when you ask a question.
+
+<Animation id="knn-vote" />
+
+## Three choices define a kNN model
+
+### 1. What counts as close: the distance metric
+
+The default is Euclidean distance, but the metric *is* the model's notion of similarity, so it
+deserves thought:
+
+- **Euclidean**: straight-line distance. Sensitive to large differences in any one feature.
+- **Manhattan**: sum of absolute differences. Less dominated by a single large gap, and often better
+  in higher dimensions.
+- **Cosine distance**: compares direction, not magnitude. The standard choice for text vectors and
+  learned embeddings, where length often reflects document size or popularity rather than meaning.
+- **Hamming, Jaccard and friends** for binary or set-valued data.
+
+### 2. How features are scaled
+
+Every distance adds up differences across features, so a feature measured in large units dominates.
+The worked example shows a prediction flipping just because income is in dollars and age in years.
+**Standardize features before kNN** (fit the scaler on training data only), or weight features on
+purpose if domain knowledge says some matter more. Scaling is not a preprocessing detail for kNN. It
+is part of the model.
+
+### 3. How many neighbors: k
+
+$k$ is the bias-variance dial:
+
+- **$k = 1$** memorizes. Training error is zero, the boundary is jagged, and one mislabeled point
+  creates an island of wrong predictions. Low bias, high variance.
+- **Large $k$** averages over a wide area. The boundary is smooth, but real local structure gets
+  washed out. At $k = n$ every prediction is the overall majority or mean. High bias, low variance.
+
+Choose $k$ by cross-validation. Use an odd $k$ for binary problems to avoid ties. **Distance
+weighting** (closer neighbors count more) makes results less sensitive to the exact $k$ and is often
+a free improvement.
+
+A classical result gives some comfort: as the training set grows large, the error of 1-NN is at most
+about twice the lowest error any classifier could achieve (the Bayes error), under mild conditions.
+The catch is in "as the training set grows". How much data is enough explodes with the number of
+dimensions.
+
+## The curse of dimensionality
+
+kNN's one assumption is that the nearest neighbors are *near*. In high dimensions that assumption
+quietly fails.
+
+<Animation id="curse-of-dimensionality" />
+
+Two effects combine.
+
+**Neighborhoods stop being local.** Spread data uniformly in a unit hypercube. To capture just 1% of
+it in a cube-shaped neighborhood you need an edge length of $0.01^{1/p}$: 0.1 in 2 dimensions, 0.63 in
+10, and 0.955 in 100. Your "local" average now covers nearly the whole range of every feature.
+
+**Distances concentrate.** For many common data distributions, as dimensions increase, the distance
+from a point to its nearest neighbor and to its farthest neighbor grow similar in relative terms. If
+everything is roughly equally far away, ranking by distance carries little signal, and every
+irrelevant feature adds noise to every distance.
+
+The practical consequences:
+
+- Remove irrelevant features and reduce dimensions (PCA, feature selection), or
+- **learn a representation** where distance means similarity. That is the role of embeddings, and it
+  is why nearest-neighbor search is everywhere in modern ML: retrieval for recommendation and
+  search, deduplication, and finding relevant documents for language models. kNN in a good embedding
+  space is extremely powerful. kNN on 300 raw columns usually is not.
+
+## Cost: the bill arrives at prediction time
+
+Training costs nothing, but each prediction by brute force computes distances to all $n$ training
+points across $p$ features, which is $O(np)$, and the whole training set must stay in memory.
+
+- **KD-trees and ball trees** partition space to prune the search. They help in low to moderate
+  dimensions and lose their advantage as dimensions grow.
+- **Approximate nearest neighbor (ANN)** indexes, such as graph-based HNSW, inverted file indexes and
+  product quantization, trade a little recall for speed of orders of magnitude. They are the engine
+  inside vector databases.
+
+The flip side of laziness is a real advantage: **adding data is instant**. Insert the new points and
+predictions use them immediately, with no retraining.
+
+## Other practical wrinkles
+
+- **Class imbalance**: neighborhoods are mostly majority-class points, so plain voting under-predicts
+  the minority. Use weighted votes, a lower vote threshold or resampling.
+- **Categorical features**: Euclidean distance on one-hot columns is crude. Consider a mixed metric
+  (e.g. Gower) or an embedding.
+- **Missing values**: distances need complete vectors. Impute first. (kNN is itself a popular
+  *imputation* method: fill a missing value from similar rows.)
+- **Regression extrapolation**: a kNN prediction is an average of observed targets, so it can never
+  go beyond the range of the training targets.
+
+## kNN next to other models
+
+<ModelCompare ids={["knn", "linear-regression", "logistic-regression", "decision-tree", "random-forest", "svm"]} />
+
+- **Versus linear models**: opposite ends of the assumption spectrum. Linear models need little data
+  if the shape is right. kNN needs lots of data and few dimensions but adapts to any shape.
+- **Versus decision trees and forests**: trees also make local predictions, but they *learn* which
+  features define the neighborhood and ignore irrelevant ones automatically. On typical tabular data
+  that makes tree ensembles far stronger than kNN.
+- **Versus RBF-kernel SVMs**: both rely on similarity, but SVMs compress the training set into a
+  weighted set of support vectors and a margin, while kNN keeps everything and votes.
+
+### When to use it
+
+- Small, low-dimensional, well-scaled datasets where the decision boundary is irregular.
+- **Similarity search** over good embeddings (recommendations, retrieval, deduplication).
+- A quick, assumption-light **baseline**, or an imputation method.
+- Settings where data changes constantly and retraining is impractical.
+
+### When to avoid it
+
+- Many raw features, especially irrelevant ones.
+- Large datasets with strict latency limits and no ANN index.
+- When you need a compact model or an explanation beyond "these examples were similar".
+
+## The interview angle
+
+"How does kNN work?" → store the data, find the k closest points under a distance metric, then vote
+or average. Then volunteer the three things interviewers check: **scaling**, **choosing k
+(bias-variance)**, and **the curse of dimensionality**. Mention prediction cost and ANN indexes, and
+you have covered what a senior interviewer is looking for.
+
+Likely follow-ups:
+
+- *What happens with k = 1?* Zero training error and high variance. The boundary memorizes noise.
+- *Is kNN parametric?* No. Its effective complexity grows with the data, and it has no fixed set of
+  parameters.
+- *How would you make it fast on 100 million items?* Learned embeddings plus an ANN index, with
+  recall measured against exact search on a sample.
+
+## Summary
+
+- kNN predicts from the k most similar training points. It is non-parametric and lazy.
+- The metric and the feature scaling define what "similar" means, so they are part of the model.
+- k trades variance (small k) for bias (large k). Tune it with cross-validation.
+- In high dimensions neighborhoods stop being local, so reduce dimensions or learn embeddings.
+- The cost moves to prediction time. ANN indexes make large-scale kNN practical.

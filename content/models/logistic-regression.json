@@ -1,0 +1,93 @@
+{
+  "id": "logistic-regression",
+  "name": "Logistic Regression",
+  "aliases": ["logit model", "softmax regression (multiclass)", "maximum entropy classifier"],
+  "moduleId": "ds.ml.logistic-regression",
+  "family": "generalized-linear",
+  "tasks": ["classification"],
+  "paradigm": "supervised",
+  "type": "parametric",
+  "approach": "discriminative",
+  "oneLiner": "Models the log-odds of a class as a weighted sum of features and turns it into a probability with a sigmoid.",
+  "intuition": "Score each example with a linear formula, then squash the score into a probability. The boundary where the score crosses a threshold is a straight line.",
+  "howItWorks": "1. Compute $z = \\beta_0 + x^\\top\\beta$.\n2. Map to a probability with $\\sigma(z) = 1/(1+e^{-z})$ (softmax for multiple classes).\n3. Fit $\\beta$ by maximizing the Bernoulli likelihood (minimizing log loss) with Newton/IRLS, L-BFGS or gradient descent, usually with an L2 penalty.\n4. Classify by comparing the probability with a threshold chosen from costs.",
+  "objective": {
+    "name": "Regularized log loss",
+    "latex": "\\min_\\beta -\\sum_i \\big[y_i \\ln p_i + (1-y_i)\\ln(1-p_i)\\big] + \\lambda \\lVert\\beta\\rVert_2^2",
+    "symbols": [
+      { "symbol": "p_i", "meaning": "\\sigma(x_i^\\top \\beta), the predicted probability" },
+      { "symbol": "\\lambda", "meaning": "regularization strength (scikit-learn uses C = 1/\\lambda)" }
+    ],
+    "intuition": "Make the observed labels as probable as possible, without letting coefficients grow without bound."
+  },
+  "decisionBoundary": "A hyperplane (linear), curved only through engineered features.",
+  "assumptions": [
+    "Log-odds are linear in the chosen features",
+    "Observations are independent",
+    "No perfect separation (or use regularization)",
+    "Little multicollinearity if coefficients are to be interpreted"
+  ],
+  "hyperparameters": [
+    { "name": "C (inverse regularization strength)", "effect": "Controls coefficient shrinkage", "whenIncreased": "Less regularization: lower bias, higher variance, larger coefficients" },
+    { "name": "penalty (L1 / L2 / elastic net)", "effect": "Shape of the shrinkage", "whenIncreased": "L1 sets coefficients to zero (feature selection); L2 shrinks smoothly" },
+    { "name": "class_weight", "effect": "Reweights classes in the loss", "whenIncreased": "Higher recall on the up-weighted class; probabilities no longer match the true base rate" }
+  ],
+  "strengths": [
+    "Outputs probabilities that are usually reasonably calibrated",
+    "Interpretable odds ratios; easy to audit and explain",
+    "Convex training; fast and stable",
+    "Scales to millions of sparse features with regularization"
+  ],
+  "weaknesses": [
+    "Linear boundary; misses interactions and thresholds unless engineered",
+    "Unstable coefficients under multicollinearity",
+    "Coefficients diverge under perfect separation without regularization",
+    "Usually less accurate than boosting on complex tabular data"
+  ],
+  "whenToUse": [
+    "Baseline for any binary or multiclass problem",
+    "Regulated or high-stakes settings that need explanations",
+    "When calibrated probabilities feed a downstream decision",
+    "High-dimensional sparse data such as text"
+  ],
+  "whenToAvoid": [
+    "Strongly nonlinear boundaries you cannot engineer",
+    "When maximum tabular accuracy matters more than interpretability",
+    "Tiny samples with many features and no regularization"
+  ],
+  "ratings": {
+    "interpretability": 5,
+    "accuracyOnTabular": 3,
+    "trainingSpeed": 5,
+    "predictionSpeed": 5,
+    "smallDataFriendliness": 4,
+    "highDimensionality": 4,
+    "robustnessToOutliers": 3,
+    "easeOfTuning": 5
+  },
+  "practical": {
+    "needsFeatureScaling": true,
+    "handlesMissingNatively": false,
+    "handlesCategoricalNatively": false,
+    "outputsCalibratedProbabilities": "yes",
+    "canExtrapolate": true,
+    "trainingComplexity": "O(n p) per iteration; tens to hundreds of iterations",
+    "predictionComplexity": "O(p) per row"
+  },
+  "comparesWith": [
+    { "modelId": "linear-regression", "difference": "Same linear score, but logistic regression maps it to a probability and uses log loss instead of squared error." },
+    { "modelId": "naive-bayes", "difference": "Naive Bayes is generative with an independence assumption. It often wins on tiny data, while logistic regression usually wins as data grows." },
+    { "modelId": "lda", "difference": "LDA reaches the same linear log-odds form by assuming Gaussian classes with shared covariance. It is more efficient when that holds and less robust when it does not." },
+    { "modelId": "svm", "difference": "A linear SVM also draws a hyperplane, but hinge loss ignores well-classified points and gives no native probabilities." },
+    { "modelId": "gradient-boosting", "difference": "Boosting learns nonlinear interactions and is usually more accurate on tabular data, at the cost of interpretability and calibration." }
+  ],
+  "interviewQuestions": [
+    "Why not use linear regression for classification?",
+    "How do you interpret a logistic regression coefficient?",
+    "Why log loss instead of mean squared error?",
+    "What happens with perfectly separable data?",
+    "How do you choose the classification threshold?"
+  ],
+  "sourceRefs": ["src.islp", "src.esl", "src.sklearn-docs"],
+  "needsReview": []
+}

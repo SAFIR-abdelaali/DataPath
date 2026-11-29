@@ -1,0 +1,138 @@
+[
+  {
+    "id": "ds.ml.knn.q01",
+    "moduleId": "ds.ml.knn",
+    "type": "single",
+    "stem": "What does a k-nearest-neighbors classifier do during **training**?",
+    "options": [
+      { "id": "a", "text": "Learns a weight for each feature by gradient descent", "isCorrect": false, "explanation": "That describes linear models or neural networks. kNN learns no weights." },
+      { "id": "b", "text": "Stores the training data (optionally building a search index)", "isCorrect": true, "explanation": "kNN is lazy: all the computation happens when a query arrives." },
+      { "id": "c", "text": "Picks k representative centroids for each class", "isCorrect": false, "explanation": "This mixes kNN up with k-means or nearest-centroid methods. kNN keeps every training point." },
+      { "id": "d", "text": "Builds a decision tree over the features", "isCorrect": false, "explanation": "A KD-tree may be built to speed up search, but it is an index over the data, not a model of the labels." }
+    ],
+    "explanation": "kNN is instance-based. It memorizes the data and defers computation to prediction time.",
+    "difficulty": 1,
+    "tags": ["knn", "definitions", "lazy-learning"],
+    "estimatedSeconds": 30,
+    "sourceRefs": ["src.islp", "src.sklearn-docs"]
+  },
+  {
+    "id": "ds.ml.knn.q02",
+    "moduleId": "ds.ml.knn",
+    "type": "single",
+    "stem": "Features are `age` (18–80) and `annual_income` (10,000–500,000), and nothing is rescaled. What happens to a Euclidean kNN model?",
+    "options": [
+      { "id": "a", "text": "Nothing; kNN is scale-invariant", "isCorrect": false, "explanation": "Distances add up raw differences, so kNN is highly sensitive to scale." },
+      { "id": "b", "text": "Income dominates the distance, so age barely affects which neighbors are chosen", "isCorrect": true, "explanation": "A 1,000-dollar income gap outweighs a 50-year age gap in raw Euclidean distance. Standardizing puts both features on comparable footing." },
+      { "id": "c", "text": "Age dominates because it has fewer distinct values", "isCorrect": false, "explanation": "The number of distinct values does not matter. Numeric range drives the distance." },
+      { "id": "d", "text": "The model cannot compute distances with mixed units", "isCorrect": false, "explanation": "It computes them without complaint. That is exactly the problem: the result is silently dominated by one feature." }
+    ],
+    "explanation": "kNN's similarity is defined by the metric over the features as given. Scale features (fit the scaler on training data only), or weight them deliberately.",
+    "difficulty": 2,
+    "tags": ["knn", "feature-scaling"],
+    "estimatedSeconds": 45,
+    "sourceRefs": ["src.islp", "src.sklearn-docs"]
+  },
+  {
+    "id": "ds.ml.knn.q03",
+    "moduleId": "ds.ml.knn",
+    "type": "single",
+    "stem": "As you increase $k$ from 1 toward the size of the training set, what generally happens?",
+    "options": [
+      { "id": "a", "text": "Bias falls and variance rises", "isCorrect": false, "explanation": "That is the direction for *decreasing* k." },
+      { "id": "b", "text": "Bias rises and variance falls; the boundary becomes smoother", "isCorrect": true, "explanation": "Averaging over more neighbors reduces sensitivity to individual points (lower variance) but blurs local structure (higher bias)." },
+      { "id": "c", "text": "Both bias and variance fall", "isCorrect": false, "explanation": "There is a trade-off. Past some point, large k underfits." },
+      { "id": "d", "text": "Training error stays at zero", "isCorrect": false, "explanation": "Training error is zero only at k = 1 (barring duplicates). It grows as k grows." }
+    ],
+    "explanation": "k is kNN's complexity control: small k is flexible and noisy, large k is smooth and biased. At k = n every prediction is the global majority or mean.",
+    "difficulty": 2,
+    "tags": ["knn", "bias-variance", "hyperparameters"],
+    "estimatedSeconds": 45,
+    "sourceRefs": ["src.islp", "src.esl"]
+  },
+  {
+    "id": "ds.ml.knn.q04",
+    "moduleId": "ds.ml.knn",
+    "type": "single",
+    "stem": "Data is uniform in a 10-dimensional unit hypercube. Roughly how wide must a cubic neighborhood be along **each** axis to contain 1% of the data?",
+    "options": [
+      { "id": "a", "text": "About 1% of each range", "isCorrect": false, "explanation": "That holds only in one dimension. In p dimensions the volume fraction is edge^p." },
+      { "id": "b", "text": "About 10% of each range", "isCorrect": false, "explanation": "That is the answer in two dimensions ($0.01^{1/2} = 0.1$)." },
+      { "id": "c", "text": "About 63% of each range", "isCorrect": true, "explanation": "$0.01^{1/10} \\approx 0.63$. The 'local' neighborhood spans most of every feature." },
+      { "id": "d", "text": "About 99% of each range", "isCorrect": false, "explanation": "That is closer to the 100-dimensional case ($0.01^{1/100} \\approx 0.955$)." }
+    ],
+    "explanation": "Edge length = fraction^(1/p). Even modest dimension counts destroy locality, which is the core of the curse of dimensionality for kNN.",
+    "difficulty": 3,
+    "tags": ["knn", "curse-of-dimensionality"],
+    "estimatedSeconds": 60,
+    "sourceRefs": ["src.esl", "src.islp"]
+  },
+  {
+    "id": "ds.ml.knn.q05",
+    "moduleId": "ds.ml.knn",
+    "type": "multi",
+    "stem": "You must serve nearest-neighbor recommendations over 50 million item embeddings with 50 ms latency. Which steps are appropriate? Select all that apply.",
+    "options": [
+      { "id": "a", "text": "Use an approximate nearest neighbor index such as HNSW", "isCorrect": true, "explanation": "ANN indexes reduce query time by orders of magnitude for a small loss in recall. That is the standard approach at this scale." },
+      { "id": "b", "text": "Measure recall@k of the ANN results against exact search on a sample of queries", "isCorrect": true, "explanation": "ANN is approximate, so you need to quantify how many true neighbors it misses and tune the index for the latency-recall trade-off." },
+      { "id": "c", "text": "Compute exact distances to all 50 million items for every request", "isCorrect": false, "explanation": "Brute force at O(np) per query will not meet 50 ms at this scale on ordinary hardware." },
+      { "id": "d", "text": "Build a KD-tree over the raw 768-dimensional embeddings for exact search", "isCorrect": false, "explanation": "KD-trees lose their pruning advantage in high dimensions and degrade toward brute force." }
+    ],
+    "explanation": "Large-scale similarity search pairs learned embeddings with ANN indexes, and evaluates the approximation explicitly with recall against exact search.",
+    "difficulty": 4,
+    "tags": ["knn", "ann", "scaling", "embeddings"],
+    "estimatedSeconds": 75,
+    "sourceRefs": ["src.sklearn-docs", "src.esl"]
+  },
+  {
+    "id": "ds.ml.knn.q06",
+    "moduleId": "ds.ml.knn",
+    "type": "single",
+    "stem": "A kNN regressor predicts house prices. The most expensive house in training sold for 2.1M. A new mansion, larger than anything in training, comes in. What can the model predict?",
+    "options": [
+      { "id": "a", "text": "A price above 2.1M if the mansion is large enough", "isCorrect": false, "explanation": "kNN averages observed targets, and an average cannot exceed the largest value being averaged." },
+      { "id": "b", "text": "At most 2.1M, the average of its nearest neighbors' prices", "isCorrect": true, "explanation": "kNN regression cannot extrapolate. Its prediction always lies within the range of the training targets." },
+      { "id": "c", "text": "An error, because the point is outside the training range", "isCorrect": false, "explanation": "kNN always finds neighbors, however far away, and returns their average." },
+      { "id": "d", "text": "A linear extrapolation from the nearest neighbors", "isCorrect": false, "explanation": "Plain kNN does not fit any local trend. Local linear regression would, but that is a different method." }
+    ],
+    "explanation": "kNN, like tree-based models, predicts averages of seen targets and cannot extrapolate. Linear models extrapolate along their functional form.",
+    "difficulty": 3,
+    "tags": ["knn", "extrapolation"],
+    "estimatedSeconds": 45,
+    "sourceRefs": ["src.islp", "src.esl"]
+  },
+  {
+    "id": "ds.ml.knn.q07",
+    "moduleId": "ds.ml.knn",
+    "type": "single",
+    "stem": "In a fraud dataset with 0.5% positives, a kNN classifier with $k = 25$ almost never predicts fraud. What is the best explanation and fix?",
+    "options": [
+      { "id": "a", "text": "k is too small; increase it to 101", "isCorrect": false, "explanation": "A larger k puts even more majority-class points in each neighborhood, which makes the problem worse." },
+      { "id": "b", "text": "Neighborhoods are dominated by the majority class; use distance-weighted votes, flag fraud when, say, 3 or more of 25 neighbors are fraud, or rebalance", "isCorrect": true, "explanation": "A simple majority among 25 neighbors almost never favors a 0.5% class. Lowering the vote threshold or weighting by distance turns neighbor counts into a usable score." },
+      { "id": "c", "text": "kNN cannot handle imbalanced data at all", "isCorrect": false, "explanation": "It can, once you treat the neighbor vote fraction as a score and choose a threshold, as with any classifier." },
+      { "id": "d", "text": "Switch to Manhattan distance", "isCorrect": false, "explanation": "The metric does not change the class balance inside neighborhoods." }
+    ],
+    "explanation": "The fraction of fraud neighbors is a risk score. Choosing its threshold from costs (instead of a plain majority) is what makes kNN usable for rare classes.",
+    "difficulty": 3,
+    "tags": ["knn", "imbalanced-data"],
+    "estimatedSeconds": 60,
+    "sourceRefs": ["src.sklearn-docs", "src.islp"]
+  },
+  {
+    "id": "ds.ml.knn.q08",
+    "moduleId": "ds.ml.knn",
+    "type": "single",
+    "stem": "A tabular churn dataset has 80 features, many of them irrelevant. kNN performs far worse than a random forest. Which explanation is most fundamental?",
+    "options": [
+      { "id": "a", "text": "Random forests are always better than kNN", "isCorrect": false, "explanation": "Not always. kNN can win on small, low-dimensional data or in good embedding spaces." },
+      { "id": "b", "text": "kNN treats every feature as equally relevant to the distance, while trees learn which features define 'similar' and ignore the rest", "isCorrect": true, "explanation": "Irrelevant features add noise to every distance, and many dimensions make neighborhoods non-local. Trees choose splits on informative features, so they adapt the neighborhood to the problem." },
+      { "id": "c", "text": "kNN overfits because it has too many parameters", "isCorrect": false, "explanation": "kNN has no learned parameters. Its problem is a fixed, unlearned notion of similarity." },
+      { "id": "d", "text": "The random forest saw more training data", "isCorrect": false, "explanation": "Both used the same data. The difference lies in how each method uses the features." }
+    ],
+    "explanation": "kNN's similarity is fixed by the metric and the features you give it. Methods that learn which features matter (trees, or kNN over learned embeddings) cope much better with many noisy features.",
+    "difficulty": 4,
+    "tags": ["knn", "random-forest", "feature-relevance", "model-choice"],
+    "estimatedSeconds": 75,
+    "sourceRefs": ["src.esl", "src.islp"]
+  }
+]

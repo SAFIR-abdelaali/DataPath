@@ -1,0 +1,173 @@
+{
+  "moduleId": "ds.ml.logistic-regression",
+  "status": "drafted",
+  "definitions": [
+    {
+      "term": "Logistic regression",
+      "definition": "A classification model that passes a linear score through the sigmoid function to produce a probability: $P(y=1 \\mid x) = \\sigma(x^\\top\\beta)$.",
+      "plain": "Compute a weighted score from the features, then squash it into a probability between 0 and 1.",
+      "related": ["sigmoid", "log-odds", "cross-entropy"]
+    },
+    {
+      "term": "Sigmoid (logistic function)",
+      "definition": "$\\sigma(z) = 1/(1 + e^{-z})$, an S-shaped map from the real line to $(0,1)$ with $\\sigma(0) = 0.5$ and $\\sigma(-z) = 1 - \\sigma(z)$.",
+      "plain": "A smooth dial that turns any score into a probability: very negative means near 0, very positive means near 1.",
+      "related": ["softmax", "logit"]
+    },
+    {
+      "term": "Odds",
+      "definition": "$p/(1-p)$: the probability an event happens divided by the probability it does not.",
+      "plain": "A 75% chance is odds of 3 to 1.",
+      "related": ["log-odds", "odds ratio"]
+    },
+    {
+      "term": "Log-odds (logit)",
+      "definition": "$\\operatorname{logit}(p) = \\ln\\frac{p}{1-p}$, the inverse of the sigmoid. Logistic regression is linear on this scale: $\\operatorname{logit}(p) = x^\\top\\beta$.",
+      "plain": "The scale on which the model's features add up in a straight line.",
+      "related": ["link function", "generalized linear model"]
+    },
+    {
+      "term": "Odds ratio",
+      "definition": "$e^{\\beta_j}$: the factor by which the odds are multiplied when $x_j$ increases by one unit, holding other features fixed.",
+      "plain": "An odds ratio of 2 means each extra unit doubles the odds, not the probability.",
+      "related": ["coefficient interpretation"]
+    },
+    {
+      "term": "Log loss (binary cross-entropy)",
+      "definition": "$-\\frac{1}{n}\\sum_i [y_i \\ln p_i + (1-y_i)\\ln(1-p_i)]$, the negative average log-likelihood of the labels under the predicted probabilities.",
+      "plain": "A penalty that is small when you give the true outcome high probability and huge when you were confidently wrong.",
+      "related": ["maximum likelihood", "cross-entropy"]
+    },
+    {
+      "term": "Decision boundary",
+      "definition": "The set of points where the predicted probability equals the classification threshold $t$; for logistic regression it is the hyperplane $x^\\top\\beta = \\operatorname{logit}(t)$.",
+      "plain": "The line (or flat surface) that separates where the model says 'yes' from where it says 'no'.",
+      "related": ["threshold", "linear separability"]
+    },
+    {
+      "term": "Perfect separation",
+      "definition": "When a hyperplane classifies every training point correctly, the unregularized likelihood keeps increasing as coefficients grow, so the MLE does not exist (coefficients diverge).",
+      "plain": "If the classes can be split perfectly, the model gets ever more confident and the weights blow up.",
+      "related": ["regularization", "quasi-separation"]
+    },
+    {
+      "term": "Softmax (multinomial) regression",
+      "definition": "The multiclass extension: $P(y=k \\mid x) = e^{x^\\top\\beta_k} / \\sum_m e^{x^\\top\\beta_m}$.",
+      "plain": "One score per class, turned into probabilities that sum to one.",
+      "related": ["one-vs-rest", "cross-entropy"]
+    }
+  ],
+  "formulas": [
+    {
+      "name": "Model",
+      "latex": "P(y=1 \\mid x) = \\sigma(\\beta_0 + x^\\top\\beta) = \\frac{1}{1 + e^{-(\\beta_0 + x^\\top\\beta)}}",
+      "symbols": [
+        { "symbol": "\\sigma", "meaning": "sigmoid function" },
+        { "symbol": "\\beta_0", "meaning": "intercept (sets the base rate)" },
+        { "symbol": "\\beta", "meaning": "feature coefficients on the log-odds scale" }
+      ],
+      "intuition": "A linear score is mapped to a probability; equal score steps are equal steps in log-odds, not in probability."
+    },
+    {
+      "name": "Log-likelihood and its gradient",
+      "latex": "\\ell(\\beta) = \\sum_i \\big[y_i \\ln p_i + (1-y_i)\\ln(1-p_i)\\big], \\qquad \\nabla_\\beta \\ell = X^\\top (y - p)",
+      "symbols": [
+        { "symbol": "p_i", "meaning": "predicted probability for row i" },
+        { "symbol": "y - p", "meaning": "vector of prediction errors on the probability scale" }
+      ],
+      "intuition": "The gradient has the same 'features times errors' form as linear regression, but there is no closed-form zero, so it is solved iteratively."
+    },
+    {
+      "name": "Effect on probability",
+      "latex": "\\frac{\\partial p}{\\partial x_j} = \\beta_j \\, p (1-p) \\le \\frac{\\beta_j}{4}",
+      "symbols": [
+        { "symbol": "p(1-p)", "meaning": "largest (0.25) at p = 0.5, small near 0 or 1" }
+      ],
+      "intuition": "The same coefficient moves probability a lot near 50% and barely near 1% or 99% (the 'divide by four' rule gives the maximum)."
+    }
+  ],
+  "comparisons": [
+    {
+      "title": "Linear regression vs logistic regression for a 0/1 target",
+      "dimensions": ["Output range", "Loss", "Effect of points far from the boundary", "Coefficient meaning"],
+      "items": [
+        { "name": "Linear probability model (OLS on 0/1)", "values": ["Unbounded; can predict below 0 or above 1", "Squared error", "Far, correctly classified points still pull the line", "Change in probability per unit"] },
+        { "name": "Logistic regression", "values": ["Strictly between 0 and 1", "Log loss (convex)", "Little influence once confidently right", "Change in log-odds per unit"] }
+      ],
+      "verdict": "Use logistic regression for classification. The linear probability model is sometimes used in econometrics for easy-to-read effects but gives invalid probabilities."
+    },
+    {
+      "title": "Reading a coefficient three ways (β = 0.7)",
+      "dimensions": ["Scale", "Statement", "Depends on baseline?"],
+      "items": [
+        { "name": "Log-odds", "values": ["Additive", "+0.7 log-odds per unit", "No"] },
+        { "name": "Odds", "values": ["Multiplicative", "Odds × e^0.7 ≈ 2.01 per unit", "No"] },
+        { "name": "Probability", "values": ["Nonlinear", "+0.7·p(1−p): about +17 points at p = 0.5, about +0.7 points at p = 0.01", "Yes"] }
+      ],
+      "verdict": "Report odds ratios for the model and probability changes at a stated baseline for stakeholders."
+    }
+  ],
+  "workedExamples": [
+    {
+      "title": "From coefficients to probabilities",
+      "problem": "A churn model has $\\beta_0 = -3$ and $\\beta_1 = 0.8$ on `support_tickets`. What is the churn probability for 0, 1 and 5 tickets, and what does $\\beta_1$ mean?",
+      "solution": "1. Zero tickets: $z = -3$, $p = 1/(1+e^{3}) \\approx 0.047$.\n2. One ticket: $z = -2.2$, $p = 1/(1+e^{2.2}) \\approx 0.100$.\n3. Five tickets: $z = 1$, $p = 1/(1+e^{-1}) \\approx 0.731$.\n4. Odds at 0 tickets: $e^{-3} \\approx 0.050$. At 1 ticket: $e^{-2.2} \\approx 0.111$. Ratio $= e^{0.8} \\approx 2.23$.\n\nSo each extra ticket multiplies the odds of churn by about 2.2, at every baseline. In probability terms the first ticket adds about 5 points (4.7% to 10.0%), but going from 4 to 5 tickets adds about 18 points (from $\\sigma(0.2) \\approx 0.550$ to 0.731). Same coefficient, very different probability changes."
+    },
+    {
+      "title": "Why log loss punishes confident mistakes",
+      "problem": "The true label is $y = 1$. Compute the log loss for predicted probabilities 0.99, 0.6 and 0.01.",
+      "solution": "Per-example loss is $-\\ln p$ when $y = 1$.\n- $p = 0.99$: $-\\ln 0.99 \\approx 0.010$\n- $p = 0.6$: $-\\ln 0.6 \\approx 0.511$\n- $p = 0.01$: $-\\ln 0.01 \\approx 4.605$\n\nThe confidently wrong prediction costs about 460 times the confidently right one, and as $p \\to 0$ the loss goes to infinity. That is why log loss rewards honest probabilities and why one mislabeled training example can matter."
+    }
+  ],
+  "pitfalls": [
+    {
+      "title": "Saying a coefficient changes the probability by a fixed amount",
+      "explanation": "Coefficients are additive on the log-odds scale. Their effect on probability depends on where you start, through $p(1-p)$.",
+      "interviewerSignal": "Interviewers often ask 'what does this coefficient mean?' specifically to see whether you say odds."
+    },
+    {
+      "title": "Assuming the decision threshold must be 0.5",
+      "explanation": "0.5 minimizes error only when both mistakes cost the same and classes are balanced. Choose the threshold from the cost of false positives vs false negatives, or from a precision or recall target.",
+      "interviewerSignal": "Shows whether the candidate connects the model to the business decision."
+    },
+    {
+      "title": "Forgetting that logistic regression's boundary is linear",
+      "explanation": "Despite the curved sigmoid, the boundary $x^\\top\\beta = c$ is a hyperplane. Curved boundaries need transformed features or interactions.",
+      "interviewerSignal": "Confusing the S-curve with a nonlinear boundary is a classic junior mistake."
+    },
+    {
+      "title": "Being surprised by huge coefficients",
+      "explanation": "With perfectly separable data (often caused by a leaky feature or tiny samples), the unregularized MLE diverges. Regularization (default L2 in scikit-learn's LogisticRegression) keeps coefficients finite, but the real fix may be to remove the leak.",
+      "interviewerSignal": "Linking 'exploding weights' to separation and leakage is a strong signal."
+    }
+  ],
+  "animations": [
+    {
+      "id": "sigmoid-boundary",
+      "title": "From a linear score to a probability to a boundary",
+      "teaches": "Logistic regression is a linear score squashed by a sigmoid; the threshold turns it into a straight decision boundary.",
+      "controls": ["Slider: coefficient β1", "Slider: intercept β0", "Slider: decision threshold", "Toggle 1-D view / 2-D view"],
+      "frames": [
+        "1-D: points of two classes on a number line; a straight line z = β0 + β1·x is drawn.",
+        "The line bends into the sigmoid curve as z is mapped to probability; a horizontal guide at the threshold meets the curve.",
+        "Increasing β1 steepens the S-curve; the boundary point stays at −β0/β1 when the threshold is 0.5.",
+        "2-D: a probability heatmap over the plane with a straight contour at the threshold; moving the threshold slides the line parallel to itself.",
+        "Overlay: misclassified points light up as the threshold moves, with a live confusion matrix."
+      ],
+      "takeaway": "The S-curve lives on the probability axis; the boundary in feature space is still a straight line.",
+      "reducedMotion": "Two static panels: the 1-D sigmoid with threshold, and the 2-D heatmap with the linear boundary."
+    }
+  ],
+  "furtherReading": [
+    { "title": "An Introduction to Statistical Learning, ch. 4: Classification", "url": "https://www.statlearning.com/", "sourceId": "src.islp" },
+    { "title": "scikit-learn: Logistic regression", "url": "https://scikit-learn.org/stable/modules/linear_model.html#logistic-regression", "sourceId": "src.sklearn-docs" },
+    { "title": "OpenIntro Statistics, ch. 9.5: Introduction to logistic regression", "url": "https://www.openintro.org/book/os/", "sourceId": "src.openintro-stats" },
+    { "title": "Google ML Crash Course: Logistic regression", "url": "https://developers.google.com/machine-learning/crash-course", "sourceId": "src.google-ml-crash-course" }
+  ],
+  "sources": ["src.islp", "src.esl", "src.sklearn-docs", "src.openintro-stats", "src.google-ml-crash-course"],
+  "versionNotes": [
+    { "tool": "scikit-learn", "version": "1.9.1", "checkedAt": "2026-11-29", "note": "Checked on the stable API page. LogisticRegression applies L2 regularization by default (C=1.0); set penalty=None for the plain MLE." }
+  ],
+  "needsReview": [],
+  "lastReviewedAt": "2026-11-29"
+}
