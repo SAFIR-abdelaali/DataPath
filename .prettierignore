@@ -1,0 +1,9 @@
+.next
+node_modules
+package-lock.json
+content/curriculum.json
+content/sources.md
+content/**/*.mdx
+playwright-report
+test-results
+content/**/*.json

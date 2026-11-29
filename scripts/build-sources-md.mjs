@@ -27,13 +27,14 @@ Link health is checked by \`npm run validate:content -- --links\` (401/403/406/4
 - Version-sensitive facts are pinned per module in \`module.json > versionNotes\`.
 `;
 const done = new Set();
-for (const [type, title] of groups) {
+for (const [, title] of groups) {
   if (done.has(title)) continue;
   const rows = sources.filter((s) => groups.find(([t]) => t === s.type)?.[1] === title);
   if (!rows.length) continue;
   done.add(title);
   md += `\n## ${title}\n\n| ID | Source | License | Usage | Accessed | Why trusted |\n|---|---|---|---|---|---|\n`;
-  for (const s of rows) md += `| \`${s.id}\` | [${cell(s.title)}](${s.url}) (${cell(s.publisher)}) | ${cell(s.license)} | ${s.usage} | ${s.accessedAt} | ${cell(s.trust)} |\n`;
+  for (const s of rows)
+    md += `| \`${s.id}\` | [${cell(s.title)}](${s.url}) (${cell(s.publisher)}) | ${cell(s.license)} | ${s.usage} | ${s.accessedAt} | ${cell(s.trust)} |\n`;
 }
 writeFileSync(new URL("../content/sources.md", import.meta.url), md);
 console.log(`sources.md: ${sources.length} sources`);
