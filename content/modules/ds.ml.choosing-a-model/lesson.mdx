@@ -1,0 +1,180 @@
+---
+moduleId: ds.ml.choosing-a-model
+title: "Choosing a Model: The Classical ML Atlas"
+readingMinutes: 25
+updatedAt: "2026-11-29"
+---
+
+## The question behind every model question
+
+You have now met the main classical models one at a time. Interviews, and real projects, rarely ask
+"explain random forests" in isolation. They ask: *Given this data and this goal, what would you use,
+and why not the alternatives?* This module is the map that connects every model you have studied.
+It is organized around one idea: **a model is a set of assumptions**, and the right model is the one
+whose assumptions match your data and your constraints.
+
+## Every model is a bet: inductive bias
+
+No learning algorithm generalizes without assumptions. Each one bets on a different kind of
+structure:
+
+- **Linear and logistic regression** bet that effects add up with fixed weights (after whatever
+  features you engineer).
+- **Naive Bayes** bets that features are independent within each class.
+- **LDA and QDA** bet that each class is a Gaussian cloud.
+- **kNN** bets that nearby points, under your metric, share labels.
+- **SVMs** bet that a wide margin under a good similarity kernel generalizes.
+- **Trees** bet on axis-aligned, piecewise-constant structure.
+- **Forests and boosting** bet that many trees, averaged or added, can approximate almost anything
+  tabular.
+- **Gaussian processes** bet on smoothness, as encoded by a kernel.
+
+The **no free lunch** theorem makes this precise: averaged over all possible problems, every
+algorithm performs the same. A model wins only on problems that fit its bet. So "which model is
+best?" has no answer until you say what the data looks like.
+
+<Animation id="decision-boundary-gallery" />
+
+Play with the gallery. On linearly separable data, logistic regression is nearly perfect and
+everything else is wasted flexibility. On concentric circles, linear models fail and kernel SVMs,
+kNN and tree ensembles shine. With 30 training points, flexible models produce noisy boundaries
+while simple ones stay stable. With label noise, deep trees and small-k kNN chase mistakes. The
+"best" model changes with every setting.
+
+## Step 1: write down the constraints before you look at accuracy
+
+Many model decisions are settled before training starts:
+
+1. **What is the output?** A class, a probability, a number, a ranking, a count, a forecast?
+2. **Do you need explanations?** Regulators, doctors and credit decisions often need reasons per
+   decision. That favors intrinsically interpretable models, or strongly constrained ones.
+3. **Do you need calibrated probabilities?** If decisions use $p \times \text{value}$, you need
+   probabilities you can trust. Logistic regression gives them by default; others need calibration.
+4. **Will you extrapolate?** Tree models and kNN predict within the range of the training targets.
+   Linear models and GLMs extend a functional form.
+5. **Latency, memory, retraining frequency, budget.** A 2 ms latency limit or a phone deployment can
+   rule out large ensembles or kernel SVMs.
+6. **How much data, of what kind?** Rows, features, sparsity, categorical cardinality, missing
+   values, text or images.
+
+<Animation id="model-decision-tree" />
+
+## Step 2: always pair a baseline with a strong candidate
+
+A **baseline** is a simple, well-understood model: predict the mean or the majority class, then a
+regularized linear or logistic model. It tells you how hard the problem is, catches pipeline bugs
+(if a complex model barely beats the mean, something is wrong), and sets the bar that complexity must
+clear.
+
+A **strong candidate** is the model most likely to win given the data. For tabular data that is
+almost always **gradient boosting** (XGBoost, LightGBM or CatBoost) with early stopping, with a
+**random forest** as the forgiving alternative when tuning time is short.
+
+The final decision weighs **the gap** between them against **the costs** of the complex model:
+explainability, latency, maintenance and risk. A 0.5% gain that needs a black box in a regulated
+setting may not be worth it. A 5% gain in fraud recall almost certainly is.
+
+## The atlas
+
+<ModelCompare ids={["linear-regression", "ridge-regression", "lasso-regression", "logistic-regression", "naive-bayes", "lda", "qda", "knn", "svm", "decision-tree", "random-forest", "gradient-boosting", "xgboost", "lightgbm", "catboost", "gaussian-process"]} />
+
+The comparison tables in this module put every model on the same dimensions: boundary shape, key
+assumption, data size sweet spot, interpretability, scaling needs, probability quality,
+extrapolation, and main hyperparameters. Read them along two axes.
+
+**Flexibility vs stability.** From least to most flexible: linear models, Naive Bayes and LDA, QDA,
+shallow trees, SVMs and kNN, forests, boosting. More flexible models need more data and more care
+(regularization, early stopping, validation). On small data, the stable end usually wins.
+
+**Glass box vs black box.** Linear models, shallow trees and Naive Bayes explain themselves. Forests,
+boosting and kernel SVMs need post-hoc tools (SHAP, permutation importance, partial dependence),
+which *approximate* the model's behavior rather than reveal it.
+
+## Situation by situation
+
+Each case below gives a baseline, a strong candidate, and the reason for the pairing.
+
+**Tabular, thousands to millions of rows, mixed types (the most common case).** Baseline:
+regularized logistic or linear regression. Strong: gradient boosting with early stopping. Use
+CatBoost if many high-cardinality categoricals, LightGBM if the data is huge or training time is
+tight. Boosting captures thresholds and interactions automatically, and the baseline measures what
+that is worth.
+
+**Small data that must be explained.** Logistic regression with sensible binning or splines, or a
+shallow tree. If accuracy matters, monotone-constrained shallow boosting is a middle ground.
+
+**Text with few labels.** Multinomial or complement Naive Bayes on TF-IDF, then a linear SVM or
+logistic regression. With thousands of labels or hard semantics, a fine-tuned transformer. Generative
+models learn fast from tiny data, and discriminative models win as data grows.
+
+**Far more features than rows** (genomics, wide sparse data). Lasso or elastic net, or a linear SVM.
+Regularization is mandatory, and sparsity helps interpretation.
+
+**Small, dense, smooth nonlinear boundaries.** An RBF SVM, or a Gaussian process if you need
+uncertainty. Both are strong at thousands of rows and impractical at millions.
+
+**Need to extrapolate.** A linear model or GLM with a defensible form, or a hybrid (parametric trend
+plus boosting on residuals). Never trust a tree ensemble outside its training range.
+
+**Counts and rates.** Poisson or negative binomial GLMs, or boosting with a Poisson or Tweedie
+objective.
+
+**Images, audio and raw text at scale.** This is where classical models stop. They need hand-made
+features, while deep networks learn them. Even then, a pretrained network as a feature extractor
+plus a logistic regression is a strong, cheap baseline. The deep learning track picks up here.
+
+## Unsupervised choices
+
+For clustering, the question is **what shape do you expect the clusters to have?**
+
+- Spherical blobs of similar size → k-means.
+- Overlapping ellipses with uncertain membership → Gaussian mixtures.
+- Arbitrary shapes with noise → DBSCAN (or HDBSCAN when densities vary).
+- Nested structure, or an unknown number of clusters, on small data → hierarchical clustering.
+
+For dimensionality reduction:
+
+- Linear compression and denoising → PCA.
+- Visualizing local structure → t-SNE or UMAP. Never read their global distances or cluster sizes
+  literally.
+
+Validate clusters against something that matters, such as stability under resampling or business
+meaning, not only an internal score like silhouette.
+
+## Comparing models fairly
+
+A model comparison is itself an experiment, and it can be done badly.
+
+1. **Same folds for every model.** Then look at *paired* fold-by-fold differences.
+2. **Tune inside the training data.** Use nested CV or a separate validation set, and touch the test
+   set once.
+3. **Respect structure.** Time-based splits for temporal data, and grouped splits when the same
+   customer appears in many rows.
+4. **Compare on the decision metric.** Expected cost at the operating threshold, calibration and
+   log loss, not only AUC.
+5. **Treat small gaps as noise** unless they exceed the fold-to-fold variation. The second worked
+   example shows a 0.004 AUC "win" that is smaller than its own standard deviation.
+
+## The interview angle
+
+When asked "which model would you use?", a strong answer has four parts:
+
+1. **Clarify the data and constraints**: size, types, explainability, probabilities, latency,
+   extrapolation.
+2. **Name a baseline and why.**
+3. **Name a strong candidate and why it fits this data**, including the specific assumption that
+   matches.
+4. **Say how you would decide**: fair validation, the business metric, the cost of complexity, and
+   what you would monitor.
+
+Mention what would change your mind ("if we needed per-decision reasons, I'd constrain the boosting
+model or stay with logistic regression"). That shows judgment, which is what the question is
+testing.
+
+## Summary
+
+- Every model encodes assumptions (inductive bias). No model wins everywhere.
+- Write down constraints first: output type, explanations, probabilities, extrapolation, latency, data size.
+- Always pair a simple baseline with a strong candidate, and decide on the gap versus the cost of complexity.
+- For tabular data: boosting as the strong candidate, a forest as the forgiving one, logistic or linear as the baseline.
+- Compare fairly: same folds, nested tuning, the right split structure, the business metric, and skepticism about tiny gaps.

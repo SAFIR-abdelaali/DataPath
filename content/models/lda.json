@@ -1,0 +1,114 @@
+{
+  "aliases": [
+    "LDA",
+    "Fisher's linear discriminant"
+  ],
+  "needsReview": [],
+  "id": "lda",
+  "name": "Linear Discriminant Analysis",
+  "moduleId": "ds.ml.discriminant-analysis",
+  "family": "probabilistic",
+  "tasks": [
+    "classification",
+    "dimensionality-reduction"
+  ],
+  "paradigm": "supervised",
+  "type": "parametric",
+  "approach": "generative",
+  "oneLiner": "Models each class as a Gaussian with a shared covariance matrix, which gives linear boundaries.",
+  "intuition": "Classes are equally shaped clouds in different places; the boundary is where two clouds are equally likely.",
+  "howItWorks": "1. Estimate class means, priors and one pooled covariance matrix.\n2. Score classes with linear discriminant functions.\n3. Optionally project onto at most K−1 discriminant directions for visualization or reduction.",
+  "objective": {
+    "name": "Discriminant function",
+    "latex": "\\delta_k(x) = x^\\top\\Sigma^{-1}\\mu_k - \\tfrac{1}{2}\\mu_k^\\top\\Sigma^{-1}\\mu_k + \\log \\pi_k",
+    "symbols": [
+      {
+        "symbol": "\\mu_k",
+        "meaning": "mean of class k"
+      },
+      {
+        "symbol": "\\Sigma",
+        "meaning": "shared covariance"
+      },
+      {
+        "symbol": "\\pi_k",
+        "meaning": "class prior"
+      }
+    ],
+    "intuition": "Linear in x because the quadratic terms cancel when covariance is shared."
+  },
+  "decisionBoundary": "Linear (hyperplanes between classes).",
+  "assumptions": [
+    "Gaussian class-conditional distributions",
+    "Equal covariance across classes"
+  ],
+  "hyperparameters": [
+    {
+      "name": "shrinkage",
+      "effect": "Regularizes the covariance estimate",
+      "whenIncreased": "More stable with few samples or many features"
+    }
+  ],
+  "strengths": [
+    "Closed form and fast",
+    "Data-efficient when assumptions hold",
+    "Doubles as supervised dimensionality reduction",
+    "Stable when classes are well separated (where logistic regression can diverge)"
+  ],
+  "weaknesses": [
+    "Sensitive to non-Gaussian features and outliers",
+    "Equal-covariance assumption limits flexibility"
+  ],
+  "whenToUse": [
+    "Continuous, roughly Gaussian features",
+    "Small samples with well-separated classes",
+    "Supervised projection for visualization"
+  ],
+  "whenToAvoid": [
+    "Binary or heavily skewed features",
+    "Classes with very different spreads (use QDA)"
+  ],
+  "ratings": {
+    "interpretability": 4,
+    "accuracyOnTabular": 2,
+    "trainingSpeed": 5,
+    "predictionSpeed": 5,
+    "smallDataFriendliness": 4,
+    "highDimensionality": 3,
+    "robustnessToOutliers": 2,
+    "easeOfTuning": 5
+  },
+  "practical": {
+    "needsFeatureScaling": false,
+    "handlesMissingNatively": false,
+    "handlesCategoricalNatively": false,
+    "outputsCalibratedProbabilities": "roughly",
+    "canExtrapolate": true,
+    "trainingComplexity": "O(n p^2 + p^3)",
+    "predictionComplexity": "O(p · classes) per row"
+  },
+  "comparesWith": [
+    {
+      "modelId": "logistic-regression",
+      "difference": "Same linear form, but logistic regression does not assume Gaussian features and is more robust when that fails."
+    },
+    {
+      "modelId": "qda",
+      "difference": "QDA gives each class its own covariance, giving quadratic boundaries at the cost of many more parameters."
+    },
+    {
+      "modelId": "naive-bayes",
+      "difference": "Gaussian NB ignores correlations (diagonal covariance); LDA models them through a shared covariance."
+    }
+  ],
+  "interviewQuestions": [
+    "LDA vs logistic regression?",
+    "Why is the LDA boundary linear?",
+    "LDA vs PCA for dimensionality reduction?"
+  ],
+  "sourceRefs": [
+    "src.islp",
+    "src.esl",
+    "src.sklearn-docs"
+  ]
+}

@@ -1,0 +1,113 @@
+{
+  "aliases": [
+    "GP",
+    "kriging"
+  ],
+  "needsReview": [],
+  "id": "gaussian-process",
+  "name": "Gaussian Process",
+  "moduleId": "ds.ml.gaussian-processes",
+  "family": "kernel",
+  "tasks": [
+    "regression",
+    "classification"
+  ],
+  "paradigm": "supervised",
+  "type": "non-parametric",
+  "approach": "discriminative",
+  "oneLiner": "A distribution over functions defined by a kernel, giving predictions with calibrated uncertainty.",
+  "intuition": "Before seeing data, imagine all smooth functions the kernel allows; data pins down the function near observations and leaves uncertainty elsewhere.",
+  "howItWorks": "1. Choose a kernel (e.g. RBF plus noise) encoding smoothness assumptions.\n2. Condition the Gaussian prior on observed data to get a posterior mean and variance at new points.\n3. Fit kernel hyperparameters by maximizing the marginal likelihood.",
+  "objective": {
+    "name": "Posterior predictive",
+    "latex": "\\mu_* = K_*^\\top(K + \\sigma^2 I)^{-1}y, \\quad \\sigma_*^2 = k_{**} - K_*^\\top(K + \\sigma^2 I)^{-1}K_*",
+    "symbols": [
+      {
+        "symbol": "K",
+        "meaning": "kernel matrix of training points"
+      },
+      {
+        "symbol": "K_*",
+        "meaning": "kernel between training and test points"
+      },
+      {
+        "symbol": "\\sigma^2",
+        "meaning": "noise variance"
+      }
+    ],
+    "intuition": "Mean interpolates the data; variance shrinks near observed points."
+  },
+  "decisionBoundary": "Smooth functions shaped by the kernel.",
+  "assumptions": [
+    "The kernel captures the function's smoothness and structure",
+    "Gaussian noise (for exact regression)"
+  ],
+  "hyperparameters": [
+    {
+      "name": "kernel length scale",
+      "effect": "How quickly correlation decays with distance",
+      "whenIncreased": "Smoother, slower-varying functions"
+    },
+    {
+      "name": "noise level",
+      "effect": "Observation noise variance",
+      "whenIncreased": "Smoother fit, wider intervals"
+    }
+  ],
+  "strengths": [
+    "Principled uncertainty estimates",
+    "Excellent with small data",
+    "Kernel composition encodes prior knowledge; core of Bayesian optimization"
+  ],
+  "weaknesses": [
+    "O(n^3) training and O(n^2) memory; impractical beyond about 10k points without approximations",
+    "Struggles in high dimensions"
+  ],
+  "whenToUse": [
+    "Small datasets where uncertainty matters",
+    "Bayesian optimization of expensive functions (hyperparameter tuning, experiments)",
+    "Spatial and temporal interpolation"
+  ],
+  "whenToAvoid": [
+    "Large datasets without sparse approximations",
+    "Many features"
+  ],
+  "ratings": {
+    "interpretability": 3,
+    "accuracyOnTabular": 2,
+    "trainingSpeed": 1,
+    "predictionSpeed": 2,
+    "smallDataFriendliness": 5,
+    "highDimensionality": 2,
+    "robustnessToOutliers": 2,
+    "easeOfTuning": 3
+  },
+  "practical": {
+    "needsFeatureScaling": true,
+    "handlesMissingNatively": false,
+    "handlesCategoricalNatively": false,
+    "outputsCalibratedProbabilities": "yes",
+    "canExtrapolate": false,
+    "trainingComplexity": "O(n^3)",
+    "predictionComplexity": "O(n) for the mean and O(n^2) for the variance per point"
+  },
+  "comparesWith": [
+    {
+      "modelId": "svm",
+      "difference": "Both are kernel methods; a GP is probabilistic and gives uncertainty, while an SVM gives a margin-based decision."
+    },
+    {
+      "modelId": "linear-regression",
+      "difference": "Bayesian linear regression is a GP with a linear kernel."
+    }
+  ],
+  "interviewQuestions": [
+    "What is a Gaussian process?",
+    "Why are GPs used in Bayesian optimization?",
+    "Why don't GPs scale?"
+  ],
+  "sourceRefs": [
+    "src.esl",
+    "src.sklearn-docs"
+  ]
+}

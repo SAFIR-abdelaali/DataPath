@@ -1,0 +1,101 @@
+{
+  "aliases": [
+    "agglomerative clustering",
+    "dendrogram clustering"
+  ],
+  "needsReview": [],
+  "id": "hierarchical-clustering",
+  "name": "Hierarchical (Agglomerative) Clustering",
+  "moduleId": "ds.ml.clustering",
+  "family": "clustering",
+  "tasks": [
+    "clustering"
+  ],
+  "paradigm": "unsupervised",
+  "type": "non-parametric",
+  "approach": "neither",
+  "oneLiner": "Repeatedly merges the closest clusters, producing a dendrogram that can be cut at any level.",
+  "intuition": "Start with every point alone and keep merging the two nearest groups; the merge history is a family tree.",
+  "howItWorks": "1. Treat each point as a cluster.\n2. Merge the two clusters closest under a linkage rule (single, complete, average, Ward).\n3. Repeat until one cluster remains.\n4. Cut the dendrogram at a height or a number of clusters.",
+  "objective": {
+    "name": "Ward linkage merge cost",
+    "latex": "\\Delta(A,B) = \\frac{|A||B|}{|A|+|B|}\\lVert\\mu_A - \\mu_B\\rVert^2",
+    "symbols": [
+      {
+        "symbol": "A, B",
+        "meaning": "clusters being merged"
+      }
+    ],
+    "intuition": "Ward merges the pair that least increases within-cluster variance."
+  },
+  "decisionBoundary": "Depends on linkage: single linkage follows chains, Ward makes compact blobs.",
+  "assumptions": [
+    "A meaningful distance and linkage for the data"
+  ],
+  "hyperparameters": [
+    {
+      "name": "linkage",
+      "effect": "How cluster distance is defined",
+      "whenIncreased": "n/a: single = chaining, complete/Ward = compact"
+    },
+    {
+      "name": "n_clusters or distance_threshold",
+      "effect": "Where to cut the tree",
+      "whenIncreased": "Fewer, larger clusters at higher cuts"
+    }
+  ],
+  "strengths": [
+    "No need to fix k in advance; dendrogram shows structure at all scales",
+    "Works with any distance matrix"
+  ],
+  "weaknesses": [
+    "O(n^2) memory and roughly O(n^2)–O(n^3) time",
+    "Greedy merges cannot be undone",
+    "Sensitive to linkage choice"
+  ],
+  "whenToUse": [
+    "Small-to-medium data where nested structure matters (taxonomies, genes)",
+    "Exploring how many clusters exist"
+  ],
+  "whenToAvoid": [
+    "Large datasets (beyond tens of thousands of points)",
+    "When clusters must be revised after early merges (greedy merges are final)"
+  ],
+  "ratings": {
+    "interpretability": 4,
+    "accuracyOnTabular": 2,
+    "trainingSpeed": 2,
+    "predictionSpeed": 3,
+    "smallDataFriendliness": 4,
+    "highDimensionality": 2,
+    "robustnessToOutliers": 2,
+    "easeOfTuning": 3
+  },
+  "practical": {
+    "needsFeatureScaling": true,
+    "handlesMissingNatively": false,
+    "handlesCategoricalNatively": false,
+    "outputsCalibratedProbabilities": "n/a",
+    "canExtrapolate": false,
+    "trainingComplexity": "O(n^2) memory, about O(n^2 log n) to O(n^3) time",
+    "predictionComplexity": "n/a (transductive)"
+  },
+  "comparesWith": [
+    {
+      "modelId": "k-means",
+      "difference": "k-means needs k up front and scales better; hierarchical gives a whole tree of solutions."
+    },
+    {
+      "modelId": "dbscan",
+      "difference": "DBSCAN finds density-based clusters and noise directly."
+    }
+  ],
+  "interviewQuestions": [
+    "Single vs complete vs Ward linkage?",
+    "How do you read a dendrogram?"
+  ],
+  "sourceRefs": [
+    "src.islp",
+    "src.sklearn-docs"
+  ]
+}

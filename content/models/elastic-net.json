@@ -1,0 +1,101 @@
+{
+  "aliases": [
+    "L1+L2 regularized regression"
+  ],
+  "needsReview": [],
+  "id": "elastic-net",
+  "name": "Elastic Net",
+  "moduleId": "ds.ml.regularization",
+  "family": "linear",
+  "tasks": [
+    "regression",
+    "classification"
+  ],
+  "paradigm": "supervised",
+  "type": "parametric",
+  "approach": "discriminative",
+  "oneLiner": "Linear model with a weighted mix of L1 and L2 penalties: sparse like lasso, stable like ridge.",
+  "intuition": "L1 selects features, and the L2 part makes correlated features enter and leave the model together.",
+  "howItWorks": "1. Standardize features.\n2. Minimize loss plus $\\lambda[\\rho\\lVert\\beta\\rVert_1 + \\tfrac{1-\\rho}{2}\\lVert\\beta\\rVert_2^2]$.\n3. Tune $\\lambda$ and the mixing ratio $\\rho$ by cross-validation.",
+  "objective": {
+    "name": "Mixed penalty",
+    "latex": "\\min_\\beta \\tfrac{1}{2n}\\lVert y - X\\beta\\rVert_2^2 + \\lambda\\Big(\\rho\\lVert\\beta\\rVert_1 + \\tfrac{1-\\rho}{2}\\lVert\\beta\\rVert_2^2\\Big)",
+    "symbols": [
+      {
+        "symbol": "\\rho",
+        "meaning": "L1 ratio: 1 is lasso, 0 is ridge"
+      }
+    ],
+    "intuition": "Interpolates between ridge and lasso."
+  },
+  "decisionBoundary": "Hyperplane over the selected features.",
+  "assumptions": [
+    "Linear conditional mean",
+    "Standardized features"
+  ],
+  "hyperparameters": [
+    {
+      "name": "alpha / lambda",
+      "effect": "Overall penalty strength",
+      "whenIncreased": "More shrinkage and sparsity"
+    },
+    {
+      "name": "l1_ratio",
+      "effect": "Mix of L1 vs L2",
+      "whenIncreased": "Toward 1: sparser, more lasso-like"
+    }
+  ],
+  "strengths": [
+    "Sparse yet stable with correlated features",
+    "Handles p > n without the lasso's n-feature limit"
+  ],
+  "weaknesses": [
+    "Two hyperparameters to tune",
+    "Still linear"
+  ],
+  "whenToUse": [
+    "Many correlated features where selection is still wanted, e.g. genomics or text",
+    "When lasso drops useful correlated features arbitrarily"
+  ],
+  "whenToAvoid": [
+    "Strong nonlinearities",
+    "When a single tuning parameter is preferred and ridge suffices"
+  ],
+  "ratings": {
+    "interpretability": 4,
+    "accuracyOnTabular": 3,
+    "trainingSpeed": 4,
+    "predictionSpeed": 5,
+    "smallDataFriendliness": 4,
+    "highDimensionality": 5,
+    "robustnessToOutliers": 2,
+    "easeOfTuning": 4
+  },
+  "practical": {
+    "needsFeatureScaling": true,
+    "handlesMissingNatively": false,
+    "handlesCategoricalNatively": false,
+    "outputsCalibratedProbabilities": "n/a",
+    "canExtrapolate": true,
+    "trainingComplexity": "O(n p) per coordinate-descent pass",
+    "predictionComplexity": "O(nonzero p) per row"
+  },
+  "comparesWith": [
+    {
+      "modelId": "lasso-regression",
+      "difference": "Adds an L2 term so correlated features are kept or dropped as groups."
+    },
+    {
+      "modelId": "ridge-regression",
+      "difference": "Adds an L1 term to get exact zeros."
+    }
+  ],
+  "interviewQuestions": [
+    "When would you pick elastic net over lasso?",
+    "What does l1_ratio control?"
+  ],
+  "sourceRefs": [
+    "src.esl",
+    "src.sklearn-docs"
+  ]
+}

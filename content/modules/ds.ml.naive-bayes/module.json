@@ -1,0 +1,169 @@
+{
+  "moduleId": "ds.ml.naive-bayes",
+  "status": "drafted",
+  "definitions": [
+    {
+      "term": "Naive Bayes classifier",
+      "definition": "A generative classifier that applies Bayes' rule, $P(y \\mid x) \\propto P(y)\\prod_j P(x_j \\mid y)$, under the assumption that features are conditionally independent given the class.",
+      "plain": "Each clue votes for each class independently. Multiply the votes by how common each class is, and pick the winner.",
+      "related": ["Bayes' rule", "generative model", "conditional independence"]
+    },
+    {
+      "term": "Conditional independence (the naive assumption)",
+      "definition": "$P(x_1, \\dots, x_p \\mid y) = \\prod_j P(x_j \\mid y)$: once the class is known, learning one feature tells you nothing more about another.",
+      "plain": "Inside each class, the clues are treated as unrelated to each other, even if they are not.",
+      "related": ["independence", "double counting"]
+    },
+    {
+      "term": "Prior $P(y)$",
+      "definition": "The probability of each class before seeing the features, usually estimated by class frequencies in the training data.",
+      "plain": "How common each class is to begin with.",
+      "related": ["base rate", "posterior"]
+    },
+    {
+      "term": "Likelihood $P(x_j \\mid y)$",
+      "definition": "The probability (or density) of a feature value within a class. Its form defines the variant: Gaussian, multinomial, Bernoulli or categorical.",
+      "plain": "How typical this clue is for members of each class.",
+      "related": ["Gaussian NB", "multinomial NB", "Bernoulli NB"]
+    },
+    {
+      "term": "Generative vs discriminative model",
+      "definition": "A generative model learns $P(x \\mid y)$ and $P(y)$ and derives $P(y \\mid x)$ through Bayes' rule. A discriminative model (e.g. logistic regression) learns $P(y \\mid x)$ or a decision boundary directly.",
+      "plain": "Generative: learn what each class looks like. Discriminative: learn only how to tell them apart.",
+      "related": ["logistic regression", "LDA"]
+    },
+    {
+      "term": "Additive (Laplace) smoothing",
+      "definition": "Adding a pseudo-count $\\alpha$ to every feature-class count, e.g. $\\hat P(w \\mid y) = (N_{wy} + \\alpha)/(N_y + \\alpha V)$, so no probability is ever exactly zero.",
+      "plain": "Pretend you saw every word a little bit, so one unseen word can't veto a whole class.",
+      "related": ["zero-frequency problem", "prior"]
+    },
+    {
+      "term": "Log-space computation",
+      "definition": "Summing log-probabilities instead of multiplying probabilities: $\\log P(y) + \\sum_j \\log P(x_j \\mid y)$, which avoids numerical underflow when there are many features.",
+      "plain": "Add logs instead of multiplying thousands of tiny numbers that would round to zero.",
+      "related": ["underflow", "log-likelihood"]
+    }
+  ],
+  "formulas": [
+    {
+      "name": "Naive Bayes decision rule",
+      "latex": "\\hat y = \\arg\\max_{c} \\; \\log P(y=c) + \\sum_{j=1}^{p} \\log P(x_j \\mid y=c)",
+      "symbols": [
+        { "symbol": "c", "meaning": "a candidate class" },
+        { "symbol": "P(y=c)", "meaning": "class prior" },
+        { "symbol": "P(x_j \\mid y=c)", "meaning": "per-feature likelihood within class c" }
+      ],
+      "intuition": "Every feature adds its own log evidence for or against each class; the class with the most total evidence wins."
+    },
+    {
+      "name": "Multinomial likelihood with smoothing",
+      "latex": "\\hat P(w \\mid y=c) = \\frac{N_{wc} + \\alpha}{N_c + \\alpha V}",
+      "symbols": [
+        { "symbol": "N_{wc}", "meaning": "count of word w in all class-c documents" },
+        { "symbol": "N_c", "meaning": "total word count in class c" },
+        { "symbol": "V", "meaning": "vocabulary size" },
+        { "symbol": "\\alpha", "meaning": "smoothing pseudo-count (scikit-learn default 1.0)" }
+      ],
+      "intuition": "Word frequencies per class, nudged away from zero."
+    },
+    {
+      "name": "Gaussian likelihood",
+      "latex": "P(x_j \\mid y=c) = \\frac{1}{\\sqrt{2\\pi\\sigma_{jc}^2}} \\exp\\!\\left(-\\frac{(x_j - \\mu_{jc})^2}{2\\sigma_{jc}^2}\\right)",
+      "symbols": [
+        { "symbol": "\\mu_{jc}, \\sigma_{jc}^2", "meaning": "mean and variance of feature j within class c" }
+      ],
+      "intuition": "Each continuous feature is modeled as a bell curve per class."
+    }
+  ],
+  "comparisons": [
+    {
+      "title": "Naive Bayes variants",
+      "dimensions": ["Feature type", "Likelihood", "Typical use", "Notes"],
+      "items": [
+        { "name": "Gaussian NB", "values": ["Continuous", "Normal per feature and class", "Sensor or measurement data, quick baselines", "Boundary is quadratic with per-class variances"] },
+        { "name": "Multinomial NB", "values": ["Counts (word counts, TF-IDF works in practice)", "Multinomial over vocabulary", "Text classification", "Linear in log counts; needs smoothing"] },
+        { "name": "Bernoulli NB", "values": ["Binary presence/absence", "Bernoulli per feature", "Short texts, binary flags", "Penalizes absent words explicitly"] },
+        { "name": "Complement NB", "values": ["Counts", "Statistics from all other classes", "Imbalanced text classification", "Often more stable than multinomial on skewed classes"] },
+        { "name": "Categorical NB", "values": ["Categorical", "Categorical per feature", "Tabular categorical data", "One probability table per feature"] }
+      ],
+      "verdict": "Match the likelihood to the data type. For text, start with multinomial or complement NB; for binary flags, Bernoulli; for continuous features, Gaussian (after checking rough per-class normality)."
+    },
+    {
+      "title": "Naive Bayes vs logistic regression",
+      "dimensions": ["Model type", "What is estimated", "Correlated features", "Data needed", "Probabilities"],
+      "items": [
+        { "name": "Naive Bayes", "values": ["Generative", "Class priors and per-feature likelihoods (closed-form counts)", "Double-counted, so overconfident", "Little; converges fast", "Poorly calibrated, often extreme"] },
+        { "name": "Logistic regression", "values": ["Discriminative", "Weights for P(y|x) by optimization", "Weights adjust for correlation", "More; lower error in the limit", "Usually reasonably calibrated"] }
+      ],
+      "verdict": "Naive Bayes is the better bet with very little data or a need for extreme speed; logistic regression usually wins as data grows (Ng & Jordan 2001)."
+    }
+  ],
+  "workedExamples": [
+    {
+      "title": "Scoring an email by hand",
+      "problem": "40% of training emails are spam. Word presence rates: 'free' appears in 50% of spam and 5% of ham; 'meeting' appears in 10% of spam and 40% of ham. An email contains both words. Using only these two features, what is P(spam | email)?",
+      "solution": "Unnormalized scores:\n- Spam: $0.4 \\times 0.5 \\times 0.1 = 0.020$\n- Ham: $0.6 \\times 0.05 \\times 0.4 = 0.012$\n\nNormalize: $P(\\text{spam} \\mid x) = 0.020 / (0.020 + 0.012) = 0.625$.\n\n'Free' multiplies the spam-to-ham ratio by 10 and 'meeting' divides it by 4. Each word contributes its own likelihood ratio, independently."
+    },
+    {
+      "title": "How correlated features make Naive Bayes overconfident",
+      "problem": "Suppose the dataset accidentally contains 'free' twice (two identical columns). Recompute P(spam | email) for the same email.",
+      "solution": "The duplicate feature multiplies its likelihood in again:\n- Spam: $0.4 \\times 0.5 \\times 0.5 \\times 0.1 = 0.010$\n- Ham: $0.6 \\times 0.05 \\times 0.05 \\times 0.4 = 0.0006$\n\n$P(\\text{spam} \\mid x) = 0.010 / 0.0106 \\approx 0.943$.\n\nNothing new was learned, but confidence jumped from 0.63 to 0.94, because the independence assumption counts the same evidence twice. Real text has many correlated words ('free', 'offer', 'win'), which is why Naive Bayes probabilities are pushed toward 0 and 1 even when its rankings are good."
+    },
+    {
+      "title": "The zero-frequency problem",
+      "problem": "In 1,000 training ham emails the word 'crypto' never appears. A new legitimate email mentions it. With Bernoulli NB and no smoothing, what is P(ham | email)? What does $\\alpha = 1$ change?",
+      "solution": "Without smoothing, $\\hat P(\\text{crypto} \\mid \\text{ham}) = 0/1000 = 0$, so the whole ham product is 0 and P(ham | email) = 0, whatever the other words say. One unseen word vetoes the class.\n\nWith Laplace smoothing for a binary feature, $\\hat P = (0 + 1)/(1000 + 2) \\approx 0.001$. Small, but no longer fatal, so the other evidence can still win."
+    }
+  ],
+  "pitfalls": [
+    {
+      "title": "Trusting Naive Bayes probabilities",
+      "explanation": "Because correlated features are double-counted, predicted probabilities are often extreme and poorly calibrated, even when the ranking of examples is good. Calibrate (isotonic or Platt) if probability values drive decisions.",
+      "interviewerSignal": "Distinguishing 'good classifier' from 'good probability estimator' is the expected depth."
+    },
+    {
+      "title": "Forgetting smoothing",
+      "explanation": "A single feature value never seen with a class gives that class zero probability. Always smooth (scikit-learn's default alpha is 1.0) and tune alpha by cross-validation.",
+      "interviewerSignal": "The zero-frequency problem is a classic follow-up."
+    },
+    {
+      "title": "Assuming the independence assumption must hold for NB to work",
+      "explanation": "For classification, NB only needs the *correct class to get the highest score*, not correct probabilities. It often ranks well despite strongly dependent features. It does break down when dependencies systematically favor one class.",
+      "interviewerSignal": "Explaining why a 'wrong' model still classifies well shows real understanding."
+    },
+    {
+      "title": "Using Gaussian NB on heavily skewed or multimodal features",
+      "explanation": "Gaussian NB assumes one bell curve per feature per class. Heavily skewed or multimodal features fit badly. Transform them, bin them, or use kernel density estimates.",
+      "interviewerSignal": "Shows that the 'naive' assumption is not the only assumption."
+    }
+  ],
+  "animations": [
+    {
+      "id": "naive-bayes-evidence",
+      "title": "Evidence adds up, one clue at a time",
+      "teaches": "Naive Bayes multiplies (adds in log space) each feature's likelihood ratio onto the prior, so each clue moves the posterior independently, and duplicated clues double-count.",
+      "controls": ["Toggle words on/off in a sample email", "Slider: spam prior", "Button: duplicate a word feature", "Slider: smoothing alpha"],
+      "frames": [
+        "A horizontal 'log-odds' track starts at the prior position (40% spam).",
+        "Turning on 'free' slides the marker right by log(10); 'meeting' slides it left by log(4); the posterior probability gauge updates.",
+        "Each active word appears as an arrow of its own length along the track; their sum is the final position.",
+        "Duplicating 'free' adds a second identical arrow and the gauge jumps toward 94%, highlighted as 'same evidence counted twice'.",
+        "An unseen word with alpha = 0 sends the ham side to minus infinity; raising alpha shrinks that arrow to a finite size."
+      ],
+      "takeaway": "Each feature adds its own log likelihood ratio, which is fast and robust for ranking but overconfident when features are correlated.",
+      "reducedMotion": "Static log-odds track with labeled arrows for the prior, 'free', 'meeting', and the duplicated feature."
+    }
+  ],
+  "furtherReading": [
+    { "title": "scikit-learn: Naive Bayes", "url": "https://scikit-learn.org/stable/modules/naive_bayes.html", "sourceId": "src.sklearn-docs" },
+    { "title": "An Introduction to Statistical Learning, ch. 4.4: Generative models for classification", "url": "https://www.statlearning.com/", "sourceId": "src.islp" },
+    { "title": "Ng & Jordan (2001): On Discriminative vs. Generative Classifiers", "url": "https://papers.nips.cc/paper_files/paper/2001/hash/7b7a53e239400a13bd6be6c91c4f6c4e-Abstract.html", "sourceId": "src.ng-jordan-2001" }
+  ],
+  "sources": ["src.sklearn-docs", "src.islp", "src.esl", "src.ng-jordan-2001"],
+  "versionNotes": [
+    { "tool": "scikit-learn", "version": "1.9.1", "checkedAt": "2026-11-29", "note": "MultinomialNB/BernoulliNB/ComplementNB/CategoricalNB alpha defaults to 1.0. Docs describe NB as a decent classifier but a bad estimator." }
+  ],
+  "needsReview": [],
+  "lastReviewedAt": "2026-11-29"
+}

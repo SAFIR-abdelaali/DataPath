@@ -1,0 +1,100 @@
+{
+  "aliases": [
+    "LOF"
+  ],
+  "needsReview": [],
+  "id": "local-outlier-factor",
+  "name": "Local Outlier Factor",
+  "moduleId": "ds.ml.anomaly-detection",
+  "family": "anomaly-detection",
+  "tasks": [
+    "anomaly-detection"
+  ],
+  "paradigm": "unsupervised",
+  "type": "non-parametric",
+  "approach": "neither",
+  "oneLiner": "Scores how much less dense a point's neighborhood is than its neighbors' neighborhoods.",
+  "intuition": "A point is suspicious if it lives in a sparser spot than the points around it.",
+  "howItWorks": "1. Find each point's k nearest neighbors.\n2. Compute local reachability density.\n3. LOF = average ratio of neighbors' density to the point's density; values well above 1 are outliers.",
+  "objective": {
+    "name": "LOF score",
+    "latex": "\\mathrm{LOF}_k(x) = \\frac{1}{|N_k(x)|}\\sum_{o \\in N_k(x)} \\frac{\\mathrm{lrd}_k(o)}{\\mathrm{lrd}_k(x)}",
+    "symbols": [
+      {
+        "symbol": "\\mathrm{lrd}_k",
+        "meaning": "local reachability density"
+      }
+    ],
+    "intuition": "About 1 for typical points; much greater than 1 for outliers."
+  },
+  "decisionBoundary": "Threshold on a local density ratio.",
+  "assumptions": [
+    "Distances are meaningful (scaled, moderate dimension)"
+  ],
+  "hyperparameters": [
+    {
+      "name": "n_neighbors",
+      "effect": "Neighborhood size",
+      "whenIncreased": "Smoother, more global density comparison"
+    },
+    {
+      "name": "contamination",
+      "effect": "Expected anomaly share",
+      "whenIncreased": "More points flagged"
+    }
+  ],
+  "strengths": [
+    "Finds local anomalies in data with varying densities",
+    "Score is relative and easy to explain (about 1 means typical)"
+  ],
+  "weaknesses": [
+    "kNN cost on large data",
+    "Degrades in high dimensions",
+    "Needs scaling"
+  ],
+  "whenToUse": [
+    "Clustered data where 'outlier' is relative to the local neighborhood",
+    "Small-to-medium, low-dimensional, scaled data"
+  ],
+  "whenToAvoid": [
+    "Very large datasets without a neighbor index",
+    "High-dimensional data where distances concentrate"
+  ],
+  "ratings": {
+    "interpretability": 3,
+    "accuracyOnTabular": 2,
+    "trainingSpeed": 2,
+    "predictionSpeed": 2,
+    "smallDataFriendliness": 3,
+    "highDimensionality": 2,
+    "robustnessToOutliers": 4,
+    "easeOfTuning": 3
+  },
+  "practical": {
+    "needsFeatureScaling": true,
+    "handlesMissingNatively": false,
+    "handlesCategoricalNatively": false,
+    "outputsCalibratedProbabilities": "no",
+    "canExtrapolate": false,
+    "trainingComplexity": "O(n^2) brute force; better with an index",
+    "predictionComplexity": "O(n p) per query (novelty mode)"
+  },
+  "comparesWith": [
+    {
+      "modelId": "isolation-forest",
+      "difference": "Isolation forest is faster and scales better; LOF is better for local density anomalies."
+    },
+    {
+      "modelId": "knn",
+      "difference": "LOF is built on k-nearest-neighbor distances."
+    }
+  ],
+  "interviewQuestions": [
+    "What does an LOF score of 3 mean?",
+    "LOF vs isolation forest?"
+  ],
+  "sourceRefs": [
+    "src.sklearn-docs",
+    "src.esl"
+  ]
+}

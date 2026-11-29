@@ -1,0 +1,138 @@
+[
+  {
+    "id": "ds.ml.svm.q01",
+    "moduleId": "ds.ml.svm",
+    "type": "single",
+    "stem": "Which training points determine a trained SVM's decision boundary?",
+    "options": [
+      { "id": "a", "text": "All training points, weighted equally", "isCorrect": false, "explanation": "That is closer to OLS or kNN. Points safely outside the margin have zero dual weight in an SVM." },
+      { "id": "b", "text": "Only the support vectors: points on or inside the margin, or misclassified", "isCorrect": true, "explanation": "Only points with nonzero dual coefficients $\\alpha_i$ appear in $f(x) = \\sum \\alpha_i y_i K(x_i, x) + b$." },
+      { "id": "c", "text": "The class centroids", "isCorrect": false, "explanation": "Centroid-based classifiers exist, but an SVM's boundary depends on the hardest boundary points, not on averages." },
+      { "id": "d", "text": "The points farthest from the boundary", "isCorrect": false, "explanation": "It is the reverse. The closest and violating points matter, and far ones do not." }
+    ],
+    "explanation": "SVM solutions are sparse in the data: only support vectors carry weight. Moving any other point (without crossing the margin) leaves the boundary unchanged.",
+    "difficulty": 1,
+    "tags": ["svm", "support-vectors", "definitions"],
+    "estimatedSeconds": 30,
+    "sourceRefs": ["src.islp", "src.esl"]
+  },
+  {
+    "id": "ds.ml.svm.q02",
+    "moduleId": "ds.ml.svm",
+    "type": "single",
+    "stem": "A linear SVM has $w = (3, 4)$. What is the width of its margin?",
+    "options": [
+      { "id": "a", "text": "0.2", "isCorrect": false, "explanation": "That is $1/\\lVert w \\rVert$, the distance from the boundary to *one* margin edge. The full width is twice that." },
+      { "id": "b", "text": "0.4", "isCorrect": true, "explanation": "$\\lVert w \\rVert = 5$, and the margin width is $2/\\lVert w \\rVert = 0.4$." },
+      { "id": "c", "text": "5", "isCorrect": false, "explanation": "That is $\\lVert w \\rVert$ itself. A larger norm means a *narrower* margin." },
+      { "id": "d", "text": "10", "isCorrect": false, "explanation": "That is $2\\lVert w \\rVert$, which inverts the relationship." }
+    ],
+    "explanation": "With the canonical scaling $y_i f(x_i) \\ge 1$, the margin width is $2/\\lVert w \\rVert$. Minimizing $\\lVert w \\rVert$ maximizes the margin.",
+    "difficulty": 2,
+    "tags": ["svm", "margin", "calculation"],
+    "estimatedSeconds": 45,
+    "sourceRefs": ["src.esl", "src.islp"]
+  },
+  {
+    "id": "ds.ml.svm.q03",
+    "moduleId": "ds.ml.svm",
+    "type": "single",
+    "stem": "You increase $C$ in a soft-margin SVM from 0.01 to 100. What typically happens?",
+    "options": [
+      { "id": "a", "text": "The margin widens and more violations are tolerated", "isCorrect": false, "explanation": "That describes *decreasing* C. C is the price of violations, so raising it makes the model stricter." },
+      { "id": "b", "text": "The margin narrows and the boundary bends to classify more training points correctly, lowering bias and raising variance", "isCorrect": true, "explanation": "High C makes violations expensive, so the optimizer sacrifices margin width to fit the training data." },
+      { "id": "c", "text": "Nothing changes because C only affects training speed", "isCorrect": false, "explanation": "C directly changes the objective and therefore the solution." },
+      { "id": "d", "text": "The kernel switches from linear to RBF", "isCorrect": false, "explanation": "The kernel is a separate choice. C does not change it." }
+    ],
+    "explanation": "C acts like an inverse regularization strength ($\\lambda = 1/(2C)$ in the hinge-loss form). Large C overfits more easily.",
+    "difficulty": 2,
+    "tags": ["svm", "regularization", "hyperparameters"],
+    "estimatedSeconds": 45,
+    "sourceRefs": ["src.sklearn-docs", "src.islp"]
+  },
+  {
+    "id": "ds.ml.svm.q04",
+    "moduleId": "ds.ml.svm",
+    "type": "single",
+    "stem": "An RBF-kernel SVM scores 100% training accuracy and 62% test accuracy, and nearly every training point is a support vector. Which change is most likely to help?",
+    "options": [
+      { "id": "a", "text": "Increase gamma", "isCorrect": false, "explanation": "Larger gamma makes each point's influence even more local, which worsens overfitting." },
+      { "id": "b", "text": "Decrease gamma (and possibly C), tuning both on a log grid with cross-validation", "isCorrect": true, "explanation": "The symptoms point to a very large gamma: each point has become its own island. Smaller gamma smooths the boundary, and smaller C allows a wider margin." },
+      { "id": "c", "text": "Remove feature scaling", "isCorrect": false, "explanation": "RBF distances depend on scale. Removing scaling would make results arbitrary, not better." },
+      { "id": "d", "text": "Add more polynomial features", "isCorrect": false, "explanation": "That adds even more flexibility to a model that is already overfitting." }
+    ],
+    "explanation": "Very high gamma (often with high C) makes an RBF SVM memorize, with almost every point becoming a support vector. Reduce gamma and C together.",
+    "difficulty": 3,
+    "tags": ["svm", "rbf-kernel", "overfitting"],
+    "estimatedSeconds": 60,
+    "sourceRefs": ["src.sklearn-docs", "src.esl"]
+  },
+  {
+    "id": "ds.ml.svm.q05",
+    "moduleId": "ds.ml.svm",
+    "type": "single",
+    "stem": "What does the 'kernel trick' let an SVM do?",
+    "options": [
+      { "id": "a", "text": "Train faster on very large datasets", "isCorrect": false, "explanation": "Kernel SVMs are actually slow on large data, with training cost at least quadratic in n." },
+      { "id": "b", "text": "Fit a linear separator in a high-dimensional feature space using only a similarity function, without computing the features explicitly", "isCorrect": true, "explanation": "The dual and the predictions depend only on inner products, which a kernel $K(x, x') = \\phi(x)^\\top\\phi(x')$ provides directly." },
+      { "id": "c", "text": "Output calibrated probabilities", "isCorrect": false, "explanation": "Kernels change the boundary's shape, not the output type. Probabilities still need Platt scaling." },
+      { "id": "d", "text": "Select the most important features automatically", "isCorrect": false, "explanation": "Kernels do not do feature selection. An RBF kernel uses all features through distances." }
+    ],
+    "explanation": "Kernels replace inner products with similarities, which gives nonlinear boundaries in the original space at the cost of computing pairwise kernel values.",
+    "difficulty": 2,
+    "tags": ["svm", "kernel-trick"],
+    "estimatedSeconds": 45,
+    "sourceRefs": ["src.esl", "src.islp"]
+  },
+  {
+    "id": "ds.ml.svm.q06",
+    "moduleId": "ds.ml.svm",
+    "type": "multi",
+    "stem": "Which statements correctly compare a linear SVM with logistic regression? Select all that apply.",
+    "options": [
+      { "id": "a", "text": "Both learn a linear decision boundary with an L2 penalty in their standard forms", "isCorrect": true, "explanation": "Both are regularized linear models. They differ only in the loss." },
+      { "id": "b", "text": "Hinge loss is exactly zero for points correctly classified beyond the margin, while log loss is never exactly zero", "isCorrect": true, "explanation": "That is why SVM solutions are sparse in support vectors, while every point keeps some influence in logistic regression." },
+      { "id": "c", "text": "Logistic regression directly outputs probabilities; an SVM outputs signed distances that need calibration", "isCorrect": true, "explanation": "Log loss comes from a likelihood, which gives probabilities. Hinge loss does not." },
+      { "id": "d", "text": "Linear SVMs typically achieve far higher accuracy than logistic regression", "isCorrect": false, "explanation": "In practice the two usually perform similarly on linear problems." }
+    ],
+    "explanation": "Linear SVM = hinge loss + L2. Logistic regression = log loss + L2. Accuracy is usually similar, and they differ in sparsity and in probability output.",
+    "difficulty": 3,
+    "tags": ["svm", "logistic-regression", "loss-functions"],
+    "estimatedSeconds": 75,
+    "sourceRefs": ["src.esl", "src.islp"]
+  },
+  {
+    "id": "ds.ml.svm.q07",
+    "moduleId": "ds.ml.svm",
+    "type": "single",
+    "stem": "You have 4 million rows of dense tabular data and need a nonlinear classifier. Why is an exact RBF-kernel SVM a poor choice, and what would you use instead?",
+    "options": [
+      { "id": "a", "text": "RBF SVMs cannot represent nonlinear boundaries", "isCorrect": false, "explanation": "They represent nonlinear boundaries very well. The issue is computational." },
+      { "id": "b", "text": "Training cost grows at least quadratically with the number of rows, so it is impractical; use gradient boosting, or a linear SVM on approximate kernel features (Nyström or random Fourier features)", "isCorrect": true, "explanation": "Kernel SVMs work with pairwise similarities, which is infeasible at millions of rows. Boosting or kernel approximations scale." },
+      { "id": "c", "text": "SVMs require categorical features", "isCorrect": false, "explanation": "SVMs work on numeric, scaled features. Categoricals must be encoded." },
+      { "id": "d", "text": "There would be too few support vectors", "isCorrect": false, "explanation": "With big noisy data the problem is usually too *many* support vectors, which also makes prediction slow." }
+    ],
+    "explanation": "Kernel SVMs are excellent at small-to-medium scale. At millions of rows, choose scalable alternatives.",
+    "difficulty": 4,
+    "tags": ["svm", "scalability", "model-choice"],
+    "estimatedSeconds": 60,
+    "sourceRefs": ["src.sklearn-docs", "src.esl"]
+  },
+  {
+    "id": "ds.ml.svm.q08",
+    "moduleId": "ds.ml.svm",
+    "type": "single",
+    "stem": "An SVM with `probability=True` sometimes gives P(class A) = 0.45 for a point it classifies as class A. What explains this?",
+    "options": [
+      { "id": "a", "text": "A bug in the library", "isCorrect": false, "explanation": "It is documented behavior, not a bug." },
+      { "id": "b", "text": "Probabilities come from Platt scaling fitted with internal cross-validation, separately from the decision function, so the two can disagree near the boundary", "isCorrect": true, "explanation": "The class comes from the sign of the decision value, while the probability comes from a separately fitted calibration model. Near zero they can disagree." },
+      { "id": "c", "text": "The kernel was not positive semi-definite", "isCorrect": false, "explanation": "An invalid kernel causes optimization problems, not this specific mismatch." },
+      { "id": "d", "text": "The features were scaled", "isCorrect": false, "explanation": "Scaling is recommended and does not cause this mismatch." }
+    ],
+    "explanation": "SVMs do not produce probabilities natively. Platt scaling adds them after the fact (expensively), and it can be inconsistent with predict(). Calibrate deliberately, or use a probabilistic model if probabilities are central.",
+    "difficulty": 4,
+    "tags": ["svm", "calibration", "platt-scaling"],
+    "estimatedSeconds": 60,
+    "sourceRefs": ["src.sklearn-docs", "src.islp"]
+  }
+]

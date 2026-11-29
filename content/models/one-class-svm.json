@@ -1,0 +1,100 @@
+{
+  "aliases": [
+    "OCSVM"
+  ],
+  "needsReview": [],
+  "id": "one-class-svm",
+  "name": "One-Class SVM",
+  "moduleId": "ds.ml.anomaly-detection",
+  "family": "anomaly-detection",
+  "tasks": [
+    "anomaly-detection"
+  ],
+  "paradigm": "unsupervised",
+  "type": "non-parametric",
+  "approach": "neither",
+  "oneLiner": "Learns a kernel boundary that encloses most of the normal data; points outside are anomalies.",
+  "intuition": "Draw a flexible fence around where the normal data lives.",
+  "howItWorks": "1. Map data with a kernel (usually RBF).\n2. Find a boundary separating most data from the origin in feature space, allowing a fraction ν outside.\n3. Points outside the boundary are flagged.",
+  "objective": {
+    "name": "nu parameter role",
+    "latex": "\\nu \\approx \\text{upper bound on the fraction of training outliers}",
+    "symbols": [
+      {
+        "symbol": "\\nu",
+        "meaning": "between 0 and 1"
+      }
+    ],
+    "intuition": "ν trades a tight fence against flagging training points."
+  },
+  "decisionBoundary": "Smooth, kernel-shaped enclosure.",
+  "assumptions": [
+    "Training data is (mostly) normal",
+    "Scaled features; suitable kernel"
+  ],
+  "hyperparameters": [
+    {
+      "name": "nu",
+      "effect": "Fraction of allowed outliers",
+      "whenIncreased": "Tighter boundary; more points flagged"
+    },
+    {
+      "name": "gamma",
+      "effect": "RBF reach",
+      "whenIncreased": "More wiggly boundary"
+    }
+  ],
+  "strengths": [
+    "Flexible boundaries",
+    "Works for novelty detection with clean normal data"
+  ],
+  "weaknesses": [
+    "Sensitive to gamma, nu and scaling",
+    "Does not scale to large n"
+  ],
+  "whenToUse": [
+    "Novelty detection with a clean sample of normal behavior",
+    "Small-to-medium dense data with a smooth normal region"
+  ],
+  "whenToAvoid": [
+    "Large datasets",
+    "Contaminated training data"
+  ],
+  "ratings": {
+    "interpretability": 2,
+    "accuracyOnTabular": 2,
+    "trainingSpeed": 2,
+    "predictionSpeed": 3,
+    "smallDataFriendliness": 3,
+    "highDimensionality": 3,
+    "robustnessToOutliers": 3,
+    "easeOfTuning": 2
+  },
+  "practical": {
+    "needsFeatureScaling": true,
+    "handlesMissingNatively": false,
+    "handlesCategoricalNatively": false,
+    "outputsCalibratedProbabilities": "no",
+    "canExtrapolate": false,
+    "trainingComplexity": "Between O(n^2) and O(n^3)",
+    "predictionComplexity": "O(#SV · p) per point"
+  },
+  "comparesWith": [
+    {
+      "modelId": "svm",
+      "difference": "Same kernel machinery applied to one class instead of separating two."
+    },
+    {
+      "modelId": "isolation-forest",
+      "difference": "Isolation forest is faster, needs no scaling and has fewer sensitive knobs."
+    }
+  ],
+  "interviewQuestions": [
+    "Novelty vs outlier detection?",
+    "What does nu control?"
+  ],
+  "sourceRefs": [
+    "src.sklearn-docs",
+    "src.esl"
+  ]
+}

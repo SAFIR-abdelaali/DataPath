@@ -1,0 +1,110 @@
+{
+  "aliases": [
+    "PCA"
+  ],
+  "needsReview": [],
+  "id": "pca",
+  "name": "Principal Component Analysis",
+  "moduleId": "ds.ml.dimensionality-reduction",
+  "family": "dimensionality-reduction",
+  "tasks": [
+    "dimensionality-reduction"
+  ],
+  "paradigm": "unsupervised",
+  "type": "parametric",
+  "approach": "neither",
+  "oneLiner": "Finds orthogonal directions of maximum variance and projects the data onto the top few.",
+  "intuition": "Rotate the data cloud so its longest axis comes first, then keep only the axes that carry most of the spread.",
+  "howItWorks": "1. Center (and usually standardize) the data.\n2. Compute the SVD of X (or eigenvectors of the covariance matrix).\n3. Keep the top k components; project the data onto them.\n4. Choose k from the explained-variance curve.",
+  "objective": {
+    "name": "Variance maximization",
+    "latex": "w_1 = \\arg\\max_{\\lVert w\\rVert=1} \\operatorname{Var}(Xw) = \\text{top eigenvector of } \\tfrac{1}{n}X^\\top X",
+    "symbols": [
+      {
+        "symbol": "w_1",
+        "meaning": "first principal direction"
+      }
+    ],
+    "intuition": "Each next component maximizes remaining variance while staying orthogonal."
+  },
+  "decisionBoundary": "n/a; a linear projection.",
+  "assumptions": [
+    "Directions of large variance are the interesting ones",
+    "Linear structure",
+    "Features scaled comparably"
+  ],
+  "hyperparameters": [
+    {
+      "name": "n_components",
+      "effect": "Dimensions kept",
+      "whenIncreased": "More variance retained, less compression"
+    },
+    {
+      "name": "whiten",
+      "effect": "Rescale components to unit variance",
+      "whenIncreased": "n/a"
+    }
+  ],
+  "strengths": [
+    "Fast, deterministic, invertible (approximately)",
+    "Removes correlation; denoises",
+    "Interpretable loadings"
+  ],
+  "weaknesses": [
+    "Only linear structure",
+    "Variance is not the same as relevance to a target",
+    "Sensitive to scaling and outliers"
+  ],
+  "whenToUse": [
+    "Compression and decorrelation before modeling",
+    "Visualization of linear structure",
+    "Noise reduction"
+  ],
+  "whenToAvoid": [
+    "Nonlinear manifolds (use UMAP or t-SNE for visualization)",
+    "When low-variance directions carry the signal"
+  ],
+  "ratings": {
+    "interpretability": 4,
+    "accuracyOnTabular": 3,
+    "trainingSpeed": 5,
+    "predictionSpeed": 5,
+    "smallDataFriendliness": 4,
+    "highDimensionality": 5,
+    "robustnessToOutliers": 2,
+    "easeOfTuning": 5
+  },
+  "practical": {
+    "needsFeatureScaling": true,
+    "handlesMissingNatively": false,
+    "handlesCategoricalNatively": false,
+    "outputsCalibratedProbabilities": "n/a",
+    "canExtrapolate": true,
+    "trainingComplexity": "O(min(n p^2, n^2 p)); randomized SVD is faster",
+    "predictionComplexity": "O(p k) per point"
+  },
+  "comparesWith": [
+    {
+      "modelId": "tsne",
+      "difference": "t-SNE preserves local neighborhoods nonlinearly for visualization, but it is not a reusable projection and distorts global distances."
+    },
+    {
+      "modelId": "umap",
+      "difference": "UMAP is nonlinear, faster than t-SNE, preserves more global structure, and can transform new points."
+    },
+    {
+      "modelId": "lda",
+      "difference": "LDA finds directions that separate classes (supervised); PCA finds directions of variance (unsupervised)."
+    }
+  ],
+  "interviewQuestions": [
+    "Explain PCA intuitively.",
+    "How do you choose the number of components?",
+    "Why standardize before PCA?"
+  ],
+  "sourceRefs": [
+    "src.islp",
+    "src.esl",
+    "src.sklearn-docs"
+  ]
+}

@@ -1,0 +1,177 @@
+---
+moduleId: ds.ml.svm
+title: Support Vector Machines and Kernels
+readingMinutes: 20
+updatedAt: "2026-11-29"
+---
+
+## Many lines separate the data. Which one is best?
+
+If two classes can be separated by a straight line, there are usually infinitely many such lines.
+Logistic regression picks one by maximizing likelihood. A support vector machine asks a more
+geometric question: **which separating line stays as far as possible from the nearest points of
+either class?** The intuition is that a boundary with a wide safety margin is less likely to be
+fooled by small changes in new data.
+
+That one idea, the maximum margin, plus a second one, kernels, made SVMs the leading general-purpose
+classifier of the late 1990s and 2000s. Today boosted trees and neural networks usually win on
+accuracy, but SVMs remain the cleanest way to understand margins, regularization through geometry,
+and kernels. Those three ideas run through modern ML.
+
+## The maximum-margin classifier
+
+Write the boundary as $w^\top x + b = 0$ with labels $y \in \{-1, +1\}$. Scale $w$ and $b$ so the
+closest points satisfy $y_i(w^\top x_i + b) = 1$. Then the margin, the width of the empty street
+around the boundary, is $2/\lVert w \rVert$. Maximizing the margin is the same as **minimizing
+$\lVert w \rVert$**:
+
+$$
+\min_{w,b} \tfrac{1}{2}\lVert w\rVert^2 \quad \text{s.t. } y_i(w^\top x_i + b) \ge 1 \text{ for all } i
+$$
+
+<Animation id="svm-margin" />
+
+The striking property: **the solution is determined only by the points touching the margin**, the
+*support vectors*. Delete or move any other point (as long as it stays outside the street) and the
+boundary does not change. That is very different from logistic regression or OLS, where every point
+pulls on the fit.
+
+## Soft margins: real data overlaps
+
+Real classes overlap and contain outliers, so perfect separation is impossible or unwise. The
+**soft-margin SVM** gives each point a slack $\xi_i$ that measures how far it violates the margin,
+and pays $C$ per unit of violation:
+
+$$
+\min_{w,b,\xi} \tfrac{1}{2}\lVert w\rVert^2 + C\sum_i \xi_i \quad \text{s.t. } y_i(w^\top x_i + b) \ge 1 - \xi_i,\;\; \xi_i \ge 0
+$$
+
+$C$ is the regularization dial, and it runs in the **opposite** direction to the usual λ:
+
+- **Large $C$**: violations are expensive, so the margin narrows to fit training points (low bias,
+  high variance).
+- **Small $C$**: violations are cheap, so the margin stays wide and some points are left inside it
+  (higher bias, lower variance).
+
+### The same thing, written as a loss
+
+Rearranged, the soft-margin problem is exactly
+
+$$
+\sum_i \max\big(0,\; 1 - y_i f(x_i)\big) + \lambda\lVert w\rVert^2
+$$
+
+**hinge loss plus an L2 penalty**. This places SVMs in the same family as logistic regression, which
+is log loss plus a penalty. The difference is in the loss's shape:
+
+- Hinge loss is **exactly zero** for points correctly classified beyond the margin, so those points
+  have no influence. That is the source of sparsity in support vectors.
+- Log loss is never quite zero, so every point keeps a little influence, and the model gets
+  probabilities in return.
+
+In practice, linear SVMs and logistic regression usually perform about the same. The choice comes
+down to whether you need probabilities (logistic) and whether you will use kernels (SVM).
+
+## The kernel trick
+
+A linear boundary cannot separate a ring of points from the disk inside it. But add the feature
+$z = x_1^2 + x_2^2$, and in 3-D the disk sits low and the ring sits high, so a flat plane separates
+them. Back in 2-D, that plane appears as a circle.
+
+<Animation id="kernel-lift" />
+
+Adding features explicitly gets expensive fast: a degree-3 polynomial of 100 features has about
+177,000 terms. The **kernel trick** avoids the explicit features entirely. The SVM's dual problem
+and its predictions use the data only through inner products $x_i^\top x_j$. Replace each inner
+product with a **kernel** $K(x_i, x_j)$ that equals an inner product in some feature space, and
+you fit a linear separator in that space without ever computing it:
+
+$$
+f(x) = \sum_{i \in \text{SV}} \alpha_i y_i K(x_i, x) + b
+$$
+
+A prediction is a **weighted vote of similarities to the support vectors**. Common kernels:
+
+- **Linear** $x^\top x'$: the plain SVM.
+- **Polynomial** $(\gamma x^\top x' + r)^d$: interactions up to degree $d$.
+- **RBF (Gaussian)** $\exp(-\gamma\lVert x - x'\rVert^2)$: corresponds to an *infinite-dimensional*
+  feature space. It is the default nonlinear choice. $\gamma$ sets how quickly similarity fades with
+  distance.
+
+The worked example shows $\gamma$ at work: at squared distance 4, similarity is 0.82 with
+$\gamma = 0.05$ but effectively zero with $\gamma = 5$. Large $\gamma$ means each point influences
+only its immediate neighborhood, so the boundary wraps tightly around training points. $C$ and
+$\gamma$ interact, and must be tuned **together** on a logarithmic grid with cross-validation.
+
+A kernel is valid when it corresponds to an inner product in some space (mathematically, it must
+produce positive semi-definite similarity matrices). The kernel idea itself goes far beyond SVMs: it
+drives Gaussian processes, kernel ridge regression and kernel PCA. The intuition that "a good
+similarity function is a model" also connects to kNN and to embeddings.
+
+## Practical realities
+
+- **Scale your features.** The margin and the RBF distances both depend on scale.
+- **Training cost.** Kernel SVM training grows at least quadratically with the number of rows. Tens
+  of thousands of rows is comfortable, millions is not. Linear SVMs (solved in the primal) scale to
+  millions of sparse rows.
+- **Prediction cost** grows with the number of support vectors times the number of features.
+- **No native probabilities.** The output is a signed distance. Platt scaling (a logistic regression
+  on the scores) adds probabilities. In scikit-learn it runs an internal five-fold cross-validation,
+  so it is slow, and the probabilities can disagree with the predicted class near the boundary.
+- **Multiclass** is handled by combining binary SVMs: one-vs-one in scikit-learn's `SVC`, or
+  one-vs-rest.
+- **Regression**: SVR fits a tube of width $\varepsilon$ and penalizes only points outside it.
+
+## SVMs next to other models
+
+<ModelCompare ids={["svm", "logistic-regression", "knn", "random-forest", "gradient-boosting", "gaussian-process"]} />
+
+- **Versus logistic regression**: same linear family with different losses. Hinge loss gives sparsity
+  and margins, log loss gives probabilities.
+- **Versus kNN**: both rely on similarity. An RBF SVM compresses the training set into weighted
+  support vectors and learns how much each one matters. kNN keeps everything and weights neighbors
+  equally.
+- **Versus tree ensembles**: on large tabular data with mixed types, boosting usually wins and needs
+  no scaling. SVMs shine on small-to-medium, dense, well-scaled data with smooth nonlinear
+  boundaries.
+- **Versus Gaussian processes**: both are kernel methods. GPs are probabilistic, giving uncertainty
+  estimates, but cost $O(n^3)$.
+
+### When to use it
+
+- Small-to-medium datasets (up to tens of thousands of rows) with complex but smooth boundaries.
+- High-dimensional data with relatively few samples, for example genomics or text with a linear SVM.
+- When a margin-based, outlier-tolerant boundary is wanted and probabilities are not needed.
+
+### When to avoid it
+
+- Very large datasets with a kernel (use linear SVMs, kernel approximations, or boosting).
+- When you need calibrated probabilities or easily explained coefficients.
+- Messy tabular data with many categorical features and missing values (trees handle these with
+  less work).
+
+## The interview angle
+
+"Explain SVMs" → find the separating hyperplane with the maximum margin. Soft margins allow
+violations at cost C. Equivalently, minimize hinge loss plus an L2 penalty. Only support vectors
+determine the solution, and kernels give nonlinear boundaries by replacing inner products with
+similarity functions.
+
+Follow-ups:
+
+- *What are support vectors?* Points on or inside the margin (or misclassified), the only ones with
+  nonzero dual weight.
+- *What do C and gamma do?* C is the penalty on violations (inverse regularization). Gamma is the
+  reach of the RBF kernel. Large values of either increase variance.
+- *What is the kernel trick?* Computing inner products in a high-dimensional feature space through a
+  kernel function, without computing the features.
+- *SVM or logistic regression?* Similar for linear problems. Logistic regression for probabilities,
+  SVM with kernels for smooth nonlinear boundaries on moderate-size data.
+
+## Summary
+
+- SVMs maximize the margin $2/\lVert w\rVert$ between the classes, and only support vectors matter.
+- Soft margins trade violations against width through C. This is hinge loss plus an L2 penalty.
+- Kernels give nonlinear boundaries via similarity functions, with RBF as the default.
+- Scale features, tune C and gamma together, and beware quadratic-or-worse training cost.
+- No native probabilities. Calibrate with Platt scaling if needed.

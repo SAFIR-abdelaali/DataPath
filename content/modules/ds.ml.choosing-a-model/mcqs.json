@@ -1,0 +1,139 @@
+[
+  {
+    "id": "ds.ml.choosing-a-model.q01",
+    "moduleId": "ds.ml.choosing-a-model",
+    "type": "single",
+    "stem": "What does the 'no free lunch' theorem imply for model selection?",
+    "options": [
+      { "id": "a", "text": "The most complex model available is always the safest choice", "isCorrect": false, "explanation": "Complex models win only when their flexibility matches the problem and there is enough data. Otherwise they overfit." },
+      { "id": "b", "text": "No algorithm is best across all problems; a model wins only where its assumptions fit the data", "isCorrect": true, "explanation": "Averaged over all possible problems, all learners perform equally. Advantage comes from matching inductive bias to the problem." },
+      { "id": "c", "text": "Free, open-source models perform worse than commercial ones", "isCorrect": false, "explanation": "The theorem has nothing to do with pricing or licensing." },
+      { "id": "d", "text": "Model choice does not matter in practice", "isCorrect": false, "explanation": "It matters a lot on any *specific* problem. The theorem only says no choice is universally best." }
+    ],
+    "explanation": "No free lunch is why model selection starts from the data and the assumptions, and why empirical comparison is necessary.",
+    "difficulty": 1,
+    "tags": ["model-selection", "no-free-lunch", "inductive-bias"],
+    "estimatedSeconds": 30,
+    "sourceRefs": ["src.esl", "src.islp"]
+  },
+  {
+    "id": "ds.ml.choosing-a-model.q02",
+    "moduleId": "ds.ml.choosing-a-model",
+    "type": "single",
+    "stem": "A hospital wants to predict 30-day readmission from 800 patient records with 25 features, and clinicians must see why each patient was flagged. Which pairing is the most sensible starting point?",
+    "options": [
+      { "id": "a", "text": "A deep neural network, explained afterwards with SHAP", "isCorrect": false, "explanation": "800 rows is far too little for a deep net to beat simpler models, and post-hoc explanations are approximations." },
+      { "id": "b", "text": "Baseline: regularized logistic regression; candidate: a shallow tree or monotone-constrained shallow boosting", "isCorrect": true, "explanation": "Small data favors low-variance models, and clinicians need explanations. The candidate tests whether some nonlinearity helps without losing auditability." },
+      { "id": "c", "text": "kNN with k = 1", "isCorrect": false, "explanation": "1-NN has very high variance on small data, and 'this patient resembles patient #412' is a weak clinical explanation." },
+      { "id": "d", "text": "An RBF SVM with a large C", "isCorrect": false, "explanation": "It is hard to explain, gives no native probabilities, and a large C risks overfitting 800 rows." }
+    ],
+    "explanation": "Constraints (small n, explanations required) point to interpretable, low-variance models first, with a constrained flexible candidate to measure what nonlinearity is worth.",
+    "difficulty": 2,
+    "tags": ["model-selection", "interpretability", "small-data"],
+    "estimatedSeconds": 60,
+    "sourceRefs": ["src.islp", "src.google-rules-of-ml"]
+  },
+  {
+    "id": "ds.ml.choosing-a-model.q03",
+    "moduleId": "ds.ml.choosing-a-model",
+    "type": "single",
+    "stem": "Five-fold CV gives model A a mean AUC of 0.861 (fold SD 0.006) and model B 0.857 (fold SD 0.005). Model B is 7× cheaper to train and easier to maintain. What is the most defensible conclusion?",
+    "options": [
+      { "id": "a", "text": "Model A is clearly better and must be chosen", "isCorrect": false, "explanation": "The 0.004 gap is smaller than the fold-to-fold variation, so the evidence that A is better is weak." },
+      { "id": "b", "text": "The gap is within noise, so check paired fold differences and, if inconclusive, decide on cost, robustness and maintainability; B is likely the better choice", "isCorrect": true, "explanation": "Paired comparison on the same folds is the right test. With an unclear gap, operational factors should decide." },
+      { "id": "c", "text": "Average the two models' scores and report 0.859", "isCorrect": false, "explanation": "Averaging metrics answers nothing about which model to deploy." },
+      { "id": "d", "text": "Rerun CV with different seeds until A wins clearly", "isCorrect": false, "explanation": "Repeating until you get the result you want is p-hacking for model selection." }
+    ],
+    "explanation": "Treat small metric gaps with statistical care, and let costs and risks break ties.",
+    "difficulty": 3,
+    "tags": ["model-selection", "cross-validation", "statistical-comparison"],
+    "estimatedSeconds": 60,
+    "sourceRefs": ["src.esl", "src.islp"]
+  },
+  {
+    "id": "ds.ml.choosing-a-model.q04",
+    "moduleId": "ds.ml.choosing-a-model",
+    "type": "single",
+    "stem": "A pricing team needs to predict demand at prices 30% above anything in the historical data. Which model family is most dangerous here?",
+    "options": [
+      { "id": "a", "text": "A log-log linear regression of demand on price", "isCorrect": false, "explanation": "It extrapolates along an explicit elasticity form. That is risky, but it is at least a stated, checkable assumption." },
+      { "id": "b", "text": "A gradient-boosted tree ensemble", "isCorrect": true, "explanation": "Trees predict averages of seen targets, so beyond the highest observed price the prediction goes flat and silently ignores further price effects." },
+      { "id": "c", "text": "A Poisson GLM with a log link", "isCorrect": false, "explanation": "GLMs extend their functional form, which is more appropriate (though still needs care) than a flat tree prediction." },
+      { "id": "d", "text": "All models extrapolate equally well", "isCorrect": false, "explanation": "Model families differ sharply in out-of-range behavior. This is a key selection criterion." }
+    ],
+    "explanation": "Tree-based models (and kNN) cannot extrapolate. When the decision depends on out-of-range inputs, prefer models with an explicit, defensible form, or collect data in that range.",
+    "difficulty": 3,
+    "tags": ["model-selection", "extrapolation", "trees"],
+    "estimatedSeconds": 45,
+    "sourceRefs": ["src.islp", "src.esl"]
+  },
+  {
+    "id": "ds.ml.choosing-a-model.q05",
+    "moduleId": "ds.ml.choosing-a-model",
+    "type": "multi",
+    "stem": "Which practices make a comparison between candidate models fair? Select all that apply.",
+    "options": [
+      { "id": "a", "text": "Evaluate all models on the same CV folds and compare paired differences", "isCorrect": true, "explanation": "Shared folds remove split-to-split noise from the comparison." },
+      { "id": "b", "text": "Tune hyperparameters inside the training folds (nested CV or a separate validation set)", "isCorrect": true, "explanation": "Tuning on the evaluation data inflates the most-tuned model's score." },
+      { "id": "c", "text": "Use time-based or grouped splits when rows are temporal or repeated per entity", "isCorrect": true, "explanation": "Random splits leak information across time or across the same customer, inflating flexible models most." },
+      { "id": "d", "text": "Give the more complex model extra tuning rounds on the test set because it has more hyperparameters", "isCorrect": false, "explanation": "The test set must stay untouched until the end. Tuning on it invalidates the comparison." }
+    ],
+    "explanation": "Same folds, nested tuning, structure-respecting splits, and an untouched test set are the basics of a fair comparison.",
+    "difficulty": 3,
+    "tags": ["model-selection", "validation", "leakage"],
+    "estimatedSeconds": 60,
+    "sourceRefs": ["src.esl", "src.sklearn-docs"]
+  },
+  {
+    "id": "ds.ml.choosing-a-model.q06",
+    "moduleId": "ds.ml.choosing-a-model",
+    "type": "single",
+    "stem": "Your dataset has 20,000 genes (features) measured on 300 patients, and you must predict a disease subtype and identify a short list of relevant genes. What is the most suitable starting model?",
+    "options": [
+      { "id": "a", "text": "Unregularized logistic regression on all genes", "isCorrect": false, "explanation": "With p far above n it overfits completely and has no unique solution without regularization." },
+      { "id": "b", "text": "L1 or elastic-net penalized logistic regression", "isCorrect": true, "explanation": "Strong regularization handles p much greater than n, and the L1 part selects a sparse gene list. Elastic net keeps groups of correlated genes together." },
+      { "id": "c", "text": "kNN on all 20,000 features", "isCorrect": false, "explanation": "The curse of dimensionality makes neighborhoods meaningless, and kNN gives no gene list." },
+      { "id": "d", "text": "QDA", "isCorrect": false, "explanation": "QDA needs a full 20,000 × 20,000 covariance matrix per class, which is impossible to estimate from 300 samples." }
+    ],
+    "explanation": "When p far exceeds n, sparse regularized linear models are the standard starting point. They control variance and give an interpretable feature list.",
+    "difficulty": 3,
+    "tags": ["model-selection", "high-dimensional", "regularization"],
+    "estimatedSeconds": 60,
+    "sourceRefs": ["src.esl", "src.islp"]
+  },
+  {
+    "id": "ds.ml.choosing-a-model.q07",
+    "moduleId": "ds.ml.choosing-a-model",
+    "type": "single",
+    "stem": "Customer data clearly forms two crescent-shaped (moon) groups plus scattered noise points. Which clustering method fits best?",
+    "options": [
+      { "id": "a", "text": "k-means with k = 2", "isCorrect": false, "explanation": "k-means produces convex clusters split by a straight boundary, so it cuts across the crescents." },
+      { "id": "b", "text": "DBSCAN", "isCorrect": true, "explanation": "Density-based clustering follows arbitrary shapes and labels sparse points as noise instead of forcing them into a cluster." },
+      { "id": "c", "text": "PCA", "isCorrect": false, "explanation": "PCA reduces dimensions. It does not cluster." },
+      { "id": "d", "text": "A Gaussian mixture with spherical covariances", "isCorrect": false, "explanation": "Spherical Gaussians cannot represent crescent shapes and will split or merge them badly." }
+    ],
+    "explanation": "Pick clustering methods by expected cluster shape: convex blobs → k-means or GMM; arbitrary shapes with noise → DBSCAN or HDBSCAN.",
+    "difficulty": 2,
+    "tags": ["model-selection", "clustering", "dbscan"],
+    "estimatedSeconds": 45,
+    "sourceRefs": ["src.sklearn-docs", "src.islp"]
+  },
+  {
+    "id": "ds.ml.choosing-a-model.q08",
+    "moduleId": "ds.ml.choosing-a-model",
+    "type": "ordering",
+    "stem": "An interviewer asks: 'Which model would you use for this problem?' Order these parts of a strong answer.",
+    "options": [
+      { "id": "a", "text": "Propose a strong candidate whose assumptions fit the data, and say why", "isCorrect": true, "explanation": "Once the baseline is set, name the model expected to win and the specific match between its bias and the data." },
+      { "id": "b", "text": "Clarify the data and constraints: size, types, need for explanations or probabilities, latency, extrapolation", "isCorrect": true, "explanation": "This comes first, because constraints prune the options before accuracy is considered." },
+      { "id": "c", "text": "Explain how you would decide: fair validation, the business metric, the cost of complexity, monitoring", "isCorrect": true, "explanation": "This comes last: it shows you would choose on evidence and keep checking after deployment." },
+      { "id": "d", "text": "Name a simple baseline and what it will tell you", "isCorrect": true, "explanation": "A baseline calibrates difficulty and catches pipeline bugs. It comes right after clarifying constraints." }
+    ],
+    "correctOrder": ["b", "d", "a", "c"],
+    "explanation": "Constraints → baseline → strong candidate → decision process. Naming what would change your mind is a bonus that shows judgment.",
+    "difficulty": 2,
+    "tags": ["model-selection", "interview-strategy"],
+    "estimatedSeconds": 60,
+    "sourceRefs": ["src.google-rules-of-ml", "src.islp"]
+  }
+]

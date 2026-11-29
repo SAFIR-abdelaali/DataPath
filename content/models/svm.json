@@ -1,0 +1,118 @@
+{
+  "aliases": [
+    "SVM",
+    "SVC",
+    "SVR",
+    "maximum-margin classifier"
+  ],
+  "needsReview": [],
+  "id": "svm",
+  "name": "Support Vector Machine",
+  "moduleId": "ds.ml.svm",
+  "family": "kernel",
+  "tasks": [
+    "classification",
+    "regression"
+  ],
+  "paradigm": "supervised",
+  "type": "non-parametric",
+  "approach": "discriminative",
+  "oneLiner": "Finds the maximum-margin separator, using kernels for nonlinear boundaries.",
+  "intuition": "Draw the widest possible street between the classes; only the points touching the street decide where it goes.",
+  "howItWorks": "1. Standardize features.\n2. Solve the soft-margin problem (hinge loss + L2), usually in the dual with a kernel.\n3. Keep the support vectors (nonzero dual weights).\n4. Predict with the sign of $\\sum_i \\alpha_i y_i K(x_i, x) + b$.",
+  "objective": {
+    "name": "Soft-margin objective",
+    "latex": "\\min_{w,b} \\tfrac{1}{2}\\lVert w\\rVert^2 + C\\sum_i \\max\\big(0, 1 - y_i(w^\\top x_i + b)\\big)",
+    "symbols": [
+      {
+        "symbol": "C",
+        "meaning": "penalty on margin violations"
+      }
+    ],
+    "intuition": "Wide margin plus a price for each violation."
+  },
+  "decisionBoundary": "Linear, or any smooth nonlinear shape through kernels (RBF, polynomial).",
+  "assumptions": [
+    "Features are scaled so distances and margins are meaningful",
+    "A good kernel captures the true similarity"
+  ],
+  "hyperparameters": [
+    {
+      "name": "C",
+      "effect": "Penalty on violations",
+      "whenIncreased": "Narrower margin; lower bias, higher variance"
+    },
+    {
+      "name": "gamma (RBF)",
+      "effect": "Reach of each point's influence",
+      "whenIncreased": "More local and wiggly; overfits at high values"
+    },
+    {
+      "name": "kernel",
+      "effect": "Similarity function",
+      "whenIncreased": "n/a; linear for sparse high-dimensional data, RBF as the nonlinear default"
+    }
+  ],
+  "strengths": [
+    "Strong on small-to-medium dense data with complex boundaries",
+    "Effective in high dimensions",
+    "Sparse solution (support vectors); robust margin"
+  ],
+  "weaknesses": [
+    "Kernel training at least quadratic in n",
+    "No native probabilities",
+    "Needs scaling and joint tuning of C and gamma"
+  ],
+  "whenToUse": [
+    "Up to tens of thousands of rows with nonlinear structure",
+    "High-dimensional, few-sample data (linear SVM)"
+  ],
+  "whenToAvoid": [
+    "Millions of rows with a kernel",
+    "When probabilities or explanations are needed"
+  ],
+  "ratings": {
+    "interpretability": 2,
+    "accuracyOnTabular": 3,
+    "trainingSpeed": 2,
+    "predictionSpeed": 3,
+    "smallDataFriendliness": 4,
+    "highDimensionality": 4,
+    "robustnessToOutliers": 3,
+    "easeOfTuning": 2
+  },
+  "practical": {
+    "needsFeatureScaling": true,
+    "handlesMissingNatively": false,
+    "handlesCategoricalNatively": false,
+    "outputsCalibratedProbabilities": "no",
+    "canExtrapolate": false,
+    "trainingComplexity": "Between O(n^2) and O(n^3) for kernel SVMs; about O(n p) for linear SVMs",
+    "predictionComplexity": "O(#SV · p) per row"
+  },
+  "comparesWith": [
+    {
+      "modelId": "logistic-regression",
+      "difference": "Same linear family with log loss instead of hinge; gives probabilities, and usually similar accuracy."
+    },
+    {
+      "modelId": "knn",
+      "difference": "Both use similarity, but SVMs weight a sparse set of support vectors instead of polling every neighbor."
+    },
+    {
+      "modelId": "gaussian-process",
+      "difference": "Also a kernel method, probabilistic with uncertainty estimates, at O(n^3) cost."
+    }
+  ],
+  "interviewQuestions": [
+    "What are support vectors?",
+    "What do C and gamma do?",
+    "Explain the kernel trick.",
+    "SVM vs logistic regression?"
+  ],
+  "sourceRefs": [
+    "src.islp",
+    "src.esl",
+    "src.sklearn-docs"
+  ]
+}

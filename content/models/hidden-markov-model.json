@@ -1,0 +1,108 @@
+{
+  "aliases": [
+    "HMM"
+  ],
+  "needsReview": [],
+  "id": "hidden-markov-model",
+  "name": "Hidden Markov Model",
+  "moduleId": "ds.ml.probabilistic-models",
+  "family": "latent-variable",
+  "tasks": [
+    "density-estimation",
+    "classification"
+  ],
+  "paradigm": "unsupervised",
+  "type": "parametric",
+  "approach": "generative",
+  "oneLiner": "Models sequences as observations emitted by hidden states that follow a Markov chain.",
+  "intuition": "A hidden mood (state) changes over time with some probability, and each mood makes certain observations more likely.",
+  "howItWorks": "1. Define states, transition probabilities, emission distributions and initial probabilities.\n2. Fit with Baum-Welch (EM) on observed sequences.\n3. Use the forward algorithm for sequence likelihood and Viterbi for the most likely state path.",
+  "objective": {
+    "name": "Joint probability",
+    "latex": "P(x_{1:T}, z_{1:T}) = P(z_1)\\prod_{t=2}^{T}P(z_t \\mid z_{t-1})\\prod_{t=1}^{T}P(x_t \\mid z_t)",
+    "symbols": [
+      {
+        "symbol": "z_t",
+        "meaning": "hidden state at time t"
+      },
+      {
+        "symbol": "x_t",
+        "meaning": "observation at time t"
+      }
+    ],
+    "intuition": "The future depends on the present state only."
+  },
+  "decisionBoundary": "n/a; a sequence model over hidden states.",
+  "assumptions": [
+    "Markov property: next state depends only on the current state",
+    "Observations depend only on the current state"
+  ],
+  "hyperparameters": [
+    {
+      "name": "number of states",
+      "effect": "Model capacity",
+      "whenIncreased": "Richer dynamics; risk of overfitting"
+    },
+    {
+      "name": "emission distribution",
+      "effect": "Gaussian, categorical, mixture",
+      "whenIncreased": "n/a; matches the observation type"
+    }
+  ],
+  "strengths": [
+    "Interpretable states and transitions",
+    "Exact inference with dynamic programming",
+    "Good with small sequential data"
+  ],
+  "weaknesses": [
+    "Short memory (first-order Markov)",
+    "EM local optima",
+    "Largely superseded by neural sequence models for rich data"
+  ],
+  "whenToUse": [
+    "Regime detection (markets, user behavior)",
+    "Speech and bioinformatics classics",
+    "Small, interpretable sequence models"
+  ],
+  "whenToAvoid": [
+    "Long-range dependencies",
+    "Large, rich sequence data (use RNNs or transformers)"
+  ],
+  "ratings": {
+    "interpretability": 4,
+    "accuracyOnTabular": 2,
+    "trainingSpeed": 3,
+    "predictionSpeed": 4,
+    "smallDataFriendliness": 4,
+    "highDimensionality": 2,
+    "robustnessToOutliers": 2,
+    "easeOfTuning": 3
+  },
+  "practical": {
+    "needsFeatureScaling": false,
+    "handlesMissingNatively": false,
+    "handlesCategoricalNatively": true,
+    "outputsCalibratedProbabilities": "yes",
+    "canExtrapolate": false,
+    "trainingComplexity": "O(T S^2) per sequence per EM iteration",
+    "predictionComplexity": "O(T S^2) for Viterbi"
+  },
+  "comparesWith": [
+    {
+      "modelId": "gaussian-mixture",
+      "difference": "A GMM has no time dependence; an HMM adds Markov transitions between components."
+    },
+    {
+      "modelId": "rnn",
+      "difference": "RNNs learn rich continuous state with long memory but lose the HMM's interpretability and exact inference."
+    }
+  ],
+  "interviewQuestions": [
+    "What are the three classic HMM problems?",
+    "What does the Viterbi algorithm do?"
+  ],
+  "sourceRefs": [
+    "src.esl",
+    "src.mit-ocw-18-05"
+  ]
+}

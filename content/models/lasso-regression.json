@@ -1,0 +1,105 @@
+{
+  "aliases": [
+    "L1-regularized regression",
+    "least absolute shrinkage and selection operator"
+  ],
+  "needsReview": [],
+  "id": "lasso-regression",
+  "name": "Lasso Regression",
+  "moduleId": "ds.ml.regularization",
+  "family": "linear",
+  "tasks": [
+    "regression"
+  ],
+  "paradigm": "supervised",
+  "type": "parametric",
+  "approach": "discriminative",
+  "oneLiner": "Linear regression with an L1 penalty that can set coefficients exactly to zero, performing feature selection.",
+  "intuition": "The L1 penalty's diamond-shaped constraint has corners on the axes, and the optimum often lands on a corner, which zeroes out features.",
+  "howItWorks": "1. Standardize features.\n2. Minimize squared error plus $\\lambda \\lVert\\beta\\rVert_1$ by coordinate descent.\n3. Choose $\\lambda$ by cross-validation; inspect which coefficients are nonzero.",
+  "objective": {
+    "name": "L1-penalized least squares",
+    "latex": "\\min_\\beta \\tfrac{1}{2n}\\lVert y - X\\beta\\rVert_2^2 + \\lambda \\lVert\\beta\\rVert_1",
+    "symbols": [
+      {
+        "symbol": "\\lVert\\beta\\rVert_1",
+        "meaning": "sum of absolute coefficients"
+      }
+    ],
+    "intuition": "The absolute-value penalty pulls small coefficients all the way to zero."
+  },
+  "decisionBoundary": "Hyperplane using only the selected features.",
+  "assumptions": [
+    "Linear conditional mean",
+    "Only a subset of features truly matters (sparsity)",
+    "Standardized features"
+  ],
+  "hyperparameters": [
+    {
+      "name": "alpha / lambda",
+      "effect": "Penalty strength",
+      "whenIncreased": "More coefficients become exactly zero; higher bias"
+    }
+  ],
+  "strengths": [
+    "Built-in feature selection; sparse, readable models",
+    "Handles p > n",
+    "Fast with coordinate descent"
+  ],
+  "weaknesses": [
+    "Arbitrarily picks one feature from a correlated group",
+    "Selects at most n features when p > n",
+    "Selection can be unstable across samples"
+  ],
+  "whenToUse": [
+    "Many candidate features, few expected to matter",
+    "When a compact, interpretable model is valuable"
+  ],
+  "whenToAvoid": [
+    "Groups of highly correlated useful features (use elastic net)",
+    "Nonlinear relationships"
+  ],
+  "ratings": {
+    "interpretability": 5,
+    "accuracyOnTabular": 3,
+    "trainingSpeed": 4,
+    "predictionSpeed": 5,
+    "smallDataFriendliness": 4,
+    "highDimensionality": 4,
+    "robustnessToOutliers": 2,
+    "easeOfTuning": 4
+  },
+  "practical": {
+    "needsFeatureScaling": true,
+    "handlesMissingNatively": false,
+    "handlesCategoricalNatively": false,
+    "outputsCalibratedProbabilities": "n/a",
+    "canExtrapolate": true,
+    "trainingComplexity": "O(n p) per coordinate-descent pass",
+    "predictionComplexity": "O(nonzero p) per row"
+  },
+  "comparesWith": [
+    {
+      "modelId": "ridge-regression",
+      "difference": "Ridge shrinks all coefficients smoothly and keeps correlated features together; lasso zeroes some out."
+    },
+    {
+      "modelId": "elastic-net",
+      "difference": "Elastic net adds an L2 term so correlated features are selected together."
+    },
+    {
+      "modelId": "linear-regression",
+      "difference": "OLS keeps every feature unpenalized and overfits when features are many."
+    }
+  ],
+  "interviewQuestions": [
+    "Why does L1 produce sparse solutions?",
+    "What happens to lasso with correlated features?",
+    "Lasso vs ridge vs elastic net?"
+  ],
+  "sourceRefs": [
+    "src.islp",
+    "src.esl",
+    "src.sklearn-docs"
+  ]
+}

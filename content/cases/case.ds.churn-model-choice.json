@@ -1,0 +1,145 @@
+{
+  "id": "case.ds.churn-model-choice",
+  "track": "data-scientist",
+  "level": 2,
+  "moduleIds": ["ds.ml.choosing-a-model", "ds.ml.gradient-boosting", "ds.ml.random-forests", "ds.ml.decision-trees", "ds.ml.logistic-regression"],
+  "title": "Picking a Churn Model for a Subscription App",
+  "role": "You are the data scientist supporting the retention team at a subscription fitness app.",
+  "scenario": "The retention team wants to send a discount offer to customers likely to cancel next month. You have **180,000 customers** with **48 features**: usage (workouts per week, last login), billing (plan, price, payment failures), demographics (country, device), and 9 categorical features with high cardinality (e.g. `coach_id` with 2,300 values, `promo_code` with 900). About **8%** of customers churn in a month.\n\nThe offer costs **$15** per customer contacted. A churner who receives it stays with probability **0.35**, and a retained customer is worth **$240** in future margin. Non-churners who receive it would have stayed anyway, so the $15 is lost on them. The team will contact anyone whose expected value is positive.\n\nA teammate already ran a first comparison (Exhibit 1).",
+  "exhibits": [
+    {
+      "id": "cv-results",
+      "title": "Exhibit 1: 5-fold CV results (random folds)",
+      "kind": "table",
+      "description": "Mean ± fold standard deviation. Target-encoded categoricals were computed on the full training set before splitting.",
+      "columns": [
+        { "name": "model", "type": "TEXT", "description": "Model and key settings" },
+        { "name": "auc", "type": "TEXT", "description": "ROC AUC, mean ± SD" },
+        { "name": "log_loss", "type": "REAL", "description": "Mean log loss (lower is better)" },
+        { "name": "train_minutes", "type": "REAL", "description": "Training time per fold" }
+      ],
+      "rows": [
+        ["Logistic regression (L2, one-hot + target encoding)", "0.792 ± 0.004", 0.221, 0.5],
+        ["Decision tree (depth 6)", "0.751 ± 0.009", 0.248, 0.3],
+        ["Random forest (500 trees, default)", "0.851 ± 0.005", 0.214, 4.0],
+        ["XGBoost (1,000 rounds, depth 10, eta 0.3, no early stopping)", "0.873 ± 0.006", 0.236, 9.0],
+        ["kNN (k = 15, unscaled)", "0.688 ± 0.007", 0.301, 0.1]
+      ]
+    },
+    {
+      "id": "time-split",
+      "title": "Exhibit 2: Re-run on a time-based split (train Jan–Sep, test Oct–Nov)",
+      "kind": "table",
+      "description": "Out-of-fold target encoding, XGBoost re-tuned with early stopping (eta 0.05, depth 6).",
+      "columns": [
+        { "name": "model", "type": "TEXT", "description": "Model" },
+        { "name": "auc", "type": "REAL", "description": "ROC AUC on Oct–Nov" },
+        { "name": "log_loss", "type": "REAL", "description": "Log loss on Oct–Nov" }
+      ],
+      "rows": [
+        ["Logistic regression", 0.781, 0.226],
+        ["Random forest", 0.829, 0.219],
+        ["XGBoost (early-stopped)", 0.846, 0.205],
+        ["CatBoost (native categoricals, defaults + early stopping)", 0.851, 0.202]
+      ]
+    }
+  ],
+  "steps": [
+    {
+      "id": "s1",
+      "type": "choice",
+      "prompt": "Before trusting Exhibit 1, which problem with the setup is the **most serious**?",
+      "hints": ["Look at how the categorical features were encoded.", "Which rows' labels went into each row's encoded value?"],
+      "options": [
+        { "id": "a", "text": "kNN should have used k = 5", "isCorrect": false, "explanation": "kNN is weak here mainly because features are unscaled and numerous, but that does not invalidate the comparison." },
+        { "id": "b", "text": "Target encoding on the full training set leaks each row's label into its features, inflating every model that uses it, especially flexible ones on high-cardinality columns", "isCorrect": true, "explanation": "Each fold's validation rows contributed to the encodings, so scores are optimistic. Rare categories (many coach_ids) effectively memorize labels." },
+        { "id": "c", "text": "Five folds is too few", "isCorrect": false, "explanation": "Five folds is standard. The problem is leakage, not the number of folds." },
+        { "id": "d", "text": "The decision tree should be deeper", "isCorrect": false, "explanation": "Depth is a tuning detail, not a validity problem." }
+      ],
+      "modelAnswer": "The encoding leaks labels. Use out-of-fold target encoding (or CatBoost's ordered statistics, or native categorical support), recomputed inside each training fold. A second issue: churn is a time process, so random folds let the model learn from the future. A time-based split is more realistic.",
+      "rubric": [
+        { "id": "r1", "criterion": "Identifies target-encoding leakage", "points": 3, "level": "must" },
+        { "id": "r2", "criterion": "Also flags random (non-temporal) splits as optimistic", "points": 2, "level": "strong" }
+      ]
+    },
+    {
+      "id": "s2",
+      "type": "choice",
+      "prompt": "In Exhibit 1, XGBoost has the **highest AUC but a worse log loss than the random forest**. What does that most likely indicate?",
+      "hints": ["AUC measures ranking. Log loss measures probability quality.", "Look at the XGBoost settings: depth, eta, rounds, early stopping."],
+      "options": [
+        { "id": "a", "text": "A bug in the log loss computation", "isCorrect": false, "explanation": "High AUC with poor log loss is a common, real pattern, not a bug." },
+        { "id": "b", "text": "It ranks customers well but its probabilities are overconfident: deep trees, a high learning rate and 1,000 rounds without early stopping overfit", "isCorrect": true, "explanation": "Overfit boosting pushes probabilities toward 0 and 1. Ranking survives, but confident mistakes are punished by log loss." },
+        { "id": "c", "text": "Random forests always have better log loss", "isCorrect": false, "explanation": "Not in general. Well-tuned boosting usually wins on log loss too, as Exhibit 2 shows." },
+        { "id": "d", "text": "AUC is not valid for imbalanced data", "isCorrect": false, "explanation": "AUC is valid with 8% positives, though PR-AUC is often more informative." }
+      ],
+      "modelAnswer": "The XGBoost configuration is overfit (depth 10, eta 0.3, 1,000 rounds, no early stopping): good ranking, overconfident probabilities. Since the decision uses probabilities (expected value), log loss and calibration matter. Exhibit 2's early-stopped XGBoost fixes this and wins on both metrics.",
+      "rubric": [
+        { "id": "r1", "criterion": "Distinguishes ranking (AUC) from calibration (log loss)", "points": 3, "level": "must" },
+        { "id": "r2", "criterion": "Ties it to the specific overfitting settings and early stopping", "points": 2, "level": "strong" }
+      ]
+    },
+    {
+      "id": "s3",
+      "type": "numeric",
+      "prompt": "Using the offer economics in the scenario, above what **churn probability p** is contacting a customer worth it (expected value > 0)? Give p to three decimals.",
+      "hints": ["Expected gain = P(churn) × P(saved | offer) × value.", "Subtract the offer cost, which is paid whether or not the customer would churn. Set the result to zero."],
+      "numeric": { "answer": 0.179, "tolerance": 0.002, "unit": "probability" },
+      "modelAnswer": "EV(p) = p × 0.35 × 240 − 15 = 84p − 15. Setting it to zero gives p = 15/84 ≈ 0.179. Contact customers whose **calibrated** churn probability exceeds about 17.9%. The threshold is only meaningful if the probabilities are calibrated, which is why log loss and calibration curves matter more here than AUC.",
+      "rubric": [
+        { "id": "r1", "criterion": "Correct threshold within tolerance", "points": 3, "level": "must" },
+        { "id": "r2", "criterion": "Notes that the threshold requires calibrated probabilities", "points": 2, "level": "strong" }
+      ]
+    },
+    {
+      "id": "s4",
+      "type": "written",
+      "prompt": "Exhibit 2 shows CatBoost slightly ahead of XGBoost (AUC 0.851 vs 0.846, log loss 0.202 vs 0.205) on a single time-based test window. Which model would you ship, and what would you check before deciding?",
+      "hints": ["Is a 0.005 AUC gap on one window decisive?", "Think about the categorical features, operations, calibration and the decision metric."],
+      "modelAnswer": "The gap is small and comes from one test window, so it is not decisive on its own. Checks: (1) repeat on several rolling time windows and compare paired differences; (2) compare on the **decision metric**, the expected profit of contacting everyone above the 17.9% threshold, after calibrating both models on a held-out period; (3) calibration curves; (4) stability of the top features and SHAP explanations across windows; (5) operational fit: CatBoost handles the high-cardinality categoricals natively, so it removes a leak-prone encoding step from production, which is a real argument for it; (6) latency and retraining cost. If profit differences are within noise, choose CatBoost for the simpler, safer categorical handling and keep logistic regression as a monitored fallback.",
+      "rubric": [
+        { "id": "r1", "criterion": "Treats the small single-window gap with skepticism and proposes repeated time windows", "points": 3, "level": "must" },
+        { "id": "r2", "criterion": "Compares on the business decision metric (expected profit at the threshold) after calibration", "points": 3, "level": "must" },
+        { "id": "r3", "criterion": "Cites operational advantages (native categoricals, fewer leak-prone steps, latency)", "points": 2, "level": "strong" },
+        { "id": "r4", "criterion": "Proposes a fallback model and a monitoring plan", "points": 1, "level": "exceptional" }
+      ]
+    },
+    {
+      "id": "s5",
+      "type": "design",
+      "prompt": "Describe how you would monitor this churn model after launch and decide when to retrain.",
+      "hints": ["You only learn true churn labels a month later.", "What can you monitor before labels arrive?"],
+      "modelAnswer": "Before labels arrive: monitor input drift (feature distributions, new or unseen categories such as new coach_ids and promo codes), the score distribution, and the share of customers above the threshold. After labels arrive (monthly): AUC, log loss, calibration by score bucket, and realized campaign profit vs expected. To measure the offer's true effect, keep a small random holdout of above-threshold customers who receive no offer; otherwise you cannot separate model quality from offer effectiveness. Retrain on a schedule (e.g. monthly with a rolling window) and earlier when drift or calibration alerts fire, validating each retrain on the most recent period before promoting it.",
+      "rubric": [
+        { "id": "r1", "criterion": "Separates label-free monitoring (drift, score distribution) from label-based monitoring", "points": 2, "level": "must" },
+        { "id": "r2", "criterion": "Monitors calibration and realized business value, not only AUC", "points": 2, "level": "strong" },
+        { "id": "r3", "criterion": "Proposes a holdout or control group to measure the offer's causal effect", "points": 2, "level": "exceptional" }
+      ]
+    }
+  ],
+  "modelAnswer": "Fix the evaluation first: Exhibit 1 is invalid because of target-encoding leakage and random splits on a temporal problem. Re-run with out-of-fold encoding (or native categorical handling) on time-based splits, with early-stopped boosting. Because the action threshold comes from economics (contact if p > 15/84 ≈ 0.179), calibrated probabilities matter more than AUC. Compare the strongest candidates (CatBoost and XGBoost) against a logistic baseline on expected profit across several time windows, prefer CatBoost if results are within noise because it removes a leak-prone encoding step, calibrate on a recent holdout, and monitor drift, calibration and realized profit, with a no-offer control group to measure the offer's true effect.",
+  "strongAnswerStructure": [
+    "Question the evaluation setup before reading the leaderboard (leakage, split design)",
+    "Connect metrics to the decision: ranking vs calibrated probabilities",
+    "Derive the action threshold from business economics",
+    "Compare a baseline and strong candidates fairly on the decision metric across time windows",
+    "Weigh operational factors (categorical handling, latency, maintenance) when gaps are small",
+    "Plan monitoring, retraining and a control group"
+  ],
+  "commonMistakes": [
+    "Picking the top-AUC row in Exhibit 1 without noticing the leakage",
+    "Using 0.5 as the decision threshold instead of deriving it from costs",
+    "Ignoring calibration even though decisions use probability values",
+    "Treating a 0.005 AUC difference on one window as decisive",
+    "Forgetting that the offer changes outcomes, so a holdout is needed to measure it"
+  ],
+  "interviewerFollowUps": [
+    "How would you choose the threshold if the team can only contact 5,000 customers a month?",
+    "What if the offer only works on some customer segments? How would you target better?",
+    "How would you explain to the retention lead why a given customer was flagged?",
+    "How would you handle a brand-new promo_code value that never appeared in training?"
+  ],
+  "estimatedMinutes": 40,
+  "sourceRefs": ["src.catboost-paper", "src.xgboost-docs", "src.esl", "src.islp"],
+  "needsReview": []
+}

@@ -1,0 +1,116 @@
+{
+  "aliases": [
+    "Gaussian NB",
+    "Multinomial NB",
+    "Bernoulli NB",
+    "idiot's Bayes"
+  ],
+  "needsReview": [],
+  "id": "naive-bayes",
+  "name": "Naive Bayes",
+  "moduleId": "ds.ml.naive-bayes",
+  "family": "probabilistic",
+  "tasks": [
+    "classification"
+  ],
+  "paradigm": "supervised",
+  "type": "parametric",
+  "approach": "generative",
+  "oneLiner": "Applies Bayes' rule assuming features are independent within each class.",
+  "intuition": "Each clue votes for each class independently, weighted by how common the class is.",
+  "howItWorks": "1. Estimate class priors from frequencies.\n2. Estimate per-feature likelihoods per class (counts with smoothing, or means and variances).\n3. Score each class as log prior plus summed log likelihoods; pick the highest.",
+  "objective": {
+    "name": "Decision rule",
+    "latex": "\\hat y = \\arg\\max_c \\log P(c) + \\sum_j \\log P(x_j \\mid c)",
+    "symbols": [
+      {
+        "symbol": "P(c)",
+        "meaning": "class prior"
+      },
+      {
+        "symbol": "P(x_j \\mid c)",
+        "meaning": "per-feature likelihood"
+      }
+    ],
+    "intuition": "Independent evidence adds up in log space."
+  },
+  "decisionBoundary": "Linear for multinomial or Bernoulli NB; quadratic for Gaussian NB with per-class variances.",
+  "assumptions": [
+    "Features are conditionally independent given the class",
+    "The chosen per-feature distribution fits the data"
+  ],
+  "hyperparameters": [
+    {
+      "name": "alpha",
+      "effect": "Additive smoothing pseudo-count (default 1.0)",
+      "whenIncreased": "Pulls likelihoods toward uniform; more regularization"
+    },
+    {
+      "name": "var_smoothing (Gaussian)",
+      "effect": "Adds to variances for stability",
+      "whenIncreased": "Smoother, more conservative densities"
+    }
+  ],
+  "strengths": [
+    "Trains in one pass; extremely fast",
+    "Works with very little data",
+    "Strong text baseline; supports incremental updates"
+  ],
+  "weaknesses": [
+    "Poorly calibrated, overconfident probabilities",
+    "Cannot model feature interactions",
+    "Sensitive to the choice of likelihood"
+  ],
+  "whenToUse": [
+    "Text classification baselines",
+    "Tiny labeled datasets",
+    "Streaming and very low-latency settings"
+  ],
+  "whenToAvoid": [
+    "When probabilities drive decisions and cannot be calibrated",
+    "Signal that lives in feature interactions"
+  ],
+  "ratings": {
+    "interpretability": 4,
+    "accuracyOnTabular": 2,
+    "trainingSpeed": 5,
+    "predictionSpeed": 5,
+    "smallDataFriendliness": 5,
+    "highDimensionality": 5,
+    "robustnessToOutliers": 3,
+    "easeOfTuning": 5
+  },
+  "practical": {
+    "needsFeatureScaling": false,
+    "handlesMissingNatively": false,
+    "handlesCategoricalNatively": true,
+    "outputsCalibratedProbabilities": "no",
+    "canExtrapolate": false,
+    "trainingComplexity": "O(n p): one pass of counting",
+    "predictionComplexity": "O(p · classes) per row"
+  },
+  "comparesWith": [
+    {
+      "modelId": "logistic-regression",
+      "difference": "Discriminative counterpart: fits weights jointly, handles correlated features, and wins with more data."
+    },
+    {
+      "modelId": "qda",
+      "difference": "QDA models full per-class covariance; Gaussian NB is QDA with diagonal covariances."
+    },
+    {
+      "modelId": "tf-idf",
+      "difference": "TF-IDF is a text representation often fed to NB or linear models."
+    }
+  ],
+  "interviewQuestions": [
+    "What is naive about Naive Bayes?",
+    "Why does it work despite the false assumption?",
+    "What is Laplace smoothing?"
+  ],
+  "sourceRefs": [
+    "src.sklearn-docs",
+    "src.islp",
+    "src.ng-jordan-2001"
+  ]
+}

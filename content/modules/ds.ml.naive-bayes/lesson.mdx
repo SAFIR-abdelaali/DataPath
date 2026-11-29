@@ -1,0 +1,163 @@
+---
+moduleId: ds.ml.naive-bayes
+title: Naive Bayes
+readingMinutes: 16
+updatedAt: "2026-11-29"
+---
+
+## A model that is wrong on purpose and works anyway
+
+Naive Bayes makes an assumption almost everyone agrees is false: that, once you know the class,
+features are independent of each other. In spam, the words "free", "offer" and "winner" obviously
+travel together. Yet Naive Bayes was one of the first spam filters to work well in practice, it is
+still a strong baseline for text classification, and it trains in a single pass over the data. This
+lesson explains why a deliberately simplified model can classify so well, and where that
+simplification costs you.
+
+## Bayes' rule, applied to classification
+
+We want $P(y \mid x)$, the probability of each class given the features. Bayes' rule turns it around:
+
+$$
+P(y \mid x) = \frac{P(y)\, P(x \mid y)}{P(x)} \;\propto\; P(y)\, P(x \mid y)
+$$
+
+$P(x)$ is the same for every class, so for choosing a class we can ignore it. The hard part is
+$P(x \mid y)$, the joint distribution of all features within a class. With 10,000 vocabulary words,
+the number of possible combinations is astronomically large, and no dataset could estimate it.
+
+**The naive step** replaces the joint distribution with a product of one-feature distributions:
+
+$$
+P(x_1, \dots, x_p \mid y) \approx \prod_{j=1}^{p} P(x_j \mid y)
+$$
+
+Now we only need $P(x_j \mid y)$ for each feature and class, which are simple counts or means. In log
+space the classifier becomes a sum:
+
+$$
+\hat y = \arg\max_c \; \log P(y = c) + \sum_j \log P(x_j \mid y = c)
+$$
+
+Every feature contributes its own piece of evidence, independently of the others.
+
+<Animation id="naive-bayes-evidence" />
+
+## What the model learns, and how fast
+
+Training is just counting:
+
+- **Priors**: class frequencies.
+- **Likelihoods**: per class, the frequency of each word (multinomial), the share of documents
+  containing it (Bernoulli), the mean and variance of each feature (Gaussian), or a frequency table
+  per category (categorical).
+
+That is one pass through the data, $O(np)$, with no optimization, no learning rate and no
+convergence. Models can be updated incrementally as new data arrives. Prediction is just as cheap.
+This is why Naive Bayes shows up wherever speed and simplicity matter: email filtering, document
+routing, a first baseline for any text problem.
+
+## Choosing the variant
+
+The likelihood must match the feature type (see the comparison table): Gaussian for continuous
+measurements, multinomial for counts such as word frequencies, Bernoulli for presence or absence,
+complement NB for imbalanced text, categorical for discrete tabular features. Using the wrong one is
+a quiet source of poor results. For example, Gaussian NB on word counts treats a word appearing
+"2.3 times" as meaningful.
+
+## Smoothing: the zero-frequency problem
+
+If a word never appeared with a class in training, its estimated likelihood is zero, and one zero
+wipes out the whole product. A single unseen word would make a legitimate email impossible to call
+"ham". **Additive (Laplace) smoothing** adds a pseudo-count $\alpha$ to every count:
+
+$$
+\hat P(w \mid y = c) = \frac{N_{wc} + \alpha}{N_c + \alpha V}
+$$
+
+You can read this as a prior belief that every word is possible in every class. $\alpha = 1$ is the
+classic choice and scikit-learn's default. Smaller values trust the data more. Tune it by
+cross-validation like any regularization strength.
+
+## Why it classifies well even though the assumption is false
+
+Two separate questions are hiding here.
+
+1. **Does it rank the classes correctly?** For a classification decision, all that matters is which
+   class gets the highest score. Dependencies between features distort the scores, but often
+   distort them similarly for every class, so the winner is unchanged. Naive Bayes is frequently
+   close to optimal for this zero-one decision even with strongly dependent features.
+2. **Are its probabilities right?** Usually not. Correlated features are counted as if they were
+   independent pieces of evidence, so the posterior gets pushed toward 0 or 1. The worked example
+   duplicates one word and watches confidence jump from 63% to 94% with no new information.
+   scikit-learn's documentation sums it up: a decent classifier, a bad estimator.
+
+So use Naive Bayes for **decisions and rankings**, and calibrate it (isotonic or Platt scaling on
+held-out data) before using its **probabilities** for expected-value calculations.
+
+## Generative vs discriminative: the deeper lesson
+
+Naive Bayes is **generative**: it models how features are produced within each class, then inverts
+that with Bayes' rule. Logistic regression is **discriminative**: it models $P(y \mid x)$ directly.
+For multinomial and Bernoulli NB, and Gaussian NB with shared variances, the resulting decision
+boundary has the same *linear* form as logistic regression. The two differ in how the weights are
+chosen.
+
+- Naive Bayes estimates each feature's weight **separately** from counts, which needs little data
+  but cannot correct for correlations.
+- Logistic regression fits all weights **jointly**, so correlated features share credit. That needs
+  more data and gives lower error eventually.
+
+The classic result (Ng & Jordan, 2001): generative Naive Bayes approaches its best error with far
+fewer examples, while discriminative logistic regression has a lower error in the limit. With 50
+labeled documents, Naive Bayes is a serious contender. With 500,000, logistic regression (or a
+transformer) usually wins.
+
+## Naive Bayes next to other models
+
+<ModelCompare ids={["naive-bayes", "logistic-regression", "lda", "qda", "svm", "tf-idf"]} />
+
+- **Versus LDA and QDA**: those are generative too, but they model the *full* covariance of
+  continuous features (shared in LDA, per class in QDA), which captures correlations at the cost of
+  many more parameters. Gaussian NB is QDA with all off-diagonal covariances set to zero.
+- **Versus linear SVMs on TF-IDF**: on medium and large text datasets, linear SVMs and logistic
+  regression usually beat NB. NB stays competitive on small data and short texts.
+- **Versus transformers**: for serious NLP with plenty of data, fine-tuned transformers dominate. NB
+  remains the honest, instant baseline that tells you whether the problem is hard at all.
+
+### When to use it
+
+- Text classification baselines, and production filters where speed and simplicity matter.
+- Very small labeled datasets, or high-dimensional sparse features.
+- Streaming or incrementally updated settings.
+- When ranking or top-class accuracy matters more than calibrated probabilities.
+
+### When to avoid it
+
+- When probability values feed decisions and you cannot calibrate.
+- Strongly interacting features where the interaction itself is the signal (NB cannot represent "A
+  *and* B" beyond adding their separate effects).
+- Continuous features far from the assumed distribution, unless you transform them.
+
+## The interview angle
+
+"Explain Naive Bayes" → Bayes' rule with a conditional-independence assumption, so the likelihood
+factorizes into per-feature terms estimated by counting. It is fast, needs little data, and needs
+smoothing. It is a good classifier with poorly calibrated probabilities.
+
+Follow-ups:
+
+- *Why 'naive'?* It assumes features are independent within each class.
+- *Why does it still work?* Classification only needs the right class to have the top score.
+  Dependency errors often cancel out across classes.
+- *What is Laplace smoothing for?* To avoid zero probabilities for unseen feature-class pairs.
+- *Naive Bayes or logistic regression?* NB on tiny data, LR as data grows (generative vs
+  discriminative).
+
+## Summary
+
+- Naive Bayes applies Bayes' rule with features assumed independent given the class.
+- Training is counting, and prediction sums log-likelihoods. It is extremely fast.
+- Pick the likelihood to match the features, and always smooth.
+- It ranks well but is overconfident, so calibrate before trusting probabilities.
+- As a generative model it needs little data, while discriminative models win as data grows.

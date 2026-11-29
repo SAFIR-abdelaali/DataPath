@@ -1,0 +1,106 @@
+{
+  "aliases": [
+    "L2-regularized regression",
+    "Tikhonov regularization"
+  ],
+  "needsReview": [],
+  "id": "ridge-regression",
+  "name": "Ridge Regression",
+  "moduleId": "ds.ml.regularization",
+  "family": "linear",
+  "tasks": [
+    "regression"
+  ],
+  "paradigm": "supervised",
+  "type": "parametric",
+  "approach": "discriminative",
+  "oneLiner": "Linear regression with an L2 penalty that shrinks all coefficients toward zero.",
+  "intuition": "Keep the least-squares fit, but charge rent for large coefficients so correlated features share weight instead of fighting.",
+  "howItWorks": "1. Standardize features.\n2. Minimize squared error plus $\\lambda \\lVert\\beta\\rVert_2^2$ (closed form: $(X^\\top X + \\lambda I)^{-1}X^\\top y$).\n3. Choose $\\lambda$ by cross-validation.",
+  "objective": {
+    "name": "Penalized least squares",
+    "latex": "\\min_\\beta \\lVert y - X\\beta\\rVert_2^2 + \\lambda \\lVert\\beta\\rVert_2^2",
+    "symbols": [
+      {
+        "symbol": "\\lambda",
+        "meaning": "penalty strength; 0 gives OLS"
+      }
+    ],
+    "intuition": "Adding λI makes the matrix invertible and stabilizes coefficients."
+  },
+  "decisionBoundary": "Hyperplane, as in OLS.",
+  "assumptions": [
+    "Linear conditional mean in the chosen features",
+    "Features on comparable scales"
+  ],
+  "hyperparameters": [
+    {
+      "name": "alpha / lambda",
+      "effect": "Penalty strength",
+      "whenIncreased": "More shrinkage: higher bias, lower variance; coefficients approach (but never reach) zero"
+    }
+  ],
+  "strengths": [
+    "Stabilizes coefficients under multicollinearity",
+    "Works when p is close to or above n",
+    "Closed form; very fast",
+    "Usually beats OLS out of sample with many features"
+  ],
+  "weaknesses": [
+    "Keeps every feature (no selection)",
+    "Coefficients are biased",
+    "Still linear"
+  ],
+  "whenToUse": [
+    "Many correlated features",
+    "p close to or above n",
+    "A robust linear baseline"
+  ],
+  "whenToAvoid": [
+    "When you need a sparse model that drops features (use lasso)",
+    "Strong nonlinearities"
+  ],
+  "ratings": {
+    "interpretability": 4,
+    "accuracyOnTabular": 3,
+    "trainingSpeed": 5,
+    "predictionSpeed": 5,
+    "smallDataFriendliness": 4,
+    "highDimensionality": 4,
+    "robustnessToOutliers": 2,
+    "easeOfTuning": 5
+  },
+  "practical": {
+    "needsFeatureScaling": true,
+    "handlesMissingNatively": false,
+    "handlesCategoricalNatively": false,
+    "outputsCalibratedProbabilities": "n/a",
+    "canExtrapolate": true,
+    "trainingComplexity": "O(n p^2 + p^3)",
+    "predictionComplexity": "O(p) per row"
+  },
+  "comparesWith": [
+    {
+      "modelId": "linear-regression",
+      "difference": "Same model without a penalty; OLS has lower bias but much higher variance with many or correlated features."
+    },
+    {
+      "modelId": "lasso-regression",
+      "difference": "L1 sets coefficients exactly to zero; L2 only shrinks them and handles correlated groups more stably."
+    },
+    {
+      "modelId": "elastic-net",
+      "difference": "Elastic net mixes L1 and L2, combining sparsity with ridge's stability on correlated features."
+    }
+  ],
+  "interviewQuestions": [
+    "Why does ridge help with multicollinearity?",
+    "Ridge vs lasso?",
+    "Why standardize before ridge?"
+  ],
+  "sourceRefs": [
+    "src.islp",
+    "src.esl",
+    "src.sklearn-docs"
+  ]
+}
