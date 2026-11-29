@@ -1,51 +1,203 @@
 @import "tailwindcss";
 
-/* Unstyled-but-readable baseline. The real design system arrives in Prompt 3 (DESIGN.md). */
+/* ==========================================================================
+   DataPath design tokens ("data observatory"). Values and rationale: DESIGN.md.
+   Dark is the default; light is a separately selected palette, not an inversion.
+   Theme resolution: [data-theme] on <html> wins; otherwise prefers-color-scheme.
+   ========================================================================== */
+
 :root {
-  --bg: #ffffff;
-  --fg: #111418;
-  --muted: #5b6470;
-  --border: #d9dee5;
-  --accent: #1f6feb;
+  color-scheme: dark;
+  /* surfaces */
+  --surface-0: #0b0e13; /* page */
+  --surface-1: #11151c; /* cards, chart surface */
+  --surface-2: #171c25; /* raised */
+  --surface-3: #1f2530; /* hover, inputs */
+  /* ink */
+  --ink-primary: #e8edf4;
+  --ink-secondary: #aab4c3;
+  --ink-muted: #8a94a3;
+  /* lines */
+  --line-grid: #1b212b;
+  --line-axis: #2c3440;
+  --line-border: rgb(255 255 255 / 0.09);
+  /* accents: UI identity only, never data series */
+  --accent: #b8f25c;
+  --accent-ink: #0b0e13;
+  --accent-soft: rgb(184 242 92 / 0.12);
+  --track-ds: #f2a65a;
+  --track-de: #38c6d9;
+  --track-fnd: #aab4c3;
+  --focus: #b8f25c;
+  /* status (fixed; always paired with icon + label) */
+  --good: #0ca30c;
+  --warning: #fab219;
+  --serious: #ec835a;
+  --critical: #d03b3b;
+  /* chart palette (dataviz reference instance, validated on --surface-1) */
+  --series-1: #3987e5;
+  --series-2: #d95926;
+  --series-3: #199e70;
+  --series-4: #c98500;
+  --series-5: #d55181;
+  --series-6: #0ca30c;
+  --series-7: #9085e9;
+  --series-8: #e66767;
+  --diverge-neg: #3987e5;
+  --diverge-mid: #383835;
+  --diverge-pos: #e66767;
+  /* texture overlay for the plot-grid motif */
+  --grid-dot: rgb(255 255 255 / 0.045);
 }
-@media (prefers-color-scheme: dark) {
-  :root {
-    --bg: #0d1117;
-    --fg: #e6edf3;
-    --muted: #9aa5b1;
-    --border: #30363d;
-    --accent: #58a6ff;
+
+:root[data-theme="light"] {
+  color-scheme: light;
+  --surface-0: #f6f7f4;
+  --surface-1: #fbfbf9;
+  --surface-2: #ffffff;
+  --surface-3: #eceee9;
+  --ink-primary: #0e1116;
+  --ink-secondary: #47505e;
+  --ink-muted: #5f6775;
+  --line-grid: #e6e7e1;
+  --line-axis: #c3c2b7;
+  --line-border: rgb(11 11 11 / 0.1);
+  --accent: #3f6212;
+  --accent-ink: #ffffff;
+  --accent-soft: rgb(63 98 18 / 0.1);
+  --track-ds: #9a4310;
+  --track-de: #0b6674;
+  --track-fnd: #47505e;
+  --focus: #3f6212;
+  --series-1: #2a78d6;
+  --series-2: #eb6834;
+  --series-3: #1baf7a;
+  --series-4: #eda100;
+  --series-5: #e87ba4;
+  --series-6: #008300;
+  --series-7: #6250d6;
+  --series-8: #e34948;
+  --diverge-neg: #2a78d6;
+  --diverge-mid: #f0efec;
+  --diverge-pos: #e34948;
+  --grid-dot: rgb(11 11 11 / 0.05);
+}
+
+@media (prefers-color-scheme: light) {
+  :root:where(:not([data-theme="dark"])) {
+    color-scheme: light;
+    --surface-0: #f6f7f4;
+    --surface-1: #fbfbf9;
+    --surface-2: #ffffff;
+    --surface-3: #eceee9;
+    --ink-primary: #0e1116;
+    --ink-secondary: #47505e;
+    --ink-muted: #5f6775;
+    --line-grid: #e6e7e1;
+    --line-axis: #c3c2b7;
+    --line-border: rgb(11 11 11 / 0.1);
+    --accent: #3f6212;
+    --accent-ink: #ffffff;
+    --accent-soft: rgb(63 98 18 / 0.1);
+    --track-ds: #9a4310;
+    --track-de: #0b6674;
+    --track-fnd: #47505e;
+    --focus: #3f6212;
+    --series-1: #2a78d6;
+    --series-2: #eb6834;
+    --series-3: #1baf7a;
+    --series-4: #eda100;
+    --series-5: #e87ba4;
+    --series-6: #008300;
+    --series-7: #6250d6;
+    --series-8: #e34948;
+    --diverge-neg: #2a78d6;
+    --diverge-mid: #f0efec;
+    --diverge-pos: #e34948;
+    --grid-dot: rgb(11 11 11 / 0.05);
   }
 }
+
+/* Tailwind theme: expose tokens as utilities (bg-surface-1, text-ink-muted, border-line, ...) */
+@theme inline {
+  --color-surface-0: var(--surface-0);
+  --color-surface-1: var(--surface-1);
+  --color-surface-2: var(--surface-2);
+  --color-surface-3: var(--surface-3);
+  --color-ink: var(--ink-primary);
+  --color-ink-secondary: var(--ink-secondary);
+  --color-ink-muted: var(--ink-muted);
+  --color-line: var(--line-border);
+  --color-grid: var(--line-grid);
+  --color-axis: var(--line-axis);
+  --color-accent: var(--accent);
+  --color-accent-ink: var(--accent-ink);
+  --color-accent-soft: var(--accent-soft);
+  --color-ds: var(--track-ds);
+  --color-de: var(--track-de);
+  --color-fnd: var(--track-fnd);
+  --color-good: var(--good);
+  --color-warning: var(--warning);
+  --color-serious: var(--serious);
+  --color-critical: var(--critical);
+  --font-display: var(--font-bricolage), ui-sans-serif, system-ui, sans-serif;
+  --font-sans: var(--font-plex-sans), ui-sans-serif, system-ui, sans-serif;
+  --font-mono: var(--font-plex-mono), ui-monospace, monospace;
+  --radius-sm: 6px;
+  --radius-md: 10px;
+  --radius-lg: 16px;
+}
+
+/* ---------- base ---------- */
 html {
-  background: var(--bg);
-  color: var(--fg);
+  background: var(--surface-0);
+  color: var(--ink-primary);
 }
 body {
-  font-family: ui-sans-serif, system-ui, sans-serif;
+  font-family: var(--font-sans);
   line-height: 1.6;
   margin: 0;
+  background-color: var(--surface-0);
+  /* plot-grid motif: faint dot lattice */
+  background-image: radial-gradient(var(--grid-dot) 1px, transparent 1px);
+  background-size: 24px 24px;
+}
+::selection {
+  background: var(--accent-soft);
 }
 a {
   color: var(--accent);
+  text-underline-offset: 3px;
+}
+:focus-visible {
+  outline: 2px solid var(--focus);
+  outline-offset: 2px;
+  border-radius: 4px;
 }
 main {
-  max-width: 72rem;
+  max-width: 76rem;
   margin: 0 auto;
-  padding: 1.5rem 1rem 4rem;
+  padding: 1.5rem 1rem 5rem;
+}
+h1,
+h2,
+h3 {
+  font-family: var(--font-display);
+  letter-spacing: -0.01em;
+  line-height: 1.2;
 }
 h1 {
-  font-size: 2rem;
+  font-size: clamp(1.9rem, 1.4rem + 2vw, 2.8rem);
   font-weight: 700;
   margin: 0.5rem 0 1rem;
 }
 h2 {
-  font-size: 1.4rem;
+  font-size: 1.45rem;
   font-weight: 650;
-  margin: 2rem 0 0.75rem;
+  margin: 2.25rem 0 0.75rem;
 }
 h3 {
-  font-size: 1.1rem;
+  font-size: 1.12rem;
   font-weight: 600;
   margin: 1.5rem 0 0.5rem;
 }
@@ -64,6 +216,13 @@ ul {
 ol {
   list-style: decimal;
 }
+code {
+  font-family: var(--font-mono);
+  font-size: 0.9em;
+  background: var(--surface-3);
+  padding: 0.1em 0.35em;
+  border-radius: 4px;
+}
 table {
   border-collapse: collapse;
   margin: 1rem 0;
@@ -71,17 +230,23 @@ table {
 }
 th,
 td {
-  border: 1px solid var(--border);
-  padding: 0.35rem 0.6rem;
+  border-bottom: 1px solid var(--line-border);
+  padding: 0.45rem 0.7rem;
   text-align: left;
   vertical-align: top;
 }
-code {
-  font-family: ui-monospace, monospace;
-  font-size: 0.9em;
+thead th {
+  color: var(--ink-secondary);
+  font-weight: 600;
+  border-bottom-color: var(--line-axis);
 }
+td {
+  font-variant-numeric: tabular-nums;
+}
+
+/* ---------- legacy utility classes used by P2 pages (restyled in P3-E) ---------- */
 .muted {
-  color: var(--muted);
+  color: var(--ink-muted);
 }
 .skip-link {
   position: absolute;
@@ -90,12 +255,9 @@ code {
 .skip-link:focus {
   left: 1rem;
   top: 1rem;
-  background: var(--bg);
-  padding: 0.5rem;
-}
-:focus-visible {
-  outline: 2px solid var(--accent);
-  outline-offset: 2px;
+  background: var(--surface-2);
+  padding: 0.5rem 0.75rem;
+  z-index: 50;
 }
 .site-header {
   display: flex;
@@ -103,22 +265,36 @@ code {
   gap: 1rem;
   align-items: center;
   padding: 0.75rem 1rem;
-  border-bottom: 1px solid var(--border);
+  border-bottom: 1px solid var(--line-border);
+  background: color-mix(in oklab, var(--surface-0) 85%, transparent);
+  backdrop-filter: blur(8px);
+  position: sticky;
+  top: 0;
+  z-index: 40;
 }
 .site-header nav ul {
   display: flex;
   flex-wrap: wrap;
-  gap: 0.75rem;
+  gap: 0.25rem 1rem;
   list-style: none;
   padding: 0;
   margin: 0;
 }
+.site-header nav a {
+  color: var(--ink-secondary);
+  text-decoration: none;
+}
+.site-header nav a:hover {
+  color: var(--ink-primary);
+}
 .brand {
+  font-family: var(--font-display);
   font-weight: 700;
+  color: var(--ink-primary);
   text-decoration: none;
 }
 .lesson {
-  max-width: 46rem;
+  max-width: 68ch;
 }
 .lesson .katex-display {
   overflow-x: auto;
@@ -128,13 +304,17 @@ code {
 .table-scroll {
   overflow-x: auto;
 }
-.animation-placeholder,
+.card,
 .callout,
-.card {
-  border: 1px dashed var(--border);
-  border-radius: 0.5rem;
-  padding: 0.75rem 1rem;
+.animation-placeholder {
+  background: var(--surface-1);
+  border: 1px solid var(--line-border);
+  border-radius: var(--radius-md);
+  padding: 0.9rem 1.1rem;
   margin: 1rem 0;
+}
+.animation-placeholder {
+  border-style: dashed;
 }
 .grid {
   display: grid;
@@ -143,10 +323,23 @@ code {
 }
 .badge {
   font-size: 0.75rem;
-  border: 1px solid var(--border);
+  border: 1px solid var(--line-border);
   border-radius: 999px;
-  padding: 0 0.5rem;
+  padding: 0 0.55rem;
+  color: var(--ink-secondary);
 }
 details > summary {
   cursor: pointer;
+  color: var(--ink-secondary);
+}
+
+@media (prefers-reduced-motion: reduce) {
+  *,
+  *::before,
+  *::after {
+    animation-duration: 0.01ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 0.01ms !important;
+    scroll-behavior: auto !important;
+  }
 }

@@ -7,3 +7,4 @@ content/**/*.mdx
 playwright-report
 test-results
 content/**/*.json
+docs/plans/generated
