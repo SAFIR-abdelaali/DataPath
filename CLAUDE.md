@@ -29,9 +29,9 @@ for optional accounts.
 
 - **Content** (`content/`): JSON and MDX validated by Zod schemas in `content/schema.ts` (authoritative). Rules are in `CONTENT_SPEC.md`, the workflow and QA checklist in `CONTENT_PIPELINE.md`, and progress in `CONTENT_STATUS.md`.
 - **Loader** (`src/lib/content`, server-only): reads and validates content at build time. URL helpers live in `paths.ts` (`/data-scientist/level-2/ml.gradient-boosting` maps to module `ds.ml.gradient-boosting`).
-- **Pages** (`src/app`): everything is statically generated except `/auth/callback`. Module pages render MDX through `next-mdx-remote/rsc` with KaTeX. MDX may only use `Animation`, `ModelCompare` and `Callout`.
-- **Practice engine** (`src/lib/practice`): pure grading plug-ins, points, Elo mastery, SM-2 scheduling and readiness. It has no React, and is unit-tested.
-- **Progress** (`src/lib/progress/store.ts`): local-first `ProgressStore`. localStorage always; synced to Supabase through server actions (`src/app/actions/progress.ts`) when signed in.
+- **Pages** (`src/app`): everything is statically generated except `/auth/callback` and the two `/practice/share` routes. Module pages render MDX through `next-mdx-remote/rsc` with KaTeX. MDX may only use `Animation`, `ModelCompare` and `Callout`.
+- **Practice engine** (`src/lib/practice`): pure grading plug-ins, points, Elo mastery, SM-2 scheduling, readiness, question selection and the session state machine. No React, unit-tested. The UI is in `src/components/practice`; question text is rendered to HTML at build time (`src/lib/content/practice.ts`), so the browser ships no Markdown library.
+- **Progress** (`src/lib/progress`): local-first stores. localStorage always; synced to Supabase through server actions (`src/app/actions/progress.ts`) when signed in.
 - **Database** (`supabase/migrations`): user state only, with RLS (`user_id = auth.uid()`) on every table. Content ids are text references, not foreign keys.
 - Full details: `ARCHITECTURE.md`.
 

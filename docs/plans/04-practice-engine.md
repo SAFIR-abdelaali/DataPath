@@ -11,6 +11,29 @@ Inputs: ARCHITECTURE.md §9–10, CONTENT_SPEC.md, DESIGN.md (from P3). It build
 | SQL and Python case steps run in the browser  | Dropped. Case steps are **written, choice, numeric, design**. Numeric steps auto-grade within a tolerance.                                     |
 | 25 MCQs and 2 cases per track                 | DS: written during P4 against batch 2 modules. DE: written when batch 8 (DE pipelines and modeling) lands, because DE modules don't exist yet. |
 
+## Status (2026-11-29)
+
+P4-A is built and **waiting for the owner's review** before P4-B starts. Screenshots come from
+`node scripts/mcq-flow.mjs` (saved under `screenshots/`, which git ignores).
+
+Choices made while building:
+
+- Questions are rendered to HTML at build time and fetched per module, instead of being embedded.
+- The old question list moved to `/practice/mcq/bank`; filters arrive with P4-C.
+- A sixth mode, "Module quiz", asks every question of a module and completes it at 70%.
+- Options are shuffled each time. A correct early review does not move a card's due date.
+- The lesson link goes to the module's lesson, not to a section: questions carry no section anchor.
+- Timed mode offers 1.5 and 2 times the standard allowance (adjustable timing, WCAG 2.2.1).
+- Single-key shortcuts can be switched off (WCAG 2.1.4).
+
+Open items:
+
+1. Server sync (attempts, review cards, mastery, flags) is untested: no Supabase project exists yet.
+2. Flags from guests stay in their browser until they sign in.
+3. Question tags are fine-grained (107 for 72 questions), so topic breakdowns are thin until the bank grows.
+4. The bank page scores about 72 on Lighthouse mobile performance; P4-C's filtered list replaces it.
+5. No manual screen-reader pass.
+
 ## Phase P4-A: MCQ engine (ship first, then pause for review)
 
 Files: `src/lib/practice/session.ts` (pure state machine), `src/components/practice/*`, `src/app/practice/mcq/page.tsx`.

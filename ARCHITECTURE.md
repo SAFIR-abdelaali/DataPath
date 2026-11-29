@@ -118,7 +118,10 @@ tests/
 | `/[track]/[level]/[module]`                       | Module page: lesson, definitions, formulas, comparisons, MCQ preview | SSG via `generateStaticParams` (only authored modules are generated; planned modules get a "coming soon" page) |
 | `/roadmap`                                        | Full prerequisite graph                                              | SSG                                                                                                            |
 | `/practice`                                       | Practice hub                                                         | SSG shell + client state                                                                                       |
-| `/practice/mcq`                                   | MCQ sessions                                                         | SSG shell; questions embedded at build time; client engine                                                     |
+| `/practice/mcq`                                   | MCQ sessions                                                         | SSG shell with question metadata; client engine                                                                |
+| `/practice/data/[module]`                         | One module's questions, pre-rendered to HTML                         | Static route handler, fetched when a session starts                                                            |
+| `/practice/mcq/bank`                              | Every question with its explanations, for reading                    | SSG                                                                                                            |
+| `/practice/share` and `/practice/share/card`      | A shared result and its social preview image                         | Dynamic: the result travels in the query string and is not verified                                            |
 | `/practice/cases` and `/practice/cases/[case]`    | Case studies                                                         | SSG                                                                                                            |
 | `/dashboard`                                      | Personal progress                                                    | Static shell, client-rendered from the ProgressStore                                                           |
 | `/search`                                         | Search                                                               | SSG shell + Orama in the browser                                                                               |
@@ -167,13 +170,14 @@ Content ids (`module_id`, `question_id`, `case_id`) are text references to repo 
 
 ## 9. Progress and scoring model
 
-- **ProgressStore interface** (`src/lib/progress/store.ts`) has two implementations: `LocalProgressStore` (localStorage, versioned keys) and `RemoteProgressStore` (server actions). On sign-in, local data is merged into remote (newest wins per key) and then cleared.
-- **Module progress**: `not_started`, then `in_progress` (lesson opened), then `completed` (lesson read and module quiz at 70% or more). Until the quiz engine ships (Prompt 4), learners complete or reopen a module by hand.
+- **Local first**: module progress and activity go through `src/lib/progress/store.ts`; practice history (mastery, review cards, tallies), attempts and flags through `src/lib/progress/practice-store.ts`. localStorage is always written first.
+- **Sync**: when signed in, local and account data are merged, newest wins per item, and whatever the account has not seen is uploaded. The first account to sign in adopts the guest data; data left by a different account is removed from the browser before merging. This path has not yet run against a real Supabase project.
+- **Module progress**: `not_started`, then `in_progress` (lesson opened), then `completed` (lesson opened and module quiz at 70% or more). A quiz passed before the lesson was opened completes the module on the first visit. A learner can reopen a completed module.
 - **Skill-tree state** is derived, never stored (`src/lib/progress/derive.ts`): a module is `locked` only by prerequisites that are themselves published, and every lesson stays openable.
 - **Activity log**: the local store records which modules were touched each day. Streaks and the dashboard heatmap are derived from it.
 - **Points**: difficulty × 10, with a time bonus in timed mode and a streak multiplier (Prompt 4).
 - **Topic mastery**: an Elo-style rating per tag, updated from each response (question difficulty acts as the opponent rating).
-- **Spaced repetition**: SM-2-style ease, interval and repetitions per item (Prompt 4).
+- **Spaced repetition**: SM-2-style ease, interval and repetitions per question. A correct answer given before the card is due leaves the schedule unchanged; a miss always resets it.
 - **Readiness % per track** combines three parts: a coverage share (modules completed weighted by level), a mastery share (mean topic rating mapped to 0–1 across the track's tags) and a recency decay. The exact formula lives in `src/lib/practice/readiness.ts` and is unit-tested.
 
 ## 10. Plug-in interface for the practice engine (Prompt 4)

@@ -23,20 +23,21 @@ accent is never used as a data series.
 
 ## Color tokens
 
-| Token                                         | Dark                                    | Light                 | Use                                   |
-| --------------------------------------------- | --------------------------------------- | --------------------- | ------------------------------------- |
-| `--surface-0`                                 | `#0b0e13`                               | `#f6f7f4`             | Page                                  |
-| `--surface-1`                                 | `#11151c`                               | `#fbfbf9`             | Cards, chart surface                  |
-| `--surface-2`                                 | `#171c25`                               | `#ffffff`             | Raised panels, popovers               |
-| `--surface-3`                                 | `#1f2530`                               | `#eceee9`             | Hover, inputs, inline code            |
-| `--ink-primary`                               | `#e8edf4`                               | `#0e1116`             | Body text, headings                   |
-| `--ink-secondary`                             | `#aab4c3`                               | `#47505e`             | Supporting text, table headers        |
-| `--ink-muted`                                 | `#8a94a3`                               | `#5f6775`             | Captions, axis labels                 |
-| `--line-border`                               | white 9%                                | black 10%             | Hairline borders                      |
-| `--line-grid` / `--line-axis`                 | `#1b212b` / `#2c3440`                   | `#e6e7e1` / `#c3c2b7` | Chart gridlines and baselines         |
-| `--accent`                                    | `#b8f25c`                               | `#3f6212`             | Links, primary actions, focus         |
-| `--accent-ink`                                | `#0b0e13`                               | `#ffffff`             | Text on accent buttons                |
-| `--good / --warning / --serious / --critical` | `#0ca30c / #fab219 / #ec835a / #d03b3b` | same                  | Status, always with an icon and label |
+| Token                                         | Dark                                    | Light                 | Use                                                     |
+| --------------------------------------------- | --------------------------------------- | --------------------- | ------------------------------------------------------- |
+| `--surface-0`                                 | `#0b0e13`                               | `#f6f7f4`             | Page                                                    |
+| `--surface-1`                                 | `#11151c`                               | `#fbfbf9`             | Cards, chart surface                                    |
+| `--surface-2`                                 | `#171c25`                               | `#ffffff`             | Raised panels, popovers                                 |
+| `--surface-3`                                 | `#1f2530`                               | `#eceee9`             | Hover, inputs, inline code                              |
+| `--ink-primary`                               | `#e8edf4`                               | `#0e1116`             | Body text, headings                                     |
+| `--ink-secondary`                             | `#aab4c3`                               | `#47505e`             | Supporting text, table headers                          |
+| `--ink-muted`                                 | `#8a94a3`                               | `#5f6775`             | Captions, axis labels                                   |
+| `--line-border`                               | white 9%                                | black 10%             | Hairline borders                                        |
+| `--line-grid` / `--line-axis`                 | `#1b212b` / `#2c3440`                   | `#e6e7e1` / `#c3c2b7` | Chart gridlines and baselines                           |
+| `--accent`                                    | `#b8f25c`                               | `#3f6212`             | Links, primary actions, focus                           |
+| `--accent-ink`                                | `#0b0e13`                               | `#ffffff`             | Text on accent buttons                                  |
+| `--good / --warning / --serious / --critical` | `#0ca30c / #fab219 / #ec835a / #d03b3b` | same                  | Status marks and borders, always with an icon and label |
+| `--good-ink / --critical-ink`                 | `#35c935 / #f27777`                     | `#087008 / #ad2626`   | The same two statuses when they colour words (AA)       |
 
 Theme resolution: `[data-theme]` on `<html>` wins; otherwise `prefers-color-scheme` applies. The toggle
 cycles system → dark → light. An inline script applies the stored choice before first paint.
@@ -141,7 +142,8 @@ purpose, so "closest to the background" always means "lowest" in both themes.
 | Progress | ProgressRing, level meters, level badge, streak flame, skill-tree node, level-up celebration             |
 | Feedback | Toast, skeleton, empty state                                                                             |
 | Reading  | Table of contents (sticky and collapsible), reading progress bar, formula block with symbol legend       |
-| Data     | Activity heatmap, weak-topic bars                                                                        |
+| Data     | Activity heatmap, weak-topic radar and bars, score-by-topic bars with a table view                       |
+| Practice | Mode cards, option rows, ordering list, verdict banner, correction list, timer, results, shortcuts help  |
 | Motion   | CountUp, Reveal (staggered), Lift (hover physics)                                                        |
 
 The brief asked for code blocks with run buttons. They were dropped under the concepts-only scope
@@ -156,8 +158,9 @@ makes it a named, focusable region only while it actually overflows.
 | --------- | -------------------------------------------------------------------------------------------------------- |
 | Landing   | Cursor-reactive hero (records flow into a live least-squares fit), static poster under reduced motion    |
 | Tracks    | Skill tree by level and area with locked, available, in-progress and completed states, plus a list view  |
-| Module    | Reading layout, table of contents, reading progress, inline animations, "Mark as complete", next module  |
+| Module    | Reading layout, table of contents, reading progress, inline animations, module quiz, next module         |
 | Dashboard | Readiness per track, streak, coverage by level, continue, up next, 26-week activity heatmap, weak topics |
+| Practice  | Six session modes, corrections for every option, results with topic breakdown, share card                |
 
 ## Animations
 
@@ -169,8 +172,8 @@ instead of shrinking their text.
 
 ## Accessibility
 
-- axe (WCAG 2.0 to 2.2, A and AA) reports no serious or critical violation on 16 pages in both themes,
-  on desktop and phone viewports (`tests/e2e/accessibility.spec.ts`). KaTeX markup is excluded; it
+- axe (WCAG 2.0 to 2.2, A and AA) reports no serious or critical violation on 18 pages and during quiz sessions, in both themes,
+  on desktop and phone viewports (`tests/e2e/accessibility.spec.ts`, `practice.spec.ts`). KaTeX markup is excluded; it
   ships its own MathML.
 - No published page scrolls sideways down to 320 px.
 - Every scene has labelled controls and a step-through storyboard; draggable points also move with the
@@ -186,15 +189,17 @@ points between attempts.
 | ----------------------- | ----------- | ------------- | -------------- | --- | ----- | --- |
 | `/`                     | 100         | 100           | 100            | 100 | 0.8 s | 0   |
 | Data Scientist track    | 99          | 100           | 100            | 100 | 0.9 s | 0   |
-| Linear Regression       | 93          | 100           | 100            | 100 | 1.4 s | 0   |
+| Linear Regression       | 94          | 100           | 100            | 100 | 1.4 s | 0   |
 | Gradient Boosting       | 99          | 100           | 100            | 100 | 1.3 s | 0   |
 | Case study              | 100         | 100           | 100            | 100 | 1.1 s | 0   |
 | Dashboard (noindex)     | 99          | 100           | 100            | 63  | 0.8 s | 0   |
 | `/design` (noindex)     | 100         | 100           | 100            | 63  | 1.0 s | 0   |
-| Question bank (interim) | 88 to 93    | 100           | 100            | 100 | 1.4 s | 0   |
+| Practice questions      | 100         | 100           | 100            | 100 | 1.1 s | 0   |
+| Shared result (noindex) | 93          | 100           | 100            | 66  | 3.2 s | 0   |
+| Question bank (reading) | 72          | 100           | 100            | 100 | 1.4 s | 0   |
 
-The SEO score of 63 is the intended `noindex`. The question bank renders every question on one page
-(about 7,300 elements) and can fall under 90; the Prompt 4 engine replaces it.
+The SEO scores of 63 and 66 are the intended `noindex`. The reading-only question bank renders every
+question on one page (about 7,300 elements) and is under the 90 target.
 
 **Over budget:** pages transfer about 280 to 310 KB of compressed JavaScript, against the 120 KB budget
 in ARCHITECTURE.md §12. Lighthouse stays above 90, but the budget is not met.

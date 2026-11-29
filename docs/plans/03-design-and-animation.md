@@ -167,8 +167,8 @@ Every chart (dashboard, results screen, rating bars, scenes) follows the dataviz
 1. `distribution`, `grid`, `timeline` and `cluster` engines. Each is built with the first content batch
    that needs it (05-content-scale.md). `curve` scenes reuse `plot2d`.
 2. JavaScript per page is about 280 to 310 KB compressed, over the 120 KB budget.
-3. The interim question bank scores 88 to 93 on Lighthouse mobile performance. P4 replaces the page.
+3. Resolved in P4-A: the practice page now scores 100; the reading-only bank is tracked in plan 04.
 4. No manual screen-reader pass and no frame-rate measurement yet.
 5. `scripts/check-contrast.mjs` was not written; the axe tests check contrast in both themes instead.
-6. Interim until P4: a module is completed with a "Mark as complete" button, readiness counts coverage
+6. Resolved in P4-A: quiz completion, mastery in readiness and the weak-topic chart are live.
    only, and the weak-topic chart shows an empty state.
