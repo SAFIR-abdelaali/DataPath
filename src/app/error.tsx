@@ -1,13 +1,19 @@
 "use client";
+import { TriangleAlert } from "lucide-react";
+import { EmptyState } from "@/components/ui/feedback";
+import { Button } from "@/components/ui/button";
 
 export default function ErrorPage({ reset }: { error: Error & { digest?: string }; reset: () => void }) {
   return (
     <>
-      <h1>Something went wrong</h1>
-      <p>Your progress is safe in this browser.</p>
-      <button type="button" onClick={reset}>
-        Try again
-      </button>
+      <h1 className="sr-only">Something went wrong</h1>
+      <EmptyState
+        icon={TriangleAlert}
+        title="Something went wrong"
+        action={<Button onClick={reset}>Try again</Button>}
+      >
+        Your progress is safe in this browser.
+      </EmptyState>
     </>
   );
 }

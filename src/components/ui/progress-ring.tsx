@@ -9,12 +9,15 @@ export function ProgressRing({
   stroke = 6,
   label,
   tone = "accent",
+  display,
 }: {
   value: number;
   size?: number;
   stroke?: number;
   label: string;
   tone?: "accent" | "ds" | "de" | "fnd";
+  /** Replaces the printed percentage, e.g. "<1%". */
+  display?: string;
 }) {
   const reduced = useReducedMotion() ?? false;
   const r = (size - stroke) / 2;
@@ -59,7 +62,9 @@ export function ProgressRing({
           transition={{ duration: reduced ? 0 : duration.slow * 2, ease: ease.emphasized }}
         />
       </svg>
-      <span className="text-ink absolute font-mono text-sm font-medium tabular-nums">{Math.round(pct)}%</span>
+      <span className="text-ink absolute font-mono text-sm font-medium tabular-nums">
+        {display ?? `${Math.round(pct)}%`}
+      </span>
     </div>
   );
 }

@@ -58,7 +58,6 @@ export function SkillNode({
         state === "completed" && "border-good/50",
         state === "in_progress" && "border-accent/60",
       )}
-      aria-label={`${title}, level ${level}, ${label}`}
     >
       <span
         className={cn(
@@ -70,7 +69,7 @@ export function SkillNode({
         <Icon size={15} strokeWidth={2} className={cls} />
       </span>
       <span className="min-w-0">
-        <span className="block truncate text-sm font-medium">{title}</span>
+        <span className="line-clamp-2 block text-sm leading-snug font-medium">{title}</span>
         <span className="text-ink-muted block font-mono text-[11px]">
           L{level} · {label}
         </span>

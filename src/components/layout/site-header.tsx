@@ -44,7 +44,7 @@ export function SiteHeader() {
           <Mark />
           DataPath
         </Link>
-        <NavLinks className="hidden md:flex" />
+        <NavLinks className="hidden lg:flex" />
         <div className="ml-auto flex items-center gap-2">
           <CommandPalette />
           <ThemeToggle />
@@ -56,7 +56,7 @@ export function SiteHeader() {
           </Link>
         </div>
       </div>
-      <NavLinks className="flex overflow-x-auto px-4 pb-2 md:hidden" />
+      <NavLinks className="flex overflow-x-auto [mask-image:linear-gradient(to_right,black_88%,transparent)] pb-2 pl-4 lg:hidden [&>ul]:pr-14" />
     </header>
   );
 }
