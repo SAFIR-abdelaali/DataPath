@@ -5,6 +5,8 @@ import { SiteHeader } from "@/components/layout/site-header";
 import { siteUrl } from "@/lib/supabase/env";
 import { themeInitScript } from "@/components/layout/theme-toggle";
 import { fontVariables } from "./fonts";
+import { Toaster } from "sonner";
+import { TooltipProvider } from "@/components/ui/primitives";
 import "./globals.css";
 
 export const metadata: Metadata = {
@@ -22,11 +24,19 @@ export default function RootLayout({ children }: { children: React.ReactNode }) 
         <script dangerouslySetInnerHTML={{ __html: themeInitScript }} />
       </head>
       <body>
-        <SiteHeader />
-        <main id="main">{children}</main>
-        <footer className="muted" style={{ padding: "2rem 1rem", textAlign: "center" }}>
-          DataPath · original content · <Link href="/about">sources and licenses</Link>
-        </footer>
+        <TooltipProvider>
+          <SiteHeader />
+          <main id="main">{children}</main>
+          <footer className="border-line text-ink-muted mt-16 border-t px-4 py-8 text-center text-sm">
+            DataPath · original explanations, cross-checked sources ·{" "}
+            <Link href="/about">sources and licenses</Link>
+          </footer>
+        </TooltipProvider>
+        <Toaster
+          theme="system"
+          position="bottom-right"
+          toastOptions={{ className: "!bg-surface-2 !text-ink !border-line" }}
+        />
         <Analytics />
       </body>
     </html>

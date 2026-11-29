@@ -18,9 +18,24 @@ test("module page renders lesson, math, comparisons and animation specs", async 
   await page.goto("/data-scientist/level-1/ml.linear-regression");
   await expect(page.getByRole("heading", { level: 1 })).toHaveText("Linear Regression");
   await expect(page.locator(".katex").first()).toBeVisible();
-  await expect(page.locator('[data-animation-id="least-squares-residuals"]')).toBeVisible();
   await expect(page.getByRole("region", { name: "Model comparison" })).toBeVisible();
   await expect(page.getByRole("heading", { name: "Key definitions" })).toBeVisible();
+});
+
+test("interactive scene loads lazily and responds to controls", async ({ page }) => {
+  await page.goto("/data-scientist/level-1/ml.linear-regression");
+  await page.getByText("Loading animation: Find the line by shrinking the squares").scrollIntoViewIfNeeded();
+  const scene = page.locator('figure[data-animation-id="least-squares-residuals"]');
+  await expect(scene).toBeVisible({ timeout: 15_000 });
+  await expect(scene.getByRole("img")).toBeVisible();
+  await expect(scene.getByText("At the minimum.", { exact: true })).toHaveCount(0);
+  await scene.getByRole("button", { name: "Snap to least squares" }).click();
+  await expect(scene.getByText("At the minimum.", { exact: true })).toBeVisible();
+});
+
+test("planned animations fall back to their storyboard", async ({ page }) => {
+  await page.goto("/data-scientist/level-2/ml.svm");
+  await expect(page.locator('[data-animation-id="kernel-lift"]')).toContainText("Storyboard");
 });
 
 test("planned modules show a coming-soon page", async ({ page }) => {
