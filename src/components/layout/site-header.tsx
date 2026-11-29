@@ -1,4 +1,5 @@
 import Link from "next/link";
+import { ThemeToggle } from "./theme-toggle";
 
 const NAV = [
   ["/foundations", "Foundations"],
@@ -31,6 +32,9 @@ export function SiteHeader() {
           </li>
         </ul>
       </nav>
+      <div className="ml-auto">
+        <ThemeToggle />
+      </div>
     </header>
   );
 }

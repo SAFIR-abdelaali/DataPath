@@ -8,253 +8,253 @@ Order of authoring for all 170 modules. Status comes from each module's `module.
 
 9 modules (9 authored) · 72+ MCQs · 15 animations · 6 modules at level 2+ (need case coverage) · model profiles: 12 (0 still to write)
 
-| Module                                                                         | Level | Status  | Prerequisites                                                                                                                                                         | Animations                                     |
-| ------------------------------------------------------------------------------ | ----- | ------- | --------------------------------------------------------------------------------------------------------------------------------------------------------------------- | ---------------------------------------------- |
-| `ds.ml.linear-regression` Linear Regression                                    | 1     | drafted | `ds.ml.generalization`, `fnd.math.linear-algebra-intuition`                                                                                                           | least-squares-residuals, projection-geometry   |
-| `ds.ml.knn` k-Nearest Neighbors                                                | 1     | drafted | `ds.ml.generalization`                                                                                                                                                | knn-vote, curse-of-dimensionality              |
-| `ds.ml.logistic-regression` Logistic Regression                                | 1     | drafted | `ds.ml.linear-regression`, `fnd.math.optimization`                                                                                                                    | sigmoid-boundary                               |
-| `ds.ml.naive-bayes` Naive Bayes                                                | 2     | drafted | `ds.ml.logistic-regression`, `fnd.stats.conditional-bayes`                                                                                                            | naive-bayes-evidence                           |
-| `ds.ml.svm` Support Vector Machines and Kernels                                | 2     | drafted | `ds.ml.regularization`, `fnd.math.linear-algebra-ml`                                                                                                                  | svm-margin, kernel-lift                        |
-| `ds.ml.decision-trees` Decision Trees                                          | 2     | drafted | `ds.ml.bias-variance`, `fnd.math.information-theory`                                                                                                                  | tree-splits, tree-depth-overfit                |
-| `ds.ml.random-forests` Bagging and Random Forests                              | 2     | drafted | `ds.ml.decision-trees`                                                                                                                                                | bagging-vote                                   |
-| `ds.ml.gradient-boosting` Boosting: AdaBoost, GBM, XGBoost, LightGBM, CatBoost | 2     | drafted | `ds.ml.decision-trees`, `ds.ml.loss-functions`                                                                                                                        | boosting-residuals, shrinkage-steps            |
-| `ds.ml.choosing-a-model` Choosing a Model: The Classical ML Atlas              | 2     | drafted | `ds.ml.regularization`, `ds.ml.svm`, `ds.ml.random-forests`, `ds.ml.gradient-boosting`, `ds.ml.naive-bayes`, `ds.ml.knn`, `ds.ml.glms`, `ds.ml.discriminant-analysis` | model-decision-tree, decision-boundary-gallery |
+| Module | Level | Status | Prerequisites | Animations |
+|---|---|---|---|---|
+| `ds.ml.linear-regression` Linear Regression | 1 | drafted | `ds.ml.generalization`, `fnd.math.linear-algebra-intuition` | least-squares-residuals, projection-geometry |
+| `ds.ml.knn` k-Nearest Neighbors | 1 | drafted | `ds.ml.generalization` | knn-vote, curse-of-dimensionality |
+| `ds.ml.logistic-regression` Logistic Regression | 1 | drafted | `ds.ml.linear-regression`, `fnd.math.optimization` | sigmoid-boundary |
+| `ds.ml.naive-bayes` Naive Bayes | 2 | drafted | `ds.ml.logistic-regression`, `fnd.stats.conditional-bayes` | naive-bayes-evidence |
+| `ds.ml.svm` Support Vector Machines and Kernels | 2 | drafted | `ds.ml.regularization`, `fnd.math.linear-algebra-ml` | svm-margin, kernel-lift |
+| `ds.ml.decision-trees` Decision Trees | 2 | drafted | `ds.ml.bias-variance`, `fnd.math.information-theory` | tree-splits, tree-depth-overfit |
+| `ds.ml.random-forests` Bagging and Random Forests | 2 | drafted | `ds.ml.decision-trees` | bagging-vote |
+| `ds.ml.gradient-boosting` Boosting: AdaBoost, GBM, XGBoost, LightGBM, CatBoost | 2 | drafted | `ds.ml.decision-trees`, `ds.ml.loss-functions` | boosting-residuals, shrinkage-steps |
+| `ds.ml.choosing-a-model` Choosing a Model: The Classical ML Atlas | 2 | drafted | `ds.ml.regularization`, `ds.ml.svm`, `ds.ml.random-forests`, `ds.ml.gradient-boosting`, `ds.ml.naive-bayes`, `ds.ml.knn`, `ds.ml.glms`, `ds.ml.discriminant-analysis` | model-decision-tree, decision-boundary-gallery |
 
 ## Batch 2: ML foundations and the rest of classical ML
 
 14 modules (0 authored) · 112+ MCQs · 21 animations · 12 modules at level 2+ (need case coverage) · model profiles: 13 (0 still to write)
 
-| Module                                                                         | Level | Status  | Prerequisites                                              | Animations                                        |
-| ------------------------------------------------------------------------------ | ----- | ------- | ---------------------------------------------------------- | ------------------------------------------------- |
-| `ds.ml.learning-paradigms` The Landscape of Machine Learning                   | 1     | planned | `fnd.stats.descriptive`                                    | paradigm-map                                      |
-| `ds.ml.generalization` Generalization, Overfitting and Data Splits             | 1     | planned | `ds.ml.learning-paradigms`                                 | overfit-polynomial                                |
-| `ds.ml.bias-variance` The Bias-Variance Trade-off                              | 2     | planned | `ds.ml.linear-regression`, `ds.ml.knn`                     | bias-variance-slider, learning-curves             |
-| `ds.ml.regularization` Regularization: Ridge, Lasso and Elastic Net            | 2     | planned | `ds.ml.bias-variance`, `ds.ml.logistic-regression`         | l1-l2-geometry, coefficient-paths                 |
-| `ds.ml.loss-functions` Loss Functions                                          | 2     | planned | `ds.ml.logistic-regression`, `fnd.math.information-theory` | loss-shapes                                       |
-| `ds.ml.discriminant-analysis` Linear and Quadratic Discriminant Analysis       | 2     | planned | `ds.ml.naive-bayes`, `fnd.stats.joint-multivariate`        | lda-qda-boundaries                                |
-| `ds.ml.glms` Generalized Linear Models                                         | 2     | planned | `ds.ml.logistic-regression`, `fnd.stats.distributions`     | link-function                                     |
-| `ds.ml.eval-classification` Evaluating Classifiers                             | 2     | planned | `ds.ml.logistic-regression`                                | confusion-threshold, roc-pr-curves                |
-| `ds.ml.eval-regression` Evaluating Regressors                                  | 2     | planned | `ds.ml.linear-regression`                                  | residual-metrics                                  |
-| `ds.ml.validation-tuning` Cross-Validation and Hyperparameter Tuning           | 2     | planned | `ds.ml.generalization`, `ds.ml.bias-variance`              | kfold-rotation, timeseries-cv                     |
-| `ds.ml.imbalance-calibration` Imbalanced Data and Calibration                  | 2     | planned | `ds.ml.eval-classification`                                | calibration-reliability                           |
-| `ds.ml.feature-engineering` Feature Engineering                                | 2     | planned | `ds.ml.generalization`, `ds.eda.data-quality-missingness`  | encoding-gallery                                  |
-| `ds.ml.clustering` Clustering: k-Means, Hierarchical, DBSCAN and GMM           | 2     | planned | `ds.ml.knn`, `fnd.stats.joint-multivariate`                | kmeans-iterations, dbscan-density, dendrogram-cut |
-| `ds.ml.dimensionality-reduction` Dimensionality Reduction: PCA, t-SNE and UMAP | 2     | planned | `fnd.math.linear-algebra-ml`, `ds.ml.clustering`           | pca-projection, tsne-vs-pca                       |
+| Module | Level | Status | Prerequisites | Animations |
+|---|---|---|---|---|
+| `ds.ml.learning-paradigms` The Landscape of Machine Learning | 1 | planned | `fnd.stats.descriptive` | paradigm-map |
+| `ds.ml.generalization` Generalization, Overfitting and Data Splits | 1 | planned | `ds.ml.learning-paradigms` | overfit-polynomial |
+| `ds.ml.bias-variance` The Bias-Variance Trade-off | 2 | planned | `ds.ml.linear-regression`, `ds.ml.knn` | bias-variance-slider, learning-curves |
+| `ds.ml.regularization` Regularization: Ridge, Lasso and Elastic Net | 2 | planned | `ds.ml.bias-variance`, `ds.ml.logistic-regression` | l1-l2-geometry, coefficient-paths |
+| `ds.ml.loss-functions` Loss Functions | 2 | planned | `ds.ml.logistic-regression`, `fnd.math.information-theory` | loss-shapes |
+| `ds.ml.discriminant-analysis` Linear and Quadratic Discriminant Analysis | 2 | planned | `ds.ml.naive-bayes`, `fnd.stats.joint-multivariate` | lda-qda-boundaries |
+| `ds.ml.glms` Generalized Linear Models | 2 | planned | `ds.ml.logistic-regression`, `fnd.stats.distributions` | link-function |
+| `ds.ml.eval-classification` Evaluating Classifiers | 2 | planned | `ds.ml.logistic-regression` | confusion-threshold, roc-pr-curves |
+| `ds.ml.eval-regression` Evaluating Regressors | 2 | planned | `ds.ml.linear-regression` | residual-metrics |
+| `ds.ml.validation-tuning` Cross-Validation and Hyperparameter Tuning | 2 | planned | `ds.ml.generalization`, `ds.ml.bias-variance` | kfold-rotation, timeseries-cv |
+| `ds.ml.imbalance-calibration` Imbalanced Data and Calibration | 2 | planned | `ds.ml.eval-classification` | calibration-reliability |
+| `ds.ml.feature-engineering` Feature Engineering | 2 | planned | `ds.ml.generalization`, `ds.eda.data-quality-missingness` | encoding-gallery |
+| `ds.ml.clustering` Clustering: k-Means, Hierarchical, DBSCAN and GMM | 2 | planned | `ds.ml.knn`, `fnd.stats.joint-multivariate` | kmeans-iterations, dbscan-density, dendrogram-cut |
+| `ds.ml.dimensionality-reduction` Dimensionality Reduction: PCA, t-SNE and UMAP | 2 | planned | `fnd.math.linear-algebra-ml`, `ds.ml.clustering` | pca-projection, tsne-vs-pca |
 
 ## Batch 3: Math and statistics foundations
 
 14 modules (0 authored) · 112+ MCQs · 27 animations · 4 modules at level 2+ (need case coverage)
 
-| Module                                                                         | Level | Status  | Prerequisites                                           | Animations                                          |
-| ------------------------------------------------------------------------------ | ----- | ------- | ------------------------------------------------------- | --------------------------------------------------- |
-| `fnd.math.linear-algebra-intuition` Vectors and Matrices, Visually             | 0     | planned | none                                                    | vector-transform-playground, dot-product-projection |
-| `fnd.math.calculus-intuition` Derivatives and Gradients, Visually              | 0     | planned | none                                                    | tangent-slope, gradient-field                       |
-| `fnd.math.linear-algebra-ml` Linear Algebra for Machine Learning               | 1     | planned | `fnd.math.linear-algebra-intuition`                     | eigen-stretch, svd-decomposition                    |
-| `fnd.math.optimization` Optimization                                           | 1     | planned | `fnd.math.calculus-intuition`                           | gradient-descent-landscape, learning-rate-race      |
-| `fnd.math.information-theory` Information Theory for ML                        | 2     | planned | `fnd.stats.distributions`                               | entropy-bits, kl-divergence-overlap                 |
-| `fnd.stats.descriptive` Descriptive Statistics                                 | 0     | planned | none                                                    | skew-mean-median, box-plot-builder                  |
-| `fnd.stats.probability-basics` Probability Basics                              | 0     | planned | none                                                    | probability-tree, venn-events                       |
-| `fnd.stats.random-variables` Random Variables, Expectation and Variance        | 1     | planned | `fnd.stats.probability-basics`, `fnd.stats.descriptive` | pdf-cdf-link, expectation-balance                   |
-| `fnd.stats.distributions` The Distribution Zoo                                 | 1     | planned | `fnd.stats.random-variables`                            | distribution-explorer, distribution-family-map      |
-| `fnd.stats.conditional-bayes` Conditional Probability and Bayes' Rule          | 1     | planned | `fnd.stats.probability-basics`                          | bayes-grid, base-rate-population                    |
-| `fnd.stats.sampling-clt` Sampling, the LLN and the CLT                         | 1     | planned | `fnd.stats.distributions`                               | clt-sampler, lln-convergence                        |
-| `fnd.stats.joint-multivariate` Joint Distributions, Covariance and Correlation | 2     | planned | `fnd.stats.random-variables`, `fnd.stats.distributions` | correlation-scatter, bivariate-normal               |
-| `fnd.stats.hypothesis-testing` Hypothesis Testing                              | 2     | planned | `fnd.stats.sampling-clt`                                | null-distribution-pvalue, type1-type2-tradeoff      |
-| `fnd.stats.confidence-intervals` Confidence Intervals                          | 2     | planned | `fnd.stats.sampling-clt`                                | ci-coverage-rain                                    |
+| Module | Level | Status | Prerequisites | Animations |
+|---|---|---|---|---|
+| `fnd.math.linear-algebra-intuition` Vectors and Matrices, Visually | 0 | planned | none | vector-transform-playground, dot-product-projection |
+| `fnd.math.calculus-intuition` Derivatives and Gradients, Visually | 0 | planned | none | tangent-slope, gradient-field |
+| `fnd.math.linear-algebra-ml` Linear Algebra for Machine Learning | 1 | planned | `fnd.math.linear-algebra-intuition` | eigen-stretch, svd-decomposition |
+| `fnd.math.optimization` Optimization | 1 | planned | `fnd.math.calculus-intuition` | gradient-descent-landscape, learning-rate-race |
+| `fnd.math.information-theory` Information Theory for ML | 2 | planned | `fnd.stats.distributions` | entropy-bits, kl-divergence-overlap |
+| `fnd.stats.descriptive` Descriptive Statistics | 0 | planned | none | skew-mean-median, box-plot-builder |
+| `fnd.stats.probability-basics` Probability Basics | 0 | planned | none | probability-tree, venn-events |
+| `fnd.stats.random-variables` Random Variables, Expectation and Variance | 1 | planned | `fnd.stats.probability-basics`, `fnd.stats.descriptive` | pdf-cdf-link, expectation-balance |
+| `fnd.stats.distributions` The Distribution Zoo | 1 | planned | `fnd.stats.random-variables` | distribution-explorer, distribution-family-map |
+| `fnd.stats.conditional-bayes` Conditional Probability and Bayes' Rule | 1 | planned | `fnd.stats.probability-basics` | bayes-grid, base-rate-population |
+| `fnd.stats.sampling-clt` Sampling, the LLN and the CLT | 1 | planned | `fnd.stats.distributions` | clt-sampler, lln-convergence |
+| `fnd.stats.joint-multivariate` Joint Distributions, Covariance and Correlation | 2 | planned | `fnd.stats.random-variables`, `fnd.stats.distributions` | correlation-scatter, bivariate-normal |
+| `fnd.stats.hypothesis-testing` Hypothesis Testing | 2 | planned | `fnd.stats.sampling-clt` | null-distribution-pvalue, type1-type2-tradeoff |
+| `fnd.stats.confidence-intervals` Confidence Intervals | 2 | planned | `fnd.stats.sampling-clt` | ci-coverage-rain |
 
 ## Batch 4: Statistical inference and experimentation
 
 18 modules (0 authored) · 144+ MCQs · 30 animations · 16 modules at level 2+ (need case coverage)
 
-| Module                                                                     | Level | Status  | Prerequisites                                                                   | Animations                                      |
-| -------------------------------------------------------------------------- | ----- | ------- | ------------------------------------------------------------------------------- | ----------------------------------------------- |
-| `ds.inf.estimation` Estimators: Bias, Variance and Consistency             | 1     | planned | `fnd.stats.sampling-clt`                                                        | estimator-darts                                 |
-| `ds.inf.likelihood-mle-map` Likelihood, MLE and MAP                        | 2     | planned | `ds.inf.estimation`, `fnd.stats.conditional-bayes`                              | likelihood-surface, prior-pull                  |
-| `ds.inf.tests-catalog` Choosing a Statistical Test                         | 2     | planned | `fnd.stats.hypothesis-testing`, `ds.inf.estimation`                             | test-chooser-tree, paired-vs-unpaired           |
-| `ds.inf.multiple-testing` Multiple Testing                                 | 2     | planned | `fnd.stats.hypothesis-testing`                                                  | fdr-vs-fwer, jelly-bean-tests                   |
-| `ds.inf.resampling` Bootstrap and Permutation Methods                      | 2     | planned | `fnd.stats.confidence-intervals`                                                | bootstrap-resample, permutation-shuffle         |
-| `ds.inf.regression-inference` Regression for Inference                     | 2     | planned | `ds.inf.tests-catalog`, `ds.ml.linear-regression`                               | omitted-variable-bias, multicollinearity-wobble |
-| `ds.inf.paradoxes` Statistical Paradoxes and Traps                         | 2     | planned | `fnd.stats.conditional-bayes`, `fnd.stats.joint-multivariate`                   | simpsons-paradox, regression-to-mean            |
-| `ds.inf.bayesian` Bayesian Inference                                       | 3     | planned | `ds.inf.likelihood-mle-map`, `ds.inf.tests-catalog`                             | beta-binomial-update, credible-vs-confidence    |
-| `ds.inf.bayesian-computation` Hierarchical Models and Bayesian Computation | 4     | planned | `ds.inf.bayesian`                                                               | partial-pooling-shrink, mcmc-random-walk        |
-| `ds.exp.ab-fundamentals` A/B Testing Fundamentals                          | 1     | planned | `fnd.stats.sampling-clt`                                                        | randomization-split                             |
-| `ds.exp.power-sample-size` Power, MDE and Sample Size                      | 2     | planned | `ds.exp.ab-fundamentals`, `fnd.stats.hypothesis-testing`                        | power-curve, mde-sample-size                    |
-| `ds.exp.analysis-pitfalls` Experiment Pitfalls                             | 2     | planned | `ds.exp.power-sample-size`                                                      | peeking-false-positive, srm-detector            |
-| `ds.exp.metrics-guardrails` Experiment Metrics and Guardrails              | 2     | planned | `ds.exp.ab-fundamentals`, `ds.prod.metrics-basics`                              | guardrail-dashboard                             |
-| `ds.exp.variance-reduction` Variance Reduction: CUPED and Stratification   | 3     | planned | `ds.exp.analysis-pitfalls`, `ds.inf.regression-inference`                       | cuped-shrink                                    |
-| `ds.exp.sequential-testing` Sequential Testing                             | 3     | planned | `ds.exp.analysis-pitfalls`                                                      | alpha-spending                                  |
-| `ds.exp.interference` Interference and Network Effects                     | 3     | planned | `ds.exp.analysis-pitfalls`                                                      | marketplace-spillover, switchback-schedule      |
-| `ds.exp.bandits` Multi-Armed Bandits                                       | 3     | planned | `ds.exp.ab-fundamentals`, `ds.inf.bayesian`                                     | thompson-sampling, regret-curves                |
-| `ds.exp.platform-at-scale` Experimentation at Scale                        | 4     | planned | `ds.exp.variance-reduction`, `ds.exp.sequential-testing`, `ds.exp.interference` | layered-experiments                             |
+| Module | Level | Status | Prerequisites | Animations |
+|---|---|---|---|---|
+| `ds.inf.estimation` Estimators: Bias, Variance and Consistency | 1 | planned | `fnd.stats.sampling-clt` | estimator-darts |
+| `ds.inf.likelihood-mle-map` Likelihood, MLE and MAP | 2 | planned | `ds.inf.estimation`, `fnd.stats.conditional-bayes` | likelihood-surface, prior-pull |
+| `ds.inf.tests-catalog` Choosing a Statistical Test | 2 | planned | `fnd.stats.hypothesis-testing`, `ds.inf.estimation` | test-chooser-tree, paired-vs-unpaired |
+| `ds.inf.multiple-testing` Multiple Testing | 2 | planned | `fnd.stats.hypothesis-testing` | fdr-vs-fwer, jelly-bean-tests |
+| `ds.inf.resampling` Bootstrap and Permutation Methods | 2 | planned | `fnd.stats.confidence-intervals` | bootstrap-resample, permutation-shuffle |
+| `ds.inf.regression-inference` Regression for Inference | 2 | planned | `ds.inf.tests-catalog`, `ds.ml.linear-regression` | omitted-variable-bias, multicollinearity-wobble |
+| `ds.inf.paradoxes` Statistical Paradoxes and Traps | 2 | planned | `fnd.stats.conditional-bayes`, `fnd.stats.joint-multivariate` | simpsons-paradox, regression-to-mean |
+| `ds.inf.bayesian` Bayesian Inference | 3 | planned | `ds.inf.likelihood-mle-map`, `ds.inf.tests-catalog` | beta-binomial-update, credible-vs-confidence |
+| `ds.inf.bayesian-computation` Hierarchical Models and Bayesian Computation | 4 | planned | `ds.inf.bayesian` | partial-pooling-shrink, mcmc-random-walk |
+| `ds.exp.ab-fundamentals` A/B Testing Fundamentals | 1 | planned | `fnd.stats.sampling-clt` | randomization-split |
+| `ds.exp.power-sample-size` Power, MDE and Sample Size | 2 | planned | `ds.exp.ab-fundamentals`, `fnd.stats.hypothesis-testing` | power-curve, mde-sample-size |
+| `ds.exp.analysis-pitfalls` Experiment Pitfalls | 2 | planned | `ds.exp.power-sample-size` | peeking-false-positive, srm-detector |
+| `ds.exp.metrics-guardrails` Experiment Metrics and Guardrails | 2 | planned | `ds.exp.ab-fundamentals`, `ds.prod.metrics-basics` | guardrail-dashboard |
+| `ds.exp.variance-reduction` Variance Reduction: CUPED and Stratification | 3 | planned | `ds.exp.analysis-pitfalls`, `ds.inf.regression-inference` | cuped-shrink |
+| `ds.exp.sequential-testing` Sequential Testing | 3 | planned | `ds.exp.analysis-pitfalls` | alpha-spending |
+| `ds.exp.interference` Interference and Network Effects | 3 | planned | `ds.exp.analysis-pitfalls` | marketplace-spillover, switchback-schedule |
+| `ds.exp.bandits` Multi-Armed Bandits | 3 | planned | `ds.exp.ab-fundamentals`, `ds.inf.bayesian` | thompson-sampling, regret-curves |
+| `ds.exp.platform-at-scale` Experimentation at Scale | 4 | planned | `ds.exp.variance-reduction`, `ds.exp.sequential-testing`, `ds.exp.interference` | layered-experiments |
 
 ## Batch 5: Deep learning core
 
 12 modules (0 authored) · 96+ MCQs · 20 animations · 12 modules at level 2+ (need case coverage) · model profiles: 7 (7 still to write: mlp, cnn, resnet, rnn, lstm, gru, transformer)
 
-| Module                                                                   | Level | Status  | Prerequisites                                                    | Animations                                               |
-| ------------------------------------------------------------------------ | ----- | ------- | ---------------------------------------------------------------- | -------------------------------------------------------- |
-| `ds.dl.perceptron-mlp` Perceptrons and Multilayer Networks               | 2     | planned | `ds.ml.logistic-regression`, `fnd.math.linear-algebra-intuition` | mlp-forward-pass, universal-approx                       |
-| `ds.dl.backprop` Backpropagation and Computational Graphs                | 2     | planned | `ds.dl.perceptron-mlp`, `fnd.math.calculus-intuition`            | backprop-graph                                           |
-| `ds.dl.activations-init` Activations and Initialization                  | 2     | planned | `ds.dl.backprop`                                                 | activation-gallery, vanishing-gradients                  |
-| `ds.dl.optimizers` Optimizers: SGD to Adam                               | 2     | planned | `ds.dl.backprop`, `fnd.math.optimization`                        | optimizer-race, lr-schedules                             |
-| `ds.dl.regularization` Regularization and Normalization in Deep Learning | 2     | planned | `ds.dl.optimizers`, `ds.ml.regularization`                       | dropout-mask, batchnorm-shift                            |
-| `ds.dl.training-diagnostics` Diagnosing Neural Network Training          | 3     | planned | `ds.dl.regularization`, `ds.ml.validation-tuning`                | loss-curve-doctor                                        |
-| `ds.dl.cnn` Convolutional Neural Networks                                | 3     | planned | `ds.dl.regularization`                                           | convolution-kernel-slide, receptive-field                |
-| `ds.dl.cnn-architectures` CNN Architectures: LeNet to ResNet and Beyond  | 3     | planned | `ds.dl.cnn`                                                      | residual-skip                                            |
-| `ds.dl.rnn-lstm-gru` RNNs, LSTMs and GRUs                                | 3     | planned | `ds.dl.activations-init`, `ds.dl.optimizers`                     | rnn-unroll, lstm-gates                                   |
-| `ds.dl.embeddings` Embeddings and Representation Learning                | 3     | planned | `ds.dl.perceptron-mlp`, `fnd.math.linear-algebra-ml`             | embedding-space                                          |
-| `ds.dl.attention` Attention                                              | 3     | planned | `ds.dl.rnn-lstm-gru`, `ds.dl.embeddings`                         | attention-heatmap                                        |
-| `ds.dl.transformers` The Transformer                                     | 3     | planned | `ds.dl.attention`, `ds.dl.regularization`                        | transformer-block-flow, positional-encoding, causal-mask |
+| Module | Level | Status | Prerequisites | Animations |
+|---|---|---|---|---|
+| `ds.dl.perceptron-mlp` Perceptrons and Multilayer Networks | 2 | planned | `ds.ml.logistic-regression`, `fnd.math.linear-algebra-intuition` | mlp-forward-pass, universal-approx |
+| `ds.dl.backprop` Backpropagation and Computational Graphs | 2 | planned | `ds.dl.perceptron-mlp`, `fnd.math.calculus-intuition` | backprop-graph |
+| `ds.dl.activations-init` Activations and Initialization | 2 | planned | `ds.dl.backprop` | activation-gallery, vanishing-gradients |
+| `ds.dl.optimizers` Optimizers: SGD to Adam | 2 | planned | `ds.dl.backprop`, `fnd.math.optimization` | optimizer-race, lr-schedules |
+| `ds.dl.regularization` Regularization and Normalization in Deep Learning | 2 | planned | `ds.dl.optimizers`, `ds.ml.regularization` | dropout-mask, batchnorm-shift |
+| `ds.dl.training-diagnostics` Diagnosing Neural Network Training | 3 | planned | `ds.dl.regularization`, `ds.ml.validation-tuning` | loss-curve-doctor |
+| `ds.dl.cnn` Convolutional Neural Networks | 3 | planned | `ds.dl.regularization` | convolution-kernel-slide, receptive-field |
+| `ds.dl.cnn-architectures` CNN Architectures: LeNet to ResNet and Beyond | 3 | planned | `ds.dl.cnn` | residual-skip |
+| `ds.dl.rnn-lstm-gru` RNNs, LSTMs and GRUs | 3 | planned | `ds.dl.activations-init`, `ds.dl.optimizers` | rnn-unroll, lstm-gates |
+| `ds.dl.embeddings` Embeddings and Representation Learning | 3 | planned | `ds.dl.perceptron-mlp`, `fnd.math.linear-algebra-ml` | embedding-space |
+| `ds.dl.attention` Attention | 3 | planned | `ds.dl.rnn-lstm-gru`, `ds.dl.embeddings` | attention-heatmap |
+| `ds.dl.transformers` The Transformer | 3 | planned | `ds.dl.attention`, `ds.dl.regularization` | transformer-block-flow, positional-encoding, causal-mask |
 
 ## Batch 6: Advanced deep learning and applied domains
 
 17 modules (0 authored) · 136+ MCQs · 21 animations · 17 modules at level 2+ (need case coverage) · model profiles: 13 (13 still to write: autoencoder, vae, gan, vit, llm, diffusion-model, gnn, arima, exponential-smoothing, tf-idf, lda-topic-model, matrix-factorization, lambdamart)
 
-| Module                                                                                     | Level | Status  | Prerequisites                                                                     | Animations                                  |
-| ------------------------------------------------------------------------------------------ | ----- | ------- | --------------------------------------------------------------------------------- | ------------------------------------------- |
-| `ds.dl.transfer-learning` Transfer Learning and Fine-Tuning                                | 3     | planned | `ds.dl.cnn-architectures`, `ds.dl.transformers`                                   | freeze-unfreeze                             |
-| `ds.dl.autoencoders-vae` Autoencoders and Variational Autoencoders                         | 3     | planned | `ds.dl.regularization`, `fnd.math.information-theory`                             | latent-space-walk                           |
-| `ds.dl.gans` Generative Adversarial Networks                                               | 3     | planned | `ds.dl.autoencoders-vae`                                                          | gan-duel                                    |
-| `ds.dl.vision-tasks` Detection, Segmentation and Vision Transformers                       | 3     | planned | `ds.dl.cnn-architectures`, `ds.dl.transformers`                                   | bbox-iou                                    |
-| `ds.dl.choosing-architecture` Choosing an Architecture (and When Not to Use Deep Learning) | 3     | planned | `ds.dl.transformers`, `ds.dl.cnn-architectures`, `ds.ml.choosing-a-model`         | architecture-decision-map                   |
-| `ds.dl.self-supervised` Self-Supervised and Contrastive Learning                           | 4     | planned | `ds.dl.embeddings`, `ds.dl.transformers`                                          | contrastive-pull-push                       |
-| `ds.dl.llms` Large Language Models: Pretraining to Alignment                               | 4     | planned | `ds.dl.transformers`, `ds.dl.transfer-learning`                                   | next-token-sampling, scaling-laws, rag-flow |
-| `ds.dl.diffusion` Diffusion Models                                                         | 4     | planned | `ds.dl.autoencoders-vae`, `ds.dl.gans`                                            | noise-denoise                               |
-| `ds.dl.gnns` Graph Neural Networks                                                         | 4     | planned | `ds.dl.embeddings`, `ds.dl.attention`                                             | message-passing                             |
-| `ds.dl.reinforcement-learning` Reinforcement Learning                                      | 4     | planned | `ds.dl.optimizers`, `ds.exp.bandits`                                              | gridworld-q                                 |
-| `ds.dl.efficiency` Efficient Deep Learning                                                 | 4     | planned | `ds.dl.transfer-learning`                                                         | distillation-teacher-student                |
-| `ds.app.time-series` Time Series Foundations                                               | 2     | planned | `ds.ml.linear-regression`, `fnd.stats.joint-multivariate`                         | seasonal-decompose, acf-plot                |
-| `ds.app.forecasting-models` Forecasting Models: ARIMA to Deep Learning                     | 3     | planned | `ds.app.time-series`, `ds.ml.gradient-boosting`, `ds.dl.rnn-lstm-gru`             | forecast-fan                                |
-| `ds.app.nlp` NLP: From Bag-of-Words to Transformers                                        | 3     | planned | `ds.dl.transformers`, `ds.ml.naive-bayes`                                         | tfidf-weights                               |
-| `ds.app.recsys` Recommender Systems                                                        | 3     | planned | `ds.ml.dimensionality-reduction`, `ds.dl.embeddings`, `ds.ml.eval-classification` | matrix-factorization, two-tower             |
-| `ds.app.search-ranking` Learning to Rank                                                   | 4     | planned | `ds.app.recsys`, `ds.ml.gradient-boosting`                                        | ranking-metrics                             |
-| `ds.app.recsys-at-scale` Ranking Systems at Scale                                          | 4     | planned | `ds.app.recsys`, `ds.mlsd.framework`                                              | multi-stage-funnel                          |
+| Module | Level | Status | Prerequisites | Animations |
+|---|---|---|---|---|
+| `ds.dl.transfer-learning` Transfer Learning and Fine-Tuning | 3 | planned | `ds.dl.cnn-architectures`, `ds.dl.transformers` | freeze-unfreeze |
+| `ds.dl.autoencoders-vae` Autoencoders and Variational Autoencoders | 3 | planned | `ds.dl.regularization`, `fnd.math.information-theory` | latent-space-walk |
+| `ds.dl.gans` Generative Adversarial Networks | 3 | planned | `ds.dl.autoencoders-vae` | gan-duel |
+| `ds.dl.vision-tasks` Detection, Segmentation and Vision Transformers | 3 | planned | `ds.dl.cnn-architectures`, `ds.dl.transformers` | bbox-iou |
+| `ds.dl.choosing-architecture` Choosing an Architecture (and When Not to Use Deep Learning) | 3 | planned | `ds.dl.transformers`, `ds.dl.cnn-architectures`, `ds.ml.choosing-a-model` | architecture-decision-map |
+| `ds.dl.self-supervised` Self-Supervised and Contrastive Learning | 4 | planned | `ds.dl.embeddings`, `ds.dl.transformers` | contrastive-pull-push |
+| `ds.dl.llms` Large Language Models: Pretraining to Alignment | 4 | planned | `ds.dl.transformers`, `ds.dl.transfer-learning` | next-token-sampling, scaling-laws, rag-flow |
+| `ds.dl.diffusion` Diffusion Models | 4 | planned | `ds.dl.autoencoders-vae`, `ds.dl.gans` | noise-denoise |
+| `ds.dl.gnns` Graph Neural Networks | 4 | planned | `ds.dl.embeddings`, `ds.dl.attention` | message-passing |
+| `ds.dl.reinforcement-learning` Reinforcement Learning | 4 | planned | `ds.dl.optimizers`, `ds.exp.bandits` | gridworld-q |
+| `ds.dl.efficiency` Efficient Deep Learning | 4 | planned | `ds.dl.transfer-learning` | distillation-teacher-student |
+| `ds.app.time-series` Time Series Foundations | 2 | planned | `ds.ml.linear-regression`, `fnd.stats.joint-multivariate` | seasonal-decompose, acf-plot |
+| `ds.app.forecasting-models` Forecasting Models: ARIMA to Deep Learning | 3 | planned | `ds.app.time-series`, `ds.ml.gradient-boosting`, `ds.dl.rnn-lstm-gru` | forecast-fan |
+| `ds.app.nlp` NLP: From Bag-of-Words to Transformers | 3 | planned | `ds.dl.transformers`, `ds.ml.naive-bayes` | tfidf-weights |
+| `ds.app.recsys` Recommender Systems | 3 | planned | `ds.ml.dimensionality-reduction`, `ds.dl.embeddings`, `ds.ml.eval-classification` | matrix-factorization, two-tower |
+| `ds.app.search-ranking` Learning to Rank | 4 | planned | `ds.app.recsys`, `ds.ml.gradient-boosting` | ranking-metrics |
+| `ds.app.recsys-at-scale` Ranking Systems at Scale | 4 | planned | `ds.app.recsys`, `ds.mlsd.framework` | multi-stage-funnel |
 
 ## Batch 7: Advanced ML, causal inference, EDA, product and ML systems
 
 24 modules (0 authored) · 192+ MCQs · 34 animations · 19 modules at level 2+ (need case coverage) · model profiles: 5 (0 still to write)
 
-| Module                                                                   | Level | Status  | Prerequisites                                                                 | Animations                                    |
-| ------------------------------------------------------------------------ | ----- | ------- | ----------------------------------------------------------------------------- | --------------------------------------------- |
-| `ds.eda.role-lifecycle` What a Data Scientist Does                       | 0     | planned | none                                                                          | ds-lifecycle-loop                             |
-| `ds.eda.eda-concepts` Exploratory Data Analysis                          | 0     | planned | `fnd.stats.descriptive`                                                       | anscombe-quartet, datasaurus-morph            |
-| `ds.eda.data-quality-missingness` Data Quality, Outliers and Missingness | 1     | planned | `ds.eda.eda-concepts`, `fnd.stats.distributions`                              | missingness-mechanisms, imputation-distortion |
-| `ds.eda.visualization-principles` Visualization Principles               | 1     | planned | `ds.eda.eda-concepts`                                                         | chart-chooser, misleading-axis                |
-| `ds.eda.bias-leakage` Sampling Bias and Data Leakage                     | 2     | planned | `ds.eda.data-quality-missingness`, `fnd.stats.sampling-clt`                   | survivorship-bias, leakage-timeline           |
-| `ds.causal.foundations` Causal Inference Foundations                     | 2     | planned | `ds.exp.ab-fundamentals`, `ds.inf.regression-inference`                       | dag-builder, collider-bias                    |
-| `ds.causal.quasi-experiments` Quasi-Experiments                          | 3     | planned | `ds.causal.foundations`                                                       | did-parallel-trends, rdd-cutoff, iv-pathway   |
-| `ds.causal.matching-weighting` Matching and Propensity Scores            | 3     | planned | `ds.causal.foundations`, `ds.ml.logistic-regression`                          | propensity-overlap                            |
-| `ds.causal.hte-uplift` Heterogeneous Effects and Uplift                  | 4     | planned | `ds.causal.matching-weighting`, `ds.ml.random-forests`                        | uplift-segments                               |
-| `ds.ml.ensembles-stacking` Ensembles, Stacking and Blending              | 3     | planned | `ds.ml.gradient-boosting`, `ds.ml.random-forests`, `ds.ml.validation-tuning`  | stacking-layers                               |
-| `ds.ml.probabilistic-models` EM, Mixture Models and Hidden Markov Models | 3     | planned | `ds.ml.clustering`, `ds.inf.likelihood-mle-map`                               | em-gmm-fit, hmm-states                        |
-| `ds.ml.anomaly-detection` Anomaly Detection                              | 3     | planned | `ds.ml.clustering`, `ds.ml.random-forests`                                    | isolation-forest-cuts                         |
-| `ds.ml.interpretability` Interpretability                                | 3     | planned | `ds.ml.gradient-boosting`, `ds.ml.choosing-a-model`                           | shap-waterfall, pdp-curve                     |
-| `ds.ml.model-failure-modes` Leakage, Drift and Failure Modes             | 3     | planned | `ds.ml.validation-tuning`, `ds.ml.feature-engineering`, `ds.eda.bias-leakage` | drift-shift                                   |
-| `ds.ml.gaussian-processes` Kernels and Gaussian Processes                | 4     | planned | `ds.ml.svm`, `ds.inf.bayesian`                                                | gp-posterior                                  |
-| `ds.ml.learning-theory` Learning Theory and Double Descent               | 4     | planned | `ds.ml.bias-variance`, `ds.ml.regularization`, `ds.ml.svm`                    | double-descent                                |
-| `ds.prod.metrics-basics` Product Metrics Basics                          | 1     | planned | `fnd.data.joins-aggregation`                                                  | funnel-flow, retention-curve                  |
-| `ds.prod.metric-design` Metric Design                                    | 2     | planned | `ds.prod.metrics-basics`                                                      | goodhart                                      |
-| `ds.prod.root-cause` Metric Investigation                                | 2     | planned | `ds.prod.metric-design`, `ds.eda.bias-leakage`                                | metric-tree-drilldown                         |
-| `ds.prod.strategy-cases` Product Strategy Cases                          | 3     | planned | `ds.prod.root-cause`, `ds.exp.metrics-guardrails`                             | tradeoff-matrix                               |
-| `ds.mlsd.lifecycle` The ML Lifecycle and MLOps                           | 2     | planned | `ds.ml.validation-tuning`                                                     | ml-lifecycle-loop                             |
-| `ds.mlsd.deploy-monitor` Deployment and Monitoring                       | 3     | planned | `ds.mlsd.lifecycle`, `ds.ml.model-failure-modes`                              | batch-vs-online-serving                       |
-| `ds.mlsd.framework` ML System Design                                     | 3     | planned | `ds.mlsd.deploy-monitor`, `ds.ml.choosing-a-model`                            | mlsd-canvas                                   |
-| `ds.mlsd.case-systems` Staff-Level ML Systems                            | 4     | planned | `ds.mlsd.framework`, `ds.exp.platform-at-scale`                               | ads-ctr-architecture                          |
+| Module | Level | Status | Prerequisites | Animations |
+|---|---|---|---|---|
+| `ds.eda.role-lifecycle` What a Data Scientist Does | 0 | planned | none | ds-lifecycle-loop |
+| `ds.eda.eda-concepts` Exploratory Data Analysis | 0 | planned | `fnd.stats.descriptive` | anscombe-quartet, datasaurus-morph |
+| `ds.eda.data-quality-missingness` Data Quality, Outliers and Missingness | 1 | planned | `ds.eda.eda-concepts`, `fnd.stats.distributions` | missingness-mechanisms, imputation-distortion |
+| `ds.eda.visualization-principles` Visualization Principles | 1 | planned | `ds.eda.eda-concepts` | chart-chooser, misleading-axis |
+| `ds.eda.bias-leakage` Sampling Bias and Data Leakage | 2 | planned | `ds.eda.data-quality-missingness`, `fnd.stats.sampling-clt` | survivorship-bias, leakage-timeline |
+| `ds.causal.foundations` Causal Inference Foundations | 2 | planned | `ds.exp.ab-fundamentals`, `ds.inf.regression-inference` | dag-builder, collider-bias |
+| `ds.causal.quasi-experiments` Quasi-Experiments | 3 | planned | `ds.causal.foundations` | did-parallel-trends, rdd-cutoff, iv-pathway |
+| `ds.causal.matching-weighting` Matching and Propensity Scores | 3 | planned | `ds.causal.foundations`, `ds.ml.logistic-regression` | propensity-overlap |
+| `ds.causal.hte-uplift` Heterogeneous Effects and Uplift | 4 | planned | `ds.causal.matching-weighting`, `ds.ml.random-forests` | uplift-segments |
+| `ds.ml.ensembles-stacking` Ensembles, Stacking and Blending | 3 | planned | `ds.ml.gradient-boosting`, `ds.ml.random-forests`, `ds.ml.validation-tuning` | stacking-layers |
+| `ds.ml.probabilistic-models` EM, Mixture Models and Hidden Markov Models | 3 | planned | `ds.ml.clustering`, `ds.inf.likelihood-mle-map` | em-gmm-fit, hmm-states |
+| `ds.ml.anomaly-detection` Anomaly Detection | 3 | planned | `ds.ml.clustering`, `ds.ml.random-forests` | isolation-forest-cuts |
+| `ds.ml.interpretability` Interpretability | 3 | planned | `ds.ml.gradient-boosting`, `ds.ml.choosing-a-model` | shap-waterfall, pdp-curve |
+| `ds.ml.model-failure-modes` Leakage, Drift and Failure Modes | 3 | planned | `ds.ml.validation-tuning`, `ds.ml.feature-engineering`, `ds.eda.bias-leakage` | drift-shift |
+| `ds.ml.gaussian-processes` Kernels and Gaussian Processes | 4 | planned | `ds.ml.svm`, `ds.inf.bayesian` | gp-posterior |
+| `ds.ml.learning-theory` Learning Theory and Double Descent | 4 | planned | `ds.ml.bias-variance`, `ds.ml.regularization`, `ds.ml.svm` | double-descent |
+| `ds.prod.metrics-basics` Product Metrics Basics | 1 | planned | `fnd.data.joins-aggregation` | funnel-flow, retention-curve |
+| `ds.prod.metric-design` Metric Design | 2 | planned | `ds.prod.metrics-basics` | goodhart |
+| `ds.prod.root-cause` Metric Investigation | 2 | planned | `ds.prod.metric-design`, `ds.eda.bias-leakage` | metric-tree-drilldown |
+| `ds.prod.strategy-cases` Product Strategy Cases | 3 | planned | `ds.prod.root-cause`, `ds.exp.metrics-guardrails` | tradeoff-matrix |
+| `ds.mlsd.lifecycle` The ML Lifecycle and MLOps | 2 | planned | `ds.ml.validation-tuning` | ml-lifecycle-loop |
+| `ds.mlsd.deploy-monitor` Deployment and Monitoring | 3 | planned | `ds.mlsd.lifecycle`, `ds.ml.model-failure-modes` | batch-vs-online-serving |
+| `ds.mlsd.framework` ML System Design | 3 | planned | `ds.mlsd.deploy-monitor`, `ds.ml.choosing-a-model` | mlsd-canvas |
+| `ds.mlsd.case-systems` Staff-Level ML Systems | 4 | planned | `ds.mlsd.framework`, `ds.exp.platform-at-scale` | ads-ctr-architecture |
 
 ## Batch 8: Data concepts, pipelines and modeling
 
 22 modules (0 authored) · 176+ MCQs · 29 animations · 10 modules at level 2+ (need case coverage)
 
-| Module                                                             | Level | Status  | Prerequisites                                                     | Animations                                            |
-| ------------------------------------------------------------------ | ----- | ------- | ----------------------------------------------------------------- | ----------------------------------------------------- |
-| `fnd.data.types-measurement` Kinds of Data                         | 0     | planned | none                                                              | data-shapes, measurement-scales                       |
-| `fnd.data.lifecycle` The Data Lifecycle                            | 0     | planned | none                                                              | lifecycle-flow                                        |
-| `fnd.data.relational-model` The Relational Model                   | 0     | planned | `fnd.data.types-measurement`                                      | relational-algebra-ops, query-evaluation-order        |
-| `fnd.data.joins-aggregation` Joins, Grouping and NULLs             | 1     | planned | `fnd.data.relational-model`                                       | join-row-matcher, group-by-collapse, null-logic-table |
-| `fnd.data.window-concepts` Window Functions                        | 1     | planned | `fnd.data.joins-aggregation`                                      | window-frame-slider, rank-ties                        |
-| `fnd.data.normalization` Normalization and Keys                    | 1     | planned | `fnd.data.relational-model`                                       | normalization-split                                   |
-| `fnd.data.oltp-olap` OLTP vs OLAP                                  | 1     | planned | `fnd.data.normalization`                                          | row-vs-column-store                                   |
-| `de.pipe.role-lifecycle` What a Data Engineer Does                 | 0     | planned | `fnd.data.lifecycle`                                              | data-platform-layers                                  |
-| `de.pipe.pipeline-anatomy` Anatomy of a Data Pipeline              | 0     | planned | `fnd.data.lifecycle`                                              | pipeline-stages                                       |
-| `de.pipe.etl-vs-elt` ETL vs ELT                                    | 1     | planned | `de.pipe.pipeline-anatomy`                                        | etl-elt-swap, medallion-layers                        |
-| `de.pipe.file-formats` File Formats and Compression                | 1     | planned | `de.pipe.pipeline-anatomy`, `fnd.data.oltp-olap`                  | row-vs-columnar-file                                  |
-| `de.pipe.serialization-schemas` Serialization and Schema Evolution | 2     | planned | `de.pipe.file-formats`                                            | schema-compat                                         |
-| `de.pipe.incremental-loads` Incremental Loads and Upserts          | 2     | planned | `de.pipe.etl-vs-elt`, `fnd.data.window-concepts`                  | watermark-cursor                                      |
-| `de.pipe.idempotency-backfills` Idempotency and Backfills          | 2     | planned | `de.pipe.incremental-loads`                                       | idempotent-rerun, backfill-partitions                 |
-| `de.pipe.cdc` Change Data Capture                                  | 2     | planned | `de.pipe.incremental-loads`                                       | cdc-log-replay                                        |
-| `de.pipe.reliability` Pipeline Reliability                         | 3     | planned | `de.pipe.idempotency-backfills`, `de.orch.airflow`                | retry-dlq                                             |
-| `de.dm.dimensional-basics` Dimensional Modeling Basics             | 1     | planned | `fnd.data.oltp-olap`                                              | star-schema-assemble                                  |
-| `de.dm.scd` Slowly Changing Dimensions                             | 2     | planned | `de.dm.dimensional-basics`, `fnd.data.window-concepts`            | scd2-timeline                                         |
-| `de.dm.advanced-facts` Fact Table Types                            | 2     | planned | `de.dm.dimensional-basics`                                        | snapshot-vs-accumulating                              |
-| `de.dm.obt-wide-tables` One Big Table and Wide Tables              | 2     | planned | `de.dm.dimensional-basics`                                        | fanout-explosion                                      |
-| `de.dm.data-vault` Data Vault                                      | 3     | planned | `de.dm.scd`, `de.dm.advanced-facts`                               | hub-link-satellite                                    |
-| `de.dm.modeling-at-scale` Modeling at Scale                        | 3     | planned | `de.dm.scd`, `de.dm.advanced-facts`, `de.dbt.testing-incremental` | bus-matrix                                            |
+| Module | Level | Status | Prerequisites | Animations |
+|---|---|---|---|---|
+| `fnd.data.types-measurement` Kinds of Data | 0 | planned | none | data-shapes, measurement-scales |
+| `fnd.data.lifecycle` The Data Lifecycle | 0 | planned | none | lifecycle-flow |
+| `fnd.data.relational-model` The Relational Model | 0 | planned | `fnd.data.types-measurement` | relational-algebra-ops, query-evaluation-order |
+| `fnd.data.joins-aggregation` Joins, Grouping and NULLs | 1 | planned | `fnd.data.relational-model` | join-row-matcher, group-by-collapse, null-logic-table |
+| `fnd.data.window-concepts` Window Functions | 1 | planned | `fnd.data.joins-aggregation` | window-frame-slider, rank-ties |
+| `fnd.data.normalization` Normalization and Keys | 1 | planned | `fnd.data.relational-model` | normalization-split |
+| `fnd.data.oltp-olap` OLTP vs OLAP | 1 | planned | `fnd.data.normalization` | row-vs-column-store |
+| `de.pipe.role-lifecycle` What a Data Engineer Does | 0 | planned | `fnd.data.lifecycle` | data-platform-layers |
+| `de.pipe.pipeline-anatomy` Anatomy of a Data Pipeline | 0 | planned | `fnd.data.lifecycle` | pipeline-stages |
+| `de.pipe.etl-vs-elt` ETL vs ELT | 1 | planned | `de.pipe.pipeline-anatomy` | etl-elt-swap, medallion-layers |
+| `de.pipe.file-formats` File Formats and Compression | 1 | planned | `de.pipe.pipeline-anatomy`, `fnd.data.oltp-olap` | row-vs-columnar-file |
+| `de.pipe.serialization-schemas` Serialization and Schema Evolution | 2 | planned | `de.pipe.file-formats` | schema-compat |
+| `de.pipe.incremental-loads` Incremental Loads and Upserts | 2 | planned | `de.pipe.etl-vs-elt`, `fnd.data.window-concepts` | watermark-cursor |
+| `de.pipe.idempotency-backfills` Idempotency and Backfills | 2 | planned | `de.pipe.incremental-loads` | idempotent-rerun, backfill-partitions |
+| `de.pipe.cdc` Change Data Capture | 2 | planned | `de.pipe.incremental-loads` | cdc-log-replay |
+| `de.pipe.reliability` Pipeline Reliability | 3 | planned | `de.pipe.idempotency-backfills`, `de.orch.airflow` | retry-dlq |
+| `de.dm.dimensional-basics` Dimensional Modeling Basics | 1 | planned | `fnd.data.oltp-olap` | star-schema-assemble |
+| `de.dm.scd` Slowly Changing Dimensions | 2 | planned | `de.dm.dimensional-basics`, `fnd.data.window-concepts` | scd2-timeline |
+| `de.dm.advanced-facts` Fact Table Types | 2 | planned | `de.dm.dimensional-basics` | snapshot-vs-accumulating |
+| `de.dm.obt-wide-tables` One Big Table and Wide Tables | 2 | planned | `de.dm.dimensional-basics` | fanout-explosion |
+| `de.dm.data-vault` Data Vault | 3 | planned | `de.dm.scd`, `de.dm.advanced-facts` | hub-link-satellite |
+| `de.dm.modeling-at-scale` Modeling at Scale | 3 | planned | `de.dm.scd`, `de.dm.advanced-facts`, `de.dbt.testing-incremental` | bus-matrix |
 
 ## Batch 9: Warehouses, query engines, Spark and distributed systems
 
 15 modules (0 authored) · 120+ MCQs · 20 animations · 13 modules at level 2+ (need case coverage)
 
-| Module                                                                     | Level | Status  | Prerequisites                                                 | Animations                                        |
-| -------------------------------------------------------------------------- | ----- | ------- | ------------------------------------------------------------- | ------------------------------------------------- |
-| `de.dist.fundamentals` Distributed Systems Fundamentals                    | 2     | planned | `de.spark.distributed-basics`                                 | replication-partition, hash-ring                  |
-| `de.dist.consistency-consensus` Consistency, Consensus and Time            | 3     | planned | `de.dist.fundamentals`                                        | raft-election, quorum-read-write                  |
-| `de.dist.storage-engines` Storage Engines: B-Trees, LSM Trees and Columnar | 3     | planned | `de.dist.fundamentals`, `fnd.data.oltp-olap`                  | lsm-compaction                                    |
-| `de.sqlx.query-optimization` How Queries Are Planned                       | 2     | planned | `de.wh.warehouse-concepts`, `fnd.data.joins-aggregation`      | hash-join-build-probe, partition-pruning          |
-| `de.sqlx.query-engines` Distributed Query Engines                          | 3     | planned | `de.sqlx.query-optimization`, `de.dist.fundamentals`          | mpp-fragments                                     |
-| `de.sqlx.warehouse-performance` Warehouse Performance and Cost             | 3     | planned | `de.sqlx.query-optimization`, `de.wh.partitioning-clustering` | skew-hotspot                                      |
-| `de.wh.warehouse-concepts` Cloud Warehouse Concepts                        | 1     | planned | `fnd.data.oltp-olap`                                          | storage-compute-separation                        |
-| `de.wh.partitioning-clustering` Partitioning and Clustering                | 2     | planned | `de.wh.warehouse-concepts`, `de.pipe.file-formats`            | partition-pruning-files                           |
-| `de.wh.lakehouse-formats` Lakehouses and Table Formats                     | 2     | planned | `de.wh.partitioning-clustering`                               | transaction-log-commits, cow-vs-mor               |
-| `de.wh.storage-compute` Lakehouse Operations                               | 3     | planned | `de.wh.lakehouse-formats`, `de.spark.shuffles-partitions`     | compaction-small-files                            |
-| `de.spark.distributed-basics` Distributed Computing Basics                 | 1     | planned | `de.pipe.pipeline-anatomy`                                    | map-shuffle-reduce                                |
-| `de.spark.fundamentals` Spark Fundamentals                                 | 2     | planned | `de.spark.distributed-basics`, `fnd.data.joins-aggregation`   | spark-dag-stages                                  |
-| `de.spark.shuffles-partitions` Shuffles and Partitions                     | 2     | planned | `de.spark.fundamentals`                                       | shuffle-partition-diagram, broadcast-vs-sortmerge |
-| `de.spark.performance-tuning` Spark Performance Tuning                     | 3     | planned | `de.spark.shuffles-partitions`                                | salting-skew                                      |
-| `de.spark.internals` Spark Internals                                       | 4     | planned | `de.spark.performance-tuning`, `de.sqlx.query-engines`        | catalyst-phases                                   |
+| Module | Level | Status | Prerequisites | Animations |
+|---|---|---|---|---|
+| `de.dist.fundamentals` Distributed Systems Fundamentals | 2 | planned | `de.spark.distributed-basics` | replication-partition, hash-ring |
+| `de.dist.consistency-consensus` Consistency, Consensus and Time | 3 | planned | `de.dist.fundamentals` | raft-election, quorum-read-write |
+| `de.dist.storage-engines` Storage Engines: B-Trees, LSM Trees and Columnar | 3 | planned | `de.dist.fundamentals`, `fnd.data.oltp-olap` | lsm-compaction |
+| `de.sqlx.query-optimization` How Queries Are Planned | 2 | planned | `de.wh.warehouse-concepts`, `fnd.data.joins-aggregation` | hash-join-build-probe, partition-pruning |
+| `de.sqlx.query-engines` Distributed Query Engines | 3 | planned | `de.sqlx.query-optimization`, `de.dist.fundamentals` | mpp-fragments |
+| `de.sqlx.warehouse-performance` Warehouse Performance and Cost | 3 | planned | `de.sqlx.query-optimization`, `de.wh.partitioning-clustering` | skew-hotspot |
+| `de.wh.warehouse-concepts` Cloud Warehouse Concepts | 1 | planned | `fnd.data.oltp-olap` | storage-compute-separation |
+| `de.wh.partitioning-clustering` Partitioning and Clustering | 2 | planned | `de.wh.warehouse-concepts`, `de.pipe.file-formats` | partition-pruning-files |
+| `de.wh.lakehouse-formats` Lakehouses and Table Formats | 2 | planned | `de.wh.partitioning-clustering` | transaction-log-commits, cow-vs-mor |
+| `de.wh.storage-compute` Lakehouse Operations | 3 | planned | `de.wh.lakehouse-formats`, `de.spark.shuffles-partitions` | compaction-small-files |
+| `de.spark.distributed-basics` Distributed Computing Basics | 1 | planned | `de.pipe.pipeline-anatomy` | map-shuffle-reduce |
+| `de.spark.fundamentals` Spark Fundamentals | 2 | planned | `de.spark.distributed-basics`, `fnd.data.joins-aggregation` | spark-dag-stages |
+| `de.spark.shuffles-partitions` Shuffles and Partitions | 2 | planned | `de.spark.fundamentals` | shuffle-partition-diagram, broadcast-vs-sortmerge |
+| `de.spark.performance-tuning` Spark Performance Tuning | 3 | planned | `de.spark.shuffles-partitions` | salting-skew |
+| `de.spark.internals` Spark Internals | 4 | planned | `de.spark.performance-tuning`, `de.sqlx.query-engines` | catalyst-phases |
 
 ## Batch 10: Orchestration, dbt, streaming, quality, cloud, design and governance
 
 25 modules (0 authored) · 200+ MCQs · 26 animations · 20 modules at level 2+ (need case coverage)
 
-| Module                                                                   | Level | Status  | Prerequisites                                                                               | Animations                          |
-| ------------------------------------------------------------------------ | ----- | ------- | ------------------------------------------------------------------------------------------- | ----------------------------------- |
-| `de.orch.scheduling-basics` Scheduling and DAGs                          | 1     | planned | `de.pipe.pipeline-anatomy`                                                                  | dag-scheduler                       |
-| `de.orch.airflow` Apache Airflow Concepts                                | 2     | planned | `de.orch.scheduling-basics`, `de.pipe.idempotency-backfills`                                | airflow-catchup                     |
-| `de.orch.dagster-assets` Asset-Based Orchestration                       | 2     | planned | `de.orch.scheduling-basics`                                                                 | asset-graph                         |
-| `de.orch.at-scale` Orchestration at Scale                                | 3     | planned | `de.orch.airflow`, `de.cloud.containers`                                                    | cross-dag-deps                      |
-| `de.dbt.basics` dbt Concepts                                             | 1     | planned | `de.pipe.etl-vs-elt`, `fnd.data.relational-model`                                           | ref-dag                             |
-| `de.dbt.testing-incremental` dbt Tests, Snapshots and Incremental Models | 2     | planned | `de.dbt.basics`, `de.pipe.incremental-loads`                                                | incremental-merge                   |
-| `de.dbt.at-scale` dbt at Scale                                           | 3     | planned | `de.dbt.testing-incremental`, `de.cloud.iac-cicd`                                           | slim-ci-state                       |
-| `de.stream.batch-vs-streaming` Batch vs Streaming                        | 1     | planned | `de.pipe.etl-vs-elt`                                                                        | batch-vs-stream-river               |
-| `de.stream.kafka` Kafka Fundamentals                                     | 2     | planned | `de.stream.batch-vs-streaming`                                                              | kafka-partitions-offsets            |
-| `de.stream.processing` Stream Processing                                 | 3     | planned | `de.stream.kafka`                                                                           | window-types, watermark-late-events |
-| `de.stream.delivery-semantics` Delivery Semantics and Exactly-Once       | 3     | planned | `de.stream.kafka`, `de.pipe.idempotency-backfills`                                          | delivery-guarantees                 |
-| `de.stream.architecture` Streaming Architecture                          | 4     | planned | `de.stream.processing`, `de.stream.delivery-semantics`                                      | lambda-vs-kappa                     |
-| `de.dq.basics` Data Quality Basics                                       | 1     | planned | `fnd.data.joins-aggregation`                                                                | quality-dimensions                  |
-| `de.dq.testing-contracts` Data Tests and Contracts                       | 2     | planned | `de.dq.basics`, `de.dbt.basics`                                                             | contract-handshake                  |
-| `de.dq.observability` Observability and Incident Response                | 3     | planned | `de.dq.testing-contracts`, `de.pipe.reliability`                                            | lineage-blast-radius                |
-| `de.cloud.fundamentals` Cloud Fundamentals for Data                      | 1     | planned | `fnd.data.lifecycle`                                                                        | cloud-building-blocks               |
-| `de.cloud.iac-cicd` Infrastructure as Code and CI/CD                     | 2     | planned | `de.cloud.fundamentals`                                                                     | iac-plan-apply                      |
-| `de.cloud.containers` Containers and Kubernetes for Data                 | 3     | planned | `de.cloud.iac-cicd`                                                                         | container-orchestration             |
-| `de.sd.framework` Data System Design Framework                           | 2     | planned | `de.pipe.idempotency-backfills`, `de.wh.warehouse-concepts`, `de.stream.batch-vs-streaming` | design-canvas                       |
-| `de.sd.classic-designs` Classic Data System Designs                      | 3     | planned | `de.sd.framework`, `de.stream.processing`, `de.wh.lakehouse-formats`                        | clickstream-architecture            |
-| `de.sd.ml-data` Data Infrastructure for ML                               | 3     | planned | `de.sd.framework`, `de.stream.processing`                                                   | feature-store-online-offline        |
-| `de.sd.platform-architecture` Data Platform Architecture                 | 4     | planned | `de.sd.classic-designs`, `de.gov.governance-catalog`, `de.dist.consistency-consensus`       | data-mesh-domains                   |
-| `de.gov.security-privacy` Security and Privacy                           | 2     | planned | `de.cloud.fundamentals`                                                                     | masking-rls                         |
-| `de.gov.governance-catalog` Governance, Catalogs and Compliance          | 3     | planned | `de.gov.security-privacy`, `de.dq.testing-contracts`                                        | erasure-propagation                 |
-| `de.gov.de-strategy` Data Engineering Strategy                           | 4     | planned | `de.sd.platform-architecture`                                                               | platform-roadmap                    |
+| Module | Level | Status | Prerequisites | Animations |
+|---|---|---|---|---|
+| `de.orch.scheduling-basics` Scheduling and DAGs | 1 | planned | `de.pipe.pipeline-anatomy` | dag-scheduler |
+| `de.orch.airflow` Apache Airflow Concepts | 2 | planned | `de.orch.scheduling-basics`, `de.pipe.idempotency-backfills` | airflow-catchup |
+| `de.orch.dagster-assets` Asset-Based Orchestration | 2 | planned | `de.orch.scheduling-basics` | asset-graph |
+| `de.orch.at-scale` Orchestration at Scale | 3 | planned | `de.orch.airflow`, `de.cloud.containers` | cross-dag-deps |
+| `de.dbt.basics` dbt Concepts | 1 | planned | `de.pipe.etl-vs-elt`, `fnd.data.relational-model` | ref-dag |
+| `de.dbt.testing-incremental` dbt Tests, Snapshots and Incremental Models | 2 | planned | `de.dbt.basics`, `de.pipe.incremental-loads` | incremental-merge |
+| `de.dbt.at-scale` dbt at Scale | 3 | planned | `de.dbt.testing-incremental`, `de.cloud.iac-cicd` | slim-ci-state |
+| `de.stream.batch-vs-streaming` Batch vs Streaming | 1 | planned | `de.pipe.etl-vs-elt` | batch-vs-stream-river |
+| `de.stream.kafka` Kafka Fundamentals | 2 | planned | `de.stream.batch-vs-streaming` | kafka-partitions-offsets |
+| `de.stream.processing` Stream Processing | 3 | planned | `de.stream.kafka` | window-types, watermark-late-events |
+| `de.stream.delivery-semantics` Delivery Semantics and Exactly-Once | 3 | planned | `de.stream.kafka`, `de.pipe.idempotency-backfills` | delivery-guarantees |
+| `de.stream.architecture` Streaming Architecture | 4 | planned | `de.stream.processing`, `de.stream.delivery-semantics` | lambda-vs-kappa |
+| `de.dq.basics` Data Quality Basics | 1 | planned | `fnd.data.joins-aggregation` | quality-dimensions |
+| `de.dq.testing-contracts` Data Tests and Contracts | 2 | planned | `de.dq.basics`, `de.dbt.basics` | contract-handshake |
+| `de.dq.observability` Observability and Incident Response | 3 | planned | `de.dq.testing-contracts`, `de.pipe.reliability` | lineage-blast-radius |
+| `de.cloud.fundamentals` Cloud Fundamentals for Data | 1 | planned | `fnd.data.lifecycle` | cloud-building-blocks |
+| `de.cloud.iac-cicd` Infrastructure as Code and CI/CD | 2 | planned | `de.cloud.fundamentals` | iac-plan-apply |
+| `de.cloud.containers` Containers and Kubernetes for Data | 3 | planned | `de.cloud.iac-cicd` | container-orchestration |
+| `de.sd.framework` Data System Design Framework | 2 | planned | `de.pipe.idempotency-backfills`, `de.wh.warehouse-concepts`, `de.stream.batch-vs-streaming` | design-canvas |
+| `de.sd.classic-designs` Classic Data System Designs | 3 | planned | `de.sd.framework`, `de.stream.processing`, `de.wh.lakehouse-formats` | clickstream-architecture |
+| `de.sd.ml-data` Data Infrastructure for ML | 3 | planned | `de.sd.framework`, `de.stream.processing` | feature-store-online-offline |
+| `de.sd.platform-architecture` Data Platform Architecture | 4 | planned | `de.sd.classic-designs`, `de.gov.governance-catalog`, `de.dist.consistency-consensus` | data-mesh-domains |
+| `de.gov.security-privacy` Security and Privacy | 2 | planned | `de.cloud.fundamentals` | masking-rls |
+| `de.gov.governance-catalog` Governance, Catalogs and Compliance | 3 | planned | `de.gov.security-privacy`, `de.dq.testing-contracts` | erasure-propagation |
+| `de.gov.de-strategy` Data Engineering Strategy | 4 | planned | `de.sd.platform-architecture` | platform-roadmap |
 
 ## Summary
 
-| Batch | Title                                                                | Modules | Authored | Animations |
-| ----- | -------------------------------------------------------------------- | ------- | -------- | ---------- |
-| 1     | Classical ML models                                                  | 9       | 9        | 15         |
-| 2     | ML foundations and the rest of classical ML                          | 14      | 0        | 21         |
-| 3     | Math and statistics foundations                                      | 14      | 0        | 27         |
-| 4     | Statistical inference and experimentation                            | 18      | 0        | 30         |
-| 5     | Deep learning core                                                   | 12      | 0        | 20         |
-| 6     | Advanced deep learning and applied domains                           | 17      | 0        | 21         |
-| 7     | Advanced ML, causal inference, EDA, product and ML systems           | 24      | 0        | 34         |
-| 8     | Data concepts, pipelines and modeling                                | 22      | 0        | 29         |
-| 9     | Warehouses, query engines, Spark and distributed systems             | 15      | 0        | 20         |
-| 10    | Orchestration, dbt, streaming, quality, cloud, design and governance | 25      | 0        | 26         |
+| Batch | Title | Modules | Authored | Animations |
+|---|---|---|---|---|
+| 1 | Classical ML models | 9 | 9 | 15 |
+| 2 | ML foundations and the rest of classical ML | 14 | 0 | 21 |
+| 3 | Math and statistics foundations | 14 | 0 | 27 |
+| 4 | Statistical inference and experimentation | 18 | 0 | 30 |
+| 5 | Deep learning core | 12 | 0 | 20 |
+| 6 | Advanced deep learning and applied domains | 17 | 0 | 21 |
+| 7 | Advanced ML, causal inference, EDA, product and ML systems | 24 | 0 | 34 |
+| 8 | Data concepts, pipelines and modeling | 22 | 0 | 29 |
+| 9 | Warehouses, query engines, Spark and distributed systems | 15 | 0 | 20 |
+| 10 | Orchestration, dbt, streaming, quality, cloud, design and governance | 25 | 0 | 26 |
