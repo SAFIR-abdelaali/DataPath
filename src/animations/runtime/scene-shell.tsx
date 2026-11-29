@@ -35,13 +35,13 @@ export function SceneShell({
 
   return (
     <figure
-      className={cn("border-line bg-surface-1 my-8 overflow-hidden rounded-lg border", className)}
+      className={cn("border-line bg-surface-1 @container my-8 overflow-hidden rounded-lg border", className)}
       data-animation-id={spec.id}
       aria-labelledby={`${descId}-t`}
       aria-describedby={descId}
     >
       <figcaption className="border-line flex flex-wrap items-start gap-x-4 gap-y-1 border-b px-4 py-3">
-        <div className="min-w-0 flex-1">
+        <div className="min-w-0 basis-full @lg:flex-1 @lg:basis-0">
           <p id={`${descId}-t`} className="font-display text-ink m-0 text-base font-semibold">
             {spec.title}
           </p>
@@ -69,9 +69,9 @@ export function SceneShell({
         </div>
       </figcaption>
 
-      <div className="grid gap-0 lg:grid-cols-[minmax(0,1fr)_17rem]">
-        <div className="bg-surface-0/40 relative p-2 sm:p-3">{children}</div>
-        <div className="border-line flex flex-col gap-4 border-t p-4 text-sm lg:border-t-0 lg:border-l">
+      <div className="grid grid-cols-1 @3xl:grid-cols-[minmax(0,1fr)_17rem]">
+        <div className="bg-surface-0/40 relative min-w-0 p-2 sm:p-3">{children}</div>
+        <div className="border-line flex flex-col gap-4 border-t p-4 text-sm @3xl:border-t-0 @3xl:border-l">
           {controls}
           {readout && <div className="text-ink-secondary mt-auto space-y-1 font-mono text-xs">{readout}</div>}
         </div>
@@ -227,6 +227,15 @@ export function Stat({ label, value }: { label: string; value: React.ReactNode }
     <div className="flex justify-between gap-2">
       <span className="text-ink-muted">{label}</span>
       <span className="text-ink tabular-nums">{value}</span>
+    </div>
+  );
+}
+
+/** Diagrams with small labels keep a readable minimum width and scroll sideways on phones. */
+export function ScrollCanvas({ label, children }: { label: string; children: React.ReactNode }) {
+  return (
+    <div className="overflow-x-auto [&>svg]:min-w-[30rem]" role="region" aria-label={label} tabIndex={0}>
+      {children}
     </div>
   );
 }

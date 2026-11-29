@@ -97,7 +97,7 @@ export default function SvmMargin({ spec }: SceneProps) {
         </>
       }
     >
-      <Plot2D ariaLabel="Two classes separated by a maximum-margin line with dashed margin edges">
+      <Plot2D interactive ariaLabel="Two classes separated by a maximum-margin line with dashed margin edges">
         <ImplicitLine {...line(1)} color="var(--ink-muted)" dash="6 5" />
         <ImplicitLine {...line(-1)} color="var(--ink-muted)" dash="6 5" />
         <ImplicitLine {...line(0)} color="var(--accent)" width={2.5} />
