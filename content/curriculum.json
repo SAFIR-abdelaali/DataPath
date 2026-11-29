@@ -5490,7 +5490,7 @@
       "id": "gradient-descent-landscape",
       "moduleId": "fnd.math.optimization",
       "engine": "landscape",
-      "status": "planned"
+      "status": "built"
     },
     {
       "id": "learning-rate-race",
@@ -5646,7 +5646,7 @@
       "id": "join-row-matcher",
       "moduleId": "fnd.data.joins-aggregation",
       "engine": "table",
-      "status": "planned"
+      "status": "built"
     },
     {
       "id": "group-by-collapse",
@@ -6006,7 +6006,7 @@
       "id": "bias-variance-slider",
       "moduleId": "ds.ml.bias-variance",
       "engine": "plot2d",
-      "status": "planned"
+      "status": "built"
     },
     {
       "id": "learning-curves",
@@ -6540,7 +6540,7 @@
       "id": "pipeline-stages",
       "moduleId": "de.pipe.pipeline-anatomy",
       "engine": "flow",
-      "status": "planned"
+      "status": "built"
     },
     {
       "id": "etl-elt-swap",
@@ -6732,7 +6732,7 @@
       "id": "shuffle-partition-diagram",
       "moduleId": "de.spark.shuffles-partitions",
       "engine": "flow",
-      "status": "planned"
+      "status": "built"
     },
     {
       "id": "broadcast-vs-sortmerge",

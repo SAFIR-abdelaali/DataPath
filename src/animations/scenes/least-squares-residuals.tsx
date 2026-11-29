@@ -103,6 +103,7 @@ export default function LeastSquaresResiduals({ spec }: SceneProps) {
       }
     >
       <Plot2D
+        interactive
         domain={{ x: [0, 1], y: [0, 1.2] }}
         xLabel="x"
         yLabel="y"

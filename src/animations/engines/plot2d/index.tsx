@@ -36,6 +36,7 @@ export function Plot2D({
   children,
   ariaLabel,
   onPointerDown,
+  interactive = false,
 }: {
   domain?: Domain;
   width?: number;
@@ -46,6 +47,8 @@ export function Plot2D({
   children: React.ReactNode;
   ariaLabel: string;
   onPointerDown?: (data: { x: number; y: number }) => void;
+  /** Set when the plot contains focusable handles: it is then a group, not an image. */
+  interactive?: boolean;
 }) {
   const pad = { l: 40, r: 12, t: 12, b: 34 };
   const svgRef = useRef<SVGSVGElement>(null);
@@ -95,7 +98,7 @@ export function Plot2D({
         ref={svgRef}
         viewBox={`0 0 ${width} ${height}`}
         className="block h-auto w-full touch-none select-none"
-        role="img"
+        role={interactive ? "group" : "img"}
         aria-label={ariaLabel}
         onPointerDown={handleDown}
       >
@@ -134,7 +137,7 @@ export function Plot2D({
               x={scales.sx(v)}
               y={height - pad.b + 14}
               textAnchor="middle"
-              className="fill-[var(--ink-muted)] text-[10px]"
+              className="fill-[var(--ink-muted)] text-[10px] @max-md:text-[16px]"
             >
               {v.toFixed(dx)}
             </text>
@@ -145,7 +148,7 @@ export function Plot2D({
               x={pad.l - 6}
               y={scales.sy(v) + 3}
               textAnchor="end"
-              className="fill-[var(--ink-muted)] text-[10px]"
+              className="fill-[var(--ink-muted)] text-[10px] @max-md:text-[16px]"
             >
               {v.toFixed(dy)}
             </text>
@@ -155,7 +158,7 @@ export function Plot2D({
               x={(pad.l + width - pad.r) / 2}
               y={height - 4}
               textAnchor="middle"
-              className="fill-[var(--ink-secondary)] text-[11px]"
+              className="fill-[var(--ink-secondary)] text-[11px] @max-md:text-[17px]"
             >
               {xLabel}
             </text>
@@ -164,7 +167,7 @@ export function Plot2D({
             <text
               transform={`translate(11 ${(pad.t + height - pad.b) / 2}) rotate(-90)`}
               textAnchor="middle"
-              className="fill-[var(--ink-secondary)] text-[11px]"
+              className="fill-[var(--ink-secondary)] text-[11px] @max-md:text-[17px]"
             >
               {yLabel}
             </text>
@@ -453,6 +456,9 @@ export function Handle({
   return (
     <g
       role="slider"
+      aria-valuemin={domain.x[0]}
+      aria-valuemax={domain.x[1]}
+      aria-valuenow={Number(x.toFixed(2))}
       tabIndex={0}
       aria-label={label}
       aria-valuetext={`x ${x.toFixed(2)}, y ${y.toFixed(2)}`}

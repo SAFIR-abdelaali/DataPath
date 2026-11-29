@@ -23,14 +23,14 @@
 
 | Animation | Module | Batch | Status |
 |---|---|---|---|
-| `least-squares-residuals` | `ds.ml.linear-regression` | 1 | planned (storyboard written) |
-| `knn-vote` | `ds.ml.knn` | 1 | planned (storyboard written) |
-| `sigmoid-boundary` | `ds.ml.logistic-regression` | 1 | planned (storyboard written) |
-| `svm-margin` | `ds.ml.svm` | 1 | planned (storyboard written) |
-| `tree-splits` | `ds.ml.decision-trees` | 1 | planned (storyboard written) |
-| `tree-depth-overfit` | `ds.ml.decision-trees` | 1 | planned (storyboard written) |
-| `bagging-vote` | `ds.ml.random-forests` | 1 | planned (storyboard written) |
-| `decision-boundary-gallery` | `ds.ml.choosing-a-model` | 1 | planned (storyboard written) |
+| `least-squares-residuals` | `ds.ml.linear-regression` | 1 | built (storyboard written) |
+| `knn-vote` | `ds.ml.knn` | 1 | built (storyboard written) |
+| `sigmoid-boundary` | `ds.ml.logistic-regression` | 1 | built (storyboard written) |
+| `svm-margin` | `ds.ml.svm` | 1 | built (storyboard written) |
+| `tree-splits` | `ds.ml.decision-trees` | 1 | built (storyboard written) |
+| `tree-depth-overfit` | `ds.ml.decision-trees` | 1 | built (storyboard written) |
+| `bagging-vote` | `ds.ml.random-forests` | 1 | built (storyboard written) |
+| `decision-boundary-gallery` | `ds.ml.choosing-a-model` | 1 | built (storyboard written) |
 | `kmeans-iterations` | `ds.ml.clustering` | 2 | planned |
 | `dbscan-density` | `ds.ml.clustering` | 2 | planned |
 | `em-gmm-fit` | `ds.ml.probabilistic-models` | 7 | planned |
@@ -39,8 +39,8 @@
 | `anscombe-quartet` | `ds.eda.eda-concepts` | 7 | planned |
 | `datasaurus-morph` | `ds.eda.eda-concepts` | 7 | planned |
 | `overfit-polynomial` | `ds.ml.generalization` | 2 | planned |
-| `bias-variance-slider` | `ds.ml.bias-variance` | 2 | planned |
-| `boosting-residuals` | `ds.ml.gradient-boosting` | 1 | planned (storyboard written) |
+| `bias-variance-slider` | `ds.ml.bias-variance` | 2 | built |
+| `boosting-residuals` | `ds.ml.gradient-boosting` | 1 | built (storyboard written) |
 | `isolation-forest-cuts` | `ds.ml.anomaly-detection` | 7 | planned |
 | `imputation-distortion` | `ds.eda.data-quality-missingness` | 7 | planned |
 | `omitted-variable-bias` | `ds.inf.regression-inference` | 4 | planned |
@@ -81,7 +81,7 @@
 | `retention-curve` | `ds.prod.metrics-basics` | 7 | planned |
 | `regret-curves` | `ds.exp.bandits` | 4 | planned |
 | `lr-schedules` | `ds.dl.optimizers` | 5 | planned |
-| `shrinkage-steps` | `ds.ml.gradient-boosting` | 1 | planned (storyboard written) |
+| `shrinkage-steps` | `ds.ml.gradient-boosting` | 1 | built (storyboard written) |
 | `calibration-reliability` | `ds.ml.imbalance-calibration` | 2 | planned |
 | `pdp-curve` | `ds.ml.interpretability` | 7 | planned |
 | `coefficient-paths` | `ds.ml.regularization` | 2 | planned |
@@ -125,7 +125,7 @@
 | Animation | Module | Batch | Status |
 |---|---|---|---|
 | `gradient-field` | `fnd.math.calculus-intuition` | 3 | planned |
-| `gradient-descent-landscape` | `fnd.math.optimization` | 3 | planned |
+| `gradient-descent-landscape` | `fnd.math.optimization` | 3 | built |
 | `learning-rate-race` | `fnd.math.optimization` | 3 | planned |
 | `optimizer-race` | `ds.dl.optimizers` | 5 | planned |
 | `likelihood-surface` | `ds.inf.likelihood-mle-map` | 4 | planned |
@@ -139,10 +139,10 @@
 | `dot-product-projection` | `fnd.math.linear-algebra-intuition` | 3 | planned |
 | `eigen-stretch` | `fnd.math.linear-algebra-ml` | 3 | planned |
 | `svd-decomposition` | `fnd.math.linear-algebra-ml` | 3 | planned |
-| `projection-geometry` | `ds.ml.linear-regression` | 1 | planned (storyboard written) |
+| `projection-geometry` | `ds.ml.linear-regression` | 1 | built (storyboard written) |
 | `pca-projection` | `ds.ml.dimensionality-reduction` | 2 | planned |
-| `kernel-lift` | `ds.ml.svm` | 1 | planned (storyboard written) |
-| `curse-of-dimensionality` | `ds.ml.knn` | 1 | planned (storyboard written) |
+| `kernel-lift` | `ds.ml.svm` | 1 | built (storyboard written) |
+| `curse-of-dimensionality` | `ds.ml.knn` | 1 | built (storyboard written) |
 
 ## graph
 
@@ -153,7 +153,7 @@
 | `test-chooser-tree` | `ds.inf.tests-catalog` | 4 | planned |
 | `chart-chooser` | `ds.eda.visualization-principles` | 7 | planned |
 | `paradigm-map` | `ds.ml.learning-paradigms` | 2 | planned |
-| `model-decision-tree` | `ds.ml.choosing-a-model` | 1 | planned (storyboard written) |
+| `model-decision-tree` | `ds.ml.choosing-a-model` | 1 | built (storyboard written) |
 | `architecture-decision-map` | `ds.dl.choosing-architecture` | 6 | planned |
 | `dag-builder` | `ds.causal.foundations` | 7 | planned |
 | `collider-bias` | `ds.causal.foundations` | 7 | planned |
@@ -185,13 +185,13 @@
 | `ds-lifecycle-loop` | `ds.eda.role-lifecycle` | 7 | planned |
 | `ml-lifecycle-loop` | `ds.mlsd.lifecycle` | 7 | planned |
 | `data-platform-layers` | `de.pipe.role-lifecycle` | 8 | planned |
-| `pipeline-stages` | `de.pipe.pipeline-anatomy` | 8 | planned |
+| `pipeline-stages` | `de.pipe.pipeline-anatomy` | 8 | built |
 | `etl-elt-swap` | `de.pipe.etl-vs-elt` | 8 | planned |
 | `medallion-layers` | `de.pipe.etl-vs-elt` | 8 | planned |
 | `cdc-log-replay` | `de.pipe.cdc` | 8 | planned |
 | `retry-dlq` | `de.pipe.reliability` | 8 | planned |
 | `map-shuffle-reduce` | `de.spark.distributed-basics` | 9 | planned |
-| `shuffle-partition-diagram` | `de.spark.shuffles-partitions` | 9 | planned |
+| `shuffle-partition-diagram` | `de.spark.shuffles-partitions` | 9 | built |
 | `batch-vs-stream-river` | `de.stream.batch-vs-streaming` | 10 | planned |
 | `kafka-partitions-offsets` | `de.stream.kafka` | 10 | planned |
 | `lambda-vs-kappa` | `de.stream.architecture` | 10 | planned |
@@ -222,7 +222,7 @@
 | `measurement-scales` | `fnd.data.types-measurement` | 8 | planned |
 | `relational-algebra-ops` | `fnd.data.relational-model` | 8 | planned |
 | `query-evaluation-order` | `fnd.data.relational-model` | 8 | planned |
-| `join-row-matcher` | `fnd.data.joins-aggregation` | 8 | planned |
+| `join-row-matcher` | `fnd.data.joins-aggregation` | 8 | built |
 | `group-by-collapse` | `fnd.data.joins-aggregation` | 8 | planned |
 | `null-logic-table` | `fnd.data.joins-aggregation` | 8 | planned |
 | `window-frame-slider` | `fnd.data.window-concepts` | 8 | planned |
@@ -319,5 +319,5 @@
 |---|---|---|---|
 | `entropy-bits` | `fnd.math.information-theory` | 3 | planned |
 | `kl-divergence-overlap` | `fnd.math.information-theory` | 3 | planned |
-| `naive-bayes-evidence` | `ds.ml.naive-bayes` | 1 | planned (storyboard written) |
+| `naive-bayes-evidence` | `ds.ml.naive-bayes` | 1 | built (storyboard written) |
 | `shap-waterfall` | `ds.ml.interpretability` | 7 | planned |
