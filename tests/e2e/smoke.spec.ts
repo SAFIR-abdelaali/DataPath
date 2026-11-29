@@ -33,9 +33,14 @@ test("interactive scene loads lazily and responds to controls", async ({ page })
   await expect(scene.getByText("At the minimum.", { exact: true })).toBeVisible();
 });
 
-test("planned animations fall back to their storyboard", async ({ page }) => {
-  await page.goto("/data-scientist/level-2/ml.svm");
-  await expect(page.locator('[data-animation-id="kernel-lift"]')).toContainText("Storyboard");
+test("naive Bayes scene reproduces the lesson's worked posterior", async ({ page }) => {
+  await page.goto("/data-scientist/level-2/ml.naive-bayes");
+  await page.getByText("Loading animation: Evidence adds up, one clue at a time").scrollIntoViewIfNeeded();
+  const scene = page.locator('figure[data-animation-id="naive-bayes-evidence"]');
+  await expect(scene).toBeVisible({ timeout: 15_000 });
+  await expect(scene.getByText("0.623", { exact: true })).toBeVisible();
+  await scene.getByRole("switch", { name: 'Duplicate the "free" column' }).check();
+  await expect(scene.getByText("same evidence was counted twice", { exact: false })).toBeVisible();
 });
 
 test("planned modules show a coming-soon page", async ({ page }) => {

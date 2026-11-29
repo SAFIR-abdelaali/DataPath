@@ -5982,7 +5982,7 @@
       "id": "projection-geometry",
       "moduleId": "ds.ml.linear-regression",
       "engine": "linalg",
-      "status": "planned"
+      "status": "built"
     },
     {
       "id": "knn-vote",
@@ -5994,7 +5994,7 @@
       "id": "curse-of-dimensionality",
       "moduleId": "ds.ml.knn",
       "engine": "linalg",
-      "status": "planned"
+      "status": "built"
     },
     {
       "id": "sigmoid-boundary",
@@ -6036,7 +6036,7 @@
       "id": "naive-bayes-evidence",
       "moduleId": "ds.ml.naive-bayes",
       "engine": "bars",
-      "status": "planned"
+      "status": "built"
     },
     {
       "id": "lda-qda-boundaries",
@@ -6060,7 +6060,7 @@
       "id": "kernel-lift",
       "moduleId": "ds.ml.svm",
       "engine": "linalg",
-      "status": "planned"
+      "status": "built"
     },
     {
       "id": "tree-splits",
@@ -6090,7 +6090,7 @@
       "id": "shrinkage-steps",
       "moduleId": "ds.ml.gradient-boosting",
       "engine": "curve",
-      "status": "planned"
+      "status": "built"
     },
     {
       "id": "confusion-threshold",
@@ -6168,7 +6168,7 @@
       "id": "model-decision-tree",
       "moduleId": "ds.ml.choosing-a-model",
       "engine": "graph",
-      "status": "planned"
+      "status": "built"
     },
     {
       "id": "decision-boundary-gallery",
