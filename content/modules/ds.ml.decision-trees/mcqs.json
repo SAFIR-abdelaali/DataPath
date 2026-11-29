@@ -1,0 +1,138 @@
+[
+  {
+    "id": "ds.ml.decision-trees.q01",
+    "moduleId": "ds.ml.decision-trees",
+    "type": "single",
+    "stem": "A node contains 8 samples of class A and 2 of class B. What is its Gini impurity?",
+    "options": [
+      { "id": "a", "text": "0.20", "isCorrect": false, "explanation": "0.2 is the misclassification rate (the minority share), not Gini." },
+      { "id": "b", "text": "0.32", "isCorrect": true, "explanation": "$1 - 0.8^2 - 0.2^2 = 1 - 0.64 - 0.04 = 0.32$." },
+      { "id": "c", "text": "0.50", "isCorrect": false, "explanation": "0.5 is the maximum Gini for two classes, reached only at a 50/50 mix." },
+      { "id": "d", "text": "0.72", "isCorrect": false, "explanation": "0.72 is about the binary entropy in bits for an 80/20 split ($\\approx 0.722$), not Gini." }
+    ],
+    "explanation": "Gini impurity is $1 - \\sum_k p_k^2$. With proportions 0.8 and 0.2 it is 0.32.",
+    "difficulty": 1,
+    "tags": ["decision-trees", "gini", "impurity"],
+    "estimatedSeconds": 45,
+    "sourceRefs": ["src.islp", "src.sklearn-docs"]
+  },
+  {
+    "id": "ds.ml.decision-trees.q02",
+    "moduleId": "ds.ml.decision-trees",
+    "type": "single",
+    "stem": "You log-transform a skewed feature before training a decision tree. How does the fitted tree change?",
+    "options": [
+      { "id": "a", "text": "It becomes more accurate because the feature is less skewed", "isCorrect": false, "explanation": "Skewness affects models that use the values themselves (linear models, kNN), not trees." },
+      { "id": "b", "text": "Its structure and predictions are unchanged; only the threshold values are expressed on the log scale", "isCorrect": true, "explanation": "A log transform preserves order, and splits depend only on order, so the same partitions are found." },
+      { "id": "c", "text": "It needs fewer splits", "isCorrect": false, "explanation": "The same partitions are available before and after, so the number of splits does not change." },
+      { "id": "d", "text": "It can now extrapolate beyond the training range", "isCorrect": false, "explanation": "Leaves still predict averages of training targets. Transforming features does not change that." }
+    ],
+    "explanation": "Trees are invariant to monotonic transformations of features. Scaling, logs and other order-preserving changes do not affect the partitions.",
+    "difficulty": 2,
+    "tags": ["decision-trees", "feature-scaling", "invariance"],
+    "estimatedSeconds": 45,
+    "sourceRefs": ["src.esl", "src.islp"]
+  },
+  {
+    "id": "ds.ml.decision-trees.q03",
+    "moduleId": "ds.ml.decision-trees",
+    "type": "single",
+    "stem": "Two classes are separated by the diagonal line $x_2 = x_1$. Compared with logistic regression on $(x_1, x_2)$, how does a decision tree on the same features fare?",
+    "options": [
+      { "id": "a", "text": "It finds the diagonal exactly with one split", "isCorrect": false, "explanation": "Each split uses a single feature, so a split boundary is always parallel to an axis. A diagonal is not available." },
+      { "id": "b", "text": "It approximates the diagonal with a staircase of axis-aligned splits and needs many leaves and lots of data", "isCorrect": true, "explanation": "Axis-aligned splits can only build rectangles, so an oblique boundary is approximated step by step. Logistic regression represents it exactly." },
+      { "id": "c", "text": "It cannot separate the classes at all", "isCorrect": false, "explanation": "With enough splits it can approximate any boundary. It just does so inefficiently." },
+      { "id": "d", "text": "Both models perform identically", "isCorrect": false, "explanation": "This is the textbook case where a linear model is much more efficient than a tree." }
+    ],
+    "explanation": "Tree boundaries are made of axis-aligned pieces. A constructed feature such as $x_2 - x_1$ would let the tree capture the boundary in one split.",
+    "difficulty": 2,
+    "tags": ["decision-trees", "decision-boundary", "model-choice"],
+    "estimatedSeconds": 45,
+    "sourceRefs": ["src.islp", "src.esl"]
+  },
+  {
+    "id": "ds.ml.decision-trees.q04",
+    "moduleId": "ds.ml.decision-trees",
+    "type": "multi",
+    "stem": "A tree with no depth limit reaches 100% training accuracy and 71% test accuracy. Which changes are likely to help? Select all that apply.",
+    "options": [
+      { "id": "a", "text": "Increase `min_samples_leaf`", "isCorrect": true, "explanation": "Larger leaves average over more samples, so the tree stops carving out single noisy points." },
+      { "id": "b", "text": "Apply cost-complexity pruning with `ccp_alpha` chosen by cross-validation", "isCorrect": true, "explanation": "Post-pruning removes branches whose error reduction does not justify their extra leaves." },
+      { "id": "c", "text": "Standardize the features", "isCorrect": false, "explanation": "Trees are scale-invariant, so standardizing changes nothing." },
+      { "id": "d", "text": "Average many trees trained on bootstrap samples (bagging or a random forest)", "isCorrect": true, "explanation": "Averaging high-variance trees cancels much of their variance. This is the main reason ensembles exist." }
+    ],
+    "explanation": "The gap is classic high variance. Limit the tree (leaf size, depth, pruning) or average many trees. Scaling is irrelevant for trees.",
+    "difficulty": 2,
+    "tags": ["decision-trees", "overfitting", "pruning"],
+    "estimatedSeconds": 60,
+    "sourceRefs": ["src.sklearn-docs", "src.islp"]
+  },
+  {
+    "id": "ds.ml.decision-trees.q05",
+    "moduleId": "ds.ml.decision-trees",
+    "type": "single",
+    "stem": "Two features $x_1, x_2 \\in \\{0, 1\\}$ and the label is $y = x_1 \\text{ XOR } x_2$, with all four combinations equally common. What happens when greedy CART chooses the **root** split?",
+    "options": [
+      { "id": "a", "text": "It splits on $x_1$ with a large impurity reduction", "isCorrect": false, "explanation": "Each child of an $x_1$ split is still 50/50, so the impurity reduction is zero." },
+      { "id": "b", "text": "Neither feature reduces impurity on its own, so a greedy rule with a minimum-gain threshold may stop, even though a depth-2 tree classifies perfectly", "isCorrect": true, "explanation": "XOR is the classic case where greedy search sees no immediate gain. Value appears only after two splits." },
+      { "id": "c", "text": "It creates a single split on $x_1 + x_2$", "isCorrect": false, "explanation": "Standard CART splits on one feature at a time and does not form sums." },
+      { "id": "d", "text": "Greedy CART always finds the optimal tree, so this cannot happen", "isCorrect": false, "explanation": "CART is greedy precisely because finding the optimal tree is intractable in general, and greedy search misses look-ahead cases like this." }
+    ],
+    "explanation": "Greedy splitting cannot see that a useless-looking split enables a perfect one below it. That is one reason to grow trees fully and then post-prune, rather than stopping early on a minimum-gain rule.",
+    "difficulty": 4,
+    "tags": ["decision-trees", "greedy", "interactions"],
+    "estimatedSeconds": 75,
+    "sourceRefs": ["src.esl", "src.islp"]
+  },
+  {
+    "id": "ds.ml.decision-trees.q06",
+    "moduleId": "ds.ml.decision-trees",
+    "type": "single",
+    "stem": "In a tree's impurity-based feature importance, a `customer_id` column (unique per row, no real signal) ranks third. Why?",
+    "options": [
+      { "id": "a", "text": "Customer IDs encode signup order, which must be predictive", "isCorrect": false, "explanation": "That is possible in theory, but the question says it carries no real signal. The bias explained in (b) happens even with pure noise." },
+      { "id": "b", "text": "Impurity-based importance is computed on training data and favors features with many split points, which can fit noise", "isCorrect": true, "explanation": "A unique column offers a threshold between almost every pair of rows, so deep trees use it to isolate noise and get credit for the impurity decreases. Permutation importance on held-out data would expose it." },
+      { "id": "c", "text": "The tree was not deep enough", "isCorrect": false, "explanation": "Deeper trees make the problem worse, with more chances to split on noise." },
+      { "id": "d", "text": "Feature importance is always reliable, so the ID must matter", "isCorrect": false, "explanation": "Mean decrease in impurity has a well-documented bias toward high-cardinality features." }
+    ],
+    "explanation": "Use permutation importance on a validation set, or SHAP, and drop identifier columns before modeling. Impurity-based importance rewards features that make it easy to fit noise.",
+    "difficulty": 4,
+    "tags": ["decision-trees", "feature-importance", "interpretability"],
+    "estimatedSeconds": 75,
+    "sourceRefs": ["src.sklearn-docs", "src.esl"]
+  },
+  {
+    "id": "ds.ml.decision-trees.q07",
+    "moduleId": "ds.ml.decision-trees",
+    "type": "single",
+    "stem": "What does a leaf of a **regression** tree predict?",
+    "options": [
+      { "id": "a", "text": "A linear fit of the samples in the leaf", "isCorrect": false, "explanation": "That describes model trees (e.g. M5). Standard CART leaves are constants." },
+      { "id": "b", "text": "The mean target of the training samples in the leaf", "isCorrect": true, "explanation": "The mean minimizes squared error within the leaf, so CART regression trees are piecewise-constant functions." },
+      { "id": "c", "text": "The median target of the training samples in the leaf", "isCorrect": false, "explanation": "The median is optimal under absolute error. The default squared-error criterion uses the mean." },
+      { "id": "d", "text": "The target of the single nearest training sample", "isCorrect": false, "explanation": "That is 1-nearest-neighbor regression, not a tree." }
+    ],
+    "explanation": "With the squared-error criterion, each leaf predicts the mean of its training targets. That makes predictions piecewise constant and flat outside the training range.",
+    "difficulty": 1,
+    "tags": ["decision-trees", "regression-trees"],
+    "estimatedSeconds": 30,
+    "sourceRefs": ["src.islp", "src.sklearn-docs"]
+  },
+  {
+    "id": "ds.ml.decision-trees.q08",
+    "moduleId": "ds.ml.decision-trees",
+    "type": "single",
+    "stem": "A bank must justify each loan decision to regulators in plain language. A depth-4 tree scores AUC 0.78 and gradient boosting scores 0.84. Which response shows the best judgment?",
+    "options": [
+      { "id": "a", "text": "Always deploy the most accurate model; explanations can be generated afterwards", "isCorrect": false, "explanation": "Post-hoc explanations of a complex model are approximations and may not satisfy a requirement to justify each decision exactly." },
+      { "id": "b", "text": "Deploy the tree, since regulation means accuracy does not matter", "isCorrect": false, "explanation": "Accuracy still matters: a less accurate model can wrongly deny credit, which is also a fairness and business risk." },
+      { "id": "c", "text": "Quantify what the AUC gap means in approvals and defaults, check whether a constrained interpretable model (monotone boosting, a scorecard, a well-engineered logistic model) closes it, and choose with compliance", "isCorrect": true, "explanation": "This turns a metric gap into business terms, explores interpretable options with less accuracy loss, and makes the requirement a shared decision." },
+      { "id": "d", "text": "Use a single deep tree to get both accuracy and interpretability", "isCorrect": false, "explanation": "Deep trees overfit and stop being readable, so you lose both properties." }
+    ],
+    "explanation": "Interpretability vs accuracy is a business trade-off. Strong candidates translate metric gaps into outcomes and look for models in between before picking an extreme.",
+    "difficulty": 5,
+    "tags": ["decision-trees", "interpretability", "model-choice", "judgment"],
+    "estimatedSeconds": 90,
+    "sourceRefs": ["src.islp", "src.esl"]
+  }
+]

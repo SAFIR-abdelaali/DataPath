@@ -1,0 +1,138 @@
+[
+  {
+    "id": "ds.ml.random-forests.q01",
+    "moduleId": "ds.ml.random-forests",
+    "type": "single",
+    "stem": "What distinguishes a random forest from plain bagging of decision trees?",
+    "options": [
+      { "id": "a", "text": "A random forest trains each tree on a bootstrap sample", "isCorrect": false, "explanation": "Bagging already does this. Bootstrap sampling is common to both." },
+      { "id": "b", "text": "A random forest considers only a random subset of features at each split", "isCorrect": true, "explanation": "Per-split feature subsampling is the extra ingredient. It decorrelates the trees so averaging removes more variance." },
+      { "id": "c", "text": "A random forest builds trees sequentially, each correcting the previous one", "isCorrect": false, "explanation": "That is boosting. Forest trees are built independently." },
+      { "id": "d", "text": "A random forest prunes every tree", "isCorrect": false, "explanation": "Forest trees are usually grown deep and unpruned, and averaging handles their variance." }
+    ],
+    "explanation": "Random forest = bagging + random feature subsets at each split. The subsets reduce correlation between trees.",
+    "difficulty": 1,
+    "tags": ["random-forest", "bagging", "definitions"],
+    "estimatedSeconds": 30,
+    "sourceRefs": ["src.islp", "src.esl"]
+  },
+  {
+    "id": "ds.ml.random-forests.q02",
+    "moduleId": "ds.ml.random-forests",
+    "type": "single",
+    "stem": "Why does restricting each split to a random subset of features usually make the **ensemble** more accurate, even though each tree gets slightly worse?",
+    "options": [
+      { "id": "a", "text": "It makes each tree train faster", "isCorrect": false, "explanation": "It does speed things up, but that is a side effect, not why accuracy improves." },
+      { "id": "b", "text": "It reduces the correlation between trees, lowering the $\\rho\\sigma^2$ floor on the variance of their average", "isCorrect": true, "explanation": "Averaging B trees gives variance $\\rho\\sigma^2 + (1-\\rho)\\sigma^2/B$. More trees cannot reduce the first term, but decorrelation can." },
+      { "id": "c", "text": "It reduces the bias of each tree", "isCorrect": false, "explanation": "Restricting choices slightly *increases* each tree's bias. The gain comes from lower variance." },
+      { "id": "d", "text": "It stops trees from growing deep", "isCorrect": false, "explanation": "Depth is controlled separately, and forest trees are usually deep." }
+    ],
+    "explanation": "Feature subsampling trades a small increase in each tree's bias for a large drop in correlation between trees, and so in ensemble variance.",
+    "difficulty": 3,
+    "tags": ["random-forest", "variance", "decorrelation"],
+    "estimatedSeconds": 60,
+    "sourceRefs": ["src.esl", "src.islp"]
+  },
+  {
+    "id": "ds.ml.random-forests.q03",
+    "moduleId": "ds.ml.random-forests",
+    "type": "single",
+    "stem": "For large $n$, about what fraction of training rows does a single bootstrap sample leave out?",
+    "options": [
+      { "id": "a", "text": "About 10%", "isCorrect": false, "explanation": "Far too low. Sampling with replacement leaves out many more rows." },
+      { "id": "b", "text": "About 37%", "isCorrect": true, "explanation": "$(1 - 1/n)^n \\to e^{-1} \\approx 0.368$, so roughly 37% of rows are out of bag for each tree." },
+      { "id": "c", "text": "About 50%", "isCorrect": false, "explanation": "That would mean sampling half the data without replacement, which is not how the bootstrap works." },
+      { "id": "d", "text": "None; every row appears at least once", "isCorrect": false, "explanation": "With replacement some rows repeat, so others must be missing." }
+    ],
+    "explanation": "Each bootstrap sample contains about 63.2% distinct rows. The missing 36.8% are that tree's out-of-bag rows.",
+    "difficulty": 2,
+    "tags": ["random-forest", "bootstrap", "out-of-bag"],
+    "estimatedSeconds": 45,
+    "sourceRefs": ["src.islp", "src.esl"]
+  },
+  {
+    "id": "ds.ml.random-forests.q04",
+    "moduleId": "ds.ml.random-forests",
+    "type": "single",
+    "stem": "You increase a random forest from 500 to 5,000 trees. What happens to test error?",
+    "options": [
+      { "id": "a", "text": "It rises because the model overfits", "isCorrect": false, "explanation": "Adding trees only averages more estimates, which cannot add variance. This is a key difference from boosting." },
+      { "id": "b", "text": "It typically stays about the same or falls slightly, while training and prediction get ~10× slower", "isCorrect": true, "explanation": "Error levels off once the $(1-\\rho)\\sigma^2/B$ term is small. Past that, extra trees mostly cost compute." },
+      { "id": "c", "text": "It falls by roughly 10×", "isCorrect": false, "explanation": "The correlation floor $\\rho\\sigma^2$ caps the gains from adding trees." },
+      { "id": "d", "text": "It becomes undefined because of correlated trees", "isCorrect": false, "explanation": "Correlated trees limit the improvement. They do not break the model." }
+    ],
+    "explanation": "Random forests do not overfit as trees are added. Choose B where the OOB error curve has flattened.",
+    "difficulty": 2,
+    "tags": ["random-forest", "n_estimators", "overfitting"],
+    "estimatedSeconds": 45,
+    "sourceRefs": ["src.esl", "src.sklearn-docs"]
+  },
+  {
+    "id": "ds.ml.random-forests.q05",
+    "moduleId": "ds.ml.random-forests",
+    "type": "single",
+    "stem": "A colleague trains scikit-learn's `RandomForestRegressor` with default settings and says 'it decorrelates the trees by sampling features.' What is the issue?",
+    "options": [
+      { "id": "a", "text": "Nothing; all random forests sample features by default", "isCorrect": false, "explanation": "Not in scikit-learn 1.9: the regressor's default `max_features` is 1.0, which means all features." },
+      { "id": "b", "text": "With `max_features=1.0` (the regressor default), every split sees all features, so the model is plain bagging", "isCorrect": true, "explanation": "Only the classifier defaults to `'sqrt'`. For regression you must set `max_features` (around p/3 is a classic start) to get feature decorrelation." },
+      { "id": "c", "text": "Random forests cannot be used for regression", "isCorrect": false, "explanation": "Regression forests are standard. Each leaf predicts a mean and the forest averages them." },
+      { "id": "d", "text": "The regressor samples features per tree, not per split", "isCorrect": false, "explanation": "Feature sampling in scikit-learn forests happens per split. The issue is that the regressor's default samples all of them." }
+    ],
+    "explanation": "Know your library's defaults. In scikit-learn 1.9 the forest regressor is bagging unless you lower `max_features`, which is often the most impactful forest hyperparameter.",
+    "difficulty": 4,
+    "tags": ["random-forest", "hyperparameters", "scikit-learn"],
+    "estimatedSeconds": 60,
+    "sourceRefs": ["src.sklearn-docs", "src.esl"]
+  },
+  {
+    "id": "ds.ml.random-forests.q06",
+    "moduleId": "ds.ml.random-forests",
+    "type": "multi",
+    "stem": "`income` and `credit_limit` are correlated at 0.95 and both predict default. Which statements about feature importance in a random forest are true? Select all that apply.",
+    "options": [
+      { "id": "a", "text": "Impurity-based importance may split credit between them, so each looks less important than the signal they share", "isCorrect": true, "explanation": "Trees use whichever is available or slightly better at a split, so the impurity decreases get divided between the two." },
+      { "id": "b", "text": "Permuting only `income` may barely hurt the score, because `credit_limit` still carries the signal", "isCorrect": true, "explanation": "Permutation importance measures what is lost when one feature alone is scrambled. A near-duplicate fills in." },
+      { "id": "c", "text": "High importance proves that income causes default", "isCorrect": false, "explanation": "Importance describes what the model relies on, not causal effects in the world." },
+      { "id": "d", "text": "Permuting both features together gives a better sense of the shared signal's importance", "isCorrect": true, "explanation": "Grouped permutation removes both copies of the information at once and shows how much the model relies on it." }
+    ],
+    "explanation": "Correlated features distort both common importance measures. Group them, or interpret individual scores with care. Importance is never causal on its own.",
+    "difficulty": 4,
+    "tags": ["random-forest", "feature-importance", "correlation"],
+    "estimatedSeconds": 75,
+    "sourceRefs": ["src.sklearn-docs", "src.esl"]
+  },
+  {
+    "id": "ds.ml.random-forests.q07",
+    "moduleId": "ds.ml.random-forests",
+    "type": "single",
+    "stem": "What is the out-of-bag (OOB) prediction for a training row?",
+    "options": [
+      { "id": "a", "text": "The prediction of the full forest on that row", "isCorrect": false, "explanation": "The full forest includes trees that trained on the row, so the estimate would be optimistically biased." },
+      { "id": "b", "text": "The aggregate prediction of only the trees whose bootstrap sample did not include that row", "isCorrect": true, "explanation": "Those trees never saw the row, so comparing their prediction with the truth mimics evaluating on new data." },
+      { "id": "c", "text": "The prediction of a separate model trained on a hold-out set", "isCorrect": false, "explanation": "OOB needs no separate hold-out set. That is its appeal." },
+      { "id": "d", "text": "The prediction of the single tree with the lowest training error", "isCorrect": false, "explanation": "OOB aggregates many trees and selects no single best tree." }
+    ],
+    "explanation": "OOB error is an approximately unbiased estimate of generalization error, obtained for free from the bootstrap.",
+    "difficulty": 2,
+    "tags": ["random-forest", "out-of-bag", "validation"],
+    "estimatedSeconds": 45,
+    "sourceRefs": ["src.islp", "src.sklearn-docs"]
+  },
+  {
+    "id": "ds.ml.random-forests.q08",
+    "moduleId": "ds.ml.random-forests",
+    "type": "single",
+    "stem": "A team needs a churn model by tomorrow, with little time to tune and a dataset of 200k rows and 60 mixed-type features. A colleague proposes gradient boosting with a 300-configuration search. What is the best argument for starting with a random forest?",
+    "options": [
+      { "id": "a", "text": "Random forests are always more accurate than boosting", "isCorrect": false, "explanation": "Tuned boosting usually matches or beats forests on tabular data. 'Always' is wrong." },
+      { "id": "b", "text": "Forests give strong results with minimal tuning, cannot overfit by adding trees, train in parallel and provide OOB validation, so they make a reliable baseline under time pressure", "isCorrect": true, "explanation": "Under tight deadlines, robustness to hyperparameters matters. A forest gives a trustworthy baseline that boosting must then beat." },
+      { "id": "c", "text": "Gradient boosting cannot handle mixed feature types", "isCorrect": false, "explanation": "Modern boosting libraries handle mixed types well, and some handle categoricals natively." },
+      { "id": "d", "text": "Random forests extrapolate better than boosting", "isCorrect": false, "explanation": "Neither tree ensemble extrapolates beyond the training targets." }
+    ],
+    "explanation": "Choosing a model includes the cost and risk of getting it right. Forests are the forgiving default, and boosting is the higher-ceiling option once there is time to tune with early stopping.",
+    "difficulty": 4,
+    "tags": ["random-forest", "gradient-boosting", "model-choice", "judgment"],
+    "estimatedSeconds": 75,
+    "sourceRefs": ["src.esl", "src.sklearn-docs"]
+  }
+]

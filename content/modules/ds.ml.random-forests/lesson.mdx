@@ -1,0 +1,156 @@
+---
+moduleId: ds.ml.random-forests
+title: Bagging and Random Forests
+readingMinutes: 18
+updatedAt: "2026-11-29"
+---
+
+## Turning a weakness into a strategy
+
+The decision trees lesson ended on a problem: deep trees have **low bias but very high variance**.
+They capture real structure *and* the noise, and a slightly different sample produces a very
+different tree. Random forests treat that as an opportunity. If each tree's errors are partly random,
+then averaging many trees should cancel the random part and keep the signal.
+
+That is the idea behind **bagging** (bootstrap aggregating), and a random forest is bagging plus one
+clever trick.
+
+## Bagging: many trees from many resamples
+
+We have one dataset, not many. The **bootstrap** simulates new datasets by sampling $n$ rows *with
+replacement* from the original $n$. Each bootstrap sample has duplicates and leaves some rows out:
+the chance a given row is missed is $(1 - 1/n)^n \approx e^{-1} \approx 36.8\%$.
+
+Bagging then:
+
+1. draws $B$ bootstrap samples,
+2. grows a deep, unpruned tree on each,
+3. averages their predictions (regression) or takes a vote or averages class probabilities
+   (classification).
+
+Every tree is a noisy but roughly unbiased estimate. The average keeps roughly the same bias and has
+much less variance.
+
+## Why bagging alone hits a ceiling
+
+Suppose each tree's prediction has variance $\sigma^2$, and any two trees' predictions have
+correlation $\rho$. The variance of their average is
+
+$$
+\rho\,\sigma^2 + \frac{1 - \rho}{B}\,\sigma^2
+$$
+
+Adding trees ($B \to \infty$) kills only the second term. **The first term, $\rho\sigma^2$, is a
+floor that no number of trees can break.** The worked example puts numbers on it: with $\rho = 0.5$,
+going from 100 to 10,000 trees changes almost nothing, while cutting $\rho$ to 0.1 cuts variance by
+almost five times.
+
+Why are bagged trees correlated? If one feature is very strong, nearly every tree puts it at the root,
+and the trees end up looking alike.
+
+## The random forest trick: random features at every split
+
+A random forest makes one change. **At each split, the tree may only choose among a random subset of
+`max_features` features.** The strong feature is sometimes unavailable, so other trees are forced to
+find alternative structure. Individual trees get slightly worse (a little more bias), but they become
+much less correlated, and the ensemble gets better.
+
+<Animation id="bagging-vote" />
+
+Typical starting points are $\sqrt{p}$ features per split for classification and about $p/3$ for
+regression. Check your library's defaults. In scikit-learn 1.9, `RandomForestClassifier` uses
+`'sqrt'`, but `RandomForestRegressor` uses **all features**, which makes the default regressor plain
+bagging. `max_features` is the single most important forest hyperparameter, and lower values mean
+more decorrelation.
+
+## Out-of-bag error: a free validation set
+
+Each tree never saw about a third of the rows. For each row, aggregate only the trees that did *not*
+train on it and compare with the truth. Across all rows this **out-of-bag (OOB) error** is an
+approximately unbiased estimate of test error, with no hold-out set and no extra training. It is
+handy for tuning `max_features` and leaf size quickly. You should still keep a proper test set for
+the final report, especially if you tuned many settings against OOB.
+
+## Properties that make forests a default choice
+
+- **Hard to break.** Good results with almost no tuning: grow deep trees, pick a reasonable
+  `max_features`, and use a few hundred trees.
+- **More trees do not overfit.** Test error levels off as $B$ grows, so the only cost is compute.
+  (Contrast boosting, where more rounds eventually overfit.) Individual trees can still overfit noisy
+  targets, which `min_samples_leaf` controls.
+- **Embarrassingly parallel.** Trees are independent, so training and prediction spread across cores.
+- **Inherits tree conveniences.** No scaling needed, robust to outliers in the features, captures
+  interactions, and in scikit-learn accepts missing values natively.
+
+## Limitations
+
+- **No extrapolation.** Predictions are averages of leaf means, so they stay within the range of the
+  training targets. A forest predicting house prices cannot price a house larger than anything it has
+  seen.
+- **Less interpretable.** Hundreds of deep trees cannot be read. You rely on importance measures,
+  partial dependence and SHAP.
+- **Probabilities are not automatically calibrated.** Averaged votes rarely reach 0 or 1 and tend to
+  bunch toward the middle. Calibrate if decisions use the probability values.
+- **Size and latency.** Deep trees times hundreds can mean large models and slower predictions than a
+  linear model or a compact boosted model.
+- **Usually a little below well-tuned boosting** on structured data, because forests mainly reduce
+  variance, while boosting also attacks bias.
+
+## Feature importance in forests
+
+Forests popularized feature importance, and also its misuse.
+
+- **Mean decrease in impurity (MDI)** is fast but computed on training data, and it is biased toward
+  high-cardinality and continuous features.
+- **Permutation importance** shuffles one feature on held-out data and measures the score drop. It is
+  more trustworthy, but with **correlated features** each can look unimportant alone, because the
+  other still carries the signal. Permute correlated groups together, or use SHAP with care.
+
+Neither measure is causal. "The model relies on X" is not "X causes the outcome".
+
+## Random forests next to other models
+
+<ModelCompare ids={["random-forest", "decision-tree", "gradient-boosting", "xgboost", "logistic-regression", "knn"]} />
+
+- **Versus a single tree**: much more accurate and stable, much less readable.
+- **Versus gradient boosting**: a forest builds independent deep trees in parallel and mainly cuts
+  variance. Boosting builds shallow trees in sequence and mainly cuts bias. Boosting usually wins
+  when tuned; forests are more forgiving and faster to get right.
+- **Versus logistic or linear models**: forests capture interactions and nonlinearity automatically,
+  but cannot extrapolate and are harder to explain.
+- **Versus kNN**: forests learn which features matter for "closeness". kNN does not.
+
+### When to use it
+
+- A strong, low-effort **baseline** on any tabular problem.
+- Noisy data with many features of mixed relevance.
+- When you want a decent validation estimate cheaply (OOB).
+- When training time is limited and you have many cores.
+
+### When to avoid it
+
+- When you need to extrapolate, or need a readable model.
+- Tight latency or memory budgets (consider boosting with fewer, shallower trees, or a linear model).
+- Very high-dimensional sparse data such as text, where linear models often do better.
+
+## The interview angle
+
+"Explain random forests" → bagging of deep decision trees plus random feature subsets at each split.
+Bootstrapping and averaging reduce variance. Feature subsampling decorrelates the trees, which lowers
+the variance floor $\rho\sigma^2$ that averaging alone cannot beat.
+
+Follow-ups to expect:
+
+- *Why random feature subsets?* To decorrelate trees. Show the variance formula if you can.
+- *Can a forest overfit by adding trees?* No. Error plateaus. Contrast with boosting.
+- *What is OOB error?* Each tree is evaluated on the rows it did not see, giving a near-free test
+  estimate.
+- *Random forest vs gradient boosting?* Parallel vs sequential, variance vs bias, robust vs tunable.
+
+## Summary
+
+- Bagging averages high-variance models trained on bootstrap samples to cut variance.
+- Correlated trees put a floor on what averaging can achieve. Random feature subsets lower that floor.
+- More trees never hurt accuracy, and OOB error gives a free test estimate.
+- Forests inherit tree strengths (no scaling, interactions) and tree limits (no extrapolation).
+- They are a robust default. Tuned boosting usually edges them out.

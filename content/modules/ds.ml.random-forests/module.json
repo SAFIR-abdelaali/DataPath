@@ -1,0 +1,153 @@
+{
+  "moduleId": "ds.ml.random-forests",
+  "status": "drafted",
+  "definitions": [
+    {
+      "term": "Bootstrap sample",
+      "definition": "A sample of size $n$ drawn **with replacement** from a dataset of size $n$. On average it contains about 63.2% of the distinct original rows.",
+      "plain": "Draw rows out of a hat and put each one back, so some appear twice and others not at all.",
+      "related": ["resampling", "out-of-bag"]
+    },
+    {
+      "term": "Bagging (bootstrap aggregating)",
+      "definition": "Train the same high-variance model on many bootstrap samples and average the predictions (or take a majority vote) to reduce variance.",
+      "plain": "Ask many slightly different experts and go with the consensus.",
+      "related": ["ensemble", "variance reduction"]
+    },
+    {
+      "term": "Random forest",
+      "definition": "Bagging of decision trees with one extra source of randomness: at each split only a random subset of `max_features` features is considered, which decorrelates the trees.",
+      "plain": "Lots of trees, each seeing different rows and allowed to look at only some features per question, then averaged.",
+      "related": ["bagging", "feature subsampling", "extra trees"]
+    },
+    {
+      "term": "Out-of-bag (OOB) estimate",
+      "definition": "For each training row, aggregate only the trees whose bootstrap sample did not contain it, and compare with the true label. This gives an approximately unbiased estimate of test error without a separate validation set.",
+      "plain": "Each tree is graded on the rows it never saw, which gives a free test score.",
+      "related": ["cross-validation", "bootstrap"]
+    },
+    {
+      "term": "Tree correlation (ρ)",
+      "definition": "The correlation between predictions of two trees in the ensemble. It sets the floor on how much averaging can reduce variance.",
+      "plain": "If all the experts think alike, asking more of them doesn't help.",
+      "related": ["decorrelation", "max_features"]
+    },
+    {
+      "term": "Permutation importance",
+      "definition": "The drop in a model's score on held-out data when one feature's values are randomly shuffled, breaking its link to the target.",
+      "plain": "Scramble one column and see how much worse the model gets.",
+      "related": ["feature importance", "SHAP", "mean decrease in impurity"]
+    },
+    {
+      "term": "Extremely randomized trees (Extra Trees)",
+      "definition": "A forest variant that also picks split thresholds at random (choosing the best among random candidates), further decorrelating trees and speeding training at a small cost in bias.",
+      "plain": "An even more random forest, where questions are drawn at random and then lightly vetted.",
+      "related": ["random forest", "bagging"]
+    }
+  ],
+  "formulas": [
+    {
+      "name": "Variance of an average of correlated predictors",
+      "latex": "\\operatorname{Var}\\!\\left(\\frac{1}{B}\\sum_{b=1}^{B} T_b(x)\\right) = \\rho\\,\\sigma^2 + \\frac{1-\\rho}{B}\\,\\sigma^2",
+      "symbols": [
+        { "symbol": "B", "meaning": "number of trees" },
+        { "symbol": "\\sigma^2", "meaning": "variance of one tree's prediction" },
+        { "symbol": "\\rho", "meaning": "pairwise correlation between trees' predictions" }
+      ],
+      "intuition": "More trees shrink only the second term; the first term, ρσ², stays unless the trees are decorrelated."
+    },
+    {
+      "name": "Probability a row is out of bag",
+      "latex": "P(\\text{row not in bootstrap}) = \\left(1 - \\tfrac{1}{n}\\right)^n \\xrightarrow{n\\to\\infty} e^{-1} \\approx 0.368",
+      "symbols": [
+        { "symbol": "n", "meaning": "number of rows" }
+      ],
+      "intuition": "Each tree leaves out about a third of the data, which becomes that tree's free test set."
+    }
+  ],
+  "comparisons": [
+    {
+      "title": "Single tree vs bagging vs random forest vs extra trees",
+      "dimensions": ["Randomness", "Tree correlation", "Variance", "Bias", "Speed"],
+      "items": [
+        { "name": "Single deep tree", "values": ["None", "n/a", "Very high", "Low", "Fast"] },
+        { "name": "Bagged trees", "values": ["Bootstrap rows", "High (all trees see the strong features)", "Lower", "Low", "B times slower, parallel"] },
+        { "name": "Random forest", "values": ["Rows + features per split", "Lower", "Lower still", "Slightly higher", "Faster per tree than bagging"] },
+        { "name": "Extra trees", "values": ["Rows (optional) + features + thresholds", "Lowest", "Lowest", "Higher", "Fastest"] }
+      ],
+      "verdict": "Random forests are the robust default. Extra trees are worth trying when data is noisy or training speed matters."
+    },
+    {
+      "title": "Random forest vs gradient boosting",
+      "dimensions": ["How trees are built", "What it mainly reduces", "Typical tree depth", "Sensitivity to hyperparameters", "Overfits with more trees?"],
+      "items": [
+        { "name": "Random forest", "values": ["Independently, in parallel", "Variance", "Deep (often unlimited)", "Low; good out of the box", "No; test error plateaus"] },
+        { "name": "Gradient boosting", "values": ["Sequentially, each fixing the last", "Bias (and variance via shrinkage)", "Shallow (3–8 levels)", "Higher; learning rate, depth and rounds interact", "Yes, without early stopping"] }
+      ],
+      "verdict": "A forest is the safest strong baseline. Well-tuned boosting usually edges it out on accuracy."
+    }
+  ],
+  "workedExamples": [
+    {
+      "title": "Why decorrelation beats more trees",
+      "problem": "Each tree's prediction has variance $\\sigma^2 = 1$. Compare the ensemble variance for (a) $\\rho = 0.5$ with 100 trees, (b) $\\rho = 0.5$ with 10,000 trees, (c) $\\rho = 0.1$ with 100 trees.",
+      "solution": "Use $\\rho\\sigma^2 + (1-\\rho)\\sigma^2/B$:\n- (a) $0.5 + 0.5/100 = 0.505$\n- (b) $0.5 + 0.5/10000 = 0.50005$\n- (c) $0.1 + 0.9/100 = 0.109$\n\nGoing from 100 to 10,000 trees barely helps once $\\rho$ dominates. Cutting the correlation from 0.5 to 0.1 cuts variance by almost 5×. That is the whole point of random feature subsets: they stop every tree from splitting on the same strong feature first."
+    },
+    {
+      "title": "How much data each tree never sees",
+      "problem": "With $n = 10$ rows, what is the chance a given row is left out of one bootstrap sample? What about $n = 100{,}000$?",
+      "solution": "- $n = 10$: $(1 - 0.1)^{10} = 0.9^{10} \\approx 0.349$.\n- $n = 100{,}000$: $(1 - 10^{-5})^{100000} \\approx e^{-1} \\approx 0.368$.\n\nSo each tree leaves out roughly 35–37% of rows. With 500 trees, each row is out of bag for about 180 of them, which is plenty to compute a reliable OOB prediction for every row."
+    }
+  ],
+  "pitfalls": [
+    {
+      "title": "Believing more trees can cause overfitting",
+      "explanation": "Adding trees only reduces the $(1-\\rho)\\sigma^2/B$ term, so test error levels off rather than rising. The trade-off is compute. A forest can still overfit through its individual trees (for example, leaves that are too small with noisy targets), which `min_samples_leaf` controls.",
+      "interviewerSignal": "Contrasting this with boosting, which does overfit as rounds increase, is a strong signal."
+    },
+    {
+      "title": "Assuming the default random forest regressor decorrelates features",
+      "explanation": "In scikit-learn 1.9, `RandomForestRegressor` defaults to `max_features=1.0` (all features), so it is plain bagging. The classifier defaults to `'sqrt'`. Tune `max_features` for regression (around p/3 is a classic starting point).",
+      "interviewerSignal": "Knowing your tool's defaults signals hands-on depth."
+    },
+    {
+      "title": "Reading feature importances literally with correlated features",
+      "explanation": "Correlated features split credit between them (impurity importance) or each look unimportant when shuffled alone, because the other still carries the signal (permutation importance). Group correlated features or use conditional or grouped importance.",
+      "interviewerSignal": "Shows awareness that importance measures answer narrow questions."
+    },
+    {
+      "title": "Trusting forest probabilities as calibrated",
+      "explanation": "Averaged votes rarely reach 0 or 1 and tend to be pulled toward the middle. If decisions depend on probability values, check a reliability diagram and calibrate (isotonic or Platt) on held-out data.",
+      "interviewerSignal": "Calibration awareness matters for any model that feeds an expected-value decision."
+    }
+  ],
+  "animations": [
+    {
+      "id": "bagging-vote",
+      "title": "Many noisy trees, one steady forest",
+      "teaches": "Averaging decorrelated deep trees cancels their individual quirks, and feature subsampling is what makes them disagree usefully.",
+      "controls": ["Slider: number of trees (1 to 300)", "Slider: max_features (1 to all)", "Toggle: show individual tree boundaries", "Button: new bootstrap draw"],
+      "frames": [
+        "A 2-D dataset; one deep tree's jagged decision regions are shown.",
+        "Several more trees, each from its own bootstrap sample, appear as translucent overlays; their regions disagree in noisy areas.",
+        "The forest's averaged regions are drawn bold and become smoother as trees are added; a variance gauge falls quickly, then flattens.",
+        "Lowering max_features makes individual trees more different (the correlation gauge drops) and the forest's variance floor drops with it.",
+        "A side panel shows each row's out-of-bag trees and the OOB accuracy updating live."
+      ],
+      "takeaway": "More trees help until correlation sets the floor; decorrelation lowers the floor.",
+      "reducedMotion": "Static panels: one tree, 10 trees overlaid, 300-tree forest, plus a static chart of variance vs B for two values of ρ."
+    }
+  ],
+  "furtherReading": [
+    { "title": "An Introduction to Statistical Learning, ch. 8.2: Bagging and random forests", "url": "https://www.statlearning.com/", "sourceId": "src.islp" },
+    { "title": "The Elements of Statistical Learning, ch. 15: Random Forests", "url": "https://hastie.su.domains/ElemStatLearn/", "sourceId": "src.esl" },
+    { "title": "scikit-learn: Forests of randomized trees", "url": "https://scikit-learn.org/stable/modules/ensemble.html#forest", "sourceId": "src.sklearn-docs" },
+    { "title": "scikit-learn: Permutation feature importance", "url": "https://scikit-learn.org/stable/modules/permutation_importance.html", "sourceId": "src.sklearn-docs" }
+  ],
+  "sources": ["src.islp", "src.esl", "src.sklearn-docs"],
+  "versionNotes": [
+    { "tool": "scikit-learn", "version": "1.9.1", "checkedAt": "2026-11-29", "note": "RandomForestClassifier max_features defaults to 'sqrt'; RandomForestRegressor to 1.0 (all features). Both accept NaN natively." }
+  ],
+  "needsReview": [],
+  "lastReviewedAt": "2026-11-29"
+}
