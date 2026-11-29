@@ -6,49 +6,74 @@
       "term": "Support vector machine (SVM)",
       "definition": "A classifier that finds the hyperplane $w^\\top x + b = 0$ separating the classes with the largest margin, allowing some violations controlled by a penalty $C$.",
       "plain": "Draw the widest possible street between the two classes, and let a few points stand in the street if you must.",
-      "related": ["margin", "support vectors", "hinge loss"]
+      "related": [
+        "margin",
+        "support vectors",
+        "hinge loss"
+      ]
     },
     {
       "term": "Margin",
       "definition": "The distance between the decision boundary and the closest training points. For the canonical scaling $y_i(w^\\top x_i + b) \\ge 1$, the margin width is $2/\\lVert w \\rVert$.",
       "plain": "How wide the empty street between the classes is.",
-      "related": ["maximum-margin classifier", "regularization"]
+      "related": [
+        "maximum-margin classifier",
+        "regularization"
+      ]
     },
     {
       "term": "Support vectors",
       "definition": "The training points on or inside the margin (or misclassified), i.e. those with nonzero dual coefficients $\\alpha_i$. The solution depends only on them.",
       "plain": "The handful of points touching or crossing the street's edges; move any other point and nothing changes.",
-      "related": ["dual problem", "sparsity"]
+      "related": [
+        "dual problem",
+        "sparsity"
+      ]
     },
     {
       "term": "Soft margin and C",
       "definition": "Slack variables $\\xi_i \\ge 0$ let points violate the margin at cost $C\\sum_i \\xi_i$. Large $C$ punishes violations heavily (narrow margin, low bias); small $C$ tolerates them (wide margin, more regularization).",
       "plain": "C is how strict you are about points stepping into the street.",
-      "related": ["slack variables", "regularization"]
+      "related": [
+        "slack variables",
+        "regularization"
+      ]
     },
     {
       "term": "Hinge loss",
       "definition": "$\\max(0, 1 - y f(x))$: zero for points correctly classified beyond the margin, growing linearly otherwise. The soft-margin SVM minimizes hinge loss plus an L2 penalty on $w$.",
       "plain": "No penalty for points safely on the right side; a growing penalty as they get closer to or cross the line.",
-      "related": ["log loss", "loss functions"]
+      "related": [
+        "log loss",
+        "loss functions"
+      ]
     },
     {
       "term": "Kernel trick",
       "definition": "Replacing inner products $x_i^\\top x_j$ in the dual problem with a kernel $K(x_i, x_j) = \\phi(x_i)^\\top\\phi(x_j)$, which fits a linear separator in a high (even infinite) dimensional feature space without computing $\\phi$ explicitly.",
       "plain": "Measure similarity in a clever way, and a straight line in a hidden space becomes a curved boundary in yours.",
-      "related": ["RBF kernel", "polynomial kernel", "feature map"]
+      "related": [
+        "RBF kernel",
+        "polynomial kernel",
+        "feature map"
+      ]
     },
     {
       "term": "RBF (Gaussian) kernel",
       "definition": "$K(x, x') = \\exp(-\\gamma \\lVert x - x' \\rVert^2)$. $\\gamma$ sets how quickly similarity decays with distance: large $\\gamma$ means very local influence and wiggly boundaries.",
       "plain": "Similarity that fades with distance; gamma decides how fast.",
-      "related": ["gamma", "kernel trick"]
+      "related": [
+        "gamma",
+        "kernel trick"
+      ]
     },
     {
       "term": "Support vector regression (SVR)",
       "definition": "The regression form of SVMs: errors inside an $\\varepsilon$-wide tube around the prediction are free; only points outside it are penalized.",
       "plain": "Fit a tube around the data and only care about points that poke out of it.",
-      "related": ["epsilon-insensitive loss"]
+      "related": [
+        "epsilon-insensitive loss"
+      ]
     }
   ],
   "formulas": [
@@ -56,10 +81,22 @@
       "name": "Soft-margin primal",
       "latex": "\\min_{w, b, \\xi} \\; \\tfrac{1}{2}\\lVert w \\rVert^2 + C \\sum_{i=1}^{n} \\xi_i \\quad \\text{s.t. } y_i(w^\\top x_i + b) \\ge 1 - \\xi_i,\\; \\xi_i \\ge 0",
       "symbols": [
-        { "symbol": "w, b", "meaning": "normal vector and offset of the hyperplane" },
-        { "symbol": "\\xi_i", "meaning": "slack: how far point i violates the margin" },
-        { "symbol": "C", "meaning": "penalty on violations" },
-        { "symbol": "y_i \\in \\{-1, +1\\}", "meaning": "class labels" }
+        {
+          "symbol": "w, b",
+          "meaning": "normal vector and offset of the hyperplane"
+        },
+        {
+          "symbol": "\\xi_i",
+          "meaning": "slack: how far point i violates the margin"
+        },
+        {
+          "symbol": "C",
+          "meaning": "penalty on violations"
+        },
+        {
+          "symbol": "y_i \\in \\{-1, +1\\}",
+          "meaning": "class labels"
+        }
       ],
       "intuition": "Small ||w|| means a wide margin; the C term pays for each point that is inside the margin or on the wrong side."
     },
@@ -67,7 +104,10 @@
       "name": "Equivalent hinge-loss form",
       "latex": "\\min_{w,b} \\; \\sum_i \\max\\big(0,\\, 1 - y_i (w^\\top x_i + b)\\big) + \\lambda \\lVert w \\rVert^2, \\qquad \\lambda = \\tfrac{1}{2C}",
       "symbols": [
-        { "symbol": "\\lambda", "meaning": "L2 regularization strength" }
+        {
+          "symbol": "\\lambda",
+          "meaning": "L2 regularization strength"
+        }
       ],
       "intuition": "An SVM is a regularized linear model with hinge loss, which puts it in the same family as logistic regression (log loss)."
     },
@@ -75,8 +115,14 @@
       "name": "Dual with kernel",
       "latex": "\\max_{\\alpha} \\sum_i \\alpha_i - \\tfrac{1}{2}\\sum_{i,j}\\alpha_i\\alpha_j y_i y_j K(x_i, x_j) \\;\\; \\text{s.t. } 0 \\le \\alpha_i \\le C,\\; \\sum_i \\alpha_i y_i = 0; \\qquad f(x) = \\sum_i \\alpha_i y_i K(x_i, x) + b",
       "symbols": [
-        { "symbol": "\\alpha_i", "meaning": "dual coefficient; nonzero only for support vectors" },
-        { "symbol": "K", "meaning": "kernel function (similarity)" }
+        {
+          "symbol": "\\alpha_i",
+          "meaning": "dual coefficient; nonzero only for support vectors"
+        },
+        {
+          "symbol": "K",
+          "meaning": "kernel function (similarity)"
+        }
       ],
       "intuition": "Predictions are a weighted vote of similarities to the support vectors."
     },
@@ -84,8 +130,14 @@
       "name": "Common kernels",
       "latex": "K_{\\text{lin}} = x^\\top x', \\quad K_{\\text{poly}} = (\\gamma\\, x^\\top x' + r)^d, \\quad K_{\\text{RBF}} = \\exp(-\\gamma \\lVert x - x' \\rVert^2)",
       "symbols": [
-        { "symbol": "d", "meaning": "polynomial degree" },
-        { "symbol": "\\gamma, r", "meaning": "kernel scale and offset" }
+        {
+          "symbol": "d",
+          "meaning": "polynomial degree"
+        },
+        {
+          "symbol": "\\gamma, r",
+          "meaning": "kernel scale and offset"
+        }
       ],
       "intuition": "Each kernel is a different notion of similarity, and therefore a different family of boundary shapes."
     }
@@ -93,22 +145,92 @@
   "comparisons": [
     {
       "title": "Effect of C and gamma (RBF kernel)",
-      "dimensions": ["Margin", "Boundary", "Bias / variance", "Support vectors"],
+      "dimensions": [
+        "Margin",
+        "Boundary",
+        "Bias / variance",
+        "Support vectors"
+      ],
       "items": [
-        { "name": "Small C", "values": ["Wide; many violations tolerated", "Smooth", "Higher bias, lower variance", "Many"] },
-        { "name": "Large C", "values": ["Narrow; few violations", "Bends to fit training points", "Lower bias, higher variance", "Fewer"] },
-        { "name": "Small gamma", "values": ["n/a", "Very smooth, close to linear", "Higher bias", "Varies"] },
-        { "name": "Large gamma", "values": ["n/a", "Islands around individual points", "Very high variance", "Often many (each point becomes its own support)"] }
+        {
+          "name": "Small C",
+          "values": [
+            "Wide; many violations tolerated",
+            "Smooth",
+            "Higher bias, lower variance",
+            "Many"
+          ]
+        },
+        {
+          "name": "Large C",
+          "values": [
+            "Narrow; few violations",
+            "Bends to fit training points",
+            "Lower bias, higher variance",
+            "Fewer"
+          ]
+        },
+        {
+          "name": "Small gamma",
+          "values": [
+            "n/a",
+            "Very smooth, close to linear",
+            "Higher bias",
+            "Varies"
+          ]
+        },
+        {
+          "name": "Large gamma",
+          "values": [
+            "n/a",
+            "Islands around individual points",
+            "Very high variance",
+            "Often many (each point becomes its own support)"
+          ]
+        }
       ],
       "verdict": "Tune C and gamma together on a log grid (e.g. 10^-3 to 10^3) with cross-validation, on standardized features."
     },
     {
       "title": "Linear SVM vs kernel SVM vs logistic regression",
-      "dimensions": ["Boundary", "Loss", "Scales to", "Probabilities", "Typical use"],
+      "dimensions": [
+        "Boundary",
+        "Loss",
+        "Scales to",
+        "Probabilities",
+        "Typical use"
+      ],
       "items": [
-        { "name": "Linear SVM", "values": ["Hyperplane", "Hinge", "Millions of rows, sparse features", "No (needs calibration)", "Text, high-dimensional sparse data"] },
-        { "name": "Kernel SVM (RBF)", "values": ["Flexible, smooth nonlinear", "Hinge in feature space", "Roughly tens of thousands of rows (fit time at least quadratic in n)", "No (Platt scaling, expensive)", "Small and medium dense datasets with complex boundaries"] },
-        { "name": "Logistic regression", "values": ["Hyperplane", "Log loss", "Millions of rows", "Yes, usually well calibrated", "Baselines, interpretable probabilities"] }
+        {
+          "name": "Linear SVM",
+          "values": [
+            "Hyperplane",
+            "Hinge",
+            "Millions of rows, sparse features",
+            "No (needs calibration)",
+            "Text, high-dimensional sparse data"
+          ]
+        },
+        {
+          "name": "Kernel SVM (RBF)",
+          "values": [
+            "Flexible, smooth nonlinear",
+            "Hinge in feature space",
+            "Roughly tens of thousands of rows (fit time at least quadratic in n)",
+            "No (Platt scaling, expensive)",
+            "Small and medium dense datasets with complex boundaries"
+          ]
+        },
+        {
+          "name": "Logistic regression",
+          "values": [
+            "Hyperplane",
+            "Log loss",
+            "Millions of rows",
+            "Yes, usually well calibrated",
+            "Baselines, interpretable probabilities"
+          ]
+        }
       ],
       "verdict": "Linear SVM and logistic regression usually perform similarly. Choose logistic regression when you need probabilities, and kernel SVMs for small-to-medium dense data with nonlinear boundaries."
     }
@@ -152,7 +274,11 @@
       "id": "svm-margin",
       "title": "The widest street",
       "teaches": "An SVM picks the boundary with the widest margin, and only the support vectors (points on or inside the margin) determine it.",
-      "controls": ["Drag any training point", "Slider: C (log scale)", "Toggle: show hinge losses"],
+      "controls": [
+        "Drag any training point",
+        "Slider: C (log scale)",
+        "Toggle: show hinge losses"
+      ],
       "frames": [
         "Two separable clusters with several candidate lines that all separate them.",
         "The maximum-margin line appears with its two parallel margin edges; the street is shaded and its width labeled 2/||w||.",
@@ -167,26 +293,50 @@
       "id": "kernel-lift",
       "title": "Lifting data until a plane can split it",
       "teaches": "The kernel trick finds a linear separator in a higher-dimensional feature space, which appears as a curved boundary in the original space.",
-      "controls": ["Toggle kernel: linear / polynomial / RBF", "Slider: gamma", "Rotate the 3-D view"],
+      "controls": [
+        "Toggle view: lifted 3-D / original 2-D",
+        "Slider: plane height (threshold on z)",
+        "Drag to rotate the 3-D view"
+      ],
       "frames": [
         "2-D data: one class forms an inner disk, the other a surrounding ring; no straight line separates them.",
-        "Each point is lifted into 3-D using z = x1² + x2²; the inner disk sits low and the ring sits high.",
-        "A flat plane slices between the two heights.",
-        "Projected back to 2-D, the plane's intersection becomes a circle that separates the classes.",
-        "Switching to RBF and increasing gamma morphs the boundary from smooth to wrapped tightly around individual points."
+        "Each point is lifted into 3-D using z = x₁² + x₂²; the inner disk sits low and the ring sits high.",
+        "A flat plane slices between the two heights; a misclassification count updates as the plane moves.",
+        "Switching to the 2-D view shows the plane's cut as a circle of radius √z that separates the classes."
       ],
-      "takeaway": "Kernels turn 'nonlinear in your space' into 'linear in a richer space', without ever computing that space.",
+      "takeaway": "Kernels turn 'nonlinear in your space' into 'linear in a richer space'; the RBF kernel does this in an infinite-dimensional space without ever computing it.",
       "reducedMotion": "Three static frames: the 2-D rings, the lifted 3-D view with a plane, and the circular boundary in 2-D."
     }
   ],
   "furtherReading": [
-    { "title": "An Introduction to Statistical Learning, ch. 9: Support Vector Machines", "url": "https://www.statlearning.com/", "sourceId": "src.islp" },
-    { "title": "The Elements of Statistical Learning, ch. 12", "url": "https://hastie.su.domains/ElemStatLearn/", "sourceId": "src.esl" },
-    { "title": "scikit-learn: Support Vector Machines", "url": "https://scikit-learn.org/stable/modules/svm.html", "sourceId": "src.sklearn-docs" }
+    {
+      "title": "An Introduction to Statistical Learning, ch. 9: Support Vector Machines",
+      "url": "https://www.statlearning.com/",
+      "sourceId": "src.islp"
+    },
+    {
+      "title": "The Elements of Statistical Learning, ch. 12",
+      "url": "https://hastie.su.domains/ElemStatLearn/",
+      "sourceId": "src.esl"
+    },
+    {
+      "title": "scikit-learn: Support Vector Machines",
+      "url": "https://scikit-learn.org/stable/modules/svm.html",
+      "sourceId": "src.sklearn-docs"
+    }
   ],
-  "sources": ["src.islp", "src.esl", "src.sklearn-docs"],
+  "sources": [
+    "src.islp",
+    "src.esl",
+    "src.sklearn-docs"
+  ],
   "versionNotes": [
-    { "tool": "scikit-learn", "version": "1.9.1", "checkedAt": "2026-11-29", "note": "SVC uses one-vs-one for multiclass; probability=True uses Platt scaling with internal five-fold CV. Docs warn fit time scales at least quadratically with samples." }
+    {
+      "tool": "scikit-learn",
+      "version": "1.9.1",
+      "checkedAt": "2026-11-29",
+      "note": "SVC uses one-vs-one for multiclass; probability=True uses Platt scaling with internal five-fold CV. Docs warn fit time scales at least quadratically with samples."
+    }
   ],
   "needsReview": [],
   "lastReviewedAt": "2026-11-29"

@@ -328,10 +328,19 @@ export function FnLine({
   samples?: number;
 }) {
   const { sx, sy, domain } = useScales();
-  const d = Array.from({ length: samples + 1 }, (_, i) => {
+  // Non-finite values break the line (gaps), so callers can return NaN to stop a curve.
+  let d = "";
+  let pen = false;
+  for (let i = 0; i <= samples; i++) {
     const x = domain.x[0] + ((domain.x[1] - domain.x[0]) * i) / samples;
-    return `${i ? "L" : "M"}${sx(x).toFixed(1)},${sy(f(x)).toFixed(1)}`;
-  }).join("");
+    const y = f(x);
+    if (!Number.isFinite(y)) {
+      pen = false;
+      continue;
+    }
+    d += `${pen ? "L" : "M"}${sx(x).toFixed(1)},${sy(y).toFixed(1)}`;
+    pen = true;
+  }
   return (
     <path
       d={d}
