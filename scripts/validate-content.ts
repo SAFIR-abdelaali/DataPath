@@ -16,6 +16,7 @@ import {
   CaseStudy,
   Flashcard,
 } from "../content/schema";
+import { mathProblems, strings } from "./check-math";
 
 const ROOT = join(import.meta.dirname, "..", "content");
 const CHECK_LINKS = process.argv.includes("--links");
@@ -207,6 +208,24 @@ for (const id of authored) {
 }
 for (const m of modules.values())
   if (m.status !== "planned" && !authored.has(m.id)) err(`${m.id}: status ${m.status} but no content folder`);
+
+// ---------- math: every markdown string must have well-formed $…$ ----------
+{
+  const files: string[] = [];
+  const walk = (d: string) => {
+    if (!existsSync(d)) return;
+    for (const e of readdirSync(d, { withFileTypes: true }))
+      if (e.isDirectory()) walk(join(d, e.name));
+      else if (/.(json|mdx)$/.test(e.name)) files.push(join(d, e.name));
+  };
+  for (const d of ["modules", "cases", "models"]) walk(join(ROOT, d));
+  for (const f of files) {
+    const texts: [string, string][] = f.endsWith(".mdx")
+      ? [["", matter(readFileSync(f, "utf8")).content]]
+      : [...strings(readJson(f))];
+    for (const [where, text] of texts) for (const p of mathProblems(text)) err(`${rel(f)}${where}: ${p}`);
+  }
+}
 
 // duplicate MCQ ids and near-duplicate stems
 {
