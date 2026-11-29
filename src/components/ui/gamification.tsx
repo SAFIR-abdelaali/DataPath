@@ -7,7 +7,7 @@ import { spring } from "@/styles/motion";
 import { STATE_META, type NodeState } from "./badges";
 
 /** Streak counter. The flame pops when the count changes (static under reduced motion). */
-export function StreakFlame({ days }: { days: number }) {
+export function StreakFlame({ days, unit = "day" }: { days: number; unit?: "day" | "in a row" }) {
   const reduced = useReducedMotion() ?? false;
   const active = days > 0;
   return (
@@ -16,7 +16,6 @@ export function StreakFlame({ days }: { days: number }) {
         "inline-flex items-center gap-1.5 rounded-full border px-3 py-1 font-mono text-sm",
         active ? "border-warning/40 bg-warning/10 text-ink" : "border-line text-ink-muted",
       )}
-      aria-label={`${days}-day streak`}
     >
       <motion.span
         key={days}
@@ -28,7 +27,8 @@ export function StreakFlame({ days }: { days: number }) {
       >
         <Flame size={16} strokeWidth={2} fill={active ? "currentColor" : "none"} />
       </motion.span>
-      {days} day{days === 1 ? "" : "s"}
+      {unit === "day" ? `${days} day${days === 1 ? "" : "s"}` : `${days} in a row`}
+      {unit === "day" && <span className="sr-only">streak</span>}
     </span>
   );
 }

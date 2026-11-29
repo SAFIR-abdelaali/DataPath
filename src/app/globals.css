@@ -34,6 +34,9 @@
   --warning: #fab219;
   --serious: #ec835a;
   --critical: #d03b3b;
+  /* the same two statuses, adjusted until they pass AA as text */
+  --good-ink: #35c935;
+  --critical-ink: #f27777;
   /* chart palette (dataviz reference instance, validated on --surface-1) */
   --series-1: #3987e5;
   --series-2: #d95926;
@@ -68,6 +71,8 @@
   --line-axis: #c3c2b7;
   --line-border: rgb(11 11 11 / 0.1);
   --accent: #3f6212;
+  --good-ink: #087008;
+  --critical-ink: #ad2626;
   --accent-ink: #ffffff;
   --accent-soft: rgb(63 98 18 / 0.1);
   --track-ds: #9a4310;
@@ -107,6 +112,8 @@
     --line-axis: #c3c2b7;
     --line-border: rgb(11 11 11 / 0.1);
     --accent: #3f6212;
+    --good-ink: #087008;
+    --critical-ink: #ad2626;
     --accent-ink: #ffffff;
     --accent-soft: rgb(63 98 18 / 0.1);
     --track-ds: #9a4310;
@@ -155,6 +162,8 @@
   --color-warning: var(--warning);
   --color-serious: var(--serious);
   --color-critical: var(--critical);
+  --color-good-ink: var(--good-ink);
+  --color-critical-ink: var(--critical-ink);
   --font-display: var(--font-bricolage), ui-sans-serif, system-ui, sans-serif;
   --font-sans: var(--font-plex-sans), ui-sans-serif, system-ui, sans-serif;
   --font-mono: var(--font-plex-mono), ui-monospace, monospace;

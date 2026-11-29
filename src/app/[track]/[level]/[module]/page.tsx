@@ -18,10 +18,10 @@ import {
   parseModuleParams,
   trackHref,
 } from "@/lib/content";
-import { getPublishedIds, getNodes, toNode } from "@/lib/content/nodes";
+import { getPublishedIds, toNode } from "@/lib/content/nodes";
 import { compileLesson, Md } from "@/components/content/mdx";
 import { ModuleProgressTracker } from "@/components/content/module-progress-tracker";
-import { CompleteModule, ModuleState, PrerequisiteList } from "@/components/module/progress-controls";
+import { ModuleQuiz, ModuleState, PrerequisiteList } from "@/components/module/progress-controls";
 import { ReadingProgress } from "@/components/module/reading-progress";
 import { TocCollapsible, TocSidebar, type TocItem } from "@/components/module/toc";
 import { CopyButton } from "@/components/module/copy-button";
@@ -331,7 +331,7 @@ export default async function ModulePage({ params }: { params: Promise<Params> }
               <FileQuestion size={20} strokeWidth={1.5} className="text-ink-muted" aria-hidden />
               <p className="m-0 text-sm">{mcqs.length} questions, with every option explained.</p>
               <Button asChild variant="secondary" size="sm">
-                <Link href={`/practice/mcq#${mod.id}`}>Go to this module&apos;s questions</Link>
+                <Link href={`/practice/mcq?mode=learn&module=${mod.id}`}>Practise this module</Link>
               </Button>
             </div>
             {cases.map((c) => (
@@ -373,11 +373,7 @@ export default async function ModulePage({ params }: { params: Promise<Params> }
         </section>
 
         <footer className="mt-10 grid gap-4">
-          <CompleteModule
-            moduleId={mod.id}
-            trackModules={getNodes(mod.track)}
-            trackTitle={getTrack(mod.track)!.title}
-          />
+          <ModuleQuiz moduleId={mod.id} questions={mcqs.length} />
           {next && (
             <Link
               href={moduleHref(next)}

@@ -10,6 +10,7 @@ const STATIC_PATHS = [
   "/roadmap",
   "/practice",
   "/practice/mcq",
+  "/practice/mcq/bank",
   "/practice/cases",
   "/about",
 ];

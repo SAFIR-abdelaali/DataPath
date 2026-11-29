@@ -1,8 +1,11 @@
 "use client";
 import { useState } from "react";
 import Link from "next/link";
-import { ArrowRight, Radar } from "lucide-react";
+import { ArrowRight, CalendarClock, Radar } from "lucide-react";
 import { useProgress } from "@/lib/progress/use-progress";
+import { usePractice } from "@/lib/progress/use-practice";
+import { dueIds } from "@/lib/practice/history";
+import { masteryFraction } from "@/lib/practice/scoring";
 import {
   completedIds,
   coverageByLevel,
@@ -22,6 +25,7 @@ import { EmptyState, Skeleton } from "@/components/ui/feedback";
 import { Reveal } from "@/components/ui/motion-extras";
 import { Button } from "@/components/ui/button";
 import { ActivityHeatmap } from "@/components/charts/activity-heatmap";
+import { TopicMastery } from "@/components/charts/topic-mastery";
 
 const TRACKS = [
   { id: "foundations", title: "Shared Foundations", tone: "fnd" },
@@ -45,10 +49,31 @@ function Loading() {
   );
 }
 
-export function DashboardClient({ modules }: { modules: ModuleNode[] }) {
+/** How many of the weakest topics the radar shows. */
+const WEAKEST = 8;
+
+export function DashboardClient({
+  modules,
+  questionIds,
+  trackTags,
+}: {
+  modules: ModuleNode[];
+  questionIds: string[];
+  trackTags: Record<ModuleNode["track"], string[]>;
+}) {
   const { ready, progress, activity } = useProgress();
-  const [today] = useState(() => localDay(new Date()));
+  const { history } = usePractice();
+  const [now] = useState(() => new Date());
+  const today = localDay(now);
   if (!ready) return <Loading />;
+
+  const known = new Set(questionIds);
+  const due = dueIds(history, now).filter((id) => known.has(id)).length;
+  const ratings = new Map(Object.entries(history.mastery).map(([tag, m]) => [tag, m.rating]));
+  const weakest = [...ratings]
+    .map(([tag, rating]) => ({ topic: tag.replace(/-/g, " "), mastery: masteryFraction(rating) }))
+    .sort((a, b) => a.mastery - b.mastery || a.topic.localeCompare(b.topic))
+    .slice(0, WEAKEST);
 
   const byId = new Map(modules.map((m) => [m.id, m]));
   const published = new Set(modules.filter((m) => m.published).map((m) => m.id));
@@ -93,6 +118,20 @@ export function DashboardClient({ modules }: { modules: ModuleNode[] }) {
         <span className="text-ink-muted text-sm">Saved in this browser. Sign in to sync across devices.</span>
       </Reveal>
 
+      {due > 0 && (
+        <div className="border-accent/50 bg-accent-soft flex flex-wrap items-center gap-3 rounded-lg border p-4">
+          <CalendarClock size={20} className="text-accent" aria-hidden />
+          <p className="text-ink m-0 text-sm font-semibold">
+            Due today: {due} question{due === 1 ? "" : "s"}
+          </p>
+          <Button asChild size="sm" className="ml-auto">
+            <Link href="/practice/mcq?mode=mixed" className="no-underline">
+              Review now <ArrowRight size={14} aria-hidden />
+            </Link>
+          </Button>
+        </div>
+      )}
+
       <section aria-labelledby="readiness">
         <h2 id="readiness" className="mt-0">
           Interview readiness
@@ -106,16 +145,21 @@ export function DashboardClient({ modules }: { modules: ModuleNode[] }) {
             const score = readiness({
               modules: scope,
               completed,
-              tagRatings: new Map(),
-              trackTags: [],
+              tagRatings: ratings,
+              trackTags:
+                t.id === "foundations"
+                  ? trackTags.foundations
+                  : [...new Set([...trackTags[t.id], ...trackTags.foundations])],
               daysSinceActive: idle,
             });
+            const started =
+              scope.some((m) => completed.has(m.id)) || trackTags[t.id].some((tag) => ratings.has(tag));
             return (
               <Reveal key={t.id} index={i + 1} className={panel}>
                 <div className="flex items-center gap-4">
                   <ProgressRing
                     value={score}
-                    display={score === 0 && scope.some((m) => completed.has(m.id)) ? "<1%" : undefined}
+                    display={score === 0 && started ? "<1%" : undefined}
                     tone={t.tone}
                     label={`${t.title} readiness`}
                   />
@@ -149,7 +193,7 @@ export function DashboardClient({ modules }: { modules: ModuleNode[] }) {
         </div>
         <p className="text-ink-muted text-sm">
           Readiness is out of 100: 40 points for lessons completed across the whole track (higher levels weigh
-          more) and 60 for quiz mastery, which starts counting when the practice engine ships.
+          more) and 60 for quiz mastery across its topics. It eases off after two weeks without study.
         </p>
       </section>
 
@@ -192,19 +236,36 @@ export function DashboardClient({ modules }: { modules: ModuleNode[] }) {
         <h2 id="weak" className="mt-0 text-lg">
           Weak topics
         </h2>
-        <EmptyState
-          icon={Radar}
-          title="No quiz results yet"
-          action={
-            <Button asChild variant="secondary">
-              <Link href="/practice/mcq" className="no-underline">
-                Browse questions <ArrowRight size={16} aria-hidden />
-              </Link>
-            </Button>
-          }
-        >
-          Once scored quizzes arrive, this shows your weakest topics first on a radar.
-        </EmptyState>
+        {weakest.length ? (
+          <div className={panel}>
+            <TopicMastery topics={weakest} />
+            <div className="mt-3 flex flex-wrap items-center justify-between gap-3">
+              <p className="text-ink-muted m-0 text-xs">
+                Mastery rises with correct answers to harder questions. Showing your {weakest.length} weakest
+                topics.
+              </p>
+              <Button asChild variant="secondary" size="sm">
+                <Link href="/practice/mcq?mode=weak-spots" className="no-underline">
+                  Practise weak spots <ArrowRight size={14} aria-hidden />
+                </Link>
+              </Button>
+            </div>
+          </div>
+        ) : (
+          <EmptyState
+            icon={Radar}
+            title="No quiz results yet"
+            action={
+              <Button asChild variant="secondary">
+                <Link href="/practice/mcq" className="no-underline">
+                  Start a session <ArrowRight size={16} aria-hidden />
+                </Link>
+              </Button>
+            }
+          >
+            Answer a few questions and your weakest topics appear here first.
+          </EmptyState>
+        )}
       </section>
     </div>
   );

@@ -43,7 +43,7 @@ export const STATE_META: Record<NodeState, { label: string; Icon: typeof Lock; c
   planned: { label: "Coming soon", Icon: Circle, cls: "text-ink-muted" },
   available: { label: "Available", Icon: Circle, cls: "text-ink-secondary" },
   in_progress: { label: "In progress", Icon: CircleDot, cls: "text-accent" },
-  completed: { label: "Completed", Icon: Check, cls: "text-good" },
+  completed: { label: "Completed", Icon: Check, cls: "text-good-ink" },
 };
 
 export function StateBadge({ state }: { state: NodeState }) {

@@ -10,6 +10,16 @@ const R = 92;
 const CX = 170;
 const CY = 120;
 
+/** Splits a long axis label over two lines at the space nearest its middle. */
+function lines(label: string): string[] {
+  if (label.length <= 12) return [label];
+  const spaces = [...label.matchAll(/ /g)].map((m) => m.index);
+  if (!spaces.length) return [label];
+  const middle = label.length / 2;
+  const at = spaces.reduce((best, i) => (Math.abs(i - middle) < Math.abs(best - middle) ? i : best));
+  return [label.slice(0, at), label.slice(at + 1)];
+}
+
 const point = (i: number, n: number, r: number) => {
   const a = (i / n) * Math.PI * 2 - Math.PI / 2;
   return [CX + r * Math.cos(a), CY + r * Math.sin(a)] as const;
@@ -26,7 +36,7 @@ export function TopicMastery({ topics }: { topics: TopicScore[] }) {
     <div className="grid items-center gap-4 md:grid-cols-2">
       {n >= 5 && (
         <svg
-          viewBox="0 0 340 240"
+          viewBox="-36 -10 412 262"
           className="block h-auto w-full"
           role="img"
           aria-label={`Radar of mastery across ${n} topics. Weakest: ${ranked[0]!.topic}.`}
@@ -46,12 +56,15 @@ export function TopicMastery({ topics }: { topics: TopicScore[] }) {
               <g key={t.topic}>
                 <line x1={CX} y1={CY} x2={x} y2={y} stroke="var(--line-grid)" />
                 <text
-                  x={lx}
-                  y={ly + 3}
+                  y={ly + 3 - (lines(t.topic).length - 1) * 6}
                   textAnchor={Math.abs(lx - CX) < 12 ? "middle" : lx > CX ? "start" : "end"}
-                  className="fill-[var(--ink-secondary)] text-[10px]"
+                  className="fill-[var(--ink-secondary)] text-[11px]"
                 >
-                  {t.topic}
+                  {lines(t.topic).map((line, k) => (
+                    <tspan key={line} x={lx} dy={k ? 12 : 0}>
+                      {line}
+                    </tspan>
+                  ))}
                 </text>
               </g>
             );

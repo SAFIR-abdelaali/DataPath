@@ -1,14 +1,12 @@
 "use client";
-import { useState } from "react";
 import Link from "next/link";
-import { toast } from "sonner";
-import { Check, CheckCircle2, Undo2 } from "lucide-react";
+import { ArrowRight, Check, CheckCircle2, Undo2 } from "lucide-react";
 import { Button } from "@/components/ui/button";
-import { LevelUp } from "@/components/ui/celebration";
 import { StateBadge } from "@/components/ui/badges";
 import { useProgress } from "@/lib/progress/use-progress";
 import { syncedProgressStore } from "@/lib/progress/store";
-import { completedIds, completesLevel, nodeState, type ModuleNode } from "@/lib/progress/derive";
+import { clearPassed } from "@/lib/progress/practice-store";
+import { nodeState, type ModuleNode } from "@/lib/progress/derive";
 
 /** The learner's state for one module. Renders nothing until progress has loaded. */
 export function ModuleState({ module, published }: { module: ModuleNode; published: string[] }) {
@@ -41,54 +39,44 @@ export function PrerequisiteList({ items }: { items: { id: string; title: string
   );
 }
 
-/**
- * Manual completion. The practice engine (Prompt 4) will also complete a module when its quiz
- * is passed; until then the learner decides.
- */
-export function CompleteModule({
-  moduleId,
-  trackModules,
-  trackTitle,
-}: {
-  moduleId: string;
-  trackModules: ModuleNode[];
-  trackTitle: string;
-}) {
-  const { ready, progress } = useProgress();
-  const [celebrate, setCelebrate] = useState(false);
+/** Passing the module quiz is how a lesson becomes complete (ARCHITECTURE.md §9). */
+export function ModuleQuiz({ moduleId, questions }: { moduleId: string; questions: number }) {
+  const { progress } = useProgress();
   const done = progress.get(moduleId)?.status === "completed";
-  const level = trackModules.find((m) => m.id === moduleId)?.level ?? 0;
-
-  async function complete() {
-    const leveledUp = completesLevel(trackModules, moduleId, completedIds(progress));
-    await syncedProgressStore.setModule({ moduleId, status: "completed", progressPct: 100 });
-    if (leveledUp) setCelebrate(true);
-    else toast.success("Lesson marked as complete");
-  }
+  const href = `/practice/mcq?mode=module&module=${moduleId}`;
 
   return (
     <div className="border-line bg-surface-1 flex flex-wrap items-center justify-between gap-3 rounded-lg border p-4">
-      <div>
-        <p className="text-ink m-0 font-semibold">{done ? "Completed" : "Finished this lesson?"}</p>
+      <div className="min-w-0 flex-1 basis-64">
+        <p className="text-ink m-0 flex items-center gap-2 font-semibold">
+          {done && <CheckCircle2 size={18} className="text-good" aria-hidden />}
+          {done ? "Completed" : "Finished this lesson?"}
+        </p>
         <p className="text-ink-secondary m-0 text-sm">
           {done
             ? "It now unlocks the modules that depend on it."
-            : "Mark it complete to unlock the modules that depend on it."}
+            : `Score 70% on its ${questions}-question quiz to complete it and unlock what depends on it.`}
         </p>
       </div>
-      {done ? (
-        <div className="flex items-center gap-2">
-          <CheckCircle2 size={20} className="text-good" aria-hidden />
-          <Button variant="ghost" size="sm" onClick={() => void syncedProgressStore.reopenModule(moduleId)}>
+      <div className="flex flex-wrap items-center gap-2">
+        <Button asChild variant={done ? "secondary" : "primary"}>
+          <Link href={href} className="no-underline">
+            {done ? "Retake the quiz" : "Take the module quiz"} <ArrowRight size={16} aria-hidden />
+          </Link>
+        </Button>
+        {done && (
+          <Button
+            variant="ghost"
+            size="sm"
+            onClick={() => {
+              clearPassed(moduleId);
+              void syncedProgressStore.reopenModule(moduleId);
+            }}
+          >
             <Undo2 size={14} aria-hidden /> Mark as not complete
           </Button>
-        </div>
-      ) : (
-        <Button onClick={() => void complete()} disabled={!ready}>
-          <Check size={16} aria-hidden /> Mark as complete
-        </Button>
-      )}
-      <LevelUp open={celebrate} onOpenChange={setCelebrate} level={level} trackTitle={trackTitle} />
+        )}
+      </div>
     </div>
   );
 }
