@@ -10,6 +10,8 @@ const PAGES = [
   "/data-engineer/level-1/spark.distributed-basics",
   "/practice",
   "/practice/mcq",
+  "/practice/mcq/bank",
+  "/practice/share?score=88&correct=7&total=8&points=190&mode=module&track=data-scientist",
   "/practice/cases",
   "/practice/cases/case.ds.churn-model-choice",
   "/dashboard",

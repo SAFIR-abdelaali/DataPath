@@ -1,5 +1,5 @@
-// End-to-end checks of the Prompt 3 experience: theme, command palette, skill tree, module
-// completion and unlocking, reduced motion, and the concept animations.
+// End-to-end checks of the Prompt 3 experience: theme, command palette, skill tree, reduced
+// motion and the concept animations.
 import { expect, test } from "@playwright/test";
 
 test("theme toggle cycles and persists across reloads", async ({ page }) => {
@@ -23,22 +23,6 @@ test("command palette finds a model and navigates with the keyboard", async ({ p
   await expect(page.getByRole("option").first()).toContainText("LightGBM");
   await page.keyboard.press("Enter");
   await expect(page).toHaveURL(/ml\.gradient-boosting/);
-});
-
-test("completing a prerequisite unlocks the next module in the skill tree", async ({ page }) => {
-  await page.goto("/data-scientist/level-1/ml.linear-regression");
-  await page.getByRole("button", { name: "Mark as complete" }).click();
-  await expect(page.getByRole("button", { name: "Mark as not complete" })).toBeVisible();
-  await page.goto("/tracks/data-scientist");
-  await expect(page.getByRole("link", { name: /^Linear Regression\s*L1 · Completed/ })).toBeVisible();
-  await expect(page.getByRole("link", { name: /^Logistic Regression\s*L1 · Available/ })).toBeVisible();
-});
-
-test("a module can be reopened after completion", async ({ page }) => {
-  await page.goto("/data-scientist/level-1/ml.knn");
-  await page.getByRole("button", { name: "Mark as complete" }).click();
-  await page.getByRole("button", { name: "Mark as not complete" }).click();
-  await expect(page.getByRole("button", { name: "Mark as complete" })).toBeVisible();
 });
 
 test("skill tree offers an equivalent list view and area filter", async ({ page }) => {

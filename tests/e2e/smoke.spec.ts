@@ -49,7 +49,7 @@ test("planned modules show a coming-soon page", async ({ page }) => {
 });
 
 test("question bank reveals explanations", async ({ page }) => {
-  await page.goto("/practice/mcq");
+  await page.goto("/practice/mcq/bank");
   const q = page.locator('[id="ds.ml.knn.q01"]');
   await q.getByText("Show answer and explanations").click();
   await expect(q.getByText("(correct)")).toBeVisible();
