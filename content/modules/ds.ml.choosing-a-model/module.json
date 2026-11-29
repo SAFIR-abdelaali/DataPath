@@ -1,0 +1,181 @@
+{
+  "moduleId": "ds.ml.choosing-a-model",
+  "status": "drafted",
+  "definitions": [
+    {
+      "term": "Inductive bias",
+      "definition": "The set of assumptions a learning algorithm uses to generalize beyond its training data, e.g. linearity (linear models), local smoothness (kNN), axis-aligned piecewise structure (trees), or wide margins (SVMs).",
+      "plain": "What a model takes for granted about the world before it sees any data.",
+      "related": ["no free lunch", "assumptions"]
+    },
+    {
+      "term": "No free lunch theorem",
+      "definition": "Averaged over all possible problems, every learning algorithm performs equally well; an algorithm is better only on problems that match its inductive bias.",
+      "plain": "No model is best everywhere. A model wins when its assumptions fit your data.",
+      "related": ["inductive bias", "model selection"]
+    },
+    {
+      "term": "Baseline model",
+      "definition": "A simple, fast, well-understood model (e.g. predicting the mean or majority class, or a regularized linear model) used as the reference that any more complex model must clearly beat.",
+      "plain": "The bar to clear before complexity is worth it.",
+      "related": ["dummy classifier", "benchmark"]
+    },
+    {
+      "term": "Model capacity",
+      "definition": "The richness of the functions a model family can represent, controlled by its structure and hyperparameters (degree, depth, number of trees, k, C, gamma).",
+      "plain": "How wiggly a boundary the model is able to draw.",
+      "related": ["bias-variance trade-off", "regularization"]
+    },
+    {
+      "term": "Parametric vs non-parametric",
+      "definition": "Parametric models have a fixed number of parameters regardless of data size (linear models, Naive Bayes); non-parametric models grow in complexity with the data (kNN, trees, kernel SVMs, GPs).",
+      "plain": "Fixed-size summary of the data vs a model that keeps getting more detailed as data grows.",
+      "related": ["model capacity"]
+    },
+    {
+      "term": "Intrinsic vs post-hoc interpretability",
+      "definition": "Intrinsic: the model's structure is itself the explanation (coefficients, a shallow tree). Post-hoc: a separate method approximates explanations for an opaque model (SHAP, permutation importance, partial dependence).",
+      "plain": "A glass box vs a black box with a flashlight pointed at it.",
+      "related": ["SHAP", "explainability"]
+    },
+    {
+      "term": "Operational constraints",
+      "definition": "Non-accuracy requirements that restrict model choice: prediction latency, memory, training budget, retraining frequency, explainability or regulatory rules, and monitoring complexity.",
+      "plain": "The real-world limits a model has to live within, beyond its score.",
+      "related": ["latency", "MLOps"]
+    }
+  ],
+  "comparisons": [
+    {
+      "title": "The classical ML atlas: supervised models side by side",
+      "dimensions": ["Boundary shape", "Key assumption", "Data size sweet spot", "Interpretability", "Needs scaling", "Probabilities", "Extrapolates", "Main knobs"],
+      "items": [
+        { "name": "Linear / ridge / lasso", "values": ["Hyperplane (curves via features)", "Additive effects in chosen features", "Any; great when small", "High", "For penalized versions", "n/a (regression)", "Yes", "λ, feature engineering"] },
+        { "name": "Logistic regression", "values": ["Hyperplane", "Linear log-odds", "Any", "High", "Yes (with penalties)", "Good", "Yes", "C, penalty type"] },
+        { "name": "Naive Bayes", "values": ["Linear or quadratic", "Features independent given class", "Tiny to medium", "Medium-high", "No", "Overconfident", "No", "α (smoothing), variant"] },
+        { "name": "LDA / QDA", "values": ["Linear / quadratic", "Gaussian classes (shared / separate covariance)", "Small to medium", "Medium", "No", "Reasonable if Gaussian", "Yes", "Shrinkage"] },
+        { "name": "kNN", "values": ["Arbitrary, local", "Nearby points share labels", "Small, low-dimensional", "Medium (by example)", "Yes", "Rough", "No", "k, metric, weights"] },
+        { "name": "SVM (RBF)", "values": ["Smooth nonlinear", "A good similarity kernel exists", "Small to medium (≤ ~10^4–10^5 rows)", "Low", "Yes", "No (Platt)", "No", "C, γ"] },
+        { "name": "Decision tree", "values": ["Axis-aligned rectangles", "Piecewise-constant structure", "Any", "High if shallow", "No", "Poor", "No", "depth, leaf size"] },
+        { "name": "Random forest", "values": ["Flexible, averaged rectangles", "Averaging decorrelated trees", "Medium to large", "Low (post-hoc)", "No", "Rough", "No", "max_features, leaf size"] },
+        { "name": "Gradient boosting (XGBoost / LightGBM / CatBoost)", "values": ["Very flexible sums of trees", "Sequential error correction", "Medium to very large", "Low (post-hoc)", "No", "Rough", "No", "learning rate, depth/leaves, early stopping"] },
+        { "name": "Gaussian process", "values": ["Smooth (kernel-defined)", "Kernel smoothness prior", "Small (≤ ~10^4)", "Medium", "Yes", "Yes, with uncertainty", "Reverts to prior mean", "Kernel, length scale, noise"] }
+      ],
+      "verdict": "Start from the data and the constraints, not the model: tabular and accuracy-critical → boosting (forest as a robust baseline); need explanations or little data → linear/logistic (or a shallow tree); text with few labels → Naive Bayes or linear models; small dense data with smooth nonlinear structure → SVM or GP; uncertainty on tiny data → GP."
+    },
+    {
+      "title": "Situation → first and second model to try",
+      "dimensions": ["Try first (baseline)", "Then (strong candidate)", "Why"],
+      "items": [
+        { "name": "Tabular, 10k–10M rows, mixed types", "values": ["Regularized logistic/linear model", "LightGBM / XGBoost / CatBoost with early stopping", "Boosting captures interactions and nonlinearity; the baseline shows how much that is worth"] },
+        { "name": "Under 1,000 rows, need to explain each decision", "values": ["Logistic regression or a shallow tree", "Monotone-constrained shallow boosting", "Low variance and auditability matter more than the last point of AUC"] },
+        { "name": "Many categorical features with high cardinality", "values": ["Logistic regression with out-of-fold target encoding", "CatBoost", "Ordered target statistics avoid leakage"] },
+        { "name": "Text classification, few labels", "values": ["Multinomial / complement Naive Bayes on TF-IDF", "Linear SVM or logistic regression; fine-tuned transformer with more labels", "Generative models learn fast from little data"] },
+        { "name": "p much greater than n (genomics, wide sparse data)", "values": ["Lasso or elastic net", "Linear SVM", "Strong regularization and sparsity are essential"] },
+        { "name": "Small, dense, smooth nonlinear boundary", "values": ["Logistic regression with polynomial features", "RBF SVM, or a GP if uncertainty matters", "Kernels model smooth nonlinearity well at small scale"] },
+        { "name": "Must extrapolate beyond the training range", "values": ["Linear or GLM with a defensible functional form", "Hybrid: linear trend plus boosting on residuals", "Tree models flatten outside the training range"] },
+        { "name": "Need calibrated probabilities for expected-value decisions", "values": ["Logistic regression", "Boosting plus isotonic calibration on held-out data", "Log loss and explicit calibration give trustworthy probabilities"] },
+        { "name": "Images, audio, raw text at scale", "values": ["Pretrained neural network as a feature extractor plus a linear model", "Fine-tuned deep network", "Classical models need hand-made features; deep nets learn them (see the deep learning track)"] }
+      ],
+      "verdict": "Always pair a cheap baseline with a strong candidate and decide on the gap, the constraints and the risks."
+    },
+    {
+      "title": "Unsupervised: choosing a clustering or reduction method",
+      "dimensions": ["Use when", "Avoid when"],
+      "items": [
+        { "name": "k-means", "values": ["Roughly spherical, similar-sized clusters; large data", "Rings, elongated shapes, heavy outliers"] },
+        { "name": "Gaussian mixture", "values": ["Elliptical, overlapping clusters; soft memberships needed", "Non-Gaussian shapes; very high dimension"] },
+        { "name": "DBSCAN", "values": ["Arbitrary shapes, noise points, spatial data", "Clusters of very different densities; high dimension"] },
+        { "name": "Hierarchical", "values": ["Nested structure; unknown number of clusters; small data", "More than tens of thousands of points"] },
+        { "name": "PCA", "values": ["Linear compression, decorrelation, denoising", "Nonlinear manifolds"] },
+        { "name": "t-SNE / UMAP", "values": ["Visualizing local structure of embeddings", "As model features (t-SNE); reading global distances"] }
+      ],
+      "verdict": "Pick the clustering method by the cluster shape you expect, and validate clusters against something that matters (stability, business meaning), not only a silhouette score."
+    }
+  ],
+  "workedExamples": [
+    {
+      "title": "Choosing for a credit-limit model",
+      "problem": "A bank wants to predict default for credit-card applicants: 250,000 rows, 40 features (income, utilization, region, employment type), regulators require a reason for every rejection, and decisions use the predicted probability of default times the loss. Which models would you compare, and how would you decide?",
+      "solution": "1. Constraints first: per-decision explanations and probabilities that drive expected loss. Those rule out models that cannot be explained or calibrated without heavy work.\n2. Baseline: regularized logistic regression with binned or spline features, which is interpretable (reason codes come straight from coefficients) and well calibrated.\n3. Strong candidate: gradient boosting with monotone constraints (e.g. risk never decreases as utilization rises), early stopping, then isotonic calibration on a held-out set, with SHAP for per-applicant reasons.\n4. Compare on the business metric (expected loss at the operating threshold), log loss and calibration curves, across several CV folds, not just AUC on one split.\n5. Decide with compliance: if boosting cuts expected loss meaningfully and its constrained explanations are accepted, ship it with the logistic model as a monitored fallback; otherwise ship the logistic model."
+    },
+    {
+      "title": "Is a 0.004 AUC gain real?",
+      "problem": "Across 5 CV folds, LightGBM has mean AUC 0.861 (fold SD 0.006) and a random forest 0.857 (fold SD 0.005). The forest trains in 2 minutes and LightGBM in 15. Which should you pick?",
+      "solution": "The 0.004 gap is smaller than the fold-to-fold standard deviation, so it is not clearly real. A paired comparison on the same folds (fold-wise differences and their spread) is the right test, and with 5 folds it will likely be inconclusive. Unless the business value of 0.004 AUC is large, the decision should rest on other criteria: robustness, training cost, latency, calibration, and team familiarity. Picking the leaderboard winner on noise is a common mistake."
+    },
+    {
+      "title": "When the 'best' model would fail in production",
+      "problem": "A demand model must forecast sales for a promotion with a 40% discount; the largest discount in history was 25%. Gradient boosting wins backtests. What do you do?",
+      "solution": "Tree ensembles predict averages of seen targets, so at a 40% discount they will predict roughly what happened at 25%, ignoring the extra lift. Options: a model with an explicit price-elasticity form (log-log regression or a GLM) for the discount effect, a hybrid that models the discount effect parametrically and the rest with boosting on residuals, or a controlled experiment to collect data at deeper discounts. Report the extrapolation risk explicitly."
+    }
+  ],
+  "pitfalls": [
+    {
+      "title": "Choosing by reputation instead of by data and constraints",
+      "explanation": "'XGBoost always wins' and 'deep learning is better' are both false in general (no free lunch). Choose from the data type, size, constraints and risks, then test.",
+      "interviewerSignal": "Interviewers want reasoning, not a favorite model."
+    },
+    {
+      "title": "Skipping the baseline",
+      "explanation": "Without a simple baseline you cannot tell whether complexity pays for itself, and a broken pipeline can hide behind a complex model's mediocre score.",
+      "interviewerSignal": "'What's your baseline?' is a standard follow-up. Have an answer."
+    },
+    {
+      "title": "Comparing models on different splits or with tuning leakage",
+      "explanation": "Compare on identical folds, tune inside the training folds (nested CV or a separate validation set), and keep a final untouched test set. Otherwise the most-tuned model looks best by construction.",
+      "interviewerSignal": "Fair-comparison hygiene is a strong mid/senior signal."
+    },
+    {
+      "title": "Treating tiny metric differences as decisive",
+      "explanation": "Differences smaller than the fold-to-fold variation are noise. Look at paired differences, confidence intervals, and the business value of the gap.",
+      "interviewerSignal": "Statistical humility about model comparisons."
+    },
+    {
+      "title": "Ignoring operational constraints until deployment",
+      "explanation": "Latency, memory, retraining cost, explainability and monitoring can rule out the most accurate model. Write the constraints down before you start.",
+      "interviewerSignal": "Production thinking separates senior candidates."
+    }
+  ],
+  "animations": [
+    {
+      "id": "model-decision-tree",
+      "title": "Which model should I try?",
+      "teaches": "Model choice follows from data type, size, constraints and goals, and always pairs a baseline with a strong candidate.",
+      "controls": ["Answer questions: data type, rows, features, need for explanations, need for probabilities, extrapolation, latency", "Button: show why"],
+      "frames": [
+        "A flowchart starts at 'What is your data?' with branches for tabular, text, images/audio, and time series.",
+        "Each answer lights up a path and dims models whose assumptions or constraints no longer fit.",
+        "The end of the path shows two cards: a recommended baseline and a strong candidate, each with a one-line reason and links to their modules.",
+        "'Show why' overlays the deciding criteria (e.g. 'needs extrapolation → tree ensembles dimmed')."
+      ],
+      "takeaway": "Constraints prune the model list before accuracy ever gets a vote.",
+      "reducedMotion": "Static flowchart with all paths visible and the resulting baseline/candidate pairs at each leaf."
+    },
+    {
+      "id": "decision-boundary-gallery",
+      "title": "Same data, ten different minds",
+      "teaches": "Each model's inductive bias produces a characteristic boundary shape, so the right model depends on the shape of the true boundary.",
+      "controls": ["Choose dataset: linear, moons, circles, XOR, noisy blobs", "Toggle models on or off", "Slider: training set size", "Slider: label noise"],
+      "frames": [
+        "A grid of small panels, one per model (logistic, Naive Bayes, LDA, QDA, kNN, SVM-RBF, tree, forest, boosting, GP), all on the same dataset.",
+        "Each panel shades its decision regions and shows test accuracy.",
+        "Switching datasets reshapes all panels at once: linear models struggle on circles; trees show rectangles; kNN and SVM bend smoothly.",
+        "Shrinking the training set makes flexible models noisy while simple ones stay stable; adding label noise shows trees and kNN overfitting.",
+        "A highlight ring marks the top-scoring model for the current setting, which changes as settings change."
+      ],
+      "takeaway": "There is no best model, only a best fit between assumptions and data.",
+      "reducedMotion": "Static grid for two datasets (linear and moons) with accuracies listed."
+    }
+  ],
+  "furtherReading": [
+    { "title": "An Introduction to Statistical Learning, ch. 2: Statistical Learning (trade-offs, assessing accuracy)", "url": "https://www.statlearning.com/", "sourceId": "src.islp" },
+    { "title": "The Elements of Statistical Learning, ch. 7 and 10.7 (model assessment; off-the-shelf methods)", "url": "https://hastie.su.domains/ElemStatLearn/", "sourceId": "src.esl" },
+    { "title": "scikit-learn: Classifier comparison", "url": "https://scikit-learn.org/stable/auto_examples/classification/plot_classifier_comparison.html", "sourceId": "src.sklearn-docs" },
+    { "title": "Rules of Machine Learning (Zinkevich)", "url": "https://developers.google.com/machine-learning/guides/rules-of-ml", "sourceId": "src.google-rules-of-ml" }
+  ],
+  "sources": ["src.islp", "src.esl", "src.sklearn-docs", "src.google-rules-of-ml"],
+  "versionNotes": [],
+  "needsReview": [],
+  "lastReviewedAt": "2026-11-29"
+}

@@ -1,0 +1,110 @@
+{
+  "aliases": [
+    "iForest"
+  ],
+  "needsReview": [],
+  "id": "isolation-forest",
+  "name": "Isolation Forest",
+  "moduleId": "ds.ml.anomaly-detection",
+  "family": "anomaly-detection",
+  "tasks": [
+    "anomaly-detection"
+  ],
+  "paradigm": "unsupervised",
+  "type": "non-parametric",
+  "approach": "neither",
+  "oneLiner": "Detects anomalies as points that random trees isolate in few splits.",
+  "intuition": "Outliers are few and different, so random cuts separate them from everyone else quickly.",
+  "howItWorks": "1. Build many trees on subsamples, each splitting on a random feature at a random threshold.\n2. Record the path length needed to isolate each point.\n3. Short average paths mean high anomaly scores.",
+  "objective": {
+    "name": "Anomaly score",
+    "latex": "s(x, n) = 2^{-E[h(x)]/c(n)}",
+    "symbols": [
+      {
+        "symbol": "h(x)",
+        "meaning": "path length to isolate x"
+      },
+      {
+        "symbol": "c(n)",
+        "meaning": "average path length for n points (normalizer)"
+      }
+    ],
+    "intuition": "Scores near 1 are anomalous; well below 0.5 are normal."
+  },
+  "decisionBoundary": "Threshold on an isolation score.",
+  "assumptions": [
+    "Anomalies are rare and differ in feature values"
+  ],
+  "hyperparameters": [
+    {
+      "name": "n_estimators",
+      "effect": "Number of trees",
+      "whenIncreased": "More stable scores"
+    },
+    {
+      "name": "max_samples",
+      "effect": "Subsample size per tree",
+      "whenIncreased": "Less swamping/masking at small sizes"
+    },
+    {
+      "name": "contamination",
+      "effect": "Expected anomaly share (sets the threshold)",
+      "whenIncreased": "More points flagged"
+    }
+  ],
+  "strengths": [
+    "Fast, scales linearly",
+    "No distance computations; fine in higher dimensions",
+    "Few assumptions"
+  ],
+  "weaknesses": [
+    "Axis-parallel cuts can miss some anomaly shapes",
+    "Contamination threshold must be chosen",
+    "Scores are not probabilities"
+  ],
+  "whenToUse": [
+    "Unlabeled fraud or intrusion screening",
+    "Large tabular data"
+  ],
+  "whenToAvoid": [
+    "Anomalies defined by local density differences in clustered data (try LOF)",
+    "When anomalies are a large share of the data, so they are no longer few and different"
+  ],
+  "ratings": {
+    "interpretability": 2,
+    "accuracyOnTabular": 3,
+    "trainingSpeed": 5,
+    "predictionSpeed": 4,
+    "smallDataFriendliness": 3,
+    "highDimensionality": 4,
+    "robustnessToOutliers": 5,
+    "easeOfTuning": 4
+  },
+  "practical": {
+    "needsFeatureScaling": false,
+    "handlesMissingNatively": false,
+    "handlesCategoricalNatively": false,
+    "outputsCalibratedProbabilities": "no",
+    "canExtrapolate": false,
+    "trainingComplexity": "O(t ψ log ψ) for t trees with subsample ψ",
+    "predictionComplexity": "O(t log ψ) per point"
+  },
+  "comparesWith": [
+    {
+      "modelId": "local-outlier-factor",
+      "difference": "LOF compares local densities, catching anomalies inside dense regions, but is slower."
+    },
+    {
+      "modelId": "one-class-svm",
+      "difference": "One-class SVM learns a boundary around normal data with a kernel; sensitive to tuning and scale."
+    }
+  ],
+  "interviewQuestions": [
+    "How does an isolation forest detect anomalies?",
+    "How do you evaluate anomaly detection without labels?"
+  ],
+  "sourceRefs": [
+    "src.sklearn-docs",
+    "src.esl"
+  ]
+}

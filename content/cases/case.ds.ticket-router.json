@@ -1,0 +1,112 @@
+{
+  "id": "case.ds.ticket-router",
+  "track": "data-scientist",
+  "level": 2,
+  "moduleIds": ["ds.ml.naive-bayes", "ds.ml.svm", "ds.ml.choosing-a-model", "ds.ml.knn"],
+  "title": "Routing Support Tickets with Few Labels",
+  "role": "You are the first data scientist at a B2B software company.",
+  "scenario": "Support receives about **3,000 tickets a day**. The team wants each new ticket routed automatically to one of **6 queues** (billing, login, integrations, bugs, feature requests, other). Agents have labeled **420 tickets** so far, and will label about 2,000 more over the next two months. Routing must take under **50 ms** per ticket on a small CPU server. Misrouting a *billing* ticket costs the most, because it delays refunds.\n\nLabel counts: billing 60, login 110, integrations 70, bugs 95, feature requests 50, other 35.",
+  "exhibits": [
+    {
+      "id": "first-results",
+      "title": "Exhibit 1: 5-fold stratified CV on the 420 labeled tickets (TF-IDF features, 9,800-term vocabulary)",
+      "kind": "table",
+      "description": "Macro-F1 averages F1 over the six queues equally.",
+      "columns": [
+        { "name": "model", "type": "TEXT", "description": "Model" },
+        { "name": "macro_f1", "type": "REAL", "description": "Macro-averaged F1" },
+        { "name": "billing_recall", "type": "REAL", "description": "Recall on billing tickets" },
+        { "name": "latency_ms", "type": "REAL", "description": "Prediction latency per ticket" }
+      ],
+      "rows": [
+        ["Complement Naive Bayes (alpha tuned)", 0.71, 0.78, 0.4],
+        ["Linear SVM (C tuned)", 0.69, 0.73, 0.5],
+        ["Logistic regression (L2)", 0.68, 0.72, 0.5],
+        ["RBF SVM (C, gamma tuned)", 0.62, 0.65, 6.0],
+        ["kNN (cosine, k = 7)", 0.58, 0.60, 3.0]
+      ]
+    }
+  ],
+  "steps": [
+    {
+      "id": "s1",
+      "type": "choice",
+      "prompt": "Why is Complement Naive Bayes plausibly the best model **at this data size**, even though discriminative linear models are often better on text?",
+      "hints": ["Think about generative vs discriminative models and sample size.", "How many examples do some classes have?"],
+      "options": [
+        { "id": "a", "text": "Naive Bayes always beats linear models on text", "isCorrect": false, "explanation": "It does not. With more labels, linear SVMs and logistic regression usually overtake it." },
+        { "id": "b", "text": "Its strong independence assumption gives low variance, so it reaches good performance with very few examples per class, and Complement NB is designed for imbalanced text", "isCorrect": true, "explanation": "With 35–110 labels per class, a generative model's sample efficiency outweighs its bias. Complement NB is more stable with skewed classes." },
+        { "id": "c", "text": "Naive Bayes uses a better vocabulary", "isCorrect": false, "explanation": "All models used the same TF-IDF features." },
+        { "id": "d", "text": "Naive Bayes has well-calibrated probabilities", "isCorrect": false, "explanation": "It is known for poorly calibrated, overconfident probabilities." }
+      ],
+      "modelAnswer": "At 420 labels, generative Naive Bayes trades bias for low variance and wins. The ranking is expected to change as labels grow (Ng & Jordan 2001), so plan to re-evaluate linear SVM and logistic regression at 1,000 and 2,000 labels.",
+      "rubric": [
+        { "id": "r1", "criterion": "Explains the small-data advantage of generative models (low variance)", "points": 3, "level": "must" },
+        { "id": "r2", "criterion": "Predicts that the ranking may flip as labels grow and plans a re-evaluation", "points": 2, "level": "strong" }
+      ]
+    },
+    {
+      "id": "s2",
+      "type": "choice",
+      "prompt": "Why does the RBF SVM do worse than the **linear** SVM here?",
+      "hints": ["Consider the dimensionality of TF-IDF vectors relative to the number of samples.", "What extra flexibility does an RBF kernel add?"],
+      "options": [
+        { "id": "a", "text": "RBF kernels cannot handle text", "isCorrect": false, "explanation": "They can, but here their extra flexibility is not needed." },
+        { "id": "b", "text": "Text in a ~10,000-dimensional TF-IDF space is usually close to linearly separable; with only 420 samples, the RBF kernel's extra flexibility mostly adds variance", "isCorrect": true, "explanation": "High-dimensional sparse text tends to be linearly separable, and nonlinear kernels overfit small samples." },
+        { "id": "c", "text": "The RBF SVM was not given enough training time", "isCorrect": false, "explanation": "Training time is not the issue at 420 rows." },
+        { "id": "d", "text": "Linear SVMs use a different loss function", "isCorrect": false, "explanation": "Both use hinge loss. The difference is the kernel." }
+      ],
+      "modelAnswer": "In high-dimensional sparse spaces, linear boundaries are usually enough. A nonlinear kernel adds capacity that small data cannot support. The RBF model is also 12× slower at prediction.",
+      "rubric": [
+        { "id": "r1", "criterion": "Links high dimensionality and small n to unnecessary kernel flexibility (variance)", "points": 3, "level": "must" }
+      ]
+    },
+    {
+      "id": "s3",
+      "type": "numeric",
+      "prompt": "In production, the model predicts *billing* with probability above 0.9 for 400 tickets a day. A spot check of 50 of them finds **39 actually billing**. Estimate the precision of the 'above 0.9' billing predictions (as a proportion).",
+      "hints": ["Precision = true positives / predicted positives in the sample.", "Compare it with the 0.9 the model claimed."],
+      "numeric": { "answer": 0.78, "tolerance": 0.005, "unit": "proportion" },
+      "modelAnswer": "39/50 = 0.78. The model claims at least 90% but delivers about 78%, the overconfidence typical of Naive Bayes. If downstream rules use probabilities (e.g. auto-route only above 0.9), calibrate on held-out labeled data (isotonic or sigmoid) or set thresholds from observed precision instead.",
+      "rubric": [
+        { "id": "r1", "criterion": "Correct precision estimate", "points": 2, "level": "must" },
+        { "id": "r2", "criterion": "Connects the gap to Naive Bayes overconfidence and proposes calibration", "points": 2, "level": "strong" }
+      ]
+    },
+    {
+      "id": "s4",
+      "type": "design",
+      "prompt": "Design the routing system for the next two months, given costly billing errors, the latency limit and the growing label set.",
+      "hints": ["Not every ticket has to be auto-routed.", "How do you use new labels and keep evaluating?"],
+      "modelAnswer": "Ship Complement NB now (0.4 ms, best macro-F1 and billing recall). Auto-route only when the calibrated top-class probability exceeds a per-queue threshold, set from validation precision; send low-confidence tickets to a human triage queue. Use a lower bar for flagging possible billing tickets (favor billing recall), since misrouting billing is costly. Log agents' corrections as new labels, and prioritize labeling the low-confidence tickets (active learning). Re-run the model comparison at 1,000 and 2,000 labels with the same stratified folds and switch to a linear SVM or logistic regression if they overtake NB. Consider a small fine-tuned transformer later if accuracy plateaus and latency allows. Monitor queue-level precision and recall weekly from agent corrections, plus vocabulary drift (new product names).",
+      "rubric": [
+        { "id": "r1", "criterion": "Uses confidence thresholds with a human fallback rather than routing everything", "points": 3, "level": "must" },
+        { "id": "r2", "criterion": "Treats billing errors asymmetrically (per-class thresholds)", "points": 2, "level": "strong" },
+        { "id": "r3", "criterion": "Plans re-evaluation as labels grow, and an active-learning or label-feedback loop", "points": 2, "level": "strong" },
+        { "id": "r4", "criterion": "Defines ongoing monitoring per queue", "points": 1, "level": "exceptional" }
+      ]
+    }
+  ],
+  "modelAnswer": "With 420 labels, Complement Naive Bayes on TF-IDF is the right first model: sample-efficient, robust to class imbalance, and sub-millisecond. Linear models are close behind and should overtake it as labels grow, while RBF SVMs and kNN add variance and latency without benefit in sparse high-dimensional text. Because NB is overconfident, calibrate or set thresholds from observed precision, auto-route only confident tickets, treat billing asymmetrically, and use agent corrections and active learning to grow the label set before re-running the comparison.",
+  "strongAnswerStructure": [
+    "Relate model ranking to data size (generative vs discriminative)",
+    "Explain why linear beats nonlinear kernels on sparse high-dimensional text with few samples",
+    "Check calibration before trusting probability thresholds",
+    "Design for uncertainty: confidence thresholds, human fallback, asymmetric error costs",
+    "Plan for growth: label feedback, active learning, scheduled re-evaluation"
+  ],
+  "commonMistakes": [
+    "Declaring Naive Bayes the permanent winner without planning a re-evaluation",
+    "Trusting NB probabilities as calibrated",
+    "Routing every ticket automatically, with no human fallback",
+    "Optimizing overall accuracy and ignoring the higher cost of billing errors"
+  ],
+  "interviewerFollowUps": [
+    "How would you handle a seventh queue added next quarter?",
+    "When would a fine-tuned transformer be worth its latency and cost?",
+    "How would you detect that a new product launch is causing misroutes?"
+  ],
+  "estimatedMinutes": 30,
+  "sourceRefs": ["src.ng-jordan-2001", "src.sklearn-docs", "src.esl"],
+  "needsReview": []
+}

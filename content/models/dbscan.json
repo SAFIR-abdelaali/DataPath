@@ -1,0 +1,101 @@
+{
+  "aliases": [
+    "density-based spatial clustering of applications with noise"
+  ],
+  "needsReview": [],
+  "id": "dbscan",
+  "name": "DBSCAN",
+  "moduleId": "ds.ml.clustering",
+  "family": "clustering",
+  "tasks": [
+    "clustering",
+    "anomaly-detection"
+  ],
+  "paradigm": "unsupervised",
+  "type": "non-parametric",
+  "approach": "neither",
+  "oneLiner": "Groups points in dense regions and labels points in sparse regions as noise.",
+  "intuition": "A cluster is a crowd: points with enough neighbors nearby link up, and loners are outliers.",
+  "howItWorks": "1. A point is a core point if at least min_samples points lie within distance eps.\n2. Connect core points within eps of each other; attach border points.\n3. Points reachable from no core point are noise.",
+  "objective": {
+    "name": "Core point condition",
+    "latex": "|\\{x' : \\lVert x - x'\\rVert \\le \\varepsilon\\}| \\ge \\text{min\\_samples}",
+    "symbols": [
+      {
+        "symbol": "\\varepsilon",
+        "meaning": "neighborhood radius"
+      }
+    ],
+    "intuition": "Density, not distance to a center, defines membership."
+  },
+  "decisionBoundary": "Arbitrary shapes following dense regions.",
+  "assumptions": [
+    "Clusters are regions of similar density separated by sparse regions",
+    "Scaled features"
+  ],
+  "hyperparameters": [
+    {
+      "name": "eps",
+      "effect": "Neighborhood radius",
+      "whenIncreased": "Clusters merge; fewer noise points"
+    },
+    {
+      "name": "min_samples",
+      "effect": "Points needed to be dense",
+      "whenIncreased": "More points labeled noise; only denser clusters survive"
+    }
+  ],
+  "strengths": [
+    "Finds arbitrary shapes; no k needed",
+    "Built-in outlier detection"
+  ],
+  "weaknesses": [
+    "Struggles with clusters of very different densities",
+    "eps is hard to set in high dimensions"
+  ],
+  "whenToUse": [
+    "Spatial or geographic data",
+    "Irregular cluster shapes with noise"
+  ],
+  "whenToAvoid": [
+    "Varying densities (consider HDBSCAN)",
+    "High-dimensional data"
+  ],
+  "ratings": {
+    "interpretability": 3,
+    "accuracyOnTabular": 2,
+    "trainingSpeed": 4,
+    "predictionSpeed": 3,
+    "smallDataFriendliness": 3,
+    "highDimensionality": 1,
+    "robustnessToOutliers": 5,
+    "easeOfTuning": 2
+  },
+  "practical": {
+    "needsFeatureScaling": true,
+    "handlesMissingNatively": false,
+    "handlesCategoricalNatively": false,
+    "outputsCalibratedProbabilities": "n/a",
+    "canExtrapolate": false,
+    "trainingComplexity": "About O(n log n) with a spatial index; O(n^2) worst case",
+    "predictionComplexity": "n/a (transductive)"
+  },
+  "comparesWith": [
+    {
+      "modelId": "k-means",
+      "difference": "k-means assumes convex blobs and assigns every point; DBSCAN follows density and leaves outliers unassigned."
+    },
+    {
+      "modelId": "gaussian-mixture",
+      "difference": "GMMs model elliptical, possibly overlapping clusters probabilistically."
+    }
+  ],
+  "interviewQuestions": [
+    "How does DBSCAN define a cluster?",
+    "When would you use DBSCAN over k-means?"
+  ],
+  "sourceRefs": [
+    "src.sklearn-docs",
+    "src.esl"
+  ]
+}

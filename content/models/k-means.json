@@ -1,0 +1,108 @@
+{
+  "aliases": [
+    "Lloyd's algorithm"
+  ],
+  "needsReview": [],
+  "id": "k-means",
+  "name": "k-Means",
+  "moduleId": "ds.ml.clustering",
+  "family": "clustering",
+  "tasks": [
+    "clustering"
+  ],
+  "paradigm": "unsupervised",
+  "type": "parametric",
+  "approach": "neither",
+  "oneLiner": "Partitions data into k clusters by alternating between assigning points to the nearest centroid and recomputing centroids.",
+  "intuition": "Drop k pins, let each point join its closest pin, move each pin to the middle of its group, repeat.",
+  "howItWorks": "1. Initialize k centroids (k-means++).\n2. Assign each point to the nearest centroid.\n3. Move each centroid to the mean of its points.\n4. Repeat until assignments stop changing; run several initializations and keep the lowest inertia.",
+  "objective": {
+    "name": "Within-cluster sum of squares (inertia)",
+    "latex": "\\min_{C_1..C_k} \\sum_{j=1}^{k}\\sum_{x \\in C_j} \\lVert x - \\mu_j\\rVert^2",
+    "symbols": [
+      {
+        "symbol": "\\mu_j",
+        "meaning": "centroid of cluster j"
+      }
+    ],
+    "intuition": "Make clusters as tight as possible around their means."
+  },
+  "decisionBoundary": "Voronoi cells: straight boundaries halfway between centroids (convex clusters).",
+  "assumptions": [
+    "Clusters are roughly spherical, similar in size and density",
+    "k is known or chosen",
+    "Euclidean distance is meaningful (scaled features)"
+  ],
+  "hyperparameters": [
+    {
+      "name": "n_clusters (k)",
+      "effect": "Number of clusters",
+      "whenIncreased": "Lower inertia always; choose with elbow or silhouette"
+    },
+    {
+      "name": "n_init",
+      "effect": "Number of random restarts",
+      "whenIncreased": "More robust to bad initializations"
+    }
+  ],
+  "strengths": [
+    "Simple, fast, scales to large data (mini-batch variant)",
+    "Easy to explain centroids as prototypes"
+  ],
+  "weaknesses": [
+    "Must choose k",
+    "Fails on non-convex shapes, unequal sizes or densities",
+    "Sensitive to outliers and scaling; local optima"
+  ],
+  "whenToUse": [
+    "Segmentation with roughly blob-shaped groups",
+    "Vector quantization and prototypes"
+  ],
+  "whenToAvoid": [
+    "Elongated, ring-shaped or nested clusters",
+    "Heavy outliers",
+    "Categorical data (use k-modes)"
+  ],
+  "ratings": {
+    "interpretability": 4,
+    "accuracyOnTabular": 3,
+    "trainingSpeed": 5,
+    "predictionSpeed": 5,
+    "smallDataFriendliness": 3,
+    "highDimensionality": 2,
+    "robustnessToOutliers": 1,
+    "easeOfTuning": 3
+  },
+  "practical": {
+    "needsFeatureScaling": true,
+    "handlesMissingNatively": false,
+    "handlesCategoricalNatively": false,
+    "outputsCalibratedProbabilities": "n/a",
+    "canExtrapolate": false,
+    "trainingComplexity": "O(n k p) per iteration",
+    "predictionComplexity": "O(k p) per point"
+  },
+  "comparesWith": [
+    {
+      "modelId": "gaussian-mixture",
+      "difference": "GMMs are a soft, probabilistic generalization with elliptical clusters; k-means is GMM with equal spherical covariances and hard assignments."
+    },
+    {
+      "modelId": "dbscan",
+      "difference": "DBSCAN finds arbitrary-shaped dense clusters and outliers without fixing k."
+    },
+    {
+      "modelId": "hierarchical-clustering",
+      "difference": "Hierarchical clustering builds a full tree of merges, so any number of clusters can be read off."
+    }
+  ],
+  "interviewQuestions": [
+    "How does k-means work?",
+    "How do you choose k?",
+    "When does k-means fail?"
+  ],
+  "sourceRefs": [
+    "src.islp",
+    "src.sklearn-docs"
+  ]
+}

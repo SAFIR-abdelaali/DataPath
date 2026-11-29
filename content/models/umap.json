@@ -1,0 +1,106 @@
+{
+  "aliases": [
+    "uniform manifold approximation and projection"
+  ],
+  "needsReview": [],
+  "id": "umap",
+  "name": "UMAP",
+  "moduleId": "ds.ml.dimensionality-reduction",
+  "family": "dimensionality-reduction",
+  "tasks": [
+    "dimensionality-reduction"
+  ],
+  "paradigm": "unsupervised",
+  "type": "non-parametric",
+  "approach": "neither",
+  "oneLiner": "Nonlinear embedding that builds a neighbor graph and lays it out in low dimensions, preserving local and some global structure.",
+  "intuition": "Connect each point to its nearest neighbors, then lay the graph out on a page so connected points stay close.",
+  "howItWorks": "1. Build a weighted k-nearest-neighbor graph in high dimensions.\n2. Initialize a low-dimensional layout (often spectral).\n3. Optimize a cross-entropy objective so the low-dimensional graph matches the high-dimensional one.",
+  "objective": {
+    "name": "Fuzzy graph cross-entropy",
+    "latex": "\\sum_{ij} \\Big[w_{ij}\\log\\frac{w_{ij}}{v_{ij}} + (1-w_{ij})\\log\\frac{1-w_{ij}}{1-v_{ij}}\\Big]",
+    "symbols": [
+      {
+        "symbol": "w_{ij}",
+        "meaning": "edge weight in the high-dimensional graph"
+      },
+      {
+        "symbol": "v_{ij}",
+        "meaning": "edge weight in the embedding"
+      }
+    ],
+    "intuition": "Attract true neighbors and repel non-neighbors."
+  },
+  "decisionBoundary": "n/a; an embedding.",
+  "assumptions": [
+    "Data lies near a lower-dimensional manifold",
+    "The kNN graph captures that manifold"
+  ],
+  "hyperparameters": [
+    {
+      "name": "n_neighbors",
+      "effect": "Local vs global balance",
+      "whenIncreased": "More global structure, less local detail"
+    },
+    {
+      "name": "min_dist",
+      "effect": "How tightly points can pack",
+      "whenIncreased": "More spread-out embeddings"
+    }
+  ],
+  "strengths": [
+    "Faster than t-SNE on large data",
+    "Preserves more global structure",
+    "Can transform new points; usable for 5–50-dimensional reduction"
+  ],
+  "weaknesses": [
+    "Distances and densities still only partly meaningful",
+    "Hyperparameter-sensitive pictures",
+    "Stochastic"
+  ],
+  "whenToUse": [
+    "Visualizing large embedding sets",
+    "Nonlinear dimensionality reduction before clustering"
+  ],
+  "whenToAvoid": [
+    "When exact distances matter",
+    "When a simple linear projection suffices"
+  ],
+  "ratings": {
+    "interpretability": 2,
+    "accuracyOnTabular": 2,
+    "trainingSpeed": 3,
+    "predictionSpeed": 3,
+    "smallDataFriendliness": 3,
+    "highDimensionality": 4,
+    "robustnessToOutliers": 3,
+    "easeOfTuning": 3
+  },
+  "practical": {
+    "needsFeatureScaling": true,
+    "handlesMissingNatively": false,
+    "handlesCategoricalNatively": false,
+    "outputsCalibratedProbabilities": "n/a",
+    "canExtrapolate": false,
+    "trainingComplexity": "Scales close to linearly in practice thanks to approximate nearest-neighbor search (see the umap-learn performance comparison)",
+    "predictionComplexity": "Approximate transform for new points"
+  },
+  "comparesWith": [
+    {
+      "modelId": "tsne",
+      "difference": "Similar goal; UMAP is typically faster and keeps more global layout."
+    },
+    {
+      "modelId": "pca",
+      "difference": "PCA is linear and exact; UMAP captures nonlinear manifolds."
+    }
+  ],
+  "interviewQuestions": [
+    "UMAP vs t-SNE?",
+    "What do n_neighbors and min_dist do?"
+  ],
+  "sourceRefs": [
+    "src.umap-paper",
+    "src.umap-docs"
+  ]
+}

@@ -1,0 +1,104 @@
+{
+  "aliases": [
+    "t-distributed stochastic neighbor embedding"
+  ],
+  "needsReview": [],
+  "id": "tsne",
+  "name": "t-SNE",
+  "moduleId": "ds.ml.dimensionality-reduction",
+  "family": "dimensionality-reduction",
+  "tasks": [
+    "dimensionality-reduction"
+  ],
+  "paradigm": "unsupervised",
+  "type": "non-parametric",
+  "approach": "neither",
+  "oneLiner": "Embeds high-dimensional data in 2-D or 3-D so that nearby points stay nearby, for visualization.",
+  "intuition": "Turn distances into 'who is my neighbor' probabilities, then arrange points on a page so the same neighbor relationships hold.",
+  "howItWorks": "1. Convert pairwise distances into neighbor probabilities with Gaussian kernels (bandwidth set by perplexity).\n2. Place points in 2-D with Student-t neighbor probabilities.\n3. Minimize the KL divergence between the two by gradient descent.",
+  "objective": {
+    "name": "KL divergence",
+    "latex": "\\min_{Y} \\; \\mathrm{KL}(P \\Vert Q) = \\sum_{i \\ne j} p_{ij}\\log\\frac{p_{ij}}{q_{ij}}",
+    "symbols": [
+      {
+        "symbol": "p_{ij}",
+        "meaning": "neighbor probability in high dimensions"
+      },
+      {
+        "symbol": "q_{ij}",
+        "meaning": "neighbor probability in the embedding (Student t)"
+      }
+    ],
+    "intuition": "Penalizes putting true neighbors far apart much more than putting non-neighbors close."
+  },
+  "decisionBoundary": "n/a; a visualization embedding.",
+  "assumptions": [
+    "Local neighborhoods carry the interesting structure"
+  ],
+  "hyperparameters": [
+    {
+      "name": "perplexity",
+      "effect": "Effective number of neighbors (typically 5 to 50)",
+      "whenIncreased": "Emphasizes broader structure"
+    },
+    {
+      "name": "learning_rate / iterations",
+      "effect": "Optimization settings",
+      "whenIncreased": "n/a; poor settings give compressed or unconverged maps"
+    }
+  ],
+  "strengths": [
+    "Reveals local cluster structure strikingly well",
+    "Works on any distance or embedding space"
+  ],
+  "weaknesses": [
+    "Cluster sizes and between-cluster distances are not meaningful",
+    "Stochastic: different runs differ",
+    "Slow on large data; no transform for new points"
+  ],
+  "whenToUse": [
+    "Exploratory visualization of embeddings or high-dimensional data",
+    "Sanity-checking whether learned embeddings separate known classes"
+  ],
+  "whenToAvoid": [
+    "As features for downstream models",
+    "Drawing conclusions from global distances or cluster sizes"
+  ],
+  "ratings": {
+    "interpretability": 2,
+    "accuracyOnTabular": 1,
+    "trainingSpeed": 2,
+    "predictionSpeed": 1,
+    "smallDataFriendliness": 3,
+    "highDimensionality": 4,
+    "robustnessToOutliers": 3,
+    "easeOfTuning": 2
+  },
+  "practical": {
+    "needsFeatureScaling": true,
+    "handlesMissingNatively": false,
+    "handlesCategoricalNatively": false,
+    "outputsCalibratedProbabilities": "n/a",
+    "canExtrapolate": false,
+    "trainingComplexity": "O(n log n) with Barnes-Hut; O(n^2) exact",
+    "predictionComplexity": "n/a (no out-of-sample transform)"
+  },
+  "comparesWith": [
+    {
+      "modelId": "pca",
+      "difference": "PCA is linear and preserves global variance; t-SNE preserves local neighborhoods nonlinearly."
+    },
+    {
+      "modelId": "umap",
+      "difference": "UMAP is usually faster, keeps more global structure, and supports transforming new points."
+    }
+  ],
+  "interviewQuestions": [
+    "What does t-SNE preserve and not preserve?",
+    "Can you trust distances between t-SNE clusters?"
+  ],
+  "sourceRefs": [
+    "src.sklearn-docs",
+    "src.esl"
+  ]
+}

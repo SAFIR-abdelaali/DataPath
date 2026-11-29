@@ -43,6 +43,7 @@ Link health is checked by `npm run validate:content -- --links` (401/403/406/429
 | `src.xgboost-docs` | [XGBoost Documentation](https://xgboost.readthedocs.io/en/stable/) (XGBoost developers (DMLC)) | Apache-2.0 | facts | 2026-11-29 | Official docs for the XGBoost library, including the boosted-trees tutorial and parameter reference. |
 | `src.lightgbm-docs` | [LightGBM Documentation](https://lightgbm.readthedocs.io/en/stable/) (Microsoft / LightGBM developers) | MIT | facts | 2026-11-29 | Official docs for LightGBM features and parameters. |
 | `src.catboost-docs` | [CatBoost Documentation](https://catboost.ai/docs/en/) (Yandex / CatBoost developers) | Apache-2.0 | facts | 2026-11-29 | Official docs for CatBoost algorithms and categorical handling. |
+| `src.umap-docs` | [UMAP (umap-learn) Documentation](https://umap-learn.readthedocs.io/en/latest/) (Leland McInnes et al.) | BSD-3-Clause | facts | 2026-11-29 | Official docs of the reference UMAP implementation, including performance comparisons. |
 
 ## Open textbooks
 
@@ -87,6 +88,7 @@ Link health is checked by `npm run validate:content -- --links` (401/403/406/429
 | `src.xgboost-paper` | [Chen & Guestrin (2016): XGBoost: A Scalable Tree Boosting System](https://arxiv.org/abs/1603.02754) (KDD 2016 / arXiv) | arXiv (link only) | facts | 2026-11-29 | Original XGBoost paper: regularized objective, second-order splits, sparsity-aware algorithm. |
 | `src.lightgbm-paper` | [Ke et al. (2017): LightGBM: A Highly Efficient Gradient Boosting Decision Tree](https://proceedings.neurips.cc/paper/2017/hash/6449f44a102fde848669bdd9eb6b76fa-Abstract.html) (NeurIPS 2017) | Paper (link only) | facts | 2026-11-29 | Original LightGBM paper: GOSS and EFB. |
 | `src.catboost-paper` | [Prokhorenkova et al. (2018): CatBoost: unbiased boosting with categorical features](https://arxiv.org/abs/1706.09516) (NeurIPS 2018 / arXiv) | arXiv (link only) | facts | 2026-11-29 | Original CatBoost paper: ordered boosting and ordered target statistics. |
+| `src.umap-paper` | [McInnes, Healy & Melville (2018): UMAP: Uniform Manifold Approximation and Projection for Dimension Reduction](https://arxiv.org/abs/1802.03426) (arXiv) | arXiv (link only) | facts | 2026-11-29 | Original UMAP paper. |
 
 ## Engineering blogs
 

@@ -1,0 +1,138 @@
+[
+  {
+    "id": "ds.ml.naive-bayes.q01",
+    "moduleId": "ds.ml.naive-bayes",
+    "type": "single",
+    "stem": "What exactly is the 'naive' assumption in Naive Bayes?",
+    "options": [
+      { "id": "a", "text": "All classes are equally likely", "isCorrect": false, "explanation": "Naive Bayes estimates class priors from the data. It does not assume they are equal." },
+      { "id": "b", "text": "Features are conditionally independent given the class", "isCorrect": true, "explanation": "The joint likelihood is factored as $\\prod_j P(x_j \\mid y)$, treating features as independent once the class is known." },
+      { "id": "c", "text": "Features are independent of the class", "isCorrect": false, "explanation": "If features were independent of the class they would carry no information, and classification would be impossible." },
+      { "id": "d", "text": "Every feature is normally distributed", "isCorrect": false, "explanation": "Only Gaussian NB assumes normality. Multinomial and Bernoulli NB do not." }
+    ],
+    "explanation": "The naive assumption is conditional independence of features given the class, which makes the likelihood a product of simple per-feature terms.",
+    "difficulty": 1,
+    "tags": ["naive-bayes", "definitions", "conditional-independence"],
+    "estimatedSeconds": 30,
+    "sourceRefs": ["src.sklearn-docs", "src.islp"]
+  },
+  {
+    "id": "ds.ml.naive-bayes.q02",
+    "moduleId": "ds.ml.naive-bayes",
+    "type": "single",
+    "stem": "Prior P(spam) = 0.4. 'free' appears in 50% of spam and 5% of ham; 'meeting' in 10% of spam and 40% of ham. Using only these two features, what is P(spam) for an email containing both words?",
+    "options": [
+      { "id": "a", "text": "0.400", "isCorrect": false, "explanation": "That is the prior. The two words change it." },
+      { "id": "b", "text": "0.625", "isCorrect": true, "explanation": "Spam: 0.4×0.5×0.1 = 0.020. Ham: 0.6×0.05×0.4 = 0.012. 0.020 / 0.032 = 0.625." },
+      { "id": "c", "text": "0.909", "isCorrect": false, "explanation": "This ignores 'meeting', which is evidence for ham, and uses only 'free'." },
+      { "id": "d", "text": "0.020", "isCorrect": false, "explanation": "That is the unnormalized spam score. It must be divided by the sum of both class scores." }
+    ],
+    "explanation": "Multiply the prior by each feature's class likelihood, then normalize across classes. 'Free' pushes toward spam by a factor of 10, and 'meeting' pulls back by a factor of 4.",
+    "difficulty": 2,
+    "tags": ["naive-bayes", "bayes-rule", "calculation"],
+    "estimatedSeconds": 90,
+    "sourceRefs": ["src.islp", "src.sklearn-docs"]
+  },
+  {
+    "id": "ds.ml.naive-bayes.q03",
+    "moduleId": "ds.ml.naive-bayes",
+    "type": "single",
+    "stem": "A word never appears in any training 'ham' email. Without smoothing, what happens to a new ham email that contains it?",
+    "options": [
+      { "id": "a", "text": "The word is ignored", "isCorrect": false, "explanation": "The estimated likelihood is exactly 0, which is not ignored. It zeroes the whole product." },
+      { "id": "b", "text": "P(ham | email) becomes 0, no matter what the other words say", "isCorrect": true, "explanation": "One zero factor makes the ham score zero. Laplace smoothing prevents this by adding pseudo-counts." },
+      { "id": "c", "text": "The model raises an error", "isCorrect": false, "explanation": "The math simply produces a zero (or minus infinity in log space). Nothing flags it." },
+      { "id": "d", "text": "P(ham | email) becomes 0.5", "isCorrect": false, "explanation": "Nothing in the model falls back to 0.5. The zero factor dominates." }
+    ],
+    "explanation": "This is the zero-frequency problem. Additive smoothing, $(N + \\alpha)/(N_c + \\alpha V)$, keeps every likelihood positive.",
+    "difficulty": 2,
+    "tags": ["naive-bayes", "smoothing", "zero-frequency"],
+    "estimatedSeconds": 45,
+    "sourceRefs": ["src.sklearn-docs", "src.esl"]
+  },
+  {
+    "id": "ds.ml.naive-bayes.q04",
+    "moduleId": "ds.ml.naive-bayes",
+    "type": "single",
+    "stem": "A Naive Bayes spam filter has excellent ranking (AUC 0.97), but many emails get predicted probabilities like 0.9999 or 0.0001, and the true spam rate among those '0.9999' emails is only 85%. Why?",
+    "options": [
+      { "id": "a", "text": "The model is overfitting and must be retrained", "isCorrect": false, "explanation": "Ranking is excellent. The problem is the probability scale, not discrimination." },
+      { "id": "b", "text": "Correlated words are counted as independent evidence, pushing posteriors toward 0 and 1; calibrate on held-out data", "isCorrect": true, "explanation": "Double-counting correlated features inflates confidence while preserving order. Isotonic or Platt calibration fixes the scale." },
+      { "id": "c", "text": "The smoothing parameter is too large", "isCorrect": false, "explanation": "Larger alpha pulls probabilities toward uniform, which is the opposite of extreme overconfidence." },
+      { "id": "d", "text": "AUC is misleading for Naive Bayes", "isCorrect": false, "explanation": "AUC correctly measures ranking. It simply says nothing about calibration." }
+    ],
+    "explanation": "Naive Bayes is a decent classifier but a bad probability estimator. Good ranking and poor calibration often coexist.",
+    "difficulty": 3,
+    "tags": ["naive-bayes", "calibration", "correlated-features"],
+    "estimatedSeconds": 60,
+    "sourceRefs": ["src.sklearn-docs", "src.esl"]
+  },
+  {
+    "id": "ds.ml.naive-bayes.q05",
+    "moduleId": "ds.ml.naive-bayes",
+    "type": "single",
+    "stem": "Which Naive Bayes variant fits a feature vector of word **counts** for each document?",
+    "options": [
+      { "id": "a", "text": "Gaussian NB", "isCorrect": false, "explanation": "Gaussian NB models each feature as a continuous bell curve, a poor fit for sparse non-negative counts." },
+      { "id": "b", "text": "Multinomial NB", "isCorrect": true, "explanation": "Multinomial NB models word frequencies within each class, the standard choice for count features." },
+      { "id": "c", "text": "Bernoulli NB", "isCorrect": false, "explanation": "Bernoulli NB uses binary presence or absence, so it throws away count information (though it can work for short texts)." },
+      { "id": "d", "text": "Categorical NB", "isCorrect": false, "explanation": "Categorical NB is for discrete categories per feature, such as color or region, not counts." }
+    ],
+    "explanation": "Match the likelihood to the data: multinomial (or complement) for counts, Bernoulli for binary, Gaussian for continuous, categorical for categories.",
+    "difficulty": 1,
+    "tags": ["naive-bayes", "variants", "text"],
+    "estimatedSeconds": 30,
+    "sourceRefs": ["src.sklearn-docs", "src.islp"]
+  },
+  {
+    "id": "ds.ml.naive-bayes.q06",
+    "moduleId": "ds.ml.naive-bayes",
+    "type": "multi",
+    "stem": "Why does Naive Bayes often classify well even when its independence assumption is clearly violated? Select all that apply.",
+    "options": [
+      { "id": "a", "text": "A correct decision only requires the true class to have the highest score, not accurate probabilities", "isCorrect": true, "explanation": "Zero-one classification depends only on which score is largest." },
+      { "id": "b", "text": "Distortions from dependencies often affect all classes similarly, leaving the ranking intact", "isCorrect": true, "explanation": "If correlated evidence inflates every class's score in a similar way, the winner does not change." },
+      { "id": "c", "text": "Its few, separately estimated parameters have low variance, which helps on small data", "isCorrect": true, "explanation": "Strong assumptions mean high bias but low variance, which often wins when data is scarce." },
+      { "id": "d", "text": "It automatically learns the correlations between features", "isCorrect": false, "explanation": "It ignores those correlations by design. That is the naive assumption." }
+    ],
+    "explanation": "Naive Bayes trades bias for low variance, and classification only needs the top-ranked class to be right, so the false assumption costs less than you might expect.",
+    "difficulty": 3,
+    "tags": ["naive-bayes", "bias-variance", "theory"],
+    "estimatedSeconds": 75,
+    "sourceRefs": ["src.esl", "src.sklearn-docs"]
+  },
+  {
+    "id": "ds.ml.naive-bayes.q07",
+    "moduleId": "ds.ml.naive-bayes",
+    "type": "single",
+    "stem": "How does Gaussian Naive Bayes relate to Quadratic Discriminant Analysis (QDA)?",
+    "options": [
+      { "id": "a", "text": "They are identical", "isCorrect": false, "explanation": "QDA models full covariance matrices per class, while Gaussian NB does not." },
+      { "id": "b", "text": "Gaussian NB is QDA with each class covariance restricted to be diagonal (no correlations between features)", "isCorrect": true, "explanation": "Both use Gaussian class-conditional densities. NB zeroes the off-diagonal covariance terms, so it has far fewer parameters and cannot capture correlations." },
+      { "id": "c", "text": "QDA is a discriminative version of Naive Bayes", "isCorrect": false, "explanation": "QDA is also generative. It just models correlations." },
+      { "id": "d", "text": "Gaussian NB always gives a linear boundary, and QDA a quadratic one", "isCorrect": false, "explanation": "Gaussian NB with per-class variances also gives a quadratic boundary. It is linear only when variances are shared." }
+    ],
+    "explanation": "Generative Gaussian classifiers form a ladder: Gaussian NB (diagonal covariance), LDA (shared full covariance), QDA (per-class full covariance). Each step adds flexibility and parameters.",
+    "difficulty": 4,
+    "tags": ["naive-bayes", "qda", "lda", "generative-models"],
+    "estimatedSeconds": 60,
+    "sourceRefs": ["src.islp", "src.esl"]
+  },
+  {
+    "id": "ds.ml.naive-bayes.q08",
+    "moduleId": "ds.ml.naive-bayes",
+    "type": "single",
+    "stem": "A legal team has 60 labeled contracts to classify into 4 types and wants a working model this week. Later they will label 50,000 more. What is the most defensible plan?",
+    "options": [
+      { "id": "a", "text": "Fine-tune a large transformer on the 60 examples and use it permanently", "isCorrect": false, "explanation": "Possible with care, but 60 examples make fine-tuning unstable, and the plan ignores the value of re-evaluating once 50,000 labels exist." },
+      { "id": "b", "text": "Start with multinomial or complement Naive Bayes (or a regularized linear model) on TF-IDF as a fast baseline, then re-evaluate stronger discriminative models as labels grow", "isCorrect": true, "explanation": "Generative NB learns quickly from tiny data. With far more labels, discriminative models typically overtake it, so plan a re-evaluation." },
+      { "id": "c", "text": "Wait until all 50,000 labels exist before building anything", "isCorrect": false, "explanation": "A strong baseline now has value and gives a benchmark for later models." },
+      { "id": "d", "text": "Use k-means clustering since there are too few labels", "isCorrect": false, "explanation": "Unsupervised clusters may not match the 4 contract types. With labels available, use supervised learning." }
+    ],
+    "explanation": "Model choice depends on data size and should change as data grows. Naive Bayes is an excellent tiny-data text baseline, and discriminative models usually win later.",
+    "difficulty": 4,
+    "tags": ["naive-bayes", "model-choice", "small-data", "text"],
+    "estimatedSeconds": 75,
+    "sourceRefs": ["src.ng-jordan-2001", "src.sklearn-docs"]
+  }
+]

@@ -691,5 +691,27 @@
     "accessedAt": "2026-11-29",
     "trust": "Original CatBoost paper: ordered boosting and ordered target statistics.",
     "usage": "facts"
+  },
+  {
+    "id": "src.umap-docs",
+    "title": "UMAP (umap-learn) Documentation",
+    "url": "https://umap-learn.readthedocs.io/en/latest/",
+    "publisher": "Leland McInnes et al.",
+    "type": "official-docs",
+    "license": "BSD-3-Clause",
+    "accessedAt": "2026-11-29",
+    "trust": "Official docs of the reference UMAP implementation, including performance comparisons.",
+    "usage": "facts"
+  },
+  {
+    "id": "src.umap-paper",
+    "title": "McInnes, Healy & Melville (2018): UMAP: Uniform Manifold Approximation and Projection for Dimension Reduction",
+    "url": "https://arxiv.org/abs/1802.03426",
+    "publisher": "arXiv",
+    "type": "paper",
+    "license": "arXiv (link only)",
+    "accessedAt": "2026-11-29",
+    "trust": "Original UMAP paper.",
+    "usage": "facts"
   }
 ]

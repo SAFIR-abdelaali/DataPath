@@ -1,0 +1,95 @@
+{
+  "aliases": [
+    "QDA"
+  ],
+  "needsReview": [],
+  "id": "qda",
+  "name": "Quadratic Discriminant Analysis",
+  "moduleId": "ds.ml.discriminant-analysis",
+  "family": "probabilistic",
+  "tasks": [
+    "classification"
+  ],
+  "paradigm": "supervised",
+  "type": "parametric",
+  "approach": "generative",
+  "oneLiner": "Models each class as a Gaussian with its own covariance matrix, which gives quadratic boundaries.",
+  "intuition": "Each class is a cloud with its own shape and orientation, so boundaries curve.",
+  "howItWorks": "1. Estimate a mean, prior and full covariance matrix per class.\n2. Score classes with quadratic discriminant functions; pick the highest.",
+  "objective": {
+    "name": "Discriminant function",
+    "latex": "\\delta_k(x) = -\\tfrac{1}{2}\\log|\\Sigma_k| - \\tfrac{1}{2}(x-\\mu_k)^\\top\\Sigma_k^{-1}(x-\\mu_k) + \\log\\pi_k",
+    "symbols": [
+      {
+        "symbol": "\\Sigma_k",
+        "meaning": "covariance of class k"
+      }
+    ],
+    "intuition": "Per-class covariances leave quadratic terms in x."
+  },
+  "decisionBoundary": "Quadratic surfaces (ellipses, parabolas, hyperbolas).",
+  "assumptions": [
+    "Gaussian class-conditional distributions",
+    "Enough data per class to estimate a full covariance"
+  ],
+  "hyperparameters": [
+    {
+      "name": "reg_param",
+      "effect": "Shrinks each class covariance",
+      "whenIncreased": "More stable, closer to a diagonal or shared shape"
+    }
+  ],
+  "strengths": [
+    "Captures classes with different spreads and correlations",
+    "Closed form"
+  ],
+  "weaknesses": [
+    "About p²/2 parameters per class; needs plenty of data",
+    "Sensitive to non-Gaussian features"
+  ],
+  "whenToUse": [
+    "Moderate p with lots of data per class and visibly different class shapes",
+    "Continuous, roughly Gaussian features where LDA underfits"
+  ],
+  "whenToAvoid": [
+    "Many features with few samples",
+    "Non-Gaussian or categorical features"
+  ],
+  "ratings": {
+    "interpretability": 3,
+    "accuracyOnTabular": 2,
+    "trainingSpeed": 5,
+    "predictionSpeed": 5,
+    "smallDataFriendliness": 2,
+    "highDimensionality": 2,
+    "robustnessToOutliers": 2,
+    "easeOfTuning": 4
+  },
+  "practical": {
+    "needsFeatureScaling": false,
+    "handlesMissingNatively": false,
+    "handlesCategoricalNatively": false,
+    "outputsCalibratedProbabilities": "roughly",
+    "canExtrapolate": true,
+    "trainingComplexity": "O(K (n_k p^2 + p^3))",
+    "predictionComplexity": "O(K p^2) per row"
+  },
+  "comparesWith": [
+    {
+      "modelId": "lda",
+      "difference": "LDA shares one covariance across classes, giving linear boundaries and far fewer parameters."
+    },
+    {
+      "modelId": "naive-bayes",
+      "difference": "Gaussian NB is QDA restricted to diagonal covariances."
+    }
+  ],
+  "interviewQuestions": [
+    "When is QDA better than LDA?",
+    "Why does QDA need more data?"
+  ],
+  "sourceRefs": [
+    "src.islp",
+    "src.esl"
+  ]
+}

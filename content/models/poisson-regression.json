@@ -1,0 +1,103 @@
+{
+  "aliases": [
+    "log-linear model",
+    "Poisson GLM"
+  ],
+  "needsReview": [],
+  "id": "poisson-regression",
+  "name": "Poisson Regression",
+  "moduleId": "ds.ml.glms",
+  "family": "generalized-linear",
+  "tasks": [
+    "regression"
+  ],
+  "paradigm": "supervised",
+  "type": "parametric",
+  "approach": "discriminative",
+  "oneLiner": "A GLM for counts: the log of the expected count is linear in the features.",
+  "intuition": "Model how many times something happens; effects multiply the expected count rather than add to it.",
+  "howItWorks": "1. Linear predictor $\\eta = x^\\top\\beta$ (plus a log-exposure offset if counts are over different time windows).\n2. Mean $\\mu = e^{\\eta}$.\n3. Fit by maximizing the Poisson likelihood (IRLS or L-BFGS).",
+  "objective": {
+    "name": "Poisson negative log-likelihood",
+    "latex": "\\min_\\beta \\sum_i \\big(e^{x_i^\\top\\beta} - y_i\\, x_i^\\top\\beta\\big)",
+    "symbols": [
+      {
+        "symbol": "y_i",
+        "meaning": "observed count"
+      },
+      {
+        "symbol": "e^{x_i^\\top\\beta}",
+        "meaning": "predicted mean count"
+      }
+    ],
+    "intuition": "Equivalent to minimizing the Poisson deviance."
+  },
+  "decisionBoundary": "Log-linear surface; predictions always positive.",
+  "assumptions": [
+    "Counts follow a Poisson distribution given the features (mean = variance)",
+    "Log of the mean is linear in the features",
+    "Independent observations"
+  ],
+  "hyperparameters": [
+    {
+      "name": "alpha",
+      "effect": "L2 penalty (in scikit-learn's PoissonRegressor)",
+      "whenIncreased": "More shrinkage of coefficients"
+    }
+  ],
+  "strengths": [
+    "Correct model for count data; predictions never negative",
+    "Coefficients read as multiplicative rate ratios",
+    "Handles exposure offsets"
+  ],
+  "weaknesses": [
+    "Overdispersion (variance > mean) underestimates uncertainty",
+    "Linear in the log scale only"
+  ],
+  "whenToUse": [
+    "Counts: purchases, claims, defects, visits",
+    "Rates with varying exposure"
+  ],
+  "whenToAvoid": [
+    "Strong overdispersion (use negative binomial)",
+    "Excess zeros (use zero-inflated or hurdle models)"
+  ],
+  "ratings": {
+    "interpretability": 5,
+    "accuracyOnTabular": 2,
+    "trainingSpeed": 5,
+    "predictionSpeed": 5,
+    "smallDataFriendliness": 4,
+    "highDimensionality": 2,
+    "robustnessToOutliers": 2,
+    "easeOfTuning": 5
+  },
+  "practical": {
+    "needsFeatureScaling": true,
+    "handlesMissingNatively": false,
+    "handlesCategoricalNatively": false,
+    "outputsCalibratedProbabilities": "n/a",
+    "canExtrapolate": true,
+    "trainingComplexity": "O(n p) per iteration",
+    "predictionComplexity": "O(p) per row"
+  },
+  "comparesWith": [
+    {
+      "modelId": "linear-regression",
+      "difference": "OLS can predict negative counts and assumes constant variance; Poisson models positive counts with variance equal to the mean."
+    },
+    {
+      "modelId": "gradient-boosting",
+      "difference": "Boosting with a Poisson objective captures nonlinear effects on counts, at the cost of interpretability."
+    }
+  ],
+  "interviewQuestions": [
+    "How do you model count data?",
+    "What is overdispersion and how do you handle it?",
+    "Interpret a Poisson coefficient."
+  ],
+  "sourceRefs": [
+    "src.islp",
+    "src.sklearn-docs"
+  ]
+}
