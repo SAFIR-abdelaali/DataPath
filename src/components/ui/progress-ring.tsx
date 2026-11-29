@@ -62,7 +62,9 @@ export function ProgressRing({
           transition={{ duration: reduced ? 0 : duration.slow * 2, ease: ease.emphasized }}
         />
       </svg>
-      <span className="text-ink absolute font-mono text-sm font-medium tabular-nums">
+      <span
+        className={`text-ink absolute font-mono font-medium tabular-nums ${size >= 100 ? "text-2xl" : "text-sm"}`}
+      >
         {display ?? `${Math.round(pct)}%`}
       </span>
     </div>

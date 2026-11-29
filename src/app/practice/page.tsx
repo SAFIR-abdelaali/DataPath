@@ -15,10 +15,10 @@ export default function PracticePage() {
   const items = [
     {
       Icon: FileQuestion,
-      title: "Multiple-choice questions",
-      body: `${getAllMcqs().length} questions, each with an explanation for every option.`,
+      title: "Practice questions",
+      body: `${getAllMcqs().length} questions in six modes, scored, with an explanation for every option.`,
       href: "/practice/mcq",
-      cta: "Browse questions",
+      cta: "Start a session",
     },
     {
       Icon: FlaskConical,
@@ -48,7 +48,8 @@ export default function PracticePage() {
         ))}
       </div>
       <p className="text-ink-muted mt-6 text-sm">
-        Timed, drill, mixed and weak-spot modes with scoring arrive with the practice engine.
+        Questions you miss come back on a spaced schedule. Prefer reading?{" "}
+        <Link href="/practice/mcq/bank">See the whole question bank</Link>.
       </p>
     </>
   );
