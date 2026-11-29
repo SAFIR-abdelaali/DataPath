@@ -1,0 +1,213 @@
+{
+  "moduleId": "ds.ml.linear-regression",
+  "status": "drafted",
+  "definitions": [
+    {
+      "term": "Linear regression",
+      "definition": "A model that predicts a numeric target as a weighted sum of features plus an intercept, $\\hat y = \\beta_0 + \\sum_j \\beta_j x_j$, with weights usually chosen to minimize squared error.",
+      "plain": "Draw the straight line (or flat plane) that runs as close as possible to all the data points.",
+      "related": ["ordinary least squares", "coefficient", "residual"]
+    },
+    {
+      "term": "Ordinary least squares (OLS)",
+      "definition": "The estimator that picks coefficients minimizing the residual sum of squares $\\sum_i (y_i - \\hat y_i)^2$.",
+      "plain": "Choose the line whose vertical misses, once squared and added up, are as small as possible.",
+      "related": ["residual sum of squares", "normal equations"]
+    },
+    {
+      "term": "Residual",
+      "definition": "The observed minus fitted value for one observation, $e_i = y_i - \\hat y_i$. Residuals are estimates of the unobservable error terms $\\varepsilon_i$.",
+      "plain": "How far the model's guess missed for one data point, and in which direction.",
+      "related": ["error term", "residual plot"]
+    },
+    {
+      "term": "Coefficient (slope)",
+      "definition": "$\\beta_j$ is the expected change in $y$ for a one-unit increase in $x_j$ **holding all other features fixed**.",
+      "plain": "How much the prediction moves when you nudge one input and leave the others alone.",
+      "related": ["partial effect", "multicollinearity"]
+    },
+    {
+      "term": "Linear in the parameters",
+      "definition": "The model is linear in the coefficients $\\beta$, not necessarily in the raw inputs. $y = \\beta_0 + \\beta_1 x + \\beta_2 x^2$ is still a linear regression.",
+      "plain": "The word 'linear' is about how the weights combine, so curves made from transformed features still count.",
+      "related": ["polynomial regression", "basis expansion"]
+    },
+    {
+      "term": "Coefficient of determination ($R^2$)",
+      "definition": "$R^2 = 1 - \\mathrm{SS}_{res}/\\mathrm{SS}_{tot}$: the share of the target's variance around its mean that the model's fitted values account for.",
+      "plain": "How much better the model does than always guessing the average, on a 0-to-1 scale on the training data.",
+      "related": ["adjusted R-squared", "RMSE"]
+    },
+    {
+      "term": "Leverage",
+      "definition": "How far an observation's feature values are from the center of the feature distribution. Formally, the diagonal entry $h_{ii}$ of the hat matrix $H = X(X^\\top X)^{-1}X^\\top$.",
+      "plain": "Points far out on the x-axis act like a long lever: they can tilt the whole line.",
+      "related": ["influential point", "Cook's distance", "outlier"]
+    },
+    {
+      "term": "Homoscedasticity",
+      "definition": "The error variance is constant across all values of the features, $\\mathrm{Var}(\\varepsilon_i \\mid X) = \\sigma^2$. Its violation is heteroscedasticity.",
+      "plain": "The scatter around the line is about the same width everywhere, not a funnel.",
+      "related": ["heteroscedasticity", "robust standard errors"]
+    },
+    {
+      "term": "Multicollinearity",
+      "definition": "Strong linear dependence among features, which makes $X^\\top X$ nearly singular and inflates the variance of individual coefficient estimates.",
+      "plain": "When two inputs carry almost the same information, the model cannot tell which one deserves the credit.",
+      "related": ["variance inflation factor", "ridge regression"]
+    }
+  ],
+  "formulas": [
+    {
+      "name": "Model",
+      "latex": "y_i = \\beta_0 + \\beta_1 x_{i1} + \\dots + \\beta_p x_{ip} + \\varepsilon_i",
+      "symbols": [
+        { "symbol": "y_i", "meaning": "target for observation i" },
+        { "symbol": "x_{ij}", "meaning": "value of feature j for observation i" },
+        { "symbol": "\\beta_j", "meaning": "coefficient of feature j (\\beta_0 is the intercept)" },
+        { "symbol": "\\varepsilon_i", "meaning": "error: everything the features do not explain" }
+      ],
+      "intuition": "Prediction is a weighted vote of the features; the error soaks up the rest."
+    },
+    {
+      "name": "OLS objective",
+      "latex": "\\hat\\beta = \\arg\\min_{\\beta} \\sum_{i=1}^{n} (y_i - x_i^\\top \\beta)^2 = \\arg\\min_{\\beta} \\lVert y - X\\beta \\rVert_2^2",
+      "symbols": [
+        { "symbol": "X", "meaning": "n × (p+1) design matrix, with a column of ones for the intercept" },
+        { "symbol": "y", "meaning": "vector of n targets" },
+        { "symbol": "\\lVert\\cdot\\rVert_2^2", "meaning": "sum of squared entries" }
+      ],
+      "intuition": "Squaring makes big misses cost much more than small ones and makes the problem smooth and convex."
+    },
+    {
+      "name": "Normal equations (closed form)",
+      "latex": "X^\\top X \\hat\\beta = X^\\top y \\quad\\Rightarrow\\quad \\hat\\beta = (X^\\top X)^{-1} X^\\top y",
+      "symbols": [
+        { "symbol": "X^\\top X", "meaning": "(p+1) × (p+1) matrix of feature cross-products; must be invertible" },
+        { "symbol": "X^\\top y", "meaning": "feature-target cross-products" }
+      ],
+      "intuition": "Setting the gradient to zero says: the residuals must be uncorrelated with (orthogonal to) every feature column."
+    },
+    {
+      "name": "Simple regression slope",
+      "latex": "\\hat\\beta_1 = \\frac{\\sum_i (x_i - \\bar x)(y_i - \\bar y)}{\\sum_i (x_i - \\bar x)^2} = r_{xy} \\frac{s_y}{s_x}, \\qquad \\hat\\beta_0 = \\bar y - \\hat\\beta_1 \\bar x",
+      "symbols": [
+        { "symbol": "r_{xy}", "meaning": "Pearson correlation of x and y" },
+        { "symbol": "s_x, s_y", "meaning": "sample standard deviations" }
+      ],
+      "intuition": "The slope is the correlation rescaled into y-units per x-unit, and the line always passes through the point of means."
+    },
+    {
+      "name": "R-squared",
+      "latex": "R^2 = 1 - \\frac{\\sum_i (y_i - \\hat y_i)^2}{\\sum_i (y_i - \\bar y)^2}, \\qquad R^2_{adj} = 1 - (1 - R^2)\\frac{n-1}{n-p-1}",
+      "symbols": [
+        { "symbol": "n", "meaning": "number of observations" },
+        { "symbol": "p", "meaning": "number of features (excluding the intercept)" }
+      ],
+      "intuition": "Compares the model's squared error with the error of always predicting the mean; the adjusted version charges a price per feature."
+    }
+  ],
+  "comparisons": [
+    {
+      "title": "Squared error vs absolute error as the fitting criterion",
+      "dimensions": ["What it estimates", "Sensitivity to outliers", "Closed-form solution", "Smooth to optimize"],
+      "items": [
+        { "name": "Least squares (OLS)", "values": ["Conditional mean", "High: one huge residual dominates", "Yes, the normal equations", "Yes"] },
+        { "name": "Least absolute deviations", "values": ["Conditional median", "Low", "No; solved by linear programming", "No; kink at zero"] },
+        { "name": "Huber loss", "values": ["Between mean and median, set by delta", "Moderate", "No; iterative", "Yes, once differentiable"] }
+      ],
+      "verdict": "Use OLS when errors are roughly symmetric and outliers are rare or real. Use median or Huber regression when a few wild points should not steer the fit."
+    },
+    {
+      "title": "Ways to solve for the coefficients",
+      "dimensions": ["Cost", "Best when", "Watch out for"],
+      "items": [
+        { "name": "Normal equations", "values": ["O(np² + p³)", "Small to medium p, data fits in memory", "Numerically unstable if X⊤X is ill-conditioned"] },
+        { "name": "QR / SVD decomposition", "values": ["O(np²)", "The default in good libraries", "Still needs X in memory"] },
+        { "name": "(Stochastic) gradient descent", "values": ["O(np) per pass", "Huge n or streaming data", "Needs scaled features and a learning rate"] }
+      ],
+      "verdict": "Libraries use QR or SVD by default; reach for SGD only when the data does not fit or arrives continuously."
+    }
+  ],
+  "workedExamples": [
+    {
+      "title": "Fitting a line by hand",
+      "problem": "Four weeks of data: ad spend $x$ (in $k) = 1, 2, 3, 4 and signups $y$ (in hundreds) = 2, 3, 5, 6. Fit $\\hat y = \\beta_0 + \\beta_1 x$, then compute the residuals and $R^2$.",
+      "solution": "1. Means: $\\bar x = 2.5$, $\\bar y = 4$.\n2. Deviations: $x - \\bar x = (-1.5, -0.5, 0.5, 1.5)$ and $y - \\bar y = (-2, -1, 1, 2)$.\n3. $S_{xy} = 3 + 0.5 + 0.5 + 3 = 7$ and $S_{xx} = 2.25 + 0.25 + 0.25 + 2.25 = 5$.\n4. Slope $\\hat\\beta_1 = 7/5 = 1.4$; intercept $\\hat\\beta_0 = 4 - 1.4 \\times 2.5 = 0.5$.\n5. Fitted values: 1.9, 3.3, 4.7, 6.1. Residuals: 0.1, −0.3, 0.3, −0.1. They sum to 0, as they must when there is an intercept.\n6. $\\mathrm{SS}_{res} = 0.01 + 0.09 + 0.09 + 0.01 = 0.2$ and $\\mathrm{SS}_{tot} = 4 + 1 + 1 + 4 = 10$, so $R^2 = 1 - 0.2/10 = 0.98$.\n\nInterpretation: each extra $1k of spend goes with about 140 more signups. With four points, though, that tells us little about causation or about spend levels outside 1 to 4."
+    },
+    {
+      "title": "Why R-squared rose when we added noise",
+      "problem": "A model predicting delivery time has training $R^2 = 0.61$ with 5 features. An analyst adds a column of random numbers and $R^2$ becomes 0.612. Did the model improve?",
+      "solution": "No. With an intercept, OLS can always set the new coefficient to 0 and recover the old fit, so the minimized $\\mathrm{SS}_{res}$ can only stay the same or fall, and training $R^2$ never decreases. The tiny gain is the model fitting noise. Check instead (a) adjusted $R^2$, which penalizes the extra parameter and will likely fall, (b) error on a held-out set or with cross-validation, which will likely get slightly worse, and (c) the new coefficient's confidence interval, which will straddle zero."
+    }
+  ],
+  "pitfalls": [
+    {
+      "title": "Thinking 'linear' means the relationship must be a straight line",
+      "explanation": "Linear regression is linear in its *coefficients*. Polynomials, logarithms, splines and interactions of the inputs are all fair game. The real restriction is that the effect of each constructed feature is additive with a fixed weight.",
+      "interviewerSignal": "A candidate who says 'use a nonlinear model' for a curved relationship, instead of mentioning feature transforms, may not understand what the model actually assumes."
+    },
+    {
+      "title": "Believing the errors (or features) must be normally distributed",
+      "explanation": "OLS is the best linear unbiased estimator under the Gauss-Markov conditions, and those conditions do not include normality. Normal errors matter for *exact* small-sample t and F tests. With large samples the CLT makes the inference approximately valid anyway. Features never need to be normal.",
+      "interviewerSignal": "Saying 'I'd check that X is normal' is a common red flag; strong candidates talk about residuals, not raw variables."
+    },
+    {
+      "title": "Reading coefficients as causal effects",
+      "explanation": "A coefficient is a conditional association that holds other *included* features fixed. If a confounder is left out, its influence leaks into the coefficients of correlated features (omitted variable bias).",
+      "interviewerSignal": "Interviewers often follow up with 'so if we increase x, y goes up by beta?' and expect you to say what extra assumptions that requires."
+    },
+    {
+      "title": "Using training R-squared to choose between models",
+      "explanation": "Training $R^2$ never decreases as features are added, so it always favors the bigger model. Compare models on held-out error, cross-validation, adjusted $R^2$ or information criteria.",
+      "interviewerSignal": "Shows whether the candidate separates fit from generalization."
+    },
+    {
+      "title": "Dropping multicollinear features to 'fix' predictions",
+      "explanation": "Multicollinearity inflates the variance of *individual coefficients* and makes them unstable, but the *predictions* within the range of the data can remain perfectly good. Whether it is a problem depends on whether you need interpretable coefficients.",
+      "interviewerSignal": "Separating 'inference problem' from 'prediction problem' is a senior signal."
+    }
+  ],
+  "animations": [
+    {
+      "id": "least-squares-residuals",
+      "title": "Find the line by shrinking the squares",
+      "teaches": "OLS picks the line that minimizes the total area of the squared residuals, so far-away points pull hardest.",
+      "controls": ["Drag the line's intercept and slope handles", "Drag any data point", "Toggle 'show squares' / 'show absolute misses'", "Button: snap to OLS solution"],
+      "frames": [
+        "Scatter of 12 points with a deliberately bad horizontal line; each residual is drawn as a vertical segment.",
+        "Each residual grows into a square whose area is its squared error; a running total bar shows the sum.",
+        "As the learner tilts the line, squares shrink and grow and the total bar updates live; the bar turns accent-colored at the minimum.",
+        "Snap to OLS: the line glides to the optimum and the minimum total is labeled.",
+        "Learner drags one point far upward: its square balloons and the OLS line visibly swings toward it, with the absolute-error line staying put for comparison."
+      ],
+      "takeaway": "Squared error makes big misses very expensive, which is why OLS is sensitive to outliers.",
+      "reducedMotion": "Three static panels: a bad line with large squares, the OLS line with minimal squares, and OLS vs absolute-error lines with one outlier."
+    },
+    {
+      "id": "projection-geometry",
+      "title": "Regression as a shadow",
+      "teaches": "The fitted values are the orthogonal projection of y onto the space spanned by the feature columns, so residuals are perpendicular to every feature.",
+      "controls": ["Rotate the 3-D view", "Drag the target vector y", "Toggle the right-angle marker"],
+      "frames": [
+        "3-D space with two feature vectors (intercept column and x) drawn as arrows spanning a tinted plane.",
+        "The target vector y rises out of the plane.",
+        "A light from above casts y's shadow onto the plane: that shadow is ŷ.",
+        "The residual vector e connects ŷ to y, and a right-angle marker shows e is perpendicular to the plane.",
+        "Dragging y moves the shadow; the right angle always holds."
+      ],
+      "takeaway": "Least squares finds the point in the model's reachable space closest to the data; 'closest' means perpendicular.",
+      "reducedMotion": "Single annotated diagram of y, the plane, ŷ and the perpendicular residual."
+    }
+  ],
+  "furtherReading": [
+    { "title": "An Introduction to Statistical Learning, ch. 3: Linear Regression", "url": "https://www.statlearning.com/", "sourceId": "src.islp" },
+    { "title": "OpenIntro Statistics, ch. 8–9: Linear and multiple regression", "url": "https://www.openintro.org/book/os/", "sourceId": "src.openintro-stats" },
+    { "title": "scikit-learn: Ordinary Least Squares", "url": "https://scikit-learn.org/stable/modules/linear_model.html", "sourceId": "src.sklearn-docs" },
+    { "title": "The Elements of Statistical Learning, ch. 3", "url": "https://hastie.su.domains/ElemStatLearn/", "sourceId": "src.esl" }
+  ],
+  "sources": ["src.islp", "src.esl", "src.openintro-stats", "src.sklearn-docs"],
+  "versionNotes": [],
+  "needsReview": [],
+  "lastReviewedAt": "2026-11-29"
+}

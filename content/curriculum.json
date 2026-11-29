@@ -1752,7 +1752,7 @@
         "linear-regression"
       ],
       "batch": 1,
-      "status": "planned"
+      "status": "drafted"
     },
     {
       "id": "ds.ml.knn",
