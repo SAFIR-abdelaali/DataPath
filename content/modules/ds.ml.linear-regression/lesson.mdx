@@ -1,0 +1,233 @@
+---
+moduleId: ds.ml.linear-regression
+title: Linear Regression
+readingMinutes: 22
+updatedAt: "2026-11-29"
+---
+
+## Why start here
+
+Almost every model in this track is, in some sense, linear regression with one idea changed. Logistic
+regression changes the output and the loss. Ridge and lasso add a penalty. Generalized linear models
+change the distribution of the target. Neural networks stack many linear maps with bends in between.
+Gradient boosting adds up many small models fitted to what the previous ones got wrong. If you understand exactly what linear regression assumes, optimizes and
+gets wrong, you have a reference point for every other model.
+
+Interviewers know this. Linear regression questions are rarely "what is it?" and usually "what does
+this coefficient mean?", "why did R-squared go up?", "what happens with an outlier?" or "when would
+you not use it?". This lesson aims at those.
+
+## The model
+
+We observe pairs $(x_i, y_i)$ where $x_i$ is a vector of $p$ features and $y_i$ is a number. Linear
+regression posits
+
+$$
+y_i = \beta_0 + \beta_1 x_{i1} + \dots + \beta_p x_{ip} + \varepsilon_i
+$$
+
+The coefficients $\beta$ are fixed but unknown. The error $\varepsilon_i$ collects everything the features do
+not explain: measurement noise, missing variables, plain randomness. The model's prediction is the
+systematic part, $\hat y_i = x_i^\top \hat\beta$.
+
+Two facts about this equation matter more than they look.
+
+**It is linear in the coefficients, not necessarily in the inputs.** If you add $x^2$, $\log x$ or
+$x_1 \cdot x_2$ as columns, the model is still a linear regression, because the prediction is still a
+weighted sum with fixed weights. That is how a "linear" model fits curves. The real assumption is
+*additivity with fixed weights*: each constructed feature contributes the same amount per unit,
+everywhere.
+
+**Each coefficient is a partial effect.** $\beta_j$ is the expected change in $y$ when $x_j$ rises by
+one unit **and every other included feature stays fixed**. Change which features are included and the
+meaning, and usually the value, of $\beta_j$ changes too.
+
+## Fitting: ordinary least squares
+
+There are infinitely many lines. Ordinary least squares (OLS) picks the one minimizing the sum of
+squared residuals:
+
+$$
+\hat\beta = \arg\min_\beta \sum_{i=1}^n (y_i - x_i^\top\beta)^2
+$$
+
+<Animation id="least-squares-residuals" />
+
+Why squares? Three reasons, in decreasing order of how often interviewers want to hear them.
+
+1. **It estimates the conditional mean.** The constant that minimizes squared error is the mean. So
+   least squares models $E[y \mid x]$. Absolute error targets the median instead.
+2. **It is smooth and convex.** The objective is a bowl with one bottom, and there is a closed-form
+   solution.
+3. **It is the maximum likelihood estimate under Gaussian noise.** If $\varepsilon_i \sim N(0, \sigma^2)$
+   independently, maximizing the likelihood is exactly minimizing the sum of squares. That link
+   between losses and likelihoods comes back for logistic regression and GLMs.
+
+The price is **sensitivity to large errors**. A residual of 10 costs 100; a residual of 1 costs 1.
+So a single far-away point can drag the line toward it. Drag one point in the animation and watch
+the line swing.
+
+### The normal equations
+
+Set the gradient of the objective to zero:
+
+$$
+X^\top (y - X\hat\beta) = 0 \quad\Longrightarrow\quad X^\top X\,\hat\beta = X^\top y
+$$
+
+Read the left equation in words: **the residual vector is orthogonal to every column of $X$.** Two
+consequences follow immediately. If there is an intercept (a column of ones), the residuals sum to
+zero. And the residuals are uncorrelated with each feature in the sample, by construction. That is a
+property of the fitting procedure, not evidence that the model is right.
+
+If $X^\top X$ is invertible, $\hat\beta = (X^\top X)^{-1}X^\top y$. It fails to be invertible when one
+feature is an exact linear combination of others (perfect multicollinearity, such as including all
+dummy columns plus an intercept) or when there are more features than observations ($p > n$). In
+practice libraries solve this with a QR or SVD decomposition rather than inverting a matrix, because
+those are more stable numerically.
+
+### The geometry: regression is a shadow
+
+Stack the $n$ targets into a vector $y \in \mathbb{R}^n$. Every possible prediction $X\beta$ lies in
+the subspace spanned by the columns of $X$. OLS finds the point in that subspace **closest** to $y$,
+and the closest point is the orthogonal projection: the shadow of $y$ cast straight down onto the
+plane.
+
+<Animation id="projection-geometry" />
+
+This picture explains a lot. The fit is unique when the columns are linearly independent. Adding a
+feature enlarges the plane, so the shadow can only get closer, which is why in-sample error never
+increases when you add features. And the residual is perpendicular to the plane, which is the normal
+equations again.
+
+## The assumptions, and what each one buys you
+
+People list "the assumptions of linear regression" as if they all served one purpose. They don't.
+Different assumptions support different claims.
+
+| Assumption | What it means | What breaks without it |
+|---|---|---|
+| Linearity (in parameters) | $E[y \mid x]$ really is $x^\top\beta$ for the features you built | Biased predictions in systematic regions; curved residual plot |
+| Exogeneity | $E[\varepsilon \mid X] = 0$: no omitted variable correlated with the features | Coefficients are biased; causal reading is invalid |
+| No perfect multicollinearity | $X$ has full column rank | No unique solution |
+| Homoscedasticity | Constant error variance | Coefficients stay unbiased, but standard errors are wrong |
+| Independent errors | No autocorrelation (e.g. over time) | Standard errors too small; overconfident inference |
+| Normal errors | $\varepsilon \sim N(0,\sigma^2)$ | Only exact small-sample t/F tests; large samples are fine |
+
+The first four, with independence and homoscedasticity, are the **Gauss-Markov** conditions. Under
+them OLS is **BLUE**: the best (lowest-variance) linear unbiased estimator. Notice what is not on the
+list: normality of the features, and normality of $y$ itself. Normal *errors* are a bonus for exact
+inference, and only for small samples.
+
+For **prediction**, you mostly care about linearity (is the functional form right?) and about how
+the fit generalizes. For **inference about coefficients**, exogeneity, homoscedasticity and
+independence become central. Saying which goal you have before listing assumptions is what separates
+a good answer from a recited one.
+
+### Diagnosing with residual plots
+
+Plot residuals against fitted values:
+
+- **A curve or U shape**: the functional form is wrong. Add transformations or interactions, or use a
+  flexible model.
+- **A funnel** (spread grows with the fitted value): heteroscedasticity. Common with money and counts.
+  Consider modeling $\log y$, weighted least squares, or heteroscedasticity-robust standard errors.
+- **Patterns over time**: autocorrelated errors. Your effective sample size is smaller than $n$.
+- **A few points far from the rest**: check them for **leverage** (unusual $x$) and **influence**
+  (does removing the point change the fit a lot, e.g. a high Cook's distance). A point with an unusual
+  $x$ *and* a large residual is the dangerous combination.
+
+## Measuring fit: R-squared and its traps
+
+$$
+R^2 = 1 - \frac{\sum (y_i - \hat y_i)^2}{\sum (y_i - \bar y)^2}
+$$
+
+$R^2$ compares your model with the laziest model possible: always predict the mean. On training data,
+with an intercept, it lies between 0 and 1.
+
+Three traps come up in interviews again and again.
+
+1. **It never decreases when you add a feature** (in-sample, with OLS). The projection picture makes
+   this obvious. Use adjusted $R^2$, cross-validation or held-out error to compare models of
+   different sizes.
+2. **It can be negative on new data.** On a test set, a model can do worse than predicting the
+   training mean, and then $1 - \mathrm{SS}_{res}/\mathrm{SS}_{tot} < 0$.
+3. **High $R^2$ does not mean the model is right, and low does not mean it is useless.** A model can
+   have a curved residual pattern and $R^2 = 0.95$. A model of noisy human behavior with
+   $R^2 = 0.1$ can still estimate a valuable effect precisely. Report an error metric in the target's
+   units (RMSE or MAE) alongside it.
+
+## Multicollinearity: an inference problem, not always a prediction problem
+
+When features are highly correlated, say floor area in square feet and number of rooms, the model can
+trade weight between them almost freely without changing predictions much. The individual
+coefficients become unstable: their standard errors balloon and signs may flip between samples. The
+**variance inflation factor** $\mathrm{VIF}_j = 1/(1 - R_j^2)$, where $R_j^2$ comes from regressing
+feature $j$ on the others, measures how much.
+
+What you do depends on the goal. If you need to interpret coefficients, combine or drop redundant
+features, or collect data that breaks the correlation. If you only need predictions inside the range
+of the training data, multicollinearity may not matter, and **ridge regression** (next module) will
+stabilize the coefficients anyway.
+
+## Linear regression next to other models
+
+<ModelCompare ids={["linear-regression", "ridge-regression", "lasso-regression", "poisson-regression", "gradient-boosting", "knn"]} />
+
+The short version:
+
+- **Versus ridge and lasso**: the same model with a penalty on coefficient size. Use them when you have
+  many features, correlated features, or $p$ close to or above $n$.
+- **Versus GLMs (Poisson, gamma, logistic)**: same linear predictor, but the target follows a
+  different distribution through a link function. Use them for counts, positive skewed amounts and
+  binary outcomes.
+- **Versus gradient-boosted trees**: boosting finds nonlinearities and interactions automatically and
+  usually wins on raw accuracy for tabular data. But it cannot extrapolate beyond the training range
+  and is much harder to read.
+- **Versus kNN**: kNN assumes only that nearby points have similar targets. It needs much more data
+  and breaks down in high dimensions, while linear regression assumes much more but needs very little
+  data.
+
+### When to use it
+
+- You need **interpretable effects**, or a model a regulator or stakeholder can audit.
+- You have **little data** relative to the number of features you would use otherwise.
+- You need a **baseline**. Every tabular project should have one. If boosting beats it by only a
+  little, the linear model may be the better product.
+- The relationship is **roughly additive** after sensible transformations.
+- You need **extrapolation** with a defensible functional form (with great care).
+
+### When to avoid it
+
+- Strong **interactions and thresholds** that you cannot specify in advance.
+- **Heavy outliers** that you cannot clean or explain. Use robust (Huber or quantile) regression.
+- Targets that are **counts, rates or binary**. Use the matching GLM.
+- Very **high-dimensional** problems without regularization.
+
+## The interview angle
+
+A strong answer to "explain linear regression" covers, in order: the model as a weighted sum; OLS as
+minimizing squared error and therefore estimating the conditional mean; the projection or
+normal-equation view; which assumptions support prediction and which support inference; and one or
+two failure modes with their fixes. Then stop. If they want the math, they will ask.
+
+Follow-ups to expect:
+
+- *"Your coefficient on X is negative, but X and Y are positively correlated. How?"* Another
+  included feature is correlated with X. The coefficient is a partial effect holding that feature
+  fixed. Simpson's-paradox-style sign flips are normal.
+- *"How would you handle a variable whose effect isn't linear?"* Transformations, splines or binning,
+  interactions, and checking residual plots, before jumping to a different model.
+- *"Gradient descent or closed form?"* Closed form (via QR) is exact and fast for moderate $p$.
+  Gradient descent scales to huge $n$ or streaming data and needs scaled features.
+
+## Summary
+
+- Linear regression models $E[y \mid x]$ as a weighted sum of (possibly transformed) features.
+- OLS minimizes squared error, which makes it exact, fast and convex, but sensitive to outliers.
+- Geometrically, fitted values are the projection of $y$ onto the feature space, and residuals are
+  perpendicular to every feature.
+- Normality is the least important assumption. Exogeneity is the one that decides whether
+  coefficients mean what you want them to mean.
+- Training $R^2$ always rises with more features. Judge models on held-out data.

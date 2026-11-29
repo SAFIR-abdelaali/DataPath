@@ -1,0 +1,138 @@
+[
+  {
+    "id": "ds.ml.linear-regression.q01",
+    "moduleId": "ds.ml.linear-regression",
+    "type": "single",
+    "stem": "Which of these models is still a *linear* regression in the technical sense?",
+    "options": [
+      { "id": "a", "text": "$\\hat y = \\beta_0 + \\beta_1 x + \\beta_2 x^2$", "isCorrect": true, "explanation": "The prediction is a fixed-weight sum of the constructed features $1, x, x^2$. 'Linear' refers to the coefficients, so polynomial regression is linear regression." },
+      { "id": "b", "text": "$\\hat y = \\beta_0 e^{\\beta_1 x}$ fitted directly", "isCorrect": false, "explanation": "$\\beta_1$ sits inside an exponent, so the model is nonlinear in its parameters. (Taking logs of y would make a different, linearizable model, but this one as written is not linear.)" },
+      { "id": "c", "text": "$\\hat y = \\beta_0 + x / \\beta_1$", "isCorrect": false, "explanation": "The parameter appears in a denominator. The prediction is not a weighted sum with $\\beta$ as the weights." },
+      { "id": "d", "text": "None of them; only straight lines count", "isCorrect": false, "explanation": "This confuses linear in the inputs with linear in the parameters. Curves built from transformed features are standard linear regression." }
+    ],
+    "explanation": "Linear regression means the prediction is linear in the coefficients. Any fixed transformation of the inputs (powers, logs, interactions) can be used as a feature.",
+    "difficulty": 2,
+    "tags": ["linear-regression", "definitions"],
+    "estimatedSeconds": 45,
+    "sourceRefs": ["src.islp", "src.esl"]
+  },
+  {
+    "id": "ds.ml.linear-regression.q02",
+    "moduleId": "ds.ml.linear-regression",
+    "type": "single",
+    "stem": "A model of house prices includes `square_feet` and `num_bedrooms`. The coefficient on `num_bedrooms` is **negative**, even though bedrooms and price are positively correlated. What is the most likely explanation?",
+    "options": [
+      { "id": "a", "text": "The model has a bug; correlated variables must have coefficients of the same sign", "isCorrect": false, "explanation": "Marginal correlation and partial coefficients answer different questions, so their signs can legitimately differ." },
+      { "id": "b", "text": "Holding square footage fixed, more bedrooms means smaller rooms, which buyers value less", "isCorrect": true, "explanation": "The coefficient is a partial effect holding square footage constant. At a fixed size, adding a bedroom means splitting space into smaller rooms, which can lower the price." },
+      { "id": "c", "text": "The errors are not normally distributed", "isCorrect": false, "explanation": "Normality affects exact small-sample inference, not the sign or meaning of a point estimate." },
+      { "id": "d", "text": "R-squared is too low", "isCorrect": false, "explanation": "R-squared measures overall fit. It says nothing about why one coefficient has a particular sign." }
+    ],
+    "explanation": "Each coefficient is interpreted holding the other included features fixed. Bedrooms are strongly correlated with size, so the bedroom coefficient captures the effect of bedrooms *beyond* size, which can be negative.",
+    "difficulty": 3,
+    "tags": ["linear-regression", "interpretation", "partial-effects"],
+    "estimatedSeconds": 75,
+    "sourceRefs": ["src.islp", "src.openintro-stats"]
+  },
+  {
+    "id": "ds.ml.linear-regression.q03",
+    "moduleId": "ds.ml.linear-regression",
+    "type": "single",
+    "stem": "You add a column of pure random noise to an OLS model with an intercept and refit on the same training data. What happens to the **training** $R^2$?",
+    "options": [
+      { "id": "a", "text": "It stays the same or increases", "isCorrect": true, "explanation": "OLS could set the new coefficient to zero and recover the old fit, so the minimized residual sum of squares cannot rise. It almost always falls slightly because the noise column fits some sample noise." },
+      { "id": "b", "text": "It decreases, because noise makes the model worse", "isCorrect": false, "explanation": "Noise makes the model worse *on new data*, but training $R^2$ cannot drop when you enlarge the feature space." },
+      { "id": "c", "text": "It is unpredictable: it may rise or fall", "isCorrect": false, "explanation": "It is predictable: the old solution is still available to the optimizer, so in-sample fit is non-decreasing." },
+      { "id": "d", "text": "It becomes undefined", "isCorrect": false, "explanation": "One extra random column keeps $X$ full rank in all but degenerate cases, so the fit and $R^2$ stay defined." }
+    ],
+    "explanation": "Adding a feature enlarges the column space onto which $y$ is projected, so the projection can only get closer to $y$. That is why adjusted $R^2$, information criteria and held-out error are used to compare models.",
+    "difficulty": 2,
+    "tags": ["linear-regression", "r-squared", "model-selection"],
+    "estimatedSeconds": 45,
+    "sourceRefs": ["src.islp", "src.esl"]
+  },
+  {
+    "id": "ds.ml.linear-regression.q04",
+    "moduleId": "ds.ml.linear-regression",
+    "type": "multi",
+    "stem": "Which statements about the OLS residuals are **guaranteed** when the model includes an intercept? Select all that apply.",
+    "options": [
+      { "id": "a", "text": "They sum to zero", "isCorrect": true, "explanation": "The normal equation for the intercept column (all ones) says $\\sum_i e_i = 0$." },
+      { "id": "b", "text": "They are uncorrelated in the sample with each feature used in the fit", "isCorrect": true, "explanation": "The normal equations say $X^\\top e = 0$, so each feature column is orthogonal to the residuals. With zero-mean residuals, that means zero sample correlation." },
+      { "id": "c", "text": "They are normally distributed", "isCorrect": false, "explanation": "OLS guarantees nothing about the shape of the residual distribution. That depends on the data." },
+      { "id": "d", "text": "They have constant variance across fitted values", "isCorrect": false, "explanation": "Homoscedasticity is an assumption you check, not something the fitting procedure produces." }
+    ],
+    "explanation": "The normal equations $X^\\top(y - X\\hat\\beta) = 0$ force the residuals to be orthogonal to every column of $X$, including the column of ones. Everything else about the residuals must be checked, not assumed.",
+    "difficulty": 3,
+    "tags": ["linear-regression", "normal-equations", "residuals"],
+    "estimatedSeconds": 75,
+    "sourceRefs": ["src.esl", "src.islp"]
+  },
+  {
+    "id": "ds.ml.linear-regression.q05",
+    "moduleId": "ds.ml.linear-regression",
+    "type": "single",
+    "stem": "Which assumption is **not** needed for OLS to be the best linear unbiased estimator (Gauss-Markov theorem)?",
+    "options": [
+      { "id": "a", "text": "The errors have mean zero given the features", "isCorrect": false, "explanation": "Exogeneity is what makes OLS unbiased in the first place. Without it the theorem does not hold." },
+      { "id": "b", "text": "The errors have constant variance and are uncorrelated", "isCorrect": false, "explanation": "Homoscedastic, uncorrelated errors are exactly what makes OLS the *minimum-variance* linear unbiased estimator." },
+      { "id": "c", "text": "The errors are normally distributed", "isCorrect": true, "explanation": "Gauss-Markov needs no distributional shape. Normality is only required for exact finite-sample t and F distributions." },
+      { "id": "d", "text": "The design matrix has full column rank", "isCorrect": false, "explanation": "Without full rank the coefficients are not uniquely defined, so there is no estimator to call best." }
+    ],
+    "explanation": "Gauss-Markov requires linearity, exogeneity, full rank, and homoscedastic uncorrelated errors. Normality is extra: with it, OLS is also the maximum likelihood estimator and small-sample tests are exact.",
+    "difficulty": 3,
+    "tags": ["linear-regression", "assumptions", "gauss-markov"],
+    "estimatedSeconds": 60,
+    "sourceRefs": ["src.esl", "src.openintro-stats"]
+  },
+  {
+    "id": "ds.ml.linear-regression.q06",
+    "moduleId": "ds.ml.linear-regression",
+    "type": "single",
+    "stem": "A residual-vs-fitted plot for a model of customer spend shows residuals fanning out wider as the fitted value grows. What is the problem, and what is a reasonable first fix?",
+    "options": [
+      { "id": "a", "text": "Multicollinearity; drop correlated features", "isCorrect": false, "explanation": "Multicollinearity shows up as unstable coefficients and high VIFs, not as a funnel in the residual plot." },
+      { "id": "b", "text": "Heteroscedasticity; model log(spend) or use robust standard errors", "isCorrect": true, "explanation": "A funnel means the error variance grows with the level of the target, which is typical for money. A log transform often stabilizes it, and robust standard errors keep inference valid if you keep the original scale." },
+      { "id": "c", "text": "Nonlinearity; switch to k-nearest neighbors", "isCorrect": false, "explanation": "Nonlinearity shows up as a curved pattern, not a widening band. Even then, transforming features comes before changing model families." },
+      { "id": "d", "text": "Overfitting; collect more data", "isCorrect": false, "explanation": "Overfitting shows up as a gap between training and test error, not as a residual pattern in the training fit." }
+    ],
+    "explanation": "Heteroscedasticity leaves OLS coefficients unbiased but makes the usual standard errors wrong. Variance-stabilizing transforms, weighted least squares and heteroscedasticity-robust standard errors are the standard responses.",
+    "difficulty": 3,
+    "tags": ["linear-regression", "diagnostics", "heteroscedasticity"],
+    "estimatedSeconds": 60,
+    "sourceRefs": ["src.islp", "src.openintro-stats"]
+  },
+  {
+    "id": "ds.ml.linear-regression.q07",
+    "moduleId": "ds.ml.linear-regression",
+    "type": "single",
+    "stem": "Two features in a pricing model have a correlation of 0.97. Predictions on a held-out set from the same population look good. Which statement is most accurate?",
+    "options": [
+      { "id": "a", "text": "The predictions cannot be trusted and must be discarded", "isCorrect": false, "explanation": "Multicollinearity mainly hurts the stability of individual coefficients. Held-out predictions from the same distribution can be perfectly good." },
+      { "id": "b", "text": "The individual coefficients of those two features are unstable and should not be interpreted on their own, but prediction may be fine", "isCorrect": true, "explanation": "The model can shift weight between the two nearly interchangeable features with little change in predictions, so each coefficient has a huge variance while their combined effect is well determined." },
+      { "id": "c", "text": "OLS cannot be computed when features are correlated", "isCorrect": false, "explanation": "Only *perfect* collinearity makes $X^\\top X$ singular. A correlation of 0.97 is ill-conditioned but solvable." },
+      { "id": "d", "text": "R-squared will be artificially inflated by the correlation", "isCorrect": false, "explanation": "Correlation between features does not inflate $R^2$. Fit depends on how well the column space captures y." }
+    ],
+    "explanation": "Separate inference from prediction. Multicollinearity inflates coefficient variance (VIF = 1/(1−R²_j)), which matters for interpretation, and may matter little for predictions inside the training range. Ridge regression is a common remedy when coefficients must be stable.",
+    "difficulty": 4,
+    "tags": ["linear-regression", "multicollinearity", "inference-vs-prediction"],
+    "estimatedSeconds": 75,
+    "sourceRefs": ["src.islp", "src.esl"]
+  },
+  {
+    "id": "ds.ml.linear-regression.q08",
+    "moduleId": "ds.ml.linear-regression",
+    "type": "single",
+    "stem": "You must predict next quarter's revenue for stores whose size is **twice as large** as any store in the training data. Gradient-boosted trees beat linear regression in cross-validation. Which consideration should weigh most in your choice?",
+    "options": [
+      { "id": "a", "text": "Boosting won cross-validation, so it is the right choice", "isCorrect": false, "explanation": "Cross-validation only measures performance inside the training distribution. The question is explicitly about extrapolation beyond it." },
+      { "id": "b", "text": "Tree ensembles predict a constant beyond the training range, while a linear model extends its trend; whether that trend is believable is the real question", "isCorrect": true, "explanation": "Trees cannot extrapolate: every prediction is an average of training targets in some leaf. A linear model will extrapolate, which is only useful if the linear form is credible that far out. So the decision is a domain judgment, ideally checked with backtests on the largest stores." },
+      { "id": "c", "text": "Linear regression is always better for small datasets", "isCorrect": false, "explanation": "Dataset size is not the issue here, and 'always' is wrong. Regularized or simple trees can do well on small data." },
+      { "id": "d", "text": "Neither model can be used; you must collect data on larger stores first", "isCorrect": false, "explanation": "More data would help, but you can still make a defensible, clearly caveated forecast now. Refusing to answer is not judgment." }
+    ],
+    "explanation": "Out-of-range prediction is a structural question about the model, not a cross-validation score. Linear models extrapolate along their functional form; tree-based models flatten out. A strong answer names this, proposes a sanity check, and flags the uncertainty to stakeholders.",
+    "difficulty": 5,
+    "tags": ["linear-regression", "extrapolation", "model-choice"],
+    "estimatedSeconds": 90,
+    "sourceRefs": ["src.islp", "src.sklearn-docs"]
+  }
+]

@@ -1,0 +1,90 @@
+{
+  "id": "linear-regression",
+  "name": "Linear Regression (OLS)",
+  "aliases": ["ordinary least squares", "OLS", "multiple regression"],
+  "moduleId": "ds.ml.linear-regression",
+  "family": "linear",
+  "tasks": ["regression"],
+  "paradigm": "supervised",
+  "type": "parametric",
+  "approach": "discriminative",
+  "oneLiner": "Predicts a number as a weighted sum of features, with weights chosen to minimize squared error.",
+  "intuition": "Fit the flat surface that passes as close as possible to the data cloud. Equivalently, project the target vector onto the space the features can reach.",
+  "howItWorks": "1. Build a design matrix $X$ with a column of ones and the (possibly transformed) features.\n2. Solve $X^\\top X\\beta = X^\\top y$, in practice with a QR or SVD decomposition.\n3. Predict $\\hat y = x^\\top \\hat\\beta$.\n4. Check residual plots for curvature, funnels and influential points.",
+  "objective": {
+    "name": "Residual sum of squares",
+    "latex": "\\min_\\beta \\lVert y - X\\beta \\rVert_2^2",
+    "symbols": [
+      { "symbol": "X", "meaning": "design matrix with intercept column" },
+      { "symbol": "y", "meaning": "target vector" }
+    ],
+    "intuition": "Penalizes misses quadratically, so it estimates the conditional mean."
+  },
+  "decisionBoundary": "A hyperplane in feature space (curved in the raw inputs if you add transformed features).",
+  "assumptions": [
+    "The conditional mean is linear in the chosen features",
+    "Errors have mean zero given the features (no omitted confounders) for unbiased coefficients",
+    "Constant, uncorrelated error variance for valid standard errors",
+    "No perfect multicollinearity",
+    "Normal errors only for exact small-sample inference"
+  ],
+  "hyperparameters": [],
+  "strengths": [
+    "Fully interpretable coefficients with standard errors and confidence intervals",
+    "Exact closed-form solution; trains in milliseconds",
+    "Works with very little data when the form is right",
+    "Extrapolates along a clear functional form"
+  ],
+  "weaknesses": [
+    "Misses interactions and nonlinearities unless you engineer them",
+    "Squared loss makes it sensitive to outliers and high-leverage points",
+    "Unstable coefficients under multicollinearity",
+    "Fails without regularization when p approaches or exceeds n"
+  ],
+  "whenToUse": [
+    "As the baseline for any regression problem",
+    "When effects must be explained or audited",
+    "Small datasets with a roughly additive relationship",
+    "When you need confidence intervals on effects"
+  ],
+  "whenToAvoid": [
+    "Strong unknown interactions or thresholds (try boosting)",
+    "Count, binary or strictly positive skewed targets (use a GLM)",
+    "Many correlated or more features than rows (use ridge, lasso or elastic net)",
+    "Heavy-tailed noise or gross outliers (use Huber or quantile regression)"
+  ],
+  "ratings": {
+    "interpretability": 5,
+    "accuracyOnTabular": 2,
+    "trainingSpeed": 5,
+    "predictionSpeed": 5,
+    "smallDataFriendliness": 4,
+    "highDimensionality": 2,
+    "robustnessToOutliers": 1,
+    "easeOfTuning": 5
+  },
+  "practical": {
+    "needsFeatureScaling": false,
+    "handlesMissingNatively": false,
+    "handlesCategoricalNatively": false,
+    "outputsCalibratedProbabilities": "n/a",
+    "canExtrapolate": true,
+    "trainingComplexity": "O(n p^2 + p^3) via QR/normal equations; O(n p) per epoch with SGD",
+    "predictionComplexity": "O(p) per row"
+  },
+  "comparesWith": [
+    { "modelId": "ridge-regression", "difference": "Same model plus an L2 penalty that shrinks coefficients, trading a little bias for much lower variance when features are many or correlated." },
+    { "modelId": "lasso-regression", "difference": "Adds an L1 penalty that can set coefficients exactly to zero, giving built-in feature selection." },
+    { "modelId": "poisson-regression", "difference": "Keeps the linear predictor but models counts through a log link and Poisson likelihood, so predictions stay positive." },
+    { "modelId": "gradient-boosting", "difference": "Learns nonlinearities and interactions automatically and is usually more accurate on tabular data, but is less interpretable and cannot extrapolate." },
+    { "modelId": "knn", "difference": "Makes almost no assumptions about functional form but needs far more data and degrades in high dimensions." }
+  ],
+  "interviewQuestions": [
+    "What are the assumptions of linear regression, and which ones matter for prediction vs inference?",
+    "Why does R-squared increase when you add a useless feature?",
+    "How do outliers affect OLS and what would you do about them?",
+    "What is multicollinearity and when is it actually a problem?"
+  ],
+  "sourceRefs": ["src.islp", "src.esl", "src.sklearn-docs"],
+  "needsReview": []
+}
