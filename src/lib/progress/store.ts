@@ -24,6 +24,26 @@ export const PROGRESS_KEY = "datapath:v1:module-progress";
 export const ACTIVITY_KEY = "datapath:v1:activity";
 /** Fired on `window` after every local write, so open views re-read storage. */
 export const PROGRESS_EVENT = "datapath:progress";
+const OWNER_KEY = "datapath:v1:owner";
+
+/**
+ * Called before merging with an account. Guest data joins the first account that signs in; data
+ * left by a different account is removed, so one learner's history never uploads to another's.
+ */
+export function claimLocalData(userId: string) {
+  try {
+    const owner = localStorage.getItem(OWNER_KEY);
+    if (owner === userId) return;
+    if (owner) {
+      for (const key of Object.keys(localStorage)) {
+        if (key.startsWith("datapath:v1:")) localStorage.removeItem(key);
+      }
+    }
+    write(OWNER_KEY, userId);
+  } catch {
+    // storage blocked: there is nothing local to protect
+  }
+}
 
 function readLocal(): Record<string, ModuleProgress> {
   try {
@@ -32,7 +52,7 @@ function readLocal(): Record<string, ModuleProgress> {
     return {};
   }
 }
-function write(key: string, value: unknown) {
+export function write(key: string, value: unknown) {
   try {
     localStorage.setItem(key, JSON.stringify(value));
     window.dispatchEvent(new Event(PROGRESS_EVENT));
@@ -42,7 +62,7 @@ function write(key: string, value: unknown) {
 }
 
 /** Notes that a module was studied today (drives the streak and the activity heatmap). */
-function recordActivity(moduleId: string, now = new Date()) {
+export function recordActivity(moduleId: string, now = new Date()) {
   let log: ActivityLog = {};
   try {
     log = JSON.parse(localStorage.getItem(ACTIVITY_KEY) ?? "{}") as ActivityLog;
@@ -98,9 +118,10 @@ async function pushRemote(moduleId: string) {
 /** Local-first store that mirrors writes to Supabase when the user is signed in. */
 export const syncedProgressStore: ProgressStore = {
   async getAll() {
-    const local = readLocal();
-    if (!isSupabaseConfigured) return Object.values(local);
+    if (!isSupabaseConfigured) return Object.values(readLocal());
     const remote = await loadRemoteProgress().catch(() => null);
+    if (remote?.ok) claimLocalData(remote.data.userId);
+    const local = readLocal();
     if (remote?.ok) {
       let changed = false;
       for (const r of remote.data.modules) {
@@ -111,6 +132,11 @@ export const syncedProgressStore: ProgressStore = {
         }
       }
       if (changed) write(PROGRESS_KEY, local);
+      // upload what the account has not seen yet (guest progress, or writes made offline)
+      const known = new Map(remote.data.modules.map((r) => [r.moduleId, r.updatedAt]));
+      for (const l of Object.values(local)) {
+        if ((known.get(l.moduleId) ?? "") < l.updatedAt) await pushRemote(l.moduleId);
+      }
     }
     return Object.values(local);
   },
