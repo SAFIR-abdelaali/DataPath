@@ -1,0 +1,69 @@
+# Plan: Practice engine (Prompt 4)
+
+Inputs: ARCHITECTURE.md §9–10, CONTENT_SPEC.md, DESIGN.md (from P3). It builds on the pure core already in
+`src/lib/practice` (grading plug-ins, points, Elo mastery, SM-2, readiness; 12 unit tests).
+
+## Scope adjustments (owner decisions, 2026-11-29)
+
+| Prompt 4 asked for                            | Plan                                                                                                                                           |
+| --------------------------------------------- | ---------------------------------------------------------------------------------------------------------------------------------------------- |
+| Spot-the-bug and predict-the-output questions | Dropped (concepts only). Question types are **single, multi, ordering**.                                                                       |
+| SQL and Python case steps run in the browser  | Dropped. Case steps are **written, choice, numeric, design**. Numeric steps auto-grade within a tolerance.                                     |
+| 25 MCQs and 2 cases per track                 | DS: written during P4 against batch 2 modules. DE: written when batch 8 (DE pipelines and modeling) lands, because DE modules don't exist yet. |
+
+## Phase P4-A: MCQ engine (ship first, then pause for review)
+
+Files: `src/lib/practice/session.ts` (pure state machine), `src/components/practice/*`, `src/app/practice/mcq/page.tsx`.
+
+1. **Session state machine (pure, unit-tested)**: `idle → answering → feedback (learn mode) → … → results`. The state is `{ mode, queue, index, answers, startedAt, timeLimit? }`.
+2. **Modes**
+   - **Learn**: instant feedback after each question.
+   - **Timed interview sim**: one countdown for the set, all feedback at the end, time bonus on.
+   - **Topic drill**: filter by tag, area or module.
+   - **Mixed review**: random across completed modules, weighted toward questions due in SRS.
+   - **Weak spots**: draw the tags with the lowest mastery first, weighting each by `1 − masteryFraction`, with the 30% most-missed questions guaranteed in.
+3. **Question renderers**
+   - single: radio group
+   - multi: checkbox group with a "select all that apply" hint
+   - ordering: a drag list with keyboard reordering (Alt+↑/↓) and an accessible live announcement
+4. **Feedback**: an animated correct or incorrect state (icon, label and color, never color alone). The right answer's explanation and _every wrong option's_ explanation. A link to the lesson section. A "Flag this question" button (the `flagContent` action, or localStorage queue for guests).
+5. **Scoring**: the existing `points()` (difficulty × 10, time bonus, streak multiplier capped at 2×), Elo `updateMastery` per tag, and `readiness()` per track.
+6. **Results screen**: an animated score reveal (counter); a topic breakdown chart (horizontal bars, dataviz procedure, table view); a review list with each correction; "retry missed only"; a shareable card through an `opengraph-image` route that takes score and track as search params, cached.
+7. **Spaced repetition**: every answered question updates an SM-2 card through `qualityFromAnswer`. "Due today" count on the dashboard; mixed review pulls due cards first.
+8. **Persistence**: `ProgressStore` gains `recordAttempt`, `getSrs`, `setSrs`, `getMastery`, `setMastery`. It is local-first, with server-action sync for signed-in users (the `quiz_attempts`, `question_responses`, `srs_cards` and `topic_mastery` tables already exist). Guests merge into their account on first sign-in.
+9. **Keyboard**: 1–8 picks an option, Enter submits, N goes to the next question, F flags, ? shows the shortcut help. Focus moves to the feedback heading after submitting.
+
+**Gate**: run the MCQ flow end to end in the built-in browser (learn mode and timed mode, desktop and mobile, both themes), take screenshots, and **stop for the owner's review before starting P4-B**.
+
+## Phase P4-B: case-study engine
+
+Files: `src/lib/practice/case-session.ts`, `src/components/cases/*`, `src/app/practice/cases/[case]/page.tsx`.
+
+1. **Layout**: split pane, with the scenario and exhibits on the left and the workspace on the right. Tabs on mobile. Exhibits render as tables or charts (dataviz rules).
+2. **Steps unlock in order.** Each step offers progressive hints (each reveal is recorded and costs 10% of that step's points).
+   - choice: auto-graded, with per-option explanations
+   - numeric: auto-graded within the tolerance, showing the unit
+   - written and design: a free-text editor (markdown, autosaved), then a **self-assessment** against the rubric checklist after the model answer is revealed
+3. **After submitting**: the model answer, rubric, common mistakes, "how a strong candidate structures this answer" and the interviewer follow-ups.
+4. **Mid-case save and resume**: `case_submissions` (status `draft` or `submitted`) plus a localStorage mirror.
+5. **AI feedback (feature flag, off by default)**: `POST /api/case-feedback` scores a written answer against the rubric.
+   - The route checks `FEATURE_AI_FEEDBACK === "true"` and that the user is signed in.
+   - Rate limits: 10 per user per day and 1 every 15 s.
+   - It caps input at 4,000 characters and returns a structured rubric score with a short critique.
+   - Before writing the call, load the `claude-api` skill and use its current model id and SDK guidance. No model id is hard-coded in this plan.
+   - The 30 s route timeout fits the Hobby limit of 300 s. The key stays server-only.
+
+## Phase P4-C: question bank, tests and content
+
+1. **Question bank browser** (`/practice/mcq/bank`): filters for track, level, area or topic, difficulty, type, and seen or unseen (from local and remote attempts). Filters sit in one row and are synced to the URL query. A virtualized list.
+2. **Tests**
+   - Unit: session state machine, weak-spot weighting, hint penalties, numeric tolerance, merge of guest data into an account.
+   - Playwright: a full learn-mode quiz, a full timed quiz, a full case study (choice, numeric, written with self-assessment, submit, review), keyboard-only completion of a quiz, and reduced motion.
+3. **Content**: 25 new DS MCQs and 2 DS cases on batch 2 modules (evaluation, validation, regularization), plus 25 DE MCQs and 2 DE cases when batch 8 ships. Run `npm run validate:content`.
+4. **Accessibility**: fully operable by keyboard and screen reader, a live region for results, and no color-only feedback.
+
+## Done when
+
+- The MCQ flow was reviewed by the owner from screenshots, and the case engine is complete.
+- All unit and e2e tests pass. Lighthouse holds at 90+ on `/practice/mcq`.
+- CONTENT_STATUS.md lists the new questions and cases.

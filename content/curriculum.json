@@ -319,7 +319,7 @@
         "dot-product-projection"
       ],
       "models": [],
-      "batch": null,
+      "batch": 3,
       "status": "planned"
     },
     {
@@ -345,7 +345,7 @@
         "gradient-field"
       ],
       "models": [],
-      "batch": null,
+      "batch": 3,
       "status": "planned"
     },
     {
@@ -374,7 +374,7 @@
         "svd-decomposition"
       ],
       "models": [],
-      "batch": null,
+      "batch": 3,
       "status": "planned"
     },
     {
@@ -403,7 +403,7 @@
         "learning-rate-race"
       ],
       "models": [],
-      "batch": null,
+      "batch": 3,
       "status": "planned"
     },
     {
@@ -432,7 +432,7 @@
         "kl-divergence-overlap"
       ],
       "models": [],
-      "batch": null,
+      "batch": 3,
       "status": "planned"
     },
     {
@@ -459,7 +459,7 @@
         "box-plot-builder"
       ],
       "models": [],
-      "batch": null,
+      "batch": 3,
       "status": "planned"
     },
     {
@@ -486,7 +486,7 @@
         "venn-events"
       ],
       "models": [],
-      "batch": null,
+      "batch": 3,
       "status": "planned"
     },
     {
@@ -516,7 +516,7 @@
         "expectation-balance"
       ],
       "models": [],
-      "batch": null,
+      "batch": 3,
       "status": "planned"
     },
     {
@@ -545,7 +545,7 @@
         "distribution-family-map"
       ],
       "models": [],
-      "batch": null,
+      "batch": 3,
       "status": "planned"
     },
     {
@@ -574,7 +574,7 @@
         "base-rate-population"
       ],
       "models": [],
-      "batch": null,
+      "batch": 3,
       "status": "planned"
     },
     {
@@ -603,7 +603,7 @@
         "lln-convergence"
       ],
       "models": [],
-      "batch": null,
+      "batch": 3,
       "status": "planned"
     },
     {
@@ -633,7 +633,7 @@
         "bivariate-normal"
       ],
       "models": [],
-      "batch": null,
+      "batch": 3,
       "status": "planned"
     },
     {
@@ -662,7 +662,7 @@
         "type1-type2-tradeoff"
       ],
       "models": [],
-      "batch": null,
+      "batch": 3,
       "status": "planned"
     },
     {
@@ -690,7 +690,7 @@
         "ci-coverage-rain"
       ],
       "models": [],
-      "batch": null,
+      "batch": 3,
       "status": "planned"
     },
     {
@@ -717,7 +717,7 @@
         "measurement-scales"
       ],
       "models": [],
-      "batch": null,
+      "batch": 8,
       "status": "planned"
     },
     {
@@ -742,7 +742,7 @@
         "lifecycle-flow"
       ],
       "models": [],
-      "batch": null,
+      "batch": 8,
       "status": "planned"
     },
     {
@@ -771,7 +771,7 @@
         "query-evaluation-order"
       ],
       "models": [],
-      "batch": null,
+      "batch": 8,
       "status": "planned"
     },
     {
@@ -801,7 +801,7 @@
         "null-logic-table"
       ],
       "models": [],
-      "batch": null,
+      "batch": 8,
       "status": "planned"
     },
     {
@@ -830,7 +830,7 @@
         "rank-ties"
       ],
       "models": [],
-      "batch": null,
+      "batch": 8,
       "status": "planned"
     },
     {
@@ -858,7 +858,7 @@
         "normalization-split"
       ],
       "models": [],
-      "batch": null,
+      "batch": 8,
       "status": "planned"
     },
     {
@@ -885,7 +885,7 @@
         "row-vs-column-store"
       ],
       "models": [],
-      "batch": null,
+      "batch": 8,
       "status": "planned"
     },
     {
@@ -910,7 +910,7 @@
         "ds-lifecycle-loop"
       ],
       "models": [],
-      "batch": null,
+      "batch": 7,
       "status": "planned"
     },
     {
@@ -938,7 +938,7 @@
         "datasaurus-morph"
       ],
       "models": [],
-      "batch": null,
+      "batch": 7,
       "status": "planned"
     },
     {
@@ -968,7 +968,7 @@
         "imputation-distortion"
       ],
       "models": [],
-      "batch": null,
+      "batch": 7,
       "status": "planned"
     },
     {
@@ -996,7 +996,7 @@
         "misleading-axis"
       ],
       "models": [],
-      "batch": null,
+      "batch": 7,
       "status": "planned"
     },
     {
@@ -1026,7 +1026,7 @@
         "leakage-timeline"
       ],
       "models": [],
-      "batch": null,
+      "batch": 7,
       "status": "planned"
     },
     {
@@ -1054,7 +1054,7 @@
         "estimator-darts"
       ],
       "models": [],
-      "batch": null,
+      "batch": 4,
       "status": "planned"
     },
     {
@@ -1084,7 +1084,7 @@
         "prior-pull"
       ],
       "models": [],
-      "batch": null,
+      "batch": 4,
       "status": "planned"
     },
     {
@@ -1115,7 +1115,7 @@
         "paired-vs-unpaired"
       ],
       "models": [],
-      "batch": null,
+      "batch": 4,
       "status": "planned"
     },
     {
@@ -1144,7 +1144,7 @@
         "jelly-bean-tests"
       ],
       "models": [],
-      "batch": null,
+      "batch": 4,
       "status": "planned"
     },
     {
@@ -1173,7 +1173,7 @@
         "permutation-shuffle"
       ],
       "models": [],
-      "batch": null,
+      "batch": 4,
       "status": "planned"
     },
     {
@@ -1203,7 +1203,7 @@
         "multicollinearity-wobble"
       ],
       "models": [],
-      "batch": null,
+      "batch": 4,
       "status": "planned"
     },
     {
@@ -1233,7 +1233,7 @@
         "regression-to-mean"
       ],
       "models": [],
-      "batch": null,
+      "batch": 4,
       "status": "planned"
     },
     {
@@ -1263,7 +1263,7 @@
         "credible-vs-confidence"
       ],
       "models": [],
-      "batch": null,
+      "batch": 4,
       "status": "planned"
     },
     {
@@ -1292,7 +1292,7 @@
         "mcmc-random-walk"
       ],
       "models": [],
-      "batch": null,
+      "batch": 4,
       "status": "planned"
     },
     {
@@ -1320,7 +1320,7 @@
         "randomization-split"
       ],
       "models": [],
-      "batch": null,
+      "batch": 4,
       "status": "planned"
     },
     {
@@ -1350,7 +1350,7 @@
         "mde-sample-size"
       ],
       "models": [],
-      "batch": null,
+      "batch": 4,
       "status": "planned"
     },
     {
@@ -1379,7 +1379,7 @@
         "srm-detector"
       ],
       "models": [],
-      "batch": null,
+      "batch": 4,
       "status": "planned"
     },
     {
@@ -1408,7 +1408,7 @@
         "guardrail-dashboard"
       ],
       "models": [],
-      "batch": null,
+      "batch": 4,
       "status": "planned"
     },
     {
@@ -1436,7 +1436,7 @@
         "cuped-shrink"
       ],
       "models": [],
-      "batch": null,
+      "batch": 4,
       "status": "planned"
     },
     {
@@ -1463,7 +1463,7 @@
         "alpha-spending"
       ],
       "models": [],
-      "batch": null,
+      "batch": 4,
       "status": "planned"
     },
     {
@@ -1491,7 +1491,7 @@
         "switchback-schedule"
       ],
       "models": [],
-      "batch": null,
+      "batch": 4,
       "status": "planned"
     },
     {
@@ -1520,7 +1520,7 @@
         "regret-curves"
       ],
       "models": [],
-      "batch": null,
+      "batch": 4,
       "status": "planned"
     },
     {
@@ -1549,7 +1549,7 @@
         "layered-experiments"
       ],
       "models": [],
-      "batch": null,
+      "batch": 4,
       "status": "planned"
     },
     {
@@ -1578,7 +1578,7 @@
         "collider-bias"
       ],
       "models": [],
-      "batch": null,
+      "batch": 7,
       "status": "planned"
     },
     {
@@ -1608,7 +1608,7 @@
         "iv-pathway"
       ],
       "models": [],
-      "batch": null,
+      "batch": 7,
       "status": "planned"
     },
     {
@@ -1636,7 +1636,7 @@
         "propensity-overlap"
       ],
       "models": [],
-      "batch": null,
+      "batch": 7,
       "status": "planned"
     },
     {
@@ -1664,7 +1664,7 @@
         "uplift-segments"
       ],
       "models": [],
-      "batch": null,
+      "batch": 7,
       "status": "planned"
     },
     {
@@ -1692,7 +1692,7 @@
         "paradigm-map"
       ],
       "models": [],
-      "batch": null,
+      "batch": 2,
       "status": "planned"
     },
     {
@@ -1719,7 +1719,7 @@
         "overfit-polynomial"
       ],
       "models": [],
-      "batch": null,
+      "batch": 2,
       "status": "planned"
     },
     {
@@ -1843,7 +1843,7 @@
         "learning-curves"
       ],
       "models": [],
-      "batch": null,
+      "batch": 2,
       "status": "planned"
     },
     {
@@ -1877,7 +1877,7 @@
         "lasso-regression",
         "elastic-net"
       ],
-      "batch": null,
+      "batch": 2,
       "status": "planned"
     },
     {
@@ -1906,7 +1906,7 @@
         "loss-shapes"
       ],
       "models": [],
-      "batch": null,
+      "batch": 2,
       "status": "planned"
     },
     {
@@ -1969,7 +1969,7 @@
         "lda",
         "qda"
       ],
-      "batch": null,
+      "batch": 2,
       "status": "planned"
     },
     {
@@ -2000,7 +2000,7 @@
       "models": [
         "poisson-regression"
       ],
-      "batch": null,
+      "batch": 2,
       "status": "planned"
     },
     {
@@ -2159,7 +2159,7 @@
         "roc-pr-curves"
       ],
       "models": [],
-      "batch": null,
+      "batch": 2,
       "status": "planned"
     },
     {
@@ -2186,7 +2186,7 @@
         "residual-metrics"
       ],
       "models": [],
-      "batch": null,
+      "batch": 2,
       "status": "planned"
     },
     {
@@ -2216,7 +2216,7 @@
         "timeseries-cv"
       ],
       "models": [],
-      "batch": null,
+      "batch": 2,
       "status": "planned"
     },
     {
@@ -2244,7 +2244,7 @@
         "calibration-reliability"
       ],
       "models": [],
-      "batch": null,
+      "batch": 2,
       "status": "planned"
     },
     {
@@ -2273,7 +2273,7 @@
         "encoding-gallery"
       ],
       "models": [],
-      "batch": null,
+      "batch": 2,
       "status": "planned"
     },
     {
@@ -2309,7 +2309,7 @@
         "dbscan",
         "gaussian-mixture"
       ],
-      "batch": null,
+      "batch": 2,
       "status": "planned"
     },
     {
@@ -2343,7 +2343,7 @@
         "tsne",
         "umap"
       ],
-      "batch": null,
+      "batch": 2,
       "status": "planned"
     },
     {
@@ -2408,7 +2408,7 @@
         "stacking-layers"
       ],
       "models": [],
-      "batch": null,
+      "batch": 7,
       "status": "planned"
     },
     {
@@ -2440,7 +2440,7 @@
       "models": [
         "hidden-markov-model"
       ],
-      "batch": null,
+      "batch": 7,
       "status": "planned"
     },
     {
@@ -2472,7 +2472,7 @@
         "local-outlier-factor",
         "one-class-svm"
       ],
-      "batch": null,
+      "batch": 7,
       "status": "planned"
     },
     {
@@ -2502,7 +2502,7 @@
         "pdp-curve"
       ],
       "models": [],
-      "batch": null,
+      "batch": 7,
       "status": "planned"
     },
     {
@@ -2531,7 +2531,7 @@
         "drift-shift"
       ],
       "models": [],
-      "batch": null,
+      "batch": 7,
       "status": "planned"
     },
     {
@@ -2561,7 +2561,7 @@
       "models": [
         "gaussian-process"
       ],
-      "batch": null,
+      "batch": 7,
       "status": "planned"
     },
     {
@@ -2590,7 +2590,7 @@
         "double-descent"
       ],
       "models": [],
-      "batch": null,
+      "batch": 7,
       "status": "planned"
     },
     {
@@ -2621,7 +2621,7 @@
       "models": [
         "mlp"
       ],
-      "batch": null,
+      "batch": 5,
       "status": "planned"
     },
     {
@@ -2649,7 +2649,7 @@
         "backprop-graph"
       ],
       "models": [],
-      "batch": null,
+      "batch": 5,
       "status": "planned"
     },
     {
@@ -2678,7 +2678,7 @@
         "vanishing-gradients"
       ],
       "models": [],
-      "batch": null,
+      "batch": 5,
       "status": "planned"
     },
     {
@@ -2708,7 +2708,7 @@
         "lr-schedules"
       ],
       "models": [],
-      "batch": null,
+      "batch": 5,
       "status": "planned"
     },
     {
@@ -2738,7 +2738,7 @@
         "batchnorm-shift"
       ],
       "models": [],
-      "batch": null,
+      "batch": 5,
       "status": "planned"
     },
     {
@@ -2766,7 +2766,7 @@
         "loss-curve-doctor"
       ],
       "models": [],
-      "batch": null,
+      "batch": 5,
       "status": "planned"
     },
     {
@@ -2797,7 +2797,7 @@
       "models": [
         "cnn"
       ],
-      "batch": null,
+      "batch": 5,
       "status": "planned"
     },
     {
@@ -2826,7 +2826,7 @@
       "models": [
         "resnet"
       ],
-      "batch": null,
+      "batch": 5,
       "status": "planned"
     },
     {
@@ -2860,7 +2860,7 @@
         "lstm",
         "gru"
       ],
-      "batch": null,
+      "batch": 5,
       "status": "planned"
     },
     {
@@ -2889,7 +2889,7 @@
         "embedding-space"
       ],
       "models": [],
-      "batch": null,
+      "batch": 5,
       "status": "planned"
     },
     {
@@ -2918,7 +2918,7 @@
         "attention-heatmap"
       ],
       "models": [],
-      "batch": null,
+      "batch": 5,
       "status": "planned"
     },
     {
@@ -2951,7 +2951,7 @@
       "models": [
         "transformer"
       ],
-      "batch": null,
+      "batch": 5,
       "status": "planned"
     },
     {
@@ -2979,7 +2979,7 @@
         "freeze-unfreeze"
       ],
       "models": [],
-      "batch": null,
+      "batch": 6,
       "status": "planned"
     },
     {
@@ -3011,7 +3011,7 @@
         "autoencoder",
         "vae"
       ],
-      "batch": null,
+      "batch": 6,
       "status": "planned"
     },
     {
@@ -3040,7 +3040,7 @@
       "models": [
         "gan"
       ],
-      "batch": null,
+      "batch": 6,
       "status": "planned"
     },
     {
@@ -3071,7 +3071,7 @@
       "models": [
         "vit"
       ],
-      "batch": null,
+      "batch": 6,
       "status": "planned"
     },
     {
@@ -3100,7 +3100,7 @@
         "architecture-decision-map"
       ],
       "models": [],
-      "batch": null,
+      "batch": 6,
       "status": "planned"
     },
     {
@@ -3128,7 +3128,7 @@
         "contrastive-pull-push"
       ],
       "models": [],
-      "batch": null,
+      "batch": 6,
       "status": "planned"
     },
     {
@@ -3161,7 +3161,7 @@
       "models": [
         "llm"
       ],
-      "batch": null,
+      "batch": 6,
       "status": "planned"
     },
     {
@@ -3191,7 +3191,7 @@
       "models": [
         "diffusion-model"
       ],
-      "batch": null,
+      "batch": 6,
       "status": "planned"
     },
     {
@@ -3221,7 +3221,7 @@
       "models": [
         "gnn"
       ],
-      "batch": null,
+      "batch": 6,
       "status": "planned"
     },
     {
@@ -3249,7 +3249,7 @@
         "gridworld-q"
       ],
       "models": [],
-      "batch": null,
+      "batch": 6,
       "status": "planned"
     },
     {
@@ -3276,7 +3276,7 @@
         "distillation-teacher-student"
       ],
       "models": [],
-      "batch": null,
+      "batch": 6,
       "status": "planned"
     },
     {
@@ -3305,7 +3305,7 @@
         "acf-plot"
       ],
       "models": [],
-      "batch": null,
+      "batch": 6,
       "status": "planned"
     },
     {
@@ -3337,7 +3337,7 @@
         "arima",
         "exponential-smoothing"
       ],
-      "batch": null,
+      "batch": 6,
       "status": "planned"
     },
     {
@@ -3368,7 +3368,7 @@
         "tf-idf",
         "lda-topic-model"
       ],
-      "batch": null,
+      "batch": 6,
       "status": "planned"
     },
     {
@@ -3401,7 +3401,7 @@
       "models": [
         "matrix-factorization"
       ],
-      "batch": null,
+      "batch": 6,
       "status": "planned"
     },
     {
@@ -3431,7 +3431,7 @@
       "models": [
         "lambdamart"
       ],
-      "batch": null,
+      "batch": 6,
       "status": "planned"
     },
     {
@@ -3459,7 +3459,7 @@
         "multi-stage-funnel"
       ],
       "models": [],
-      "batch": null,
+      "batch": 6,
       "status": "planned"
     },
     {
@@ -3487,7 +3487,7 @@
         "retention-curve"
       ],
       "models": [],
-      "batch": null,
+      "batch": 7,
       "status": "planned"
     },
     {
@@ -3514,7 +3514,7 @@
         "goodhart"
       ],
       "models": [],
-      "batch": null,
+      "batch": 7,
       "status": "planned"
     },
     {
@@ -3542,7 +3542,7 @@
         "metric-tree-drilldown"
       ],
       "models": [],
-      "batch": null,
+      "batch": 7,
       "status": "planned"
     },
     {
@@ -3570,7 +3570,7 @@
         "tradeoff-matrix"
       ],
       "models": [],
-      "batch": null,
+      "batch": 7,
       "status": "planned"
     },
     {
@@ -3597,7 +3597,7 @@
         "ml-lifecycle-loop"
       ],
       "models": [],
-      "batch": null,
+      "batch": 7,
       "status": "planned"
     },
     {
@@ -3625,7 +3625,7 @@
         "batch-vs-online-serving"
       ],
       "models": [],
-      "batch": null,
+      "batch": 7,
       "status": "planned"
     },
     {
@@ -3653,7 +3653,7 @@
         "mlsd-canvas"
       ],
       "models": [],
-      "batch": null,
+      "batch": 7,
       "status": "planned"
     },
     {
@@ -3681,7 +3681,7 @@
         "ads-ctr-architecture"
       ],
       "models": [],
-      "batch": null,
+      "batch": 7,
       "status": "planned"
     },
     {
@@ -3708,7 +3708,7 @@
         "data-platform-layers"
       ],
       "models": [],
-      "batch": null,
+      "batch": 8,
       "status": "planned"
     },
     {
@@ -3735,7 +3735,7 @@
         "pipeline-stages"
       ],
       "models": [],
-      "batch": null,
+      "batch": 8,
       "status": "planned"
     },
     {
@@ -3763,7 +3763,7 @@
         "medallion-layers"
       ],
       "models": [],
-      "batch": null,
+      "batch": 8,
       "status": "planned"
     },
     {
@@ -3791,7 +3791,7 @@
         "row-vs-columnar-file"
       ],
       "models": [],
-      "batch": null,
+      "batch": 8,
       "status": "planned"
     },
     {
@@ -3818,7 +3818,7 @@
         "schema-compat"
       ],
       "models": [],
-      "batch": null,
+      "batch": 8,
       "status": "planned"
     },
     {
@@ -3846,7 +3846,7 @@
         "watermark-cursor"
       ],
       "models": [],
-      "batch": null,
+      "batch": 8,
       "status": "planned"
     },
     {
@@ -3875,7 +3875,7 @@
         "backfill-partitions"
       ],
       "models": [],
-      "batch": null,
+      "batch": 8,
       "status": "planned"
     },
     {
@@ -3902,7 +3902,7 @@
         "cdc-log-replay"
       ],
       "models": [],
-      "batch": null,
+      "batch": 8,
       "status": "planned"
     },
     {
@@ -3930,7 +3930,7 @@
         "retry-dlq"
       ],
       "models": [],
-      "batch": null,
+      "batch": 8,
       "status": "planned"
     },
     {
@@ -3958,7 +3958,7 @@
         "star-schema-assemble"
       ],
       "models": [],
-      "batch": null,
+      "batch": 8,
       "status": "planned"
     },
     {
@@ -3986,7 +3986,7 @@
         "scd2-timeline"
       ],
       "models": [],
-      "batch": null,
+      "batch": 8,
       "status": "planned"
     },
     {
@@ -4014,7 +4014,7 @@
         "snapshot-vs-accumulating"
       ],
       "models": [],
-      "batch": null,
+      "batch": 8,
       "status": "planned"
     },
     {
@@ -4041,7 +4041,7 @@
         "fanout-explosion"
       ],
       "models": [],
-      "batch": null,
+      "batch": 8,
       "status": "planned"
     },
     {
@@ -4069,7 +4069,7 @@
         "hub-link-satellite"
       ],
       "models": [],
-      "batch": null,
+      "batch": 8,
       "status": "planned"
     },
     {
@@ -4098,7 +4098,7 @@
         "bus-matrix"
       ],
       "models": [],
-      "batch": null,
+      "batch": 8,
       "status": "planned"
     },
     {
@@ -4127,7 +4127,7 @@
         "hash-ring"
       ],
       "models": [],
-      "batch": null,
+      "batch": 9,
       "status": "planned"
     },
     {
@@ -4155,7 +4155,7 @@
         "quorum-read-write"
       ],
       "models": [],
-      "batch": null,
+      "batch": 9,
       "status": "planned"
     },
     {
@@ -4183,7 +4183,7 @@
         "lsm-compaction"
       ],
       "models": [],
-      "batch": null,
+      "batch": 9,
       "status": "planned"
     },
     {
@@ -4212,7 +4212,7 @@
         "partition-pruning"
       ],
       "models": [],
-      "batch": null,
+      "batch": 9,
       "status": "planned"
     },
     {
@@ -4240,7 +4240,7 @@
         "mpp-fragments"
       ],
       "models": [],
-      "batch": null,
+      "batch": 9,
       "status": "planned"
     },
     {
@@ -4268,7 +4268,7 @@
         "skew-hotspot"
       ],
       "models": [],
-      "batch": null,
+      "batch": 9,
       "status": "planned"
     },
     {
@@ -4295,7 +4295,7 @@
         "storage-compute-separation"
       ],
       "models": [],
-      "batch": null,
+      "batch": 9,
       "status": "planned"
     },
     {
@@ -4323,7 +4323,7 @@
         "partition-pruning-files"
       ],
       "models": [],
-      "batch": null,
+      "batch": 9,
       "status": "planned"
     },
     {
@@ -4352,7 +4352,7 @@
         "cow-vs-mor"
       ],
       "models": [],
-      "batch": null,
+      "batch": 9,
       "status": "planned"
     },
     {
@@ -4380,7 +4380,7 @@
         "compaction-small-files"
       ],
       "models": [],
-      "batch": null,
+      "batch": 9,
       "status": "planned"
     },
     {
@@ -4407,7 +4407,7 @@
         "map-shuffle-reduce"
       ],
       "models": [],
-      "batch": null,
+      "batch": 9,
       "status": "planned"
     },
     {
@@ -4436,7 +4436,7 @@
         "spark-dag-stages"
       ],
       "models": [],
-      "batch": null,
+      "batch": 9,
       "status": "planned"
     },
     {
@@ -4464,7 +4464,7 @@
         "broadcast-vs-sortmerge"
       ],
       "models": [],
-      "batch": null,
+      "batch": 9,
       "status": "planned"
     },
     {
@@ -4491,7 +4491,7 @@
         "salting-skew"
       ],
       "models": [],
-      "batch": null,
+      "batch": 9,
       "status": "planned"
     },
     {
@@ -4519,7 +4519,7 @@
         "catalyst-phases"
       ],
       "models": [],
-      "batch": null,
+      "batch": 9,
       "status": "planned"
     },
     {
@@ -4546,7 +4546,7 @@
         "dag-scheduler"
       ],
       "models": [],
-      "batch": null,
+      "batch": 10,
       "status": "planned"
     },
     {
@@ -4574,7 +4574,7 @@
         "airflow-catchup"
       ],
       "models": [],
-      "batch": null,
+      "batch": 10,
       "status": "planned"
     },
     {
@@ -4601,7 +4601,7 @@
         "asset-graph"
       ],
       "models": [],
-      "batch": null,
+      "batch": 10,
       "status": "planned"
     },
     {
@@ -4629,7 +4629,7 @@
         "cross-dag-deps"
       ],
       "models": [],
-      "batch": null,
+      "batch": 10,
       "status": "planned"
     },
     {
@@ -4657,7 +4657,7 @@
         "ref-dag"
       ],
       "models": [],
-      "batch": null,
+      "batch": 10,
       "status": "planned"
     },
     {
@@ -4685,7 +4685,7 @@
         "incremental-merge"
       ],
       "models": [],
-      "batch": null,
+      "batch": 10,
       "status": "planned"
     },
     {
@@ -4713,7 +4713,7 @@
         "slim-ci-state"
       ],
       "models": [],
-      "batch": null,
+      "batch": 10,
       "status": "planned"
     },
     {
@@ -4740,7 +4740,7 @@
         "batch-vs-stream-river"
       ],
       "models": [],
-      "batch": null,
+      "batch": 10,
       "status": "planned"
     },
     {
@@ -4768,7 +4768,7 @@
         "kafka-partitions-offsets"
       ],
       "models": [],
-      "batch": null,
+      "batch": 10,
       "status": "planned"
     },
     {
@@ -4796,7 +4796,7 @@
         "watermark-late-events"
       ],
       "models": [],
-      "batch": null,
+      "batch": 10,
       "status": "planned"
     },
     {
@@ -4824,7 +4824,7 @@
         "delivery-guarantees"
       ],
       "models": [],
-      "batch": null,
+      "batch": 10,
       "status": "planned"
     },
     {
@@ -4852,7 +4852,7 @@
         "lambda-vs-kappa"
       ],
       "models": [],
-      "batch": null,
+      "batch": 10,
       "status": "planned"
     },
     {
@@ -4879,7 +4879,7 @@
         "quality-dimensions"
       ],
       "models": [],
-      "batch": null,
+      "batch": 10,
       "status": "planned"
     },
     {
@@ -4907,7 +4907,7 @@
         "contract-handshake"
       ],
       "models": [],
-      "batch": null,
+      "batch": 10,
       "status": "planned"
     },
     {
@@ -4935,7 +4935,7 @@
         "lineage-blast-radius"
       ],
       "models": [],
-      "batch": null,
+      "batch": 10,
       "status": "planned"
     },
     {
@@ -4962,7 +4962,7 @@
         "cloud-building-blocks"
       ],
       "models": [],
-      "batch": null,
+      "batch": 10,
       "status": "planned"
     },
     {
@@ -4989,7 +4989,7 @@
         "iac-plan-apply"
       ],
       "models": [],
-      "batch": null,
+      "batch": 10,
       "status": "planned"
     },
     {
@@ -5016,7 +5016,7 @@
         "container-orchestration"
       ],
       "models": [],
-      "batch": null,
+      "batch": 10,
       "status": "planned"
     },
     {
@@ -5045,7 +5045,7 @@
         "design-canvas"
       ],
       "models": [],
-      "batch": null,
+      "batch": 10,
       "status": "planned"
     },
     {
@@ -5074,7 +5074,7 @@
         "clickstream-architecture"
       ],
       "models": [],
-      "batch": null,
+      "batch": 10,
       "status": "planned"
     },
     {
@@ -5102,7 +5102,7 @@
         "feature-store-online-offline"
       ],
       "models": [],
-      "batch": null,
+      "batch": 10,
       "status": "planned"
     },
     {
@@ -5131,7 +5131,7 @@
         "data-mesh-domains"
       ],
       "models": [],
-      "batch": null,
+      "batch": 10,
       "status": "planned"
     },
     {
@@ -5158,7 +5158,7 @@
         "masking-rls"
       ],
       "models": [],
-      "batch": null,
+      "batch": 10,
       "status": "planned"
     },
     {
@@ -5186,7 +5186,7 @@
         "erasure-propagation"
       ],
       "models": [],
-      "batch": null,
+      "batch": 10,
       "status": "planned"
     },
     {
@@ -5213,1224 +5213,1699 @@
         "platform-roadmap"
       ],
       "models": [],
-      "batch": null,
+      "batch": 10,
       "status": "planned"
+    }
+  ],
+  "batches": [
+    {
+      "batch": 1,
+      "title": "Classical ML models",
+      "modules": [
+        "ds.ml.linear-regression",
+        "ds.ml.knn",
+        "ds.ml.logistic-regression",
+        "ds.ml.naive-bayes",
+        "ds.ml.svm",
+        "ds.ml.decision-trees",
+        "ds.ml.random-forests",
+        "ds.ml.gradient-boosting",
+        "ds.ml.choosing-a-model"
+      ]
+    },
+    {
+      "batch": 2,
+      "title": "ML foundations and the rest of classical ML",
+      "modules": [
+        "ds.ml.learning-paradigms",
+        "ds.ml.generalization",
+        "ds.ml.bias-variance",
+        "ds.ml.regularization",
+        "ds.ml.loss-functions",
+        "ds.ml.discriminant-analysis",
+        "ds.ml.glms",
+        "ds.ml.eval-classification",
+        "ds.ml.eval-regression",
+        "ds.ml.validation-tuning",
+        "ds.ml.imbalance-calibration",
+        "ds.ml.feature-engineering",
+        "ds.ml.clustering",
+        "ds.ml.dimensionality-reduction"
+      ]
+    },
+    {
+      "batch": 3,
+      "title": "Math and statistics foundations",
+      "modules": [
+        "fnd.math.linear-algebra-intuition",
+        "fnd.math.calculus-intuition",
+        "fnd.math.linear-algebra-ml",
+        "fnd.math.optimization",
+        "fnd.math.information-theory",
+        "fnd.stats.descriptive",
+        "fnd.stats.probability-basics",
+        "fnd.stats.random-variables",
+        "fnd.stats.distributions",
+        "fnd.stats.conditional-bayes",
+        "fnd.stats.sampling-clt",
+        "fnd.stats.joint-multivariate",
+        "fnd.stats.hypothesis-testing",
+        "fnd.stats.confidence-intervals"
+      ]
+    },
+    {
+      "batch": 4,
+      "title": "Statistical inference and experimentation",
+      "modules": [
+        "ds.inf.estimation",
+        "ds.inf.likelihood-mle-map",
+        "ds.inf.tests-catalog",
+        "ds.inf.multiple-testing",
+        "ds.inf.resampling",
+        "ds.inf.regression-inference",
+        "ds.inf.paradoxes",
+        "ds.inf.bayesian",
+        "ds.inf.bayesian-computation",
+        "ds.exp.ab-fundamentals",
+        "ds.exp.power-sample-size",
+        "ds.exp.analysis-pitfalls",
+        "ds.exp.metrics-guardrails",
+        "ds.exp.variance-reduction",
+        "ds.exp.sequential-testing",
+        "ds.exp.interference",
+        "ds.exp.bandits",
+        "ds.exp.platform-at-scale"
+      ]
+    },
+    {
+      "batch": 5,
+      "title": "Deep learning core",
+      "modules": [
+        "ds.dl.perceptron-mlp",
+        "ds.dl.backprop",
+        "ds.dl.activations-init",
+        "ds.dl.optimizers",
+        "ds.dl.regularization",
+        "ds.dl.training-diagnostics",
+        "ds.dl.cnn",
+        "ds.dl.cnn-architectures",
+        "ds.dl.rnn-lstm-gru",
+        "ds.dl.embeddings",
+        "ds.dl.attention",
+        "ds.dl.transformers"
+      ]
+    },
+    {
+      "batch": 6,
+      "title": "Advanced deep learning and applied domains",
+      "modules": [
+        "ds.dl.transfer-learning",
+        "ds.dl.autoencoders-vae",
+        "ds.dl.gans",
+        "ds.dl.vision-tasks",
+        "ds.dl.choosing-architecture",
+        "ds.dl.self-supervised",
+        "ds.dl.llms",
+        "ds.dl.diffusion",
+        "ds.dl.gnns",
+        "ds.dl.reinforcement-learning",
+        "ds.dl.efficiency",
+        "ds.app.time-series",
+        "ds.app.forecasting-models",
+        "ds.app.nlp",
+        "ds.app.recsys",
+        "ds.app.search-ranking",
+        "ds.app.recsys-at-scale"
+      ]
+    },
+    {
+      "batch": 7,
+      "title": "Advanced ML, causal inference, EDA, product and ML systems",
+      "modules": [
+        "ds.eda.role-lifecycle",
+        "ds.eda.eda-concepts",
+        "ds.eda.data-quality-missingness",
+        "ds.eda.visualization-principles",
+        "ds.eda.bias-leakage",
+        "ds.causal.foundations",
+        "ds.causal.quasi-experiments",
+        "ds.causal.matching-weighting",
+        "ds.causal.hte-uplift",
+        "ds.ml.ensembles-stacking",
+        "ds.ml.probabilistic-models",
+        "ds.ml.anomaly-detection",
+        "ds.ml.interpretability",
+        "ds.ml.model-failure-modes",
+        "ds.ml.gaussian-processes",
+        "ds.ml.learning-theory",
+        "ds.prod.metrics-basics",
+        "ds.prod.metric-design",
+        "ds.prod.root-cause",
+        "ds.prod.strategy-cases",
+        "ds.mlsd.lifecycle",
+        "ds.mlsd.deploy-monitor",
+        "ds.mlsd.framework",
+        "ds.mlsd.case-systems"
+      ]
+    },
+    {
+      "batch": 8,
+      "title": "Data concepts, pipelines and modeling",
+      "modules": [
+        "fnd.data.types-measurement",
+        "fnd.data.lifecycle",
+        "fnd.data.relational-model",
+        "fnd.data.joins-aggregation",
+        "fnd.data.window-concepts",
+        "fnd.data.normalization",
+        "fnd.data.oltp-olap",
+        "de.pipe.role-lifecycle",
+        "de.pipe.pipeline-anatomy",
+        "de.pipe.etl-vs-elt",
+        "de.pipe.file-formats",
+        "de.pipe.serialization-schemas",
+        "de.pipe.incremental-loads",
+        "de.pipe.idempotency-backfills",
+        "de.pipe.cdc",
+        "de.pipe.reliability",
+        "de.dm.dimensional-basics",
+        "de.dm.scd",
+        "de.dm.advanced-facts",
+        "de.dm.obt-wide-tables",
+        "de.dm.data-vault",
+        "de.dm.modeling-at-scale"
+      ]
+    },
+    {
+      "batch": 9,
+      "title": "Warehouses, query engines, Spark and distributed systems",
+      "modules": [
+        "de.dist.fundamentals",
+        "de.dist.consistency-consensus",
+        "de.dist.storage-engines",
+        "de.sqlx.query-optimization",
+        "de.sqlx.query-engines",
+        "de.sqlx.warehouse-performance",
+        "de.wh.warehouse-concepts",
+        "de.wh.partitioning-clustering",
+        "de.wh.lakehouse-formats",
+        "de.wh.storage-compute",
+        "de.spark.distributed-basics",
+        "de.spark.fundamentals",
+        "de.spark.shuffles-partitions",
+        "de.spark.performance-tuning",
+        "de.spark.internals"
+      ]
+    },
+    {
+      "batch": 10,
+      "title": "Orchestration, dbt, streaming, quality, cloud, design and governance",
+      "modules": [
+        "de.orch.scheduling-basics",
+        "de.orch.airflow",
+        "de.orch.dagster-assets",
+        "de.orch.at-scale",
+        "de.dbt.basics",
+        "de.dbt.testing-incremental",
+        "de.dbt.at-scale",
+        "de.stream.batch-vs-streaming",
+        "de.stream.kafka",
+        "de.stream.processing",
+        "de.stream.delivery-semantics",
+        "de.stream.architecture",
+        "de.dq.basics",
+        "de.dq.testing-contracts",
+        "de.dq.observability",
+        "de.cloud.fundamentals",
+        "de.cloud.iac-cicd",
+        "de.cloud.containers",
+        "de.sd.framework",
+        "de.sd.classic-designs",
+        "de.sd.ml-data",
+        "de.sd.platform-architecture",
+        "de.gov.security-privacy",
+        "de.gov.governance-catalog",
+        "de.gov.de-strategy"
+      ]
     }
   ],
   "animations": [
     {
       "id": "vector-transform-playground",
       "moduleId": "fnd.math.linear-algebra-intuition",
+      "engine": "linalg",
       "status": "planned"
     },
     {
       "id": "dot-product-projection",
       "moduleId": "fnd.math.linear-algebra-intuition",
+      "engine": "linalg",
       "status": "planned"
     },
     {
       "id": "tangent-slope",
       "moduleId": "fnd.math.calculus-intuition",
+      "engine": "curve",
       "status": "planned"
     },
     {
       "id": "gradient-field",
       "moduleId": "fnd.math.calculus-intuition",
+      "engine": "landscape",
       "status": "planned"
     },
     {
       "id": "eigen-stretch",
       "moduleId": "fnd.math.linear-algebra-ml",
+      "engine": "linalg",
       "status": "planned"
     },
     {
       "id": "svd-decomposition",
       "moduleId": "fnd.math.linear-algebra-ml",
+      "engine": "linalg",
       "status": "planned"
     },
     {
       "id": "gradient-descent-landscape",
       "moduleId": "fnd.math.optimization",
+      "engine": "landscape",
       "status": "planned"
     },
     {
       "id": "learning-rate-race",
       "moduleId": "fnd.math.optimization",
+      "engine": "landscape",
       "status": "planned"
     },
     {
       "id": "entropy-bits",
       "moduleId": "fnd.math.information-theory",
+      "engine": "bars",
       "status": "planned"
     },
     {
       "id": "kl-divergence-overlap",
       "moduleId": "fnd.math.information-theory",
+      "engine": "bars",
       "status": "planned"
     },
     {
       "id": "skew-mean-median",
       "moduleId": "fnd.stats.descriptive",
+      "engine": "distribution",
       "status": "planned"
     },
     {
       "id": "box-plot-builder",
       "moduleId": "fnd.stats.descriptive",
+      "engine": "distribution",
       "status": "planned"
     },
     {
       "id": "probability-tree",
       "moduleId": "fnd.stats.probability-basics",
+      "engine": "graph",
       "status": "planned"
     },
     {
       "id": "venn-events",
       "moduleId": "fnd.stats.probability-basics",
+      "engine": "grid",
       "status": "planned"
     },
     {
       "id": "pdf-cdf-link",
       "moduleId": "fnd.stats.random-variables",
+      "engine": "curve",
       "status": "planned"
     },
     {
       "id": "expectation-balance",
       "moduleId": "fnd.stats.random-variables",
+      "engine": "distribution",
       "status": "planned"
     },
     {
       "id": "distribution-explorer",
       "moduleId": "fnd.stats.distributions",
+      "engine": "distribution",
       "status": "planned"
     },
     {
       "id": "distribution-family-map",
       "moduleId": "fnd.stats.distributions",
+      "engine": "graph",
       "status": "planned"
     },
     {
       "id": "bayes-grid",
       "moduleId": "fnd.stats.conditional-bayes",
+      "engine": "grid",
       "status": "planned"
     },
     {
       "id": "base-rate-population",
       "moduleId": "fnd.stats.conditional-bayes",
+      "engine": "grid",
       "status": "planned"
     },
     {
       "id": "clt-sampler",
       "moduleId": "fnd.stats.sampling-clt",
+      "engine": "distribution",
       "status": "planned"
     },
     {
       "id": "lln-convergence",
       "moduleId": "fnd.stats.sampling-clt",
+      "engine": "distribution",
       "status": "planned"
     },
     {
       "id": "correlation-scatter",
       "moduleId": "fnd.stats.joint-multivariate",
+      "engine": "plot2d",
       "status": "planned"
     },
     {
       "id": "bivariate-normal",
       "moduleId": "fnd.stats.joint-multivariate",
+      "engine": "distribution",
       "status": "planned"
     },
     {
       "id": "null-distribution-pvalue",
       "moduleId": "fnd.stats.hypothesis-testing",
+      "engine": "distribution",
       "status": "planned"
     },
     {
       "id": "type1-type2-tradeoff",
       "moduleId": "fnd.stats.hypothesis-testing",
+      "engine": "curve",
       "status": "planned"
     },
     {
       "id": "ci-coverage-rain",
       "moduleId": "fnd.stats.confidence-intervals",
+      "engine": "distribution",
       "status": "planned"
     },
     {
       "id": "data-shapes",
       "moduleId": "fnd.data.types-measurement",
+      "engine": "table",
       "status": "planned"
     },
     {
       "id": "measurement-scales",
       "moduleId": "fnd.data.types-measurement",
+      "engine": "table",
       "status": "planned"
     },
     {
       "id": "lifecycle-flow",
       "moduleId": "fnd.data.lifecycle",
+      "engine": "flow",
       "status": "planned"
     },
     {
       "id": "relational-algebra-ops",
       "moduleId": "fnd.data.relational-model",
+      "engine": "table",
       "status": "planned"
     },
     {
       "id": "query-evaluation-order",
       "moduleId": "fnd.data.relational-model",
+      "engine": "table",
       "status": "planned"
     },
     {
       "id": "join-row-matcher",
       "moduleId": "fnd.data.joins-aggregation",
+      "engine": "table",
       "status": "planned"
     },
     {
       "id": "group-by-collapse",
       "moduleId": "fnd.data.joins-aggregation",
+      "engine": "table",
       "status": "planned"
     },
     {
       "id": "null-logic-table",
       "moduleId": "fnd.data.joins-aggregation",
+      "engine": "table",
       "status": "planned"
     },
     {
       "id": "window-frame-slider",
       "moduleId": "fnd.data.window-concepts",
+      "engine": "table",
       "status": "planned"
     },
     {
       "id": "rank-ties",
       "moduleId": "fnd.data.window-concepts",
+      "engine": "table",
       "status": "planned"
     },
     {
       "id": "normalization-split",
       "moduleId": "fnd.data.normalization",
+      "engine": "table",
       "status": "planned"
     },
     {
       "id": "row-vs-column-store",
       "moduleId": "fnd.data.oltp-olap",
+      "engine": "grid",
       "status": "planned"
     },
     {
       "id": "ds-lifecycle-loop",
       "moduleId": "ds.eda.role-lifecycle",
+      "engine": "flow",
       "status": "planned"
     },
     {
       "id": "anscombe-quartet",
       "moduleId": "ds.eda.eda-concepts",
+      "engine": "plot2d",
       "status": "planned"
     },
     {
       "id": "datasaurus-morph",
       "moduleId": "ds.eda.eda-concepts",
+      "engine": "plot2d",
       "status": "planned"
     },
     {
       "id": "missingness-mechanisms",
       "moduleId": "ds.eda.data-quality-missingness",
+      "engine": "distribution",
       "status": "planned"
     },
     {
       "id": "imputation-distortion",
       "moduleId": "ds.eda.data-quality-missingness",
+      "engine": "plot2d",
       "status": "planned"
     },
     {
       "id": "chart-chooser",
       "moduleId": "ds.eda.visualization-principles",
+      "engine": "graph",
       "status": "planned"
     },
     {
       "id": "misleading-axis",
       "moduleId": "ds.eda.visualization-principles",
+      "engine": "plot2d",
       "status": "planned"
     },
     {
       "id": "survivorship-bias",
       "moduleId": "ds.eda.bias-leakage",
+      "engine": "plot2d",
       "status": "planned"
     },
     {
       "id": "leakage-timeline",
       "moduleId": "ds.eda.bias-leakage",
+      "engine": "timeline",
       "status": "planned"
     },
     {
       "id": "estimator-darts",
       "moduleId": "ds.inf.estimation",
+      "engine": "plot2d",
       "status": "planned"
     },
     {
       "id": "likelihood-surface",
       "moduleId": "ds.inf.likelihood-mle-map",
+      "engine": "landscape",
       "status": "planned"
     },
     {
       "id": "prior-pull",
       "moduleId": "ds.inf.likelihood-mle-map",
+      "engine": "curve",
       "status": "planned"
     },
     {
       "id": "test-chooser-tree",
       "moduleId": "ds.inf.tests-catalog",
+      "engine": "graph",
       "status": "planned"
     },
     {
       "id": "paired-vs-unpaired",
       "moduleId": "ds.inf.tests-catalog",
+      "engine": "distribution",
       "status": "planned"
     },
     {
       "id": "fdr-vs-fwer",
       "moduleId": "ds.inf.multiple-testing",
+      "engine": "grid",
       "status": "planned"
     },
     {
       "id": "jelly-bean-tests",
       "moduleId": "ds.inf.multiple-testing",
+      "engine": "distribution",
       "status": "planned"
     },
     {
       "id": "bootstrap-resample",
       "moduleId": "ds.inf.resampling",
+      "engine": "distribution",
       "status": "planned"
     },
     {
       "id": "permutation-shuffle",
       "moduleId": "ds.inf.resampling",
+      "engine": "distribution",
       "status": "planned"
     },
     {
       "id": "omitted-variable-bias",
       "moduleId": "ds.inf.regression-inference",
+      "engine": "plot2d",
       "status": "planned"
     },
     {
       "id": "multicollinearity-wobble",
       "moduleId": "ds.inf.regression-inference",
+      "engine": "plot2d",
       "status": "planned"
     },
     {
       "id": "simpsons-paradox",
       "moduleId": "ds.inf.paradoxes",
+      "engine": "plot2d",
       "status": "planned"
     },
     {
       "id": "regression-to-mean",
       "moduleId": "ds.inf.paradoxes",
+      "engine": "plot2d",
       "status": "planned"
     },
     {
       "id": "beta-binomial-update",
       "moduleId": "ds.inf.bayesian",
+      "engine": "distribution",
       "status": "planned"
     },
     {
       "id": "credible-vs-confidence",
       "moduleId": "ds.inf.bayesian",
+      "engine": "curve",
       "status": "planned"
     },
     {
       "id": "partial-pooling-shrink",
       "moduleId": "ds.inf.bayesian-computation",
+      "engine": "distribution",
       "status": "planned"
     },
     {
       "id": "mcmc-random-walk",
       "moduleId": "ds.inf.bayesian-computation",
+      "engine": "distribution",
       "status": "planned"
     },
     {
       "id": "randomization-split",
       "moduleId": "ds.exp.ab-fundamentals",
+      "engine": "distribution",
       "status": "planned"
     },
     {
       "id": "power-curve",
       "moduleId": "ds.exp.power-sample-size",
+      "engine": "curve",
       "status": "planned"
     },
     {
       "id": "mde-sample-size",
       "moduleId": "ds.exp.power-sample-size",
+      "engine": "curve",
       "status": "planned"
     },
     {
       "id": "peeking-false-positive",
       "moduleId": "ds.exp.analysis-pitfalls",
+      "engine": "distribution",
       "status": "planned"
     },
     {
       "id": "srm-detector",
       "moduleId": "ds.exp.analysis-pitfalls",
+      "engine": "timeline",
       "status": "planned"
     },
     {
       "id": "guardrail-dashboard",
       "moduleId": "ds.exp.metrics-guardrails",
+      "engine": "table",
       "status": "planned"
     },
     {
       "id": "cuped-shrink",
       "moduleId": "ds.exp.variance-reduction",
+      "engine": "distribution",
       "status": "planned"
     },
     {
       "id": "alpha-spending",
       "moduleId": "ds.exp.sequential-testing",
+      "engine": "timeline",
       "status": "planned"
     },
     {
       "id": "marketplace-spillover",
       "moduleId": "ds.exp.interference",
+      "engine": "flow",
       "status": "planned"
     },
     {
       "id": "switchback-schedule",
       "moduleId": "ds.exp.interference",
+      "engine": "timeline",
       "status": "planned"
     },
     {
       "id": "thompson-sampling",
       "moduleId": "ds.exp.bandits",
+      "engine": "distribution",
       "status": "planned"
     },
     {
       "id": "regret-curves",
       "moduleId": "ds.exp.bandits",
+      "engine": "curve",
       "status": "planned"
     },
     {
       "id": "layered-experiments",
       "moduleId": "ds.exp.platform-at-scale",
+      "engine": "flow",
       "status": "planned"
     },
     {
       "id": "dag-builder",
       "moduleId": "ds.causal.foundations",
+      "engine": "graph",
       "status": "planned"
     },
     {
       "id": "collider-bias",
       "moduleId": "ds.causal.foundations",
+      "engine": "graph",
       "status": "planned"
     },
     {
       "id": "did-parallel-trends",
       "moduleId": "ds.causal.quasi-experiments",
+      "engine": "timeline",
       "status": "planned"
     },
     {
       "id": "rdd-cutoff",
       "moduleId": "ds.causal.quasi-experiments",
+      "engine": "plot2d",
       "status": "planned"
     },
     {
       "id": "iv-pathway",
       "moduleId": "ds.causal.quasi-experiments",
+      "engine": "graph",
       "status": "planned"
     },
     {
       "id": "propensity-overlap",
       "moduleId": "ds.causal.matching-weighting",
+      "engine": "plot2d",
       "status": "planned"
     },
     {
       "id": "uplift-segments",
       "moduleId": "ds.causal.hte-uplift",
+      "engine": "plot2d",
       "status": "planned"
     },
     {
       "id": "paradigm-map",
       "moduleId": "ds.ml.learning-paradigms",
+      "engine": "graph",
       "status": "planned"
     },
     {
       "id": "overfit-polynomial",
       "moduleId": "ds.ml.generalization",
+      "engine": "plot2d",
       "status": "planned"
     },
     {
       "id": "least-squares-residuals",
       "moduleId": "ds.ml.linear-regression",
+      "engine": "plot2d",
       "status": "planned"
     },
     {
       "id": "projection-geometry",
       "moduleId": "ds.ml.linear-regression",
+      "engine": "linalg",
       "status": "planned"
     },
     {
       "id": "knn-vote",
       "moduleId": "ds.ml.knn",
+      "engine": "plot2d",
       "status": "planned"
     },
     {
       "id": "curse-of-dimensionality",
       "moduleId": "ds.ml.knn",
+      "engine": "linalg",
       "status": "planned"
     },
     {
       "id": "sigmoid-boundary",
       "moduleId": "ds.ml.logistic-regression",
+      "engine": "plot2d",
       "status": "planned"
     },
     {
       "id": "bias-variance-slider",
       "moduleId": "ds.ml.bias-variance",
+      "engine": "plot2d",
       "status": "planned"
     },
     {
       "id": "learning-curves",
       "moduleId": "ds.ml.bias-variance",
+      "engine": "curve",
       "status": "planned"
     },
     {
       "id": "l1-l2-geometry",
       "moduleId": "ds.ml.regularization",
+      "engine": "landscape",
       "status": "planned"
     },
     {
       "id": "coefficient-paths",
       "moduleId": "ds.ml.regularization",
+      "engine": "curve",
       "status": "planned"
     },
     {
       "id": "loss-shapes",
       "moduleId": "ds.ml.loss-functions",
+      "engine": "curve",
       "status": "planned"
     },
     {
       "id": "naive-bayes-evidence",
       "moduleId": "ds.ml.naive-bayes",
+      "engine": "bars",
       "status": "planned"
     },
     {
       "id": "lda-qda-boundaries",
       "moduleId": "ds.ml.discriminant-analysis",
+      "engine": "plot2d",
       "status": "planned"
     },
     {
       "id": "link-function",
       "moduleId": "ds.ml.glms",
+      "engine": "curve",
       "status": "planned"
     },
     {
       "id": "svm-margin",
       "moduleId": "ds.ml.svm",
+      "engine": "plot2d",
       "status": "planned"
     },
     {
       "id": "kernel-lift",
       "moduleId": "ds.ml.svm",
+      "engine": "linalg",
       "status": "planned"
     },
     {
       "id": "tree-splits",
       "moduleId": "ds.ml.decision-trees",
+      "engine": "plot2d",
       "status": "planned"
     },
     {
       "id": "tree-depth-overfit",
       "moduleId": "ds.ml.decision-trees",
+      "engine": "plot2d",
       "status": "planned"
     },
     {
       "id": "bagging-vote",
       "moduleId": "ds.ml.random-forests",
+      "engine": "plot2d",
       "status": "planned"
     },
     {
       "id": "boosting-residuals",
       "moduleId": "ds.ml.gradient-boosting",
+      "engine": "plot2d",
       "status": "planned"
     },
     {
       "id": "shrinkage-steps",
       "moduleId": "ds.ml.gradient-boosting",
+      "engine": "curve",
       "status": "planned"
     },
     {
       "id": "confusion-threshold",
       "moduleId": "ds.ml.eval-classification",
+      "engine": "table",
       "status": "planned"
     },
     {
       "id": "roc-pr-curves",
       "moduleId": "ds.ml.eval-classification",
+      "engine": "curve",
       "status": "planned"
     },
     {
       "id": "residual-metrics",
       "moduleId": "ds.ml.eval-regression",
+      "engine": "curve",
       "status": "planned"
     },
     {
       "id": "kfold-rotation",
       "moduleId": "ds.ml.validation-tuning",
+      "engine": "timeline",
       "status": "planned"
     },
     {
       "id": "timeseries-cv",
       "moduleId": "ds.ml.validation-tuning",
+      "engine": "timeline",
       "status": "planned"
     },
     {
       "id": "calibration-reliability",
       "moduleId": "ds.ml.imbalance-calibration",
+      "engine": "curve",
       "status": "planned"
     },
     {
       "id": "encoding-gallery",
       "moduleId": "ds.ml.feature-engineering",
+      "engine": "table",
       "status": "planned"
     },
     {
       "id": "kmeans-iterations",
       "moduleId": "ds.ml.clustering",
+      "engine": "plot2d",
       "status": "planned"
     },
     {
       "id": "dbscan-density",
       "moduleId": "ds.ml.clustering",
+      "engine": "plot2d",
       "status": "planned"
     },
     {
       "id": "dendrogram-cut",
       "moduleId": "ds.ml.clustering",
+      "engine": "graph",
       "status": "planned"
     },
     {
       "id": "pca-projection",
       "moduleId": "ds.ml.dimensionality-reduction",
+      "engine": "linalg",
       "status": "planned"
     },
     {
       "id": "tsne-vs-pca",
       "moduleId": "ds.ml.dimensionality-reduction",
+      "engine": "plot2d",
       "status": "planned"
     },
     {
       "id": "model-decision-tree",
       "moduleId": "ds.ml.choosing-a-model",
+      "engine": "graph",
       "status": "planned"
     },
     {
       "id": "decision-boundary-gallery",
       "moduleId": "ds.ml.choosing-a-model",
+      "engine": "plot2d",
       "status": "planned"
     },
     {
       "id": "stacking-layers",
       "moduleId": "ds.ml.ensembles-stacking",
+      "engine": "graph",
       "status": "planned"
     },
     {
       "id": "em-gmm-fit",
       "moduleId": "ds.ml.probabilistic-models",
+      "engine": "plot2d",
       "status": "planned"
     },
     {
       "id": "hmm-states",
       "moduleId": "ds.ml.probabilistic-models",
+      "engine": "graph",
       "status": "planned"
     },
     {
       "id": "isolation-forest-cuts",
       "moduleId": "ds.ml.anomaly-detection",
+      "engine": "plot2d",
       "status": "planned"
     },
     {
       "id": "shap-waterfall",
       "moduleId": "ds.ml.interpretability",
+      "engine": "bars",
       "status": "planned"
     },
     {
       "id": "pdp-curve",
       "moduleId": "ds.ml.interpretability",
+      "engine": "curve",
       "status": "planned"
     },
     {
       "id": "drift-shift",
       "moduleId": "ds.ml.model-failure-modes",
+      "engine": "plot2d",
       "status": "planned"
     },
     {
       "id": "gp-posterior",
       "moduleId": "ds.ml.gaussian-processes",
+      "engine": "plot2d",
       "status": "planned"
     },
     {
       "id": "double-descent",
       "moduleId": "ds.ml.learning-theory",
+      "engine": "curve",
       "status": "planned"
     },
     {
       "id": "mlp-forward-pass",
       "moduleId": "ds.dl.perceptron-mlp",
+      "engine": "graph",
       "status": "planned"
     },
     {
       "id": "universal-approx",
       "moduleId": "ds.dl.perceptron-mlp",
+      "engine": "plot2d",
       "status": "planned"
     },
     {
       "id": "backprop-graph",
       "moduleId": "ds.dl.backprop",
+      "engine": "graph",
       "status": "planned"
     },
     {
       "id": "activation-gallery",
       "moduleId": "ds.dl.activations-init",
+      "engine": "curve",
       "status": "planned"
     },
     {
       "id": "vanishing-gradients",
       "moduleId": "ds.dl.activations-init",
+      "engine": "curve",
       "status": "planned"
     },
     {
       "id": "optimizer-race",
       "moduleId": "ds.dl.optimizers",
+      "engine": "landscape",
       "status": "planned"
     },
     {
       "id": "lr-schedules",
       "moduleId": "ds.dl.optimizers",
+      "engine": "curve",
       "status": "planned"
     },
     {
       "id": "dropout-mask",
       "moduleId": "ds.dl.regularization",
+      "engine": "grid",
       "status": "planned"
     },
     {
       "id": "batchnorm-shift",
       "moduleId": "ds.dl.regularization",
+      "engine": "grid",
       "status": "planned"
     },
     {
       "id": "loss-curve-doctor",
       "moduleId": "ds.dl.training-diagnostics",
+      "engine": "curve",
       "status": "planned"
     },
     {
       "id": "convolution-kernel-slide",
       "moduleId": "ds.dl.cnn",
+      "engine": "grid",
       "status": "planned"
     },
     {
       "id": "receptive-field",
       "moduleId": "ds.dl.cnn",
+      "engine": "grid",
       "status": "planned"
     },
     {
       "id": "residual-skip",
       "moduleId": "ds.dl.cnn-architectures",
+      "engine": "graph",
       "status": "planned"
     },
     {
       "id": "rnn-unroll",
       "moduleId": "ds.dl.rnn-lstm-gru",
+      "engine": "timeline",
       "status": "planned"
     },
     {
       "id": "lstm-gates",
       "moduleId": "ds.dl.rnn-lstm-gru",
+      "engine": "graph",
       "status": "planned"
     },
     {
       "id": "embedding-space",
       "moduleId": "ds.dl.embeddings",
+      "engine": "plot2d",
       "status": "planned"
     },
     {
       "id": "attention-heatmap",
       "moduleId": "ds.dl.attention",
+      "engine": "grid",
       "status": "planned"
     },
     {
       "id": "transformer-block-flow",
       "moduleId": "ds.dl.transformers",
+      "engine": "flow",
       "status": "planned"
     },
     {
       "id": "positional-encoding",
       "moduleId": "ds.dl.transformers",
+      "engine": "grid",
       "status": "planned"
     },
     {
       "id": "causal-mask",
       "moduleId": "ds.dl.transformers",
+      "engine": "grid",
       "status": "planned"
     },
     {
       "id": "freeze-unfreeze",
       "moduleId": "ds.dl.transfer-learning",
+      "engine": "flow",
       "status": "planned"
     },
     {
       "id": "latent-space-walk",
       "moduleId": "ds.dl.autoencoders-vae",
+      "engine": "plot2d",
       "status": "planned"
     },
     {
       "id": "gan-duel",
       "moduleId": "ds.dl.gans",
+      "engine": "flow",
       "status": "planned"
     },
     {
       "id": "bbox-iou",
       "moduleId": "ds.dl.vision-tasks",
+      "engine": "grid",
       "status": "planned"
     },
     {
       "id": "architecture-decision-map",
       "moduleId": "ds.dl.choosing-architecture",
+      "engine": "graph",
       "status": "planned"
     },
     {
       "id": "contrastive-pull-push",
       "moduleId": "ds.dl.self-supervised",
+      "engine": "plot2d",
       "status": "planned"
     },
     {
       "id": "next-token-sampling",
       "moduleId": "ds.dl.llms",
+      "engine": "distribution",
       "status": "planned"
     },
     {
       "id": "scaling-laws",
       "moduleId": "ds.dl.llms",
+      "engine": "curve",
       "status": "planned"
     },
     {
       "id": "rag-flow",
       "moduleId": "ds.dl.llms",
+      "engine": "flow",
       "status": "planned"
     },
     {
       "id": "noise-denoise",
       "moduleId": "ds.dl.diffusion",
+      "engine": "distribution",
       "status": "planned"
     },
     {
       "id": "message-passing",
       "moduleId": "ds.dl.gnns",
+      "engine": "graph",
       "status": "planned"
     },
     {
       "id": "gridworld-q",
       "moduleId": "ds.dl.reinforcement-learning",
+      "engine": "grid",
       "status": "planned"
     },
     {
       "id": "distillation-teacher-student",
       "moduleId": "ds.dl.efficiency",
+      "engine": "flow",
       "status": "planned"
     },
     {
       "id": "seasonal-decompose",
       "moduleId": "ds.app.time-series",
+      "engine": "timeline",
       "status": "planned"
     },
     {
       "id": "acf-plot",
       "moduleId": "ds.app.time-series",
+      "engine": "timeline",
       "status": "planned"
     },
     {
       "id": "forecast-fan",
       "moduleId": "ds.app.forecasting-models",
+      "engine": "timeline",
       "status": "planned"
     },
     {
       "id": "tfidf-weights",
       "moduleId": "ds.app.nlp",
+      "engine": "table",
       "status": "planned"
     },
     {
       "id": "matrix-factorization",
       "moduleId": "ds.app.recsys",
+      "engine": "grid",
       "status": "planned"
     },
     {
       "id": "two-tower",
       "moduleId": "ds.app.recsys",
+      "engine": "plot2d",
       "status": "planned"
     },
     {
       "id": "ranking-metrics",
       "moduleId": "ds.app.search-ranking",
+      "engine": "grid",
       "status": "planned"
     },
     {
       "id": "multi-stage-funnel",
       "moduleId": "ds.app.recsys-at-scale",
+      "engine": "flow",
       "status": "planned"
     },
     {
       "id": "funnel-flow",
       "moduleId": "ds.prod.metrics-basics",
+      "engine": "flow",
       "status": "planned"
     },
     {
       "id": "retention-curve",
       "moduleId": "ds.prod.metrics-basics",
+      "engine": "curve",
       "status": "planned"
     },
     {
       "id": "goodhart",
       "moduleId": "ds.prod.metric-design",
+      "engine": "curve",
       "status": "planned"
     },
     {
       "id": "metric-tree-drilldown",
       "moduleId": "ds.prod.root-cause",
+      "engine": "graph",
       "status": "planned"
     },
     {
       "id": "tradeoff-matrix",
       "moduleId": "ds.prod.strategy-cases",
+      "engine": "grid",
       "status": "planned"
     },
     {
       "id": "ml-lifecycle-loop",
       "moduleId": "ds.mlsd.lifecycle",
+      "engine": "flow",
       "status": "planned"
     },
     {
       "id": "batch-vs-online-serving",
       "moduleId": "ds.mlsd.deploy-monitor",
+      "engine": "flow",
       "status": "planned"
     },
     {
       "id": "mlsd-canvas",
       "moduleId": "ds.mlsd.framework",
+      "engine": "flow",
       "status": "planned"
     },
     {
       "id": "ads-ctr-architecture",
       "moduleId": "ds.mlsd.case-systems",
+      "engine": "flow",
       "status": "planned"
     },
     {
       "id": "data-platform-layers",
       "moduleId": "de.pipe.role-lifecycle",
+      "engine": "flow",
       "status": "planned"
     },
     {
       "id": "pipeline-stages",
       "moduleId": "de.pipe.pipeline-anatomy",
+      "engine": "flow",
       "status": "planned"
     },
     {
       "id": "etl-elt-swap",
       "moduleId": "de.pipe.etl-vs-elt",
+      "engine": "flow",
       "status": "planned"
     },
     {
       "id": "medallion-layers",
       "moduleId": "de.pipe.etl-vs-elt",
+      "engine": "flow",
       "status": "planned"
     },
     {
       "id": "row-vs-columnar-file",
       "moduleId": "de.pipe.file-formats",
+      "engine": "grid",
       "status": "planned"
     },
     {
       "id": "schema-compat",
       "moduleId": "de.pipe.serialization-schemas",
+      "engine": "table",
       "status": "planned"
     },
     {
       "id": "watermark-cursor",
       "moduleId": "de.pipe.incremental-loads",
+      "engine": "timeline",
       "status": "planned"
     },
     {
       "id": "idempotent-rerun",
       "moduleId": "de.pipe.idempotency-backfills",
+      "engine": "table",
       "status": "planned"
     },
     {
       "id": "backfill-partitions",
       "moduleId": "de.pipe.idempotency-backfills",
+      "engine": "timeline",
       "status": "planned"
     },
     {
       "id": "cdc-log-replay",
       "moduleId": "de.pipe.cdc",
+      "engine": "flow",
       "status": "planned"
     },
     {
       "id": "retry-dlq",
       "moduleId": "de.pipe.reliability",
+      "engine": "flow",
       "status": "planned"
     },
     {
       "id": "star-schema-assemble",
       "moduleId": "de.dm.dimensional-basics",
+      "engine": "table",
       "status": "planned"
     },
     {
       "id": "scd2-timeline",
       "moduleId": "de.dm.scd",
+      "engine": "table",
       "status": "planned"
     },
     {
       "id": "snapshot-vs-accumulating",
       "moduleId": "de.dm.advanced-facts",
+      "engine": "table",
       "status": "planned"
     },
     {
       "id": "fanout-explosion",
       "moduleId": "de.dm.obt-wide-tables",
+      "engine": "table",
       "status": "planned"
     },
     {
       "id": "hub-link-satellite",
       "moduleId": "de.dm.data-vault",
+      "engine": "table",
       "status": "planned"
     },
     {
       "id": "bus-matrix",
       "moduleId": "de.dm.modeling-at-scale",
+      "engine": "grid",
       "status": "planned"
     },
     {
       "id": "replication-partition",
       "moduleId": "de.dist.fundamentals",
+      "engine": "cluster",
       "status": "planned"
     },
     {
       "id": "hash-ring",
       "moduleId": "de.dist.fundamentals",
+      "engine": "cluster",
       "status": "planned"
     },
     {
       "id": "raft-election",
       "moduleId": "de.dist.consistency-consensus",
+      "engine": "cluster",
       "status": "planned"
     },
     {
       "id": "quorum-read-write",
       "moduleId": "de.dist.consistency-consensus",
+      "engine": "cluster",
       "status": "planned"
     },
     {
       "id": "lsm-compaction",
       "moduleId": "de.dist.storage-engines",
+      "engine": "cluster",
       "status": "planned"
     },
     {
       "id": "hash-join-build-probe",
       "moduleId": "de.sqlx.query-optimization",
+      "engine": "cluster",
       "status": "planned"
     },
     {
       "id": "partition-pruning",
       "moduleId": "de.sqlx.query-optimization",
+      "engine": "cluster",
       "status": "planned"
     },
     {
       "id": "mpp-fragments",
       "moduleId": "de.sqlx.query-engines",
+      "engine": "cluster",
       "status": "planned"
     },
     {
       "id": "skew-hotspot",
       "moduleId": "de.sqlx.warehouse-performance",
+      "engine": "cluster",
       "status": "planned"
     },
     {
       "id": "storage-compute-separation",
       "moduleId": "de.wh.warehouse-concepts",
+      "engine": "cluster",
       "status": "planned"
     },
     {
       "id": "partition-pruning-files",
       "moduleId": "de.wh.partitioning-clustering",
+      "engine": "cluster",
       "status": "planned"
     },
     {
       "id": "transaction-log-commits",
       "moduleId": "de.wh.lakehouse-formats",
+      "engine": "cluster",
       "status": "planned"
     },
     {
       "id": "cow-vs-mor",
       "moduleId": "de.wh.lakehouse-formats",
+      "engine": "cluster",
       "status": "planned"
     },
     {
       "id": "compaction-small-files",
       "moduleId": "de.wh.storage-compute",
+      "engine": "cluster",
       "status": "planned"
     },
     {
       "id": "map-shuffle-reduce",
       "moduleId": "de.spark.distributed-basics",
+      "engine": "flow",
       "status": "planned"
     },
     {
       "id": "spark-dag-stages",
       "moduleId": "de.spark.fundamentals",
+      "engine": "graph",
       "status": "planned"
     },
     {
       "id": "shuffle-partition-diagram",
       "moduleId": "de.spark.shuffles-partitions",
+      "engine": "flow",
       "status": "planned"
     },
     {
       "id": "broadcast-vs-sortmerge",
       "moduleId": "de.spark.shuffles-partitions",
+      "engine": "cluster",
       "status": "planned"
     },
     {
       "id": "salting-skew",
       "moduleId": "de.spark.performance-tuning",
+      "engine": "cluster",
       "status": "planned"
     },
     {
       "id": "catalyst-phases",
       "moduleId": "de.spark.internals",
+      "engine": "graph",
       "status": "planned"
     },
     {
       "id": "dag-scheduler",
       "moduleId": "de.orch.scheduling-basics",
+      "engine": "graph",
       "status": "planned"
     },
     {
       "id": "airflow-catchup",
       "moduleId": "de.orch.airflow",
+      "engine": "timeline",
       "status": "planned"
     },
     {
       "id": "asset-graph",
       "moduleId": "de.orch.dagster-assets",
+      "engine": "graph",
       "status": "planned"
     },
     {
       "id": "cross-dag-deps",
       "moduleId": "de.orch.at-scale",
+      "engine": "graph",
       "status": "planned"
     },
     {
       "id": "ref-dag",
       "moduleId": "de.dbt.basics",
+      "engine": "graph",
       "status": "planned"
     },
     {
       "id": "incremental-merge",
       "moduleId": "de.dbt.testing-incremental",
+      "engine": "table",
       "status": "planned"
     },
     {
       "id": "slim-ci-state",
       "moduleId": "de.dbt.at-scale",
+      "engine": "timeline",
       "status": "planned"
     },
     {
       "id": "batch-vs-stream-river",
       "moduleId": "de.stream.batch-vs-streaming",
+      "engine": "flow",
       "status": "planned"
     },
     {
       "id": "kafka-partitions-offsets",
       "moduleId": "de.stream.kafka",
+      "engine": "flow",
       "status": "planned"
     },
     {
       "id": "window-types",
       "moduleId": "de.stream.processing",
+      "engine": "timeline",
       "status": "planned"
     },
     {
       "id": "watermark-late-events",
       "moduleId": "de.stream.processing",
+      "engine": "timeline",
       "status": "planned"
     },
     {
       "id": "delivery-guarantees",
       "moduleId": "de.stream.delivery-semantics",
+      "engine": "timeline",
       "status": "planned"
     },
     {
       "id": "lambda-vs-kappa",
       "moduleId": "de.stream.architecture",
+      "engine": "flow",
       "status": "planned"
     },
     {
       "id": "quality-dimensions",
       "moduleId": "de.dq.basics",
+      "engine": "grid",
       "status": "planned"
     },
     {
       "id": "contract-handshake",
       "moduleId": "de.dq.testing-contracts",
+      "engine": "flow",
       "status": "planned"
     },
     {
       "id": "lineage-blast-radius",
       "moduleId": "de.dq.observability",
+      "engine": "graph",
       "status": "planned"
     },
     {
       "id": "cloud-building-blocks",
       "moduleId": "de.cloud.fundamentals",
+      "engine": "flow",
       "status": "planned"
     },
     {
       "id": "iac-plan-apply",
       "moduleId": "de.cloud.iac-cicd",
+      "engine": "flow",
       "status": "planned"
     },
     {
       "id": "container-orchestration",
       "moduleId": "de.cloud.containers",
+      "engine": "cluster",
       "status": "planned"
     },
     {
       "id": "design-canvas",
       "moduleId": "de.sd.framework",
+      "engine": "flow",
       "status": "planned"
     },
     {
       "id": "clickstream-architecture",
       "moduleId": "de.sd.classic-designs",
+      "engine": "flow",
       "status": "planned"
     },
     {
       "id": "feature-store-online-offline",
       "moduleId": "de.sd.ml-data",
+      "engine": "flow",
       "status": "planned"
     },
     {
       "id": "data-mesh-domains",
       "moduleId": "de.sd.platform-architecture",
+      "engine": "graph",
       "status": "planned"
     },
     {
       "id": "masking-rls",
       "moduleId": "de.gov.security-privacy",
+      "engine": "table",
       "status": "planned"
     },
     {
       "id": "erasure-propagation",
       "moduleId": "de.gov.governance-catalog",
+      "engine": "graph",
       "status": "planned"
     },
     {
       "id": "platform-roadmap",
       "moduleId": "de.gov.de-strategy",
+      "engine": "timeline",
       "status": "planned"
     }
   ],

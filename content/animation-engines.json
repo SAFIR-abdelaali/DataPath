@@ -1,0 +1,53 @@
+{
+  "$comment": "Maps every animation id to the reusable engine that renders it (docs/plans/03-design-and-animation.md). build-curriculum.mjs copies the engine into curriculum.json and fails if any animation is unmapped or mapped twice.",
+  "engines": {
+    "plot2d": {
+      "description": "Interactive 2-D scatter and decision-region canvas: draggable points and lines, model boundaries, residuals, clusters.",
+      "ids": ["least-squares-residuals", "knn-vote", "sigmoid-boundary", "svm-margin", "tree-splits", "tree-depth-overfit", "bagging-vote", "decision-boundary-gallery", "kmeans-iterations", "dbscan-density", "em-gmm-fit", "lda-qda-boundaries", "correlation-scatter", "anscombe-quartet", "datasaurus-morph", "overfit-polynomial", "bias-variance-slider", "boosting-residuals", "isolation-forest-cuts", "imputation-distortion", "omitted-variable-bias", "multicollinearity-wobble", "simpsons-paradox", "regression-to-mean", "propensity-overlap", "rdd-cutoff", "uplift-segments", "estimator-darts", "universal-approx", "gp-posterior", "tsne-vs-pca", "contrastive-pull-push", "embedding-space", "latent-space-walk", "drift-shift", "two-tower", "survivorship-bias", "misleading-axis"]
+    },
+    "curve": {
+      "description": "Function and curve plotter with sliders and overlays: loss curves, ROC/PR, power, schedules, CDFs.",
+      "ids": ["tangent-slope", "pdf-cdf-link", "power-curve", "mde-sample-size", "loss-shapes", "activation-gallery", "vanishing-gradients", "roc-pr-curves", "learning-curves", "double-descent", "scaling-laws", "link-function", "retention-curve", "regret-curves", "lr-schedules", "shrinkage-steps", "calibration-reliability", "pdp-curve", "coefficient-paths", "type1-type2-tradeoff", "credible-vs-confidence", "prior-pull", "loss-curve-doctor", "residual-metrics", "goodhart"]
+    },
+    "distribution": {
+      "description": "Sampling simulator: repeated draws, live histograms, running statistics, posterior updates.",
+      "ids": ["skew-mean-median", "box-plot-builder", "distribution-explorer", "expectation-balance", "clt-sampler", "lln-convergence", "bivariate-normal", "null-distribution-pvalue", "ci-coverage-rain", "bootstrap-resample", "permutation-shuffle", "jelly-bean-tests", "peeking-false-positive", "beta-binomial-update", "partial-pooling-shrink", "mcmc-random-walk", "thompson-sampling", "randomization-split", "paired-vs-unpaired", "cuped-shrink", "next-token-sampling", "noise-denoise", "missingness-mechanisms"]
+    },
+    "landscape": {
+      "description": "Contour or surface view of an objective with optimizer paths and constraint regions.",
+      "ids": ["gradient-field", "gradient-descent-landscape", "learning-rate-race", "optimizer-race", "likelihood-surface", "l1-l2-geometry"]
+    },
+    "linalg": {
+      "description": "Vector and matrix transformation canvas (2-D and 3-D): projections, eigenvectors, SVD, kernel lifts.",
+      "ids": ["vector-transform-playground", "dot-product-projection", "eigen-stretch", "svd-decomposition", "projection-geometry", "pca-projection", "kernel-lift", "curse-of-dimensionality"]
+    },
+    "graph": {
+      "description": "Node-link diagrams with stepwise highlighting: DAGs, decision trees, computation graphs, networks, flowcharts.",
+      "ids": ["probability-tree", "distribution-family-map", "test-chooser-tree", "chart-chooser", "paradigm-map", "model-decision-tree", "architecture-decision-map", "dag-builder", "collider-bias", "iv-pathway", "backprop-graph", "mlp-forward-pass", "message-passing", "metric-tree-drilldown", "ref-dag", "spark-dag-stages", "dag-scheduler", "asset-graph", "cross-dag-deps", "lineage-blast-radius", "catalyst-phases", "stacking-layers", "residual-skip", "hmm-states", "lstm-gates", "dendrogram-cut", "data-mesh-domains", "erasure-propagation"]
+    },
+    "flow": {
+      "description": "Particles moving through stages and lanes: pipelines, architectures, funnels, request paths.",
+      "ids": ["lifecycle-flow", "ds-lifecycle-loop", "ml-lifecycle-loop", "data-platform-layers", "pipeline-stages", "etl-elt-swap", "medallion-layers", "cdc-log-replay", "retry-dlq", "map-shuffle-reduce", "shuffle-partition-diagram", "batch-vs-stream-river", "kafka-partitions-offsets", "lambda-vs-kappa", "rag-flow", "transformer-block-flow", "funnel-flow", "multi-stage-funnel", "batch-vs-online-serving", "mlsd-canvas", "ads-ctr-architecture", "clickstream-architecture", "design-canvas", "feature-store-online-offline", "contract-handshake", "iac-plan-apply", "cloud-building-blocks", "distillation-teacher-student", "gan-duel", "freeze-unfreeze", "layered-experiments", "marketplace-spillover"]
+    },
+    "table": {
+      "description": "Animated tables: rows matching, collapsing, splitting and changing over time.",
+      "ids": ["data-shapes", "measurement-scales", "relational-algebra-ops", "query-evaluation-order", "join-row-matcher", "group-by-collapse", "null-logic-table", "window-frame-slider", "rank-ties", "normalization-split", "star-schema-assemble", "fanout-explosion", "snapshot-vs-accumulating", "hub-link-satellite", "scd2-timeline", "incremental-merge", "idempotent-rerun", "confusion-threshold", "encoding-gallery", "schema-compat", "masking-rls", "tfidf-weights", "guardrail-dashboard"]
+    },
+    "timeline": {
+      "description": "Horizontal time axis with events, windows and cursors: watermarks, backfills, folds, sequences.",
+      "ids": ["leakage-timeline", "watermark-cursor", "watermark-late-events", "window-types", "backfill-partitions", "airflow-catchup", "switchback-schedule", "alpha-spending", "did-parallel-trends", "seasonal-decompose", "forecast-fan", "acf-plot", "timeseries-cv", "kfold-rotation", "rnn-unroll", "srm-detector", "delivery-guarantees", "slim-ci-state", "platform-roadmap"]
+    },
+    "grid": {
+      "description": "Matrix, heatmap and pixel-grid views: convolutions, attention, masks, populations, factorizations.",
+      "ids": ["bayes-grid", "base-rate-population", "venn-events", "convolution-kernel-slide", "receptive-field", "attention-heatmap", "causal-mask", "positional-encoding", "dropout-mask", "batchnorm-shift", "matrix-factorization", "bus-matrix", "tradeoff-matrix", "row-vs-column-store", "row-vs-columnar-file", "gridworld-q", "bbox-iou", "fdr-vs-fwer", "ranking-metrics", "quality-dimensions"]
+    },
+    "cluster": {
+      "description": "Machines and partitions exchanging messages: replication, consensus, shuffles, storage layouts.",
+      "ids": ["replication-partition", "hash-ring", "raft-election", "quorum-read-write", "lsm-compaction", "mpp-fragments", "skew-hotspot", "salting-skew", "broadcast-vs-sortmerge", "hash-join-build-probe", "partition-pruning", "partition-pruning-files", "storage-compute-separation", "transaction-log-commits", "cow-vs-mor", "compaction-small-files", "container-orchestration"]
+    },
+    "bars": {
+      "description": "Animated bar, stacked and waterfall charts with evidence accumulating step by step.",
+      "ids": ["entropy-bits", "kl-divergence-overlap", "naive-bayes-evidence", "shap-waterfall"]
+    }
+  }
+}

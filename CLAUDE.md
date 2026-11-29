@@ -50,7 +50,7 @@ for optional accounts.
 
 ## Rules for future sessions
 
-1. Read `ARCHITECTURE.md`, `CONTENT_SPEC.md` and this file before changing structure.
+1. Read `docs/plans/README.md` (the master plan and phase gates), `ARCHITECTURE.md`, `CONTENT_SPEC.md` and this file before changing structure. Follow the phase plan files in `docs/plans/`.
 2. Ask the owner before any paid or irreversible step: creating cloud projects, buying domains, upgrading plans, deleting user data, or enabling the AI feedback flag in production.
 3. Keep `npm run typecheck && npm run lint && npm test && npm run build && npm run test:e2e` green before committing app changes.
 4. Do not change `content/schema.ts` casually. A schema change means updating `CONTENT_SPEC.md`, the validator and existing content in the same change.
