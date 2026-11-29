@@ -168,7 +168,9 @@ Content ids (`module_id`, `question_id`, `case_id`) are text references to repo 
 ## 9. Progress and scoring model
 
 - **ProgressStore interface** (`src/lib/progress/store.ts`) has two implementations: `LocalProgressStore` (localStorage, versioned keys) and `RemoteProgressStore` (server actions). On sign-in, local data is merged into remote (newest wins per key) and then cleared.
-- **Module progress**: `not_started`, then `in_progress` (lesson opened), then `completed` (lesson read and module quiz at 70% or more).
+- **Module progress**: `not_started`, then `in_progress` (lesson opened), then `completed` (lesson read and module quiz at 70% or more). Until the quiz engine ships (Prompt 4), learners complete or reopen a module by hand.
+- **Skill-tree state** is derived, never stored (`src/lib/progress/derive.ts`): a module is `locked` only by prerequisites that are themselves published, and every lesson stays openable.
+- **Activity log**: the local store records which modules were touched each day. Streaks and the dashboard heatmap are derived from it.
 - **Points**: difficulty × 10, with a time bonus in timed mode and a streak multiplier (Prompt 4).
 - **Topic mastery**: an Elo-style rating per tag, updated from each response (question difficulty acts as the opponent rating).
 - **Spaced repetition**: SM-2-style ease, interval and repetitions per item (Prompt 4).

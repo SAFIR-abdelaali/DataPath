@@ -153,11 +153,22 @@ Every chart (dashboard, results screen, rating bars, scenes) follows the dataviz
 
 ## Deliverables checklist
 
-- [ ] DESIGN.md (tokens, rationale, validator results, motion tokens, component rules)
-- [ ] Tokens in `globals.css`; theme toggle without a flash of the wrong theme
-- [ ] `/design` showcase
-- [ ] Animation runtime, 12 engines, generated registry
-- [ ] 15 batch-1 scenes built and marked `built`
-- [ ] Restyled key pages
-- [ ] 36 screenshots reviewed; Lighthouse and accessibility results recorded in DESIGN.md
-- [ ] Summary of what to review, committed in logical steps
+- [x] DESIGN.md (tokens, rationale, validator results, motion tokens, component rules)
+- [x] Tokens in `globals.css`; theme toggle without a flash of the wrong theme
+- [x] `/design` showcase
+- [ ] Animation runtime, 12 engines, generated registry (runtime, registry and 7 engines done)
+- [x] 15 batch-1 scenes built and marked `built` (plus 5 concept previews)
+- [x] Restyled key pages
+- [x] Screenshots reviewed (7 pages, 3 sizes, 2 themes); Lighthouse and accessibility results recorded in DESIGN.md
+- [x] Summary of what to review, committed in logical steps
+
+## Open items
+
+1. `distribution`, `grid`, `timeline` and `cluster` engines. Each is built with the first content batch
+   that needs it (05-content-scale.md). `curve` scenes reuse `plot2d`.
+2. JavaScript per page is about 280 to 310 KB compressed, over the 120 KB budget.
+3. The interim question bank scores 88 to 93 on Lighthouse mobile performance. P4 replaces the page.
+4. No manual screen-reader pass and no frame-rate measurement yet.
+5. `scripts/check-contrast.mjs` was not written; the axe tests check contrast in both themes instead.
+6. Interim until P4: a module is completed with a "Mark as complete" button, readiness counts coverage
+   only, and the weak-topic chart shows an empty state.

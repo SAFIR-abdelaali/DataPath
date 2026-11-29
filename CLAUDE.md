@@ -54,4 +54,6 @@ for optional accounts.
 2. Ask the owner before any paid or irreversible step: creating cloud projects, buying domains, upgrading plans, deleting user data, or enabling the AI feedback flag in production.
 3. Keep `npm run typecheck && npm run lint && npm test && npm run build && npm run test:e2e` green before committing app changes.
 4. Do not change `content/schema.ts` casually. A schema change means updating `CONTENT_SPEC.md`, the validator and existing content in the same change.
-5. Prompt 3 (design system and animations) replaces `AnimationPlaceholder` with a registry of lazy-loaded components keyed by animation id. The storyboards are in each `module.json > animations`.
+5. Follow `DESIGN.md` for tokens, components and charts. Animations are lazy-loaded scenes in `src/animations/scenes/<id>.tsx`, listed in the generated `src/animations/registry.ts` (run `npm run build:curriculum` after adding one). Storyboards are in each `module.json > animations`; `src/animations/showcase-specs.ts` holds them for built scenes whose modules are not written yet. An id without a scene shows its static storyboard.
+6. A box that can scroll sideways gets `data-scroll-label` inside a page that renders `FocusableOverflow`.
+7. In content strings, write a literal dollar sign as `\\$` in JSON (`$` starts math); the validator rejects broken math.

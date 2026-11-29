@@ -46,44 +46,49 @@ content/
 
 ## 3. IDs
 
-| Thing | Pattern | Example |
-|---|---|---|
-| Module | `<fnd/ds/de>.<area>.<slug>` | `ds.ml.gradient-boosting` |
-| MCQ | `<module-id>.q<NN>` | `ds.ml.gradient-boosting.q04` |
-| Model profile | `<slug>` | `xgboost` |
-| Animation | `<slug>`, globally unique, owned by one module | `boosting-residuals` |
-| Case study | `case.<ds/de>.<slug>` | `case.ds.churn-model-choice` |
-| Source | `src.<slug>` | `src.islp` |
+| Thing         | Pattern                                        | Example                       |
+| ------------- | ---------------------------------------------- | ----------------------------- |
+| Module        | `<fnd/ds/de>.<area>.<slug>`                    | `ds.ml.gradient-boosting`     |
+| MCQ           | `<module-id>.q<NN>`                            | `ds.ml.gradient-boosting.q04` |
+| Model profile | `<slug>`                                       | `xgboost`                     |
+| Animation     | `<slug>`, globally unique, owned by one module | `boosting-residuals`          |
+| Case study    | `case.<ds/de>.<slug>`                          | `case.ds.churn-model-choice`  |
+| Source        | `src.<slug>`                                   | `src.islp`                    |
 
 IDs are lowercase `[a-z0-9.-]`, globally unique, and never reused after deletion.
 
 ## 4. Types, field by field
 
 ### CurriculumModule (in `curriculum.json`)
+
 `id, track, area, level, title, summary, prerequisites[], objectives[] (2+), interviewPatterns[] (1+),
 estimatedMinutes, caseStudy (true at level 2+), animations[] (1+ animation ids), models[] (ModelProfile ids),
 batch (authoring batch or null), status (planned | drafted | in-review | published)`.
 
 ### ModuleContent (`module.json`)
-| Field | Rule | Purpose |
-|---|---|---|
-| `definitions[]` | 4+ | `term`, precise `definition`, a `plain` restatement, `related` terms. Feeds the glossary and flashcards. |
-| `formulas[]` | optional | `name`, `latex` (KaTeX), every `symbols[]` explained, and an `intuition` line. |
-| `comparisons[]` | optional; required for "choosing" modules | `dimensions[]` × `items[]{name, values[]}` table plus a `verdict`. Each item must have one value per dimension. |
-| `workedExamples[]` | 1+ | `problem` and step-by-step `solution` with real numbers. |
-| `pitfalls[]` | 2+ | the misconception, why it is wrong, and what it signals to an interviewer. |
-| `animations[]` | 1+ | AnimationSpec (below), one per id listed in the curriculum entry. |
-| `furtherReading[]` | 1+ | links into the source registry. |
-| `sources[]` | 2+ | source ids; every claim is cross-checked against at least two. |
-| `versionNotes[]`, `needsReview[]`, `lastReviewedAt` | | version pinning, open questions, review date. |
+
+| Field                                               | Rule                                      | Purpose                                                                                                         |
+| --------------------------------------------------- | ----------------------------------------- | --------------------------------------------------------------------------------------------------------------- |
+| `definitions[]`                                     | 4+                                        | `term`, precise `definition`, a `plain` restatement, `related` terms. Feeds the glossary and flashcards.        |
+| `formulas[]`                                        | optional                                  | `name`, `latex` (KaTeX), every `symbols[]` explained, and an `intuition` line.                                  |
+| `comparisons[]`                                     | optional; required for "choosing" modules | `dimensions[]` × `items[]{name, values[]}` table plus a `verdict`. Each item must have one value per dimension. |
+| `workedExamples[]`                                  | 1+                                        | `problem` and step-by-step `solution` with real numbers.                                                        |
+| `pitfalls[]`                                        | 2+                                        | the misconception, why it is wrong, and what it signals to an interviewer.                                      |
+| `animations[]`                                      | 1+                                        | AnimationSpec (below), one per id listed in the curriculum entry.                                               |
+| `furtherReading[]`                                  | 1+                                        | links into the source registry.                                                                                 |
+| `sources[]`                                         | 2+                                        | source ids; every claim is cross-checked against at least two.                                                  |
+| `versionNotes[]`, `needsReview[]`, `lastReviewedAt` |                                           | version pinning, open questions, review date.                                                                   |
 
 ### AnimationSpec
+
 The teaching contract for each animation. Content authors write it; the UI build (Prompt 3) implements it.
 `id, title, teaches` (the single idea), `controls[]` (what the learner manipulates), `frames[]` (storyboard),
 `takeaway`, `reducedMotion` (the static fallback). Lessons embed it with `<Animation id="..." />`.
 
 ### ModelProfile (`content/models/<id>.json`)
+
 A structured card for every model, so the app can render model pages and an **N-way comparison matrix**.
+
 - Identity: `name, aliases, moduleId, family, tasks[], paradigm, type` (parametric or non-parametric), `approach` (discriminative or generative).
 - Understanding: `oneLiner, intuition, howItWorks, objective` (Formula), `decisionBoundary, assumptions[]`.
 - Using: `hyperparameters[]{name, effect, whenIncreased}, strengths[], weaknesses[], whenToUse[], whenToAvoid[]`.
@@ -94,6 +99,7 @@ Ratings are relative judgments within classical ML on typical problems. Each rat
 lesson text, and contested ones go in `needsReview`.
 
 ### Mcq
+
 Types: `single`, `multi`, `ordering` (no code types). Each option has `isCorrect` and an `explanation`:
 for the right option, why it is right; for a wrong option, the specific misconception. Also `explanation`
 (the full answer), `difficulty` 1–5, `tags`, `estimatedSeconds`, `sourceRefs`. In `ordering` questions every
@@ -103,6 +109,7 @@ Difficulty: 1 = recall a definition, 2 = apply one concept, 3 = combine concepts
 4 = subtle edge case or assumption violation, 5 = senior-level judgment between defensible options.
 
 ### CaseStudy
+
 `scenario`, `exhibits[]` (tables, charts, schemas, described in data; small), multi-step `steps[]` of type
 `written | choice | numeric | design`, each with progressive `hints`, a `modelAnswer` and a `rubric`.
 Then the overall `modelAnswer`, `strongAnswerStructure[]`, `commonMistakes[]`, `interviewerFollowUps[]`.
@@ -126,42 +133,71 @@ steps auto-grade within `tolerance`.
 ## 6. JSON examples
 
 ### ModuleContent (abridged)
+
 ```json
 {
   "moduleId": "ds.ml.decision-trees",
   "definitions": [
-    { "term": "Gini impurity", "definition": "$1-\\sum_k p_k^2$, the probability that two randomly drawn samples from a node have different classes.", "plain": "How mixed a group is: 0 means everyone in it is the same class.", "related": ["entropy", "information gain"] }
+    {
+      "term": "Gini impurity",
+      "definition": "$1-\\sum_k p_k^2$, the probability that two randomly drawn samples from a node have different classes.",
+      "plain": "How mixed a group is: 0 means everyone in it is the same class.",
+      "related": ["entropy", "information gain"]
+    }
   ],
   "formulas": [
-    { "name": "Gini impurity", "latex": "G = 1 - \\sum_{k=1}^{K} p_k^2", "symbols": [{ "symbol": "p_k", "meaning": "share of node samples in class k" }], "intuition": "Pure nodes score 0; a 50/50 binary node scores 0.5." }
+    {
+      "name": "Gini impurity",
+      "latex": "G = 1 - \\sum_{k=1}^{K} p_k^2",
+      "symbols": [{ "symbol": "p_k", "meaning": "share of node samples in class k" }],
+      "intuition": "Pure nodes score 0; a 50/50 binary node scores 0.5."
+    }
   ],
-  "comparisons": [{
-    "title": "Gini vs entropy",
-    "dimensions": ["Range (binary)", "Cost to compute", "Typical effect on the tree"],
-    "items": [
-      { "name": "Gini", "values": ["0 to 0.5", "No logarithm", "Nearly identical splits"] },
-      { "name": "Entropy", "values": ["0 to 1 bit", "Logarithm", "Slightly more balanced splits"] }
-    ],
-    "verdict": "Rarely matters. Tune depth and leaf size instead."
-  }],
+  "comparisons": [
+    {
+      "title": "Gini vs entropy",
+      "dimensions": ["Range (binary)", "Cost to compute", "Typical effect on the tree"],
+      "items": [
+        { "name": "Gini", "values": ["0 to 0.5", "No logarithm", "Nearly identical splits"] },
+        { "name": "Entropy", "values": ["0 to 1 bit", "Logarithm", "Slightly more balanced splits"] }
+      ],
+      "verdict": "Rarely matters. Tune depth and leaf size instead."
+    }
+  ],
   "workedExamples": [{ "title": "Choosing the first split", "problem": "...", "solution": "..." }],
-  "pitfalls": [{ "title": "Believing trees need scaled features", "explanation": "...", "interviewerSignal": "..." }],
-  "animations": [{
-    "id": "tree-splits",
-    "title": "Growing a tree, one split at a time",
-    "teaches": "Each split is the threshold that most reduces impurity.",
-    "controls": ["Drag the candidate threshold", "Toggle Gini/entropy", "Step to the next split"],
-    "frames": ["2-D scatter of two classes", "A vertical line sweeps; the impurity curve is drawn below", "The best threshold locks in and the plane splits", "Recursion on each half"],
-    "takeaway": "Trees carve space into axis-aligned rectangles.",
-    "reducedMotion": "Static small multiples of the first three splits with impurity values."
-  }],
-  "furtherReading": [{ "title": "ISLP chapter 8: Tree-Based Methods", "url": "https://www.statlearning.com/", "sourceId": "src.islp" }],
+  "pitfalls": [
+    { "title": "Believing trees need scaled features", "explanation": "...", "interviewerSignal": "..." }
+  ],
+  "animations": [
+    {
+      "id": "tree-splits",
+      "title": "Growing a tree, one split at a time",
+      "teaches": "Each split is the threshold that most reduces impurity.",
+      "controls": ["Drag the candidate threshold", "Toggle Gini/entropy", "Step to the next split"],
+      "frames": [
+        "2-D scatter of two classes",
+        "A vertical line sweeps; the impurity curve is drawn below",
+        "The best threshold locks in and the plane splits",
+        "Recursion on each half"
+      ],
+      "takeaway": "Trees carve space into axis-aligned rectangles.",
+      "reducedMotion": "Static small multiples of the first three splits with impurity values."
+    }
+  ],
+  "furtherReading": [
+    {
+      "title": "ISLP chapter 8: Tree-Based Methods",
+      "url": "https://www.statlearning.com/",
+      "sourceId": "src.islp"
+    }
+  ],
   "sources": ["src.islp", "src.sklearn-docs"],
   "lastReviewedAt": "2026-11-29"
 }
 ```
 
 ### ModelProfile (abridged)
+
 ```json
 {
   "id": "random-forest",
@@ -169,15 +205,40 @@ steps auto-grade within `tolerance`.
   "moduleId": "ds.ml.random-forests",
   "family": "ensemble-bagging",
   "tasks": ["classification", "regression"],
-  "paradigm": "supervised", "type": "non-parametric", "approach": "discriminative",
+  "paradigm": "supervised",
+  "type": "non-parametric",
+  "approach": "discriminative",
   "oneLiner": "Averages many deep, decorrelated decision trees.",
-  "ratings": { "interpretability": 2, "accuracyOnTabular": 4, "trainingSpeed": 3, "predictionSpeed": 3, "smallDataFriendliness": 4, "highDimensionality": 4, "robustnessToOutliers": 4, "easeOfTuning": 5 },
-  "practical": { "needsFeatureScaling": false, "handlesMissingNatively": false, "handlesCategoricalNatively": false, "outputsCalibratedProbabilities": "roughly", "canExtrapolate": false, "trainingComplexity": "O(B * n log n * m) for B trees, m candidate features per split", "predictionComplexity": "O(B * depth)" },
-  "comparesWith": [{ "modelId": "gradient-boosting", "difference": "Forests build trees in parallel to cut variance; boosting builds them in sequence to cut bias." }]
+  "ratings": {
+    "interpretability": 2,
+    "accuracyOnTabular": 4,
+    "trainingSpeed": 3,
+    "predictionSpeed": 3,
+    "smallDataFriendliness": 4,
+    "highDimensionality": 4,
+    "robustnessToOutliers": 4,
+    "easeOfTuning": 5
+  },
+  "practical": {
+    "needsFeatureScaling": false,
+    "handlesMissingNatively": false,
+    "handlesCategoricalNatively": false,
+    "outputsCalibratedProbabilities": "roughly",
+    "canExtrapolate": false,
+    "trainingComplexity": "O(B * n log n * m) for B trees, m candidate features per split",
+    "predictionComplexity": "O(B * depth)"
+  },
+  "comparesWith": [
+    {
+      "modelId": "gradient-boosting",
+      "difference": "Forests build trees in parallel to cut variance; boosting builds them in sequence to cut bias."
+    }
+  ]
 }
 ```
 
 ### Mcq
+
 ```json
 {
   "id": "ds.ml.random-forests.q02",
@@ -185,13 +246,35 @@ steps auto-grade within `tolerance`.
   "type": "single",
   "stem": "Why does a random forest sample a subset of features at each split?",
   "options": [
-    { "id": "a", "text": "To make each tree train faster", "isCorrect": false, "explanation": "It does speed things up, but that is a side effect, not the reason." },
-    { "id": "b", "text": "To decorrelate the trees so averaging reduces variance more", "isCorrect": true, "explanation": "Averaging B trees with pairwise correlation rho leaves variance rho*sigma^2 + (1-rho)*sigma^2/B, so lowering rho is what pays off." },
-    { "id": "c", "text": "To reduce each tree's bias", "isCorrect": false, "explanation": "Restricting features slightly increases each tree's bias." },
-    { "id": "d", "text": "To prevent trees from growing deep", "isCorrect": false, "explanation": "Depth is controlled separately; forest trees are usually grown deep." }
+    {
+      "id": "a",
+      "text": "To make each tree train faster",
+      "isCorrect": false,
+      "explanation": "It does speed things up, but that is a side effect, not the reason."
+    },
+    {
+      "id": "b",
+      "text": "To decorrelate the trees so averaging reduces variance more",
+      "isCorrect": true,
+      "explanation": "Averaging B trees with pairwise correlation rho leaves variance rho*sigma^2 + (1-rho)*sigma^2/B, so lowering rho is what pays off."
+    },
+    {
+      "id": "c",
+      "text": "To reduce each tree's bias",
+      "isCorrect": false,
+      "explanation": "Restricting features slightly increases each tree's bias."
+    },
+    {
+      "id": "d",
+      "text": "To prevent trees from growing deep",
+      "isCorrect": false,
+      "explanation": "Depth is controlled separately; forest trees are usually grown deep."
+    }
   ],
   "explanation": "...",
-  "difficulty": 3, "tags": ["random-forest", "variance"], "estimatedSeconds": 60,
+  "difficulty": 3,
+  "tags": ["random-forest", "variance"],
+  "estimatedSeconds": 60,
   "sourceRefs": ["src.islp", "src.esl"]
 }
 ```

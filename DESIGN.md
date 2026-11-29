@@ -1,7 +1,8 @@
 # DataPath Design System
 
-Version 0.1 (2026-11-29, phase P3-A). The plan is in [docs/plans/03-design-and-animation.md](docs/plans/03-design-and-animation.md).
-The tokens live in `src/app/globals.css` and motion in `src/styles/motion.ts`.
+Version 1.0 (2026-11-29, phase P3). The plan is in [docs/plans/03-design-and-animation.md](docs/plans/03-design-and-animation.md).
+The tokens live in `src/app/globals.css` and motion in `src/styles/motion.ts`. Every component and
+token is on show at `/design` (not indexed by search engines).
 
 ## Direction: "data observatory"
 
@@ -121,11 +122,98 @@ Rules: animate only `transform` and `opacity`. Lazy-load animation engines. Unde
 `prefers-reduced-motion` every duration collapses to 0 (`motionFor(true)`), CSS animations are
 neutralized globally, and every concept animation renders its static storyboard fallback.
 
+### Ordinal ramp (activity heatmap, loss contours)
+
+| Theme | `--seq-0` to `--seq-4`                            |
+| ----- | ------------------------------------------------- |
+| Dark  | `#1f2530` `#184f95` `#256abf` `#3987e5` `#86b6ef` |
+| Light | `#eceee9` `#86b6ef` `#5598e7` `#2a78d6` `#184f95` |
+
+Both pass the validator's ordinal checks (2026-11-29). The zero step sits close to the surface on
+purpose, so "closest to the background" always means "lowest" in both themes.
+
+## Components
+
+| Group    | Components                                                                                               |
+| -------- | -------------------------------------------------------------------------------------------------------- |
+| Actions  | Button (primary, secondary, ghost, track accents), theme toggle, command palette (Ctrl/⌘ K), copy button |
+| Surfaces | Card, tabs, dialog, tooltip, popover, page header, callout, comparison table, model comparison           |
+| Progress | ProgressRing, level meters, level badge, streak flame, skill-tree node, level-up celebration             |
+| Feedback | Toast, skeleton, empty state                                                                             |
+| Reading  | Table of contents (sticky and collapsible), reading progress bar, formula block with symbol legend       |
+| Data     | Activity heatmap, weak-topic bars                                                                        |
+| Motion   | CountUp, Reveal (staggered), Lift (hover physics)                                                        |
+
+The brief asked for code blocks with run buttons. They were dropped under the concepts-only scope
+(2026-11-29): code blocks are for notation only and have a copy button.
+
+A box that can scroll sideways (formula, wide table) gets `data-scroll-label`. `FocusableOverflow`
+makes it a named, focusable region only while it actually overflows.
+
+## Pages
+
+| Page      | What it does                                                                                             |
+| --------- | -------------------------------------------------------------------------------------------------------- |
+| Landing   | Cursor-reactive hero (records flow into a live least-squares fit), static poster under reduced motion    |
+| Tracks    | Skill tree by level and area with locked, available, in-progress and completed states, plus a list view  |
+| Module    | Reading layout, table of contents, reading progress, inline animations, "Mark as complete", next module  |
+| Dashboard | Readiness per track, streak, coverage by level, continue, up next, 26-week activity heatmap, weak topics |
+
+## Animations
+
+Twenty scenes are built on seven engines (`plot2d`, `linalg`, `graph`, `bars`, `flow`, `table`,
+`landscape`). Curve-style scenes reuse `plot2d`. The `distribution`, `grid`, `timeline` and `cluster`
+engines are not built yet; their scenes show the static storyboard until a content batch ships them.
+Scenes size themselves by container width. Wide diagrams scroll inside a labelled canvas on phones
+instead of shrinking their text.
+
+## Accessibility
+
+- axe (WCAG 2.0 to 2.2, A and AA) reports no serious or critical violation on 16 pages in both themes,
+  on desktop and phone viewports (`tests/e2e/accessibility.spec.ts`). KaTeX markup is excluded; it
+  ships its own MathML.
+- No published page scrolls sideways down to 320 px.
+- Every scene has labelled controls and a step-through storyboard; draggable points also move with the
+  arrow keys.
+- Not done: a manual screen-reader pass. The automated checks cannot judge how well a page reads aloud.
+
+## Performance
+
+Lighthouse 13.6.0, mobile preset, local production build, 2026-11-29. Local runs vary by several
+points between attempts.
+
+| Page                    | Performance | Accessibility | Best practices | SEO | LCP   | CLS |
+| ----------------------- | ----------- | ------------- | -------------- | --- | ----- | --- |
+| `/`                     | 100         | 100           | 100            | 100 | 0.8 s | 0   |
+| Data Scientist track    | 99          | 100           | 100            | 100 | 0.9 s | 0   |
+| Linear Regression       | 93          | 100           | 100            | 100 | 1.4 s | 0   |
+| Gradient Boosting       | 99          | 100           | 100            | 100 | 1.3 s | 0   |
+| Case study              | 100         | 100           | 100            | 100 | 1.1 s | 0   |
+| Dashboard (noindex)     | 99          | 100           | 100            | 63  | 0.8 s | 0   |
+| `/design` (noindex)     | 100         | 100           | 100            | 63  | 1.0 s | 0   |
+| Question bank (interim) | 88 to 93    | 100           | 100            | 100 | 1.4 s | 0   |
+
+The SEO score of 63 is the intended `noindex`. The question bank renders every question on one page
+(about 7,300 elements) and can fall under 90; the Prompt 4 engine replaces it.
+
+**Over budget:** pages transfer about 280 to 310 KB of compressed JavaScript, against the 120 KB budget
+in ARCHITECTURE.md §12. Lighthouse stays above 90, but the budget is not met.
+
+Frame rate was not measured. Animations are built to move only `transform` and `opacity` where the
+mark allows it, and engines are lazy-loaded.
+
+## Visual QA
+
+`node scripts/screenshots.mjs <out-dir>` captures seven pages at 375, 768 and 1440 px in both themes,
+builds one contact sheet per page, and reports console errors and horizontal overflow.
+
 ## Status
 
-| Phase                                    | State                |
-| ---------------------------------------- | -------------------- |
-| P3-A tokens, fonts, motion, theme toggle | Done (this document) |
-| P3-B components and `/design` showcase   | Next                 |
-| P3-C animation runtime and engines       | Planned              |
-| P3-D to P3-G                             | Planned              |
+| Phase                                    | State                                                |
+| ---------------------------------------- | ---------------------------------------------------- |
+| P3-A tokens, fonts, motion, theme toggle | Done                                                 |
+| P3-B components and `/design` showcase   | Done                                                 |
+| P3-C animation runtime and engines       | 7 engines done; 4 move to the content batches        |
+| P3-D scenes for authored modules         | Done (15), plus 5 concept previews                   |
+| P3-E key pages, P3-F charts              | Done                                                 |
+| P3-G QA                                  | Done, with the open items above (JS budget, SR pass) |

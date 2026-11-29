@@ -5,11 +5,11 @@ Rules: [CONTENT_SPEC.md](CONTENT_SPEC.md).
 
 ## Commands
 
-| Command | What it does |
-|---|---|
-| `npm run build:curriculum` | Regenerates `content/curriculum.json` from `scripts/build-curriculum.mjs` (validates the graph first) |
-| `npm run validate:content` | Checks curriculum freshness, schemas and every cross-file rule |
-| `npm run validate:content -- --links` | Also checks every URL (slow, needs network) |
+| Command                               | What it does                                                                                          |
+| ------------------------------------- | ----------------------------------------------------------------------------------------------------- |
+| `npm run build:curriculum`            | Regenerates `content/curriculum.json` from `scripts/build-curriculum.mjs` (validates the graph first) |
+| `npm run validate:content`            | Checks curriculum freshness, schemas and every cross-file rule                                        |
+| `npm run validate:content -- --links` | Also checks every URL (slow, needs network)                                                           |
 
 ## Changing the curriculum
 
@@ -36,23 +36,27 @@ Rules: [CONTENT_SPEC.md](CONTENT_SPEC.md).
 ## QA checklist (reviewer signs off on each)
 
 **Accuracy**
+
 - [ ] Every non-trivial claim matches 2+ listed sources or the official docs
 - [ ] Formulas checked symbol by symbol; worked-example numbers recomputed
 - [ ] Version-dependent statements have a `versionNotes` entry
 - [ ] Anything uncertain is in `needsReview`, not stated as fact
 
 **Difficulty calibration**
+
 - [ ] Difficulty labels follow the 1–5 rubric in CONTENT_SPEC.md §4
 - [ ] The module's MCQ set spans at least three difficulty levels
 - [ ] Prerequisites cover everything the lesson assumes
 
 **Clarity**
+
 - [ ] Each definition stands alone and is precise; the plain version needs no jargon
 - [ ] Exactly one defensible correct answer (or set) per MCQ; no "all of the above"
 - [ ] Wrong-option explanations name the misconception, not just "incorrect"
 - [ ] Each animation teaches one idea; the storyboard can be built without asking the author
 
 **Originality**
+
 - [ ] No sentence, question, dataset or figure copied or closely paraphrased from a source
 - [ ] Quotes under 15 words, quoted and attributed; none from NC or all-rights-reserved text beyond that
 - [ ] No questions taken from interview-prep sites; those sources only shaped topic choice
@@ -60,6 +64,6 @@ Rules: [CONTENT_SPEC.md](CONTENT_SPEC.md).
 
 ## Calibration notes
 
-- Interviewers probe *why* and *when*, so every model module answers "when would you not use this?"
+- Interviewers probe _why_ and _when_, so every model module answers "when would you not use this?"
 - Prefer one excellent worked example over three thin ones.
 - If a comparison rating (model profile `ratings`) depends heavily on context, say so in the lesson and keep the rating moderate.
