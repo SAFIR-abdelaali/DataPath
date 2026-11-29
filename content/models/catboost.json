@@ -1,0 +1,129 @@
+{
+  "paradigm": "supervised",
+  "type": "non-parametric",
+  "approach": "discriminative",
+  "needsReview": [],
+  "id": "catboost",
+  "name": "CatBoost",
+  "aliases": [
+    "Categorical Boosting"
+  ],
+  "moduleId": "ds.ml.gradient-boosting",
+  "family": "ensemble-boosting",
+  "tasks": [
+    "classification",
+    "regression",
+    "ranking"
+  ],
+  "oneLiner": "Gradient boosting with ordered target statistics for categorical features, ordered boosting and symmetric trees.",
+  "intuition": "Never let a row's own label influence how that row is encoded or corrected, and keep the trees balanced and simple.",
+  "howItWorks": "1. Draw random permutations of the rows.\n2. Encode each categorical value with target statistics computed only from rows earlier in the permutation (plus a prior).\n3. Build symmetric (oblivious) trees: the same split condition at every node of a level.\n4. Use ordered boosting, so the residual for a row comes from models that did not see that row.\n5. Add trees with the learning rate; stop early on validation loss.",
+  "objective": {
+    "name": "Ordered target statistic for a categorical value",
+    "latex": "\\hat x_{i}^{\\,k} = \\frac{\\sum_{j \\prec i} \\mathbb{1}[x_j^k = x_i^k]\\, y_j + a\\,P}{\\sum_{j \\prec i} \\mathbb{1}[x_j^k = x_i^k] + a}",
+    "symbols": [
+      {
+        "symbol": "j \\prec i",
+        "meaning": "rows before row i in the random permutation"
+      },
+      {
+        "symbol": "P",
+        "meaning": "prior, e.g. the overall mean target"
+      },
+      {
+        "symbol": "a",
+        "meaning": "weight of the prior"
+      }
+    ],
+    "intuition": "A smoothed category mean that uses only 'past' rows, so a row's own label never leaks into its feature."
+  },
+  "decisionBoundary": "Sum of balanced oblivious trees; axis-aligned, strongly regularized structure.",
+  "assumptions": [
+    "A differentiable loss",
+    "Rows can be meaningfully permuted (take care with time-ordered data)"
+  ],
+  "hyperparameters": [
+    {
+      "name": "depth",
+      "effect": "Depth of the symmetric trees (default 6)",
+      "whenIncreased": "More interactions; higher variance"
+    },
+    {
+      "name": "learning_rate",
+      "effect": "Step size (chosen automatically in some setups)",
+      "whenIncreased": "Fewer rounds; faster overfitting"
+    },
+    {
+      "name": "l2_leaf_reg",
+      "effect": "L2 penalty on leaf values",
+      "whenIncreased": "Smoother, more conservative model"
+    },
+    {
+      "name": "iterations (with early stopping)",
+      "effect": "Number of trees",
+      "whenIncreased": "Lower bias; eventually overfits"
+    }
+  ],
+  "strengths": [
+    "Best-in-class handling of high-cardinality categoricals without leakage",
+    "Strong defaults; often needs the least tuning",
+    "Very fast prediction from symmetric trees",
+    "Accuracy on par with XGBoost and LightGBM"
+  ],
+  "weaknesses": [
+    "Slower training per iteration on CPU than LightGBM",
+    "Symmetric trees are less flexible per tree",
+    "Permutation-based encoding needs care with time-ordered data"
+  ],
+  "whenToUse": [
+    "Many categorical features, especially high-cardinality ones",
+    "When you want strong results with little tuning",
+    "Latency-sensitive prediction"
+  ],
+  "whenToAvoid": [
+    "Huge, purely numeric datasets where training speed dominates (LightGBM is often faster)",
+    "Extrapolation tasks"
+  ],
+  "ratings": {
+    "interpretability": 2,
+    "accuracyOnTabular": 5,
+    "trainingSpeed": 3,
+    "predictionSpeed": 5,
+    "smallDataFriendliness": 4,
+    "highDimensionality": 4,
+    "robustnessToOutliers": 3,
+    "easeOfTuning": 4
+  },
+  "practical": {
+    "needsFeatureScaling": false,
+    "handlesMissingNatively": true,
+    "handlesCategoricalNatively": true,
+    "outputsCalibratedProbabilities": "roughly",
+    "canExtrapolate": false,
+    "trainingComplexity": "About O(n · p) per round, plus the cost of ordered statistics",
+    "predictionComplexity": "O(M · depth) per row, with very cheap symmetric-tree evaluation"
+  },
+  "comparesWith": [
+    {
+      "modelId": "xgboost",
+      "difference": "XGBoost needs categoricals encoded or uses its native support; CatBoost's ordered statistics are designed to avoid target leakage."
+    },
+    {
+      "modelId": "lightgbm",
+      "difference": "LightGBM trains faster on large numeric data; CatBoost usually wins on categorical-heavy data with less tuning."
+    },
+    {
+      "modelId": "gradient-boosting",
+      "difference": "Same family; CatBoost adds ordered boosting, ordered categorical encoding and symmetric trees."
+    }
+  ],
+  "interviewQuestions": [
+    "How does CatBoost handle categorical features?",
+    "What is prediction shift, and how does ordered boosting address it?",
+    "What are oblivious trees, and why are they fast?"
+  ],
+  "sourceRefs": [
+    "src.catboost-paper",
+    "src.catboost-docs"
+  ]
+}

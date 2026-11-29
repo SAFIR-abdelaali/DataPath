@@ -6,7 +6,8 @@
   "scripts": {
     "build:curriculum": "node scripts/build-curriculum.mjs",
     "validate:content": "node scripts/build-curriculum.mjs --check && tsx scripts/validate-content.ts",
-    "typecheck": "tsc --noEmit"
+    "typecheck": "tsc --noEmit",
+    "sources:md": "node scripts/build-sources-md.mjs"
   },
   "devDependencies": {
     "@types/node": "^26.6.11",

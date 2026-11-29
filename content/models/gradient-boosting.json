@@ -1,0 +1,141 @@
+{
+  "paradigm": "supervised",
+  "type": "non-parametric",
+  "approach": "discriminative",
+  "needsReview": [],
+  "id": "gradient-boosting",
+  "name": "Gradient Boosting (GBM)",
+  "aliases": [
+    "GBM",
+    "gradient boosted decision trees",
+    "GBDT",
+    "MART"
+  ],
+  "moduleId": "ds.ml.gradient-boosting",
+  "family": "ensemble-boosting",
+  "tasks": [
+    "classification",
+    "regression",
+    "ranking"
+  ],
+  "oneLiner": "Adds shallow trees one at a time, each fitted to the negative gradient of the loss of the current ensemble.",
+  "intuition": "Gradient descent where each step is a small tree: every new tree nudges predictions in the direction that most reduces the error.",
+  "howItWorks": "1. Start from a constant prediction F0 (e.g. the mean, or the log-odds of the base rate).\n2. Compute pseudo-residuals $r = -\\partial L/\\partial F$ for every row.\n3. Fit a shallow regression tree to the pseudo-residuals (optionally on a row and column subsample).\n4. Add it with learning rate $\\nu$: $F_m = F_{m-1} + \\nu h_m$.\n5. Repeat until validation loss stops improving (early stopping).",
+  "objective": {
+    "name": "Stagewise loss minimization",
+    "latex": "F_m = F_{m-1} + \\nu\\, \\arg\\min_{h} \\sum_i \\big(r_{im} - h(x_i)\\big)^2, \\quad r_{im} = -\\left.\\frac{\\partial L(y_i,F)}{\\partial F}\\right|_{F_{m-1}(x_i)}",
+    "symbols": [
+      {
+        "symbol": "r_{im}",
+        "meaning": "pseudo-residual of row i at round m"
+      },
+      {
+        "symbol": "h",
+        "meaning": "a shallow regression tree"
+      },
+      {
+        "symbol": "\\nu",
+        "meaning": "learning rate"
+      }
+    ],
+    "intuition": "Each tree approximates the steepest-descent direction for the loss."
+  },
+  "decisionBoundary": "Highly flexible sums of axis-aligned step functions; interaction order limited by tree depth.",
+  "assumptions": [
+    "The loss is differentiable",
+    "Rows are independent for valid early stopping and validation",
+    "Signal can be expressed as a sum of shallow trees"
+  ],
+  "hyperparameters": [
+    {
+      "name": "learning_rate",
+      "effect": "Shrinks each tree's contribution",
+      "whenIncreased": "Fewer trees needed; faster overfitting; usually a worse best score"
+    },
+    {
+      "name": "n_estimators (with early stopping)",
+      "effect": "Number of boosting rounds",
+      "whenIncreased": "Lower bias; eventually overfits"
+    },
+    {
+      "name": "max_depth",
+      "effect": "Interaction order per tree",
+      "whenIncreased": "More complex interactions; higher variance"
+    },
+    {
+      "name": "subsample",
+      "effect": "Fraction of rows per tree",
+      "whenIncreased": "Toward 1.0: less randomness, higher variance"
+    }
+  ],
+  "strengths": [
+    "Usually the most accurate model family on tabular data",
+    "Supports many losses: quantile, Huber, ranking, Poisson, Tweedie",
+    "Captures nonlinearities and interactions automatically",
+    "Fast prediction with shallow trees"
+  ],
+  "weaknesses": [
+    "Overfits with too many rounds; needs early stopping",
+    "Sequential training is harder to parallelize than forests",
+    "Several interacting hyperparameters",
+    "Cannot extrapolate; needs SHAP-style tools to explain"
+  ],
+  "whenToUse": [
+    "Tabular prediction where accuracy matters",
+    "Custom objectives such as quantiles or ranking",
+    "Mixed feature types with nonlinear effects"
+  ],
+  "whenToAvoid": [
+    "Tiny datasets without strong regularization",
+    "Problems that need extrapolation",
+    "When a fully transparent model is mandatory"
+  ],
+  "ratings": {
+    "interpretability": 2,
+    "accuracyOnTabular": 5,
+    "trainingSpeed": 3,
+    "predictionSpeed": 4,
+    "smallDataFriendliness": 3,
+    "highDimensionality": 4,
+    "robustnessToOutliers": 3,
+    "easeOfTuning": 2
+  },
+  "practical": {
+    "needsFeatureScaling": false,
+    "handlesMissingNatively": true,
+    "handlesCategoricalNatively": false,
+    "outputsCalibratedProbabilities": "roughly",
+    "canExtrapolate": false,
+    "trainingComplexity": "About O(n · p) per round with histogram splits; sequential across M rounds",
+    "predictionComplexity": "O(M · depth) per row"
+  },
+  "comparesWith": [
+    {
+      "modelId": "random-forest",
+      "difference": "Forests average independent deep trees to cut variance; boosting adds shallow trees sequentially to cut bias and is usually more accurate when tuned."
+    },
+    {
+      "modelId": "adaboost",
+      "difference": "AdaBoost reweights samples under exponential loss; gradient boosting refits targets under any differentiable loss and is more robust to label noise."
+    },
+    {
+      "modelId": "xgboost",
+      "difference": "XGBoost implements gradient boosting with a regularized second-order objective, sparsity-aware splits and heavy systems engineering."
+    },
+    {
+      "modelId": "logistic-regression",
+      "difference": "Boosting learns interactions automatically and is more accurate; logistic regression is interpretable, calibrated and can extrapolate."
+    }
+  ],
+  "interviewQuestions": [
+    "Explain gradient boosting in your own words.",
+    "Random forest vs gradient boosting?",
+    "What is the role of the learning rate?",
+    "Why does boosting need early stopping?"
+  ],
+  "sourceRefs": [
+    "src.esl",
+    "src.islp",
+    "src.sklearn-docs"
+  ]
+}

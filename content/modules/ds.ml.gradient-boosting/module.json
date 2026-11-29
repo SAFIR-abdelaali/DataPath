@@ -1,0 +1,207 @@
+{
+  "moduleId": "ds.ml.gradient-boosting",
+  "status": "drafted",
+  "definitions": [
+    {
+      "term": "Boosting",
+      "definition": "Building an additive model $F(x) = \\sum_m \\nu\\, h_m(x)$ sequentially, where each new weak learner $h_m$ focuses on what the current ensemble gets wrong.",
+      "plain": "A team of mediocre experts, each hired specifically to fix the previous ones' mistakes.",
+      "related": ["weak learner", "additive model", "bagging"]
+    },
+    {
+      "term": "Weak learner",
+      "definition": "A simple model only slightly better than chance (or than a constant), typically a shallow decision tree or a stump (a depth-1 tree).",
+      "plain": "A rough rule of thumb that is right a bit more often than a coin flip.",
+      "related": ["decision stump", "base learner"]
+    },
+    {
+      "term": "AdaBoost",
+      "definition": "Boosting for classification that reweights training samples after each round, increasing the weight of misclassified ones, and combines learners in a weighted vote. It is equivalent to forward stagewise additive modeling with exponential loss.",
+      "plain": "After each round, the examples the team got wrong are underlined in red for the next expert.",
+      "related": ["exponential loss", "sample weights"]
+    },
+    {
+      "term": "Gradient boosting",
+      "definition": "Boosting for any differentiable loss: each tree is fitted to the negative gradient of the loss with respect to the current predictions (the pseudo-residuals), then added with a small step size.",
+      "plain": "Each new tree learns which way, and how far, to nudge every prediction to reduce the error.",
+      "related": ["pseudo-residuals", "functional gradient descent"]
+    },
+    {
+      "term": "Pseudo-residuals",
+      "definition": "$r_i = -\\partial L(y_i, F(x_i)) / \\partial F(x_i)$. For squared error they equal the ordinary residuals $y_i - F(x_i)$; for log loss they equal $y_i - p_i$.",
+      "plain": "For each example, the direction the prediction should move to reduce the error.",
+      "related": ["gradient", "residual"]
+    },
+    {
+      "term": "Learning rate (shrinkage)",
+      "definition": "The factor $\\nu \\in (0, 1]$ scaling each tree's contribution. Smaller values need more trees but generalize better.",
+      "plain": "Take small steps so no single tree can push predictions too far.",
+      "related": ["n_estimators", "early stopping"]
+    },
+    {
+      "term": "Early stopping",
+      "definition": "Stopping the addition of trees when the validation loss has not improved for a set number of rounds, and keeping the best iteration.",
+      "plain": "Stop hiring experts when the team stops getting better on fresh data.",
+      "related": ["validation set", "overfitting"]
+    },
+    {
+      "term": "Leaf-wise vs level-wise growth",
+      "definition": "Level-wise (depth-wise) growth splits every node at a depth before going deeper. Leaf-wise (best-first) growth always splits the leaf with the largest loss reduction, producing deeper, unbalanced trees.",
+      "plain": "Grow the tree evenly, floor by floor, or always extend whichever branch helps most.",
+      "related": ["LightGBM", "num_leaves", "max_depth"]
+    },
+    {
+      "term": "Ordered target statistics",
+      "definition": "CatBoost's encoding of categorical features: each row's category is replaced by a target average computed only from rows earlier in a random permutation, so a row's own label never leaks into its encoding.",
+      "plain": "Encode a category using only examples the model has 'already seen', never the row's own answer.",
+      "related": ["target encoding", "leakage", "CatBoost"]
+    }
+  ],
+  "formulas": [
+    {
+      "name": "Gradient boosting update",
+      "latex": "r_{im} = -\\left[\\frac{\\partial L(y_i, F(x_i))}{\\partial F(x_i)}\\right]_{F = F_{m-1}}, \\qquad F_m(x) = F_{m-1}(x) + \\nu\\, h_m(x)",
+      "symbols": [
+        { "symbol": "F_{m-1}", "meaning": "the ensemble after m-1 rounds (F_0 is a constant, e.g. the mean)" },
+        { "symbol": "h_m", "meaning": "a small regression tree fitted to the pseudo-residuals r_{im}" },
+        { "symbol": "\\nu", "meaning": "learning rate" }
+      ],
+      "intuition": "Gradient descent where each step is a tree: the tree approximates the direction of steepest descent in prediction space."
+    },
+    {
+      "name": "XGBoost regularized objective",
+      "latex": "\\mathcal{L} = \\sum_i L(y_i, \\hat y_i) + \\sum_m \\Omega(h_m), \\qquad \\Omega(h) = \\gamma T + \\tfrac{1}{2}\\lambda \\sum_{j=1}^{T} w_j^2",
+      "symbols": [
+        { "symbol": "T", "meaning": "number of leaves in a tree" },
+        { "symbol": "w_j", "meaning": "prediction value (weight) of leaf j" },
+        { "symbol": "\\gamma", "meaning": "cost per leaf (minimum gain needed to split)" },
+        { "symbol": "\\lambda", "meaning": "L2 penalty on leaf weights" }
+      ],
+      "intuition": "Fit the data, but every leaf and every large leaf value has a price."
+    },
+    {
+      "name": "XGBoost optimal leaf weight (second-order)",
+      "latex": "w_j^* = -\\frac{G_j}{H_j + \\lambda}, \\qquad \\text{score}_j = \\frac{G_j^2}{H_j + \\lambda}",
+      "symbols": [
+        { "symbol": "G_j", "meaning": "sum of first derivatives (gradients) of the loss over rows in leaf j" },
+        { "symbol": "H_j", "meaning": "sum of second derivatives (Hessians) over rows in leaf j" }
+      ],
+      "intuition": "A Newton step per leaf: gradients say which way to move, Hessians say how far, and λ shrinks the step."
+    }
+  ],
+  "comparisons": [
+    {
+      "title": "Bagging (random forest) vs boosting",
+      "dimensions": ["Tree construction", "Typical trees", "Main error reduced", "More trees", "Tuning effort"],
+      "items": [
+        { "name": "Random forest", "values": ["Independent, parallel", "Deep, unpruned", "Variance", "Never hurts; plateaus", "Low"] },
+        { "name": "Gradient boosting", "values": ["Sequential; each depends on the last", "Shallow (depth 3–8) or limited leaves", "Bias first, variance via shrinkage and subsampling", "Eventually overfits without early stopping", "Moderate to high"] }
+      ],
+      "verdict": "Forests are the forgiving baseline. Boosting with early stopping is usually the accuracy leader on tabular data."
+    },
+    {
+      "title": "AdaBoost vs gradient boosting",
+      "dimensions": ["What adapts each round", "Loss", "Tasks", "Sensitivity to label noise"],
+      "items": [
+        { "name": "AdaBoost", "values": ["Sample weights", "Exponential", "Mainly classification", "High: mislabeled points get ever larger weights"] },
+        { "name": "Gradient boosting", "values": ["Targets (pseudo-residuals)", "Any differentiable loss", "Regression, classification, ranking, quantiles", "Tunable through the loss (e.g. Huber)"] }
+      ],
+      "verdict": "AdaBoost matters historically and conceptually. Gradient boosting generalizes it and is what you use today."
+    },
+    {
+      "title": "XGBoost vs LightGBM vs CatBoost",
+      "dimensions": ["Default tree growth", "Signature ideas", "Categorical features", "Speed profile", "Where it shines"],
+      "items": [
+        { "name": "XGBoost", "values": ["Level-wise (depthwise), histogram splits", "Second-order objective with explicit L1/L2 and leaf-count regularization; sparsity-aware missing-value handling", "Native support via enable_categorical (hist/approx)", "Fast; mature GPU support", "General-purpose default with the broadest ecosystem"] },
+        { "name": "LightGBM", "values": ["Leaf-wise (best-first), num_leaves = 31", "Histogram binning, gradient-based one-side sampling (GOSS), exclusive feature bundling (EFB)", "Native categorical splits", "Often fastest training on large data", "Large datasets and many features; fast iteration"] },
+        { "name": "CatBoost", "values": ["Symmetric (oblivious) trees", "Ordered boosting and ordered target statistics to prevent target leakage", "Best-in-class native handling of high-cardinality categoricals", "Slower training per iteration on CPU; very fast prediction", "Many categorical features; strong defaults with little tuning"] }
+      ],
+      "verdict": "All three are excellent and close in accuracy once tuned. Pick by data shape: lots of categoricals → CatBoost; huge data and speed → LightGBM; ecosystem and general use → XGBoost. Then tune with early stopping."
+    }
+  ],
+  "workedExamples": [
+    {
+      "title": "Two rounds of gradient boosting by hand",
+      "problem": "Data: $x = 1, 2, 3, 4$ and $y = 1, 2, 6, 7$. Squared-error loss, decision stumps, learning rate $\\nu = 0.5$. Run two rounds and track the training MSE.",
+      "solution": "**Round 0.** $F_0 = \\bar y = 4$. Residuals $= (-3, -2, 2, 3)$, MSE $= (9 + 4 + 4 + 9)/4 = 6.5$.\n\n**Round 1.** Fit a stump to the residuals. Split $x \\le 2$ gives leaf means $-2.5$ and $+2.5$ (SSE 1.0, the best available). Add $0.5 \\times$ the stump: $F_1 = (2.75, 2.75, 5.25, 5.25)$. New residuals $(-1.75, -0.75, 0.75, 1.75)$, MSE $= 7.25/4 \\approx 1.81$.\n\n**Round 2.** The best stump is again $x \\le 2$, with leaf means $\\pm 1.25$. Add half: $F_2 = (2.125, 2.125, 5.875, 5.875)$. Residuals $(-1.125, -0.125, 0.125, 1.125)$, MSE $\\approx 0.64$.\n\nTwo lessons. First, the learning rate means each round fixes only half of what the stump found, so progress is gradual and robust. Second, as $F$ approaches the group means (1.5 and 6.5), the $x \\le 2$ split runs out of gain and later stumps switch to $x \\le 1$ and $x \\le 3$ to fix the within-group errors. Each round fixes whatever error is largest."
+    },
+    {
+      "title": "How λ shrinks an XGBoost leaf",
+      "problem": "Rows in a candidate leaf have gradient sum $G = -12$ and Hessian sum $H = 8$. Compute the optimal leaf weight and the leaf's score for $\\lambda = 0$ and $\\lambda = 1$.",
+      "solution": "$w^* = -G/(H + \\lambda)$ and score $= G^2/(H + \\lambda)$.\n- $\\lambda = 0$: $w^* = 12/8 = 1.5$, score $= 144/8 = 18$.\n- $\\lambda = 1$: $w^* = 12/9 \\approx 1.33$, score $= 144/9 = 16$.\n\nThe L2 penalty pulls the leaf value toward zero, and it pulls hardest when $H$ is small, that is, in leaves with few rows or very confident predictions, which are exactly where overfitting lives. A split is made only if the children's combined score beats the parent's by more than $\\gamma$."
+    }
+  ],
+  "pitfalls": [
+    {
+      "title": "Training a fixed large number of rounds without early stopping",
+      "explanation": "Unlike a random forest, boosting keeps reducing *training* loss and eventually fits noise. Hold out a validation set (or use CV), monitor the loss, and stop when it stops improving.",
+      "interviewerSignal": "'More trees can overfit in boosting but not in forests' is one of the most common interview checks."
+    },
+    {
+      "title": "Tuning the learning rate and number of trees separately",
+      "explanation": "They trade off: halving the learning rate needs roughly twice as many trees. Fix a small learning rate (e.g. 0.05 to 0.1), let early stopping choose the number of trees, then tune tree complexity (depth or num_leaves, min child weight) and subsampling.",
+      "interviewerSignal": "Shows a practical tuning workflow rather than grid-searching everything."
+    },
+    {
+      "title": "Copying deep-tree habits from random forests",
+      "explanation": "Boosting works best with *weak* learners (depth 3 to 8, or a limited num_leaves). Deep trees make each round too strong, so the ensemble overfits fast and loses the benefit of small steps.",
+      "interviewerSignal": "Contrasting 'deep trees for forests, shallow trees for boosting' shows understanding of why each works."
+    },
+    {
+      "title": "Naive target encoding of categoricals",
+      "explanation": "Replacing a category with the mean target computed on the full training set leaks each row's own label into its feature. The model looks great in training and fails in production. Use out-of-fold target encoding, CatBoost's ordered statistics, or native categorical support.",
+      "interviewerSignal": "Leakage awareness in feature encoding is a senior signal."
+    },
+    {
+      "title": "Using AdaBoost on data with noisy labels",
+      "explanation": "Exponential loss puts exponentially growing weight on misclassified points, so mislabeled examples come to dominate later rounds. Gradient boosting with log loss or a robust loss degrades far more gracefully.",
+      "interviewerSignal": "Connecting the loss function to robustness is the deeper version of this question."
+    }
+  ],
+  "animations": [
+    {
+      "id": "boosting-residuals",
+      "title": "Each tree fixes what the last ones missed",
+      "teaches": "Gradient boosting fits each new tree to the current residuals (pseudo-residuals) and adds it with a small weight.",
+      "controls": ["Button: add one tree", "Slider: learning rate", "Slider: tree depth (1 to 6)", "Toggle: show residuals / show ensemble"],
+      "frames": [
+        "1-D regression data with a flat line at the mean (F0); residuals drawn as vertical bars.",
+        "A stump fitted to the residuals appears in a lower panel as a step function.",
+        "The step function is scaled by the learning rate and added; the ensemble curve in the top panel moves toward the data and the residual bars shrink.",
+        "Repeated rounds: the curve becomes a finer staircase that tracks the data; training and validation loss curves fall.",
+        "Past the best round, validation loss turns upward while training loss keeps falling, and an early-stopping marker drops at the minimum."
+      ],
+      "takeaway": "Boosting is gradient descent where each step is a small tree, so you must stop before it starts fitting noise.",
+      "reducedMotion": "Static panels for rounds 0, 1, 3 and 50 with their residuals, plus the static train/validation loss curves marked at the early-stopping point."
+    },
+    {
+      "id": "shrinkage-steps",
+      "title": "Big steps or small steps",
+      "teaches": "A smaller learning rate needs more trees but usually reaches a better validation loss.",
+      "controls": ["Choose learning rate: 1.0, 0.3, 0.1, 0.03", "Slider: number of rounds"],
+      "frames": [
+        "Four validation-loss curves vs number of trees, one per learning rate, drawn progressively.",
+        "Learning rate 1.0 drops fast and then rises sharply; 0.03 descends slowly to the lowest minimum.",
+        "Markers show the best iteration for each curve; a small table lists best loss and trees needed."
+      ],
+      "takeaway": "Learning rate and number of trees trade off. Pick a small rate and let early stopping choose the count.",
+      "reducedMotion": "One static chart with all four curves and annotated minima."
+    }
+  ],
+  "furtherReading": [
+    { "title": "The Elements of Statistical Learning, ch. 10: Boosting and Additive Trees", "url": "https://hastie.su.domains/ElemStatLearn/", "sourceId": "src.esl" },
+    { "title": "An Introduction to Statistical Learning, ch. 8.2.3: Boosting", "url": "https://www.statlearning.com/", "sourceId": "src.islp" },
+    { "title": "XGBoost: Introduction to Boosted Trees", "url": "https://xgboost.readthedocs.io/en/stable/tutorials/model.html", "sourceId": "src.xgboost-docs" },
+    { "title": "LightGBM: Features (leaf-wise growth, GOSS, EFB)", "url": "https://lightgbm.readthedocs.io/en/stable/Features.html", "sourceId": "src.lightgbm-docs" },
+    { "title": "CatBoost: Transforming categorical features", "url": "https://catboost.ai/docs/en/concepts/algorithm-main-stages_cat-to-numberic", "sourceId": "src.catboost-docs" },
+    { "title": "scikit-learn: Gradient boosting", "url": "https://scikit-learn.org/stable/modules/ensemble.html#gradient-boosting", "sourceId": "src.sklearn-docs" }
+  ],
+  "sources": ["src.esl", "src.islp", "src.xgboost-docs", "src.lightgbm-docs", "src.catboost-docs", "src.sklearn-docs", "src.xgboost-paper", "src.lightgbm-paper", "src.catboost-paper"],
+  "versionNotes": [
+    { "tool": "XGBoost", "version": "3.4", "checkedAt": "2026-11-29", "note": "grow_policy defaults to depthwise; native categoricals via enable_categorical with hist/approx tree methods." },
+    { "tool": "LightGBM", "version": "4.7.0", "checkedAt": "2026-11-29", "note": "num_leaves defaults to 31, max_depth to -1 (unlimited); leaf-wise growth." },
+    { "tool": "CatBoost", "version": "1.2.10", "checkedAt": "2026-11-29", "note": "Symmetric trees by default; ordered target statistics for categorical features." }
+  ],
+  "needsReview": [],
+  "lastReviewedAt": "2026-11-29"
+}

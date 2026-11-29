@@ -625,5 +625,71 @@
     "accessedAt": "2026-11-29",
     "trust": "Peer-reviewed original source for the generative-vs-discriminative sample-efficiency result.",
     "usage": "facts"
+  },
+  {
+    "id": "src.xgboost-docs",
+    "title": "XGBoost Documentation",
+    "url": "https://xgboost.readthedocs.io/en/stable/",
+    "publisher": "XGBoost developers (DMLC)",
+    "type": "official-docs",
+    "license": "Apache-2.0",
+    "accessedAt": "2026-11-29",
+    "trust": "Official docs for the XGBoost library, including the boosted-trees tutorial and parameter reference.",
+    "usage": "facts"
+  },
+  {
+    "id": "src.lightgbm-docs",
+    "title": "LightGBM Documentation",
+    "url": "https://lightgbm.readthedocs.io/en/stable/",
+    "publisher": "Microsoft / LightGBM developers",
+    "type": "official-docs",
+    "license": "MIT",
+    "accessedAt": "2026-11-29",
+    "trust": "Official docs for LightGBM features and parameters.",
+    "usage": "facts"
+  },
+  {
+    "id": "src.catboost-docs",
+    "title": "CatBoost Documentation",
+    "url": "https://catboost.ai/docs/en/",
+    "publisher": "Yandex / CatBoost developers",
+    "type": "official-docs",
+    "license": "Apache-2.0",
+    "accessedAt": "2026-11-29",
+    "trust": "Official docs for CatBoost algorithms and categorical handling.",
+    "usage": "facts"
+  },
+  {
+    "id": "src.xgboost-paper",
+    "title": "Chen & Guestrin (2016): XGBoost: A Scalable Tree Boosting System",
+    "url": "https://arxiv.org/abs/1603.02754",
+    "publisher": "KDD 2016 / arXiv",
+    "type": "paper",
+    "license": "arXiv (link only)",
+    "accessedAt": "2026-11-29",
+    "trust": "Original XGBoost paper: regularized objective, second-order splits, sparsity-aware algorithm.",
+    "usage": "facts"
+  },
+  {
+    "id": "src.lightgbm-paper",
+    "title": "Ke et al. (2017): LightGBM: A Highly Efficient Gradient Boosting Decision Tree",
+    "url": "https://proceedings.neurips.cc/paper/2017/hash/6449f44a102fde848669bdd9eb6b76fa-Abstract.html",
+    "publisher": "NeurIPS 2017",
+    "type": "paper",
+    "license": "Paper (link only)",
+    "accessedAt": "2026-11-29",
+    "trust": "Original LightGBM paper: GOSS and EFB.",
+    "usage": "facts"
+  },
+  {
+    "id": "src.catboost-paper",
+    "title": "Prokhorenkova et al. (2018): CatBoost: unbiased boosting with categorical features",
+    "url": "https://arxiv.org/abs/1706.09516",
+    "publisher": "NeurIPS 2018 / arXiv",
+    "type": "paper",
+    "license": "arXiv (link only)",
+    "accessedAt": "2026-11-29",
+    "trust": "Original CatBoost paper: ordered boosting and ordered target statistics.",
+    "usage": "facts"
   }
 ]

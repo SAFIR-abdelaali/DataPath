@@ -2131,7 +2131,7 @@
         "catboost"
       ],
       "batch": 1,
-      "status": "planned"
+      "status": "drafted"
     },
     {
       "id": "ds.ml.eval-classification",
