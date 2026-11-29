@@ -1,0 +1,139 @@
+[
+  {
+    "id": "ds.ml.gradient-boosting.q01",
+    "moduleId": "ds.ml.gradient-boosting",
+    "type": "single",
+    "stem": "In gradient boosting with **squared-error loss**, what is each new tree trained to predict?",
+    "options": [
+      { "id": "a", "text": "The original target $y$", "isCorrect": false, "explanation": "That would make every tree learn the same thing. Boosting trains each tree on what the ensemble still gets wrong." },
+      { "id": "b", "text": "The residuals $y - F_{m-1}(x)$ of the current ensemble", "isCorrect": true, "explanation": "For squared error, the negative gradient with respect to the prediction is exactly the residual, so each tree models the remaining error." },
+      { "id": "c", "text": "The sample weights from the previous round", "isCorrect": false, "explanation": "Reweighting samples is AdaBoost's mechanism. Gradient boosting changes the *targets*, not the weights." },
+      { "id": "d", "text": "The average of the previous trees' predictions", "isCorrect": false, "explanation": "Averaging describes bagging and random forests, not sequential error correction." }
+    ],
+    "explanation": "Gradient boosting fits each tree to the pseudo-residuals $-\\partial L/\\partial F$. Under squared error these are the ordinary residuals.",
+    "difficulty": 1,
+    "tags": ["gradient-boosting", "pseudo-residuals", "definitions"],
+    "estimatedSeconds": 30,
+    "sourceRefs": ["src.esl", "src.islp"]
+  },
+  {
+    "id": "ds.ml.gradient-boosting.q02",
+    "moduleId": "ds.ml.gradient-boosting",
+    "type": "single",
+    "stem": "Training loss keeps falling as you add boosting rounds, but validation loss bottoms out at round 420 and then rises. What should you do?",
+    "options": [
+      { "id": "a", "text": "Keep all rounds; boosting cannot overfit by adding trees", "isCorrect": false, "explanation": "That is true of random forests, not boosting. Each round lowers training loss and eventually fits noise." },
+      { "id": "b", "text": "Use early stopping and keep the model at about round 420", "isCorrect": true, "explanation": "The validation minimum marks the best bias-variance balance. Early stopping keeps that iteration automatically." },
+      { "id": "c", "text": "Increase the learning rate so it converges faster", "isCorrect": false, "explanation": "A larger learning rate usually reaches a worse minimum sooner and overfits faster." },
+      { "id": "d", "text": "Make the trees deeper", "isCorrect": false, "explanation": "Deeper trees make each round stronger and typically speed up overfitting." }
+    ],
+    "explanation": "Rising validation loss with falling training loss is overfitting. In boosting, early stopping on held-out data is the standard way to choose the number of trees.",
+    "difficulty": 2,
+    "tags": ["gradient-boosting", "early-stopping", "overfitting"],
+    "estimatedSeconds": 45,
+    "sourceRefs": ["src.esl", "src.xgboost-docs"]
+  },
+  {
+    "id": "ds.ml.gradient-boosting.q03",
+    "moduleId": "ds.ml.gradient-boosting",
+    "type": "single",
+    "stem": "You cut the learning rate from 0.3 to 0.03. With early stopping enabled, what do you expect?",
+    "options": [
+      { "id": "a", "text": "About the same number of trees and a worse validation score", "isCorrect": false, "explanation": "Smaller steps need *more* trees to reach the same fit, and usually reach a better minimum." },
+      { "id": "b", "text": "Many more trees (roughly 10× as many) and usually an equal or slightly better validation score", "isCorrect": true, "explanation": "Learning rate and number of trees trade off almost inversely. Smaller steps tend to generalize better, at the cost of training time." },
+      { "id": "c", "text": "Far fewer trees because each one is more accurate", "isCorrect": false, "explanation": "The learning rate scales each tree's contribution down. It does not make trees more accurate." },
+      { "id": "d", "text": "Training fails to converge", "isCorrect": false, "explanation": "A small learning rate converges slowly, but it converges. Large rates are the ones that cause trouble." }
+    ],
+    "explanation": "Shrinkage is a regularizer: smaller steps need more rounds and tend to give better generalization. Fix a small rate and let early stopping choose the number of trees.",
+    "difficulty": 2,
+    "tags": ["gradient-boosting", "learning-rate", "hyperparameters"],
+    "estimatedSeconds": 45,
+    "sourceRefs": ["src.esl", "src.sklearn-docs"]
+  },
+  {
+    "id": "ds.ml.gradient-boosting.q04",
+    "moduleId": "ds.ml.gradient-boosting",
+    "type": "multi",
+    "stem": "Which statements correctly contrast random forests and gradient boosting? Select all that apply.",
+    "options": [
+      { "id": "a", "text": "Forest trees are built independently; boosting trees are built sequentially", "isCorrect": true, "explanation": "Forests parallelize across trees. Each boosting tree depends on the ensemble before it." },
+      { "id": "b", "text": "Forests mainly reduce variance; boosting mainly reduces bias", "isCorrect": true, "explanation": "Averaging deep trees cuts variance. Adding shallow corrective trees builds up flexibility, cutting bias." },
+      { "id": "c", "text": "Both typically use deep, unpruned trees", "isCorrect": false, "explanation": "Forests use deep trees. Boosting uses shallow ones (depth 3–8) so that each round stays a weak step." },
+      { "id": "d", "text": "Adding trees can overfit boosting but not a random forest", "isCorrect": true, "explanation": "Boosting keeps lowering training loss and eventually fits noise. A forest's test error plateaus as trees are added." }
+    ],
+    "explanation": "Forest: parallel, deep trees, variance reduction, plateaus. Boosting: sequential, shallow trees, bias reduction, needs early stopping.",
+    "difficulty": 3,
+    "tags": ["gradient-boosting", "random-forest", "comparison"],
+    "estimatedSeconds": 75,
+    "sourceRefs": ["src.esl", "src.islp"]
+  },
+  {
+    "id": "ds.ml.gradient-boosting.q05",
+    "moduleId": "ds.ml.gradient-boosting",
+    "type": "single",
+    "stem": "About 5% of the labels in your classification data are known to be wrong. Why is AdaBoost a risky choice here?",
+    "options": [
+      { "id": "a", "text": "AdaBoost cannot use decision stumps", "isCorrect": false, "explanation": "Stumps are AdaBoost's classic weak learner." },
+      { "id": "b", "text": "Its exponential loss gives misclassified points exponentially growing weight, so mislabeled examples come to dominate later rounds", "isCorrect": true, "explanation": "A mislabeled point stays 'misclassified' no matter what, so its weight keeps growing, and later learners twist themselves to fit it." },
+      { "id": "c", "text": "AdaBoost averages trees, which spreads the noise", "isCorrect": false, "explanation": "AdaBoost uses a weighted sequential vote, not bagging-style averaging." },
+      { "id": "d", "text": "AdaBoost requires numeric labels", "isCorrect": false, "explanation": "AdaBoost is designed for classification labels." }
+    ],
+    "explanation": "The loss function determines robustness. Gradient boosting with log loss or a robust loss degrades far more gracefully under label noise than AdaBoost's exponential loss.",
+    "difficulty": 3,
+    "tags": ["adaboost", "label-noise", "loss-functions"],
+    "estimatedSeconds": 60,
+    "sourceRefs": ["src.esl", "src.sklearn-docs"]
+  },
+  {
+    "id": "ds.ml.gradient-boosting.q06",
+    "moduleId": "ds.ml.gradient-boosting",
+    "type": "single",
+    "stem": "LightGBM with default settings overfits badly on a 3,000-row dataset, while depth-limited XGBoost does fine. What is the most likely reason?",
+    "options": [
+      { "id": "a", "text": "LightGBM does not support early stopping", "isCorrect": false, "explanation": "LightGBM supports early stopping. The problem lies in how its trees grow." },
+      { "id": "b", "text": "LightGBM grows trees leaf-wise, which can produce deep, lopsided trees that fit small datasets too closely unless num_leaves and min_data_in_leaf are constrained", "isCorrect": true, "explanation": "Best-first growth keeps splitting the most promising leaf, reaching great depth on some branches. On small data that becomes memorization." },
+      { "id": "c", "text": "LightGBM uses a larger default learning rate than XGBoost", "isCorrect": false, "explanation": "Default learning rates are in the same range (0.1 vs 0.3), and that does not explain the specific small-data overfitting behavior." },
+      { "id": "d", "text": "LightGBM cannot handle numeric features", "isCorrect": false, "explanation": "It handles numeric features through histogram binning." }
+    ],
+    "explanation": "Leaf-wise growth is efficient on large data but needs constraints on small data: lower num_leaves, raise min_data_in_leaf, optionally cap max_depth.",
+    "difficulty": 4,
+    "tags": ["lightgbm", "leaf-wise", "overfitting", "small-data"],
+    "estimatedSeconds": 60,
+    "sourceRefs": ["src.lightgbm-docs", "src.lightgbm-paper"]
+  },
+  {
+    "id": "ds.ml.gradient-boosting.q07",
+    "moduleId": "ds.ml.gradient-boosting",
+    "type": "single",
+    "stem": "Your data has 12 high-cardinality categorical features (merchant ID, city, device model). A teammate target-encodes each category with its mean label over the full training set, then trains XGBoost. Validation looks great, but production is much worse. What happened, and what is a principled fix?",
+    "options": [
+      { "id": "a", "text": "XGBoost cannot use categorical features; switch to linear regression", "isCorrect": false, "explanation": "XGBoost supports categoricals natively, and the issue is the encoding, not the model family." },
+      { "id": "b", "text": "Each row's own label leaked into its encoded feature; use out-of-fold target encoding, or CatBoost's ordered target statistics", "isCorrect": true, "explanation": "Means computed with the row's own label are slightly optimistic, and extremely so for rare categories. CatBoost encodes each row using only rows earlier in a random permutation, which avoids the leak by design." },
+      { "id": "c", "text": "The learning rate was too low", "isCorrect": false, "explanation": "The learning rate cannot explain a gap between validation and production caused by leaky features." },
+      { "id": "d", "text": "High-cardinality features always have to be dropped", "isCorrect": false, "explanation": "These features are often very predictive. They need a leak-free encoding, not removal." }
+    ],
+    "explanation": "Naive target encoding leaks labels, especially for rare categories. Leak-free alternatives: out-of-fold encoding, CatBoost's ordered statistics, or native categorical handling.",
+    "difficulty": 4,
+    "tags": ["catboost", "target-encoding", "leakage", "categorical-features"],
+    "estimatedSeconds": 75,
+    "sourceRefs": ["src.catboost-paper", "src.catboost-docs"]
+  },
+  {
+    "id": "ds.ml.gradient-boosting.q08",
+    "moduleId": "ds.ml.gradient-boosting",
+    "type": "ordering",
+    "stem": "Order these steps into a sensible, efficient tuning workflow for a gradient-boosted model.",
+    "options": [
+      { "id": "a", "text": "Tune tree complexity (max_depth or num_leaves, min child weight or leaf size)", "isCorrect": true, "explanation": "Tree complexity controls interaction order and variance. Tune it once early stopping makes the number of trees automatic." },
+      { "id": "b", "text": "Fix a small-to-moderate learning rate (e.g. 0.05–0.1) and turn on early stopping against a validation set", "isCorrect": true, "explanation": "This comes first: it removes the number of trees as a separate knob and protects every later experiment from overfitting." },
+      { "id": "c", "text": "Lower the learning rate further and retrain with early stopping for the final model", "isCorrect": true, "explanation": "This comes last. Once other settings are fixed, smaller steps with more trees often add a final increment of accuracy." },
+      { "id": "d", "text": "Tune row and column subsampling, then L1/L2 and minimum-gain regularization", "isCorrect": true, "explanation": "These are finer variance controls and make the most sense after tree complexity is roughly set." }
+    ],
+    "correctOrder": ["b", "a", "d", "c"],
+    "explanation": "Early stopping first (so trees are chosen automatically), then structure (depth or leaves), then randomness and penalties, then a final lower learning rate. This avoids searching all knobs jointly.",
+    "difficulty": 3,
+    "tags": ["gradient-boosting", "tuning", "workflow"],
+    "estimatedSeconds": 90,
+    "sourceRefs": ["src.xgboost-docs", "src.lightgbm-docs"]
+  }
+]

@@ -1,0 +1,134 @@
+{
+  "paradigm": "supervised",
+  "type": "non-parametric",
+  "approach": "discriminative",
+  "needsReview": [],
+  "id": "lightgbm",
+  "name": "LightGBM",
+  "aliases": [
+    "Light Gradient Boosting Machine"
+  ],
+  "moduleId": "ds.ml.gradient-boosting",
+  "family": "ensemble-boosting",
+  "tasks": [
+    "classification",
+    "regression",
+    "ranking"
+  ],
+  "oneLiner": "Histogram-based gradient boosting with leaf-wise tree growth, GOSS sampling and feature bundling, built for speed.",
+  "intuition": "Always grow the branch that helps most, and skip work on rows the model already predicts well.",
+  "howItWorks": "1. Bin features into histograms.\n2. Grow each tree leaf-wise: repeatedly split the leaf with the largest gain until num_leaves is reached.\n3. GOSS keeps all rows with large gradients and samples rows with small gradients (reweighted) to save compute.\n4. EFB bundles mutually exclusive sparse features.\n5. Add trees with the learning rate; stop early on validation loss.",
+  "objective": {
+    "name": "Leaf-wise split selection",
+    "latex": "\\max_{\\ell,\\, j,\\, t}\\; \\mathrm{Gain}(\\ell, j, t) \\quad \\text{subject to } \\#\\text{leaves} \\le \\mathrm{num\\_leaves}",
+    "symbols": [
+      {
+        "symbol": "\\ell",
+        "meaning": "a current leaf"
+      },
+      {
+        "symbol": "j, t",
+        "meaning": "feature and histogram-bin threshold"
+      },
+      {
+        "symbol": "\\mathrm{num\\_leaves}",
+        "meaning": "the main complexity control (default 31)"
+      }
+    ],
+    "intuition": "Spend the split budget wherever it reduces the loss most."
+  },
+  "decisionBoundary": "Sum of axis-aligned step functions from deep, possibly lopsided trees.",
+  "assumptions": [
+    "Enough data to support leaf-wise growth without overfitting",
+    "A differentiable loss"
+  ],
+  "hyperparameters": [
+    {
+      "name": "num_leaves",
+      "effect": "Main tree complexity control (default 31)",
+      "whenIncreased": "More expressive trees; higher overfitting risk"
+    },
+    {
+      "name": "min_data_in_leaf",
+      "effect": "Minimum rows per leaf",
+      "whenIncreased": "More conservative trees; key on small data"
+    },
+    {
+      "name": "max_depth",
+      "effect": "Optional depth cap (default unlimited)",
+      "whenIncreased": "Allows deeper, lopsided trees"
+    },
+    {
+      "name": "learning_rate",
+      "effect": "Step size",
+      "whenIncreased": "Fewer rounds; faster overfitting"
+    },
+    {
+      "name": "feature_fraction / bagging_fraction",
+      "effect": "Column and row subsampling",
+      "whenIncreased": "Less randomness"
+    }
+  ],
+  "strengths": [
+    "Often the fastest training on large datasets",
+    "Low memory through histogram binning",
+    "Native categorical splits and missing-value handling",
+    "Accuracy on par with XGBoost and CatBoost"
+  ],
+  "weaknesses": [
+    "Leaf-wise growth overfits small data unless constrained",
+    "Many interacting hyperparameters",
+    "Cannot extrapolate"
+  ],
+  "whenToUse": [
+    "Large tabular datasets with many features",
+    "Fast iteration and tight training budgets",
+    "Ranking (LambdaRank objective)"
+  ],
+  "whenToAvoid": [
+    "Very small datasets with default settings",
+    "Extrapolation tasks"
+  ],
+  "ratings": {
+    "interpretability": 2,
+    "accuracyOnTabular": 5,
+    "trainingSpeed": 5,
+    "predictionSpeed": 4,
+    "smallDataFriendliness": 2,
+    "highDimensionality": 5,
+    "robustnessToOutliers": 3,
+    "easeOfTuning": 2
+  },
+  "practical": {
+    "needsFeatureScaling": false,
+    "handlesMissingNatively": true,
+    "handlesCategoricalNatively": true,
+    "outputsCalibratedProbabilities": "roughly",
+    "canExtrapolate": false,
+    "trainingComplexity": "About O(n + bins · p) per round with histograms, reduced further by GOSS and EFB",
+    "predictionComplexity": "O(M · depth) per row"
+  },
+  "comparesWith": [
+    {
+      "modelId": "xgboost",
+      "difference": "XGBoost grows level-wise by default and is often more robust on small data; LightGBM is usually faster on large data."
+    },
+    {
+      "modelId": "catboost",
+      "difference": "CatBoost's ordered statistics handle categoricals with less leakage risk; LightGBM trains faster per iteration."
+    },
+    {
+      "modelId": "gradient-boosting",
+      "difference": "Same algorithm family, with leaf-wise growth and sampling tricks for speed."
+    }
+  ],
+  "interviewQuestions": [
+    "What is leaf-wise growth, and what is its risk?",
+    "What are GOSS and EFB?",
+    "Which parameters would you tune first in LightGBM?"
+  ],
+  "sourceRefs": [
+    "src.lightgbm-paper",
+    "src.lightgbm-docs"
+  ]
+}

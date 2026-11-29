@@ -1,0 +1,115 @@
+{
+  "paradigm": "supervised",
+  "type": "non-parametric",
+  "approach": "discriminative",
+  "needsReview": [],
+  "id": "adaboost",
+  "name": "AdaBoost",
+  "aliases": [
+    "Adaptive Boosting",
+    "discrete AdaBoost",
+    "SAMME (multiclass)"
+  ],
+  "moduleId": "ds.ml.gradient-boosting",
+  "family": "ensemble-boosting",
+  "tasks": [
+    "classification",
+    "regression"
+  ],
+  "oneLiner": "Trains weak learners in sequence, upweighting misclassified examples each round, and combines them by weighted vote.",
+  "intuition": "After each round, the examples the team got wrong are highlighted for the next expert, and more accurate experts get bigger votes.",
+  "howItWorks": "1. Give all rows equal weight.\n2. Fit a weak learner (often a stump) to the weighted data.\n3. Compute its weighted error and its vote weight (higher for more accurate learners).\n4. Increase the weights of misclassified rows, decrease the rest, and renormalize.\n5. Repeat; predict by the sign of the weighted vote.",
+  "objective": {
+    "name": "Exponential loss (stagewise)",
+    "latex": "\\min_{F} \\sum_i \\exp\\!\\big(-y_i F(x_i)\\big), \\quad y_i \\in \\{-1, +1\\}",
+    "symbols": [
+      {
+        "symbol": "F",
+        "meaning": "weighted sum of weak learners"
+      },
+      {
+        "symbol": "y_i F(x_i)",
+        "meaning": "margin: positive when correct"
+      }
+    ],
+    "intuition": "Confidently wrong predictions are penalized exponentially, which is what drives the reweighting."
+  },
+  "decisionBoundary": "Weighted combination of simple boundaries (axis-aligned for stumps).",
+  "assumptions": [
+    "Labels are mostly correct",
+    "Weak learners do better than chance on the weighted data"
+  ],
+  "hyperparameters": [
+    {
+      "name": "n_estimators",
+      "effect": "Number of weak learners",
+      "whenIncreased": "Lower bias; can overfit noisy data"
+    },
+    {
+      "name": "learning_rate",
+      "effect": "Shrinks each learner's vote",
+      "whenIncreased": "Fewer learners needed; less regularization"
+    },
+    {
+      "name": "estimator depth",
+      "effect": "Strength of each weak learner",
+      "whenIncreased": "Stronger learners; faster overfitting"
+    }
+  ],
+  "strengths": [
+    "Simple, with few hyperparameters",
+    "Turns very weak learners into a strong classifier",
+    "Historically important; links boosting to additive models"
+  ],
+  "weaknesses": [
+    "Very sensitive to label noise and outliers (exponential loss)",
+    "Usually less accurate than modern gradient boosting",
+    "Sequential training"
+  ],
+  "whenToUse": [
+    "Clean labels with simple weak learners",
+    "Teaching and understanding boosting"
+  ],
+  "whenToAvoid": [
+    "Noisy labels or many outliers",
+    "When modern gradient boosting libraries are available for the same task"
+  ],
+  "ratings": {
+    "interpretability": 2,
+    "accuracyOnTabular": 3,
+    "trainingSpeed": 3,
+    "predictionSpeed": 4,
+    "smallDataFriendliness": 3,
+    "highDimensionality": 3,
+    "robustnessToOutliers": 1,
+    "easeOfTuning": 4
+  },
+  "practical": {
+    "needsFeatureScaling": false,
+    "handlesMissingNatively": false,
+    "handlesCategoricalNatively": false,
+    "outputsCalibratedProbabilities": "no",
+    "canExtrapolate": false,
+    "trainingComplexity": "O(M · cost of one weak learner)",
+    "predictionComplexity": "O(M · depth) per row"
+  },
+  "comparesWith": [
+    {
+      "modelId": "gradient-boosting",
+      "difference": "Gradient boosting generalizes AdaBoost to any differentiable loss and is far more robust to label noise."
+    },
+    {
+      "modelId": "random-forest",
+      "difference": "Forests average independent deep trees and tolerate noise; AdaBoost reweights sequentially and is noise-sensitive."
+    }
+  ],
+  "interviewQuestions": [
+    "How does AdaBoost reweight samples?",
+    "Why is AdaBoost sensitive to noisy labels?",
+    "How is AdaBoost related to gradient boosting?"
+  ],
+  "sourceRefs": [
+    "src.esl",
+    "src.sklearn-docs"
+  ]
+}

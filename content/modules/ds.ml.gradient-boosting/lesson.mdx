@@ -1,0 +1,214 @@
+---
+moduleId: ds.ml.gradient-boosting
+title: "Boosting: AdaBoost, GBM, XGBoost, LightGBM, CatBoost"
+readingMinutes: 28
+updatedAt: "2026-11-29"
+---
+
+## The model that wins on tables
+
+Ask what wins on structured, tabular data (transactions, user features, sensor logs) and the honest
+answer for the past decade has usually been **gradient-boosted decision trees**. Industry fraud,
+ranking, risk and forecasting systems run on them, and so do many winning competition entries.
+Interviewers know this, so they probe boosting harder than almost any other model. How does it differ
+from a random forest? Why does it overfit when a forest doesn't? What do the learning rate and depth
+do? And how do XGBoost, LightGBM and CatBoost actually differ?
+
+## The core idea: a team that learns from its mistakes
+
+A random forest builds many *strong*, deep trees **independently** and averages them to cut
+variance. Boosting does the opposite: it builds many *weak*, shallow trees **sequentially**, and
+each new tree is trained specifically on what the current team gets wrong.
+
+$$
+F_M(x) = F_0 + \nu\,h_1(x) + \nu\,h_2(x) + \dots + \nu\,h_M(x)
+$$
+
+Each $h_m$ is a small tree, $\nu$ is a learning rate, and $F_0$ is a constant starting guess. Because
+every tree corrects its predecessors, boosting attacks **bias**: it can turn a pile of stumps into a
+highly flexible model.
+
+## AdaBoost: the original
+
+AdaBoost (adaptive boosting, mid-1990s) made boosting practical for classification:
+
+1. Start with equal weights on all training examples.
+2. Fit a weak learner (often a stump) to the weighted data.
+3. **Increase the weights** of the examples it got wrong, and decrease the others.
+4. Give the learner a vote proportional to how accurate it was.
+5. Repeat, then predict by weighted vote.
+
+Later, AdaBoost was shown to be equivalent to building an additive model stagewise under
+**exponential loss**. That reframing opened the door to gradient boosting, and it explains
+AdaBoost's main weakness: exponential loss grows very fast for badly misclassified points, so
+**mislabeled examples get enormous weight** and can take over later rounds. AdaBoost is worth
+knowing for history and for interviews. In practice, gradient boosting replaced it.
+
+## Gradient boosting: gradient descent, one tree at a time
+
+Gradient boosting generalizes the idea to **any differentiable loss**. Think of the vector of current
+predictions $F(x_1), \dots, F(x_n)$ as parameters. To reduce the loss, move each prediction in the
+direction of the negative gradient:
+
+$$
+r_{im} = -\frac{\partial L(y_i, F(x_i))}{\partial F(x_i)}
+$$
+
+These $r_{im}$ are **pseudo-residuals**. We cannot just add the gradient vector, because we need a
+model that works on *new* $x$. So we **fit a small regression tree to the pseudo-residuals** and add
+a shrunken copy of it:
+
+$$
+F_m(x) = F_{m-1}(x) + \nu\,h_m(x)
+$$
+
+That is gradient descent in function space, with trees as the steps.
+
+<Animation id="boosting-residuals" />
+
+The pseudo-residuals depend on the loss, which is what makes gradient boosting so flexible:
+
+| Loss | Pseudo-residual | Use |
+|---|---|---|
+| Squared error | $y - F(x)$, the ordinary residual | Regression on the mean |
+| Absolute error | $\operatorname{sign}(y - F(x))$ | Median regression; robust to outliers |
+| Huber | residual, clipped beyond δ | Robust regression |
+| Log loss | $y - p$ | Binary classification |
+| Quantile (pinball) | asymmetric sign | Prediction intervals, P90 forecasts |
+| Ranking losses (e.g. LambdaMART) | pairwise or listwise gradients | Search and recommendation ranking |
+
+The worked example runs two rounds by hand. Watch how each stump targets the largest remaining
+error, and how the learning rate makes progress deliberately partial.
+
+## The three knobs that matter most
+
+**1. Learning rate $\nu$ and number of trees $M$.** These trade off directly: smaller steps need more
+trees. Small steps generalize better because no single tree can push predictions too far. The
+reliable workflow is to fix a small learning rate (0.05 to 0.1, lower if you can afford it) and let
+**early stopping** pick $M$.
+
+<Animation id="shrinkage-steps" />
+
+**2. Tree complexity**: `max_depth` (level-wise libraries) or `num_leaves` (LightGBM), plus a minimum
+leaf size or minimum Hessian weight. Depth caps the order of interactions each tree can express:
+depth 1 (stumps) gives an additive model with no interactions, and depth 6 allows six-way
+interactions. Boosting wants *weak* learners: depth 3 to 8 is typical. Deep trees make each round too
+strong and overfit quickly.
+
+**3. Randomness: row and column subsampling.** Training each tree on a random 50 to 80% of rows
+(*stochastic* gradient boosting) and of columns reduces variance and correlation between trees, the
+same lesson as random forests, borrowed.
+
+Then come explicit regularizers: L2 or L1 penalties on leaf values (`lambda`, `alpha`), a minimum gain
+to split (`gamma` or `min_split_gain`), and constraints such as **monotonicity** (for example,
+"predicted risk must not decrease as debt rises"), which all three major libraries support.
+
+## Why boosting overfits when forests don't
+
+Every boosting round lowers *training* loss, so given enough rounds the model starts fitting noise and
+validation loss turns upward. Forests only average more independent estimates, which cannot add
+variance. That asymmetry is behind the most common boosting interview question, and it is why
+**early stopping on a validation set is not optional** for boosting. It is part of the algorithm in
+practice.
+
+## Modern libraries: what XGBoost, LightGBM and CatBoost each added
+
+All three are gradient-boosted trees. Their differences lie in how trees are grown, how splits are
+found, and how categorical features are handled.
+
+### XGBoost: regularized, second-order boosting
+
+- **Regularized objective**: loss plus $\gamma T + \frac{1}{2}\lambda\sum_j w_j^2$, which charges for
+  every leaf and for large leaf values.
+- **Second-order (Newton) steps**: uses gradients *and* Hessians, giving closed-form leaf values
+  $w^* = -G/(H + \lambda)$ and an exact split-gain formula. The worked example shows λ shrinking a leaf.
+- **Sparsity-aware splits**: learns a default direction for missing values at every split, so NaNs
+  are handled natively.
+- **Histogram-based split finding** by default in recent versions, level-wise (`depthwise`) growth,
+  and mature GPU support. Native categorical support via `enable_categorical`.
+
+### LightGBM: built for speed on big data
+
+- **Leaf-wise (best-first) growth**: always splits the leaf with the largest gain, controlled by
+  `num_leaves` (default 31) rather than depth. It reaches lower loss with fewer splits, but can grow
+  deep, lopsided trees that **overfit small datasets**. Constrain `num_leaves`, `min_data_in_leaf`
+  and optionally `max_depth`.
+- **Histogram binning** of features for fast split search.
+- **GOSS** (gradient-based one-side sampling): keeps all rows with large gradients (poorly fitted)
+  and samples the rest, saving compute where the model is already right.
+- **EFB** (exclusive feature bundling): merges sparse features that are rarely non-zero together,
+  shrinking the effective feature count.
+- Native categorical splits.
+
+### CatBoost: categorical features without leakage
+
+- **Ordered target statistics**: encodes each categorical value using target averages computed only
+  from rows *earlier* in a random permutation, so a row's own label never leaks into its encoding.
+  This makes it excellent with many high-cardinality categoricals.
+- **Ordered boosting**: applies the same "never use your own label" idea to the residuals, reducing a
+  subtle bias the authors call *prediction shift*.
+- **Symmetric (oblivious) trees**: every node at a given depth uses the same split. They are less
+  flexible per tree, but strongly regularizing and very fast at prediction time.
+- Strong defaults, so it often needs the least tuning.
+
+### Choosing among them
+
+<ModelCompare ids={["xgboost", "lightgbm", "catboost", "gradient-boosting", "adaboost", "random-forest"]} />
+
+Once tuned, they usually land within a small margin of each other. The data decides more than the
+brand: **many categoricals → CatBoost; very large data or tight training budgets → LightGBM;
+general-purpose with the widest ecosystem → XGBoost**. scikit-learn's `HistGradientBoosting*` models
+are a solid dependency-free option built on the same histogram ideas.
+
+## Boosting next to everything else
+
+- **Versus random forests**: sequential vs parallel, bias vs variance, tuned vs forgiving. Boosting
+  usually wins on accuracy, and forests win on robustness and time-to-good-result.
+- **Versus linear and logistic models**: boosting learns interactions and thresholds automatically
+  and is usually more accurate, but it cannot extrapolate and needs explanation tools (SHAP).
+  Monotonic constraints and shallow trees can recover some auditability.
+- **Versus neural networks on tables**: on typical tabular data, well-tuned boosted trees remain
+  extremely hard to beat and need far less tuning and compute. Deep learning wins when the data is
+  images, text, audio or very large and rich in structure. The architecture-choice module goes deeper.
+
+### When to use it
+
+- Almost any **tabular** supervised problem where accuracy matters.
+- Mixed feature types, missing values, nonlinear effects and interactions.
+- Custom objectives: quantiles, ranking, Poisson or Tweedie targets for counts and insurance claims.
+
+### When to avoid or be careful
+
+- **Very small datasets**: boosting can overfit. Regularize heavily, or prefer simpler models.
+- **Extrapolation**: like all tree models, predictions stay inside the training target range.
+- **Noisy labels with AdaBoost**: use gradient boosting with a robust loss instead.
+- **Strict interpretability**: consider monotone-constrained shallow boosting, a GAM-style model, or
+  a scorecard.
+
+## The interview angle
+
+"Explain gradient boosting" → an additive model of shallow trees built sequentially. Each tree fits
+the negative gradient of the loss (the residuals for squared error) and is added with a small
+learning rate. It reduces bias, needs early stopping because it can overfit with more rounds, and is
+controlled by learning rate, tree complexity and subsampling.
+
+Follow-ups to expect:
+
+- *Random forest vs gradient boosting?* Parallel vs sequential, variance vs bias, deep vs shallow
+  trees, no-overfit-with-more-trees vs needs early stopping.
+- *What does the learning rate do?* It shrinks each tree's contribution. Smaller means more trees and
+  usually better generalization.
+- *XGBoost vs LightGBM vs CatBoost?* Second-order regularized objective; leaf-wise growth with GOSS
+  and EFB; ordered target statistics and symmetric trees.
+- *How would you tune it?* Fix a small learning rate, early-stop the number of trees, tune depth or
+  leaves and minimum child weight, then subsampling, then regularization.
+- *Why is AdaBoost sensitive to noise?* Exponential loss gives misclassified points exponentially
+  growing weight.
+
+## Summary
+
+- Boosting adds weak learners in sequence, each fixing the current ensemble's errors, so it reduces bias.
+- Gradient boosting fits each tree to the negative gradient of any differentiable loss: gradient descent in function space.
+- Learning rate × number of trees is a trade-off. Use a small rate plus early stopping.
+- Shallow trees, subsampling and leaf penalties control variance. More rounds eventually overfit.
+- XGBoost (regularized second-order), LightGBM (leaf-wise, GOSS, EFB, speed) and CatBoost (ordered categorical handling, symmetric trees) differ mainly in engineering choices that suit different data.

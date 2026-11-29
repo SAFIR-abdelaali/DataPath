@@ -1,0 +1,141 @@
+{
+  "paradigm": "supervised",
+  "type": "non-parametric",
+  "approach": "discriminative",
+  "needsReview": [],
+  "id": "xgboost",
+  "name": "XGBoost",
+  "aliases": [
+    "eXtreme Gradient Boosting"
+  ],
+  "moduleId": "ds.ml.gradient-boosting",
+  "family": "ensemble-boosting",
+  "tasks": [
+    "classification",
+    "regression",
+    "ranking"
+  ],
+  "oneLiner": "Gradient-boosted trees with a regularized second-order objective, sparsity-aware splits and highly optimized training.",
+  "intuition": "Gradient boosting that takes a Newton step in every leaf and charges a price for every leaf and every large leaf value.",
+  "howItWorks": "1. Each round, compute the gradient $g_i$ and Hessian $h_i$ of the loss for every row.\n2. Grow a tree level-wise (the default) with histogram split finding; score each split with the gain formula from the G and H sums, minus $\\gamma$.\n3. Set leaf weights $w^* = -G/(H + \\lambda)$.\n4. Learn a default branch for missing values at every split.\n5. Add the tree with the learning rate (eta); stop early on validation loss.",
+  "objective": {
+    "name": "Regularized objective",
+    "latex": "\\sum_i L(y_i,\\hat y_i) + \\sum_m \\Big(\\gamma T_m + \\tfrac{1}{2}\\lambda\\lVert w_m\\rVert_2^2 + \\alpha \\lVert w_m\\rVert_1\\Big)",
+    "symbols": [
+      {
+        "symbol": "T_m",
+        "meaning": "number of leaves in tree m"
+      },
+      {
+        "symbol": "w_m",
+        "meaning": "leaf weights of tree m"
+      },
+      {
+        "symbol": "\\gamma, \\lambda, \\alpha",
+        "meaning": "leaf cost, L2 penalty and L1 penalty"
+      }
+    ],
+    "intuition": "Fit the loss while paying for complexity explicitly."
+  },
+  "decisionBoundary": "Sum of axis-aligned step functions from balanced, depth-limited trees.",
+  "assumptions": [
+    "A twice-differentiable loss (or a suitable approximation)",
+    "Independent rows for validation and early stopping"
+  ],
+  "hyperparameters": [
+    {
+      "name": "eta (learning_rate)",
+      "effect": "Step size",
+      "whenIncreased": "Fewer rounds; faster overfitting"
+    },
+    {
+      "name": "max_depth",
+      "effect": "Tree depth (default growth is depthwise)",
+      "whenIncreased": "Higher-order interactions; higher variance"
+    },
+    {
+      "name": "min_child_weight",
+      "effect": "Minimum Hessian sum per leaf",
+      "whenIncreased": "More conservative splits"
+    },
+    {
+      "name": "subsample / colsample_bytree",
+      "effect": "Row and column sampling",
+      "whenIncreased": "Toward 1.0: less randomness"
+    },
+    {
+      "name": "lambda / alpha / gamma",
+      "effect": "L2, L1 and split-cost regularization",
+      "whenIncreased": "Simpler trees and smaller leaf values"
+    }
+  ],
+  "strengths": [
+    "Top-tier tabular accuracy with a mature, widely deployed ecosystem",
+    "Explicit regularization and second-order splits",
+    "Native missing-value handling; native categoricals with the hist/approx methods",
+    "Fast CPU and GPU training; monotonic and interaction constraints"
+  ],
+  "weaknesses": [
+    "Many hyperparameters",
+    "Needs early stopping",
+    "Level-wise growth can be slower than LightGBM on very large data",
+    "Cannot extrapolate"
+  ],
+  "whenToUse": [
+    "General-purpose tabular modeling",
+    "Production systems that need a mature, well-supported library",
+    "Ranking and custom objectives"
+  ],
+  "whenToAvoid": [
+    "Tiny datasets without regularization",
+    "Extrapolation tasks",
+    "Strict interpretability requirements without constraints"
+  ],
+  "ratings": {
+    "interpretability": 2,
+    "accuracyOnTabular": 5,
+    "trainingSpeed": 4,
+    "predictionSpeed": 4,
+    "smallDataFriendliness": 3,
+    "highDimensionality": 4,
+    "robustnessToOutliers": 3,
+    "easeOfTuning": 2
+  },
+  "practical": {
+    "needsFeatureScaling": false,
+    "handlesMissingNatively": true,
+    "handlesCategoricalNatively": true,
+    "outputsCalibratedProbabilities": "roughly",
+    "canExtrapolate": false,
+    "trainingComplexity": "About O(n · p) per round with histograms; parallel within each tree",
+    "predictionComplexity": "O(M · depth) per row"
+  },
+  "comparesWith": [
+    {
+      "modelId": "lightgbm",
+      "difference": "LightGBM grows leaf-wise and uses GOSS and EFB, often training faster on large data but overfitting small data more easily."
+    },
+    {
+      "modelId": "catboost",
+      "difference": "CatBoost handles high-cardinality categoricals with ordered target statistics and uses symmetric trees, often needing less tuning."
+    },
+    {
+      "modelId": "gradient-boosting",
+      "difference": "Same core algorithm; XGBoost adds second-order steps, explicit regularization and systems optimizations."
+    },
+    {
+      "modelId": "random-forest",
+      "difference": "Usually more accurate after tuning; forests are more forgiving with default settings."
+    }
+  ],
+  "interviewQuestions": [
+    "What makes XGBoost different from classic gradient boosting?",
+    "What do lambda, gamma and min_child_weight do?",
+    "How does XGBoost handle missing values?"
+  ],
+  "sourceRefs": [
+    "src.xgboost-paper",
+    "src.xgboost-docs",
+    "src.esl"
+  ]
+}
