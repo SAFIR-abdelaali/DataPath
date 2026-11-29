@@ -59,6 +59,7 @@
     "d3-scale": "^4.0.3",
     "d3-shape": "^3.2.1",
     "gray-matter": "^4.0.3",
+    "hast-util-to-html": "^9.0.7",
     "katex": "^0.19.1",
     "lucide-react": "^1.84.0",
     "motion": "^14.14.0",
