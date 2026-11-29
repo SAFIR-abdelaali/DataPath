@@ -1,0 +1,184 @@
+{
+  "moduleId": "ds.ml.decision-trees",
+  "status": "drafted",
+  "definitions": [
+    {
+      "term": "Decision tree",
+      "definition": "A model that recursively splits the feature space with simple rules (e.g. $x_j \\le t$) and predicts with a constant in each resulting region (leaf): the majority class or the mean target.",
+      "plain": "A flowchart of yes/no questions that ends in an answer.",
+      "related": ["CART", "leaf", "recursive partitioning"]
+    },
+    {
+      "term": "CART",
+      "definition": "Classification and Regression Trees: the standard algorithm that grows binary trees greedily, choosing at each node the split that most reduces impurity, then optionally prunes.",
+      "plain": "The usual recipe: at every step, ask the single best yes/no question available.",
+      "related": ["greedy algorithm", "pruning"]
+    },
+    {
+      "term": "Impurity",
+      "definition": "A measure of how mixed a node's targets are. Classification uses Gini or entropy; regression uses variance (mean squared error) around the node mean.",
+      "plain": "How messy a group is: zero when everyone in it has the same answer.",
+      "related": ["Gini impurity", "entropy"]
+    },
+    {
+      "term": "Gini impurity",
+      "definition": "$G = 1 - \\sum_k p_k^2$, the probability that two samples drawn at random (with replacement) from the node belong to different classes.",
+      "plain": "Pick two items from the group at random: how likely are they to disagree?",
+      "related": ["entropy", "impurity"]
+    },
+    {
+      "term": "Entropy",
+      "definition": "$H = -\\sum_k p_k \\log_2 p_k$, the expected number of bits needed to encode a sample's class; 0 for a pure node, 1 bit for a 50/50 binary node.",
+      "plain": "How surprised you'd be, on average, by the class of an item from the group.",
+      "related": ["information gain", "cross-entropy"]
+    },
+    {
+      "term": "Information gain",
+      "definition": "Parent impurity minus the size-weighted impurity of the children produced by a split. CART picks the split with the largest gain.",
+      "plain": "How much less messy the groups get after asking the question.",
+      "related": ["Gini decrease", "split criterion"]
+    },
+    {
+      "term": "Pruning",
+      "definition": "Reducing a fully grown tree to prevent overfitting. Cost-complexity pruning minimizes $R(T) + \\alpha|T|$, trading training error $R(T)$ against the number of leaves $|T|$.",
+      "plain": "Cut off branches that only memorize quirks of the training data.",
+      "related": ["max_depth", "min_samples_leaf", "ccp_alpha"]
+    },
+    {
+      "term": "Axis-aligned split",
+      "definition": "A split on a single feature at a threshold, giving a boundary perpendicular to that feature's axis. Trees built from them carve space into rectangles.",
+      "plain": "Each question looks at one feature at a time, so boundaries are made of horizontal and vertical walls.",
+      "related": ["oblique tree", "staircase boundary"]
+    }
+  ],
+  "formulas": [
+    {
+      "name": "Gini impurity and entropy",
+      "latex": "G(m) = 1 - \\sum_{k=1}^{K} p_{mk}^2, \\qquad H(m) = -\\sum_{k=1}^{K} p_{mk}\\log_2 p_{mk}",
+      "symbols": [
+        { "symbol": "m", "meaning": "a node" },
+        { "symbol": "p_{mk}", "meaning": "share of node m's samples that belong to class k" },
+        { "symbol": "K", "meaning": "number of classes" }
+      ],
+      "intuition": "Both are 0 for a pure node and largest when classes are evenly mixed; they almost always pick the same splits."
+    },
+    {
+      "name": "Split score",
+      "latex": "\\Delta = I(\\text{parent}) - \\frac{n_L}{n} I(L) - \\frac{n_R}{n} I(R)",
+      "symbols": [
+        { "symbol": "I", "meaning": "impurity (Gini, entropy or variance)" },
+        { "symbol": "n_L, n_R", "meaning": "number of samples in the left and right children" }
+      ],
+      "intuition": "A good split makes both children purer, with bigger children counting more."
+    },
+    {
+      "name": "Cost-complexity pruning",
+      "latex": "R_\\alpha(T) = R(T) + \\alpha |T|",
+      "symbols": [
+        { "symbol": "R(T)", "meaning": "training error (misclassification or squared error) of tree T" },
+        { "symbol": "|T|", "meaning": "number of leaves" },
+        { "symbol": "\\alpha", "meaning": "price per leaf, chosen by cross-validation" }
+      ],
+      "intuition": "Each extra leaf must buy at least α in error reduction to be kept."
+    }
+  ],
+  "comparisons": [
+    {
+      "title": "Gini vs entropy vs misclassification rate as split criteria",
+      "dimensions": ["Binary range", "Computation", "Sensitivity to purity changes", "Typical use"],
+      "items": [
+        { "name": "Gini", "values": ["0 to 0.5", "No logarithm", "Smooth", "Default in CART and scikit-learn"] },
+        { "name": "Entropy", "values": ["0 to 1 bit", "Logarithm", "Smooth; slightly favors balanced splits", "ID3/C4.5 lineage"] },
+        { "name": "Misclassification rate", "values": ["0 to 0.5", "Trivial", "Insensitive: many splits tie", "Used for pruning, not growing"] }
+      ],
+      "verdict": "Gini and entropy rarely produce meaningfully different trees. Tuning depth and leaf size matters far more."
+    },
+    {
+      "title": "Ways to control tree complexity",
+      "dimensions": ["What it limits", "Style", "Effect"],
+      "items": [
+        { "name": "max_depth", "values": ["Number of questions in any path", "Pre-pruning", "Strong, coarse control of interactions"] },
+        { "name": "min_samples_leaf", "values": ["Smallest leaf size", "Pre-pruning", "Smooths predictions; reliable leaf estimates"] },
+        { "name": "min_impurity_decrease", "values": ["Smallest allowed gain", "Pre-pruning", "Stops low-value splits"] },
+        { "name": "ccp_alpha", "values": ["Leaves vs error trade-off", "Post-pruning", "Finds a good subtree of a fully grown tree"] }
+      ],
+      "verdict": "Pre-pruning is fast but can stop before a split that looked weak would have enabled a strong one. Post-pruning avoids that. In ensembles, trees are usually grown deep (forests) or kept shallow (boosting) instead of pruned."
+    }
+  ],
+  "workedExamples": [
+    {
+      "title": "Scoring two candidate splits",
+      "problem": "A node has 10 customers: 5 churned (C), 5 stayed (S). Split A sends 4 customers (4C, 0S) left and 6 (1C, 5S) right. Split B sends 5 (3C, 2S) left and 5 (2C, 3S) right. Which split does CART choose with Gini? Check with entropy.",
+      "solution": "Parent Gini: $1 - 0.5^2 - 0.5^2 = 0.5$.\n\nSplit A:\n- Left (4C, 0S): Gini 0.\n- Right (1C, 5S): $1 - (1/6)^2 - (5/6)^2 = 1 - 0.028 - 0.694 = 0.278$.\n- Weighted: $0.4 \\times 0 + 0.6 \\times 0.278 = 0.167$, so the decrease is $0.5 - 0.167 = 0.333$.\n\nSplit B:\n- Each side (3/2 mix): $1 - 0.36 - 0.16 = 0.48$.\n- Weighted: 0.48, so the decrease is only 0.02.\n\nCART picks A. With entropy: parent = 1 bit. A's right child $= -(1/6)\\log_2(1/6) - (5/6)\\log_2(5/6) \\approx 0.431 + 0.219 = 0.650$, weighted $0.6 \\times 0.650 = 0.390$, so the information gain is 0.61 bits. B: each child $\\approx 0.971$ bits, gain $\\approx 0.029$. Same winner, as is usual."
+    },
+    {
+      "title": "Why a tree needs many splits for a diagonal boundary",
+      "problem": "Two classes are separated by the line $x_2 = x_1$ on the unit square. How does a depth-limited tree approximate it, and what does that imply?",
+      "solution": "Each split is a vertical or horizontal wall, so the tree approximates the diagonal with a staircase. A depth-$d$ tree has at most $2^d$ leaves, so the staircase gets finer only as depth grows, and every step costs data. A logistic regression on $(x_1, x_2)$ captures this boundary exactly with three parameters. The lesson: trees excel at thresholds and interactions but are inefficient for smooth, oblique boundaries. Adding a feature such as $x_2 - x_1$ fixes it in one split."
+    }
+  ],
+  "pitfalls": [
+    {
+      "title": "Thinking trees need scaled or normalized features",
+      "explanation": "Splits depend only on the ordering of a feature's values, so any monotonic transform (scaling, log) leaves the tree unchanged. Scaling is wasted effort for trees.",
+      "interviewerSignal": "Knowing which models are scale-invariant shows mechanical understanding."
+    },
+    {
+      "title": "Reading one tree's structure as stable truth",
+      "explanation": "Trees have high variance. A small change in the data can change the top split and therefore the whole tree. Interpret a single tree as one plausible explanation, not the explanation.",
+      "interviewerSignal": "Linking instability to why ensembles exist is an expected connection."
+    },
+    {
+      "title": "Trusting impurity-based feature importance blindly",
+      "explanation": "Mean decrease in impurity is computed on training data and favors features with many possible split points (continuous or high-cardinality). Prefer permutation importance on held-out data, or SHAP.",
+      "interviewerSignal": "A senior candidate mentions the bias without being asked."
+    },
+    {
+      "title": "Expecting a regression tree to extrapolate",
+      "explanation": "Each leaf predicts the mean of its training targets, so predictions are piecewise constant and flat beyond the training range.",
+      "interviewerSignal": "Separates people who know the output form from people who know the name."
+    }
+  ],
+  "animations": [
+    {
+      "id": "tree-splits",
+      "title": "Growing a tree, one split at a time",
+      "teaches": "Each split is the threshold on one feature that most reduces impurity, and recursion carves space into rectangles.",
+      "controls": ["Drag the candidate threshold along either axis", "Toggle Gini / entropy", "Button: let CART pick the best split", "Button: split the next node"],
+      "frames": [
+        "2-D scatter of two classes with an empty tree diagram beside it.",
+        "A vertical line sweeps across x1; below it, an impurity-decrease curve is traced, and the peak is marked.",
+        "The same sweep happens along x2; the higher of the two peaks wins and the plane splits; a root node appears in the diagram.",
+        "Each half is split recursively; matching rectangles and tree nodes highlight together on hover.",
+        "Leaves are shaded with their predicted class and purity."
+      ],
+      "takeaway": "A tree is a greedy sequence of best single-feature questions, and its boundary is made of rectangles.",
+      "reducedMotion": "Static sequence: impurity curves for both axes at the root, then the partitioned plane next to its tree."
+    },
+    {
+      "id": "tree-depth-overfit",
+      "title": "Too shallow, just right, too deep",
+      "teaches": "Depth controls a tree's bias-variance trade-off, and deep trees memorize noise.",
+      "controls": ["Slider: max_depth from 1 to 20", "Button: resample the training data", "Toggle train/test points"],
+      "frames": [
+        "Noisy 2-D data with decision regions for depth 1 (a single wall).",
+        "Increasing depth shows regions fitting the true pattern; train and test accuracy curves update side by side.",
+        "Past the sweet spot, tiny rectangles wrap single noisy points; training accuracy hits 100% while test accuracy falls.",
+        "Pressing 'resample' at high depth makes the regions jump around wildly, showing the variance; at low depth they barely change."
+      ],
+      "takeaway": "Deep trees have low bias and very high variance, which is exactly what bagging and random forests fix.",
+      "reducedMotion": "Three static region maps (depth 2, 5, 15) and a static train/test accuracy chart."
+    }
+  ],
+  "furtherReading": [
+    { "title": "An Introduction to Statistical Learning, ch. 8: Tree-Based Methods", "url": "https://www.statlearning.com/", "sourceId": "src.islp" },
+    { "title": "The Elements of Statistical Learning, ch. 9.2", "url": "https://hastie.su.domains/ElemStatLearn/", "sourceId": "src.esl" },
+    { "title": "scikit-learn: Decision Trees", "url": "https://scikit-learn.org/stable/modules/tree.html", "sourceId": "src.sklearn-docs" }
+  ],
+  "sources": ["src.islp", "src.esl", "src.sklearn-docs"],
+  "versionNotes": [
+    { "tool": "scikit-learn", "version": "1.9.1", "checkedAt": "2026-11-29", "note": "Trees accept NaN natively (since 1.3); categorical features still need encoding. Default criterion is 'gini'." }
+  ],
+  "needsReview": [],
+  "lastReviewedAt": "2026-11-29"
+}

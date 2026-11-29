@@ -1,0 +1,159 @@
+---
+moduleId: ds.ml.decision-trees
+title: Decision Trees
+readingMinutes: 20
+updatedAt: "2026-11-29"
+---
+
+## Twenty questions, learned from data
+
+A decision tree predicts the way a doctor might triage: *Is the fever above 39 °C? If yes, is the
+patient over 65?* Each question looks at one feature and a threshold, each answer sends you down a
+branch, and each branch ends in a leaf that gives a prediction. A classification leaf predicts the
+majority class (and class proportions as probabilities). A regression leaf predicts the mean target
+of the training samples that landed there.
+
+Trees matter far beyond their own accuracy. **Random forests and gradient boosting, the
+best-performing models on most tabular data, are built entirely from trees.** Understanding a single
+tree's mechanics, and its weaknesses, is what makes those ensembles make sense.
+
+## How a tree is grown
+
+The standard algorithm, CART, grows the tree top-down and greedily:
+
+1. At the current node, consider every feature and every threshold between observed values.
+2. Score each candidate split by how much it reduces **impurity**.
+3. Take the best split and send the samples left or right.
+4. Repeat on each child until a stopping rule fires (pure node, minimum size, maximum depth).
+
+<Animation id="tree-splits" />
+
+### Impurity: measuring how mixed a node is
+
+For classification, with $p_k$ the share of class $k$ in a node:
+
+- **Gini impurity** $G = 1 - \sum_k p_k^2$: the chance that two random samples from the node disagree.
+- **Entropy** $H = -\sum_k p_k \log_2 p_k$: the average surprise, in bits, about a sample's class.
+
+Both are zero for a pure node and largest for an even mix. A split's quality is the parent's impurity
+minus the **size-weighted** impurity of its children. With entropy that difference is called
+*information gain*. The worked example scores two splits by hand. The split that isolates a pure group
+wins easily, and Gini and entropy agree, which is the typical outcome. **The choice between them
+rarely matters.** Depth and leaf-size settings matter far more.
+
+For regression, impurity is the **variance** (mean squared error) of the targets in the node, so the
+best split is the one that most reduces squared error. A regression tree is a piecewise-constant
+function.
+
+### Greedy, not optimal
+
+CART picks the best split *now* without looking ahead. Finding the globally best tree of a given size
+is computationally intractable in general, so greedy search is the practical compromise. The
+consequence: a split that looks useless alone but would enable a great split below it can be missed.
+XOR-like patterns are the textbook case, where neither feature alone reduces impurity.
+
+## What trees are good at, mechanically
+
+**Interactions for free.** A path such as "income > 80k, then age < 30" is an interaction between
+income and age. Trees discover these automatically, while linear models need them hand-built.
+
+**Thresholds and non-monotonic effects.** A jump in risk at 65 is one split. A U-shaped effect is two.
+
+**Scale invariance.** Splits depend only on the *order* of values, so standardizing, taking logs or
+any other monotonic transform changes nothing. Outliers in the *features* barely matter: an extreme
+value simply lands on one side of a threshold.
+
+**Mixed data.** Numeric and (encoded) categorical features sit side by side, and modern scikit-learn
+trees accept missing values natively by learning which branch missing values should follow.
+
+## What trees are bad at
+
+**Smooth or oblique boundaries.** Every split is perpendicular to one axis, so a diagonal boundary
+becomes a staircase that needs many leaves (and much data) to approximate. A linear model would need
+three parameters. A constructed feature such as $x_2 - x_1$ turns the staircase into one split.
+
+**Extrapolation.** Leaves predict averages of training targets, so beyond the training range a
+regression tree is flat.
+
+**Variance: the big one.** Grown deep, a tree can fit the training data perfectly, one leaf per
+quirk. Change a few samples and the top split may change, and with it the entire tree below.
+
+<Animation id="tree-depth-overfit" />
+
+This high variance is not an incidental flaw. It is the *reason* tree ensembles work so well: deep
+trees are low-bias, high-variance building blocks, and averaging many of them (random forests) or
+adding up many shallow ones (boosting) controls the variance.
+
+## Controlling complexity
+
+- **Pre-pruning (stopping rules)**: `max_depth`, `min_samples_leaf`, `min_samples_split`,
+  `min_impurity_decrease`, `max_leaf_nodes`. They are fast and simple, but may stop just before a
+  split that would have paid off.
+- **Post-pruning**: grow the full tree, then collapse branches that do not earn their keep.
+  *Cost-complexity pruning* minimizes $R(T) + \alpha|T|$. Each leaf must reduce training error by at
+  least $\alpha$, and $\alpha$ is chosen by cross-validation.
+
+`min_samples_leaf` deserves special mention. It guarantees every prediction is an average over
+enough samples to be reliable, which matters a lot for probability estimates.
+
+## Interpreting a tree, honestly
+
+A shallow tree is about the most explainable model there is: you can print it on one page and follow
+any prediction by hand. Two cautions apply.
+
+- **One tree is one plausible story.** Because of its variance, a tree fitted to a bootstrap sample
+  of the same data may tell a different story. Do not over-read the top split.
+- **Impurity-based importance is biased.** Summing impurity decreases per feature (scikit-learn's
+  `feature_importances_`) is computed on training data and favors features with many candidate
+  thresholds, such as continuous or high-cardinality columns. Even a random ID column can look
+  important. Use **permutation importance on held-out data** or SHAP values instead. The
+  interpretability module goes deeper.
+
+## Trees next to other models
+
+<ModelCompare ids={["decision-tree", "random-forest", "gradient-boosting", "logistic-regression", "knn"]} />
+
+- **Versus linear models**: trees find interactions and thresholds without help and ignore scaling,
+  but they handle smooth or additive structure poorly, cannot extrapolate, and are unstable. Linear
+  models are the reverse.
+- **Versus kNN**: both predict locally, but a tree *learns* which features define the neighborhood
+  and ignores irrelevant ones. kNN treats every feature as equally relevant to the distance.
+- **Versus forests and boosting**: a single tree trades accuracy for readability. Ensembles
+  trade readability for accuracy.
+
+### When to use a single tree
+
+- You need a model a non-technical audience can **read and verify** (policy rules, triage, eligibility).
+- **Exploration**: a quick shallow tree shows which features and thresholds matter.
+- As a **teaching device** or to distill a complex model into rules (a surrogate tree, with the
+  caveat that it is an approximation).
+
+### When not to
+
+- When accuracy matters most. A forest or a boosted model will almost always beat a single tree.
+- Smooth, additive relationships or the need to extrapolate.
+- When stability of the explanation across data refreshes matters.
+
+## The interview angle
+
+"How does a decision tree decide where to split?" → for each feature and threshold, compute the
+weighted impurity of the children (Gini or entropy for classification, variance for regression) and
+greedily take the largest reduction. Recurse, and control depth with stopping rules or
+cost-complexity pruning.
+
+Expected follow-ups:
+
+- *Why do trees overfit, and how do you stop it?* Unlimited depth lets them memorize. Use depth and
+  leaf limits, pruning, or ensembles.
+- *Do trees need feature scaling?* No. Splits depend only on order.
+- *Gini or entropy?* Nearly identical in practice. Gini is cheaper and is the default.
+- *Why are single trees unstable, and why does that make ensembles work?* High variance, and
+  averaging cancels variance. This is the bridge to random forests.
+
+## Summary
+
+- A tree is a greedy sequence of single-feature threshold questions ending in constant predictions.
+- Splits maximize impurity reduction: Gini or entropy for classes, variance for numbers.
+- Trees handle interactions, thresholds, mixed types and unscaled features naturally.
+- They struggle with oblique or smooth boundaries, cannot extrapolate, and have very high variance.
+- That variance is exactly what random forests and boosting are built to tame.

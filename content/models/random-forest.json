@@ -1,0 +1,82 @@
+{
+  "id": "random-forest",
+  "name": "Random Forest",
+  "aliases": ["RF", "random decision forest"],
+  "moduleId": "ds.ml.random-forests",
+  "family": "ensemble-bagging",
+  "tasks": ["classification", "regression"],
+  "paradigm": "supervised",
+  "type": "non-parametric",
+  "approach": "discriminative",
+  "oneLiner": "Averages many deep decision trees trained on bootstrap samples with random feature subsets at each split.",
+  "intuition": "A crowd of independent, slightly different experts. Their individual mistakes cancel out, and making them think differently (random features) cancels more.",
+  "howItWorks": "1. Draw B bootstrap samples of the rows.\n2. On each, grow a deep tree; at every split consider only `max_features` random features.\n3. Predict by averaging (regression) or by averaging class probabilities or voting (classification).\n4. Use out-of-bag rows for a free validation estimate.",
+  "decisionBoundary": "Smooth-ish averages of many axis-aligned partitions; flexible and nonlinear.",
+  "assumptions": [
+    "The target can be approximated by averaging piecewise-constant tree predictions",
+    "Rows are independent (bootstrap and OOB estimates assume it)"
+  ],
+  "hyperparameters": [
+    { "name": "max_features", "effect": "Features considered per split", "whenIncreased": "Trees become stronger but more correlated; at 'all features' it is plain bagging" },
+    { "name": "n_estimators", "effect": "Number of trees", "whenIncreased": "Lower variance up to a plateau; never causes overfitting; costs compute" },
+    { "name": "min_samples_leaf", "effect": "Minimum leaf size", "whenIncreased": "Smoother predictions; helps with noisy targets and probabilities" },
+    { "name": "max_depth", "effect": "Tree depth limit", "whenIncreased": "Lower bias, higher variance per tree (usually left unlimited)" }
+  ],
+  "strengths": [
+    "Strong accuracy with almost no tuning",
+    "Does not overfit by adding trees; free OOB error estimate",
+    "Parallel training; no scaling needed; robust to feature outliers",
+    "Captures nonlinearities and interactions; accepts missing values in scikit-learn"
+  ],
+  "weaknesses": [
+    "Cannot extrapolate beyond training targets",
+    "Hard to interpret as a whole",
+    "Large models and slower predictions than linear models",
+    "Probabilities often need calibration; usually slightly below tuned boosting"
+  ],
+  "whenToUse": [
+    "First strong baseline on tabular data",
+    "Noisy data with many features of mixed relevance",
+    "When tuning time is short and robustness matters"
+  ],
+  "whenToAvoid": [
+    "Extrapolation or strict interpretability requirements",
+    "Tight latency or memory budgets",
+    "Very high-dimensional sparse data such as text"
+  ],
+  "ratings": {
+    "interpretability": 2,
+    "accuracyOnTabular": 4,
+    "trainingSpeed": 3,
+    "predictionSpeed": 3,
+    "smallDataFriendliness": 4,
+    "highDimensionality": 4,
+    "robustnessToOutliers": 4,
+    "easeOfTuning": 5
+  },
+  "practical": {
+    "needsFeatureScaling": false,
+    "handlesMissingNatively": true,
+    "handlesCategoricalNatively": false,
+    "outputsCalibratedProbabilities": "roughly",
+    "canExtrapolate": false,
+    "trainingComplexity": "About O(B · m · n log n) for B trees and m candidate features per split; parallel across trees",
+    "predictionComplexity": "O(B · depth) per row"
+  },
+  "comparesWith": [
+    { "modelId": "decision-tree", "difference": "Averaging many decorrelated trees trades the single tree's readability for much lower variance." },
+    { "modelId": "gradient-boosting", "difference": "Forests build independent deep trees in parallel to cut variance. Boosting builds shallow trees in sequence to cut bias, and is usually more accurate but more sensitive to tuning." },
+    { "modelId": "xgboost", "difference": "XGBoost is a regularized, highly optimized boosting library. It usually beats a forest after tuning with early stopping, with more knobs to get wrong." },
+    { "modelId": "logistic-regression", "difference": "Forests capture interactions automatically but cannot extrapolate and are harder to explain." },
+    { "modelId": "knn", "difference": "Forests learn which features define similarity; kNN uses a fixed metric over all features." }
+  ],
+  "interviewQuestions": [
+    "How does a random forest differ from bagging?",
+    "Why does random feature selection help?",
+    "Can adding trees make a random forest overfit?",
+    "What is out-of-bag error?",
+    "Random forest vs gradient boosting: when would you pick each?"
+  ],
+  "sourceRefs": ["src.islp", "src.esl", "src.sklearn-docs"],
+  "needsReview": []
+}

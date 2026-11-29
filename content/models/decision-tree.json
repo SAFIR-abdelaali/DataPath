@@ -1,0 +1,90 @@
+{
+  "id": "decision-tree",
+  "name": "Decision Tree (CART)",
+  "aliases": ["CART", "classification tree", "regression tree"],
+  "moduleId": "ds.ml.decision-trees",
+  "family": "tree",
+  "tasks": ["classification", "regression"],
+  "paradigm": "supervised",
+  "type": "non-parametric",
+  "approach": "discriminative",
+  "oneLiner": "Recursively splits the data with single-feature threshold questions and predicts a constant in each leaf.",
+  "intuition": "A learned flowchart of yes/no questions that carves feature space into rectangles.",
+  "howItWorks": "1. At each node, evaluate every feature and threshold.\n2. Choose the split with the largest weighted impurity reduction (Gini or entropy for classes, variance for numbers).\n3. Recurse on the children until a stopping rule fires.\n4. Optionally post-prune with cost-complexity pruning.\n5. Predict the leaf's majority class or mean target.",
+  "objective": {
+    "name": "Greedy impurity reduction",
+    "latex": "\\max_{j, t} \\; I(m) - \\tfrac{n_L}{n_m} I(L_{j,t}) - \\tfrac{n_R}{n_m} I(R_{j,t})",
+    "symbols": [
+      { "symbol": "j, t", "meaning": "feature and threshold of a candidate split" },
+      { "symbol": "I", "meaning": "impurity of a node" }
+    ],
+    "intuition": "Pick the one question that most cleans up the groups right now."
+  },
+  "decisionBoundary": "Axis-aligned, piecewise-constant regions (rectangles); staircase approximations of oblique boundaries.",
+  "assumptions": [
+    "The target can be approximated by piecewise-constant regions",
+    "Useful structure can be found greedily, one split at a time"
+  ],
+  "hyperparameters": [
+    { "name": "max_depth", "effect": "Maximum number of questions on any path", "whenIncreased": "More interactions captured; higher variance" },
+    { "name": "min_samples_leaf", "effect": "Minimum samples per leaf", "whenIncreased": "Smoother, more reliable predictions; higher bias" },
+    { "name": "ccp_alpha", "effect": "Cost-complexity pruning strength", "whenIncreased": "Smaller tree; lower variance, higher bias" },
+    { "name": "criterion", "effect": "Gini, entropy (log loss) or squared error", "whenIncreased": "n/a; rarely changes results much" }
+  ],
+  "strengths": [
+    "Easy to read and explain when shallow",
+    "Captures interactions and thresholds automatically",
+    "Invariant to feature scaling and monotonic transforms",
+    "Handles mixed feature types; scikit-learn trees accept missing values"
+  ],
+  "weaknesses": [
+    "Very high variance: small data changes can reshape the tree",
+    "Inefficient for smooth or oblique boundaries",
+    "Cannot extrapolate beyond the training targets",
+    "Usually less accurate than tree ensembles"
+  ],
+  "whenToUse": [
+    "When a non-technical audience must read and verify the rules",
+    "Quick exploration of which features and thresholds matter",
+    "As a surrogate to summarize a complex model (approximately)"
+  ],
+  "whenToAvoid": [
+    "When predictive accuracy is the priority (use a forest or boosting)",
+    "Smooth additive relationships or when extrapolation is needed",
+    "When the explanation must stay stable across data refreshes"
+  ],
+  "ratings": {
+    "interpretability": 5,
+    "accuracyOnTabular": 2,
+    "trainingSpeed": 4,
+    "predictionSpeed": 5,
+    "smallDataFriendliness": 3,
+    "highDimensionality": 3,
+    "robustnessToOutliers": 4,
+    "easeOfTuning": 4
+  },
+  "practical": {
+    "needsFeatureScaling": false,
+    "handlesMissingNatively": true,
+    "handlesCategoricalNatively": false,
+    "outputsCalibratedProbabilities": "no",
+    "canExtrapolate": false,
+    "trainingComplexity": "About O(p n log n) for a balanced tree with presorting",
+    "predictionComplexity": "O(depth) per row"
+  },
+  "comparesWith": [
+    { "modelId": "random-forest", "difference": "A forest averages many decorrelated deep trees, trading readability for much lower variance and higher accuracy." },
+    { "modelId": "gradient-boosting", "difference": "Boosting adds many shallow trees in sequence, each fixing the previous errors, which reduces bias and usually gives the best tabular accuracy." },
+    { "modelId": "logistic-regression", "difference": "Linear models capture smooth additive effects and extrapolate; trees capture thresholds and interactions but are unstable." },
+    { "modelId": "knn", "difference": "Both predict locally, but trees learn which features define the neighborhood." }
+  ],
+  "interviewQuestions": [
+    "How does a decision tree choose its splits?",
+    "Gini vs entropy: does it matter?",
+    "Why do decision trees overfit, and how do you prevent it?",
+    "Why don't trees need feature scaling?",
+    "Why is impurity-based feature importance biased?"
+  ],
+  "sourceRefs": ["src.islp", "src.esl", "src.sklearn-docs"],
+  "needsReview": []
+}
