@@ -1,6 +1,13 @@
 // Practice-engine plug-in contracts (ARCHITECTURE.md §10). Pure: no React, no I/O.
 import type { Mcq, CaseStudy } from "@content/schema";
 
+/** The parts of a question that grading needs, so rendered questions can be graded too. */
+export interface Gradable {
+  type: Mcq["type"];
+  options: readonly { id: string; isCorrect: boolean }[];
+  correctOrder?: string[] | undefined;
+}
+
 export type McqAnswer = { selected: string[] } | { order: string[] };
 export interface GradeResult {
   correct: boolean;
@@ -10,8 +17,8 @@ export interface GradeResult {
 
 export interface QuestionPlugin<A = McqAnswer> {
   type: Mcq["type"];
-  isAnswerComplete(q: Mcq, a: A | undefined): boolean;
-  grade(q: Mcq, a: A): GradeResult;
+  isAnswerComplete(q: Gradable, a: A | undefined): boolean;
+  grade(q: Gradable, a: A): GradeResult;
 }
 
 export type CaseStep = CaseStudy["steps"][number];

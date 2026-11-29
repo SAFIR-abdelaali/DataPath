@@ -3,6 +3,7 @@ import type {
   CaseStep,
   CaseStepAnswer,
   CaseStepPlugin,
+  Gradable,
   GradeResult,
   McqAnswer,
   QuestionPlugin,
@@ -52,7 +53,7 @@ export const questionPlugins: Record<Mcq["type"], QuestionPlugin> = {
   ordering: orderingPlugin,
 };
 
-export function gradeMcq(q: Mcq, a: McqAnswer): GradeResult {
+export function gradeMcq(q: Gradable, a: McqAnswer): GradeResult {
   return questionPlugins[q.type].grade(q, a);
 }
 
