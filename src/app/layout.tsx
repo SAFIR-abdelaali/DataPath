@@ -37,7 +37,8 @@ export default function RootLayout({ children }: { children: React.ReactNode }) 
           position="bottom-right"
           toastOptions={{ className: "!bg-surface-2 !text-ink !border-line" }}
         />
-        <Analytics />
+        {/* the analytics script is served only by Vercel; elsewhere it would 404 */}
+        {process.env.VERCEL && <Analytics />}
       </body>
     </html>
   );

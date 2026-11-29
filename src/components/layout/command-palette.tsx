@@ -75,8 +75,10 @@ export function CommandPalette() {
         aria-keyshortcuts="Control+K Meta+K"
       >
         <Search size={15} aria-hidden />
-        <span className="hidden sm:inline">Search</span>
-        <kbd className="border-line hidden rounded border px-1.5 font-mono text-[10px] sm:inline">Ctrl K</kbd>
+        <span className="sr-only sm:not-sr-only">Search</span>
+        <kbd aria-hidden className="border-line hidden rounded border px-1.5 font-mono text-[10px] xl:inline">
+          Ctrl K
+        </kbd>
       </button>
       <Dialog open={open} onOpenChange={setOpen}>
         <DialogContent title="Search DataPath" className="p-0 pt-4 [&>h2]:px-4">

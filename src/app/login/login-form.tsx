@@ -1,6 +1,7 @@
 "use client";
 import { useState } from "react";
 import { getBrowserSupabase } from "@/lib/supabase/client";
+import { Button } from "@/components/ui/button";
 
 export function LoginForm() {
   const [email, setEmail] = useState("");
@@ -19,9 +20,10 @@ export function LoginForm() {
   }
 
   return (
-    <form onSubmit={onSubmit}>
-      <label htmlFor="email">Email</label>
-      <br />
+    <form onSubmit={onSubmit} className="max-w-sm">
+      <label htmlFor="email" className="text-ink-secondary mb-1 block text-sm">
+        Email
+      </label>
       <input
         id="email"
         type="email"
@@ -29,16 +31,11 @@ export function LoginForm() {
         autoComplete="email"
         value={email}
         onChange={(e) => setEmail(e.target.value)}
-        style={{ padding: "0.5rem", width: "100%", maxWidth: "24rem" }}
+        className="border-line bg-surface-1 text-ink h-11 w-full rounded-md border px-3"
       />
-      <br />
-      <button
-        type="submit"
-        disabled={state === "sending"}
-        style={{ marginTop: "0.75rem", padding: "0.5rem 1rem" }}
-      >
+      <Button type="submit" disabled={state === "sending"} className="mt-3 w-full">
         Email me a sign-in link
-      </button>
+      </Button>
       <p role="status" aria-live="polite">
         {state === "sent" && "Check your inbox for the sign-in link."}
         {state === "error" && "Something went wrong. Please try again."}

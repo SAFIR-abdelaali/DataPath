@@ -36,7 +36,8 @@ export function LevelBadge({ level, compact = false }: { level: number; compact?
   );
 }
 
-export type NodeState = "locked" | "available" | "in_progress" | "completed" | "planned";
+import type { NodeState } from "@/lib/progress/derive";
+export type { NodeState };
 export const STATE_META: Record<NodeState, { label: string; Icon: typeof Lock; cls: string }> = {
   locked: { label: "Locked", Icon: Lock, cls: "text-ink-muted" },
   planned: { label: "Coming soon", Icon: Circle, cls: "text-ink-muted" },

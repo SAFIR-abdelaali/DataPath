@@ -1,5 +1,6 @@
 import type { Metadata } from "next";
-import { getAllModules, moduleHref } from "@/lib/content";
+import { getNodes } from "@/lib/content/nodes";
+import { PageHeader } from "@/components/layout/page-header";
 import { DashboardClient } from "./dashboard-client";
 
 export const metadata: Metadata = {
@@ -8,17 +9,10 @@ export const metadata: Metadata = {
 };
 
 export default function DashboardPage() {
-  const modules = getAllModules().map((m) => ({
-    id: m.id,
-    title: m.title,
-    track: m.track,
-    level: m.level,
-    href: moduleHref(m),
-  }));
   return (
     <>
-      <h1>Your dashboard</h1>
-      <DashboardClient modules={modules} />
+      <PageHeader eyebrow="Your progress" title="Your dashboard" />
+      <DashboardClient modules={getNodes()} />
     </>
   );
 }
