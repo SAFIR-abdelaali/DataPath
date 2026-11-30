@@ -15,15 +15,15 @@ phase has its own plan file with tasks, file paths and acceptance criteria. The 
 
 ## Where we are
 
-| Phase                                                                    | Status                              |
-| ------------------------------------------------------------------------ | ----------------------------------- |
-| P1 Content strategy, schema, curriculum, validator                       | Done                                |
-| P1b Content batch 1 (9 classical ML modules, 30 model profiles, 2 cases) | Done                                |
-| P2 Architecture, scaffold, loader, DB schema, progress API, CI           | Done                                |
-| P3 Design system and animations                                          | Done, with open items (see plan 03) |
-| P4 Practice engine                                                       | Built; DE content and checks open   |
-| P5 Content batches 2–10                                                  | Batch 2 drafted; 3–10 planned       |
-| P6 Launch                                                                | Planned                             |
+| Phase                                                                    | Status                                |
+| ------------------------------------------------------------------------ | ------------------------------------- |
+| P1 Content strategy, schema, curriculum, validator                       | Done                                  |
+| P1b Content batch 1 (9 classical ML modules, 30 model profiles, 2 cases) | Done                                  |
+| P2 Architecture, scaffold, loader, DB schema, progress API, CI           | Done                                  |
+| P3 Design system and animations                                          | Done, with open items (see plan 03)   |
+| P4 Practice engine                                                       | Built; DE content and checks open     |
+| P5 Content batches 2–10                                                  | Batches 2 and 3 drafted; 4–10 planned |
+| P6 Launch                                                                | Planned                               |
 
 ## Sequencing and dependencies
 
