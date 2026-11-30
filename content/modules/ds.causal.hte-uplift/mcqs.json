@@ -1,0 +1,336 @@
+[
+  {
+    "id": "ds.causal.hte-uplift.q01",
+    "moduleId": "ds.causal.hte-uplift",
+    "type": "single",
+    "stem": "What does an **uplift** model estimate?",
+    "options": [
+      {
+        "id": "a",
+        "text": "The number of customers",
+        "isCorrect": false,
+        "explanation": "Not a model target."
+      },
+      {
+        "id": "b",
+        "text": "The change in outcome caused by an action for a kind of unit",
+        "isCorrect": true,
+        "explanation": "It is about incremental effect."
+      },
+      {
+        "id": "c",
+        "text": "The cost of the action",
+        "isCorrect": false,
+        "explanation": "A separate input."
+      },
+      {
+        "id": "d",
+        "text": "The probability of the outcome regardless of action",
+        "isCorrect": false,
+        "explanation": "That is a response model."
+      }
+    ],
+    "explanation": "The difference the action makes.",
+    "difficulty": 1,
+    "tags": [
+      "uplift"
+    ],
+    "estimatedSeconds": 40,
+    "sourceRefs": [
+      "src.meta-learners-paper",
+      "src.causal-forest-paper"
+    ]
+  },
+  {
+    "id": "ds.causal.hte-uplift.q02",
+    "moduleId": "ds.causal.hte-uplift",
+    "type": "single",
+    "stem": "How does a **T-learner** estimate an effect?",
+    "options": [
+      {
+        "id": "a",
+        "text": "By fitting separate outcome models for treated and untreated units and subtracting predictions",
+        "isCorrect": true,
+        "explanation": "Two models, one difference."
+      },
+      {
+        "id": "b",
+        "text": "By clustering customers",
+        "isCorrect": false,
+        "explanation": "Not its method."
+      },
+      {
+        "id": "c",
+        "text": "By matching only",
+        "isCorrect": false,
+        "explanation": "Different approach."
+      },
+      {
+        "id": "d",
+        "text": "By fitting one model with treatment as a feature",
+        "isCorrect": false,
+        "explanation": "That is the S-learner."
+      }
+    ],
+    "explanation": "Two models.",
+    "difficulty": 2,
+    "tags": [
+      "s-t"
+    ],
+    "estimatedSeconds": 60,
+    "sourceRefs": [
+      "src.meta-learners-paper",
+      "src.causal-forest-paper"
+    ]
+  },
+  {
+    "id": "ds.causal.hte-uplift.q03",
+    "moduleId": "ds.causal.hte-uplift",
+    "type": "single",
+    "stem": "A customer buys with probability 0.50 if contacted and 0.46 if not. A contact costs 1 and a purchase is worth 30. Should you contact?",
+    "options": [
+      {
+        "id": "a",
+        "text": "No, because the purchase probability is high anyway",
+        "isCorrect": false,
+        "explanation": "Incremental value still exceeds cost."
+      },
+      {
+        "id": "b",
+        "text": "Yes: 0.04 × 30 = 1.2 exceeds the cost",
+        "isCorrect": true,
+        "explanation": "Positive incremental value."
+      },
+      {
+        "id": "c",
+        "text": "No: 0.50 × 30 is below the cost",
+        "isCorrect": false,
+        "explanation": "It is far above, and not the right quantity."
+      },
+      {
+        "id": "d",
+        "text": "It cannot be decided",
+        "isCorrect": false,
+        "explanation": "All inputs are given."
+      }
+    ],
+    "explanation": "Compare uplift × value with cost.",
+    "difficulty": 3,
+    "tags": [
+      "calculation"
+    ],
+    "estimatedSeconds": 75,
+    "sourceRefs": [
+      "src.meta-learners-paper",
+      "src.causal-forest-paper"
+    ]
+  },
+  {
+    "id": "ds.causal.hte-uplift.q04",
+    "moduleId": "ds.causal.hte-uplift",
+    "type": "single",
+    "stem": "Why are **randomized** data preferred for training uplift models?",
+    "options": [
+      {
+        "id": "a",
+        "text": "They remove noise",
+        "isCorrect": false,
+        "explanation": "Noise remains."
+      },
+      {
+        "id": "b",
+        "text": "They contain more columns",
+        "isCorrect": false,
+        "explanation": "Not necessarily."
+      },
+      {
+        "id": "c",
+        "text": "Treatment is unrelated to customer traits, so outcome differences reflect effects",
+        "isCorrect": true,
+        "explanation": "Observational targeting confounds."
+      },
+      {
+        "id": "d",
+        "text": "Models cannot read other data",
+        "isCorrect": false,
+        "explanation": "They can, with assumptions."
+      }
+    ],
+    "explanation": "Avoid confounding.",
+    "difficulty": 3,
+    "tags": [
+      "randomized"
+    ],
+    "estimatedSeconds": 75,
+    "sourceRefs": [
+      "src.meta-learners-paper",
+      "src.causal-forest-paper"
+    ]
+  },
+  {
+    "id": "ds.causal.hte-uplift.q05",
+    "moduleId": "ds.causal.hte-uplift",
+    "type": "single",
+    "stem": "What does a **Qini** curve assess?",
+    "options": [
+      {
+        "id": "a",
+        "text": "How many incremental outcomes are gained as more units are targeted in model order",
+        "isCorrect": true,
+        "explanation": "It evaluates ranking by effect."
+      },
+      {
+        "id": "b",
+        "text": "The accuracy of outcome prediction",
+        "isCorrect": false,
+        "explanation": "A different question."
+      },
+      {
+        "id": "c",
+        "text": "The training time",
+        "isCorrect": false,
+        "explanation": "Not shown."
+      },
+      {
+        "id": "d",
+        "text": "The number of trees",
+        "isCorrect": false,
+        "explanation": "The curve says nothing about model size."
+      }
+    ],
+    "explanation": "Targeting quality.",
+    "difficulty": 3,
+    "tags": [
+      "qini"
+    ],
+    "estimatedSeconds": 90,
+    "sourceRefs": [
+      "src.meta-learners-paper",
+      "src.causal-forest-paper"
+    ]
+  },
+  {
+    "id": "ds.causal.hte-uplift.q06",
+    "moduleId": "ds.causal.hte-uplift",
+    "type": "single",
+    "stem": "For which situation was the **X-learner** highlighted by its authors?",
+    "options": [
+      {
+        "id": "a",
+        "text": "When there is no control group at all",
+        "isCorrect": false,
+        "explanation": "Effects cannot be estimated that way."
+      },
+      {
+        "id": "b",
+        "text": "When outcomes are images",
+        "isCorrect": false,
+        "explanation": "Not its claim."
+      },
+      {
+        "id": "c",
+        "text": "Only for time series",
+        "isCorrect": false,
+        "explanation": "Not so."
+      },
+      {
+        "id": "d",
+        "text": "When one treatment group is much larger than the other",
+        "isCorrect": true,
+        "explanation": "It uses information across groups efficiently."
+      }
+    ],
+    "explanation": "Unbalanced groups.",
+    "difficulty": 3,
+    "tags": [
+      "x-learner"
+    ],
+    "estimatedSeconds": 75,
+    "sourceRefs": [
+      "src.meta-learners-paper"
+    ]
+  },
+  {
+    "id": "ds.causal.hte-uplift.q07",
+    "moduleId": "ds.causal.hte-uplift",
+    "type": "multi",
+    "stem": "Which are sound cautions with individual effect estimates?",
+    "options": [
+      {
+        "id": "a",
+        "text": "They are noisy; evaluate groups of customers",
+        "isCorrect": true,
+        "explanation": "Single estimates are uncertain."
+      },
+      {
+        "id": "b",
+        "text": "Watch for customers who respond negatively",
+        "isCorrect": true,
+        "explanation": "Some actions backfire."
+      },
+      {
+        "id": "c",
+        "text": "Treat each estimate as exact",
+        "isCorrect": false,
+        "explanation": "It is not."
+      },
+      {
+        "id": "d",
+        "text": "Validate on held-out randomized data",
+        "isCorrect": true,
+        "explanation": "It tests the ranking."
+      }
+    ],
+    "explanation": "Be humble about individuals.",
+    "difficulty": 3,
+    "tags": [
+      "cautions"
+    ],
+    "estimatedSeconds": 90,
+    "sourceRefs": [
+      "src.meta-learners-paper",
+      "src.causal-forest-paper"
+    ]
+  },
+  {
+    "id": "ds.causal.hte-uplift.q08",
+    "moduleId": "ds.causal.hte-uplift",
+    "type": "single",
+    "stem": "What is the role of **cross-fitting**?",
+    "options": [
+      {
+        "id": "a",
+        "text": "To remove unmeasured confounding",
+        "isCorrect": false,
+        "explanation": "It cannot."
+      },
+      {
+        "id": "b",
+        "text": "To increase the treatment share",
+        "isCorrect": false,
+        "explanation": "It does not change assignment."
+      },
+      {
+        "id": "c",
+        "text": "To speed up inference",
+        "isCorrect": false,
+        "explanation": "Not the aim."
+      },
+      {
+        "id": "d",
+        "text": "To keep overfitting of flexible nuisance models from biasing the effect estimate",
+        "isCorrect": true,
+        "explanation": "Each row is scored by models not trained on it."
+      }
+    ],
+    "explanation": "Honest nuisance predictions.",
+    "difficulty": 4,
+    "tags": [
+      "double-ml"
+    ],
+    "estimatedSeconds": 90,
+    "sourceRefs": [
+      "src.double-ml-paper"
+    ]
+  }
+]

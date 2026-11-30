@@ -1,0 +1,339 @@
+[
+  {
+    "id": "ds.prod.metric-design.q01",
+    "moduleId": "ds.prod.metric-design",
+    "type": "single",
+    "stem": "Why define a **counter-metric**?",
+    "options": [
+      {
+        "id": "a",
+        "text": "To increase sensitivity of the main metric",
+        "isCorrect": false,
+        "explanation": "A different aim."
+      },
+      {
+        "id": "b",
+        "text": "To remove the need for experiments",
+        "isCorrect": false,
+        "explanation": "Experiments remain."
+      },
+      {
+        "id": "c",
+        "text": "To replace the main metric",
+        "isCorrect": false,
+        "explanation": "It accompanies it."
+      },
+      {
+        "id": "d",
+        "text": "To notice harm that improving the main metric might cause",
+        "isCorrect": true,
+        "explanation": "A safeguard."
+      }
+    ],
+    "explanation": "Watch side effects.",
+    "difficulty": 1,
+    "tags": [
+      "counter"
+    ],
+    "estimatedSeconds": 40,
+    "sourceRefs": [
+      "src.heart-paper",
+      "src.kohavi-trustworthy"
+    ]
+  },
+  {
+    "id": "ds.prod.metric-design.q02",
+    "moduleId": "ds.prod.metric-design",
+    "type": "single",
+    "stem": "A support team is rewarded for closing tickets quickly and begins closing unresolved ones. This illustrates",
+    "options": [
+      {
+        "id": "a",
+        "text": "survivorship bias",
+        "isCorrect": false,
+        "explanation": "Not this."
+      },
+      {
+        "id": "b",
+        "text": "Goodhart's law",
+        "isCorrect": true,
+        "explanation": "The target stopped measuring what it was meant to."
+      },
+      {
+        "id": "c",
+        "text": "the central limit theorem",
+        "isCorrect": false,
+        "explanation": "Unrelated."
+      },
+      {
+        "id": "d",
+        "text": "double descent",
+        "isCorrect": false,
+        "explanation": "That concerns test error against model size."
+      }
+    ],
+    "explanation": "Gamed measure.",
+    "difficulty": 2,
+    "tags": [
+      "goodhart"
+    ],
+    "estimatedSeconds": 60,
+    "sourceRefs": [
+      "src.heart-paper",
+      "src.kohavi-trustworthy"
+    ]
+  },
+  {
+    "id": "ds.prod.metric-design.q03",
+    "moduleId": "ds.prod.metric-design",
+    "type": "single",
+    "stem": "When is a **proxy** metric acceptable?",
+    "options": [
+      {
+        "id": "a",
+        "text": "Only when it always rises",
+        "isCorrect": false,
+        "explanation": "Meaningless."
+      },
+      {
+        "id": "b",
+        "text": "Whenever it is easy to measure",
+        "isCorrect": false,
+        "explanation": "Ease is not enough."
+      },
+      {
+        "id": "c",
+        "text": "When it is shown to track the real outcome and is checked periodically",
+        "isCorrect": true,
+        "explanation": "Validation matters."
+      },
+      {
+        "id": "d",
+        "text": "Never",
+        "isCorrect": false,
+        "explanation": "Proxies are often necessary."
+      }
+    ],
+    "explanation": "Validated stand-in.",
+    "difficulty": 2,
+    "tags": [
+      "proxy"
+    ],
+    "estimatedSeconds": 60,
+    "sourceRefs": [
+      "src.heart-paper",
+      "src.kohavi-trustworthy"
+    ]
+  },
+  {
+    "id": "ds.prod.metric-design.q04",
+    "moduleId": "ds.prod.metric-design",
+    "type": "single",
+    "stem": "Clicks per user rise 10% and views per user rise 30%. What happens to click-through rate?",
+    "options": [
+      {
+        "id": "a",
+        "text": "It is unchanged",
+        "isCorrect": false,
+        "explanation": "The parts moved differently."
+      },
+      {
+        "id": "b",
+        "text": "It falls by about 15%",
+        "isCorrect": true,
+        "explanation": "1.10 / 1.30 = 0.846."
+      },
+      {
+        "id": "c",
+        "text": "It rises 10%",
+        "isCorrect": false,
+        "explanation": "The denominator grew more."
+      },
+      {
+        "id": "d",
+        "text": "It falls 20%",
+        "isCorrect": false,
+        "explanation": "That subtracts percentages."
+      }
+    ],
+    "explanation": "Divide the changes.",
+    "difficulty": 3,
+    "tags": [
+      "ratio",
+      "calculation"
+    ],
+    "estimatedSeconds": 90,
+    "sourceRefs": [
+      "src.heart-paper",
+      "src.kohavi-trustworthy"
+    ]
+  },
+  {
+    "id": "ds.prod.metric-design.q05",
+    "moduleId": "ds.prod.metric-design",
+    "type": "single",
+    "stem": "A metric's standard deviation is very large relative to realistic changes. What is the consequence?",
+    "options": [
+      {
+        "id": "a",
+        "text": "It will always move significantly",
+        "isCorrect": false,
+        "explanation": "The opposite."
+      },
+      {
+        "id": "b",
+        "text": "It cannot be computed",
+        "isCorrect": false,
+        "explanation": "It can."
+      },
+      {
+        "id": "c",
+        "text": "It becomes causal",
+        "isCorrect": false,
+        "explanation": "Unrelated."
+      },
+      {
+        "id": "d",
+        "text": "Experiments need many users to detect changes in it",
+        "isCorrect": true,
+        "explanation": "Low sensitivity."
+      }
+    ],
+    "explanation": "Noisy means insensitive.",
+    "difficulty": 3,
+    "tags": [
+      "sensitivity"
+    ],
+    "estimatedSeconds": 75,
+    "sourceRefs": [
+      "src.heart-paper",
+      "src.kohavi-trustworthy"
+    ]
+  },
+  {
+    "id": "ds.prod.metric-design.q06",
+    "moduleId": "ds.prod.metric-design",
+    "type": "multi",
+    "stem": "Which questions help test a proposed metric?",
+    "options": [
+      {
+        "id": "a",
+        "text": "Will it move within the time we can wait?",
+        "isCorrect": true,
+        "explanation": "Sensitivity."
+      },
+      {
+        "id": "b",
+        "text": "Does it have a long name?",
+        "isCorrect": false,
+        "explanation": "Irrelevant."
+      },
+      {
+        "id": "c",
+        "text": "Can it rise while users are worse off?",
+        "isCorrect": true,
+        "explanation": "Gaming check."
+      },
+      {
+        "id": "d",
+        "text": "Can the team explain what changes it?",
+        "isCorrect": true,
+        "explanation": "Actionability."
+      }
+    ],
+    "explanation": "Meaning, speed, clarity.",
+    "difficulty": 3,
+    "tags": [
+      "design"
+    ],
+    "estimatedSeconds": 90,
+    "sourceRefs": [
+      "src.heart-paper",
+      "src.kohavi-trustworthy"
+    ]
+  },
+  {
+    "id": "ds.prod.metric-design.q07",
+    "moduleId": "ds.prod.metric-design",
+    "type": "single",
+    "stem": "What is a drawback of a weighted **composite** score?",
+    "options": [
+      {
+        "id": "a",
+        "text": "It has no weights",
+        "isCorrect": false,
+        "explanation": "It does."
+      },
+      {
+        "id": "b",
+        "text": "It cannot be computed",
+        "isCorrect": false,
+        "explanation": "It can."
+      },
+      {
+        "id": "c",
+        "text": "A change in the score does not show which component moved or whether the weights are right",
+        "isCorrect": true,
+        "explanation": "Components should be reported too."
+      },
+      {
+        "id": "d",
+        "text": "It is always causal",
+        "isCorrect": false,
+        "explanation": "No."
+      }
+    ],
+    "explanation": "Hidden trade-offs.",
+    "difficulty": 3,
+    "tags": [
+      "composite"
+    ],
+    "estimatedSeconds": 75,
+    "sourceRefs": [
+      "src.heart-paper",
+      "src.kohavi-trustworthy"
+    ]
+  },
+  {
+    "id": "ds.prod.metric-design.q08",
+    "moduleId": "ds.prod.metric-design",
+    "type": "single",
+    "stem": "For a feature that lets users post short-lived updates, which set is a sensible measure of success?",
+    "options": [
+      {
+        "id": "a",
+        "text": "Number of updates posted alone",
+        "isCorrect": false,
+        "explanation": "Ignores cannibalization and quality."
+      },
+      {
+        "id": "b",
+        "text": "Share of users posting and viewing, effect on overall activity and retention, with complaints as a guardrail",
+        "isCorrect": true,
+        "explanation": "Adoption, incrementality and harm."
+      },
+      {
+        "id": "c",
+        "text": "Page load time only",
+        "isCorrect": false,
+        "explanation": "A guardrail, not success."
+      },
+      {
+        "id": "d",
+        "text": "Total registrations ever",
+        "isCorrect": false,
+        "explanation": "Unrelated."
+      }
+    ],
+    "explanation": "Adoption, net value, guardrails.",
+    "difficulty": 4,
+    "tags": [
+      "stories"
+    ],
+    "estimatedSeconds": 90,
+    "sourceRefs": [
+      "src.heart-paper",
+      "src.kohavi-trustworthy"
+    ]
+  }
+]

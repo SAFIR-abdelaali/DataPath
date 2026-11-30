@@ -8,11 +8,11 @@ this file is the human view of what is done, pending and under review.
 |                       | Count               |
 | --------------------- | ------------------- |
 | Modules in curriculum | 170                 |
-| Modules drafted       | 84                  |
-| MCQs                  | 703                 |
+| Modules drafted       | 108                 |
+| MCQs                  | 895                 |
 | Model profiles        | 50 of 50 referenced |
 | Case studies          | 14                  |
-| Sources               | 160                 |
+| Sources               | 178                 |
 
 ## Batch 1: Classical ML models (complete)
 
@@ -145,6 +145,38 @@ request, 2026-11-30); until then each animation shows its static storyboard. Sev
 
 Scenes (21) and case studies for this batch are deferred until every module is written (owner
 request, 2026-11-30); until then each animation shows its static storyboard. Thirteen model profiles were written, completing all fifty. Most papers were read only as abstracts; each module's `needsReview` says what was not checked.
+
+## Batch 7: Advanced ML, causal inference, EDA, product and ML systems (lessons drafted 2026-11-30)
+
+| Module                            | Status  | MCQs | Sources (ids without `src.`)                                              |
+| --------------------------------- | ------- | ---- | ------------------------------------------------------------------------- |
+| `ds.eda.role-lifecycle`           | drafted | 8    | google-rules-of-ml, google-mlops, kohavi-trustworthy                      |
+| `ds.eda.eda-concepts`             | drafted | 8    | nist-handbook, datasaurus, think-stats-3e, dataviz-wilke                  |
+| `ds.eda.data-quality-missingness` | drafted | 8    | sklearn-docs, statsmodels-docs, islp                                      |
+| `ds.eda.visualization-principles` | drafted | 8    | dataviz-wilke, nist-handbook                                              |
+| `ds.eda.bias-leakage`             | drafted | 8    | hernan-robins, causal-mixtape, sklearn-docs, ml-test-score                |
+| `ds.causal.foundations`           | drafted | 8    | hernan-robins, causal-mixtape, kohavi-trustworthy                         |
+| `ds.causal.quasi-experiments`     | drafted | 8    | causal-mixtape, hernan-robins, switchback-paper                           |
+| `ds.causal.matching-weighting`    | drafted | 8    | hernan-robins, causal-mixtape, double-ml-paper                            |
+| `ds.causal.hte-uplift`            | drafted | 8    | meta-learners-paper, causal-forest-paper, double-ml-paper                 |
+| `ds.ml.ensembles-stacking`        | drafted | 8    | sklearn-docs, esl, islp                                                   |
+| `ds.ml.probabilistic-models`      | drafted | 8    | sklearn-docs, esl, islp                                                   |
+| `ds.ml.anomaly-detection`         | drafted | 8    | sklearn-docs, esl                                                         |
+| `ds.ml.interpretability`          | drafted | 8    | shap-paper, lime-paper, sklearn-docs, interpretable-ml-book               |
+| `ds.ml.model-failure-modes`       | drafted | 8    | ml-tech-debt, ml-test-score, google-mlops, sklearn-docs                   |
+| `ds.ml.gaussian-processes`        | drafted | 8    | gpml, sklearn-docs, esl                                                   |
+| `ds.ml.learning-theory`           | drafted | 8    | double-descent-paper, deep-double-descent-paper, random-labels-paper, esl |
+| `ds.prod.metrics-basics`          | drafted | 8    | heart-paper, kohavi-trustworthy, google-rules-of-ml                       |
+| `ds.prod.metric-design`           | drafted | 8    | heart-paper, kohavi-trustworthy, google-rules-of-ml                       |
+| `ds.prod.root-cause`              | drafted | 8    | kohavi-trustworthy, ms-srm-article, nist-handbook                         |
+| `ds.prod.strategy-cases`          | drafted | 8    | kohavi-trustworthy, heart-paper, surrogate-index-paper                    |
+| `ds.mlsd.lifecycle`               | drafted | 8    | google-mlops, ml-test-score, ml-tech-debt, mlflow-docs, feast-docs        |
+| `ds.mlsd.deploy-monitor`          | drafted | 8    | google-mlops, ml-test-score, mlflow-docs, kohavi-trustworthy              |
+| `ds.mlsd.framework`               | drafted | 8    | google-rules-of-ml, google-mlops, ml-test-score                           |
+| `ds.mlsd.case-systems`            | drafted | 8    | ad-click-paper, youtube-recsys-paper, ml-tech-debt, google-mlops          |
+
+Scenes (34) and case studies for this batch are deferred until every module is written (owner
+request, 2026-11-30); until then each animation shows its static storyboard. Most statistics and engineering guidance rests on established knowledge, and several cited books were not opened; each module's `needsReview` says what was not checked.
 
 ## Case studies
 

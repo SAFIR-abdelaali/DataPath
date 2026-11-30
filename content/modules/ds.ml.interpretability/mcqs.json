@@ -1,0 +1,338 @@
+[
+  {
+    "id": "ds.ml.interpretability.q01",
+    "moduleId": "ds.ml.interpretability",
+    "type": "single",
+    "stem": "How is **permutation importance** measured?",
+    "options": [
+      {
+        "id": "a",
+        "text": "By the feature's variance",
+        "isCorrect": false,
+        "explanation": "Variance says nothing about use."
+      },
+      {
+        "id": "b",
+        "text": "By counting tree splits",
+        "isCorrect": false,
+        "explanation": "That is a different measure."
+      },
+      {
+        "id": "c",
+        "text": "By removing all other features",
+        "isCorrect": false,
+        "explanation": "Not the procedure."
+      },
+      {
+        "id": "d",
+        "text": "By the drop in a score when one feature's values are shuffled",
+        "isCorrect": true,
+        "explanation": "It breaks the feature's link to the target."
+      }
+    ],
+    "explanation": "Shuffle and re-score.",
+    "difficulty": 2,
+    "tags": [
+      "permutation"
+    ],
+    "estimatedSeconds": 60,
+    "sourceRefs": [
+      "src.shap-paper",
+      "src.sklearn-docs"
+    ]
+  },
+  {
+    "id": "ds.ml.interpretability.q02",
+    "moduleId": "ds.ml.interpretability",
+    "type": "single",
+    "stem": "What bias affects **impurity-based** importance in trees?",
+    "options": [
+      {
+        "id": "a",
+        "text": "It needs labels from the test set",
+        "isCorrect": false,
+        "explanation": "It uses training splits."
+      },
+      {
+        "id": "b",
+        "text": "It is always zero for categories",
+        "isCorrect": false,
+        "explanation": "Not so."
+      },
+      {
+        "id": "c",
+        "text": "It ignores numeric features",
+        "isCorrect": false,
+        "explanation": "It uses them."
+      },
+      {
+        "id": "d",
+        "text": "It favours features with many distinct values and reflects training data",
+        "isCorrect": true,
+        "explanation": "They offer more split points."
+      }
+    ],
+    "explanation": "High-cardinality bias.",
+    "difficulty": 3,
+    "tags": [
+      "impurity"
+    ],
+    "estimatedSeconds": 90,
+    "sourceRefs": [
+      "src.shap-paper",
+      "src.sklearn-docs"
+    ]
+  },
+  {
+    "id": "ds.ml.interpretability.q03",
+    "moduleId": "ds.ml.interpretability",
+    "type": "single",
+    "stem": "Baseline 0. Only A gives 10, only B gives 0, both give 20. What is B's Shapley value?",
+    "options": [
+      {
+        "id": "a",
+        "text": "10",
+        "isCorrect": false,
+        "explanation": "That is only one order."
+      },
+      {
+        "id": "b",
+        "text": "0",
+        "isCorrect": false,
+        "explanation": "B adds 10 when A is present."
+      },
+      {
+        "id": "c",
+        "text": "15",
+        "isCorrect": false,
+        "explanation": "That is A's share."
+      },
+      {
+        "id": "d",
+        "text": "5",
+        "isCorrect": true,
+        "explanation": "Average of 0 − 0 and 20 − 10."
+      }
+    ],
+    "explanation": "Average marginal contributions.",
+    "difficulty": 3,
+    "tags": [
+      "shapley",
+      "calculation"
+    ],
+    "estimatedSeconds": 90,
+    "sourceRefs": [
+      "src.shap-paper",
+      "src.sklearn-docs"
+    ]
+  },
+  {
+    "id": "ds.ml.interpretability.q04",
+    "moduleId": "ds.ml.interpretability",
+    "type": "single",
+    "stem": "When can a **partial dependence** curve mislead?",
+    "options": [
+      {
+        "id": "a",
+        "text": "When there are many rows",
+        "isCorrect": false,
+        "explanation": "Not an issue."
+      },
+      {
+        "id": "b",
+        "text": "When the model is accurate",
+        "isCorrect": false,
+        "explanation": "Accuracy is no problem."
+      },
+      {
+        "id": "c",
+        "text": "When features are strongly correlated or interact, so the average hides differences or uses unlikely combinations",
+        "isCorrect": true,
+        "explanation": "Inspect individual curves."
+      },
+      {
+        "id": "d",
+        "text": "When the feature is numeric",
+        "isCorrect": false,
+        "explanation": "Normal use."
+      }
+    ],
+    "explanation": "Averaging hides structure.",
+    "difficulty": 3,
+    "tags": [
+      "pdp"
+    ],
+    "estimatedSeconds": 75,
+    "sourceRefs": [
+      "src.shap-paper",
+      "src.sklearn-docs"
+    ]
+  },
+  {
+    "id": "ds.ml.interpretability.q05",
+    "moduleId": "ds.ml.interpretability",
+    "type": "single",
+    "stem": "How does **LIME** explain one prediction?",
+    "options": [
+      {
+        "id": "a",
+        "text": "By fitting a simple model to the complex model's behaviour near that point",
+        "isCorrect": true,
+        "explanation": "A local surrogate."
+      },
+      {
+        "id": "b",
+        "text": "By listing the training set",
+        "isCorrect": false,
+        "explanation": "Not an explanation."
+      },
+      {
+        "id": "c",
+        "text": "By computing global accuracy",
+        "isCorrect": false,
+        "explanation": "Global, not local."
+      },
+      {
+        "id": "d",
+        "text": "By retraining the complex model without features",
+        "isCorrect": false,
+        "explanation": "Not its method."
+      }
+    ],
+    "explanation": "Local surrogate.",
+    "difficulty": 2,
+    "tags": [
+      "lime"
+    ],
+    "estimatedSeconds": 60,
+    "sourceRefs": [
+      "src.lime-paper"
+    ]
+  },
+  {
+    "id": "ds.ml.interpretability.q06",
+    "moduleId": "ds.ml.interpretability",
+    "type": "single",
+    "stem": "An explanation says income contributed most to a rejection. What does this establish?",
+    "options": [
+      {
+        "id": "a",
+        "text": "The model is accurate",
+        "isCorrect": false,
+        "explanation": "Not shown."
+      },
+      {
+        "id": "b",
+        "text": "The model is fair",
+        "isCorrect": false,
+        "explanation": "Fairness needs outcomes compared across groups."
+      },
+      {
+        "id": "c",
+        "text": "The model's output depended on income in this case; it does not show that changing income would change the real outcome",
+        "isCorrect": true,
+        "explanation": "It explains the model."
+      },
+      {
+        "id": "d",
+        "text": "Income causes default",
+        "isCorrect": false,
+        "explanation": "A causal claim needs a design, not an explanation of the model."
+      }
+    ],
+    "explanation": "Model, not world.",
+    "difficulty": 3,
+    "tags": [
+      "cause"
+    ],
+    "estimatedSeconds": 75,
+    "sourceRefs": [
+      "src.shap-paper",
+      "src.sklearn-docs"
+    ]
+  },
+  {
+    "id": "ds.ml.interpretability.q07",
+    "moduleId": "ds.ml.interpretability",
+    "type": "multi",
+    "stem": "Which favour an **intrinsically interpretable** model?",
+    "options": [
+      {
+        "id": "a",
+        "text": "Auditors who need to check every rule",
+        "isCorrect": true,
+        "explanation": "Readability."
+      },
+      {
+        "id": "b",
+        "text": "A task on raw images",
+        "isCorrect": false,
+        "explanation": "Simple models struggle there."
+      },
+      {
+        "id": "c",
+        "text": "Decisions that must be justified to affected people",
+        "isCorrect": true,
+        "explanation": "Direct explanations."
+      },
+      {
+        "id": "d",
+        "text": "A small accuracy difference against complex models",
+        "isCorrect": true,
+        "explanation": "Little to lose."
+      }
+    ],
+    "explanation": "When clarity matters and costs little.",
+    "difficulty": 3,
+    "tags": [
+      "choice"
+    ],
+    "estimatedSeconds": 90,
+    "sourceRefs": [
+      "src.shap-paper",
+      "src.sklearn-docs"
+    ]
+  },
+  {
+    "id": "ds.ml.interpretability.q08",
+    "moduleId": "ds.ml.interpretability",
+    "type": "single",
+    "stem": "Two nearly identical features each show low permutation importance, yet removing both hurts greatly. Why?",
+    "options": [
+      {
+        "id": "a",
+        "text": "Permutation importance is random noise",
+        "isCorrect": false,
+        "explanation": "There is a reason."
+      },
+      {
+        "id": "b",
+        "text": "Both are irrelevant",
+        "isCorrect": false,
+        "explanation": "Removing both hurts."
+      },
+      {
+        "id": "c",
+        "text": "The model ignores them",
+        "isCorrect": false,
+        "explanation": "It uses at least one."
+      },
+      {
+        "id": "d",
+        "text": "Shuffling one leaves the other to supply the same information",
+        "isCorrect": true,
+        "explanation": "Group them to measure joint importance."
+      }
+    ],
+    "explanation": "Correlation splits credit.",
+    "difficulty": 4,
+    "tags": [
+      "correlated"
+    ],
+    "estimatedSeconds": 90,
+    "sourceRefs": [
+      "src.shap-paper",
+      "src.sklearn-docs"
+    ]
+  }
+]

@@ -1,0 +1,247 @@
+{
+  "moduleId": "ds.prod.strategy-cases",
+  "status": "drafted",
+  "definitions": [
+    {
+      "term": "Opportunity sizing",
+      "definition": "Estimating the value at stake in a change, from population, effect and value per unit.",
+      "plain": "How much is it worth?",
+      "related": [
+        "estimate"
+      ]
+    },
+    {
+      "term": "Cannibalization",
+      "definition": "Gains in one product or feature that come at the expense of another.",
+      "plain": "Moving, not adding.",
+      "related": [
+        "incrementality"
+      ]
+    },
+    {
+      "term": "Incrementality",
+      "definition": "The part of an outcome that would not have happened without the action.",
+      "plain": "What is truly new.",
+      "related": [
+        "holdout"
+      ]
+    },
+    {
+      "term": "Trade-off",
+      "definition": "A choice in which improving one thing worsens another.",
+      "plain": "You cannot have both fully.",
+      "related": [
+        "guardrail"
+      ]
+    },
+    {
+      "term": "Decision rule",
+      "definition": "A statement, agreed in advance, of which results lead to which action.",
+      "plain": "If this, then that.",
+      "related": [
+        "pre-registration"
+      ]
+    },
+    {
+      "term": "Reversibility",
+      "definition": "How easily a decision can be undone.",
+      "plain": "Can we go back?",
+      "related": [
+        "risk"
+      ]
+    },
+    {
+      "term": "Sensitivity analysis",
+      "definition": "Checking how a conclusion changes when assumptions change.",
+      "plain": "What would flip it?",
+      "related": [
+        "uncertainty"
+      ]
+    }
+  ],
+  "formulas": [
+    {
+      "name": "Opportunity size",
+      "latex": "V = N \\times a \\times \\Delta c \\times v",
+      "symbols": [
+        {
+          "symbol": "N",
+          "meaning": "eligible population"
+        },
+        {
+          "symbol": "a",
+          "meaning": "share reached"
+        },
+        {
+          "symbol": "\\Delta c",
+          "meaning": "change in the rate of the desired action"
+        },
+        {
+          "symbol": "v",
+          "meaning": "value per action"
+        }
+      ],
+      "intuition": "Each factor is an assumption to state."
+    },
+    {
+      "name": "Net incremental value",
+      "latex": "V_\\text{net} = V_\\text{new} - V_\\text{lost elsewhere} - C",
+      "symbols": [
+        {
+          "symbol": "C",
+          "meaning": "cost of building and running"
+        }
+      ],
+      "intuition": "Subtract cannibalization and cost."
+    }
+  ],
+  "comparisons": [
+    {
+      "title": "Ways to decide under uncertainty",
+      "dimensions": [
+        "When it fits",
+        "Main safeguard"
+      ],
+      "items": [
+        {
+          "name": "Ship",
+          "values": [
+            "Clear benefit, guardrails hold, easy to reverse",
+            "Monitor guardrails after release"
+          ]
+        },
+        {
+          "name": "Ramp with a holdout",
+          "values": [
+            "Likely benefit, long-term effect unknown",
+            "Keep a random holdout"
+          ]
+        },
+        {
+          "name": "Iterate",
+          "values": [
+            "Promising direction with a specific problem",
+            "Define the next test and its criterion"
+          ]
+        },
+        {
+          "name": "Stop",
+          "values": [
+            "Harm or no plausible value",
+            "Record why, for later review"
+          ]
+        }
+      ],
+      "verdict": "Match the action to evidence, stakes and reversibility."
+    },
+    {
+      "title": "Gross and incremental impact",
+      "dimensions": [
+        "Counts",
+        "Use for"
+      ],
+      "items": [
+        {
+          "name": "Gross",
+          "values": [
+            "All activity on the new feature",
+            "Capacity planning"
+          ]
+        },
+        {
+          "name": "Incremental",
+          "values": [
+            "Activity that would not otherwise have happened",
+            "Decisions about value"
+          ]
+        }
+      ],
+      "verdict": "Decisions should use the incremental figure."
+    }
+  ],
+  "workedExamples": [
+    {
+      "title": "Sizing a change",
+      "problem": "2 million monthly users, 30% see the feature, purchase rate rises 0.5 points, each purchase worth 25. What is the monthly value?",
+      "solution": "$2{,}000{,}000 \\times 0.3 \\times 0.005 \\times 25 = \\mathbf{75{,}000}$."
+    },
+    {
+      "title": "Cannibalization",
+      "problem": "A new express option brings 40,000 in monthly margin, but standard orders lose 25,000 in margin and running it costs 8,000. What is the net?",
+      "solution": "$40{,}000 - 25{,}000 - 8{,}000 = \\mathbf{7{,}000}$ a month, far below the headline."
+    }
+  ],
+  "pitfalls": [
+    {
+      "title": "Quoting a size with no stated assumptions",
+      "explanation": "Nobody can challenge or update it.",
+      "interviewerSignal": "Transparent reasoning."
+    },
+    {
+      "title": "Ignoring where activity came from",
+      "explanation": "Cannibalization is missed.",
+      "interviewerSignal": "Incrementality."
+    },
+    {
+      "title": "Refusing to recommend",
+      "explanation": "Decision makers need a view with its risks.",
+      "interviewerSignal": "Ownership."
+    },
+    {
+      "title": "Deciding on a single metric",
+      "explanation": "Trade-offs are hidden.",
+      "interviewerSignal": "Balanced judgment."
+    }
+  ],
+  "animations": [
+    {
+      "id": "tradeoff-matrix",
+      "title": "Two goals, four corners",
+      "teaches": "Results on two metrics point to ship, iterate or stop.",
+      "controls": [
+        "Slider: change in engagement",
+        "Slider: change in revenue",
+        "Slider: uncertainty"
+      ],
+      "frames": [
+        "A grid of two metrics.",
+        "A point with its interval is placed.",
+        "Regions suggest an action.",
+        "Wide intervals span several regions."
+      ],
+      "takeaway": "Decide with uncertainty visible.",
+      "reducedMotion": "A table of recommended actions for each region."
+    }
+  ],
+  "furtherReading": [
+    {
+      "title": "Trustworthy Online Controlled Experiments (companion site)",
+      "url": "https://experimentguide.com/",
+      "sourceId": "src.kohavi-trustworthy"
+    },
+    {
+      "title": "Athey et al.: surrogate index",
+      "url": "https://arxiv.org/abs/1603.09326",
+      "sourceId": "src.surrogate-index-paper"
+    },
+    {
+      "title": "Rodden et al.: user-centred metrics",
+      "url": "https://research.google/pubs/measuring-the-user-experience-on-a-large-scale-user-centered-metrics-for-web-applications/",
+      "sourceId": "src.heart-paper"
+    }
+  ],
+  "versionNotes": [],
+  "needsReview": [
+    {
+      "claim": "Sizing and decision frameworks",
+      "reason": "Professional practice; no page about product strategy was opened",
+      "raisedAt": "2026-11-30"
+    }
+  ],
+  "sources": [
+    "src.kohavi-trustworthy",
+    "src.heart-paper",
+    "src.surrogate-index-paper"
+  ],
+  "lastReviewedAt": "2026-11-30"
+}

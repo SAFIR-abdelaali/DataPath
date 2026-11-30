@@ -1,0 +1,165 @@
+---
+moduleId: ds.prod.metric-design
+title: Metric Design
+readingMinutes: 28
+updatedAt: "2026-11-30"
+---
+
+## The number will be obeyed
+
+Choose a metric and people, algorithms and budgets will bend toward it. That is the purpose of metrics, and the danger. A
+well designed one points everyone at real value; a careless one produces busy work that looks like success. Designing
+metrics is therefore a decision about behaviour, and it deserves the care given to any product decision.
+
+## From goal to measure
+
+Work in three steps, an approach also recommended in the HEART framework: state the **goal** in words, identify the
+**signals** that would show it is being met, then define the **metric** that captures a signal. "People find what they need"
+might be signalled by successful searches and few reformulations; a metric might be the share of search sessions ending in a
+click that is followed by no new query for two minutes. Skipping straight to a metric usually means measuring what is easy.
+
+## Properties to check
+
+- **Meaningful**: moving it means users or the business are better off.
+- **Sensitive**: a real change shows up within the time you can wait.
+- **Understandable**: the team can say what moves it and why.
+- **Actionable**: someone can do something about it.
+- **Robust**: it is hard to raise without delivering value.
+- **Well defined**: two people computing it get the same answer.
+
+No single metric satisfies all. A small set covering outcomes, inputs and protections works better than one heroic number.
+
+## Proxies
+
+What we care about, such as long-term satisfaction, is often slow or invisible. A **proxy** stands in: sessions for
+interest, repeat orders for satisfaction. Proxies are hypotheses. Check them against the real outcome on past data and,
+better, in experiments, since a correlation among users does not show that moving the proxy moves the outcome. Revisit the
+check periodically.
+
+## Goodhart's law
+
+The observation commonly called **Goodhart's law** is that a measure tends to stop being a good measure once it becomes a
+target. Effort flows to whatever raises it, including ways that were rare when nobody was trying.
+
+<Animation id="goodhart" />
+
+Support agents measured on tickets closed close them unresolved. A feed ranked by clicks learns that provocative headlines
+win. A school judged on test scores teaches to the test. The effect is not necessarily dishonesty; it is the natural result
+of optimization pressure on an imperfect measure.
+
+## Counter-metrics and guardrails
+
+Pair each target with measures of the harm it might cause: closed tickets with reopen rates and satisfaction; clicks with
+time spent after the click, hides and complaints; speed with accuracy. State in advance how much deterioration is
+acceptable. "We watch quality" decides nothing, while "reopen rate must not rise more than one point" does.
+
+## Ratios
+
+Many metrics are ratios, $m = \sum_u x_u / \sum_u y_u$. Ask what happens when each part moves. The first worked example has
+minutes per session rising because sessions fell: the ratio improved while engagement did not. Decide whether to average
+ratios per user or divide totals, since the answers differ, and compute uncertainty at the unit that was randomized.
+
+## Sensitivity
+
+A metric that cannot move detectably is useless for decisions. The change detectable in an experiment grows with the
+metric's variability and shrinks with the square root of the number of users; the second worked example finds that
+revenue per user with a large spread needs a change of more than half a currency unit with 100,000 users. Remedies include
+capping extreme values, using a related, less noisy metric validated against the outcome, reducing variance with
+pre-experiment data and counting binary events such as "purchased at least once".
+
+## Composite metrics
+
+A weighted score combines several goals into one: $s = \sum_k w_k z_k$. It forces a stated trade-off and simplifies
+decisions, and it hides which part moved and depends on weights that somebody chose. Report the components beside the score
+and review the weights.
+
+## Different levels
+
+Company metrics move slowly and are influenced by everything. Team metrics should be closer to what the team does, with a
+documented link upward. When two teams' metrics conflict, such as notifications raising activity and also unsubscriptions,
+share the guardrails so that one team's gain is not another's loss.
+
+## Gaming and incentives
+
+Imagine you are rewarded on the metric and want to raise it with no extra value. What would you do? Write down the answers
+and either block them or measure them. Involve people who do the work; they know the shortcuts. Review samples of the
+underlying events, not only aggregates.
+
+## Governance
+
+Keep a catalogue with each metric's definition, owner, source, known limits and history of changes. Compute it in one
+place. When a definition changes, recompute history or mark the break. Retire metrics nobody uses, since every number on a
+dashboard competes for attention.
+
+## A worked design: short-lived updates
+
+A social product adds posts that disappear after a day. Success is not the number of posts, which could rise while other
+activity falls. A reasonable set: the share of active users who post or view weekly (adoption); total time and total
+interactions, compared with a holdout (incrementality, not cannibalization); replies and return visits as signals of value;
+and guardrails for reports of abuse, blocks and notification opt-outs. Decide the primary measure before launch, define
+each precisely and plan to test whether early adoption predicts retention.
+
+## Reviewing a metric
+
+After a few months ask: did decisions change because of it? Did anyone find a way to raise it without value? Does it still
+predict the outcome? Could a simpler one replace it? Metrics have a life cycle, and keeping a failing one is worse than
+admitting it did not work.
+
+## Choosing the unit and the window
+
+Two choices hide inside most definitions. The **unit** says what is counted: users, accounts, sessions or orders. Counting
+sessions rewards heavy users many times over, while counting users treats a daily visitor and a one-time visitor alike.
+Choose the unit that matches the decision and, for experiments, one that matches how users are assigned. The **window** says
+over what period behaviour is collected. A short window responds quickly and misses slow behaviour; a long one is complete
+and late. Fix a window for each user relative to their first exposure so that early and late arrivals are compared fairly.
+
+## Handling extremes
+
+A handful of enormous orders can swing revenue per user and dominate its variance. Options include capping values at a high
+percentile, using the share of users above a threshold or transforming the value. Each changes what the metric means. Decide
+before looking at results, apply the same rule to every group and report the uncapped figure as a check, so that a real
+change among the largest customers is not silently erased.
+
+## Leading and lagging
+
+**Lagging** measures such as annual retention tell the truth late. **Leading** measures such as the share of new users who
+return in the first week respond early and are only useful if they predict the lagging one. Test that relationship with past
+cohorts, and again with experiments, where a change that moves the leading measure should later move the outcome. If it does
+not, the leading measure was a coincidence of who the users were, and it should be replaced.
+
+## Testing a metric before adopting it
+
+Compute it for past periods and past experiments. Did it move when the team knows something important happened, such as an
+outage or a successful launch? Did it stay still when nothing changed? How much does it fluctuate week to week? How would the
+decisions of the past year have differed under it? Run it silently beside the current metric for a while. This rehearsal
+reveals noisy, insensitive or perverse measures before anyone is rewarded for them, and it gives the team a shared sense of
+what a meaningful change looks like.
+
+## Explaining it
+
+If a metric cannot be explained in two sentences to someone outside the team, people will interpret it in their own ways. Write
+the plain description above the formula, list what counts and what does not, give an example of a user who is included and one
+who is not and name the owner who answers questions.
+
+## A short checklist
+
+Before launch, confirm that the metric has a written definition, a unit, a window, an owner, a known normal range, at least one
+counter-metric with a limit and an agreed use in a decision. If any item is missing, the metric will be argued about at exactly
+the moment it is needed.
+
+Revisit the checklist whenever the product or the team's goal changes in a significant way.
+
+## What an interviewer is listening for
+
+*"How would you measure success of a new feature?"* Goal, signals, a primary metric with definition, counter-metrics,
+incrementality and time horizon.
+
+*"What could go wrong with this metric?"* Gaming, proxy failure, insensitivity, ratios and mix.
+
+## Summary
+
+- Design from goal to signal to metric.
+- Check meaning, sensitivity, clarity and resistance to gaming.
+- Validate proxies and pair targets with counter-metrics.
+- Treat ratios and composites with care.
+- Govern definitions and review whether metrics still serve their purpose.

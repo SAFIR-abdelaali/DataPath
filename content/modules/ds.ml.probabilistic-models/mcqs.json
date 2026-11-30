@@ -1,0 +1,339 @@
+[
+  {
+    "id": "ds.ml.probabilistic-models.q01",
+    "moduleId": "ds.ml.probabilistic-models",
+    "type": "single",
+    "stem": "What happens in the **E step** of expectation-maximization for a mixture?",
+    "options": [
+      {
+        "id": "a",
+        "text": "Labels are collected from experts",
+        "isCorrect": false,
+        "explanation": "It is unsupervised."
+      },
+      {
+        "id": "b",
+        "text": "Components are deleted",
+        "isCorrect": false,
+        "explanation": "Not part of it."
+      },
+      {
+        "id": "c",
+        "text": "Component parameters are updated",
+        "isCorrect": false,
+        "explanation": "That is the M step."
+      },
+      {
+        "id": "d",
+        "text": "The probability that each component generated each point is computed",
+        "isCorrect": true,
+        "explanation": "Soft assignments given current parameters."
+      }
+    ],
+    "explanation": "Estimate responsibilities.",
+    "difficulty": 1,
+    "tags": [
+      "em"
+    ],
+    "estimatedSeconds": 40,
+    "sourceRefs": [
+      "src.sklearn-docs",
+      "src.esl"
+    ]
+  },
+  {
+    "id": "ds.ml.probabilistic-models.q02",
+    "moduleId": "ds.ml.probabilistic-models",
+    "type": "single",
+    "stem": "Weighted densities of two components at a point are 0.3 and 0.1. What is the first responsibility?",
+    "options": [
+      {
+        "id": "a",
+        "text": "0.25",
+        "isCorrect": false,
+        "explanation": "That is the other one."
+      },
+      {
+        "id": "b",
+        "text": "0.3",
+        "isCorrect": false,
+        "explanation": "It must be normalized."
+      },
+      {
+        "id": "c",
+        "text": "3",
+        "isCorrect": false,
+        "explanation": "Probabilities do not exceed one."
+      },
+      {
+        "id": "d",
+        "text": "0.75",
+        "isCorrect": true,
+        "explanation": "0.3 / 0.4."
+      }
+    ],
+    "explanation": "Normalize.",
+    "difficulty": 2,
+    "tags": [
+      "responsibility",
+      "calculation"
+    ],
+    "estimatedSeconds": 60,
+    "sourceRefs": [
+      "src.sklearn-docs",
+      "src.esl"
+    ]
+  },
+  {
+    "id": "ds.ml.probabilistic-models.q03",
+    "moduleId": "ds.ml.probabilistic-models",
+    "type": "single",
+    "stem": "How do Gaussian mixtures differ from k-means?",
+    "options": [
+      {
+        "id": "a",
+        "text": "They give soft memberships and allow differing shapes",
+        "isCorrect": true,
+        "explanation": "More flexible."
+      },
+      {
+        "id": "b",
+        "text": "They need labels",
+        "isCorrect": false,
+        "explanation": "Both are unsupervised."
+      },
+      {
+        "id": "c",
+        "text": "They use no distances or densities",
+        "isCorrect": false,
+        "explanation": "They use densities."
+      },
+      {
+        "id": "d",
+        "text": "They cannot cluster",
+        "isCorrect": false,
+        "explanation": "They do."
+      }
+    ],
+    "explanation": "Soft and elliptical.",
+    "difficulty": 2,
+    "tags": [
+      "kmeans"
+    ],
+    "estimatedSeconds": 60,
+    "sourceRefs": [
+      "src.sklearn-docs",
+      "src.esl"
+    ]
+  },
+  {
+    "id": "ds.ml.probabilistic-models.q04",
+    "moduleId": "ds.ml.probabilistic-models",
+    "type": "single",
+    "stem": "Why run EM from several starting points?",
+    "options": [
+      {
+        "id": "a",
+        "text": "It can converge to different local optima",
+        "isCorrect": true,
+        "explanation": "Keep the best likelihood."
+      },
+      {
+        "id": "b",
+        "text": "To increase the data",
+        "isCorrect": false,
+        "explanation": "Data are fixed."
+      },
+      {
+        "id": "c",
+        "text": "It has no objective",
+        "isCorrect": false,
+        "explanation": "It raises the likelihood."
+      },
+      {
+        "id": "d",
+        "text": "It diverges every time",
+        "isCorrect": false,
+        "explanation": "It usually converges."
+      }
+    ],
+    "explanation": "Local optima.",
+    "difficulty": 3,
+    "tags": [
+      "local"
+    ],
+    "estimatedSeconds": 75,
+    "sourceRefs": [
+      "src.sklearn-docs",
+      "src.esl"
+    ]
+  },
+  {
+    "id": "ds.ml.probabilistic-models.q05",
+    "moduleId": "ds.ml.probabilistic-models",
+    "type": "single",
+    "stem": "In a hidden Markov model, what do **emission** probabilities describe?",
+    "options": [
+      {
+        "id": "a",
+        "text": "The initial data size",
+        "isCorrect": false,
+        "explanation": "Not a model parameter."
+      },
+      {
+        "id": "b",
+        "text": "How likely each observation is in each hidden state",
+        "isCorrect": true,
+        "explanation": "The link between state and data."
+      },
+      {
+        "id": "c",
+        "text": "How states change over time",
+        "isCorrect": false,
+        "explanation": "Those are transitions."
+      },
+      {
+        "id": "d",
+        "text": "The number of clusters only",
+        "isCorrect": false,
+        "explanation": "Not their role."
+      }
+    ],
+    "explanation": "State to observation.",
+    "difficulty": 2,
+    "tags": [
+      "hmm"
+    ],
+    "estimatedSeconds": 60,
+    "sourceRefs": [
+      "src.sklearn-docs",
+      "src.esl"
+    ]
+  },
+  {
+    "id": "ds.ml.probabilistic-models.q06",
+    "moduleId": "ds.ml.probabilistic-models",
+    "type": "single",
+    "stem": "What does the **Viterbi** algorithm find?",
+    "options": [
+      {
+        "id": "a",
+        "text": "The probability of one state at one time only",
+        "isCorrect": false,
+        "explanation": "That uses forward and backward passes."
+      },
+      {
+        "id": "b",
+        "text": "A random path",
+        "isCorrect": false,
+        "explanation": "It is the best path."
+      },
+      {
+        "id": "c",
+        "text": "The transition matrix",
+        "isCorrect": false,
+        "explanation": "Learned by other means."
+      },
+      {
+        "id": "d",
+        "text": "The most probable sequence of hidden states for the observations",
+        "isCorrect": true,
+        "explanation": "By dynamic programming."
+      }
+    ],
+    "explanation": "Best state sequence.",
+    "difficulty": 3,
+    "tags": [
+      "viterbi"
+    ],
+    "estimatedSeconds": 75,
+    "sourceRefs": [
+      "src.sklearn-docs",
+      "src.esl"
+    ]
+  },
+  {
+    "id": "ds.ml.probabilistic-models.q07",
+    "moduleId": "ds.ml.probabilistic-models",
+    "type": "multi",
+    "stem": "Which help choose the **number** of mixture components?",
+    "options": [
+      {
+        "id": "a",
+        "text": "Performance on held-out data",
+        "isCorrect": true,
+        "explanation": "Checks generalization."
+      },
+      {
+        "id": "b",
+        "text": "Training likelihood alone",
+        "isCorrect": false,
+        "explanation": "It keeps improving."
+      },
+      {
+        "id": "c",
+        "text": "Whether components are interpretable and stable",
+        "isCorrect": true,
+        "explanation": "Practical sense."
+      },
+      {
+        "id": "d",
+        "text": "An information criterion that penalizes parameters",
+        "isCorrect": true,
+        "explanation": "Balances fit and size."
+      }
+    ],
+    "explanation": "Penalize complexity.",
+    "difficulty": 3,
+    "tags": [
+      "selection"
+    ],
+    "estimatedSeconds": 90,
+    "sourceRefs": [
+      "src.sklearn-docs",
+      "src.esl"
+    ]
+  },
+  {
+    "id": "ds.ml.probabilistic-models.q08",
+    "moduleId": "ds.ml.probabilistic-models",
+    "type": "single",
+    "stem": "A mixture's likelihood grows without limit during fitting. What is likely happening?",
+    "options": [
+      {
+        "id": "a",
+        "text": "There are too many data",
+        "isCorrect": false,
+        "explanation": "Not the cause."
+      },
+      {
+        "id": "b",
+        "text": "The model is converging well",
+        "isCorrect": false,
+        "explanation": "This is a degeneracy."
+      },
+      {
+        "id": "c",
+        "text": "A component is shrinking onto a single point with near zero variance",
+        "isCorrect": true,
+        "explanation": "Regularize the covariance."
+      },
+      {
+        "id": "d",
+        "text": "The E step is skipped",
+        "isCorrect": false,
+        "explanation": "Not the symptom's usual cause."
+      }
+    ],
+    "explanation": "Degenerate component.",
+    "difficulty": 4,
+    "tags": [
+      "collapse"
+    ],
+    "estimatedSeconds": 90,
+    "sourceRefs": [
+      "src.sklearn-docs",
+      "src.esl"
+    ]
+  }
+]

@@ -1,0 +1,339 @@
+[
+  {
+    "id": "ds.mlsd.deploy-monitor.q01",
+    "moduleId": "ds.mlsd.deploy-monitor",
+    "type": "single",
+    "stem": "When is **batch** prediction a good fit?",
+    "options": [
+      {
+        "id": "a",
+        "text": "When no data exist",
+        "isCorrect": false,
+        "explanation": "Nothing to score."
+      },
+      {
+        "id": "b",
+        "text": "When predictions can be computed ahead and some staleness is acceptable",
+        "isCorrect": true,
+        "explanation": "Simple and cheap to serve."
+      },
+      {
+        "id": "c",
+        "text": "When latency must include model computation per request",
+        "isCorrect": false,
+        "explanation": "That is online."
+      },
+      {
+        "id": "d",
+        "text": "When each request has inputs unknown in advance and needs instant answers",
+        "isCorrect": false,
+        "explanation": "Needs online."
+      }
+    ],
+    "explanation": "Precompute.",
+    "difficulty": 1,
+    "tags": [
+      "batch"
+    ],
+    "estimatedSeconds": 40,
+    "sourceRefs": [
+      "src.google-mlops",
+      "src.ml-test-score"
+    ]
+  },
+  {
+    "id": "ds.mlsd.deploy-monitor.q02",
+    "moduleId": "ds.mlsd.deploy-monitor",
+    "type": "single",
+    "stem": "What can a **shadow** deployment reveal?",
+    "options": [
+      {
+        "id": "a",
+        "text": "Long-term retention impact",
+        "isCorrect": false,
+        "explanation": "Not observed."
+      },
+      {
+        "id": "b",
+        "text": "Nothing",
+        "isCorrect": false,
+        "explanation": "It reveals much."
+      },
+      {
+        "id": "c",
+        "text": "Errors, latency and differences in scores on live traffic without affecting users",
+        "isCorrect": true,
+        "explanation": "A rehearsal."
+      },
+      {
+        "id": "d",
+        "text": "The causal effect on user behaviour",
+        "isCorrect": false,
+        "explanation": "Users never see the output."
+      }
+    ],
+    "explanation": "Safe technical check.",
+    "difficulty": 2,
+    "tags": [
+      "shadow"
+    ],
+    "estimatedSeconds": 60,
+    "sourceRefs": [
+      "src.google-mlops",
+      "src.ml-test-score"
+    ]
+  },
+  {
+    "id": "ds.mlsd.deploy-monitor.q03",
+    "moduleId": "ds.mlsd.deploy-monitor",
+    "type": "single",
+    "stem": "What is the point of a **canary** release?",
+    "options": [
+      {
+        "id": "a",
+        "text": "Training two models",
+        "isCorrect": false,
+        "explanation": "Not its purpose."
+      },
+      {
+        "id": "b",
+        "text": "Deleting the old version immediately",
+        "isCorrect": false,
+        "explanation": "Keep it for rollback."
+      },
+      {
+        "id": "c",
+        "text": "Releasing to everyone at once",
+        "isCorrect": false,
+        "explanation": "The opposite."
+      },
+      {
+        "id": "d",
+        "text": "Limiting harm by exposing a small share first and watching",
+        "isCorrect": true,
+        "explanation": "Expand if healthy."
+      }
+    ],
+    "explanation": "Small first.",
+    "difficulty": 2,
+    "tags": [
+      "canary"
+    ],
+    "estimatedSeconds": 60,
+    "sourceRefs": [
+      "src.google-mlops",
+      "src.ml-test-score"
+    ]
+  },
+  {
+    "id": "ds.mlsd.deploy-monitor.q04",
+    "moduleId": "ds.mlsd.deploy-monitor",
+    "type": "single",
+    "stem": "100 requests per second, 50 ms each, 50% target utilization. Servers needed?",
+    "options": [
+      {
+        "id": "a",
+        "text": "5",
+        "isCorrect": false,
+        "explanation": "No headroom."
+      },
+      {
+        "id": "b",
+        "text": "10",
+        "isCorrect": true,
+        "explanation": "100 × 0.05 = 5 busy; 5 / 0.5."
+      },
+      {
+        "id": "c",
+        "text": "20",
+        "isCorrect": false,
+        "explanation": "Twice too many."
+      },
+      {
+        "id": "d",
+        "text": "100",
+        "isCorrect": false,
+        "explanation": "Ignores processing time."
+      }
+    ],
+    "explanation": "Load over utilization.",
+    "difficulty": 3,
+    "tags": [
+      "sizing",
+      "calculation"
+    ],
+    "estimatedSeconds": 90,
+    "sourceRefs": [
+      "src.google-mlops",
+      "src.ml-test-score"
+    ]
+  },
+  {
+    "id": "ds.mlsd.deploy-monitor.q05",
+    "moduleId": "ds.mlsd.deploy-monitor",
+    "type": "single",
+    "stem": "Two required services are each 99% available and fail independently. Combined availability?",
+    "options": [
+      {
+        "id": "a",
+        "text": "99%",
+        "isCorrect": false,
+        "explanation": "Serial dependencies multiply."
+      },
+      {
+        "id": "b",
+        "text": "100%",
+        "isCorrect": false,
+        "explanation": "No."
+      },
+      {
+        "id": "c",
+        "text": "198%",
+        "isCorrect": false,
+        "explanation": "Not possible."
+      },
+      {
+        "id": "d",
+        "text": "About 98%",
+        "isCorrect": true,
+        "explanation": "0.99 × 0.99."
+      }
+    ],
+    "explanation": "Multiply.",
+    "difficulty": 3,
+    "tags": [
+      "availability"
+    ],
+    "estimatedSeconds": 75,
+    "sourceRefs": [
+      "src.google-mlops",
+      "src.ml-test-score"
+    ]
+  },
+  {
+    "id": "ds.mlsd.deploy-monitor.q06",
+    "moduleId": "ds.mlsd.deploy-monitor",
+    "type": "multi",
+    "stem": "Which belong in monitoring a deployed model?",
+    "options": [
+      {
+        "id": "a",
+        "text": "Input and prediction distributions",
+        "isCorrect": true,
+        "explanation": "Early drift signals."
+      },
+      {
+        "id": "b",
+        "text": "Only the training accuracy",
+        "isCorrect": false,
+        "explanation": "It does not change in production."
+      },
+      {
+        "id": "c",
+        "text": "Performance when labels arrive",
+        "isCorrect": true,
+        "explanation": "True quality."
+      },
+      {
+        "id": "d",
+        "text": "Latency percentiles and error rates",
+        "isCorrect": true,
+        "explanation": "Service health."
+      }
+    ],
+    "explanation": "Layered monitoring.",
+    "difficulty": 3,
+    "tags": [
+      "monitor"
+    ],
+    "estimatedSeconds": 90,
+    "sourceRefs": [
+      "src.google-mlops",
+      "src.ml-test-score"
+    ]
+  },
+  {
+    "id": "ds.mlsd.deploy-monitor.q07",
+    "moduleId": "ds.mlsd.deploy-monitor",
+    "type": "single",
+    "stem": "What makes a rollback quick and reliable?",
+    "options": [
+      {
+        "id": "a",
+        "text": "Keeping the previous model, its features and configuration ready to serve",
+        "isCorrect": true,
+        "explanation": "Switch, do not rebuild."
+      },
+      {
+        "id": "b",
+        "text": "Retraining from scratch during the incident",
+        "isCorrect": false,
+        "explanation": "Slow."
+      },
+      {
+        "id": "c",
+        "text": "Disabling monitoring",
+        "isCorrect": false,
+        "explanation": "Harmful."
+      },
+      {
+        "id": "d",
+        "text": "Deleting old versions to save space",
+        "isCorrect": false,
+        "explanation": "Removes the option."
+      }
+    ],
+    "explanation": "Keep it ready.",
+    "difficulty": 3,
+    "tags": [
+      "rollback"
+    ],
+    "estimatedSeconds": 75,
+    "sourceRefs": [
+      "src.google-mlops",
+      "src.ml-test-score"
+    ]
+  },
+  {
+    "id": "ds.mlsd.deploy-monitor.q08",
+    "moduleId": "ds.mlsd.deploy-monitor",
+    "type": "single",
+    "stem": "Fraud must be decided during a card payment. Which serving mode and why?",
+    "options": [
+      {
+        "id": "a",
+        "text": "No model, ever",
+        "isCorrect": false,
+        "explanation": "Not implied."
+      },
+      {
+        "id": "b",
+        "text": "Online, since the decision needs the current transaction within milliseconds",
+        "isCorrect": true,
+        "explanation": "Batch cannot see it in time."
+      },
+      {
+        "id": "c",
+        "text": "Nightly batch",
+        "isCorrect": false,
+        "explanation": "Too late."
+      },
+      {
+        "id": "d",
+        "text": "Weekly batch",
+        "isCorrect": false,
+        "explanation": "Far too late."
+      }
+    ],
+    "explanation": "Freshness demands online.",
+    "difficulty": 4,
+    "tags": [
+      "choice"
+    ],
+    "estimatedSeconds": 90,
+    "sourceRefs": [
+      "src.google-mlops",
+      "src.ml-test-score"
+    ]
+  }
+]

@@ -1,0 +1,172 @@
+---
+moduleId: ds.prod.strategy-cases
+title: Product Strategy Cases
+readingMinutes: 28
+updatedAt: "2026-11-30"
+---
+
+## Deciding with incomplete evidence
+
+Should we launch a feature that raises engagement and lowers revenue? Is a new market worth entering? Which of three ideas
+deserves the team's next quarter? Data rarely answer such questions alone. The analyst's job is to organize the evidence,
+size what is at stake, expose the trade-offs and recommend an action that can be defended and revised.
+
+## A structure that works
+
+1. **Clarify** the decision, the goal behind it, who decides and by when.
+2. **Frame** the outcomes that matter, with the primary measure and guardrails.
+3. **Size** the opportunity and the cost.
+4. **Examine** the evidence and what it cannot show.
+5. **Weigh** trade-offs and risks.
+6. **Recommend**, with conditions that would change the recommendation and how to check.
+
+The structure is a scaffold, not a script. Interviewers listen for judgment inside it.
+
+## Sizing an opportunity
+
+Break the value into a chain of quantities that can each be estimated:
+
+$$
+V = N \times a \times \Delta c \times v
+$$
+
+the eligible population, the share reached, the change in the rate of the desired action and the value of each action. The
+first worked example multiplies two million users, 30% reach, a half point change and 25 per purchase to 75,000 a month.
+
+State where each number comes from: logs, a past experiment, a survey or a guess. Show a low and a high case. Identify the
+assumption the result depends on most and say how to learn it cheaply. A transparent rough estimate beats a precise one
+nobody can check.
+
+## Incrementality and cannibalization
+
+A new feature's usage is not its value. Some of that activity would have happened anyway, or was moved from elsewhere. The
+second worked example shows an express delivery option that brings 40,000 in margin but takes 25,000 from standard orders
+and costs 8,000 to run: net 7,000. Estimate incrementality with experiments or holdouts, compare totals instead of the new
+surface alone and consider effects on other teams, partners and suppliers.
+
+## Trade-offs
+
+Almost every choice improves something and worsens something. Make the exchange explicit: how much revenue for how much
+engagement, whose experience improves and whose declines, now or later. Convert to a common unit where honest, such as
+long-run value per user, and say how uncertain the conversion is.
+
+<Animation id="tradeoff-matrix" />
+
+Show the estimate with its interval. A point in the favourable corner whose uncertainty covers the unfavourable one is not a
+clear win.
+
+## Long-term effects
+
+Short tests can reward behaviour that costs later: more notifications, aggressive discounts, crowded screens. Use proxies
+validated against long outcomes, keep a holdout after launch and name the long-run risk in the recommendation. Athey and
+colleagues describe combining many short-term signals into a predicted long-term outcome, which rests on assumptions that
+should be checked.
+
+## Reversibility and stakes
+
+An interface tweak that can be reverted tomorrow tolerates more uncertainty than a pricing change that users will remember
+or an infrastructure decision that takes a year to undo. Spend effort in proportion to the cost of being wrong. Where
+possible, turn an irreversible decision into a sequence of reversible steps: a pilot, a ramp, a holdout.
+
+## Decision rules
+
+Agree before seeing results what would lead to shipping, iterating or stopping. It protects against arguing the result into
+the preferred answer. Rules can be overridden for good reasons, recorded openly.
+
+## Possible recommendations
+
+**Ship** when the benefit is clear, guardrails hold and reversal is easy. **Ramp** with a holdout when the benefit is likely
+but long-term effects are unknown. **Iterate** when a specific fixable problem explains a mixed result. **Stop** when harm is
+evident or no plausible effect would justify the cost. "Collect more data" is a recommendation only with a plan: what, how
+long and what result would settle it.
+
+## A worked case: engagement up, revenue down
+
+A redesigned feed raises sessions per user by 4% and lowers advertising revenue per user by 1%, with an interval from minus
+3% to plus 1%. First check the experiment: sample ratio, duration, novelty. Then explain the mechanism: are users seeing
+fewer advertisements because they scroll differently? Is the extra engagement valuable, judged by returns and satisfaction?
+Revenue is uncertain, so a flat or small negative change is plausible. A sensible recommendation: if the agreed rule allows a
+small revenue risk for a retention gain, ramp to part of the audience with a long holdout, change advertisement placement to
+recover the loss and set a date to decide with the holdout's results. If revenue protection is a hard rule, iterate first.
+
+## Communicating
+
+Give the recommendation first, then the three facts that support it, the main risk, what would change your mind and the next
+step with an owner and date. Avoid burying the choice in analysis. If you disagree with others, say which assumption differs.
+
+## Biases in strategy work
+
+Watch for choosing the segment or period that supports a favourite idea, counting gross activity as new value, assuming
+effects persist, ignoring costs of maintenance and anchoring on the first estimate. Ask a colleague to argue the opposite
+case before you present.
+
+## After the decision
+
+Record the expected result and check it. Comparing predictions with outcomes is how teams learn which estimates to trust, and
+a decision log turns individual experience into shared knowledge.
+
+## Comparing opportunities
+
+Teams usually choose among several ideas. Put them on a common footing: expected value, the probability of success, the cost and
+time to learn and strategic fit. An idea with a modest value that can be tested in two weeks may deserve to go before a larger one
+that needs six months, because early evidence changes later choices. Rough scoring helps discussion and becomes harmful when the
+numbers are treated as precise. State the ranges, and note which comparisons are within the uncertainty.
+
+## Second-order effects
+
+Changes ripple. A discount shifts when people buy as well as whether they buy, so a short test may count purchases pulled forward
+from the following month. A new notification raises visits today and opt-outs over weeks. In marketplaces, favouring one side can
+drive away the other. Competitors and partners respond. List the plausible ripples, estimate which could be large enough to
+reverse the decision and plan measurements for those, such as watching repeat purchase after a promotion ends.
+
+## Fairness and trust
+
+Some choices are profitable and unwise. Personalised prices that customers would regard as unfair, designs that make cancellation
+difficult or rankings that mislead may raise a metric for a while and damage trust, invite regulation and harm people. Raise these
+concerns as part of the analysis, with the same clarity as financial risks, and propose alternatives that achieve the goal without
+them.
+
+## Handling disagreement in an interview
+
+Interviewers often push back: "the revenue team will never accept that". Treat the objection as information. Ask what they are
+protecting, restate the trade in their terms, offer a design that bounds the downside, such as a small ramp with an automatic stop,
+and say what evidence would change your own view. Changing your recommendation when given a good reason is a strength; changing it
+merely because someone sounded sure is not.
+
+## Closing the answer
+
+End with a short summary that could be read alone: what to do now, why, the main risk, how you will know and when you will decide
+again. If you have run out of time, state the recommendation and the single most important open question.
+
+## A second case: entering a new market
+
+Asked whether to launch in a new country, resist listing every factor. Start with the goal, say growth in profitable orders within
+two years. Size demand from comparable markets, adjusted openly for income, habits and competition. Estimate costs of supply,
+payments, language and compliance. Identify what must be true for the plan to work, such as enough local sellers within three
+months, and design a cheap test of the riskiest assumption, perhaps one city with a limited range. Set the result that would justify
+expanding and the one that would end the attempt, with dates.
+
+The strongest answers distinguish between facts, estimates and guesses, show which single uncertainty dominates and turn a large,
+hard to reverse commitment into stages that each buy information. A confident recommendation to run a bounded test, with clear exit
+conditions, is usually better than a detailed forecast nobody can verify.
+
+## Writing it down
+
+A one page decision memo, with the question, the recommendation, the evidence, the risks and the review date, forces clarity and
+lets others challenge specific lines. It also protects the team later: when results arrive, everyone can see what was believed at the
+time and why.
+
+## What an interviewer is listening for
+
+*"Engagement up, revenue down: do you launch?"* Clarify goals, check the evidence, explain the mechanism, weigh long-term value
+and risk and recommend with conditions.
+
+*"Size this opportunity."* State the chain, assumptions, range and the quickest way to improve the weakest one.
+
+## Summary
+
+- Structure the decision from goal to recommendation.
+- Size with explicit assumptions and ranges.
+- Count incremental value, net of cannibalization and cost.
+- Weigh trade-offs, long-term effects and reversibility.
+- Decide, state conditions and check the outcome.

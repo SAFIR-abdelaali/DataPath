@@ -1,0 +1,163 @@
+---
+moduleId: ds.mlsd.case-systems
+title: Staff-Level ML Systems
+readingMinutes: 32
+updatedAt: "2026-11-30"
+---
+
+## Past the textbook design
+
+Senior design questions assume you can draw a pipeline. They probe whether you know which part will break, what it costs and how
+the system and the organization evolve together. This module walks through three large problems and the platform questions behind
+them, looking for the binding constraint in each.
+
+## Ad click prediction
+
+An advertising system chooses which advertisement to show, usually ranking by expected value:
+
+$$
+\mathrm{eCPM} = 1000\times \mathrm{bid}\times\hat p_{\text{click}}
+$$
+
+Because money is multiplied by the predicted probability, it must be **calibrated**, not merely well ordered. The first worked
+example shows a cheaper bid with a higher predicted rate winning.
+
+<Animation id="ads-ctr-architecture" />
+
+The pipeline retrieves eligible ads, fetches features, predicts, runs an auction, logs the impression and later joins clicks.
+McMahan and colleagues describe a deployed system at Google using an online learning method with per-feature learning rates,
+along with techniques for saving memory, assessing calibration and estimating confidence. The lessons that travel: features are
+very sparse and numerous; models must update quickly as ads change; memory and latency are constraints from the start; and
+calibration needs continual monitoring.
+
+Clicks are rare, so training often keeps only a fraction $w$ of non-clicks. That inflates probabilities, corrected by
+
+$$
+p = \frac{p_s}{p_s + (1-p_s)/w}
+$$
+
+The second worked example turns a raw 0.20 into 0.024. Forgetting this step is an expensive error.
+
+Conversions can arrive days later, so recent examples without one are not yet negative. Handle by waiting, modeling the delay or
+correcting labels as they arrive. Exploration is needed, since ads never shown have no data.
+
+## Search ranking
+
+The candidate set comes from retrieval; a learned ranker orders it, as in the ranking modules. At senior level the hard parts are
+elsewhere. **Labels** come from judges and biased clicks. **Position bias** requires correction. **Latency** forces a cascade in
+which expensive models score only the top few. **Multiple objectives** combine relevance, freshness, diversity and business
+rules. **Feedback loops** favour what already ranked high. Discuss how you would detect a regression on rare queries that
+averages hide, and how retrieval and ranking teams coordinate.
+
+## Arrival time prediction
+
+Predicting delivery or travel time looks like regression, with twists. The business promises a time, so the right target is often
+a **quantile**: promise the 90th percentile if you want to keep the promise nine times in ten, trained with the pinball loss.
+Features include distance, time of day, current traffic, preparation times and weather. The system may be decomposed into stages,
+such as preparation, pickup and travel, which gives interpretable parts and compounding errors. Accuracy differs by region and
+hour; average error can look fine while one neighbourhood is consistently late. The promise changes behaviour, since customers
+order less when times look long, a feedback to include in evaluation. A fallback when live traffic data fail is essential.
+
+## Comparing the three
+
+All three follow the framework, and the binding constraint differs: calibration and scale for advertising, labels and bias for
+search, quantiles and segment reliability for arrival time. Naming that constraint early signals experience.
+
+## Capacity and cost
+
+Estimate requests per second, candidates per request, model evaluations per second, feature reads, storage for logs and training
+data and the cost of retraining. Rough arithmetic tells you whether a design is feasible and where to optimize. State error
+budgets and what degrades gracefully: fewer candidates, a lighter model, cached results.
+
+## Platforms
+
+When many teams build models, repeated work and inconsistency appear. A shared **platform** can provide feature definitions and
+storage, training and experiment tracking, a registry, serving with standard rollout and rollback, monitoring and access control.
+Its value grows with the number of teams. Its risks are abstraction that fits nobody, a central bottleneck and adoption by
+mandate. Build it from the needs of real teams, make the easy path the safe one and allow justified exceptions.
+
+## Feedback loops across systems
+
+Large organizations run models that influence each other: a ranking model changes the data used by a pricing model, which changes
+behaviour that the ranker learns. Entanglement and undeclared consumers, described by Sculley and colleagues, become acute. Keep
+an inventory of which models consume which outputs, version interfaces and hold randomized slices that are independent of the
+chain.
+
+## Reliability
+
+Define service levels for latency, availability and quality, and what happens when each is breached. Design for dependency
+failure. Practise incident response. Keep a way to switch to a simple, well understood fallback.
+
+## Responsibility
+
+Large systems affect livelihoods and attention. Consider fairness across advertisers, sellers, drivers and users, privacy, the
+risk of manipulation and the ability to explain and appeal decisions. These belong in the design, not in a final slide.
+
+## Leading the discussion
+
+Clarify goals and scale, propose an architecture, then choose two or three risks to go deep on, with numbers. Say what you would
+build first, what you would defer and what would change your mind. Invite challenge and revise openly.
+
+## A prioritization example
+
+A team wants to improve advertising revenue. Options: a deeper model, fresher features, better calibration monitoring and delayed
+conversion handling. If calibration drifts several per cent daily, fixing it may be worth more than model depth. If conversions
+are often late, the labels are the limit. Measure each problem's size before choosing.
+
+## Calibration over time
+
+Suppose predicted click probabilities average 2.0% while the observed rate is 2.4%. The system undervalues every advertisement by a sixth, which
+shifts auctions and revenue even if the ordering is perfect. Monitor the ratio of predicted to observed clicks overall and by segment, such as
+placement, device and new advertisements, because a total of one can hide offsetting errors. Remedies include more frequent updates, a final
+calibration layer fitted on recent data and correcting any sampling used in training. Check calibration after every release before expanding it.
+
+## Delayed conversions in numbers
+
+If half of all conversions arrive within a day and the rest over the following week, a model trained on yesterday's data sees conversion rates
+at about half their true level for the newest examples. Options are to train only on data older than the delay, losing freshness; to weight
+recent negatives by the chance they will still convert, which needs a model of the delay; or to predict an early event strongly related to the
+final one. Each trades bias against staleness, and measuring the delay distribution is the first step.
+
+## Splitting arrival time into stages
+
+Predicting a delivery as one number is simple to train and hard to debug. Predicting preparation, courier assignment, pickup travel and
+drop-off separately shows which stage drives errors and allows different features and teams for each. The stages are correlated, so adding
+their quantiles does not give the quantile of the sum; either model the total on top of stage predictions or simulate from joint
+distributions. State this limitation when proposing the decomposition.
+
+## Migrating without a rewrite
+
+Large systems are rarely built from nothing. Describe how to move from today's design to the proposed one in steps, each delivering value and
+reversible: log the right data first, run the new model in shadow, move one surface, then the rest. Name the metric that would stop the
+migration and the old components to delete at the end, because leftover paths become the debt that slows the next change.
+
+## Where seniority shows
+
+Two candidates may draw the same boxes. The stronger one says which box will cause trouble in six months and why: the label join that silently
+drops late events, the feature that two teams compute differently, the model whose output a billing system started reading without telling
+anyone. They attach numbers to claims, name what they would measure to find out whether they are wrong and describe how a junior colleague would
+operate the system at night. They are willing to say that a simpler design is enough, or that the real obstacle is organizational, such as no
+owner for a shared data source, and to propose how to fix that.
+
+## Practicing
+
+Choose one system you use daily and design it on paper in thirty minutes: goal, scale, data, labels, model, evaluation, serving, failures. Then
+spend ten minutes attacking your own design as a skeptical reviewer would, listing the assumption most likely to be false. Repeating this with
+different domains builds fluency faster than memorizing published architectures, and it trains the habit of finding the binding constraint.
+
+Compare your sketch afterwards with published accounts from teams who built similar systems. Notice which constraints they stress that you missed, remembering that their scale and history differ from yours, so a choice that was right for them may be wrong for a smaller product with fewer people to run it. Write down what you would now change.
+
+Keep the page with your notes.
+
+## What an interviewer is listening for
+
+*"Design ads click prediction."* Calibrated probabilities, sparse features, sampling correction, delay, exploration, scale,
+monitoring and the loop between serving and training.
+
+## Summary
+
+- Find the binding constraint in each system.
+- Advertising needs calibration and sampling correction.
+- Search wrestles with labels, bias and latency.
+- Arrival times need quantiles and segment reliability.
+- Platforms, dependencies and loops are organizational design problems.

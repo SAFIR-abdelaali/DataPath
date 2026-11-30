@@ -1665,7 +1665,7 @@
       ],
       "models": [],
       "batch": 7,
-      "status": "planned"
+      "status": "drafted"
     },
     {
       "id": "ds.ml.learning-paradigms",
@@ -2409,7 +2409,7 @@
       ],
       "models": [],
       "batch": 7,
-      "status": "planned"
+      "status": "drafted"
     },
     {
       "id": "ds.ml.probabilistic-models",
@@ -2441,7 +2441,7 @@
         "hidden-markov-model"
       ],
       "batch": 7,
-      "status": "planned"
+      "status": "drafted"
     },
     {
       "id": "ds.ml.anomaly-detection",
@@ -2473,7 +2473,7 @@
         "one-class-svm"
       ],
       "batch": 7,
-      "status": "planned"
+      "status": "drafted"
     },
     {
       "id": "ds.ml.interpretability",
@@ -2503,7 +2503,7 @@
       ],
       "models": [],
       "batch": 7,
-      "status": "planned"
+      "status": "drafted"
     },
     {
       "id": "ds.ml.model-failure-modes",
@@ -2532,7 +2532,7 @@
       ],
       "models": [],
       "batch": 7,
-      "status": "planned"
+      "status": "drafted"
     },
     {
       "id": "ds.ml.gaussian-processes",
@@ -2562,7 +2562,7 @@
         "gaussian-process"
       ],
       "batch": 7,
-      "status": "planned"
+      "status": "drafted"
     },
     {
       "id": "ds.ml.learning-theory",
@@ -2591,7 +2591,7 @@
       ],
       "models": [],
       "batch": 7,
-      "status": "planned"
+      "status": "drafted"
     },
     {
       "id": "ds.dl.perceptron-mlp",
@@ -3488,7 +3488,7 @@
       ],
       "models": [],
       "batch": 7,
-      "status": "planned"
+      "status": "drafted"
     },
     {
       "id": "ds.prod.metric-design",
@@ -3515,7 +3515,7 @@
       ],
       "models": [],
       "batch": 7,
-      "status": "planned"
+      "status": "drafted"
     },
     {
       "id": "ds.prod.root-cause",
@@ -3543,7 +3543,7 @@
       ],
       "models": [],
       "batch": 7,
-      "status": "planned"
+      "status": "drafted"
     },
     {
       "id": "ds.prod.strategy-cases",
@@ -3571,7 +3571,7 @@
       ],
       "models": [],
       "batch": 7,
-      "status": "planned"
+      "status": "drafted"
     },
     {
       "id": "ds.mlsd.lifecycle",
@@ -3598,7 +3598,7 @@
       ],
       "models": [],
       "batch": 7,
-      "status": "planned"
+      "status": "drafted"
     },
     {
       "id": "ds.mlsd.deploy-monitor",
@@ -3626,7 +3626,7 @@
       ],
       "models": [],
       "batch": 7,
-      "status": "planned"
+      "status": "drafted"
     },
     {
       "id": "ds.mlsd.framework",
@@ -3654,7 +3654,7 @@
       ],
       "models": [],
       "batch": 7,
-      "status": "planned"
+      "status": "drafted"
     },
     {
       "id": "ds.mlsd.case-systems",
@@ -3682,7 +3682,7 @@
       ],
       "models": [],
       "batch": 7,
-      "status": "planned"
+      "status": "drafted"
     },
     {
       "id": "de.pipe.role-lifecycle",

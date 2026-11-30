@@ -1,0 +1,340 @@
+[
+  {
+    "id": "ds.ml.ensembles-stacking.q01",
+    "moduleId": "ds.ml.ensembles-stacking",
+    "type": "single",
+    "stem": "Why can averaging several models reduce error?",
+    "options": [
+      {
+        "id": "a",
+        "text": "Averaging adds training data",
+        "isCorrect": false,
+        "explanation": "It does not."
+      },
+      {
+        "id": "b",
+        "text": "It removes the need for validation",
+        "isCorrect": false,
+        "explanation": "Validation remains."
+      },
+      {
+        "id": "c",
+        "text": "Each model becomes more accurate",
+        "isCorrect": false,
+        "explanation": "Individual models do not change."
+      },
+      {
+        "id": "d",
+        "text": "Errors that differ partly cancel",
+        "isCorrect": true,
+        "explanation": "Diversity helps."
+      }
+    ],
+    "explanation": "Cancel independent errors.",
+    "difficulty": 1,
+    "tags": [
+      "basics"
+    ],
+    "estimatedSeconds": 40,
+    "sourceRefs": [
+      "src.sklearn-docs",
+      "src.esl"
+    ]
+  },
+  {
+    "id": "ds.ml.ensembles-stacking.q02",
+    "moduleId": "ds.ml.ensembles-stacking",
+    "type": "single",
+    "stem": "Models with variance 1 and correlation 0.8 are averaged in very large numbers. What does the variance approach?",
+    "options": [
+      {
+        "id": "a",
+        "text": "0.2",
+        "isCorrect": false,
+        "explanation": "That is the vanishing part."
+      },
+      {
+        "id": "b",
+        "text": "0",
+        "isCorrect": false,
+        "explanation": "Only if uncorrelated."
+      },
+      {
+        "id": "c",
+        "text": "1",
+        "isCorrect": false,
+        "explanation": "Averaging does help somewhat."
+      },
+      {
+        "id": "d",
+        "text": "0.8",
+        "isCorrect": true,
+        "explanation": "The floor is ρσ²."
+      }
+    ],
+    "explanation": "ρσ².",
+    "difficulty": 3,
+    "tags": [
+      "variance",
+      "calculation"
+    ],
+    "estimatedSeconds": 90,
+    "sourceRefs": [
+      "src.sklearn-docs",
+      "src.esl"
+    ]
+  },
+  {
+    "id": "ds.ml.ensembles-stacking.q03",
+    "moduleId": "ds.ml.ensembles-stacking",
+    "type": "single",
+    "stem": "What should the **final model** in stacking be trained on?",
+    "options": [
+      {
+        "id": "a",
+        "text": "The test set",
+        "isCorrect": false,
+        "explanation": "That leaks."
+      },
+      {
+        "id": "b",
+        "text": "The raw labels only",
+        "isCorrect": false,
+        "explanation": "It needs base predictions."
+      },
+      {
+        "id": "c",
+        "text": "In-sample predictions",
+        "isCorrect": false,
+        "explanation": "They favour overfitting models."
+      },
+      {
+        "id": "d",
+        "text": "Out-of-fold predictions of the base models",
+        "isCorrect": true,
+        "explanation": "Predictions on data each did not train on."
+      }
+    ],
+    "explanation": "Honest inputs.",
+    "difficulty": 2,
+    "tags": [
+      "stacking"
+    ],
+    "estimatedSeconds": 60,
+    "sourceRefs": [
+      "src.sklearn-docs",
+      "src.esl"
+    ]
+  },
+  {
+    "id": "ds.ml.ensembles-stacking.q04",
+    "moduleId": "ds.ml.ensembles-stacking",
+    "type": "single",
+    "stem": "Which mainly reduces **bias** by correcting earlier errors in sequence?",
+    "options": [
+      {
+        "id": "a",
+        "text": "Feature scaling",
+        "isCorrect": false,
+        "explanation": "Not an ensemble."
+      },
+      {
+        "id": "b",
+        "text": "Boosting",
+        "isCorrect": true,
+        "explanation": "Each model targets remaining mistakes."
+      },
+      {
+        "id": "c",
+        "text": "Bagging",
+        "isCorrect": false,
+        "explanation": "It mainly lowers variance."
+      },
+      {
+        "id": "d",
+        "text": "Majority voting of identical models",
+        "isCorrect": false,
+        "explanation": "Nothing changes."
+      }
+    ],
+    "explanation": "Sequential correction.",
+    "difficulty": 2,
+    "tags": [
+      "bagging-boosting"
+    ],
+    "estimatedSeconds": 60,
+    "sourceRefs": [
+      "src.sklearn-docs",
+      "src.esl"
+    ]
+  },
+  {
+    "id": "ds.ml.ensembles-stacking.q05",
+    "moduleId": "ds.ml.ensembles-stacking",
+    "type": "single",
+    "stem": "Three independent classifiers each 60% accurate. What is the majority's accuracy?",
+    "options": [
+      {
+        "id": "a",
+        "text": "0.60",
+        "isCorrect": false,
+        "explanation": "Voting changes it."
+      },
+      {
+        "id": "b",
+        "text": "0.216",
+        "isCorrect": false,
+        "explanation": "That is all three correct only."
+      },
+      {
+        "id": "c",
+        "text": "0.90",
+        "isCorrect": false,
+        "explanation": "Too high."
+      },
+      {
+        "id": "d",
+        "text": "0.648",
+        "isCorrect": true,
+        "explanation": "0.216 + 3 × 0.36 × 0.4."
+      }
+    ],
+    "explanation": "Sum of two or more correct.",
+    "difficulty": 3,
+    "tags": [
+      "vote",
+      "calculation"
+    ],
+    "estimatedSeconds": 90,
+    "sourceRefs": [
+      "src.sklearn-docs",
+      "src.esl"
+    ]
+  },
+  {
+    "id": "ds.ml.ensembles-stacking.q06",
+    "moduleId": "ds.ml.ensembles-stacking",
+    "type": "single",
+    "stem": "Five copies of the same model with tiny changes are averaged. What gain should be expected?",
+    "options": [
+      {
+        "id": "a",
+        "text": "Error always doubles",
+        "isCorrect": false,
+        "explanation": "No."
+      },
+      {
+        "id": "b",
+        "text": "The ensemble cannot predict",
+        "isCorrect": false,
+        "explanation": "It can."
+      },
+      {
+        "id": "c",
+        "text": "Five times less error",
+        "isCorrect": false,
+        "explanation": "Only for independent errors."
+      },
+      {
+        "id": "d",
+        "text": "Very little, because their errors are highly correlated",
+        "isCorrect": true,
+        "explanation": "No cancellation."
+      }
+    ],
+    "explanation": "Need different errors.",
+    "difficulty": 3,
+    "tags": [
+      "diversity"
+    ],
+    "estimatedSeconds": 75,
+    "sourceRefs": [
+      "src.sklearn-docs",
+      "src.esl"
+    ]
+  },
+  {
+    "id": "ds.ml.ensembles-stacking.q07",
+    "moduleId": "ds.ml.ensembles-stacking",
+    "type": "multi",
+    "stem": "Which are reasons to **avoid** a large ensemble in a product?",
+    "options": [
+      {
+        "id": "a",
+        "text": "Harder debugging and maintenance",
+        "isCorrect": true,
+        "explanation": "More parts to break."
+      },
+      {
+        "id": "b",
+        "text": "Higher latency and compute",
+        "isCorrect": true,
+        "explanation": "Every model runs."
+      },
+      {
+        "id": "c",
+        "text": "A gain too small to matter to the decision",
+        "isCorrect": true,
+        "explanation": "Not worth it."
+      },
+      {
+        "id": "d",
+        "text": "Ensembles cannot be accurate",
+        "isCorrect": false,
+        "explanation": "Often they are."
+      }
+    ],
+    "explanation": "Weigh cost against gain.",
+    "difficulty": 3,
+    "tags": [
+      "costs"
+    ],
+    "estimatedSeconds": 90,
+    "sourceRefs": [
+      "src.sklearn-docs",
+      "src.esl"
+    ]
+  },
+  {
+    "id": "ds.ml.ensembles-stacking.q08",
+    "moduleId": "ds.ml.ensembles-stacking",
+    "type": "single",
+    "stem": "A stacked model scores far better in validation than in production. Which design error is most likely?",
+    "options": [
+      {
+        "id": "a",
+        "text": "The combiner was fitted on base predictions made for rows the base models had trained on",
+        "isCorrect": true,
+        "explanation": "Leakage through the layers."
+      },
+      {
+        "id": "b",
+        "text": "Too few base models",
+        "isCorrect": false,
+        "explanation": "That limits gain, not this gap."
+      },
+      {
+        "id": "c",
+        "text": "Scaling the final output",
+        "isCorrect": false,
+        "explanation": "Unlikely to cause it."
+      },
+      {
+        "id": "d",
+        "text": "Using soft voting",
+        "isCorrect": false,
+        "explanation": "Not a leak by itself."
+      }
+    ],
+    "explanation": "Use out-of-fold predictions.",
+    "difficulty": 4,
+    "tags": [
+      "leakage"
+    ],
+    "estimatedSeconds": 90,
+    "sourceRefs": [
+      "src.sklearn-docs",
+      "src.esl"
+    ]
+  }
+]

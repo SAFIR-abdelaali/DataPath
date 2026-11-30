@@ -1,0 +1,342 @@
+[
+  {
+    "id": "ds.ml.learning-theory.q01",
+    "moduleId": "ds.ml.learning-theory",
+    "type": "single",
+    "stem": "What does the **VC dimension** measure?",
+    "options": [
+      {
+        "id": "a",
+        "text": "The largest number of points the class can label in every possible way",
+        "isCorrect": true,
+        "explanation": "A notion of capacity."
+      },
+      {
+        "id": "b",
+        "text": "The training accuracy",
+        "isCorrect": false,
+        "explanation": "Not the measure."
+      },
+      {
+        "id": "c",
+        "text": "The learning rate",
+        "isCorrect": false,
+        "explanation": "Unrelated."
+      },
+      {
+        "id": "d",
+        "text": "The number of training examples",
+        "isCorrect": false,
+        "explanation": "A property of the class."
+      }
+    ],
+    "explanation": "Shattering capacity.",
+    "difficulty": 2,
+    "tags": [
+      "vc"
+    ],
+    "estimatedSeconds": 60,
+    "sourceRefs": [
+      "src.double-descent-paper",
+      "src.random-labels-paper",
+      "src.esl"
+    ]
+  },
+  {
+    "id": "ds.ml.learning-theory.q02",
+    "moduleId": "ds.ml.learning-theory",
+    "type": "single",
+    "stem": "What is the VC dimension of a linear classifier with intercept in 10 dimensions?",
+    "options": [
+      {
+        "id": "a",
+        "text": "20",
+        "isCorrect": false,
+        "explanation": "Not the formula."
+      },
+      {
+        "id": "b",
+        "text": "11",
+        "isCorrect": true,
+        "explanation": "p + 1."
+      },
+      {
+        "id": "c",
+        "text": "10",
+        "isCorrect": false,
+        "explanation": "Missing the intercept."
+      },
+      {
+        "id": "d",
+        "text": "1,024",
+        "isCorrect": false,
+        "explanation": "That counts labelings of ten points."
+      }
+    ],
+    "explanation": "p + 1.",
+    "difficulty": 3,
+    "tags": [
+      "linear"
+    ],
+    "estimatedSeconds": 90,
+    "sourceRefs": [
+      "src.double-descent-paper",
+      "src.random-labels-paper",
+      "src.esl"
+    ]
+  },
+  {
+    "id": "ds.ml.learning-theory.q03",
+    "moduleId": "ds.ml.learning-theory",
+    "type": "single",
+    "stem": "What does a probably approximately correct guarantee state?",
+    "options": [
+      {
+        "id": "a",
+        "text": "No data are needed",
+        "isCorrect": false,
+        "explanation": "Data are central."
+      },
+      {
+        "id": "b",
+        "text": "With enough examples, with high probability the chosen hypothesis is close to the best in the class",
+        "isCorrect": true,
+        "explanation": "Under the same distribution."
+      },
+      {
+        "id": "c",
+        "text": "Test error equals training error",
+        "isCorrect": false,
+        "explanation": "Only approximately, with probability."
+      },
+      {
+        "id": "d",
+        "text": "The model is always correct",
+        "isCorrect": false,
+        "explanation": "Neither certain nor exact."
+      }
+    ],
+    "explanation": "High probability, small gap.",
+    "difficulty": 2,
+    "tags": [
+      "pac"
+    ],
+    "estimatedSeconds": 60,
+    "sourceRefs": [
+      "src.double-descent-paper",
+      "src.random-labels-paper",
+      "src.esl"
+    ]
+  },
+  {
+    "id": "ds.ml.learning-theory.q04",
+    "moduleId": "ds.ml.learning-theory",
+    "type": "single",
+    "stem": "In the finite class bound, what happens to the gap term if the number of examples is multiplied by four?",
+    "options": [
+      {
+        "id": "a",
+        "text": "It doubles",
+        "isCorrect": false,
+        "explanation": "It shrinks."
+      },
+      {
+        "id": "b",
+        "text": "It halves",
+        "isCorrect": true,
+        "explanation": "It scales with one over the square root of n."
+      },
+      {
+        "id": "c",
+        "text": "It is unchanged",
+        "isCorrect": false,
+        "explanation": "Data matter."
+      },
+      {
+        "id": "d",
+        "text": "It quarters",
+        "isCorrect": false,
+        "explanation": "Square root law."
+      }
+    ],
+    "explanation": "1/√n.",
+    "difficulty": 3,
+    "tags": [
+      "bound"
+    ],
+    "estimatedSeconds": 75,
+    "sourceRefs": [
+      "src.double-descent-paper",
+      "src.random-labels-paper",
+      "src.esl"
+    ]
+  },
+  {
+    "id": "ds.ml.learning-theory.q05",
+    "moduleId": "ds.ml.learning-theory",
+    "type": "single",
+    "stem": "Where does the peak in **double descent** typically occur?",
+    "options": [
+      {
+        "id": "a",
+        "text": "At infinite size",
+        "isCorrect": false,
+        "explanation": "Error often falls there."
+      },
+      {
+        "id": "b",
+        "text": "With zero parameters",
+        "isCorrect": false,
+        "explanation": "No."
+      },
+      {
+        "id": "c",
+        "text": "Near the point where the model can just fit the training data exactly",
+        "isCorrect": true,
+        "explanation": "The interpolation threshold."
+      },
+      {
+        "id": "d",
+        "text": "Only in linear regression with one feature",
+        "isCorrect": false,
+        "explanation": "Observed in many models."
+      }
+    ],
+    "explanation": "Interpolation threshold.",
+    "difficulty": 2,
+    "tags": [
+      "dd"
+    ],
+    "estimatedSeconds": 60,
+    "sourceRefs": [
+      "src.double-descent-paper"
+    ]
+  },
+  {
+    "id": "ds.ml.learning-theory.q06",
+    "moduleId": "ds.ml.learning-theory",
+    "type": "single",
+    "stem": "What did fitting **random labels** show about capacity-based explanations?",
+    "options": [
+      {
+        "id": "a",
+        "text": "Regularization always prevents memorizing",
+        "isCorrect": false,
+        "explanation": "It did not."
+      },
+      {
+        "id": "b",
+        "text": "Generalization is impossible",
+        "isCorrect": false,
+        "explanation": "It occurs on real labels."
+      },
+      {
+        "id": "c",
+        "text": "Networks cannot memorize",
+        "isCorrect": false,
+        "explanation": "They did."
+      },
+      {
+        "id": "d",
+        "text": "The same networks that generalize can memorize noise, so capacity alone does not explain generalization",
+        "isCorrect": true,
+        "explanation": "Other factors matter."
+      }
+    ],
+    "explanation": "Capacity is not enough.",
+    "difficulty": 3,
+    "tags": [
+      "random-labels"
+    ],
+    "estimatedSeconds": 75,
+    "sourceRefs": [
+      "src.random-labels-paper"
+    ]
+  },
+  {
+    "id": "ds.ml.learning-theory.q07",
+    "moduleId": "ds.ml.learning-theory",
+    "type": "multi",
+    "stem": "Which can influence which interpolating solution is found?",
+    "options": [
+      {
+        "id": "a",
+        "text": "The optimizer and its settings",
+        "isCorrect": true,
+        "explanation": "Implicit preference."
+      },
+      {
+        "id": "b",
+        "text": "Architecture",
+        "isCorrect": true,
+        "explanation": "It shapes the solutions."
+      },
+      {
+        "id": "c",
+        "text": "Initialization",
+        "isCorrect": true,
+        "explanation": "Starting point matters."
+      },
+      {
+        "id": "d",
+        "text": "The file names of the data",
+        "isCorrect": false,
+        "explanation": "Irrelevant."
+      }
+    ],
+    "explanation": "Training chooses among fits.",
+    "difficulty": 3,
+    "tags": [
+      "implicit"
+    ],
+    "estimatedSeconds": 90,
+    "sourceRefs": [
+      "src.double-descent-paper",
+      "src.random-labels-paper",
+      "src.esl"
+    ]
+  },
+  {
+    "id": "ds.ml.learning-theory.q08",
+    "moduleId": "ds.ml.learning-theory",
+    "type": "single",
+    "stem": "A deep model's theoretical bound exceeds 100% error, yet test error is 3%. What follows?",
+    "options": [
+      {
+        "id": "a",
+        "text": "The bound is too loose to be informative here; held-out evaluation is the practical evidence",
+        "isCorrect": true,
+        "explanation": "Both can be true."
+      },
+      {
+        "id": "b",
+        "text": "The test error is wrong",
+        "isCorrect": false,
+        "explanation": "Not implied."
+      },
+      {
+        "id": "c",
+        "text": "The model cannot generalize",
+        "isCorrect": false,
+        "explanation": "It did."
+      },
+      {
+        "id": "d",
+        "text": "Bounds are false theorems",
+        "isCorrect": false,
+        "explanation": "They are true but vacuous here."
+      }
+    ],
+    "explanation": "Vacuous bounds.",
+    "difficulty": 4,
+    "tags": [
+      "practice"
+    ],
+    "estimatedSeconds": 90,
+    "sourceRefs": [
+      "src.double-descent-paper",
+      "src.random-labels-paper",
+      "src.esl"
+    ]
+  }
+]

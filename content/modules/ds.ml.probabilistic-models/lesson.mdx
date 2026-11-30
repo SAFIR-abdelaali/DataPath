@@ -1,0 +1,189 @@
+---
+moduleId: ds.ml.probabilistic-models
+title: EM, Mixture Models and Hidden Markov Models
+readingMinutes: 30
+updatedAt: "2026-11-30"
+---
+
+## Explaining data with something unseen
+
+Customers seem to fall into a few styles of buying, but nobody labelled them. A machine alternates between healthy and
+faulty regimes that no sensor reports. A speaker utters sounds produced by words we cannot observe directly. In each case
+the data make sense if we imagine a hidden quantity behind them. **Latent-variable models** do this explicitly, with
+probabilities.
+
+## Mixtures
+
+A **mixture model** says that each observation is generated in two steps: pick one of $K$ components with probabilities
+$\pi_k$, then draw the observation from that component's distribution. With Gaussian components,
+
+$$
+p(x) = \sum_{k=1}^{K}\pi_k\,\mathcal{N}(x\mid\mu_k,\Sigma_k)
+$$
+
+The component is **latent**. Given a point, Bayes' rule gives the probability that each component produced it, the
+**responsibility**:
+
+$$
+r_{ik} = \frac{\pi_k\,\mathcal{N}(x_i\mid\mu_k,\Sigma_k)}{\sum_j \pi_j\,\mathcal{N}(x_i\mid\mu_j,\Sigma_j)}
+$$
+
+The first worked example finds responsibilities of 0.8 and 0.2. Each point belongs partly to several clusters, unlike
+the hard assignments of k-means.
+
+## The chicken and the egg
+
+If we knew which component produced each point, estimating each component would be easy. If we knew the components,
+assigning points would be easy. We know neither. The likelihood, with its sum inside a logarithm, has no closed-form
+maximum.
+
+## Expectation-maximization
+
+**EM** alternates the two easy problems.
+
+- **E step**: with current parameters, compute every responsibility.
+- **M step**: update each component using all points weighted by responsibilities. The new mean is
+  $\mu_k = \sum_i r_{ik}x_i/\sum_i r_{ik}$, as in the second worked example; the weight is the average responsibility and
+  the covariance is a weighted covariance.
+
+<Animation id="em-gmm-fit" />
+
+Each iteration cannot lower the likelihood, so it climbs steadily until it levels off. It climbs to a **local** maximum,
+which depends on the start. Run several initializations, often seeded by k-means, and keep the best.
+
+## Pitfalls of mixtures
+
+A component can shrink onto a single point, with variance approaching zero and likelihood growing without bound. Adding
+a small value to the diagonal of covariances, constraining their shape or using priors prevents this. The covariance
+structure is a choice: spherical, diagonal, shared or full, trading flexibility against the number of parameters. The
+number of components is not learned by plain EM; likelihood always improves with more, so use an information criterion
+such as BIC, held-out likelihood and a sense of whether the components mean anything. Variational Bayesian versions can
+switch off unneeded components.
+
+## Relation to k-means
+
+Let all components be round with the same small variance. As that variance shrinks, responsibilities become nearly zero or
+one, the E step becomes "assign to the nearest center" and the M step becomes "average the assigned points". k-means is a
+limiting case. Mixtures add ellipses of different shapes and sizes and honest uncertainty at boundaries, at the cost of
+more parameters and the Gaussian assumption.
+
+<ModelCompare ids={["gaussian-mixture", "k-means", "hidden-markov-model"]} />
+
+## EM beyond mixtures
+
+The same recipe fits many models with missing or hidden quantities: filling incomplete data, factor models and topic
+models. The general view is that EM maximizes a lower bound on the likelihood, tightening it in the E step and raising it
+in the M step. The same bound underlies variational inference and variational autoencoders.
+
+## Adding time
+
+A mixture treats observations as independent. Many sequences have memory: a machine in the faulty state tends to stay
+there. A **hidden Markov model** adds a hidden state that evolves as a Markov chain. It has
+
+- initial probabilities for the first state;
+- **transition** probabilities $a_{ij}$ of moving from state $i$ to $j$;
+- **emission** probabilities $b_j(o)$ of observing $o$ in state $j$.
+
+The assumptions are that the next state depends only on the current one and each observation only on the current state.
+
+## Three questions
+
+Given the model, one can ask three things, each answered efficiently by dynamic programming.
+
+1. **How likely is this sequence?** The **forward** algorithm sums over all hidden paths:
+   $\alpha_t(j) = \big(\sum_i\alpha_{t-1}(i)\,a_{ij}\big)\,b_j(o_t)$.
+2. **Which states were most probable?** The forward and backward passes give the probability of each state at each time.
+   The **Viterbi** algorithm finds the single most probable **path**, which can differ from picking the best state at each
+   step separately.
+3. **What are the parameters?** The **Baum-Welch** algorithm is EM for this model: the E step computes expected state and
+   transition counts, the M step re-estimates probabilities.
+
+The third worked example performs one forward step with an umbrella as evidence, raising the probability of rain from 0.5
+to 0.79.
+
+<Animation id="hmm-states" />
+
+## Smoothing, filtering, prediction
+
+**Filtering** estimates the current state from the past and present, as needed live. **Smoothing** also uses later
+observations and gives better estimates after the fact. Using smoothed estimates as features for real-time prediction
+leaks the future.
+
+## Limits
+
+A hidden Markov model with few states captures short memory and simple regimes. The time spent in a state follows a
+geometric distribution, which may not match reality. Emissions are assumed independent given the state. Probabilities
+over long sequences underflow, so computations use logarithms or scaling. State labels are arbitrary, and their meaning
+must be established by inspecting what each emits.
+
+## Where they are used
+
+Speech and handwriting recognition historically, genome analysis, activity recognition from sensors, regime detection in
+finance and equipment monitoring. Neural sequence models now lead on large language and audio tasks, while these models
+remain attractive when data are limited, states have meaning and probabilities must be explained.
+
+## A worked application
+
+A pump's vibration is recorded each minute. A mixture with two components separates high and low vibration but flickers,
+labelling single noisy minutes as faults. A two-state hidden Markov model with a high probability of staying in each state
+requires sustained evidence before switching, matching how faults behave. The team sets alarms on the probability of the
+faulty state, validates against maintenance records and reports the delay between onset and alarm alongside false alarms
+per week.
+
+## Why EM increases the likelihood
+
+A short argument shows why the iteration cannot go backwards. For any guess of the responsibilities one can write a
+quantity that never exceeds the log likelihood: a lower bound. The E step chooses responsibilities that make the bound
+touch the likelihood at the current parameters. The M step then raises the bound by changing the parameters. Since the
+likelihood is at least as large as the bound, and the bound started equal to the old likelihood and then increased, the
+new likelihood is at least the old one. The same picture shows the limits: the method only ever climbs, so it stops at
+whichever peak it started near, and it can crawl along flat regions when components overlap heavily and responsibilities
+are uncertain.
+
+Convergence is judged by the change in likelihood between iterations, with a maximum number of iterations as a safeguard.
+A warning that a fit did not converge should be taken seriously: try more iterations, better initialization or a simpler
+covariance.
+
+## Choosing and checking a mixture
+
+Fit several numbers of components and covariance forms, compare their information criteria and inspect the winners.
+Sample from the fitted model and compare with the data: if simulated points look unlike real ones, the Gaussian
+assumption is failing, perhaps because of skew or heavy tails. Check stability by refitting on resampled data and
+seeing whether the same components reappear. Interpret a component only after looking at the points it claims, and
+remember that two components may together describe one skewed group, so the number of components is not necessarily the
+number of kinds of thing.
+
+## Preparing sequences for a hidden Markov model
+
+Decide the time step and what one observation contains. Long gaps break the assumption of regular transitions and should
+start new sequences. Standardize continuous measurements and choose an emission family that fits them. Initialize
+states from a clustering so that fitting starts with distinct behaviours, fix probabilities that domain knowledge
+dictates, such as impossible transitions set to zero, and restart several times. Evaluate on whole held-out sequences,
+never on random time points from a sequence that was partly used for fitting.
+
+## Reporting uncertainty
+
+The attraction of these models is that they say how sure they are. Report responsibilities or state probabilities
+alongside labels, flag cases near boundaries for review and avoid turning a probability of 0.55 into a firm category.
+Remember that this certainty is conditional on the model: if the number of states or the emission family is wrong, the
+probabilities can be confidently mistaken. Compare a few reasonable models and report where they disagree, since those
+are the observations that deserve another look.
+
+Where the models agree, you may report with more confidence, saying that the agreement is between models that share
+many assumptions.
+
+## What an interviewer is listening for
+
+*"Explain the E and M steps."* Compute responsibilities, then update parameters with them; likelihood never decreases.
+
+*"Soft or hard clustering?"* Probabilities and flexible shapes against simplicity and speed.
+
+*"What does an HMM model?"* A hidden chain of states emitting observations, with transitions capturing persistence.
+
+## Summary
+
+- Latent variables explain structure that is not observed.
+- EM alternates soft assignment and parameter updates to a local optimum.
+- k-means is a limiting case of Gaussian mixtures.
+- Hidden Markov models add memory through state transitions.
+- Forward, backward, Viterbi and Baum-Welch answer the main questions.

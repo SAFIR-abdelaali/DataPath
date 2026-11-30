@@ -1,0 +1,161 @@
+---
+moduleId: ds.ml.learning-theory
+title: Learning Theory and Double Descent
+readingMinutes: 30
+updatedAt: "2026-11-30"
+---
+
+## Why should anything generalize?
+
+A model is fitted on examples it has seen and judged on examples it has not. Why should success on the first say anything
+about the second? **Learning theory** studies this question: under what conditions, and with how much data, can we expect a
+model to do well on new cases from the same source?
+
+## The setting
+
+We choose a function $h$ from a **hypothesis class** $H$ to minimize training error $\hat R(h)$. What we care about is the
+**true error** $R(h)$ on the distribution that produced the data. Their difference is the **generalization gap**. Two
+forces act on the total: a richer class can fit the truth better, and gives more ways to fit noise.
+
+## A first guarantee
+
+Suppose the class has a finite number of hypotheses. With probability at least $1-\delta$, simultaneously for all of them,
+
+$$
+R(h) \le \hat R(h) + \sqrt{\frac{\ln|H| + \ln(2/\delta)}{2n}}
+$$
+
+The first worked example gives a gap of at most 0.033 for a thousand rules and five thousand examples. Read the shape. The
+gap shrinks with the square root of the number of examples: four times the data halves it. It grows only with the
+**logarithm** of the number of candidates, so searching a thousand rules instead of a hundred costs little, though the cost
+is never zero. This is the formal version of the warning about trying many models on one validation set.
+
+## Infinite classes
+
+Lines in a plane are infinitely many, yet clearly limited. The **Vapnik-Chervonenkis dimension** measures capacity by what a
+class can do to finite sets: the largest number of points it can **shatter**, that is, label in every possible way. A line
+classifier shatters three points not on a line and cannot shatter any four, so its dimension is three. Linear classifiers
+with $p$ features and an intercept have dimension $p+1$, as the second worked example illustrates in the plane. Bounds
+replace the logarithm of the class size with a quantity governed by this dimension.
+
+## Probably approximately correct
+
+Valiant's framework asks: how many examples suffice so that, **probably** (with probability at least $1-\delta$), the chosen
+hypothesis is **approximately** correct (within $\epsilon$ of the best in the class)? Classes of finite dimension are
+learnable in this sense, with sample needs growing with the dimension and shrinking tolerance. The guarantee holds for any
+data distribution, provided training and future examples come from the same one. That generality is its strength and why the
+numbers are often pessimistic.
+
+Other tools measure capacity relative to the actual data, such as how well the class can fit random labels on the observed
+inputs, or analyze how much the output changes when one training example changes. Methods whose results are **stable** under
+such changes generalize well.
+
+## The classical picture
+
+Plot test error against model complexity. Simple models underfit; very complex ones overfit; the best sits in between. This
+U-shaped curve matches the bias and variance decomposition and remains good guidance across much of practice.
+
+## The puzzle
+
+Zhang and colleagues showed that ordinary deep networks can fit **random labels** perfectly, even with usual regularization.
+Their capacity is therefore enough to memorize the data. Bounds based on capacity then say nothing useful. Yet the same
+networks, trained on real labels, generalize well. Capacity alone cannot be the explanation.
+
+## Double descent
+
+Belkin and colleagues described what happens as model size continues to grow past the point where training data can be fitted
+**exactly**, the **interpolation threshold**. Test error follows the familiar U, peaks near the threshold and then
+**falls again**, sometimes below the first minimum.
+
+<Animation id="double-descent" />
+
+An intuition: exactly at the threshold there is essentially one way to fit the data, and it must contort to pass through
+every noisy point. With far more parameters there are many interpolating solutions, and the training method tends to pick
+smooth, small-norm ones. Nakkiran and colleagues showed the pattern in deep networks, as a function of size and also of
+training time, and found regimes where adding more data could temporarily make test error worse by moving the threshold.
+
+Keep the claim in proportion. The peak is most pronounced with label noise and little regularization; well tuned
+regularization or early stopping can remove it. Double descent does not say that bigger is always better, nor that overfitting
+no longer exists.
+
+## Implicit regularization
+
+When many solutions fit perfectly, **which one** training finds matters. Gradient descent started from small weights on a
+linear least squares problem converges to the solution with the smallest norm among all exact fits, a preference nobody wrote
+into the loss. Deep networks are subject to analogous but less understood biases from the optimizer, step size, batch size,
+initialization and architecture. This **implicit regularization** is a leading candidate explanation, still an active research
+area.
+
+## What theory is for
+
+Bounds for large networks are usually **vacuous**, greater than the worst possible error. That does not make theory useless.
+It explains why more data help, why selecting among many options costs something, why distribution assumptions matter and
+what kinds of capacity control exist. For decisions about a particular model, measure error on held-out data drawn from the
+distribution you care about.
+
+## The assumption that breaks first
+
+Every result above assumes that future data come from the same distribution as the training data. In practice this is the
+assumption that fails, through drift, selection and feedback. A model can satisfy a beautiful bound on yesterday's population
+and fail tomorrow. Evaluation on later periods and monitoring address what theory assumes away.
+
+## A practical reading
+
+If someone says "the model has a million parameters and ten thousand examples, so it must overfit", reply that parameter count
+alone does not settle it: check held-out error, the effect of regularization and whether a smaller model does better. If someone
+says "double descent means we should scale up", reply that it is worth testing and not a guarantee, and that cost and
+data quality still decide.
+
+## Following the first guarantee
+
+The finite class result comes from two simple facts. For any one fixed rule, the training error is an average of independent
+zero-or-one outcomes, so it rarely strays far from the true error: the chance of a large deviation falls exponentially with the
+number of examples. For many rules at once, the chance that **any** of them deviates is at most the sum of the individual
+chances. Asking that sum to be smaller than the allowed failure probability and solving for the deviation gives the square root
+expression, with the logarithm of the number of rules appearing because the sum grows linearly while the individual chances
+shrink exponentially.
+
+The same two steps explain why reusing a test set is dangerous. A test set protects you for rules chosen **without** looking at
+it. Once choices depend on it, the rule is selected from a class that grows with every peek, and the guarantee weakens
+accordingly. A fresh sample, or a limit on how often the set is consulted, restores it.
+
+## Regularization in this language
+
+Penalizing large weights or limiting tree depth restricts the effective class the learner searches, which tightens the gap at the
+price of possibly excluding the truth. Structural risk minimization makes the trade explicit: choose, among nested classes, the
+one with the smallest sum of training error and a capacity penalty. Information criteria and cross-validation are practical
+relatives of the same idea.
+
+## Open questions
+
+Why do some architectures generalize far better than others with similar capacity? How much do the optimizer's preferences
+explain? When does more data or more parameters help, and when does it hurt? Research continues, and honest answers in an
+interview acknowledge that parts of this are unsettled. Saying what is established, what is observed and what is conjectured is a
+mark of understanding.
+
+## An honest summary for a colleague
+
+Suppose someone asks how many examples a project needs. Theory gives the direction: more capacity and a tighter tolerance need
+more data, with error from limited data shrinking slowly. It rarely gives a usable number. Practice supplies one through a
+learning curve: train on growing fractions of the available data, plot held-out error and extrapolate with caution. State the
+distribution the answer applies to and what would invalidate it, such as a new market or a changed product, and plan to measure
+again when it happens.
+
+## What an interviewer is listening for
+
+*"What is the VC dimension?"* Largest set that can be shattered; a measure of capacity.
+
+*"What do PAC bounds say?"* With enough data, with high probability, near-best error within the class under a fixed
+distribution.
+
+*"Why can huge networks generalize?"* Capacity does not tell the whole story; training favours particular solutions, and test
+error can descend again past interpolation, under conditions.
+
+## Summary
+
+- The generalization gap shrinks with data and grows slowly with choice.
+- VC dimension measures what a class can label.
+- PAC results give distribution-free guarantees that can be loose.
+- Networks can memorize yet generalize, so capacity is not the whole story.
+- Double descent extends the classical curve under specific conditions.
+- Held-out evidence and distribution assumptions decide in practice.

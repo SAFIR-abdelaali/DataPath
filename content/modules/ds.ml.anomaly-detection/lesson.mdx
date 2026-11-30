@@ -1,0 +1,178 @@
+---
+moduleId: ds.ml.anomaly-detection
+title: Anomaly Detection
+readingMinutes: 28
+updatedAt: "2026-11-30"
+---
+
+## Finding what does not belong
+
+A stolen card makes an unusual purchase. A server begins behaving oddly before it fails. A batch of parts has a defect
+nobody has seen before. In each case the interesting events are rare, often novel and mostly unlabelled. **Anomaly
+detection** looks for observations that differ enough from the usual to deserve attention.
+
+## What "unusual" means
+
+There is no universal definition. A value can be extreme on its own, or ordinary alone but strange in **combination**
+with others, such as a small purchase from an unlikely place at an unlikely hour. It can be unusual only in **context**:
+thirty degrees is normal in July and alarming in January. Or a **group** of events can be odd even if each looks fine.
+Decide which kind matters before choosing a method.
+
+## Two settings
+
+In **outlier detection** the training data may already contain anomalies, and the task is to find them. In **novelty
+detection** you have data believed to be clean and want to flag new observations that depart from it. Some libraries
+treat these differently, so choose the matching mode.
+
+## Simple statistical rules
+
+Start here. A z-score measures distance from the mean in standard deviations, but anomalies inflate both and can mask
+themselves. Replace them with the **median** and the **median absolute deviation**:
+
+$$
+z_i = \frac{x_i - \mathrm{median}(x)}{1.4826\,\mathrm{MAD}}
+$$
+
+The first worked example scores a value at about five. For several variables, the **Mahalanobis distance** accounts for
+correlations, using a robust estimate of the covariance. These rules are fast, explainable and surprisingly effective
+when the normal data form one compact cloud. They fail with several clusters or curved shapes.
+
+## Distance and density
+
+A point far from all its neighbours is suspicious. Nearest-neighbour distance captures that, and struggles when clusters
+have different densities: a point just outside a tight cluster may be closer to its neighbours than ordinary points in a
+loose one. The **local outlier factor** compares a point's density with the densities around its neighbours. A score near
+one means it is as dense as its surroundings; much larger means it is isolated relative to them. It handles varying
+density, costs more on large datasets and, like all distance methods, weakens in high dimensions. Features must be
+scaled.
+
+## Isolation forest
+
+A different idea: unusual points are **easy to separate**. Build many trees that split on randomly chosen features at
+random values. An isolated point ends up alone after few splits; a typical one needs many. The average **path length**
+becomes a score:
+
+$$
+s(x) = 2^{-\mathbb{E}[h(x)]/c(n)}
+$$
+
+<Animation id="isolation-forest-cuts" />
+
+Scores near one indicate anomalies; scores well below one half indicate ordinary points. Each tree uses a small sample
+and limited depth, so the method is fast, scales well and copes with many features without a distance measure. Its
+axis-aligned splits can miss anomalies that lie close to dense regions or depend on a combination of variables.
+
+## One-class support vector machine
+
+This method learns a boundary, possibly curved through a kernel, that encloses most of the training data. It suits
+novelty detection with clean data. It scales poorly to large datasets and is sensitive to its kernel width and the
+parameter controlling how much of the data may lie outside, so tuning without labels is difficult.
+
+## Reconstruction and forecasting
+
+An autoencoder trained on normal data reconstructs unusual inputs badly. A forecasting model turns large prediction
+errors into alerts, which handles context such as season and time of day naturally. For time series, this residual
+approach is often the most sensible.
+
+<ModelCompare ids={["isolation-forest", "local-outlier-factor", "one-class-svm"]} />
+
+## Features decide
+
+An algorithm only sees what you give it. Good features encode what makes behaviour unusual: the amount relative to the
+customer's history, the time since the last event, the distance from the usual location, the count in the last hour.
+Raw identifiers help little. Domain experts usually know which of these matter.
+
+## Setting the threshold
+
+Scores rank; a threshold decides. Choose it from **review capacity** and the costs of missing a case and raising a false
+alarm. A library's "contamination" setting merely picks a percentile. Because true anomalies are rare, even an accurate
+detector produces mostly false alarms: the base rate arithmetic from the probability modules applies directly.
+
+## Evaluating without labels
+
+This is the hardest part. Useful steps: have experts review the highest scoring cases and report the share confirmed,
+**precision at k**, as in the second worked example; replay known past incidents and measure how early each would have
+been caught; inject realistic synthetic anomalies, remembering they only test what you imagined; and compare against
+simple rules. Do not report accuracy on mostly normal data. Over time, reviewed alerts become labels, and a supervised
+model can take over the known patterns while the unsupervised one watches for new ones.
+
+## Adversaries and drift
+
+Fraudsters adapt to whatever is blocked. Normal behaviour shifts with seasons, products and growth. Retrain on recent
+data, but prevent confirmed anomalies from being absorbed into "normal". Monitor alert volume, the score distribution and
+the confirmation rate. A sudden jump in alerts often signals a pipeline change rather than an attack.
+
+## Explaining alerts
+
+An investigator needs to know why. Show the features that differ most from the relevant baseline, comparisons with the
+entity's own history and similar past cases. An unexplained score gets ignored, and an ignored alert system is worse
+than none because it creates false confidence.
+
+## A worked design
+
+For card transactions with few labels: rules for obvious cases, robust per-customer statistics, an isolation forest on
+engineered features and a daily review queue sized to the team. Log every score and outcome, send a small random sample of
+low scores for review to estimate what is missed, and introduce a supervised classifier once enough confirmed cases
+exist, keeping the detector for novel behaviour.
+
+## The base rate problem in numbers
+
+Imagine one transaction in ten thousand is fraudulent and a detector catches 90% of fraud while flagging only 0.5% of
+legitimate transactions, which sounds excellent. Out of a million transactions, one hundred are fraudulent and ninety
+are caught. Of the 999,900 legitimate ones, about 5,000 are flagged. Only about one alert in fifty-six is real. Whether
+that is acceptable depends on the cost of reviewing an alert compared with the value of a caught case. Improving the
+false alarm rate matters far more than squeezing out a few more points of detection, because it acts on the huge
+legitimate population. A second stage that examines flagged cases with richer data, or rules that clear obvious
+legitimate patterns, can raise precision dramatically.
+
+## Combining detectors
+
+Different methods flag different cases. Convert each score to a rank or a percentile so that they are comparable, then
+average them or take the maximum, depending on whether you want agreement or sensitivity to any single signal. Keep the
+individual scores visible to investigators. As with other ensembles, combining helps when the members make different
+mistakes and adds maintenance in every case.
+
+## Grouping alerts
+
+A single incident can raise hundreds of alerts. Group those that share an account, device, merchant or time window into
+one case, rank cases by combined score and value at risk and suppress repeats of causes already under investigation.
+This often improves the working lives of reviewers more than any change to the model.
+
+## Documenting normal
+
+Write down what the detector treats as normal: the period of data, the populations included and the events deliberately
+excluded, such as known incidents and holidays. Revisit it when the business changes. Many detectors fail quietly because
+their picture of normal was captured once and never updated, so that today's ordinary behaviour looks strange and
+yesterday's problem looks routine.
+
+## Measuring value, not only precision
+
+Count what the system achieves: money saved or faults prevented, hours of review spent and customers inconvenienced by
+false alarms. A detector with lower precision may be worth more if its true catches are the expensive ones, so weight
+cases by value at risk where possible. Report time to detection, since catching a fault a day earlier can matter more
+than catching a few more minor ones. Review these figures with the people who handle the alerts, who also know which
+kinds of cases are being missed and which alerts they have learned to dismiss without reading.
+
+## Starting small
+
+Launch with one clearly valuable case type, a small queue and a feedback button. Learn which alerts are useful before
+widening coverage. A modest system that people trust grows; an ambitious one that floods them is switched off.
+
+Ask them regularly, and treat their dismissed alerts as data about the detector.
+
+Record their reasons too.
+
+## What an interviewer is listening for
+
+*"Detect fraud with no labels."* Features, simple baselines, a detector, a threshold from capacity, human review that
+creates labels and monitoring.
+
+*"Isolation forest, LOF or one-class SVM?"* Speed and high dimensions, local density, or a boundary on clean data.
+
+## Summary
+
+- Define what unusual means in your setting.
+- Robust statistics are a strong first baseline.
+- Distance, density and isolation methods look for different things.
+- Features and thresholds matter as much as algorithms.
+- Evaluate with reviews and past incidents, and turn outcomes into labels.

@@ -1,0 +1,337 @@
+[
+  {
+    "id": "ds.mlsd.framework.q01",
+    "moduleId": "ds.mlsd.framework",
+    "type": "ordering",
+    "stem": "Order the first parts of a design answer.",
+    "options": [
+      {
+        "id": "a",
+        "text": "Clarify the decision, goal and constraints",
+        "isCorrect": true,
+        "explanation": "Frame."
+      },
+      {
+        "id": "b",
+        "text": "Define labels and data sources",
+        "isCorrect": true,
+        "explanation": "What can be learned."
+      },
+      {
+        "id": "c",
+        "text": "Set offline and online evaluation",
+        "isCorrect": true,
+        "explanation": "Prove it."
+      },
+      {
+        "id": "d",
+        "text": "Propose features and a baseline model",
+        "isCorrect": true,
+        "explanation": "Start simple."
+      }
+    ],
+    "correctOrder": [
+      "a",
+      "b",
+      "d",
+      "c"
+    ],
+    "explanation": "Frame, data, model, evidence.",
+    "difficulty": 2,
+    "tags": [
+      "order"
+    ],
+    "estimatedSeconds": 60,
+    "sourceRefs": [
+      "src.google-rules-of-ml"
+    ]
+  },
+  {
+    "id": "ds.mlsd.framework.q02",
+    "moduleId": "ds.mlsd.framework",
+    "type": "single",
+    "stem": "Why propose a **baseline** early in a design?",
+    "options": [
+      {
+        "id": "a",
+        "text": "To avoid evaluation",
+        "isCorrect": false,
+        "explanation": "Evaluation is needed to compare."
+      },
+      {
+        "id": "b",
+        "text": "To skip data work",
+        "isCorrect": false,
+        "explanation": "Data work remains."
+      },
+      {
+        "id": "c",
+        "text": "Because complex models are forbidden",
+        "isCorrect": false,
+        "explanation": "Not so."
+      },
+      {
+        "id": "d",
+        "text": "It sets the bar and often delivers value quickly",
+        "isCorrect": true,
+        "explanation": "Complexity must justify itself."
+      }
+    ],
+    "explanation": "A reference point.",
+    "difficulty": 2,
+    "tags": [
+      "baseline"
+    ],
+    "estimatedSeconds": 60,
+    "sourceRefs": [
+      "src.google-rules-of-ml"
+    ]
+  },
+  {
+    "id": "ds.mlsd.framework.q03",
+    "moduleId": "ds.mlsd.framework",
+    "type": "single",
+    "stem": "A false positive costs 10 and a false negative 90. Threshold on a calibrated probability?",
+    "options": [
+      {
+        "id": "a",
+        "text": "0.90",
+        "isCorrect": false,
+        "explanation": "Inverted."
+      },
+      {
+        "id": "b",
+        "text": "0.50",
+        "isCorrect": false,
+        "explanation": "Ignores costs."
+      },
+      {
+        "id": "c",
+        "text": "0.10",
+        "isCorrect": true,
+        "explanation": "10 / (10 + 90)."
+      },
+      {
+        "id": "d",
+        "text": "0.11",
+        "isCorrect": false,
+        "explanation": "That divides 10 by 90."
+      }
+    ],
+    "explanation": "C_FP / (C_FP + C_FN).",
+    "difficulty": 3,
+    "tags": [
+      "threshold",
+      "calculation"
+    ],
+    "estimatedSeconds": 90,
+    "sourceRefs": [
+      "src.google-rules-of-ml"
+    ]
+  },
+  {
+    "id": "ds.mlsd.framework.q04",
+    "moduleId": "ds.mlsd.framework",
+    "type": "single",
+    "stem": "Chargebacks confirming fraud arrive up to 60 days later. What design consequence follows?",
+    "options": [
+      {
+        "id": "a",
+        "text": "No model is possible",
+        "isCorrect": false,
+        "explanation": "It is."
+      },
+      {
+        "id": "b",
+        "text": "Labels can be ignored",
+        "isCorrect": false,
+        "explanation": "They are essential."
+      },
+      {
+        "id": "c",
+        "text": "Training and evaluation must use mature data or model the delay",
+        "isCorrect": true,
+        "explanation": "Recent negatives may be unconfirmed fraud."
+      },
+      {
+        "id": "d",
+        "text": "Use today's transactions as negative",
+        "isCorrect": false,
+        "explanation": "Mislabelled."
+      }
+    ],
+    "explanation": "Respect label delay.",
+    "difficulty": 3,
+    "tags": [
+      "labels"
+    ],
+    "estimatedSeconds": 75,
+    "sourceRefs": [
+      "src.google-rules-of-ml"
+    ]
+  },
+  {
+    "id": "ds.mlsd.framework.q05",
+    "moduleId": "ds.mlsd.framework",
+    "type": "multi",
+    "stem": "Which make good practice in choosing metrics?",
+    "options": [
+      {
+        "id": "a",
+        "text": "Including guardrails such as latency and false alarms",
+        "isCorrect": true,
+        "explanation": "Protection."
+      },
+      {
+        "id": "b",
+        "text": "Linking the offline metric to the online goal",
+        "isCorrect": true,
+        "explanation": "Relevance."
+      },
+      {
+        "id": "c",
+        "text": "Evaluating important segments",
+        "isCorrect": true,
+        "explanation": "Averages hide failures."
+      },
+      {
+        "id": "d",
+        "text": "Choosing whichever the library prints",
+        "isCorrect": false,
+        "explanation": "Arbitrary."
+      }
+    ],
+    "explanation": "Aligned and sliced.",
+    "difficulty": 3,
+    "tags": [
+      "metrics"
+    ],
+    "estimatedSeconds": 90,
+    "sourceRefs": [
+      "src.google-rules-of-ml"
+    ]
+  },
+  {
+    "id": "ds.mlsd.framework.q06",
+    "moduleId": "ds.mlsd.framework",
+    "type": "single",
+    "stem": "The model flags 5,000 cases a day and reviewers handle 500. What is the best response?",
+    "options": [
+      {
+        "id": "a",
+        "text": "Remove review entirely without safeguards",
+        "isCorrect": false,
+        "explanation": "Risky."
+      },
+      {
+        "id": "b",
+        "text": "Raise the threshold or rank by expected loss and automate safe actions within the limit",
+        "isCorrect": true,
+        "explanation": "Fit the workflow."
+      },
+      {
+        "id": "c",
+        "text": "Ignore the model",
+        "isCorrect": false,
+        "explanation": "Wasteful."
+      },
+      {
+        "id": "d",
+        "text": "Let the queue grow",
+        "isCorrect": false,
+        "explanation": "Cases expire."
+      }
+    ],
+    "explanation": "Match capacity.",
+    "difficulty": 3,
+    "tags": [
+      "capacity"
+    ],
+    "estimatedSeconds": 75,
+    "sourceRefs": [
+      "src.google-rules-of-ml"
+    ]
+  },
+  {
+    "id": "ds.mlsd.framework.q07",
+    "moduleId": "ds.mlsd.framework",
+    "type": "single",
+    "stem": "The only labels come from items the current system chose to show. What should the design include?",
+    "options": [
+      {
+        "id": "a",
+        "text": "Dropping all features",
+        "isCorrect": false,
+        "explanation": "Pointless."
+      },
+      {
+        "id": "b",
+        "text": "A higher learning rate",
+        "isCorrect": false,
+        "explanation": "Unrelated."
+      },
+      {
+        "id": "c",
+        "text": "More layers",
+        "isCorrect": false,
+        "explanation": "Does not fix selection."
+      },
+      {
+        "id": "d",
+        "text": "Exploration or randomized exposure and correction for selection",
+        "isCorrect": true,
+        "explanation": "Otherwise it learns its own choices."
+      }
+    ],
+    "explanation": "Break the loop.",
+    "difficulty": 4,
+    "tags": [
+      "data"
+    ],
+    "estimatedSeconds": 90,
+    "sourceRefs": [
+      "src.google-rules-of-ml"
+    ]
+  },
+  {
+    "id": "ds.mlsd.framework.q08",
+    "moduleId": "ds.mlsd.framework",
+    "type": "single",
+    "stem": "Which should a complete design describe besides training?",
+    "options": [
+      {
+        "id": "a",
+        "text": "The team's holidays",
+        "isCorrect": false,
+        "explanation": "Irrelevant."
+      },
+      {
+        "id": "b",
+        "text": "Only the algorithm name",
+        "isCorrect": false,
+        "explanation": "Incomplete."
+      },
+      {
+        "id": "c",
+        "text": "Serving, monitoring, failure handling and retraining",
+        "isCorrect": true,
+        "explanation": "Systems run and fail."
+      },
+      {
+        "id": "d",
+        "text": "Nothing else",
+        "isCorrect": false,
+        "explanation": "A design without operations leaves out how it fails."
+      }
+    ],
+    "explanation": "The whole lifecycle.",
+    "difficulty": 2,
+    "tags": [
+      "monitoring"
+    ],
+    "estimatedSeconds": 60,
+    "sourceRefs": [
+      "src.google-rules-of-ml"
+    ]
+  }
+]

@@ -1,0 +1,164 @@
+---
+moduleId: ds.prod.root-cause
+title: Metric Investigation
+readingMinutes: 28
+updatedAt: "2026-11-30"
+---
+
+## "Why did it drop?"
+
+A message arrives: daily active users are down ten percent and a meeting starts in an hour. The temptation is to offer the
+first plausible story. The skill is to work through possibilities in an order that finds the cause quickly and does not
+fool you on the way. A structured investigation is also what an interviewer wants to hear.
+
+## Clarify before digging
+
+Ask what exactly fell. Which metric, defined how? Compared with what period? How large, how sudden and since when? Is it one
+dashboard or several? Who noticed? A "drop" compared with last week may be nothing compared with the same week last year.
+Restating the problem precisely often dissolves it.
+
+## Is it real?
+
+Check the measurement first, because faults are common and cheap to test.
+
+- Did the definition, filters or dashboard change?
+- Are data complete and on time? A delayed pipeline looks like a collapse.
+- Did instrumentation change with a release? An event that stopped firing looks like users leaving.
+- Do independent sources agree? Server logs, payments and client analytics should tell a consistent story.
+- Did bot filtering or deduplication rules change?
+
+A fall confined to one platform or app version and beginning at a release is a strong sign of a logging or product fault.
+
+## Is it unusual?
+
+Plot a long history. Weekends, holidays, school terms, paydays and weather move many metrics. Compare with the same weekday
+and the same period in earlier years, and with an expected range from a forecast. If the value lies within normal variation,
+say so, with the evidence.
+
+## Decompose
+
+Write the metric as a product or sum of parts and see which part moved. Revenue is users times orders per user times value
+per order; the second worked example finds that an 8% revenue fall with slightly more users and larger orders implies a
+10.7% fall in orders per user. Active users split into new, retained and returning. A funnel splits into step conversions.
+
+<Animation id="metric-tree-drilldown" />
+
+Decomposition turns one vague question into a sharper one.
+
+## Segment
+
+Slice the moving part by platform, version, country, channel, user age and other dimensions that the product treats
+differently. Look for where the change **concentrates**, weighing each segment by how much of the total change it explains,
+not by its own percentage. A tiny group with a huge drop may explain nothing. With many slices some will look odd by chance,
+so require a plausible mechanism and a check on fresh data.
+
+## Mix or behaviour?
+
+An overall rate can move although no group changed, because the **composition** shifted. In the first worked example, more
+traffic from a low-converting group lowers the overall rate from 6.0% to 4.4% with both group rates constant. Separate the
+two:
+
+$$
+\Delta\bar r = \sum_g (w'_g - w_g)r_g + \sum_g w'_g(r'_g - r_g)
+$$
+
+The first sum is the mix effect and the second the change in rates. A mix change points to acquisition and marketing; a rate
+change points to the product or the experience.
+
+## Look outward
+
+Check what else happened: releases and experiments with their start times, marketing campaigns beginning or ending, pricing
+changes, outages of your own or of partners, platform changes by operating system makers, news, competitors and holidays in
+the affected region. Keep a shared calendar of such events; it saves hours.
+
+## Form and test hypotheses
+
+For each candidate, state what else should be true if it were the cause, then look. If a release caused it, only updated
+users should be affected, starting at their update. If an outage, the timing should match and recovery should follow. If an
+experiment, its treatment group should show the effect and the control should not. Prefer tests that could **disprove** the
+idea. Where possible, reverse the suspected cause and watch the metric return.
+
+## When the cause stays unclear
+
+Say what has been ruled out, what remains possible, how large the effect on the business is and what you will watch next.
+Propose a safe action if waiting is costly. An honest "we do not yet know" with a plan is better than a confident invention.
+
+## A worked investigation
+
+Daily actives fell 7% week over week. Server logs show a 1% fall, so part of the drop is measurement. Splitting by platform
+puts nearly all of it on one mobile platform, version by version it appears with the newest release, and a specific event
+that counts a session is firing after a screen that the release removed from the default path. The remaining 1% matches a
+holiday in one large market, seen in last year's data too. The report states both, recommends restoring the event and
+backfilling from server logs and adds an automated comparison between client and server counts.
+
+## Reporting
+
+Lead with the conclusion and the confidence. Show the decomposition and the evidence for the cause. Quantify how much of the
+change each factor explains and what remains unexplained. Say what action is needed, who owns it and how recurrence will be
+detected.
+
+## Prevention
+
+Alerts on data completeness, comparisons between independent sources, release annotations on charts and documented metric
+definitions turn the next investigation from a day into an hour.
+
+## Sizing the problem first
+
+Before hours of analysis, estimate how much the change matters. A two per cent fall in a metric that normally varies by three
+per cent may deserve only a note. The same fall in payment success could cost a great deal each hour. Scale urgency, the number
+of people involved and the actions taken to the likely cost. If harm may be ongoing, consider reverting the most recent release
+or pausing an experiment while you investigate, since reversible protective actions are cheap compared with continued damage.
+
+## Working the mix and rate split
+
+Return to the first worked example with numbers in the formula. The mix effect multiplies each group's change in share by its old
+rate: the higher converting group lost twenty points of share at ten per cent, a fall of two points, while the lower converting
+group gained twenty points at two per cent, a rise of four tenths. Together the mix explains a fall of 1.6 points. The rate effect
+multiplies new shares by changes in rates, which are zero. When both effects are present, the split depends slightly on whether
+old or new weights are used, so state the convention and check that the parts add to the total.
+
+## Common traps
+
+**Anchoring** on the first theory leads people to look only for supporting evidence. Write several candidate causes before
+checking any. **Correlation with a release** is suggestive and not conclusive, since many things happen on the same day; look for
+the effect only among exposed users. **Regression to the mean** makes a metric that dropped after an unusual peak look alarming
+when it is merely returning to normal. **Survivor effects** can raise averages as weaker users leave. And **ratios** may fall
+because the denominator grew, so always examine both parts.
+
+## Working with others
+
+An investigation usually needs people who know the systems: the engineers who shipped changes, the marketing team that ran a
+campaign, the support team that heard complaints first. Ask them early with a precise statement of what moved, where and when.
+Share findings as they firm up, marking what is confirmed and what is a guess. Afterwards, record the cause and the check that
+would have caught it sooner, so that the next person starts from your conclusion and not from zero.
+
+## A second case: revenue up for the wrong reason
+
+Investigations apply to rises as well as falls, and good news tends to be questioned less. Suppose revenue per order jumps 12% in
+a week. Checks show orders unchanged and a single country responsible. Splitting by product reveals prices in that country
+displayed in a new currency format, and a handful of orders recorded a hundred times too large. The "success" is a parsing error
+that also overcharged customers. Treating the rise with the same suspicion as a fall caught harm that a celebration would have
+hidden for weeks. Set alerts on both directions, and ask of every surprising number what would have to be true for it to be real.
+
+## Keeping a record
+
+A searchable log of past investigations, with the symptom, the cause, how it was confirmed and how long it took, pays off quickly.
+Many problems recur: the same pipeline delays, the same holiday effects, the same release pitfalls. A new team member who reads the
+log learns where to look first, and patterns across entries show which monitoring would save the most time if built next.
+
+Share it widely.
+
+## What an interviewer is listening for
+
+*"Why did active users drop 10%?"* Clarify, verify data, compare with seasonality, decompose, segment, separate mix from
+rate, check internal and external events, test hypotheses, then report.
+
+*"How do you prioritize hypotheses?"* By likelihood, cost to check and potential impact, starting with data faults.
+
+## Summary
+
+- Define the change and the baseline.
+- Verify measurement before explaining behaviour.
+- Decompose and segment, weighting by contribution.
+- Separate mix from rate changes.
+- Test hypotheses that could be disproved and report what remains unknown.

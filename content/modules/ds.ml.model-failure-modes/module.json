@@ -1,0 +1,266 @@
+{
+  "moduleId": "ds.ml.model-failure-modes",
+  "status": "drafted",
+  "definitions": [
+    {
+      "term": "Dataset shift",
+      "definition": "A difference between the data distribution at training and in use.",
+      "plain": "The world moved.",
+      "related": [
+        "drift"
+      ]
+    },
+    {
+      "term": "Covariate shift",
+      "definition": "A change in the distribution of inputs while the relationship to the target stays the same.",
+      "plain": "Different customers, same rules.",
+      "related": [
+        "reweighting"
+      ]
+    },
+    {
+      "term": "Label shift",
+      "definition": "A change in how common the classes are while inputs given the class stay the same.",
+      "plain": "The mix of outcomes changes.",
+      "related": [
+        "prior"
+      ]
+    },
+    {
+      "term": "Concept drift",
+      "definition": "A change in the relationship between inputs and target.",
+      "plain": "The rules changed.",
+      "related": [
+        "retraining"
+      ]
+    },
+    {
+      "term": "Training-serving skew",
+      "definition": "A difference between how features are computed or supplied in training and in production.",
+      "plain": "The model sees something else live.",
+      "related": [
+        "feature store"
+      ]
+    },
+    {
+      "term": "Feedback loop",
+      "definition": "A cycle in which predictions influence the data used for later training.",
+      "plain": "The model shapes its own evidence.",
+      "related": [
+        "selection"
+      ]
+    },
+    {
+      "term": "Population stability index",
+      "definition": "A summary of how much a variable's binned distribution has moved.",
+      "plain": "One number for shift.",
+      "related": [
+        "monitoring"
+      ]
+    },
+    {
+      "term": "Silent failure",
+      "definition": "A fault that produces plausible output without raising an error.",
+      "plain": "Wrong and quiet.",
+      "related": [
+        "tests"
+      ]
+    }
+  ],
+  "formulas": [
+    {
+      "name": "Shift decomposition",
+      "latex": "p(x, y) = p(y \\mid x)\\, p(x) = p(x \\mid y)\\, p(y)",
+      "symbols": [
+        {
+          "symbol": "x, y",
+          "meaning": "inputs and target"
+        }
+      ],
+      "intuition": "Which factor changes names the kind of shift."
+    },
+    {
+      "name": "Importance weight for covariate shift",
+      "latex": "w(x) = \\frac{p_\\text{new}(x)}{p_\\text{train}(x)}",
+      "symbols": [
+        {
+          "symbol": "x",
+          "meaning": "inputs"
+        }
+      ],
+      "intuition": "Reweight training data to resemble the new inputs."
+    },
+    {
+      "name": "Population stability index",
+      "latex": "\\mathrm{PSI} = \\sum_b (a_b - e_b) \\ln \\frac{a_b}{e_b}",
+      "symbols": [
+        {
+          "symbol": "e_b, a_b",
+          "meaning": "share of values in bin b before and now"
+        }
+      ],
+      "intuition": "Zero if unchanged; larger means more movement."
+    }
+  ],
+  "comparisons": [
+    {
+      "title": "Kinds of shift",
+      "dimensions": [
+        "What changes",
+        "What stays",
+        "Typical response"
+      ],
+      "items": [
+        {
+          "name": "Covariate",
+          "values": [
+            "p(x)",
+            "p(y given x)",
+            "Reweight or collect data in new regions"
+          ]
+        },
+        {
+          "name": "Label",
+          "values": [
+            "p(y)",
+            "p(x given y)",
+            "Adjust priors and thresholds"
+          ]
+        },
+        {
+          "name": "Concept",
+          "values": [
+            "p(y given x)",
+            "Possibly p(x)",
+            "Retrain with recent labels; revisit features"
+          ]
+        }
+      ],
+      "verdict": "Diagnose which factor moved before choosing a remedy."
+    },
+    {
+      "title": "Offline and online gaps",
+      "dimensions": [
+        "What to check",
+        "Typical sign"
+      ],
+      "items": [
+        {
+          "name": "Leakage",
+          "values": [
+            "Feature timing",
+            "Offline score implausibly high"
+          ]
+        },
+        {
+          "name": "Skew",
+          "values": [
+            "Logged serving features against training ones",
+            "Same entity, different values"
+          ]
+        },
+        {
+          "name": "Shift",
+          "values": [
+            "Input distributions over time",
+            "Quality decays after a change"
+          ]
+        },
+        {
+          "name": "Metric mismatch",
+          "values": [
+            "Whether the offline metric predicts the online one",
+            "Offline gains with no online effect"
+          ]
+        }
+      ],
+      "verdict": "Work through the list in order of ease and likelihood."
+    }
+  ],
+  "workedExamples": [
+    {
+      "title": "A stability index",
+      "problem": "A variable split 50/50 across two bins at training is now 70/30. Compute the index.",
+      "solution": "$(0.7 - 0.5)\\ln 1.4 + (0.3 - 0.5)\\ln 0.6 = 0.2 \\times 0.3365 + (-0.2)(-0.5108) = 0.0673 + 0.1022 = \\mathbf{0.17}$."
+    },
+    {
+      "title": "Adjusting for a new class rate",
+      "problem": "A calibrated model gives probability 0.20 when the base rate is 10%. The base rate becomes 30% with inputs per class unchanged. What is the adjusted probability?",
+      "solution": "Odds $0.25$ times the ratio of new to old prior odds, $(0.3/0.7)/(0.1/0.9) = 3.857$, give $0.964$. Probability $0.964/1.964 = \\mathbf{0.49}$."
+    }
+  ],
+  "pitfalls": [
+    {
+      "title": "Monitoring only system errors",
+      "explanation": "Wrong predictions raise none.",
+      "interviewerSignal": "Model monitoring."
+    },
+    {
+      "title": "Retraining automatically on any alert",
+      "explanation": "Bad data may be learned.",
+      "interviewerSignal": "Validation gates."
+    },
+    {
+      "title": "Treating all drift as harmful",
+      "explanation": "Some input change does not affect accuracy.",
+      "interviewerSignal": "Measures impact."
+    },
+    {
+      "title": "Ignoring delayed labels",
+      "explanation": "Performance is unknown for weeks; use proxies.",
+      "interviewerSignal": "Realistic planning."
+    }
+  ],
+  "animations": [
+    {
+      "id": "drift-shift",
+      "title": "Three ways the world moves",
+      "teaches": "Inputs, class mix or the relationship can change, each with a different signature.",
+      "controls": [
+        "Choose kind of shift",
+        "Slider: size of the change",
+        "Toggle: show model accuracy"
+      ],
+      "frames": [
+        "Training data and a fitted boundary.",
+        "New data arrive with a shift.",
+        "The distributions or boundary differ.",
+        "Accuracy changes depending on the kind."
+      ],
+      "takeaway": "Know what moved before fixing it.",
+      "reducedMotion": "A table of accuracy under each shift."
+    }
+  ],
+  "furtherReading": [
+    {
+      "title": "Sculley et al.: Hidden Technical Debt in Machine Learning Systems",
+      "url": "https://papers.nips.cc/paper_files/paper/2015/hash/86df7dcfd896fcaf2674f757a2463eba-Abstract.html",
+      "sourceId": "src.ml-tech-debt"
+    },
+    {
+      "title": "Breck et al.: The ML Test Score",
+      "url": "https://research.google/pubs/the-ml-test-score-a-rubric-for-ml-production-readiness-and-technical-debt-reduction/",
+      "sourceId": "src.ml-test-score"
+    },
+    {
+      "title": "MLOps: continuous delivery and automation pipelines",
+      "url": "https://docs.cloud.google.com/architecture/mlops-continuous-delivery-and-automation-pipelines-in-machine-learning",
+      "sourceId": "src.google-mlops"
+    }
+  ],
+  "versionNotes": [],
+  "needsReview": [
+    {
+      "claim": "Shift definitions, the stability index and prior adjustment",
+      "reason": "Standard results; only abstracts were read for the debt and test papers",
+      "raisedAt": "2026-11-30"
+    }
+  ],
+  "sources": [
+    "src.ml-tech-debt",
+    "src.ml-test-score",
+    "src.google-mlops",
+    "src.sklearn-docs"
+  ],
+  "lastReviewedAt": "2026-11-30"
+}

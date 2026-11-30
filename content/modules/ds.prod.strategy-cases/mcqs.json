@@ -1,0 +1,346 @@
+[
+  {
+    "id": "ds.prod.strategy-cases.q01",
+    "moduleId": "ds.prod.strategy-cases",
+    "type": "single",
+    "stem": "500,000 users, 10% reached, a 2 point increase in a purchase rate, 10 per purchase. Value?",
+    "options": [
+      {
+        "id": "a",
+        "text": "10,000",
+        "isCorrect": true,
+        "explanation": "500,000 × 0.1 × 0.02 × 10."
+      },
+      {
+        "id": "b",
+        "text": "50,000",
+        "isCorrect": false,
+        "explanation": "Missed a factor."
+      },
+      {
+        "id": "c",
+        "text": "100,000",
+        "isCorrect": false,
+        "explanation": "Ten times too large."
+      },
+      {
+        "id": "d",
+        "text": "1,000",
+        "isCorrect": false,
+        "explanation": "Ten times too small."
+      }
+    ],
+    "explanation": "Multiply the chain.",
+    "difficulty": 2,
+    "tags": [
+      "sizing",
+      "calculation"
+    ],
+    "estimatedSeconds": 60,
+    "sourceRefs": [
+      "src.kohavi-trustworthy",
+      "src.heart-paper"
+    ]
+  },
+  {
+    "id": "ds.prod.strategy-cases.q02",
+    "moduleId": "ds.prod.strategy-cases",
+    "type": "single",
+    "stem": "What is **cannibalization**?",
+    "options": [
+      {
+        "id": "a",
+        "text": "A new offering taking activity or revenue from an existing one",
+        "isCorrect": true,
+        "explanation": "Gains are partly transfers."
+      },
+      {
+        "id": "b",
+        "text": "A sampling method",
+        "isCorrect": false,
+        "explanation": "Not it."
+      },
+      {
+        "id": "c",
+        "text": "A bug that deletes data",
+        "isCorrect": false,
+        "explanation": "Data loss is a fault, not a shift in value."
+      },
+      {
+        "id": "d",
+        "text": "A fall in server speed",
+        "isCorrect": false,
+        "explanation": "That is a performance problem."
+      }
+    ],
+    "explanation": "Shifted value.",
+    "difficulty": 2,
+    "tags": [
+      "cannibal"
+    ],
+    "estimatedSeconds": 60,
+    "sourceRefs": [
+      "src.kohavi-trustworthy",
+      "src.heart-paper"
+    ]
+  },
+  {
+    "id": "ds.prod.strategy-cases.q03",
+    "moduleId": "ds.prod.strategy-cases",
+    "type": "single",
+    "stem": "Engagement rises 4% and revenue falls 1% with a wide interval including zero. What is the best response?",
+    "options": [
+      {
+        "id": "a",
+        "text": "Ship because engagement is up",
+        "isCorrect": false,
+        "explanation": "Ignores revenue and the rule."
+      },
+      {
+        "id": "b",
+        "text": "Reject because revenue fell",
+        "isCorrect": false,
+        "explanation": "The fall is not established."
+      },
+      {
+        "id": "c",
+        "text": "Pick whichever metric looks better",
+        "isCorrect": false,
+        "explanation": "Post-hoc selection."
+      },
+      {
+        "id": "d",
+        "text": "Refer to the agreed decision rule, estimate long-term value and consider a ramp with a holdout",
+        "isCorrect": true,
+        "explanation": "Evidence on revenue is uncertain."
+      }
+    ],
+    "explanation": "Weigh with uncertainty.",
+    "difficulty": 3,
+    "tags": [
+      "tradeoff"
+    ],
+    "estimatedSeconds": 75,
+    "sourceRefs": [
+      "src.kohavi-trustworthy",
+      "src.heart-paper"
+    ]
+  },
+  {
+    "id": "ds.prod.strategy-cases.q04",
+    "moduleId": "ds.prod.strategy-cases",
+    "type": "single",
+    "stem": "Why does **reversibility** matter when deciding?",
+    "options": [
+      {
+        "id": "a",
+        "text": "Reversible choices never need data",
+        "isCorrect": false,
+        "explanation": "Data still help."
+      },
+      {
+        "id": "b",
+        "text": "Easily undone choices can be made with less certainty than permanent ones",
+        "isCorrect": true,
+        "explanation": "The cost of error differs."
+      },
+      {
+        "id": "c",
+        "text": "It changes the sample size formula",
+        "isCorrect": false,
+        "explanation": "Not directly."
+      },
+      {
+        "id": "d",
+        "text": "Irreversible choices are always wrong",
+        "isCorrect": false,
+        "explanation": "Not so."
+      }
+    ],
+    "explanation": "Cost of being wrong.",
+    "difficulty": 3,
+    "tags": [
+      "reversibility"
+    ],
+    "estimatedSeconds": 75,
+    "sourceRefs": [
+      "src.kohavi-trustworthy",
+      "src.heart-paper"
+    ]
+  },
+  {
+    "id": "ds.prod.strategy-cases.q05",
+    "moduleId": "ds.prod.strategy-cases",
+    "type": "multi",
+    "stem": "Which strengthen an opportunity estimate?",
+    "options": [
+      {
+        "id": "a",
+        "text": "Stating each assumption with its source",
+        "isCorrect": true,
+        "explanation": "Others can check it."
+      },
+      {
+        "id": "b",
+        "text": "Showing a low and high case",
+        "isCorrect": true,
+        "explanation": "Reveals sensitivity."
+      },
+      {
+        "id": "c",
+        "text": "Reporting a single precise figure only",
+        "isCorrect": false,
+        "explanation": "Hides uncertainty."
+      },
+      {
+        "id": "d",
+        "text": "Subtracting activity that would have happened anyway",
+        "isCorrect": true,
+        "explanation": "Incrementality."
+      }
+    ],
+    "explanation": "Transparent ranges.",
+    "difficulty": 3,
+    "tags": [
+      "assumptions"
+    ],
+    "estimatedSeconds": 90,
+    "sourceRefs": [
+      "src.kohavi-trustworthy",
+      "src.heart-paper"
+    ]
+  },
+  {
+    "id": "ds.prod.strategy-cases.q06",
+    "moduleId": "ds.prod.strategy-cases",
+    "type": "single",
+    "stem": "A feature adds 30,000 of margin, removes 12,000 elsewhere and costs 20,000. Net value?",
+    "options": [
+      {
+        "id": "a",
+        "text": "18,000",
+        "isCorrect": false,
+        "explanation": "Cost omitted."
+      },
+      {
+        "id": "b",
+        "text": "62,000",
+        "isCorrect": false,
+        "explanation": "Everything added."
+      },
+      {
+        "id": "c",
+        "text": "10,000",
+        "isCorrect": false,
+        "explanation": "Cannibalization omitted."
+      },
+      {
+        "id": "d",
+        "text": "−2,000",
+        "isCorrect": true,
+        "explanation": "30 − 12 − 20."
+      }
+    ],
+    "explanation": "New − lost − cost.",
+    "difficulty": 3,
+    "tags": [
+      "net",
+      "calculation"
+    ],
+    "estimatedSeconds": 90,
+    "sourceRefs": [
+      "src.kohavi-trustworthy",
+      "src.heart-paper"
+    ]
+  },
+  {
+    "id": "ds.prod.strategy-cases.q07",
+    "moduleId": "ds.prod.strategy-cases",
+    "type": "ordering",
+    "stem": "Order an answer to a launch question.",
+    "options": [
+      {
+        "id": "a",
+        "text": "Weigh trade-offs and uncertainty",
+        "isCorrect": true,
+        "explanation": "Judge."
+      },
+      {
+        "id": "b",
+        "text": "Recommend an action and what would change it",
+        "isCorrect": true,
+        "explanation": "Commit with conditions."
+      },
+      {
+        "id": "c",
+        "text": "Lay out the metrics and the evidence",
+        "isCorrect": true,
+        "explanation": "What happened."
+      },
+      {
+        "id": "d",
+        "text": "Clarify the goal and the decision",
+        "isCorrect": true,
+        "explanation": "Know what matters."
+      }
+    ],
+    "correctOrder": [
+      "d",
+      "c",
+      "a",
+      "b"
+    ],
+    "explanation": "Goal, evidence, judgment, action.",
+    "difficulty": 2,
+    "tags": [
+      "structure"
+    ],
+    "estimatedSeconds": 60,
+    "sourceRefs": [
+      "src.kohavi-trustworthy",
+      "src.heart-paper"
+    ]
+  },
+  {
+    "id": "ds.prod.strategy-cases.q08",
+    "moduleId": "ds.prod.strategy-cases",
+    "type": "single",
+    "stem": "A long-term effect cannot be measured before a deadline. What is a sound approach?",
+    "options": [
+      {
+        "id": "a",
+        "text": "Decide using validated short-term proxies, state the risk and keep a holdout to check later",
+        "isCorrect": true,
+        "explanation": "Act and keep learning."
+      },
+      {
+        "id": "b",
+        "text": "Claim the long-term effect is known",
+        "isCorrect": false,
+        "explanation": "False."
+      },
+      {
+        "id": "c",
+        "text": "Ignore long-term effects",
+        "isCorrect": false,
+        "explanation": "They matter."
+      },
+      {
+        "id": "d",
+        "text": "Delay forever",
+        "isCorrect": false,
+        "explanation": "Not practical."
+      }
+    ],
+    "explanation": "Proxy plus holdout.",
+    "difficulty": 4,
+    "tags": [
+      "judgment"
+    ],
+    "estimatedSeconds": 90,
+    "sourceRefs": [
+      "src.kohavi-trustworthy",
+      "src.heart-paper"
+    ]
+  }
+]

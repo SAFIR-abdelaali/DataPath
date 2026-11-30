@@ -1,0 +1,291 @@
+{
+  "moduleId": "ds.ml.interpretability",
+  "status": "drafted",
+  "definitions": [
+    {
+      "term": "Intrinsic interpretability",
+      "definition": "A model whose structure can be read directly, such as a small linear model or short tree.",
+      "plain": "The model is its own explanation.",
+      "related": [
+        "glass box"
+      ]
+    },
+    {
+      "term": "Post-hoc explanation",
+      "definition": "A separate method that describes the behaviour of a fitted model.",
+      "plain": "Explain afterwards.",
+      "related": [
+        "black box"
+      ]
+    },
+    {
+      "term": "Global explanation",
+      "definition": "A summary of how a model behaves across the data.",
+      "plain": "The big picture.",
+      "related": [
+        "importance"
+      ]
+    },
+    {
+      "term": "Local explanation",
+      "definition": "An account of one particular prediction.",
+      "plain": "Why this case.",
+      "related": [
+        "SHAP",
+        "LIME"
+      ]
+    },
+    {
+      "term": "Permutation importance",
+      "definition": "The drop in score when the values of one feature are shuffled.",
+      "plain": "Break it and see how much it hurts.",
+      "related": [
+        "held-out"
+      ]
+    },
+    {
+      "term": "Partial dependence",
+      "definition": "The average prediction as one feature is varied while others keep their observed values.",
+      "plain": "The average effect curve.",
+      "related": [
+        "ICE"
+      ]
+    },
+    {
+      "term": "Shapley value",
+      "definition": "A feature's average marginal contribution to a prediction over all orders in which features could be added.",
+      "plain": "A fair split of credit.",
+      "related": [
+        "SHAP"
+      ]
+    },
+    {
+      "term": "Surrogate model",
+      "definition": "A simple model fitted to imitate a complex one, locally or globally.",
+      "plain": "A readable stand-in.",
+      "related": [
+        "LIME"
+      ]
+    }
+  ],
+  "formulas": [
+    {
+      "name": "Permutation importance",
+      "latex": "i_j = s - \\frac1K \\sum_{k=1}^{K} s_{k,j}",
+      "symbols": [
+        {
+          "symbol": "s",
+          "meaning": "score on the evaluation data"
+        },
+        {
+          "symbol": "s_{k,j}",
+          "meaning": "score after the k-th shuffle of feature j"
+        }
+      ],
+      "intuition": "How much performance depends on the feature."
+    },
+    {
+      "name": "Partial dependence",
+      "latex": "pd_S(x_S) = \\frac1n \\sum_{i=1}^{n} f\\big(x_S, x_C^{(i)}\\big)",
+      "symbols": [
+        {
+          "symbol": "x_S",
+          "meaning": "features of interest"
+        },
+        {
+          "symbol": "x_C",
+          "meaning": "all other features"
+        }
+      ],
+      "intuition": "Fix the chosen value, average over the rest."
+    },
+    {
+      "name": "Additive attribution",
+      "latex": "f(x) = \\phi_0 + \\sum_{j} \\phi_j",
+      "symbols": [
+        {
+          "symbol": "\\phi_0",
+          "meaning": "baseline prediction"
+        },
+        {
+          "symbol": "\\phi_j",
+          "meaning": "contribution of feature j"
+        }
+      ],
+      "intuition": "Contributions add up from the baseline to the prediction."
+    }
+  ],
+  "comparisons": [
+    {
+      "title": "Importance methods",
+      "dimensions": [
+        "Computed on",
+        "Known bias"
+      ],
+      "items": [
+        {
+          "name": "Impurity importance",
+          "values": [
+            "Training splits",
+            "Favours features with many values"
+          ]
+        },
+        {
+          "name": "Permutation importance",
+          "values": [
+            "Held-out score",
+            "Splits credit among correlated features"
+          ]
+        },
+        {
+          "name": "Mean absolute SHAP",
+          "values": [
+            "Per-row attributions",
+            "Depends on how absent features are treated"
+          ]
+        }
+      ],
+      "verdict": "Compare methods, and group correlated features before drawing conclusions."
+    },
+    {
+      "title": "SHAP and LIME",
+      "dimensions": [
+        "Basis",
+        "Stability"
+      ],
+      "items": [
+        {
+          "name": "SHAP",
+          "values": [
+            "Shapley values with additive guarantees",
+            "Consistent definition; costly for general models"
+          ]
+        },
+        {
+          "name": "LIME",
+          "values": [
+            "A simple model fitted near the point",
+            "Can vary with sampling and neighbourhood"
+          ]
+        }
+      ],
+      "verdict": "Both describe the model, not the world."
+    }
+  ],
+  "workedExamples": [
+    {
+      "title": "Two-feature Shapley values",
+      "problem": "The baseline prediction is 10. With only A known it is 14, with only B 12, and with both 20. Find each contribution.",
+      "solution": "A: average of $14 - 10 = 4$ and $20 - 12 = 8$, so **6**. B: average of $12 - 10 = 2$ and $20 - 14 = 6$, so **4**. Check: $10 + 6 + 4 = 20$."
+    },
+    {
+      "title": "Permutation importance",
+      "problem": "A model scores 0.85. Three shuffles of one feature give 0.78, 0.80 and 0.79. What is its importance?",
+      "solution": "Mean shuffled score $0.79$, so $0.85 - 0.79 = \\mathbf{0.06}$."
+    }
+  ],
+  "pitfalls": [
+    {
+      "title": "Reading explanations as causes",
+      "explanation": "They show what the model uses.",
+      "interviewerSignal": "Distinguishes model and world."
+    },
+    {
+      "title": "Using training data for importance",
+      "explanation": "Overfitted features look important.",
+      "interviewerSignal": "Held-out evaluation."
+    },
+    {
+      "title": "Ignoring correlated features",
+      "explanation": "Credit is split or the plots visit impossible points.",
+      "interviewerSignal": "Data awareness."
+    },
+    {
+      "title": "Offering a post-hoc story for a high-stakes decision without validation",
+      "explanation": "Explanations can be unfaithful.",
+      "interviewerSignal": "Caution."
+    }
+  ],
+  "animations": [
+    {
+      "id": "shap-waterfall",
+      "title": "From baseline to prediction",
+      "teaches": "Each feature moves the prediction up or down until it reaches the final value.",
+      "controls": [
+        "Choose a case",
+        "Button: add the next feature",
+        "Toggle: change the order"
+      ],
+      "frames": [
+        "The average prediction.",
+        "A feature pushes it up or down.",
+        "More features follow to the final value.",
+        "Averaging over orders gives the fair shares."
+      ],
+      "takeaway": "Contributions add up exactly.",
+      "reducedMotion": "A table of contributions for the chosen case."
+    },
+    {
+      "id": "pdp-curve",
+      "title": "Average and individual effects",
+      "teaches": "A partial dependence curve can hide that individuals respond differently.",
+      "controls": [
+        "Choose a feature",
+        "Toggle: individual curves",
+        "Slider: strength of interaction"
+      ],
+      "frames": [
+        "Many individual curves.",
+        "Their average is drawn.",
+        "With an interaction, curves cross.",
+        "The average looks flat while individuals differ."
+      ],
+      "takeaway": "Look beneath the average.",
+      "reducedMotion": "A table of average and spread at several feature values."
+    }
+  ],
+  "furtherReading": [
+    {
+      "title": "Lundberg and Lee: A Unified Approach to Interpreting Model Predictions",
+      "url": "https://arxiv.org/abs/1705.07874",
+      "sourceId": "src.shap-paper"
+    },
+    {
+      "title": "Ribeiro et al.: Why Should I Trust You?",
+      "url": "https://arxiv.org/abs/1602.04938",
+      "sourceId": "src.lime-paper"
+    },
+    {
+      "title": "scikit-learn: permutation importance and partial dependence",
+      "url": "https://scikit-learn.org/stable/user_guide.html",
+      "sourceId": "src.sklearn-docs"
+    },
+    {
+      "title": "Molnar: Interpretable Machine Learning",
+      "url": "https://christophm.github.io/interpretable-ml-book/shap.html",
+      "sourceId": "src.interpretable-ml-book"
+    }
+  ],
+  "versionNotes": [
+    {
+      "tool": "scikit-learn",
+      "version": "1.9",
+      "checkedAt": "2026-11-30",
+      "note": "Individual conditional expectation curves require the brute method"
+    }
+  ],
+  "needsReview": [
+    {
+      "claim": "Counterfactual explanations and guidance for high-stakes use",
+      "reason": "Established discussion; only abstracts were read for the explanation papers",
+      "raisedAt": "2026-11-30"
+    }
+  ],
+  "sources": [
+    "src.shap-paper",
+    "src.lime-paper",
+    "src.sklearn-docs",
+    "src.interpretable-ml-book"
+  ],
+  "lastReviewedAt": "2026-11-30"
+}

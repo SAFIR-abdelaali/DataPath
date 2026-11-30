@@ -1,0 +1,250 @@
+{
+  "moduleId": "ds.prod.root-cause",
+  "status": "drafted",
+  "definitions": [
+    {
+      "term": "Metric movement",
+      "definition": "A change in a measure that needs explaining.",
+      "plain": "Something went up or down.",
+      "related": [
+        "anomaly"
+      ]
+    },
+    {
+      "term": "Segmentation",
+      "definition": "Splitting a metric by attributes to find where a change occurs.",
+      "plain": "Cut it into pieces.",
+      "related": [
+        "dimensions"
+      ]
+    },
+    {
+      "term": "Decomposition",
+      "definition": "Writing a metric as a product or sum of parts to see which moved.",
+      "plain": "Break it into factors.",
+      "related": [
+        "metric tree"
+      ]
+    },
+    {
+      "term": "Mix shift",
+      "definition": "A change in an overall value caused by the composition of groups changing.",
+      "plain": "Different crowd, same behaviour.",
+      "related": [
+        "Simpson"
+      ]
+    },
+    {
+      "term": "Seasonality",
+      "definition": "Regular patterns tied to the calendar.",
+      "plain": "It does this every year.",
+      "related": [
+        "baseline"
+      ]
+    },
+    {
+      "term": "Instrumentation",
+      "definition": "The code and systems that record events.",
+      "plain": "How the numbers are collected.",
+      "related": [
+        "logging"
+      ]
+    },
+    {
+      "term": "External factor",
+      "definition": "A cause outside the product, such as a holiday, outage or competitor.",
+      "plain": "Something out there happened.",
+      "related": [
+        "context"
+      ]
+    }
+  ],
+  "formulas": [
+    {
+      "name": "Revenue decomposition",
+      "latex": "\\text{revenue} = \\text{users} \\times \\text{orders per user} \\times \\text{value per order}",
+      "symbols": [
+        {
+          "symbol": "users",
+          "meaning": "distinct buyers in the period"
+        }
+      ],
+      "intuition": "Find which factor moved."
+    },
+    {
+      "name": "Mix and rate effects",
+      "latex": "\\Delta \\bar r = \\sum_g (w_g' - w_g)\\, r_g + \\sum_g w_g' (r_g' - r_g)",
+      "symbols": [
+        {
+          "symbol": "w_g, r_g",
+          "meaning": "group weight and rate before"
+        },
+        {
+          "symbol": "w_g', r_g'",
+          "meaning": "the same after"
+        }
+      ],
+      "intuition": "Separates change in composition from change in behaviour."
+    },
+    {
+      "name": "Relative change",
+      "latex": "\\Delta_\\% = \\frac{m_\\text{new} - m_\\text{base}}{m_\\text{base}}",
+      "symbols": [
+        {
+          "symbol": "m_\\text{base}",
+          "meaning": "a fair comparison period"
+        }
+      ],
+      "intuition": "The baseline choice decides the story."
+    }
+  ],
+  "comparisons": [
+    {
+      "title": "Possible causes",
+      "dimensions": [
+        "Typical sign",
+        "First check"
+      ],
+      "items": [
+        {
+          "name": "Data problem",
+          "values": [
+            "Sudden step; one platform or version; counts disagree with other systems",
+            "Compare independent sources"
+          ]
+        },
+        {
+          "name": "Seasonality",
+          "values": [
+            "Matches the same period earlier",
+            "Plot the same period in earlier years"
+          ]
+        },
+        {
+          "name": "Product change",
+          "values": [
+            "Begins at a release; limited to exposed users",
+            "Compare exposed and unexposed users"
+          ]
+        },
+        {
+          "name": "External event",
+          "values": [
+            "Affects a region or all products at once",
+            "Check other products and regions"
+          ]
+        }
+      ],
+      "verdict": "Check the data first, because it is cheap and common."
+    },
+    {
+      "title": "Rate change and mix change",
+      "dimensions": [
+        "Within groups",
+        "Overall"
+      ],
+      "items": [
+        {
+          "name": "Rate change",
+          "values": [
+            "Behaviour moves",
+            "Moves"
+          ]
+        },
+        {
+          "name": "Mix change",
+          "values": [
+            "Behaviour unchanged",
+            "Can still move"
+          ]
+        }
+      ],
+      "verdict": "Always look at both."
+    }
+  ],
+  "workedExamples": [
+    {
+      "title": "A mix effect",
+      "problem": "Group A converts at 10% and B at 2%. The mix moves from 50/50 to 30/70 with unchanged rates. How does overall conversion change?",
+      "solution": "Before: $0.5 \\times 10 + 0.5 \\times 2 = 6.0\\%$. After: $0.3 \\times 10 + 0.7 \\times 2 = \\mathbf{4.4\\%}$. A drop of 1.6 points with **no change in behaviour**."
+    },
+    {
+      "title": "A decomposition",
+      "problem": "Revenue falls 8%. Users are up 2%, value per order up 1%. What happened to orders per user?",
+      "solution": "$0.92 / (1.02 \\times 1.01) = 0.893$: orders per user fell about **10.7%**."
+    }
+  ],
+  "pitfalls": [
+    {
+      "title": "Jumping to a favourite theory",
+      "explanation": "Evidence is sought only for it.",
+      "interviewerSignal": "Structured approach."
+    },
+    {
+      "title": "Skipping the data quality check",
+      "explanation": "Hours spent explaining a logging bug.",
+      "interviewerSignal": "Practicality."
+    },
+    {
+      "title": "Comparing with an unfair baseline",
+      "explanation": "Holidays and weekdays differ.",
+      "interviewerSignal": "Calendar awareness."
+    },
+    {
+      "title": "Reporting a segment found by searching many",
+      "explanation": "Some segment always looks unusual.",
+      "interviewerSignal": "Multiplicity sense."
+    }
+  ],
+  "animations": [
+    {
+      "id": "metric-tree-drilldown",
+      "title": "Follow the branch that moved",
+      "teaches": "Breaking a metric into parts and segments narrows the cause step by step.",
+      "controls": [
+        "Button: expand a branch",
+        "Choose segment dimension",
+        "Button: new scenario"
+      ],
+      "frames": [
+        "A top metric shows a drop.",
+        "Its factors are revealed.",
+        "One factor accounts for most of it.",
+        "A segment pinpoints where."
+      ],
+      "takeaway": "Decompose, segment, then explain.",
+      "reducedMotion": "A tree with the change in each node."
+    }
+  ],
+  "furtherReading": [
+    {
+      "title": "Trustworthy Online Controlled Experiments (companion site)",
+      "url": "https://experimentguide.com/",
+      "sourceId": "src.kohavi-trustworthy"
+    },
+    {
+      "title": "Microsoft Research: diagnosing sample ratio mismatch",
+      "url": "https://www.microsoft.com/en-us/research/articles/diagnosing-sample-ratio-mismatch-in-a-b-testing/",
+      "sourceId": "src.ms-srm-article"
+    },
+    {
+      "title": "NIST handbook: time series and process checks",
+      "url": "https://www.itl.nist.gov/div898/handbook/",
+      "sourceId": "src.nist-handbook"
+    }
+  ],
+  "versionNotes": [],
+  "needsReview": [
+    {
+      "claim": "Investigation procedure and decomposition formulas",
+      "reason": "Established practice; no page about root cause analysis was opened",
+      "raisedAt": "2026-11-30"
+    }
+  ],
+  "sources": [
+    "src.kohavi-trustworthy",
+    "src.ms-srm-article",
+    "src.nist-handbook"
+  ],
+  "lastReviewedAt": "2026-11-30"
+}

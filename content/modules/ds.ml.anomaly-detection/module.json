@@ -1,0 +1,264 @@
+{
+  "moduleId": "ds.ml.anomaly-detection",
+  "status": "drafted",
+  "definitions": [
+    {
+      "term": "Anomaly",
+      "definition": "An observation that differs from what is expected enough to suggest a different process.",
+      "plain": "Something that does not belong.",
+      "related": [
+        "outlier"
+      ]
+    },
+    {
+      "term": "Outlier detection",
+      "definition": "Finding unusual points within training data that may contain them.",
+      "plain": "Find the odd ones already here.",
+      "related": [
+        "unsupervised"
+      ]
+    },
+    {
+      "term": "Novelty detection",
+      "definition": "Learning what normal looks like from clean data and flagging new departures.",
+      "plain": "Notice what is new.",
+      "related": [
+        "one-class"
+      ]
+    },
+    {
+      "term": "Isolation forest",
+      "definition": "A detector that scores points by how few random splits are needed to isolate them.",
+      "plain": "Odd points are easy to cut off.",
+      "related": [
+        "path length"
+      ]
+    },
+    {
+      "term": "Local outlier factor",
+      "definition": "A score comparing the density around a point with the densities around its neighbours.",
+      "plain": "Sparse compared with its surroundings.",
+      "related": [
+        "density"
+      ]
+    },
+    {
+      "term": "One-class support vector machine",
+      "definition": "A method that learns a boundary enclosing most of the training data.",
+      "plain": "Draw a fence around normal.",
+      "related": [
+        "kernel"
+      ]
+    },
+    {
+      "term": "Contamination",
+      "definition": "The assumed share of anomalies, used to set a threshold.",
+      "plain": "How much you expect to flag.",
+      "related": [
+        "threshold"
+      ]
+    },
+    {
+      "term": "Precision at k",
+      "definition": "The share of true anomalies among the k highest scores.",
+      "plain": "How good the top of the list is.",
+      "related": [
+        "evaluation"
+      ]
+    }
+  ],
+  "formulas": [
+    {
+      "name": "Robust z-score",
+      "latex": "z_i = \\frac{x_i - \\mathrm{median}(x)}{1.4826\\, \\mathrm{MAD}}",
+      "symbols": [
+        {
+          "symbol": "\\mathrm{MAD}",
+          "meaning": "median absolute deviation from the median"
+        }
+      ],
+      "intuition": "A spread estimate that outliers cannot inflate much."
+    },
+    {
+      "name": "Mahalanobis distance",
+      "latex": "d(x) = \\sqrt{(x - \\mu)^\\top \\Sigma^{-1} (x - \\mu)}",
+      "symbols": [
+        {
+          "symbol": "\\mu, \\Sigma",
+          "meaning": "mean and covariance, estimated robustly"
+        }
+      ],
+      "intuition": "Distance measured in units of the data's own shape."
+    },
+    {
+      "name": "Isolation score",
+      "latex": "s(x) = 2^{-\\mathbb{E}[h(x)] / c(n)}",
+      "symbols": [
+        {
+          "symbol": "h(x)",
+          "meaning": "number of splits to isolate x in a tree"
+        },
+        {
+          "symbol": "c(n)",
+          "meaning": "typical path length for n points"
+        }
+      ],
+      "intuition": "Near one means isolated quickly; well below one half means ordinary."
+    }
+  ],
+  "comparisons": [
+    {
+      "title": "Detectors",
+      "dimensions": [
+        "Idea",
+        "Strong at",
+        "Weak at"
+      ],
+      "items": [
+        {
+          "name": "Isolation forest",
+          "values": [
+            "Random splits",
+            "High dimension and speed",
+            "Local anomalies near dense areas"
+          ]
+        },
+        {
+          "name": "Local outlier factor",
+          "values": [
+            "Relative density",
+            "Clusters of different density",
+            "Large data; high dimension"
+          ]
+        },
+        {
+          "name": "One-class SVM",
+          "values": [
+            "Boundary around normal",
+            "Clean training data with smooth shape",
+            "Scaling and sensitivity to settings"
+          ]
+        },
+        {
+          "name": "Statistical rules",
+          "values": [
+            "Distance from center",
+            "Simple, explainable cases",
+            "Complex shapes"
+          ]
+        }
+      ],
+      "verdict": "Try simple rules first, then compare detectors on whatever labels you can collect."
+    },
+    {
+      "title": "Outlier and novelty detection",
+      "dimensions": [
+        "Training data",
+        "Question"
+      ],
+      "items": [
+        {
+          "name": "Outlier",
+          "values": [
+            "May contain anomalies",
+            "Which of these are odd?"
+          ]
+        },
+        {
+          "name": "Novelty",
+          "values": [
+            "Assumed clean",
+            "Is this new one odd?"
+          ]
+        }
+      ],
+      "verdict": "Choose the mode to match your data, since some tools behave differently in each."
+    }
+  ],
+  "workedExamples": [
+    {
+      "title": "A robust score",
+      "problem": "A series has median 50 and median absolute deviation 4. Score the value 80.",
+      "solution": "$(80 - 50)/(1.4826 \\times 4) = 30/5.93 = \\mathbf{5.06}$."
+    },
+    {
+      "title": "Precision at k",
+      "problem": "Investigators check the top 20 alerts and 6 are real. What is precision at 20, and the lift over a 1% base rate?",
+      "solution": "$6/20 = \\mathbf{0.30}$, **30 times** the base rate."
+    }
+  ],
+  "pitfalls": [
+    {
+      "title": "Judging a detector without any labels",
+      "explanation": "Its flags may be meaningless.",
+      "interviewerSignal": "Seeks feedback."
+    },
+    {
+      "title": "Setting the threshold by an arbitrary contamination",
+      "explanation": "Alert volume should match capacity and cost.",
+      "interviewerSignal": "Operational sense."
+    },
+    {
+      "title": "Using the mean and standard deviation on dirty data",
+      "explanation": "Anomalies inflate both and hide themselves.",
+      "interviewerSignal": "Robust statistics."
+    },
+    {
+      "title": "Treating unusual as fraudulent",
+      "explanation": "Rare can be legitimate.",
+      "interviewerSignal": "Human review."
+    }
+  ],
+  "animations": [
+    {
+      "id": "isolation-forest-cuts",
+      "title": "Cut until alone",
+      "teaches": "Unusual points are separated by random cuts much sooner than typical ones.",
+      "controls": [
+        "Button: add a random cut",
+        "Choose a point",
+        "Slider: number of trees"
+      ],
+      "frames": [
+        "A cloud with one distant point.",
+        "Random lines split the space.",
+        "The distant point is isolated after few cuts.",
+        "Average path length becomes a score."
+      ],
+      "takeaway": "Few cuts, high anomaly score.",
+      "reducedMotion": "A table of path lengths and scores for chosen points."
+    }
+  ],
+  "furtherReading": [
+    {
+      "title": "scikit-learn: novelty and outlier detection",
+      "url": "https://scikit-learn.org/stable/user_guide.html",
+      "sourceId": "src.sklearn-docs"
+    },
+    {
+      "title": "The Elements of Statistical Learning",
+      "url": "https://hastie.su.domains/ElemStatLearn/",
+      "sourceId": "src.esl"
+    }
+  ],
+  "versionNotes": [
+    {
+      "tool": "scikit-learn",
+      "version": "1.9",
+      "checkedAt": "2026-11-30",
+      "note": "Isolation forest limits tree depth to the ceiling of log2 of the sample size; local outlier factor has no predict method unless novelty is set"
+    }
+  ],
+  "needsReview": [
+    {
+      "claim": "Robust statistics, formulas and evaluation guidance",
+      "reason": "Standard results; only the library outlier page was opened",
+      "raisedAt": "2026-11-30"
+    }
+  ],
+  "sources": [
+    "src.sklearn-docs",
+    "src.esl"
+  ],
+  "lastReviewedAt": "2026-11-30"
+}

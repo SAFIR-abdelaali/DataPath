@@ -1,0 +1,270 @@
+{
+  "moduleId": "ds.causal.hte-uplift",
+  "status": "drafted",
+  "definitions": [
+    {
+      "term": "Conditional average treatment effect",
+      "definition": "The mean effect of a treatment for units with given characteristics.",
+      "plain": "The effect for people like this.",
+      "related": [
+        "CATE"
+      ]
+    },
+    {
+      "term": "Uplift",
+      "definition": "The change in the probability of an outcome caused by an action.",
+      "plain": "What the action adds.",
+      "related": [
+        "incrementality"
+      ]
+    },
+    {
+      "term": "S-learner",
+      "definition": "A single model of the outcome that takes treatment as one of its features.",
+      "plain": "One model, toggle the treatment.",
+      "related": [
+        "meta-learner"
+      ]
+    },
+    {
+      "term": "T-learner",
+      "definition": "Separate outcome models for treated and untreated units, whose difference estimates the effect.",
+      "plain": "Two models, subtract.",
+      "related": [
+        "meta-learner"
+      ]
+    },
+    {
+      "term": "X-learner",
+      "definition": "A method that imputes individual effects using the other group's model and then models those effects, combining both sides.",
+      "plain": "Learn the effect from each side.",
+      "related": [
+        "unbalanced groups"
+      ]
+    },
+    {
+      "term": "Causal forest",
+      "definition": "A random forest adapted to split on differences in treatment effects and to provide uncertainty.",
+      "plain": "Trees that look for where effects differ.",
+      "related": [
+        "honest splitting"
+      ]
+    },
+    {
+      "term": "Cross-fitting",
+      "definition": "Estimating nuisance models on one part of the data and the effect on another, rotating the parts.",
+      "plain": "Never score with a model that saw the row.",
+      "related": [
+        "double ML"
+      ]
+    },
+    {
+      "term": "Qini curve",
+      "definition": "A plot of incremental outcomes gained as more units are targeted in order of predicted uplift.",
+      "plain": "How good is the targeting order?",
+      "related": [
+        "AUUC"
+      ]
+    }
+  ],
+  "formulas": [
+    {
+      "name": "Conditional effect",
+      "latex": "\\tau(x) = \\mathbb{E}[Y(1) - Y(0) \\mid X = x]",
+      "symbols": [
+        {
+          "symbol": "X",
+          "meaning": "pre-treatment characteristics"
+        }
+      ],
+      "intuition": "The quantity uplift models try to estimate."
+    },
+    {
+      "name": "T-learner",
+      "latex": "\\hat\\tau(x) = \\hat\\mu_1(x) - \\hat\\mu_0(x)",
+      "symbols": [
+        {
+          "symbol": "\\hat\\mu_t",
+          "meaning": "outcome model fitted on units with treatment t"
+        }
+      ],
+      "intuition": "Subtract two predictions."
+    },
+    {
+      "name": "Qini value at a targeted fraction",
+      "latex": "Q(k) = Y_T(k) - Y_C(k) \\cdot \\frac{N_T(k)}{N_C(k)}",
+      "symbols": [
+        {
+          "symbol": "Y_T(k), Y_C(k)",
+          "meaning": "responders among treated and control in the top k"
+        },
+        {
+          "symbol": "N_T(k), N_C(k)",
+          "meaning": "their group sizes"
+        }
+      ],
+      "intuition": "Extra responders compared with what control suggests."
+    },
+    {
+      "name": "Targeting rule with costs",
+      "latex": "\\text{treat if } \\hat\\tau(x) \\cdot V > c",
+      "symbols": [
+        {
+          "symbol": "V",
+          "meaning": "value of one extra response"
+        },
+        {
+          "symbol": "c",
+          "meaning": "cost of the action"
+        }
+      ],
+      "intuition": "Act only where the added value exceeds the cost."
+    }
+  ],
+  "comparisons": [
+    {
+      "title": "Meta-learners",
+      "dimensions": [
+        "Models fitted",
+        "Strength",
+        "Weakness"
+      ],
+      "items": [
+        {
+          "name": "S-learner",
+          "values": [
+            "One",
+            "Simple and shares information",
+            "May shrink the effect toward zero"
+          ]
+        },
+        {
+          "name": "T-learner",
+          "values": [
+            "Two",
+            "Flexible per group",
+            "Noisy differences, poor with a small group"
+          ]
+        },
+        {
+          "name": "X-learner",
+          "values": [
+            "Several",
+            "Handles unbalanced groups",
+            "More complex"
+          ]
+        }
+      ],
+      "verdict": "Compare them on held-out experimental data."
+    },
+    {
+      "title": "Response and uplift modeling",
+      "dimensions": [
+        "Predicts",
+        "Targets"
+      ],
+      "items": [
+        {
+          "name": "Response model",
+          "values": [
+            "Who will buy",
+            "Likely buyers, including those who would anyway"
+          ]
+        },
+        {
+          "name": "Uplift model",
+          "values": [
+            "Who buys because of the action",
+            "The persuadable"
+          ]
+        }
+      ],
+      "verdict": "Spend the budget on added behaviour, not on predicted behaviour."
+    }
+  ],
+  "workedExamples": [
+    {
+      "title": "Who to target",
+      "problem": "Segment A buys with probability 0.30 with a coupon and 0.28 without. Segment B: 0.12 and 0.05. The coupon costs 1 and an extra purchase is worth 20. Whom do you target?",
+      "solution": "Uplift A $= 0.02$: value $0.02 \\times 20 = 0.40$, below the cost. Uplift B $= 0.07$: value $\\mathbf{1.40}$, above it. Target **B**, though A buys more often."
+    },
+    {
+      "title": "A Qini value",
+      "problem": "In the top group, 60 of 500 treated and 20 of 400 control respond. What is the Qini value?",
+      "solution": "$60 - 20 \\times 500/400 = 60 - 25 = \\mathbf{35}$ incremental responders."
+    }
+  ],
+  "pitfalls": [
+    {
+      "title": "Training uplift models on self-selected treatment",
+      "explanation": "Confounding masquerades as effect.",
+      "interviewerSignal": "Wants randomized data."
+    },
+    {
+      "title": "Evaluating by prediction accuracy of the outcome",
+      "explanation": "It says little about effect ranking.",
+      "interviewerSignal": "Uses uplift curves."
+    },
+    {
+      "title": "Trusting individual effect estimates",
+      "explanation": "They are very noisy; judge groups.",
+      "interviewerSignal": "Calibrated confidence."
+    },
+    {
+      "title": "Targeting those who would respond anyway",
+      "explanation": "Money is spent for no change.",
+      "interviewerSignal": "Incrementality thinking."
+    }
+  ],
+  "animations": [
+    {
+      "id": "uplift-segments",
+      "title": "Who changes behaviour?",
+      "teaches": "Customers differ in how much an action changes what they do.",
+      "controls": [
+        "Slider: budget share targeted",
+        "Choose ranking: response or uplift",
+        "Toggle: show the four types"
+      ],
+      "frames": [
+        "Customers split into persuadable, sure, lost and adverse.",
+        "Ranking by response targets sure buyers.",
+        "Ranking by uplift targets the persuadable.",
+        "A curve shows incremental responses against budget."
+      ],
+      "takeaway": "Rank by the change you cause.",
+      "reducedMotion": "A table of incremental responses for each ranking and budget."
+    }
+  ],
+  "furtherReading": [
+    {
+      "title": "Kunzel et al.: Metalearners",
+      "url": "https://arxiv.org/abs/1706.03461",
+      "sourceId": "src.meta-learners-paper"
+    },
+    {
+      "title": "Wager and Athey: Causal Forests",
+      "url": "https://arxiv.org/abs/1510.04342",
+      "sourceId": "src.causal-forest-paper"
+    },
+    {
+      "title": "Chernozhukov et al.: Double Machine Learning",
+      "url": "https://arxiv.org/abs/1608.00060",
+      "sourceId": "src.double-ml-paper"
+    }
+  ],
+  "versionNotes": [],
+  "needsReview": [
+    {
+      "claim": "Meta-learner behaviour, the Qini formula and targeting guidance",
+      "reason": "Only abstracts of the three papers were read; the formulas are standard statements",
+      "raisedAt": "2026-11-30"
+    }
+  ],
+  "sources": [
+    "src.meta-learners-paper",
+    "src.causal-forest-paper",
+    "src.double-ml-paper"
+  ],
+  "lastReviewedAt": "2026-11-30"
+}

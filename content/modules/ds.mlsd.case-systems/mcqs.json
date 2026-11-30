@@ -1,0 +1,345 @@
+[
+  {
+    "id": "ds.mlsd.case-systems.q01",
+    "moduleId": "ds.mlsd.case-systems",
+    "type": "single",
+    "stem": "Why must click probabilities be **calibrated** in an ad auction?",
+    "options": [
+      {
+        "id": "a",
+        "text": "Auctions use only bids",
+        "isCorrect": false,
+        "explanation": "They use predicted rates too."
+      },
+      {
+        "id": "b",
+        "text": "Calibration speeds the network",
+        "isCorrect": false,
+        "explanation": "Not its role."
+      },
+      {
+        "id": "c",
+        "text": "Bids are multiplied by them, so systematic error changes prices and rankings",
+        "isCorrect": true,
+        "explanation": "Values depend on probabilities."
+      },
+      {
+        "id": "d",
+        "text": "To increase the number of ads",
+        "isCorrect": false,
+        "explanation": "Unrelated."
+      }
+    ],
+    "explanation": "Money depends on them.",
+    "difficulty": 2,
+    "tags": [
+      "calibration"
+    ],
+    "estimatedSeconds": 60,
+    "sourceRefs": [
+      "src.ad-click-paper",
+      "src.youtube-recsys-paper"
+    ]
+  },
+  {
+    "id": "ds.mlsd.case-systems.q02",
+    "moduleId": "ds.mlsd.case-systems",
+    "type": "single",
+    "stem": "Bid 1.00, predicted click rate 0.015. Value per thousand impressions?",
+    "options": [
+      {
+        "id": "a",
+        "text": "150",
+        "isCorrect": false,
+        "explanation": "Ten times too large."
+      },
+      {
+        "id": "b",
+        "text": "1.5",
+        "isCorrect": false,
+        "explanation": "Missing a factor of ten."
+      },
+      {
+        "id": "c",
+        "text": "0.015",
+        "isCorrect": false,
+        "explanation": "Per impression value before scaling."
+      },
+      {
+        "id": "d",
+        "text": "15",
+        "isCorrect": true,
+        "explanation": "1000 × 1 × 0.015."
+      }
+    ],
+    "explanation": "1000·bid·p.",
+    "difficulty": 3,
+    "tags": [
+      "ecpm",
+      "calculation"
+    ],
+    "estimatedSeconds": 90,
+    "sourceRefs": [
+      "src.ad-click-paper",
+      "src.youtube-recsys-paper"
+    ]
+  },
+  {
+    "id": "ds.mlsd.case-systems.q03",
+    "moduleId": "ds.mlsd.case-systems",
+    "type": "single",
+    "stem": "Training keeps 20% of negatives. What happens to raw predicted probabilities?",
+    "options": [
+      {
+        "id": "a",
+        "text": "Nothing",
+        "isCorrect": false,
+        "explanation": "The base rate changed."
+      },
+      {
+        "id": "b",
+        "text": "They become negative",
+        "isCorrect": false,
+        "explanation": "Impossible."
+      },
+      {
+        "id": "c",
+        "text": "They are too high and need correction",
+        "isCorrect": true,
+        "explanation": "Positives look more common."
+      },
+      {
+        "id": "d",
+        "text": "They are too low",
+        "isCorrect": false,
+        "explanation": "The opposite."
+      }
+    ],
+    "explanation": "Recalibrate.",
+    "difficulty": 3,
+    "tags": [
+      "sampling"
+    ],
+    "estimatedSeconds": 90,
+    "sourceRefs": [
+      "src.ad-click-paper",
+      "src.youtube-recsys-paper"
+    ]
+  },
+  {
+    "id": "ds.mlsd.case-systems.q04",
+    "moduleId": "ds.mlsd.case-systems",
+    "type": "single",
+    "stem": "A purchase may occur a week after a click. What risk arises if recent clicks without purchases are labelled negative?",
+    "options": [
+      {
+        "id": "a",
+        "text": "The model underestimates conversion",
+        "isCorrect": true,
+        "explanation": "Late positives are counted as negatives."
+      },
+      {
+        "id": "b",
+        "text": "No effect",
+        "isCorrect": false,
+        "explanation": "Labels are wrong."
+      },
+      {
+        "id": "c",
+        "text": "Clicks disappear",
+        "isCorrect": false,
+        "explanation": "They remain."
+      },
+      {
+        "id": "d",
+        "text": "It overestimates conversion",
+        "isCorrect": false,
+        "explanation": "The opposite."
+      }
+    ],
+    "explanation": "Handle delay.",
+    "difficulty": 3,
+    "tags": [
+      "delay"
+    ],
+    "estimatedSeconds": 75,
+    "sourceRefs": [
+      "src.ad-click-paper",
+      "src.youtube-recsys-paper"
+    ]
+  },
+  {
+    "id": "ds.mlsd.case-systems.q05",
+    "moduleId": "ds.mlsd.case-systems",
+    "type": "single",
+    "stem": "An arrival promise should be met 90% of the time. What should the model predict?",
+    "options": [
+      {
+        "id": "a",
+        "text": "The 90th percentile of the duration",
+        "isCorrect": true,
+        "explanation": "A quantile target."
+      },
+      {
+        "id": "b",
+        "text": "The mode",
+        "isCorrect": false,
+        "explanation": "Not tied to 90%."
+      },
+      {
+        "id": "c",
+        "text": "The mean duration",
+        "isCorrect": false,
+        "explanation": "Missed about half the time or so."
+      },
+      {
+        "id": "d",
+        "text": "The minimum",
+        "isCorrect": false,
+        "explanation": "Almost always missed."
+      }
+    ],
+    "explanation": "Predict the quantile.",
+    "difficulty": 3,
+    "tags": [
+      "quantile"
+    ],
+    "estimatedSeconds": 75,
+    "sourceRefs": [
+      "src.ad-click-paper",
+      "src.youtube-recsys-paper"
+    ]
+  },
+  {
+    "id": "ds.mlsd.case-systems.q06",
+    "moduleId": "ds.mlsd.case-systems",
+    "type": "multi",
+    "stem": "Which are reasonable aims of a shared ML platform?",
+    "options": [
+      {
+        "id": "a",
+        "text": "Tracking lineage of models",
+        "isCorrect": true,
+        "explanation": "Reproducibility."
+      },
+      {
+        "id": "b",
+        "text": "Standard monitoring and rollback",
+        "isCorrect": true,
+        "explanation": "Safer releases."
+      },
+      {
+        "id": "c",
+        "text": "Forcing every problem into one algorithm",
+        "isCorrect": false,
+        "explanation": "Harmful."
+      },
+      {
+        "id": "d",
+        "text": "Consistent features for training and serving",
+        "isCorrect": true,
+        "explanation": "Less skew."
+      }
+    ],
+    "explanation": "Shared foundations.",
+    "difficulty": 3,
+    "tags": [
+      "platform"
+    ],
+    "estimatedSeconds": 90,
+    "sourceRefs": [
+      "src.ad-click-paper",
+      "src.youtube-recsys-paper"
+    ]
+  },
+  {
+    "id": "ds.mlsd.case-systems.q07",
+    "moduleId": "ds.mlsd.case-systems",
+    "type": "single",
+    "stem": "A ranking system shows only high-scoring items and trains on their clicks. Over time new items vanish. Which change addresses this?",
+    "options": [
+      {
+        "id": "a",
+        "text": "Exploration and position-aware training",
+        "isCorrect": true,
+        "explanation": "Gather evidence on unseen items."
+      },
+      {
+        "id": "b",
+        "text": "Ranking by item age alone",
+        "isCorrect": false,
+        "explanation": "Ignores relevance."
+      },
+      {
+        "id": "c",
+        "text": "A larger batch size",
+        "isCorrect": false,
+        "explanation": "Does not change exposure."
+      },
+      {
+        "id": "d",
+        "text": "Removing logging",
+        "isCorrect": false,
+        "explanation": "Harmful."
+      }
+    ],
+    "explanation": "Explore and debias.",
+    "difficulty": 4,
+    "tags": [
+      "feedback"
+    ],
+    "estimatedSeconds": 90,
+    "sourceRefs": [
+      "src.ad-click-paper",
+      "src.youtube-recsys-paper"
+    ]
+  },
+  {
+    "id": "ds.mlsd.case-systems.q08",
+    "moduleId": "ds.mlsd.case-systems",
+    "type": "ordering",
+    "stem": "Order the serving path for an ad request.",
+    "options": [
+      {
+        "id": "a",
+        "text": "Run the auction and log the impression",
+        "isCorrect": true,
+        "explanation": "Decide and record."
+      },
+      {
+        "id": "b",
+        "text": "Retrieve eligible ads",
+        "isCorrect": true,
+        "explanation": "Narrow the set."
+      },
+      {
+        "id": "c",
+        "text": "Predict click probabilities",
+        "isCorrect": true,
+        "explanation": "Score."
+      },
+      {
+        "id": "d",
+        "text": "Fetch features",
+        "isCorrect": true,
+        "explanation": "Gather inputs."
+      }
+    ],
+    "correctOrder": [
+      "b",
+      "d",
+      "c",
+      "a"
+    ],
+    "explanation": "Retrieve, features, predict, auction.",
+    "difficulty": 2,
+    "tags": [
+      "request"
+    ],
+    "estimatedSeconds": 60,
+    "sourceRefs": [
+      "src.ad-click-paper",
+      "src.youtube-recsys-paper"
+    ]
+  }
+]

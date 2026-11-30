@@ -1,0 +1,344 @@
+[
+  {
+    "id": "ds.ml.model-failure-modes.q01",
+    "moduleId": "ds.ml.model-failure-modes",
+    "type": "single",
+    "stem": "Customers become younger but behave as before at each age. What kind of shift is this?",
+    "options": [
+      {
+        "id": "a",
+        "text": "Covariate shift",
+        "isCorrect": true,
+        "explanation": "The input distribution moved."
+      },
+      {
+        "id": "b",
+        "text": "Leakage",
+        "isCorrect": false,
+        "explanation": "Unrelated."
+      },
+      {
+        "id": "c",
+        "text": "Label noise",
+        "isCorrect": false,
+        "explanation": "Not described."
+      },
+      {
+        "id": "d",
+        "text": "Concept drift",
+        "isCorrect": false,
+        "explanation": "The relationship is unchanged."
+      }
+    ],
+    "explanation": "p(x) changed.",
+    "difficulty": 2,
+    "tags": [
+      "covariate"
+    ],
+    "estimatedSeconds": 60,
+    "sourceRefs": [
+      "src.ml-tech-debt",
+      "src.google-mlops"
+    ]
+  },
+  {
+    "id": "ds.ml.model-failure-modes.q02",
+    "moduleId": "ds.ml.model-failure-modes",
+    "type": "single",
+    "stem": "Fraudsters change tactics so that the same transaction features now indicate something else. This is",
+    "options": [
+      {
+        "id": "a",
+        "text": "concept drift",
+        "isCorrect": true,
+        "explanation": "The relationship between inputs and target changed."
+      },
+      {
+        "id": "b",
+        "text": "covariate shift only",
+        "isCorrect": false,
+        "explanation": "The mapping itself moved."
+      },
+      {
+        "id": "c",
+        "text": "multicollinearity",
+        "isCorrect": false,
+        "explanation": "Unrelated."
+      },
+      {
+        "id": "d",
+        "text": "a unit test failure",
+        "isCorrect": false,
+        "explanation": "Not that."
+      }
+    ],
+    "explanation": "p(y|x) changed.",
+    "difficulty": 2,
+    "tags": [
+      "concept"
+    ],
+    "estimatedSeconds": 60,
+    "sourceRefs": [
+      "src.ml-tech-debt",
+      "src.google-mlops"
+    ]
+  },
+  {
+    "id": "ds.ml.model-failure-modes.q03",
+    "moduleId": "ds.ml.model-failure-modes",
+    "type": "single",
+    "stem": "A feature is computed in days during training and in hours in production. What is this?",
+    "options": [
+      {
+        "id": "a",
+        "text": "Label shift",
+        "isCorrect": false,
+        "explanation": "Not about classes."
+      },
+      {
+        "id": "b",
+        "text": "Training-serving skew",
+        "isCorrect": true,
+        "explanation": "The same name carries different values."
+      },
+      {
+        "id": "c",
+        "text": "Concept drift",
+        "isCorrect": false,
+        "explanation": "The world did not change."
+      },
+      {
+        "id": "d",
+        "text": "Double descent",
+        "isCorrect": false,
+        "explanation": "A different topic."
+      }
+    ],
+    "explanation": "Inconsistent features.",
+    "difficulty": 3,
+    "tags": [
+      "skew"
+    ],
+    "estimatedSeconds": 90,
+    "sourceRefs": [
+      "src.ml-tech-debt",
+      "src.google-mlops"
+    ]
+  },
+  {
+    "id": "ds.ml.model-failure-modes.q04",
+    "moduleId": "ds.ml.model-failure-modes",
+    "type": "single",
+    "stem": "Disease prevalence rises, while symptoms among sick and among healthy people are unchanged. What should be adjusted?",
+    "options": [
+      {
+        "id": "a",
+        "text": "Nothing at all",
+        "isCorrect": false,
+        "explanation": "Probabilities become miscalibrated."
+      },
+      {
+        "id": "b",
+        "text": "The definition of symptoms",
+        "isCorrect": false,
+        "explanation": "Unchanged."
+      },
+      {
+        "id": "c",
+        "text": "The number of features",
+        "isCorrect": false,
+        "explanation": "Not needed."
+      },
+      {
+        "id": "d",
+        "text": "Predicted probabilities or thresholds for the new class prior",
+        "isCorrect": true,
+        "explanation": "Label shift."
+      }
+    ],
+    "explanation": "Update the prior.",
+    "difficulty": 3,
+    "tags": [
+      "label-shift"
+    ],
+    "estimatedSeconds": 75,
+    "sourceRefs": [
+      "src.ml-tech-debt",
+      "src.google-mlops"
+    ]
+  },
+  {
+    "id": "ds.ml.model-failure-modes.q05",
+    "moduleId": "ds.ml.model-failure-modes",
+    "type": "multi",
+    "stem": "Which signals can be monitored **before** labels arrive?",
+    "options": [
+      {
+        "id": "a",
+        "text": "Input feature distributions",
+        "isCorrect": true,
+        "explanation": "Available immediately."
+      },
+      {
+        "id": "b",
+        "text": "True accuracy on current cases",
+        "isCorrect": false,
+        "explanation": "It needs outcomes."
+      },
+      {
+        "id": "c",
+        "text": "Missing-value and error rates",
+        "isCorrect": true,
+        "explanation": "Operational health."
+      },
+      {
+        "id": "d",
+        "text": "The distribution of predictions",
+        "isCorrect": true,
+        "explanation": "Available immediately."
+      }
+    ],
+    "explanation": "Watch inputs and outputs.",
+    "difficulty": 3,
+    "tags": [
+      "monitoring"
+    ],
+    "estimatedSeconds": 90,
+    "sourceRefs": [
+      "src.ml-tech-debt",
+      "src.google-mlops"
+    ]
+  },
+  {
+    "id": "ds.ml.model-failure-modes.q06",
+    "moduleId": "ds.ml.model-failure-modes",
+    "type": "single",
+    "stem": "A model blocks transactions it scores as risky, so their outcomes are never seen. What problem follows?",
+    "options": [
+      {
+        "id": "a",
+        "text": "Training data are shaped by the model, so its errors on blocked cases cannot be corrected",
+        "isCorrect": true,
+        "explanation": "A feedback loop."
+      },
+      {
+        "id": "b",
+        "text": "Labels become more accurate",
+        "isCorrect": false,
+        "explanation": "They are missing."
+      },
+      {
+        "id": "c",
+        "text": "The model becomes interpretable",
+        "isCorrect": false,
+        "explanation": "Unrelated."
+      },
+      {
+        "id": "d",
+        "text": "Drift stops",
+        "isCorrect": false,
+        "explanation": "It does not."
+      }
+    ],
+    "explanation": "Keep some exploration.",
+    "difficulty": 3,
+    "tags": [
+      "feedback"
+    ],
+    "estimatedSeconds": 75,
+    "sourceRefs": [
+      "src.ml-tech-debt",
+      "src.google-mlops"
+    ]
+  },
+  {
+    "id": "ds.ml.model-failure-modes.q07",
+    "moduleId": "ds.ml.model-failure-modes",
+    "type": "ordering",
+    "stem": "Order a sensible investigation of a model that disappoints online.",
+    "options": [
+      {
+        "id": "a",
+        "text": "Compare input distributions over time",
+        "isCorrect": true,
+        "explanation": "Look for shift."
+      },
+      {
+        "id": "b",
+        "text": "Check that the pipeline delivers correct features",
+        "isCorrect": true,
+        "explanation": "Faults are common and easy to find."
+      },
+      {
+        "id": "c",
+        "text": "Compare serving features with training features",
+        "isCorrect": true,
+        "explanation": "Look for skew."
+      },
+      {
+        "id": "d",
+        "text": "Question whether the offline metric matches the goal",
+        "isCorrect": true,
+        "explanation": "Reconsider the evaluation."
+      }
+    ],
+    "correctOrder": [
+      "b",
+      "c",
+      "a",
+      "d"
+    ],
+    "explanation": "Data, skew, shift, metric.",
+    "difficulty": 3,
+    "tags": [
+      "debugging"
+    ],
+    "estimatedSeconds": 90,
+    "sourceRefs": [
+      "src.ml-tech-debt",
+      "src.google-mlops"
+    ]
+  },
+  {
+    "id": "ds.ml.model-failure-modes.q08",
+    "moduleId": "ds.ml.model-failure-modes",
+    "type": "single",
+    "stem": "Drift alerts fire after a logging bug fills a column with zeros. What would automatic retraining do?",
+    "options": [
+      {
+        "id": "a",
+        "text": "Remove the need for alerts",
+        "isCorrect": false,
+        "explanation": "The opposite."
+      },
+      {
+        "id": "b",
+        "text": "Improve accuracy reliably",
+        "isCorrect": false,
+        "explanation": "The data are wrong."
+      },
+      {
+        "id": "c",
+        "text": "Fix the bug",
+        "isCorrect": false,
+        "explanation": "Retraining does not repair logging."
+      },
+      {
+        "id": "d",
+        "text": "Learn from corrupted data and possibly ship a worse model",
+        "isCorrect": true,
+        "explanation": "Validate data and models before release."
+      }
+    ],
+    "explanation": "Gate retraining.",
+    "difficulty": 4,
+    "tags": [
+      "retraining"
+    ],
+    "estimatedSeconds": 90,
+    "sourceRefs": [
+      "src.ml-tech-debt",
+      "src.google-mlops"
+    ]
+  }
+]
