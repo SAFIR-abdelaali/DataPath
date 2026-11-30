@@ -47,26 +47,6 @@ export const showcaseSpecs: Record<string, AnimationSpec> = {
     reducedMotion:
       "The full path for the chosen settings is drawn at once, with the final loss and step count.",
   },
-  "bias-variance-slider": {
-    id: "bias-variance-slider",
-    title: "The bias-variance slider",
-    teaches: "Raising model complexity lowers bias and raises variance; test error is lowest in between.",
-    controls: [
-      "Slider: polynomial degree",
-      "Toggle: show many resampled fits",
-      "Slider: noise",
-      "Button: new training sample",
-    ],
-    frames: [
-      "Noisy points are drawn around a smooth true curve.",
-      "A low-degree fit misses the curve in the same way on every sample: high bias.",
-      "A high-degree fit chases the noise and changes wildly between samples: high variance.",
-      "A chart splits expected error into bias squared, variance and noise as the degree changes.",
-    ],
-    takeaway: "Expected error is bias squared plus variance plus irreducible noise.",
-    reducedMotion:
-      "Static fits at the chosen degree with the error decomposition chart and its minimum marked.",
-  },
   "join-row-matcher": {
     id: "join-row-matcher",
     title: "Which rows survive a join?",

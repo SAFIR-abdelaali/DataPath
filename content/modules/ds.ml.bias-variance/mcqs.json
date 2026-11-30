@@ -1,0 +1,351 @@
+[
+  {
+    "id": "ds.ml.bias-variance.q01",
+    "moduleId": "ds.ml.bias-variance",
+    "type": "single",
+    "stem": "In the bias-variance decomposition, what does **variance** measure?",
+    "options": [
+      {
+        "id": "a",
+        "text": "How much the fitted model's prediction changes across different training sets",
+        "isCorrect": true,
+        "explanation": "Variance is the spread of predictions around their own average over training samples."
+      },
+      {
+        "id": "b",
+        "text": "How spread out the target values are in the test set",
+        "isCorrect": false,
+        "explanation": "That is the variance of the data, not of the learning method."
+      },
+      {
+        "id": "c",
+        "text": "How far the average prediction is from the true value",
+        "isCorrect": false,
+        "explanation": "That distance is the bias."
+      },
+      {
+        "id": "d",
+        "text": "The error that remains even with the true function",
+        "isCorrect": false,
+        "explanation": "That is the irreducible noise."
+      }
+    ],
+    "explanation": "Variance describes the instability of the method: refit on new data and see how far predictions move.",
+    "difficulty": 1,
+    "tags": [
+      "bias-variance",
+      "definitions"
+    ],
+    "estimatedSeconds": 30,
+    "sourceRefs": [
+      "src.islp",
+      "src.esl"
+    ]
+  },
+  {
+    "id": "ds.ml.bias-variance.q02",
+    "moduleId": "ds.ml.bias-variance",
+    "type": "single",
+    "stem": "In kNN regression, you increase k from 3 to 50 on a fixed dataset. What usually happens?",
+    "options": [
+      {
+        "id": "a",
+        "text": "Variance rises and bias falls",
+        "isCorrect": false,
+        "explanation": "That is the effect of decreasing k."
+      },
+      {
+        "id": "b",
+        "text": "The irreducible error falls",
+        "isCorrect": false,
+        "explanation": "Noise in the target does not depend on the model."
+      },
+      {
+        "id": "c",
+        "text": "Both bias and variance fall",
+        "isCorrect": false,
+        "explanation": "Averaging farther points costs bias, so both do not improve in general."
+      },
+      {
+        "id": "d",
+        "text": "Variance falls and bias rises",
+        "isCorrect": true,
+        "explanation": "Averaging more neighbors stabilizes the prediction but includes points that are less similar to the query."
+      }
+    ],
+    "explanation": "Larger neighborhoods smooth the fit: less variance, more bias.",
+    "difficulty": 2,
+    "tags": [
+      "knn",
+      "complexity"
+    ],
+    "estimatedSeconds": 45,
+    "sourceRefs": [
+      "src.islp",
+      "src.esl"
+    ]
+  },
+  {
+    "id": "ds.ml.bias-variance.q03",
+    "moduleId": "ds.ml.bias-variance",
+    "type": "single",
+    "stem": "A learning curve shows training and validation error both flat at about 22% from 2,000 examples onwards. The goal is under 10%. What is the best next step?",
+    "options": [
+      {
+        "id": "a",
+        "text": "Give the model more expressive power or more informative features",
+        "isCorrect": true,
+        "explanation": "Converged curves far above the goal indicate high bias, which more rows cannot remove."
+      },
+      {
+        "id": "b",
+        "text": "Increase regularization strength",
+        "isCorrect": false,
+        "explanation": "A stronger penalty adds bias, which is already the problem."
+      },
+      {
+        "id": "c",
+        "text": "Average many copies of the same model",
+        "isCorrect": false,
+        "explanation": "Averaging reduces variance, which is not the issue here."
+      },
+      {
+        "id": "d",
+        "text": "Collect ten times more data of the same kind",
+        "isCorrect": false,
+        "explanation": "The curves are already flat, so additional rows are unlikely to change them."
+      }
+    ],
+    "explanation": "A small gap with high error is a bias problem: change what the model can express or what it sees.",
+    "difficulty": 2,
+    "tags": [
+      "diagnosis",
+      "learning-curves"
+    ],
+    "estimatedSeconds": 60,
+    "sourceRefs": [
+      "src.islp",
+      "src.esl"
+    ]
+  },
+  {
+    "id": "ds.ml.bias-variance.q04",
+    "moduleId": "ds.ml.bias-variance",
+    "type": "multi",
+    "stem": "Which actions typically **reduce variance**? Select all that apply.",
+    "options": [
+      {
+        "id": "a",
+        "text": "Adding hundreds of irrelevant features",
+        "isCorrect": false,
+        "explanation": "Extra noise inputs give the model more ways to fit accidents, which raises variance."
+      },
+      {
+        "id": "b",
+        "text": "Training on more examples from the same distribution",
+        "isCorrect": true,
+        "explanation": "More data makes the fit depend less on any particular sample."
+      },
+      {
+        "id": "c",
+        "text": "Pruning a deep decision tree",
+        "isCorrect": true,
+        "explanation": "A smaller tree reacts less to individual points."
+      },
+      {
+        "id": "d",
+        "text": "Lowering k in kNN to 1",
+        "isCorrect": false,
+        "explanation": "A single neighbor makes predictions depend on individual noisy points."
+      },
+      {
+        "id": "e",
+        "text": "Averaging bootstrap-trained trees",
+        "isCorrect": true,
+        "explanation": "Bagging cancels the part of the error that differs between trees."
+      }
+    ],
+    "explanation": "Variance falls with more data, averaging and constraints.",
+    "difficulty": 3,
+    "tags": [
+      "variance-reduction"
+    ],
+    "estimatedSeconds": 75,
+    "sourceRefs": [
+      "src.islp",
+      "src.esl"
+    ]
+  },
+  {
+    "id": "ds.ml.bias-variance.q05",
+    "moduleId": "ds.ml.bias-variance",
+    "type": "single",
+    "stem": "A bagged ensemble uses 500 trees whose predictions each have variance 8 and pairwise correlation 0.5. What happens if you grow the ensemble to 5,000 trees?",
+    "options": [
+      {
+        "id": "a",
+        "text": "The ensemble starts to overfit badly",
+        "isCorrect": false,
+        "explanation": "More bagged trees do not increase variance; they stop helping."
+      },
+      {
+        "id": "b",
+        "text": "Bias falls by a factor of ten",
+        "isCorrect": false,
+        "explanation": "Adding bagged trees does not change the expected prediction."
+      },
+      {
+        "id": "c",
+        "text": "Variance barely changes, because it is already close to the floor of 4 set by the correlation",
+        "isCorrect": true,
+        "explanation": "The variance is 0.5×8 + 0.5×8/B, which is about 4.008 at 500 trees and 4.001 at 5,000."
+      },
+      {
+        "id": "d",
+        "text": "Variance falls by a factor of ten",
+        "isCorrect": false,
+        "explanation": "Only the uncorrelated part shrinks with B, and it is already negligible."
+      }
+    ],
+    "explanation": "To go below the floor, reduce the correlation between trees, for example by sampling features at each split.",
+    "difficulty": 3,
+    "tags": [
+      "ensembles",
+      "correlation"
+    ],
+    "estimatedSeconds": 90,
+    "sourceRefs": [
+      "src.islp",
+      "src.esl"
+    ]
+  },
+  {
+    "id": "ds.ml.bias-variance.q06",
+    "moduleId": "ds.ml.bias-variance",
+    "type": "single",
+    "stem": "At a point, a method's predictions across training sets average 12 while the true expected value is 15. Their variance is 5 and the noise variance is 2. What is the expected squared error?",
+    "options": [
+      {
+        "id": "a",
+        "text": "16",
+        "isCorrect": true,
+        "explanation": "Bias squared is 9; adding variance 5 and noise 2 gives 16."
+      },
+      {
+        "id": "b",
+        "text": "7",
+        "isCorrect": false,
+        "explanation": "This omits the bias entirely and keeps only variance and noise."
+      },
+      {
+        "id": "c",
+        "text": "10",
+        "isCorrect": false,
+        "explanation": "This adds the bias (3) instead of the squared bias."
+      },
+      {
+        "id": "d",
+        "text": "14",
+        "isCorrect": false,
+        "explanation": "This leaves out the noise term."
+      }
+    ],
+    "explanation": "Expected error = bias² + variance + noise = 9 + 5 + 2.",
+    "difficulty": 3,
+    "tags": [
+      "decomposition",
+      "calculation"
+    ],
+    "estimatedSeconds": 90,
+    "sourceRefs": [
+      "src.islp",
+      "src.esl"
+    ]
+  },
+  {
+    "id": "ds.ml.bias-variance.q07",
+    "moduleId": "ds.ml.bias-variance",
+    "type": "single",
+    "stem": "A model's training and validation errors have converged, and trying richer model families changes nothing. Domain experts say the current inputs miss an important cause of the outcome. Which statement is right?",
+    "options": [
+      {
+        "id": "a",
+        "text": "The error may be at the noise floor for these inputs; adding the missing signal can lower the floor itself",
+        "isCorrect": true,
+        "explanation": "Noise is defined relative to the inputs, so new information can turn it into predictable variation."
+      },
+      {
+        "id": "b",
+        "text": "The model must be overfitting, so add regularization",
+        "isCorrect": false,
+        "explanation": "There is no gap between training and validation error."
+      },
+      {
+        "id": "c",
+        "text": "Bagging will remove the remaining error",
+        "isCorrect": false,
+        "explanation": "Bagging reduces variance, which has evidently stopped being the limit."
+      },
+      {
+        "id": "d",
+        "text": "The irreducible error is a fixed property of the problem, so nothing can help",
+        "isCorrect": false,
+        "explanation": "It is irreducible only for a given set of inputs."
+      }
+    ],
+    "explanation": "When model changes stop helping, look for new information rather than new algorithms.",
+    "difficulty": 4,
+    "tags": [
+      "irreducible-error",
+      "features"
+    ],
+    "estimatedSeconds": 90,
+    "sourceRefs": [
+      "src.islp",
+      "src.esl"
+    ]
+  },
+  {
+    "id": "ds.ml.bias-variance.q08",
+    "moduleId": "ds.ml.bias-variance",
+    "type": "single",
+    "stem": "A fraud model has 0.4% training error and 3.1% validation error. Labeling 100,000 more transactions costs a quarter's budget. The learning curve at current size is still falling steeply on the validation side. A colleague proposes a far larger model instead. What is the most defensible recommendation?",
+    "options": [
+      {
+        "id": "a",
+        "text": "Build the larger model, because capacity always beats data",
+        "isCorrect": false,
+        "explanation": "A larger model raises variance, which is already the dominant problem."
+      },
+      {
+        "id": "b",
+        "text": "Spend the whole budget immediately, since learning curves keep falling forever",
+        "isCorrect": false,
+        "explanation": "Curves flatten at some point, and committing everything at once ignores that risk."
+      },
+      {
+        "id": "c",
+        "text": "Variance dominates and data is still paying off: first try cheap constraints and then fund labeling in stages, checking the curve after each stage",
+        "isCorrect": true,
+        "explanation": "The gap and the falling curve support more data, and staging limits the spend if returns flatten."
+      },
+      {
+        "id": "d",
+        "text": "Stop all work, because the training error proves the model is nearly perfect",
+        "isCorrect": false,
+        "explanation": "Training error says little about performance on new transactions."
+      }
+    ],
+    "explanation": "Match the investment to the diagnosis, and verify the expected return as it arrives.",
+    "difficulty": 5,
+    "tags": [
+      "judgment",
+      "decision-making"
+    ],
+    "estimatedSeconds": 120,
+    "sourceRefs": [
+      "src.islp",
+      "src.esl"
+    ]
+  }
+]

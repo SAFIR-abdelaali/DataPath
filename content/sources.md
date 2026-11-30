@@ -44,6 +44,8 @@ Link health is checked by `npm run validate:content -- --links` (401/403/406/429
 | `src.lightgbm-docs` | [LightGBM Documentation](https://lightgbm.readthedocs.io/en/stable/) (Microsoft / LightGBM developers) | MIT | facts | 2026-11-29 | Official docs for LightGBM features and parameters. |
 | `src.catboost-docs` | [CatBoost Documentation](https://catboost.ai/docs/en/) (Yandex / CatBoost developers) | Apache-2.0 | facts | 2026-11-29 | Official docs for CatBoost algorithms and categorical handling. |
 | `src.umap-docs` | [UMAP (umap-learn) Documentation](https://umap-learn.readthedocs.io/en/latest/) (Leland McInnes et al.) | BSD-3-Clause | facts | 2026-11-29 | Official docs of the reference UMAP implementation, including performance comparisons. |
+| `src.imblearn-docs` | [imbalanced-learn User Guide](https://imbalanced-learn.org/stable/user_guide.html) (imbalanced-learn developers) | MIT | facts | 2026-11-30 | Primary reference for resampling methods and their pitfalls. |
+| `src.statsmodels-docs` | [statsmodels Documentation](https://www.statsmodels.org/stable/index.html) (statsmodels developers) | BSD-3-Clause | facts | 2026-11-30 | Primary reference for statistical models such as negative binomial regression. |
 
 ## Open textbooks
 
@@ -89,6 +91,13 @@ Link health is checked by `npm run validate:content -- --links` (401/403/406/429
 | `src.lightgbm-paper` | [Ke et al. (2017): LightGBM: A Highly Efficient Gradient Boosting Decision Tree](https://proceedings.neurips.cc/paper/2017/hash/6449f44a102fde848669bdd9eb6b76fa-Abstract.html) (NeurIPS 2017) | Paper (link only) | facts | 2026-11-29 | Original LightGBM paper: GOSS and EFB. |
 | `src.catboost-paper` | [Prokhorenkova et al. (2018): CatBoost: unbiased boosting with categorical features](https://arxiv.org/abs/1706.09516) (NeurIPS 2018 / arXiv) | arXiv (link only) | facts | 2026-11-29 | Original CatBoost paper: ordered boosting and ordered target statistics. |
 | `src.umap-paper` | [McInnes, Healy & Melville (2018): UMAP: Uniform Manifold Approximation and Projection for Dimension Reduction](https://arxiv.org/abs/1802.03426) (arXiv) | arXiv (link only) | facts | 2026-11-29 | Original UMAP paper. |
+| `src.focal-loss-paper` | [Lin et al. (2017): Focal Loss for Dense Object Detection](https://arxiv.org/abs/1708.02002) (arXiv) | arXiv non-exclusive distribution license (facts only; nothing copied) | facts | 2026-11-30 | The paper that introduced focal loss. |
+| `src.smote-paper` | [Chawla et al. (2002): SMOTE: Synthetic Minority Over-sampling Technique](https://arxiv.org/abs/1106.1813) (Journal of Artificial Intelligence Research) | arXiv non-exclusive distribution license (facts only; nothing copied) | facts | 2026-11-30 | The paper that introduced SMOTE. |
+| `src.imbalance-harm-paper` | [van den Goorbergh et al. (2022): The harm of class imbalance corrections for risk prediction models](https://arxiv.org/abs/2202.09101) (arXiv) | arXiv non-exclusive distribution license (facts only; nothing copied) | facts | 2026-11-30 | Simulation and case study on resampling and calibration for logistic regression. |
+| `src.random-search-paper` | [Bergstra & Bengio (2012): Random Search for Hyper-Parameter Optimization](https://www.jmlr.org/papers/v13/bergstra12a.html) (Journal of Machine Learning Research) | Open access (JMLR); facts only | facts | 2026-11-30 | The standard analysis of random versus grid search. |
+| `src.tsne-distill` | [Wattenberg, Viegas & Johnson (2016): How to Use t-SNE Effectively](https://distill.pub/2016/misread-tsne/) (Distill) | CC BY 2.0 | facts | 2026-11-30 | Peer-reviewed interactive article on reading t-SNE plots. |
+| `src.pr-roc-paper` | [Saito & Rehmsmeier (2015): The Precision-Recall Plot Is More Informative than the ROC Plot on Imbalanced Datasets](https://journals.plos.org/plosone/article?id=10.1371/journal.pone.0118432) (PLOS ONE) | CC BY 4.0 | facts | 2026-11-30 | Peer-reviewed comparison of ROC and precision-recall evaluation. |
+| `src.gneiting-paper` | [Gneiting (2011): Making and Evaluating Point Forecasts](https://arxiv.org/abs/0912.0902) (Journal of the American Statistical Association (preprint on arXiv)) | arXiv non-exclusive distribution license (facts only; nothing copied) | facts | 2026-11-30 | Authoritative treatment of which forecast each scoring function rewards. |
 
 ## Engineering blogs
 

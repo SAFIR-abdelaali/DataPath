@@ -1,0 +1,188 @@
+---
+moduleId: ds.ml.generalization
+title: Generalization, Overfitting and Data Splits
+readingMinutes: 18
+updatedAt: "2026-11-30"
+---
+
+## Ninety-nine percent, then seventy
+
+A colleague is delighted: their model is 99% accurate. A week later it is live and right 70% of the time.
+Nothing about the code changed. What happened?
+
+The 99% was measured on data the model had already seen, or on data that had influenced it. A model's
+job is to make predictions about cases that are new to it. Its score on old cases says how well it
+remembers, which is a different skill. **Generalization** is the ability to perform on new data, and
+almost every technique in machine learning evaluation exists to estimate it honestly.
+
+## The quantity you want and the one you can compute
+
+Suppose examples come from some process, and the model makes predictions $f(x)$ judged by a loss $L$.
+The **generalization error** is the expected loss on a new example:
+
+$$
+R(f) = \mathbb{E}\big[L(y, f(x))\big]
+$$
+
+You cannot compute this expectation, because you do not have the process, only samples from it. What you
+can compute is the **training error**, the average loss on the examples used to fit the model. Training
+chooses the model that makes this number small. That choice is exactly what spoils the number as an
+estimate: among all the functions available, you picked one that happens to do well on these particular
+examples, including their accidents.
+
+The difference between error on new data and error on training data is the **generalization gap**.
+
+## Too simple, about right, too flexible
+
+Imagine points scattered around a smooth wave, and a polynomial fitted to them.
+
+<Animation id="overfit-polynomial" />
+
+- A **straight line** cannot bend. It misses the wave, with large error on the training points and on
+  new ones. This is **underfitting**.
+- A **moderate degree** follows the wave and ignores the scatter. Training error is moderate, and new
+  points are predicted about as well.
+- A **very high degree** can pass close to every training point. To do that it swings between them.
+  Training error is tiny and error on new points is large. This is **overfitting**.
+
+As flexibility grows, training error only goes down. Error on new data goes down, bottoms out and goes
+up. The best model sits near the bottom of that U, and training error cannot tell you where that is.
+
+Flexibility is not only about the model family. It rises when you add features, remove regularization,
+train for longer, or try many configurations. It is also relative to data: a degree-12 polynomial is
+reckless with 15 points and tame with 5,000.
+
+## Reading the symptoms
+
+| Training error | Validation error | Likely situation | Try |
+|---|---|---|---|
+| High | High, similar | Underfitting | Better features, more flexible model, less regularization |
+| Low | Much higher | Overfitting, or the two samples differ | More data, regularization, simpler model; check the split |
+| Low | Low | Working, if the split mirrors real use | Confirm once on the test set |
+| High | Lower than training | Suspicious | Check for a bug, easier validation data, or training-only augmentation |
+
+"High" and "low" are relative to something. Compare with a **baseline** (predict the majority class or
+the mean, or use the current business rule) and with the best performance you think is achievable, such
+as human agreement on the labels. A model with 95% accuracy is poor if 97% of cases belong to one class.
+
+## Three datasets, three jobs
+
+- The **training set** fits parameters.
+- The **validation set** chooses: which model, which features, which hyperparameters.
+- The **test set** reports: one estimate of the final choice, made once.
+
+Why is a third set needed? Because choosing is also fitting. Each time you compare two options on the
+validation set and keep the better one, you adapt your decisions to that sample. After hundreds of
+comparisons, the validation score is optimistic. The second worked example on this page shows twenty
+identical models whose "best" validation score is three points higher than the truth.
+
+The test set protects you only while it stays unused. If you look at the test score, change the model
+and look again, it has become a second validation set. Even careful teams wear a test set out over
+months of releases; the cure is fresh data.
+
+### How big should each part be?
+
+There is no universal ratio. Fractions such as 70/15/15 are habits that suit moderate data sizes. What
+matters is the **absolute number** of examples in the evaluation sets, because that sets the precision
+of the estimate. For an accuracy $\hat p$ measured on $n$ independent examples:
+
+$$
+\mathrm{SE}(\hat p) = \sqrt{\hat p(1-\hat p)/n}
+$$
+
+At 80% accuracy, 500 examples give roughly plus or minus 3.5 points at 95% confidence, and 5,000 give
+roughly plus or minus 1.1. If you need to detect a one-point improvement, a few hundred examples are
+useless, and with ten million rows a 1% test set may be plenty. For rare classes, count the positives:
+a test set with 20 positives cannot measure recall well, however large it is overall.
+
+When data is too small to spare large holdouts, **cross-validation** reuses it: split the training data
+into k folds, train k times, and validate on each fold in turn. It is covered in its own module. A final
+untouched test set is still the cleanest report.
+
+## Split the way the model will be used
+
+A split is a simulation of deployment. A random split assumes tomorrow's cases look like a random draw
+from today's rows. Often they do not.
+
+- **Related rows.** Ten scans from one patient, split at random, put the same patient on both sides. The
+  model can score well by recognizing the patient. Hold out whole patients.
+- **Time.** To predict next week's demand, train on the past and evaluate on a later period. A random
+  split lets the model learn from the future.
+- **Places or customers not yet seen.** If you will expand to new cities, hold out whole cities.
+
+When an offline score does not survive contact with production, the split is the first suspect.
+
+## Leakage: the quiet cause of miracles
+
+**Data leakage** means the model, directly or indirectly, used information it will not have at
+prediction time. Common forms:
+
+- A feature that is a consequence of the target ("number of retention calls" in a churn model).
+- Aggregates computed over a window that extends past the moment of prediction.
+- Preprocessing fitted on all data: scaling, imputation, target encoding, feature selection.
+- Duplicate or near-duplicate rows on both sides of the split.
+
+The rule that prevents most of it: **every step that learns from data is fitted on the training part
+only**, then applied unchanged to validation and test data. In practice, bundle the steps and the model
+into one pipeline so the rule is enforced inside every fold.
+
+A useful habit: when a result looks much better than expected, assume leakage until you have shown
+otherwise. Inspect the most important features and ask, for each, "could I really know this at the time?"
+
+## Closing the gap
+
+When the diagnosis is overfitting:
+
+1. **Get more representative data.** It is often the most reliable fix, and learning curves show whether
+   it is likely to help.
+2. **Regularize**: penalize large coefficients, limit tree depth, stop training early, use dropout.
+3. **Reduce flexibility** or the number of weak features.
+4. **Average** several models, as bagging does.
+
+When it is underfitting, do the reverse: add informative features, use a richer model, relax the penalty
+or train longer. More rows alone rarely rescue a model that cannot express the pattern.
+
+## No free lunch
+
+Is there a model that always generalizes best? No. A learning algorithm succeeds because its built-in
+preferences, its **inductive bias**, match the problem: linear models prefer weighted sums, kNN assumes
+neighbors behave alike, convolutional networks assume nearby pixels matter together. Averaged over all
+conceivable problems, none of these preferences beats any other. The no-free-lunch results make that
+statement precise.
+
+The practical reading is not that every model is equally good on real data. Real problems are far from
+arbitrary, and some methods are strong across many of them (gradient-boosted trees on tabular data, for
+example). The reading is that you must **test** candidates on your problem, and that knowing each
+model's assumptions tells you which candidates are worth testing.
+
+<ModelCompare ids={["linear-regression", "knn", "decision-tree", "random-forest", "gradient-boosting"]} />
+
+## The interview angle
+
+*"Training accuracy is 99% and test accuracy is 70%. What do you do?"* Do not jump to regularization.
+Work in order:
+
+1. Check the measurement: same preprocessing, same label definition, no bug, enough test examples.
+2. Check that train and test come from comparable data, and look for leakage in the training features.
+3. If the gap is real overfitting, add data or constrain the model, choosing the amount with validation
+   data or cross-validation, not the test set.
+4. Compare with a simple baseline, and report the final score on data that played no part in any choice.
+
+Likely follow-ups:
+
+- *Why keep a test set if you cross-validate?* Cross-validation was used to choose, so its best score is
+  optimistic.
+- *What if the test score is higher than validation?* Look at sample sizes and differences between the
+  sets before celebrating.
+- *Can a model overfit with millions of rows?* Yes, if it has enormous capacity, if features are very
+  sparse, or if many choices were tuned on the same evaluation data.
+
+## Summary
+
+- Training error measures fit; held-out error estimates generalization.
+- Underfitting shows as high error everywhere; overfitting as a large gap.
+- Train fits, validation chooses, test reports once.
+- The number of evaluation examples sets the precision of any score.
+- Split by group or time when deployment demands it.
+- Fit every data-dependent step on training data only.
+- No model is best for every problem; test candidates whose assumptions fit.

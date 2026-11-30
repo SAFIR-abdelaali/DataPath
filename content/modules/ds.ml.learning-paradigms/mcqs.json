@@ -1,0 +1,353 @@
+[
+  {
+    "id": "ds.ml.learning-paradigms.q01",
+    "moduleId": "ds.ml.learning-paradigms",
+    "type": "single",
+    "stem": "Which description fits **unsupervised learning**?",
+    "options": [
+      {
+        "id": "a",
+        "text": "Learning which actions maximize reward by interacting with an environment",
+        "isCorrect": false,
+        "explanation": "That is reinforcement learning, where the learner's actions shape the data it sees."
+      },
+      {
+        "id": "b",
+        "text": "Training a model without any human checking the code or the results",
+        "isCorrect": false,
+        "explanation": "The word refers to the absence of target labels, not to the absence of human oversight."
+      },
+      {
+        "id": "c",
+        "text": "Finding structure, such as groups or main directions of variation, in inputs that have no target",
+        "isCorrect": true,
+        "explanation": "There is no target to predict; the method describes the inputs themselves."
+      },
+      {
+        "id": "d",
+        "text": "Predicting a target from inputs when the target is known for past examples",
+        "isCorrect": false,
+        "explanation": "That is supervised learning, which depends on labeled examples."
+      }
+    ],
+    "explanation": "Unsupervised methods receive inputs only and look for structure: clusters, low-dimensional representations, densities or anomalies.",
+    "difficulty": 1,
+    "tags": [
+      "paradigms",
+      "definitions"
+    ],
+    "estimatedSeconds": 30,
+    "sourceRefs": [
+      "src.islp",
+      "src.google-ml-crash-course"
+    ]
+  },
+  {
+    "id": "ds.ml.learning-paradigms.q02",
+    "moduleId": "ds.ml.learning-paradigms",
+    "type": "single",
+    "stem": "A logistics team needs the **expected number of hours** until each parcel arrives, so it can show customers an estimate. Which framing fits?",
+    "options": [
+      {
+        "id": "a",
+        "text": "Clustering parcels into groups with similar routes",
+        "isCorrect": false,
+        "explanation": "Clustering ignores the known delivery times and returns groups, not estimates."
+      },
+      {
+        "id": "b",
+        "text": "Binary classification of whether a parcel is late",
+        "isCorrect": false,
+        "explanation": "This answers a different question and cannot produce an estimated duration."
+      },
+      {
+        "id": "c",
+        "text": "Regression, with the delivery duration as the target",
+        "isCorrect": true,
+        "explanation": "The output is a numeric quantity, and customers see that quantity."
+      },
+      {
+        "id": "d",
+        "text": "Ranking parcels from fastest to slowest",
+        "isCorrect": false,
+        "explanation": "An order says which parcel is likely to arrive first, not how many hours either takes."
+      }
+    ],
+    "explanation": "When the answer is a number and past values are known, the task is regression.",
+    "difficulty": 2,
+    "tags": [
+      "task-framing",
+      "regression",
+      "classification"
+    ],
+    "estimatedSeconds": 45,
+    "sourceRefs": [
+      "src.islp",
+      "src.google-ml-crash-course"
+    ]
+  },
+  {
+    "id": "ds.ml.learning-paradigms.q03",
+    "moduleId": "ds.ml.learning-paradigms",
+    "type": "multi",
+    "stem": "Which statements about **generative** classifiers are true? Select all that apply.",
+    "options": [
+      {
+        "id": "a",
+        "text": "They always reach lower test error than discriminative classifiers given enough data",
+        "isCorrect": false,
+        "explanation": "With plentiful data a discriminative model often wins, because wrong assumptions cap the generative model."
+      },
+      {
+        "id": "b",
+        "text": "Logistic regression is the standard example",
+        "isCorrect": false,
+        "explanation": "Logistic regression models P(y given x) directly, so it is discriminative."
+      },
+      {
+        "id": "c",
+        "text": "They can be used to draw new synthetic inputs for a chosen class",
+        "isCorrect": true,
+        "explanation": "A model of P(x given y) can be sampled from."
+      },
+      {
+        "id": "d",
+        "text": "Their distributional assumptions can help them when training data is scarce",
+        "isCorrect": true,
+        "explanation": "Assumptions act as extra information, so fewer examples are needed to reach their best error."
+      },
+      {
+        "id": "e",
+        "text": "They model how the inputs are distributed within each class, together with the class frequencies",
+        "isCorrect": true,
+        "explanation": "This is the defining property: they learn P(x given y) and P(y), then apply Bayes' rule."
+      }
+    ],
+    "explanation": "Generative models learn what each class looks like. That brings sample efficiency, handling of missing inputs and sampling, at the price of assumptions about the data.",
+    "difficulty": 3,
+    "tags": [
+      "generative",
+      "discriminative"
+    ],
+    "estimatedSeconds": 75,
+    "sourceRefs": [
+      "src.ng-jordan-2001",
+      "src.esl"
+    ]
+  },
+  {
+    "id": "ds.ml.learning-paradigms.q04",
+    "moduleId": "ds.ml.learning-paradigms",
+    "type": "single",
+    "stem": "Which statement correctly explains why kNN is called **non-parametric**?",
+    "options": [
+      {
+        "id": "a",
+        "text": "It cannot be used when the inputs are numbers",
+        "isCorrect": false,
+        "explanation": "kNN works naturally with numeric inputs; the term says nothing about input types."
+      },
+      {
+        "id": "b",
+        "text": "It makes no assumption of any kind about the data",
+        "isCorrect": false,
+        "explanation": "It assumes that nearby points tend to have similar targets."
+      },
+      {
+        "id": "c",
+        "text": "It has no settings that need to be chosen",
+        "isCorrect": false,
+        "explanation": "kNN has important settings, such as k and the distance metric."
+      },
+      {
+        "id": "d",
+        "text": "Its effective complexity is not fixed in advance and grows with the amount of training data",
+        "isCorrect": true,
+        "explanation": "The model is the stored data, so more data allows a more detailed decision boundary."
+      }
+    ],
+    "explanation": "Parametric means a fixed number of parameters whatever the data size. Non-parametric means capacity can grow with the data.",
+    "difficulty": 2,
+    "tags": [
+      "parametric",
+      "non-parametric"
+    ],
+    "estimatedSeconds": 45,
+    "sourceRefs": [
+      "src.islp",
+      "src.google-ml-crash-course"
+    ]
+  },
+  {
+    "id": "ds.ml.learning-paradigms.q05",
+    "moduleId": "ds.ml.learning-paradigms",
+    "type": "single",
+    "stem": "A news app shows each reader a list of 10 articles. It logs clicks. Only the **order** of the list matters to the product, and the team judges success by how high the clicked articles appear. Which statement is best?",
+    "options": [
+      {
+        "id": "a",
+        "text": "It is binary classification, so accuracy over all article impressions is the right measure",
+        "isCorrect": false,
+        "explanation": "Most impressions are not clicked, and accuracy says nothing about whether the clicked ones were placed high."
+      },
+      {
+        "id": "b",
+        "text": "It is regression on the article's position in the list",
+        "isCorrect": false,
+        "explanation": "The position is chosen by the system; it is not an outcome to predict."
+      },
+      {
+        "id": "c",
+        "text": "This is a ranking problem; a click-probability classifier used to sort is a reasonable baseline, judged with ranking metrics",
+        "isCorrect": true,
+        "explanation": "The product consumes an ordered list, so evaluation should reward correct order near the top, whatever the training method."
+      },
+      {
+        "id": "d",
+        "text": "It is clustering, because articles that get clicks form a group",
+        "isCorrect": false,
+        "explanation": "Clustering ignores the click targets and produces no per-reader order."
+      }
+    ],
+    "explanation": "Frame by how the output is used. Pointwise classification is one way to produce a ranking, and the metric should still measure the ranking.",
+    "difficulty": 3,
+    "tags": [
+      "task-framing",
+      "ranking"
+    ],
+    "estimatedSeconds": 90,
+    "sourceRefs": [
+      "src.islp",
+      "src.google-ml-crash-course"
+    ]
+  },
+  {
+    "id": "ds.ml.learning-paradigms.q06",
+    "moduleId": "ds.ml.learning-paradigms",
+    "type": "single",
+    "stem": "A lender trains a default model on five years of loans. Outcomes exist only for applications that the **previous policy approved**. What is the main risk?",
+    "options": [
+      {
+        "id": "a",
+        "text": "The training data is not representative of all applicants, so performance on those who would formerly be rejected is unknown",
+        "isCorrect": true,
+        "explanation": "Labels were observed selectively, and the selection depended on information related to default."
+      },
+      {
+        "id": "b",
+        "text": "The model cannot be trained because every row has the same decision",
+        "isCorrect": false,
+        "explanation": "The outcomes among approved loans differ, so training is possible; the sample is simply biased."
+      },
+      {
+        "id": "c",
+        "text": "The problem has become unsupervised because some outcomes are missing",
+        "isCorrect": false,
+        "explanation": "There are still labeled examples; the issue is which examples have labels."
+      },
+      {
+        "id": "d",
+        "text": "A non-parametric model would remove the problem automatically",
+        "isCorrect": false,
+        "explanation": "Flexibility cannot reveal how rejected applicants would have behaved; it only extrapolates differently."
+      }
+    ],
+    "explanation": "Selective labels occur when an earlier decision determines whether the outcome is ever observed. Model choice does not fix it; data collection or explicit assumptions do.",
+    "difficulty": 4,
+    "tags": [
+      "labels",
+      "selective-labels"
+    ],
+    "estimatedSeconds": 90,
+    "sourceRefs": [
+      "src.google-rules-of-ml",
+      "src.islp"
+    ]
+  },
+  {
+    "id": "ds.ml.learning-paradigms.q07",
+    "moduleId": "ds.ml.learning-paradigms",
+    "type": "single",
+    "stem": "A site tests which of four banner images gets more clicks. Showing a banner does **not** change who visits next or what options exist later. Which framing is most appropriate?",
+    "options": [
+      {
+        "id": "a",
+        "text": "Semi-supervised learning from unlabeled banners",
+        "isCorrect": false,
+        "explanation": "The question is about choosing actions from observed rewards, not about filling in missing labels."
+      },
+      {
+        "id": "b",
+        "text": "Unsupervised clustering of the four banners",
+        "isCorrect": false,
+        "explanation": "Clustering does not learn which banner earns more clicks."
+      },
+      {
+        "id": "c",
+        "text": "A multi-armed bandit",
+        "isCorrect": true,
+        "explanation": "Actions affect only the immediate reward, so there is no long-term state to plan for, but exploration still matters."
+      },
+      {
+        "id": "d",
+        "text": "Full reinforcement learning with a long-horizon policy",
+        "isCorrect": false,
+        "explanation": "With no effect of actions on future states, the extra machinery adds cost and risk without benefit."
+      }
+    ],
+    "explanation": "A bandit is the one-step case of reinforcement learning: choose, observe the reward, update, repeat.",
+    "difficulty": 3,
+    "tags": [
+      "reinforcement-learning",
+      "bandits"
+    ],
+    "estimatedSeconds": 75,
+    "sourceRefs": [
+      "src.islp",
+      "src.google-ml-crash-course"
+    ]
+  },
+  {
+    "id": "ds.ml.learning-paradigms.q08",
+    "moduleId": "ds.ml.learning-paradigms",
+    "type": "single",
+    "stem": "A support team has 800 labeled tickets and 2 million unlabeled ones. It needs to route tickets to 6 teams within two weeks. Which first plan is soundest?",
+    "options": [
+      {
+        "id": "a",
+        "text": "Cluster the 2 million tickets into 6 groups and map each cluster to a team",
+        "isCorrect": false,
+        "explanation": "Clusters follow whatever dominates similarity, which need not match team responsibilities, and nothing guarantees six meaningful groups."
+      },
+      {
+        "id": "b",
+        "text": "Frame routing as reinforcement learning so no more labels are ever needed",
+        "isCorrect": false,
+        "explanation": "Routing at random to learn from complaints is slow and costly, and labeled examples already exist."
+      },
+      {
+        "id": "c",
+        "text": "Build a supervised baseline on the 800 labels, using a pretrained text representation if one is available, and only then test whether the unlabeled data improves it on a held-out labeled set",
+        "isCorrect": true,
+        "explanation": "It delivers a measurable result quickly and treats the use of unlabeled data as a hypothesis to verify."
+      },
+      {
+        "id": "d",
+        "text": "Pseudo-label all 2 million tickets with a first model and train on the result without a held-out set",
+        "isCorrect": false,
+        "explanation": "Errors of the first model would be amplified, and there would be no honest measure of whether it helped."
+      }
+    ],
+    "explanation": "Use the labels you have for a baseline and an evaluation set. Borrow strength from unlabeled data through pretraining or semi-supervision, and keep it only if it measurably helps.",
+    "difficulty": 5,
+    "tags": [
+      "task-framing",
+      "judgment"
+    ],
+    "estimatedSeconds": 120,
+    "sourceRefs": [
+      "src.google-rules-of-ml",
+      "src.google-ml-crash-course"
+    ]
+  }
+]
