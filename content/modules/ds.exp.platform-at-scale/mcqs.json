@@ -1,0 +1,346 @@
+[
+  {
+    "id": "ds.exp.platform-at-scale.q01",
+    "moduleId": "ds.exp.platform-at-scale",
+    "type": "single",
+    "stem": "In a layered experimentation design, what is true of two experiments in the **same layer**?",
+    "options": [
+      {
+        "id": "a",
+        "text": "Every unit is in both",
+        "isCorrect": false,
+        "explanation": "That would make them overlap completely."
+      },
+      {
+        "id": "b",
+        "text": "A given unit is in at most one of them",
+        "isCorrect": true,
+        "explanation": "Experiments within a layer are mutually exclusive."
+      },
+      {
+        "id": "c",
+        "text": "They must test the same metric",
+        "isCorrect": false,
+        "explanation": "Layers concern assignment, not metrics."
+      },
+      {
+        "id": "d",
+        "text": "They cannot run at the same time",
+        "isCorrect": false,
+        "explanation": "They run concurrently on different units."
+      }
+    ],
+    "explanation": "Same layer means exclusive assignment.",
+    "difficulty": 1,
+    "tags": [
+      "layers",
+      "definitions"
+    ],
+    "estimatedSeconds": 30,
+    "sourceRefs": [
+      "src.overlapping-experiments",
+      "src.kohavi-trustworthy"
+    ]
+  },
+  {
+    "id": "ds.exp.platform-at-scale.q02",
+    "moduleId": "ds.exp.platform-at-scale",
+    "type": "single",
+    "stem": "Each test uses 20% of a layer's users in total. With 5 independent layers, how many tests can run at once?",
+    "options": [
+      {
+        "id": "a",
+        "text": "100",
+        "isCorrect": false,
+        "explanation": "This multiplies by 20 instead of dividing the layer."
+      },
+      {
+        "id": "b",
+        "text": "25",
+        "isCorrect": true,
+        "explanation": "Each layer holds five such tests, times five layers."
+      },
+      {
+        "id": "c",
+        "text": "5",
+        "isCorrect": false,
+        "explanation": "That is the capacity of a single layer."
+      },
+      {
+        "id": "d",
+        "text": "10",
+        "isCorrect": false,
+        "explanation": "This does not follow from the shares given."
+      }
+    ],
+    "explanation": "(1 / 0.2) × 5 = 25.",
+    "difficulty": 2,
+    "tags": [
+      "capacity",
+      "calculation"
+    ],
+    "estimatedSeconds": 60,
+    "sourceRefs": [
+      "src.overlapping-experiments",
+      "src.kohavi-trustworthy"
+    ]
+  },
+  {
+    "id": "ds.exp.platform-at-scale.q03",
+    "moduleId": "ds.exp.platform-at-scale",
+    "type": "single",
+    "stem": "What is a continuous **A/A test** used for on a platform?",
+    "options": [
+      {
+        "id": "a",
+        "text": "Replacing guardrail metrics",
+        "isCorrect": false,
+        "explanation": "It checks the system, not the product."
+      },
+      {
+        "id": "b",
+        "text": "Measuring long-term effects of a launch",
+        "isCorrect": false,
+        "explanation": "Holdouts serve that purpose."
+      },
+      {
+        "id": "c",
+        "text": "Doubling the sample of the control group",
+        "isCorrect": false,
+        "explanation": "Its purpose is validation."
+      },
+      {
+        "id": "d",
+        "text": "Verifying that assignment, logging and standard errors behave as expected when nothing differs",
+        "isCorrect": true,
+        "explanation": "Significant results should appear at about the nominal rate."
+      }
+    ],
+    "explanation": "A/A tests audit the machinery.",
+    "difficulty": 2,
+    "tags": [
+      "aa-test"
+    ],
+    "estimatedSeconds": 45,
+    "sourceRefs": [
+      "src.overlapping-experiments",
+      "src.kohavi-trustworthy"
+    ]
+  },
+  {
+    "id": "ds.exp.platform-at-scale.q04",
+    "moduleId": "ds.exp.platform-at-scale",
+    "type": "single",
+    "stem": "Why keep a **long-term holdout** after many small launches?",
+    "options": [
+      {
+        "id": "a",
+        "text": "It measures their combined effect over time, including interactions and fading that single tests miss",
+        "isCorrect": true,
+        "explanation": "A comparison group shows where the product would otherwise be."
+      },
+      {
+        "id": "b",
+        "text": "It guarantees each launch was positive",
+        "isCorrect": false,
+        "explanation": "It measures the bundle, not each change."
+      },
+      {
+        "id": "c",
+        "text": "It increases traffic for experiments",
+        "isCorrect": false,
+        "explanation": "It reduces the traffic receiving changes."
+      },
+      {
+        "id": "d",
+        "text": "It removes the need for any short test",
+        "isCorrect": false,
+        "explanation": "Short tests still guide decisions."
+      }
+    ],
+    "explanation": "Holdouts audit cumulative impact.",
+    "difficulty": 3,
+    "tags": [
+      "holdout"
+    ],
+    "estimatedSeconds": 90,
+    "sourceRefs": [
+      "src.overlapping-experiments",
+      "src.kohavi-trustworthy"
+    ]
+  },
+  {
+    "id": "ds.exp.platform-at-scale.q05",
+    "moduleId": "ds.exp.platform-at-scale",
+    "type": "single",
+    "stem": "What must hold for a **surrogate index** to give valid long-term treatment effects?",
+    "options": [
+      {
+        "id": "a",
+        "text": "The treatment must have no effect",
+        "isCorrect": false,
+        "explanation": "The aim is to estimate effects."
+      },
+      {
+        "id": "b",
+        "text": "Treatment affects the long-term outcome only through the surrogates, and the learned relationship remains valid",
+        "isCorrect": true,
+        "explanation": "This is the surrogacy assumption plus stability."
+      },
+      {
+        "id": "c",
+        "text": "The surrogates must be measured after the long-term outcome",
+        "isCorrect": false,
+        "explanation": "They are earlier measures."
+      },
+      {
+        "id": "d",
+        "text": "Only a single proxy may be used",
+        "isCorrect": false,
+        "explanation": "Many surrogates together can be more plausible."
+      }
+    ],
+    "explanation": "Surrogacy and stability.",
+    "difficulty": 3,
+    "tags": [
+      "surrogate"
+    ],
+    "estimatedSeconds": 90,
+    "sourceRefs": [
+      "src.surrogate-index-paper"
+    ]
+  },
+  {
+    "id": "ds.exp.platform-at-scale.q06",
+    "moduleId": "ds.exp.platform-at-scale",
+    "type": "multi",
+    "stem": "Which belong in **automatic** platform checks before results are shown? Select all that apply.",
+    "options": [
+      {
+        "id": "a",
+        "text": "Balance of pre-experiment metrics",
+        "isCorrect": true,
+        "explanation": "Large gaps suggest assignment problems."
+      },
+      {
+        "id": "b",
+        "text": "Whether the owner expects a positive result",
+        "isCorrect": false,
+        "explanation": "Expectations are not quality checks."
+      },
+      {
+        "id": "c",
+        "text": "Sample ratio mismatch",
+        "isCorrect": true,
+        "explanation": "It invalidates results."
+      },
+      {
+        "id": "d",
+        "text": "Whether the effect is statistically significant",
+        "isCorrect": false,
+        "explanation": "Significance is a result, not a data check."
+      },
+      {
+        "id": "e",
+        "text": "Completeness of exposure and metric logging",
+        "isCorrect": true,
+        "explanation": "Missing data bias comparisons."
+      }
+    ],
+    "explanation": "Block untrustworthy data automatically.",
+    "difficulty": 3,
+    "tags": [
+      "quality"
+    ],
+    "estimatedSeconds": 90,
+    "sourceRefs": [
+      "src.ms-srm-article",
+      "src.kohavi-trustworthy"
+    ]
+  },
+  {
+    "id": "ds.exp.platform-at-scale.q07",
+    "moduleId": "ds.exp.platform-at-scale",
+    "type": "single",
+    "stem": "Two experiments in **different** layers modify the same search results page, and the combined variant sometimes breaks the layout. What should the platform do?",
+    "options": [
+      {
+        "id": "a",
+        "text": "Delete one experiment's data",
+        "isCorrect": false,
+        "explanation": "This does not prevent the broken experience."
+      },
+      {
+        "id": "b",
+        "text": "Nothing, because independent assignment makes all combinations safe",
+        "isCorrect": false,
+        "explanation": "Independence protects average estimates, not the product."
+      },
+      {
+        "id": "c",
+        "text": "Increase both tests' sample sizes",
+        "isCorrect": false,
+        "explanation": "More users would see the broken page."
+      },
+      {
+        "id": "d",
+        "text": "Place them in one layer or otherwise exclude the combination, and check the joint cells for interactions",
+        "isCorrect": true,
+        "explanation": "Independent assignment allows combinations that cannot safely co-exist."
+      }
+    ],
+    "explanation": "Manage conflicting surfaces.",
+    "difficulty": 4,
+    "tags": [
+      "interaction"
+    ],
+    "estimatedSeconds": 90,
+    "sourceRefs": [
+      "src.overlapping-experiments",
+      "src.kohavi-trustworthy"
+    ]
+  },
+  {
+    "id": "ds.exp.platform-at-scale.q08",
+    "moduleId": "ds.exp.platform-at-scale",
+    "type": "single",
+    "stem": "A year of launches claims a combined 20% gain in a metric from individual tests, but the long-term holdout shows 6%. What is the most reasonable interpretation and action?",
+    "options": [
+      {
+        "id": "a",
+        "text": "The holdout must be broken because individual tests were significant",
+        "isCorrect": false,
+        "explanation": "Significance does not guarantee unbiased magnitudes."
+      },
+      {
+        "id": "b",
+        "text": "Stop all experimentation",
+        "isCorrect": false,
+        "explanation": "The finding calls for better practice, not abandonment."
+      },
+      {
+        "id": "c",
+        "text": "Report 20%, since it is the sum of significant results",
+        "isCorrect": false,
+        "explanation": "The sum ignores selection and overlap."
+      },
+      {
+        "id": "d",
+        "text": "Individual wins were likely inflated by selection, fading and interactions; tighten power and replication standards and rely on holdouts for cumulative claims",
+        "isCorrect": true,
+        "explanation": "Summing selected estimates overstates the total."
+      }
+    ],
+    "explanation": "Audit the portfolio, not only each test.",
+    "difficulty": 5,
+    "tags": [
+      "judgment",
+      "portfolio"
+    ],
+    "estimatedSeconds": 150,
+    "sourceRefs": [
+      "src.kohavi-trustworthy",
+      "src.surrogate-index-paper"
+    ]
+  }
+]

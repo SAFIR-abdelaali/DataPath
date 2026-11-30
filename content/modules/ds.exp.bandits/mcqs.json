@@ -1,0 +1,348 @@
+[
+  {
+    "id": "ds.exp.bandits.q01",
+    "moduleId": "ds.exp.bandits",
+    "type": "single",
+    "stem": "In a bandit problem, what is **exploitation**?",
+    "options": [
+      {
+        "id": "a",
+        "text": "Choosing the option that currently appears best to collect reward",
+        "isCorrect": true,
+        "explanation": "It uses what is already known."
+      },
+      {
+        "id": "b",
+        "text": "Showing every option equally forever",
+        "isCorrect": false,
+        "explanation": "Uniform allocation neither adapts nor exploits."
+      },
+      {
+        "id": "c",
+        "text": "Removing the worst option from the data",
+        "isCorrect": false,
+        "explanation": "Exploitation is about which option to choose."
+      },
+      {
+        "id": "d",
+        "text": "Trying a poorly known option to learn about it",
+        "isCorrect": false,
+        "explanation": "That is exploration."
+      }
+    ],
+    "explanation": "Exploit what you know, explore what you do not.",
+    "difficulty": 1,
+    "tags": [
+      "exploration",
+      "definitions"
+    ],
+    "estimatedSeconds": 30,
+    "sourceRefs": [
+      "src.slivkins-bandits",
+      "src.thompson-tutorial"
+    ]
+  },
+  {
+    "id": "ds.exp.bandits.q02",
+    "moduleId": "ds.exp.bandits",
+    "type": "single",
+    "stem": "An option has a Beta(4, 6) posterior and the next play is a success. What is its new posterior?",
+    "options": [
+      {
+        "id": "a",
+        "text": "Beta(5, 7)",
+        "isCorrect": false,
+        "explanation": "Only one of the two counts changes per observation."
+      },
+      {
+        "id": "b",
+        "text": "Beta(4, 7)",
+        "isCorrect": false,
+        "explanation": "A failure would do that."
+      },
+      {
+        "id": "c",
+        "text": "Beta(5, 6)",
+        "isCorrect": true,
+        "explanation": "A success adds one to the first parameter."
+      },
+      {
+        "id": "d",
+        "text": "Beta(8, 12)",
+        "isCorrect": false,
+        "explanation": "Counts are added by one, not doubled."
+      }
+    ],
+    "explanation": "Success increments α, failure increments β.",
+    "difficulty": 2,
+    "tags": [
+      "thompson",
+      "beta"
+    ],
+    "estimatedSeconds": 60,
+    "sourceRefs": [
+      "src.slivkins-bandits",
+      "src.thompson-tutorial"
+    ]
+  },
+  {
+    "id": "ds.exp.bandits.q03",
+    "moduleId": "ds.exp.bandits",
+    "type": "single",
+    "stem": "Why can a purely **greedy** strategy fail?",
+    "options": [
+      {
+        "id": "a",
+        "text": "It cannot compute averages",
+        "isCorrect": false,
+        "explanation": "Averages are all it uses."
+      },
+      {
+        "id": "b",
+        "text": "It explores too much",
+        "isCorrect": false,
+        "explanation": "It does not explore at all."
+      },
+      {
+        "id": "c",
+        "text": "Unlucky early results can make it abandon the best option permanently",
+        "isCorrect": true,
+        "explanation": "Without exploration it never gathers the evidence to correct itself."
+      },
+      {
+        "id": "d",
+        "text": "It needs a prior distribution",
+        "isCorrect": false,
+        "explanation": "Greedy selection needs no prior."
+      }
+    ],
+    "explanation": "No exploration means no recovery.",
+    "difficulty": 2,
+    "tags": [
+      "greedy-failure"
+    ],
+    "estimatedSeconds": 45,
+    "sourceRefs": [
+      "src.slivkins-bandits",
+      "src.thompson-tutorial"
+    ]
+  },
+  {
+    "id": "ds.exp.bandits.q04",
+    "moduleId": "ds.exp.bandits",
+    "type": "single",
+    "stem": "Using UCB1 at round t, two arms have equal average rewards, but arm A was tried 100 times and arm B 4 times. Which is chosen and why?",
+    "options": [
+      {
+        "id": "a",
+        "text": "B, because its uncertainty bonus is larger with fewer trials",
+        "isCorrect": true,
+        "explanation": "The square-root bonus shrinks as an arm is sampled."
+      },
+      {
+        "id": "b",
+        "text": "Neither, since UCB only picks the largest average",
+        "isCorrect": false,
+        "explanation": "It adds the bonus to the average."
+      },
+      {
+        "id": "c",
+        "text": "A, because more data make it more reliable",
+        "isCorrect": false,
+        "explanation": "UCB favors optimism where data are scarce."
+      },
+      {
+        "id": "d",
+        "text": "Either, since averages are equal",
+        "isCorrect": false,
+        "explanation": "The bonuses differ."
+      }
+    ],
+    "explanation": "Optimism under uncertainty.",
+    "difficulty": 3,
+    "tags": [
+      "ucb",
+      "calculation"
+    ],
+    "estimatedSeconds": 90,
+    "sourceRefs": [
+      "src.slivkins-bandits",
+      "src.thompson-tutorial"
+    ]
+  },
+  {
+    "id": "ds.exp.bandits.q05",
+    "moduleId": "ds.exp.bandits",
+    "type": "single",
+    "stem": "Epsilon-greedy with a **fixed** ε keeps what property of its regret over a long horizon?",
+    "options": [
+      {
+        "id": "a",
+        "text": "It becomes negative",
+        "isCorrect": false,
+        "explanation": "Regret cannot be negative in expectation."
+      },
+      {
+        "id": "b",
+        "text": "It grows exponentially",
+        "isCorrect": false,
+        "explanation": "Each round loses at most a bounded amount."
+      },
+      {
+        "id": "c",
+        "text": "It grows linearly, because a constant share of rounds is spent exploring forever",
+        "isCorrect": true,
+        "explanation": "Random exploration never stops."
+      },
+      {
+        "id": "d",
+        "text": "It stops growing once the best arm is found",
+        "isCorrect": false,
+        "explanation": "Random choices still happen."
+      }
+    ],
+    "explanation": "Fixed exploration implies linear regret.",
+    "difficulty": 3,
+    "tags": [
+      "epsilon",
+      "regret"
+    ],
+    "estimatedSeconds": 90,
+    "sourceRefs": [
+      "src.slivkins-bandits"
+    ]
+  },
+  {
+    "id": "ds.exp.bandits.q06",
+    "moduleId": "ds.exp.bandits",
+    "type": "multi",
+    "stem": "Which situations favor a **bandit** over a fixed A/B test? Select all that apply.",
+    "options": [
+      {
+        "id": "a",
+        "text": "A regulatory study requiring unbiased effect sizes",
+        "isCorrect": false,
+        "explanation": "Adaptive allocation complicates inference."
+      },
+      {
+        "id": "b",
+        "text": "Continuous optimization of interchangeable creative content",
+        "isCorrect": true,
+        "explanation": "This is the classic use."
+      },
+      {
+        "id": "c",
+        "text": "Many short-lived options where showing poor ones is costly",
+        "isCorrect": true,
+        "explanation": "Learning while serving reduces waste."
+      },
+      {
+        "id": "d",
+        "text": "A single reward observed within seconds",
+        "isCorrect": true,
+        "explanation": "Quick feedback lets allocation adapt."
+      },
+      {
+        "id": "e",
+        "text": "A durable pricing change needing a precise estimate and several guardrails",
+        "isCorrect": false,
+        "explanation": "A fixed design gives cleaner estimates and multi-metric judgment."
+      }
+    ],
+    "explanation": "Bandits optimize; tests measure.",
+    "difficulty": 3,
+    "tags": [
+      "bandit-vs-ab"
+    ],
+    "estimatedSeconds": 90,
+    "sourceRefs": [
+      "src.thompson-tutorial",
+      "src.kohavi-trustworthy"
+    ]
+  },
+  {
+    "id": "ds.exp.bandits.q07",
+    "moduleId": "ds.exp.bandits",
+    "type": "single",
+    "stem": "After a bandit run, an analyst reports each arm's raw average as its true rate. What is the concern?",
+    "options": [
+      {
+        "id": "a",
+        "text": "Bandits do not collect rewards for losing arms",
+        "isCorrect": false,
+        "explanation": "They collect whatever those arms were shown."
+      },
+      {
+        "id": "b",
+        "text": "The analyst should have used medians",
+        "isCorrect": false,
+        "explanation": "The issue is the sampling scheme."
+      },
+      {
+        "id": "c",
+        "text": "Allocation depended on earlier results, so poorly sampled arms have noisy and potentially biased averages",
+        "isCorrect": true,
+        "explanation": "Adaptive data collection breaks the usual independence."
+      },
+      {
+        "id": "d",
+        "text": "Raw averages are always unbiased under any sampling",
+        "isCorrect": false,
+        "explanation": "Outcome-dependent sampling can bias them."
+      }
+    ],
+    "explanation": "Keep a randomized holdout when estimates matter.",
+    "difficulty": 4,
+    "tags": [
+      "adaptive-bias"
+    ],
+    "estimatedSeconds": 90,
+    "sourceRefs": [
+      "src.slivkins-bandits",
+      "src.thompson-tutorial"
+    ]
+  },
+  {
+    "id": "ds.exp.bandits.q08",
+    "moduleId": "ds.exp.bandits",
+    "type": "single",
+    "stem": "A subscription service wants a bandit to choose among offers, but the reward is retention after 60 days. What is the most sensible approach?",
+    "options": [
+      {
+        "id": "a",
+        "text": "Update the bandit on day-one clicks and treat that as retention",
+        "isCorrect": false,
+        "explanation": "Clicks may not predict retention."
+      },
+      {
+        "id": "b",
+        "text": "Ignore retention and optimize revenue on the first day",
+        "isCorrect": false,
+        "explanation": "It optimizes the wrong goal."
+      },
+      {
+        "id": "c",
+        "text": "Either run a fixed randomized test, or use a bandit only with a validated early proxy, delay modeling and a holdout that measures actual retention",
+        "isCorrect": true,
+        "explanation": "The feedback is too slow for naive adaptation."
+      },
+      {
+        "id": "d",
+        "text": "Wait 60 days after each single choice before the next",
+        "isCorrect": false,
+        "explanation": "This would make learning impossibly slow."
+      }
+    ],
+    "explanation": "Match the method to the speed and truth of feedback.",
+    "difficulty": 5,
+    "tags": [
+      "judgment",
+      "delayed-reward"
+    ],
+    "estimatedSeconds": 150,
+    "sourceRefs": [
+      "src.slivkins-bandits",
+      "src.thompson-tutorial"
+    ]
+  }
+]

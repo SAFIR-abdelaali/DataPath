@@ -1,0 +1,184 @@
+---
+moduleId: ds.exp.interference
+title: Interference and Network Effects
+readingMinutes: 22
+updatedAt: "2026-11-30"
+---
+
+## The control group that was not left alone
+
+A delivery company gives half its customers a discount. Treated customers order much more than control
+customers. The discount looks like a huge success. At full launch, total orders hardly change.
+
+Nothing was miscalculated. The treated customers took delivery slots that control customers would have used.
+The control group was **affected by the treatment of others**, so the comparison measured a transfer, not a
+gain.
+
+## The assumption you were using
+
+The usual analysis assumes that each unit's outcome depends only on its **own** assignment, part of the
+**stable unit treatment value assumption** (SUTVA), together with a single well-defined version of the
+treatment. When it fails, "the effect" splits into several quantities: the effect on the treated unit holding
+others fixed, spillover onto untreated units, and the **total effect** of treating everyone compared with no
+one:
+
+$$
+\mathrm{TTE} = \mathbb{E}[Y\mid\text{all treated}] - \mathbb{E}[Y\mid\text{none treated}] .
+$$
+
+A launch decision usually concerns the total effect. A user-randomized test with spillovers estimates
+neither it nor anything easy to interpret.
+
+## Where interference comes from
+
+- **Shared supply.** Drivers, inventory, seats, ad budgets. Treated demand competes with control demand.
+- **Two-sided markets.** A pricing change for buyers changes what sellers experience, which affects control
+  buyers too.
+- **Social contagion.** Messaging features matter when friends have them; a sharing tool reaches control
+  users through invitations.
+- **Shared systems.** A new ranking model changes which items get exposure and data, which feeds the model
+  both arms use. A shared cache or rate limit can couple variants.
+- **Time.** Users who experienced a variant may behave differently later, and the same users appear in
+  multiple periods.
+
+<Animation id="marketplace-spillover" />
+
+The direction of bias depends on the mechanism. Competition for supply makes the measured gap **overstate**
+the total effect. Positive network effects, where control users benefit from treated friends, make it
+**understate**. You cannot assume the sign.
+
+## Detecting it
+
+Compare estimates at different treatment shares: if the measured lift depends on the fraction treated,
+interference is present. Look at whether control metrics move relative to their historical behaviour and to
+unaffected markets. Think through the mechanism: which resource or channel connects units?
+
+## Designs that contain spillover
+
+### Cluster and geographic randomization
+
+Randomize groups that interact mostly internally: cities, regions, school districts, social communities.
+Within a cluster everyone gets the same variant, so spillovers stay inside. The costs: far fewer independent
+units, clusters that differ greatly, and leakage at borders. The variance inflates by the **design effect**
+$1 + (m-1)\rho$ for clusters of size $m$ with within-cluster correlation $\rho$. With 500 customers per store
+and a correlation of 0.02, 20,000 customers are worth fewer than 2,000. More clusters help; more
+individuals per cluster barely do. Pair or stratify clusters by past behaviour and analyze at the cluster
+level.
+
+For social networks, **graph clustering** groups densely connected users so that most connections lie within
+a cluster. Ego-network designs treat a user and their contacts together.
+
+### Switchback designs
+
+When the whole system shares one pool, such as a city's drivers, alternate the **entire market** between
+variants over randomly chosen time blocks. Every unit in a block sees the same version, removing cross-user
+spillover within the block.
+
+<Animation id="switchback-schedule" />
+
+The new problem is **carryover**: drivers who accepted more jobs under one pricing may still be tired or
+repositioned in the next block. Short blocks give many comparisons but more contamination; long blocks give
+fewer. Drop a washout period at each switch, or use designs and analyses that model the order of the
+carryover. Work by Bojinov, Simchi-Levi and Zhao studies how to choose switching points under assumptions
+about carryover, with randomization-based inference. Time-of-day and day-of-week patterns must be balanced
+across variants by the schedule.
+
+### Splitting the shared resource
+
+Give each arm its own budget, inventory or driver pool, so arms cannot take from each other. It answers a
+slightly different question, since a split system behaves differently from a whole one, especially if
+efficiency depends on pool size.
+
+## The bias-variance trade-off of designs
+
+| Design | Bias from spillover | Variance |
+|---|---|---|
+| User randomization | Potentially large | Low |
+| Cluster or geographic | Reduced | High |
+| Switchback | Reduced, with carryover risk | Depends on number of periods |
+
+A biased precise answer can be worse than an unbiased noisy one, and the reverse is also true when the bias
+is small. Estimate both: past data show cluster variance; mechanisms suggest spillover size. A pilot at two
+treatment shares can bound the interference.
+
+## Analysis cautions
+
+Analyze at the randomization unit: periods in a switchback, clusters in a cluster design. Use randomization
+inference or cluster-robust errors with a sensible number of clusters. Handle changing conditions such as
+weather by blocking in the schedule. Report which spillover assumptions the design needs and how they were
+checked.
+
+## Pricing in a two-sided marketplace
+
+A pricing test illustrates the whole chain. Changing prices for some buyers affects demand, which affects
+seller availability and wait times for everyone, including the control. Candidate designs: switchbacks at the
+city level with washout windows, or randomization across similar cities with pre-period matching. Metrics:
+total completed transactions, revenue and margin, wait times and seller earnings. Power: limited by the number
+of cities or blocks, so plan longer and use pre-period data to reduce variance.
+
+## Working through a design choice
+
+Suppose a video platform wants to test a new recommendation model. The obvious design splits viewers. Ask
+how one viewer's treatment could reach another. Both groups draw from the same catalogue, so a model that
+favours new uploads changes which videos collect watch time, and those watch signals train the ranking used
+by everyone. Creators respond to what gets views, changing what is uploaded. These couplings act slowly, so
+a two-week viewer-level test may measure the immediate effect on treated viewers reasonably well while
+missing the effect on the ecosystem.
+
+Options follow from the mechanism. To measure the immediate effect, split viewers and keep a separate
+training log per arm, so each model learns only from its own traffic, accepting that each learns from less
+data. To measure ecosystem effects, use geographic or creator-side clusters, or a long holdback of a small
+region, and expect wide intervals. Report which question each design answers. A single experiment rarely
+answers both.
+
+Creator-side experiments have the mirror problem: changing how some creators are ranked changes the
+exposure available to the rest. Two-sided randomization, assigning both viewers and creators and varying
+which pairs see the change, can separate some of these effects, at the cost of complicated analysis.
+
+## Estimating the size of spillover
+
+A practical way to learn whether interference matters is to vary the share of treated units across
+clusters: some markets receive 10% treatment, others 50%, others 90%. Compare treated and control outcomes
+within each, and compare control outcomes across the markets with different shares. If control outcomes
+drift as saturation rises, spillover is present and its size is visible. The design needs many comparable
+markets, so it is feasible mainly for large platforms, but even a coarse version with two levels is
+informative. It turns the argument from "could there be spillover" into "how much of the effect is it".
+
+## Communicating uncertainty honestly
+
+Designs that handle interference are usually imprecise. Say so in advance and agree how a wide interval
+will be handled: for a cheap reversible change, a favorable but uncertain result might justify launching
+with a holdback; for an expensive irreversible one, it might justify a longer or larger test. What should
+not happen is a quiet return to the easy user-level design because its intervals look narrower. A narrow
+interval around the wrong quantity is worse than a wide one around the right quantity, since it invites
+confident decisions about an effect that will not occur.
+
+## A checklist for design reviews
+
+1. What resource, channel or system do units share?
+2. Which direction would the bias go if they interact?
+3. What is the smallest unit within which interactions stay contained?
+4. How many independent units of that size exist, and what power do they give?
+5. If switching over time, how long do effects persist?
+6. Which quantity will the analysis estimate, and is it the one the decision needs?
+7. What evidence would reveal that the assumptions were wrong?
+
+Answering these takes one meeting and prevents the most expensive kind of experiment: one that runs to
+completion, produces a confident number and leads to a launch that does nothing.
+
+Revisit the answers after the test, and record where they were wrong.
+
+Write the answers into the design document so reviewers can disagree with them.
+
+## The interview angle
+
+*"Test a price change in a marketplace."* Name interference, explain how user randomization misleads,
+propose switchback or geographic designs, mention carryover, cluster-level analysis and the loss of power.
+
+## Summary
+
+- Interference breaks the assumption that units are unaffected by others' assignments.
+- The measured gap can overstate or understate the effect of a full launch.
+- Cluster, switchback and resource-splitting designs reduce spillover at a variance cost.
+- Carryover and few independent units are the main practical limits.
+- Choose by mechanism and state the assumptions.

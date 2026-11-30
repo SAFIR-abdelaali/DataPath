@@ -1,0 +1,271 @@
+{
+  "moduleId": "ds.exp.platform-at-scale",
+  "status": "drafted",
+  "definitions": [
+    {
+      "term": "Experimentation platform",
+      "definition": "Shared infrastructure that handles assignment, exposure logging, metric computation, quality checks and reporting for many experiments.",
+      "plain": "The machinery that makes running tests routine.",
+      "related": [
+        "self-service"
+      ]
+    },
+    {
+      "term": "Layer",
+      "definition": "A grouping of experiments whose assignments are mutually exclusive within it, while assignments in different layers are made independently.",
+      "plain": "Lanes: one test per lane for a given user, many lanes at once.",
+      "related": [
+        "domain",
+        "namespace"
+      ]
+    },
+    {
+      "term": "Mutual exclusion",
+      "definition": "Ensuring a unit is in at most one of a set of experiments.",
+      "plain": "Not both at once.",
+      "related": [
+        "layers"
+      ]
+    },
+    {
+      "term": "Interaction effect between experiments",
+      "definition": "A situation in which the effect of one change depends on whether another change is also present.",
+      "plain": "Two features that help or hurt each other together.",
+      "related": [
+        "factorial analysis"
+      ]
+    },
+    {
+      "term": "Long-term holdout",
+      "definition": "A small group kept without a set of changes for an extended period to measure their cumulative effect.",
+      "plain": "A group left behind on purpose to see where we would be.",
+      "related": [
+        "holdback"
+      ]
+    },
+    {
+      "term": "Surrogate index",
+      "definition": "A prediction of a long-term outcome built from several short-term measures, used to estimate long-term treatment effects under assumptions.",
+      "plain": "A forecast of the slow result from fast signals.",
+      "related": [
+        "surrogacy",
+        "proxy"
+      ]
+    },
+    {
+      "term": "A/A test",
+      "definition": "An experiment where both groups receive the same experience, used to verify assignment, logging and statistical behaviour.",
+      "plain": "A test of the testing system.",
+      "related": [
+        "false positive rate"
+      ]
+    }
+  ],
+  "formulas": [
+    {
+      "name": "Hash-based assignment",
+      "latex": "\\text{bucket} = h(\\text{unit id},\\ \\text{layer seed}) \\bmod B",
+      "symbols": [
+        {
+          "symbol": "h",
+          "meaning": "a well-mixed hash function"
+        },
+        {
+          "symbol": "B",
+          "meaning": "number of buckets"
+        }
+      ],
+      "intuition": "Deterministic for a unit and, with different seeds, independent across layers."
+    },
+    {
+      "name": "Cumulative effect from a long-term holdout",
+      "latex": "\\hat\\Delta_{\\text{cum}} = \\bar y_{\\text{launched}} - \\bar y_{\\text{holdout}}",
+      "symbols": [
+        {
+          "symbol": "\\bar y",
+          "meaning": "metric means over the same period"
+        }
+      ],
+      "intuition": "Measures what a bundle of launches achieved together, including interactions and fading."
+    },
+    {
+      "name": "Surrogate-based long-term estimate",
+      "latex": "\\hat\\tau_{\\text{long}} = \\mathbb{E}\\big[\\hat\\mu(S) \\mid T = 1\\big] - \\mathbb{E}\\big[\\hat\\mu(S) \\mid T = 0\\big]",
+      "symbols": [
+        {
+          "symbol": "S",
+          "meaning": "vector of short-term surrogates"
+        },
+        {
+          "symbol": "\\hat\\mu(S)",
+          "meaning": "predicted long-term outcome learned from historical data"
+        }
+      ],
+      "intuition": "Valid only if treatment affects the long-term outcome through the surrogates and the relationship learned earlier still holds."
+    }
+  ],
+  "comparisons": [
+    {
+      "title": "Handling many concurrent experiments",
+      "dimensions": [
+        "Traffic use",
+        "Interactions",
+        "Complexity"
+      ],
+      "items": [
+        {
+          "name": "Mutual exclusion",
+          "values": [
+            "Splits traffic, so tests compete",
+            "Avoided by construction",
+            "Low"
+          ]
+        },
+        {
+          "name": "Layers",
+          "values": [
+            "Each user can be in one test per layer",
+            "Possible between layers; detectable",
+            "Medium"
+          ]
+        },
+        {
+          "name": "Full factorial",
+          "values": [
+            "All combinations",
+            "Measured directly",
+            "High with many factors"
+          ]
+        }
+      ],
+      "verdict": "Put changes that could collide in the same layer and independent changes in different layers; check for interactions where the product suggests them."
+    },
+    {
+      "title": "Ways to learn about long-term effects",
+      "dimensions": [
+        "Waits",
+        "Assumptions",
+        "Cost"
+      ],
+      "items": [
+        {
+          "name": "Run the test longer",
+          "values": [
+            "Months",
+            "Effect stable and units persist",
+            "Slow; identifiers churn"
+          ]
+        },
+        {
+          "name": "Long-term holdout",
+          "values": [
+            "Months to years",
+            "Holdout stays representative",
+            "Users forgo improvements"
+          ]
+        },
+        {
+          "name": "Surrogate index",
+          "values": [
+            "Short",
+            "Surrogacy and a stable relationship",
+            "Needs historical data and validation"
+          ]
+        }
+      ],
+      "verdict": "Combine them: surrogates for speed, holdouts to check that the surrogates kept their promise."
+    }
+  ],
+  "workedExamples": [
+    {
+      "title": "Capacity with layers",
+      "problem": "A product has 10 million weekly users. Each experiment needs 5% of users per variant for a two-arm test. How many can run at once with full mutual exclusion, and with 8 independent layers?",
+      "solution": "Each test uses $2 \\times 5\\% = 10\\%$ of the users in its layer. With one mutually exclusive pool: **10** tests. With 8 independent layers: $8 \\times 10 = \\mathbf{80}$ simultaneous tests, with each user in at most one test per layer but possibly in eight tests overall. The price is potential interactions between layers."
+    },
+    {
+      "title": "A surrogate gone stale",
+      "problem": "A surrogate index built from last year's data predicts a retention gain of +1.2 points from week-two activity, but a long holdout later shows +0.1. What may have happened?",
+      "solution": "The assumptions failed. The new change raised activity through a path that does not lead to retention (for example, extra notifications), so the relationship learned before no longer applied. Possible fixes: add surrogates that capture the new mechanism, refit and validate the index on experiments of this type, and keep holdouts as the check."
+    }
+  ],
+  "pitfalls": [
+    {
+      "title": "Assuming all experiments are independent",
+      "explanation": "Changes on the same surface can interact. Group them in a layer or test the interaction.",
+      "interviewerSignal": "System thinking."
+    },
+    {
+      "title": "Treating a surrogate as the outcome",
+      "explanation": "It predicts under assumptions that can break; validate against long-run measurements.",
+      "interviewerSignal": "Honest uncertainty."
+    },
+    {
+      "title": "Letting every team define metrics differently",
+      "explanation": "Results become incomparable and gaming is easy. Centralize definitions and quality checks.",
+      "interviewerSignal": "Platform design maturity."
+    },
+    {
+      "title": "Ignoring the multiple testing of a whole portfolio",
+      "explanation": "With thousands of tests some wins are noise; use holdouts and replication to audit cumulative impact.",
+      "interviewerSignal": "Program-level statistics."
+    }
+  ],
+  "animations": [
+    {
+      "id": "layered-experiments",
+      "title": "Lanes of traffic",
+      "teaches": "Independent layers let one user take part in several experiments while experiments within a layer never overlap.",
+      "controls": [
+        "Slider: number of layers",
+        "Slider: experiments per layer",
+        "Button: assign a user",
+        "Toggle: put two colliding tests in one layer"
+      ],
+      "frames": [
+        "A user is hashed into a bucket in each layer.",
+        "Within a layer the bucket picks at most one experiment.",
+        "Across layers assignments are independent.",
+        "A readout shows how many tests run at once and which pairs can interact."
+      ],
+      "takeaway": "Layers multiply capacity; exclusivity prevents collisions where needed.",
+      "reducedMotion": "A table of one user's assignments and the capacity for several layer counts."
+    }
+  ],
+  "furtherReading": [
+    {
+      "title": "Tang et al. (2010): Overlapping Experiment Infrastructure",
+      "url": "https://research.google/pubs/overlapping-experiment-infrastructure-more-better-faster-experimentation/",
+      "sourceId": "src.overlapping-experiments"
+    },
+    {
+      "title": "Athey et al.: the surrogate index",
+      "url": "https://arxiv.org/abs/1603.09326",
+      "sourceId": "src.surrogate-index-paper"
+    },
+    {
+      "title": "Microsoft Research: diagnosing sample ratio mismatch",
+      "url": "https://www.microsoft.com/en-us/research/articles/diagnosing-sample-ratio-mismatch-in-a-b-testing/",
+      "sourceId": "src.ms-srm-article"
+    },
+    {
+      "title": "Trustworthy Online Controlled Experiments (companion site)",
+      "url": "https://experimentguide.com/",
+      "sourceId": "src.kohavi-trustworthy"
+    }
+  ],
+  "versionNotes": [],
+  "needsReview": [
+    {
+      "claim": "Layering mechanics, platform components and holdout advice",
+      "reason": "Only the abstracts of the infrastructure and surrogate papers were read",
+      "raisedAt": "2026-11-30"
+    }
+  ],
+  "sources": [
+    "src.overlapping-experiments",
+    "src.surrogate-index-paper",
+    "src.ms-srm-article",
+    "src.kohavi-trustworthy"
+  ],
+  "lastReviewedAt": "2026-11-30"
+}

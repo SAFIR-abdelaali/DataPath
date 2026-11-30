@@ -1,0 +1,180 @@
+---
+moduleId: ds.exp.platform-at-scale
+title: Experimentation at Scale
+readingMinutes: 22
+updatedAt: "2026-11-30"
+---
+
+## A thousand tests at once
+
+One careful analyst can run one careful experiment. A company that wants a thousand running at the same
+time cannot rely on careful analysts. It needs a **platform** that makes the right thing the default,
+catches mistakes automatically and lets teams share traffic without trampling one another.
+
+Designing such a system is a favourite senior interview question because it touches statistics, data
+engineering and organizational habits at once.
+
+## The components
+
+1. **Configuration and registry**: each experiment's owner, hypothesis, population, variants, allocation,
+   metrics, guardrails, duration and decision rule.
+2. **Assignment service**: deterministic, fast, consistent across surfaces, with hashing seeds per layer.
+3. **Exposure logging**: records who actually encountered the change, in the same way in every variant.
+4. **Metric pipeline**: shared, versioned definitions computed from trusted data.
+5. **Statistics engine**: standard errors that respect the randomization unit, variance reduction,
+   sequential monitoring, multiple-testing labels.
+6. **Quality checks**: sample ratio, logging completeness, pre-period balance, with automatic blocking.
+7. **Alerting and safety**: fast detection of harm and automatic rollback.
+8. **Reporting and knowledge base**: a record of what was tried and learned.
+
+## Sharing traffic: layers
+
+If every user can be in only one experiment, capacity is tiny. **Overlapping** infrastructure, described by
+researchers at Google, lets a user join several experiments by organizing them so that changes that could
+conflict are kept apart.
+
+<Animation id="layered-experiments" />
+
+A common design uses **layers**. Within a layer, experiments are mutually exclusive: a user's hash bucket
+selects at most one. Different layers use different hashing seeds, so assignment in one is independent of
+assignment in another. Put changes to the same component, such as two ranking models, in one layer; put
+unrelated areas in separate layers. In the first worked example, eight layers multiply capacity from 10
+concurrent tests to 80.
+
+Independence across layers means each experiment's average effect stays unbiased with respect to the other
+experiments, since other variants are balanced across its arms. It does not rule out **interactions**: the
+combination of two changes may behave differently from each alone, such as two banners that cover each other.
+Detect likely pairs from product knowledge, check them with a factorial view of assignments, and keep
+risky combinations in the same layer.
+
+Reserve some capacity for ramps and holdouts. Define priorities so that a critical safety test is not
+crowded out.
+
+## Making trustworthiness automatic
+
+Across many experiments, rare faults become frequent. Block result display when the sample ratio check
+fails; Microsoft reports that a notable share of experiments show a mismatch. Run A/A tests continuously to
+confirm that false positive rates match the nominal level and that standard errors are correct for each
+metric's analysis unit. Version metric definitions. Make the analysis for ratio metrics, clustered data and
+sequential monitoring part of the engine, so users cannot choose a wrong method.
+
+## Decision frameworks
+
+A platform should not only report numbers but help apply the agreed rule: ship, iterate or stop, given the
+primary metric, guardrails and the data quality status. Encode the rule at design time and show whether it is
+met. Allow overrides with a recorded reason.
+
+## Long-term effects
+
+Short tests cannot see slow effects: habit formation, fatigue from notifications, changes in seller supply,
+or novelty that fades. Three tools:
+
+- **Longer experiments** for selected changes, accepting identifier churn and cost.
+- **Long-term holdouts**: keep a small random group without a set of launches for months; compare to measure
+  cumulative effect, which captures interactions and fading, at the price of giving that group the old
+  experience.
+- **Surrogate metrics**: predict the long-term outcome from short-term signals.
+
+The **surrogate index**, studied by Athey and colleagues, combines many short-term measures into a prediction
+of the long-term outcome learned on historical data, then estimates treatment effects on that prediction. Its
+validity rests on **surrogacy**: given the surrogates, treatment carries no further information about the
+outcome. A single proxy rarely satisfies this; a broad set may come closer. It also assumes the relationship
+learned earlier still holds. The second worked example shows a failure: a change raised activity without
+raising retention. Check surrogates against holdouts regularly.
+
+## Program-level statistics
+
+With a thousand experiments, even a 5% false positive rate yields many false wins, and winners selected from
+many estimates are optimistic. Remedies: require adequate power, use more stringent thresholds for
+low-prior ideas, replicate surprising wins, and measure the **portfolio** with holdouts. If a hundred shipped
+wins each promised 1% and the holdout shows 15% total, the individual estimates were inflated.
+
+## Organizational design
+
+Tools are not enough. Teams need shared metric definitions, review of experiment designs, a searchable record
+of results including failures, and incentives that reward learning rather than only winning. Education
+matters: dashboards should explain uncertainty and discourage peeking without sequential methods.
+
+## Assignment in detail
+
+Assignment must be fast, deterministic and consistent. A common approach hashes the unit identifier
+together with a seed for the layer and maps the result to one of many buckets; experiments own ranges of
+buckets. Deterministic hashing means no stored assignment table is needed and any service can reproduce the
+decision. Several details matter in practice.
+
+- **Ramping**: expanding an experiment should only add buckets, never move users already assigned to a
+  variant, or their experience flips and the analysis becomes confused.
+- **Reuse of buckets**: users who just finished an experiment may carry its effects. Reshuffle with a new
+  seed for the next test or allow a washout period.
+- **Identity**: decide which identifier is hashed on each surface, and what happens when a signed-out user
+  signs in and gains a second identifier.
+- **Offline fallback**: if the assignment service is unavailable, the product should serve a default
+  experience and log that it did, so those requests can be excluded identically across variants.
+- **Server and client**: assignments made on the server are easier to log consistently than those made in a
+  browser, where blocked scripts and slow loads can differ by variant.
+
+## The metric store
+
+Hundreds of teams cannot each compute their own numbers. A central store holds definitions with owners,
+versions and tests; computes them at the randomization unit; and makes them available for every
+experiment automatically, including a standard guardrail set. Precomputing sufficient statistics per unit
+and per day keeps queries cheap and enables CUPED, which needs pre-period values for each unit. Data
+freshness and completeness are themselves monitored, so a delayed pipeline shows as "not ready" rather
+than as a surprising effect.
+
+## Statistics as a service
+
+The engine chooses the method from the metric's type and the randomization unit, which prevents common
+errors by construction: user-level aggregation for per-user metrics, delta method or bootstrap for ratios,
+cluster-aware errors for cluster designs, variance reduction where pre-period data exist, and sequential
+monitoring with a minimum duration. Results are labeled primary, guardrail or exploratory, with
+multiplicity adjustments applied where claims are made. Expose assumptions on the report itself so that
+users can see why an interval is wide or why a result is blocked.
+
+## Rolling out safely
+
+Experiments double as controlled rollouts. Start at a tiny share, watch crash rates, errors and latency in
+near real time, and increase in steps if all is well. Automatic rollback on severe harm limits damage from
+bugs. After a successful test, a gradual launch with a small holdback continues to measure, and the code
+path for the losing variant is removed on a schedule, since forgotten flags accumulate and cause their own
+failures.
+
+## Learning from the archive
+
+A searchable record of hypotheses, designs, results and decisions is among the most valuable outputs of a
+platform. It shows which kinds of changes tend to work, calibrates expectations about effect sizes for power
+planning, identifies metrics that rarely move, and supports meta-analysis across related tests. Priors for
+Bayesian methods or realistic minimum effects can be drawn directly from it. Record failures with the same
+care as successes; the archive is biased if only wins are written up.
+
+## Scaling pains to anticipate
+
+Compute cost grows with experiments times metrics times segments; control it by computing standard sets
+automatically and on-demand analyses sparingly. Traffic becomes scarce, so power planning and prioritization
+matter. More experiments mean more false positives in absolute numbers, more interactions and more teams
+interpreting results with different skill. The platform's job is to make the common path safe and to flag
+the unusual cases to someone who can judge them.
+
+## A design answer
+
+For "design experimentation for 1,000 concurrent tests": state assumptions about traffic and surfaces;
+describe layered hashed assignment with a registry; exposure logging at the point of decision; a metric
+store with versioned definitions; automatic SRM and A/A checks; a statistics engine handling ratio metrics,
+CUPED and sequential monitoring; guardrail alerting with rollback; interaction management through layers and
+targeted checks; long-term holdouts and surrogates; and a results archive. Then discuss failure cases: what
+happens when the assignment service is down, when a metric pipeline is late and when two teams ship
+conflicting changes.
+
+## Trade-offs worth naming
+
+Layers increase capacity but add interaction risk. Holdouts measure truth but deny some users improvements.
+Surrogates speed decisions but can mislead. Automation catches errors but can hide judgment. A good design
+says which risks it accepts and how it would notice that it was wrong.
+
+## Summary
+
+- A platform standardizes assignment, logging, metrics, statistics and quality checks.
+- Layers let many experiments share traffic while preventing collisions where needed.
+- Automatic SRM and A/A checks protect trust at scale.
+- Long-term effects need holdouts and validated surrogates.
+- Portfolio audits reveal inflated individual results.

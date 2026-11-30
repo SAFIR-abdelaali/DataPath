@@ -1,0 +1,296 @@
+{
+  "moduleId": "ds.exp.interference",
+  "status": "drafted",
+  "definitions": [
+    {
+      "term": "Interference",
+      "definition": "The situation in which one unit's treatment affects another unit's outcome.",
+      "plain": "What happens to you depends on what others got.",
+      "related": [
+        "spillover",
+        "network effects"
+      ]
+    },
+    {
+      "term": "SUTVA (stable unit treatment value assumption)",
+      "definition": "The assumption that each unit's outcome depends only on its own assignment and that there is a single well-defined version of each treatment.",
+      "plain": "No one's result is changed by anyone else's assignment.",
+      "related": [
+        "no interference"
+      ]
+    },
+    {
+      "term": "Spillover",
+      "definition": "An effect of treatment on units that did not receive it, through sharing, competition, contagion or shared resources.",
+      "plain": "The change leaks across the line.",
+      "related": [
+        "contamination"
+      ]
+    },
+    {
+      "term": "Cluster randomization",
+      "definition": "Assigning whole groups of connected units, such as regions or social communities, to the same variant.",
+      "plain": "Keep neighbours together.",
+      "related": [
+        "graph clustering"
+      ]
+    },
+    {
+      "term": "Switchback experiment",
+      "definition": "A design in which a whole system alternates between variants over time intervals chosen at random.",
+      "plain": "Everyone gets A for an hour, then B for an hour.",
+      "related": [
+        "carryover"
+      ]
+    },
+    {
+      "term": "Carryover",
+      "definition": "The persistence of an effect from one period or assignment into later periods.",
+      "plain": "Yesterday's treatment still echoes today.",
+      "related": [
+        "washout"
+      ]
+    },
+    {
+      "term": "Marketplace interference",
+      "definition": "Interference arising because treated and control participants compete for the same limited supply or demand.",
+      "plain": "Giving some buyers a discount empties the shelves for others.",
+      "related": [
+        "two-sided market"
+      ]
+    }
+  ],
+  "formulas": [
+    {
+      "name": "Total treatment effect of interest",
+      "latex": "\\mathrm{TTE} = \\mathbb{E}\\big[Y \\mid \\text{everyone treated}\\big] - \\mathbb{E}\\big[Y \\mid \\text{nobody treated}\\big]",
+      "symbols": [
+        {
+          "symbol": "Y",
+          "meaning": "outcome of interest, for instance orders per unit"
+        },
+        {
+          "symbol": "\\text{TTE}",
+          "meaning": "the effect of launching to the whole system"
+        }
+      ],
+      "intuition": "A test that treats half the units measures something else when units compete or influence each other."
+    },
+    {
+      "name": "Naive difference under competition",
+      "latex": "\\bar y_T - \\bar y_C \\;\\ne\\; \\mathrm{TTE} \\quad \\text{when treatment shifts outcomes of control units}",
+      "symbols": [
+        {
+          "symbol": "\\bar y_T, \\bar y_C",
+          "meaning": "observed group means during the mixed experiment"
+        }
+      ],
+      "intuition": "If treated units take supply from control units, the gap overstates the effect of a full launch."
+    },
+    {
+      "name": "Design effect of cluster randomization",
+      "latex": "\\mathrm{DEFF} = 1 + (m - 1)\\,\\rho",
+      "symbols": [
+        {
+          "symbol": "m",
+          "meaning": "average cluster size"
+        },
+        {
+          "symbol": "\\rho",
+          "meaning": "intraclass correlation within clusters"
+        }
+      ],
+      "intuition": "Clustering multiplies the variance, so the effective sample is far smaller than the head count."
+    }
+  ],
+  "comparisons": [
+    {
+      "title": "Designs for experiments with interference",
+      "dimensions": [
+        "How it limits spillover",
+        "Power",
+        "Main weakness"
+      ],
+      "items": [
+        {
+          "name": "User randomization",
+          "values": [
+            "It does not",
+            "High",
+            "Biased when units interact"
+          ]
+        },
+        {
+          "name": "Cluster or geographic randomization",
+          "values": [
+            "Keeps interacting units together",
+            "Low: few independent clusters",
+            "Clusters leak and differ"
+          ]
+        },
+        {
+          "name": "Switchback",
+          "values": [
+            "Everyone in a period shares a variant",
+            "Depends on the number of periods",
+            "Carryover between periods and time effects"
+          ]
+        },
+        {
+          "name": "Budget or supply splitting",
+          "values": [
+            "Separates the shared resource",
+            "Moderate",
+            "Changes how the system behaves"
+          ]
+        },
+        {
+          "name": "Ego-network randomization",
+          "values": [
+            "Treats a unit and its neighbors together",
+            "Moderate to low",
+            "Complex design and analysis"
+          ]
+        }
+      ],
+      "verdict": "Choose the design whose assumptions about who affects whom are most believable, then budget for the loss of power."
+    },
+    {
+      "title": "What can go wrong with user-level tests",
+      "dimensions": [
+        "Setting",
+        "Direction of bias"
+      ],
+      "items": [
+        {
+          "name": "Shared supply",
+          "values": [
+            "Treated buyers take stock from control buyers",
+            "Effect overstated"
+          ]
+        },
+        {
+          "name": "Positive network effects",
+          "values": [
+            "Control users benefit from treated friends",
+            "Effect understated"
+          ]
+        },
+        {
+          "name": "Shared model or ranking",
+          "values": [
+            "One variant's data trains the system used by both",
+            "Contamination in either direction"
+          ]
+        }
+      ],
+      "verdict": "Ask how the treatment of one unit could change another's outcome before choosing the unit."
+    }
+  ],
+  "workedExamples": [
+    {
+      "title": "A discount in a limited market",
+      "problem": "A city has 100 delivery slots per hour. In a test, half of the customers get a discount; their orders rise from 50 to 60 per hour while control orders fall from 50 to 40. What does the naive comparison say, and what would a full launch likely do?",
+      "solution": "The naive gap is $60 - 40 = \\mathbf{20}$ orders per half, which suggests a 40% lift over the old level of 50.\n\nTotal orders stayed at 100. With slots limited to 100 per hour, a full launch cannot exceed capacity, so its effect on total orders is close to **zero**. The gap mostly reflects treated customers taking slots from control customers. A switchback or city-level design measures what happens when everyone gets the discount."
+    },
+    {
+      "title": "Clusters cost power",
+      "problem": "A test randomizes 40 stores per arm with 500 customers each. The intraclass correlation is 0.02. What is the effective sample per arm?",
+      "solution": "$\\mathrm{DEFF} = 1 + (500 - 1) \\times 0.02 = \\mathbf{10.98}$. The 20,000 customers per arm are worth about $20{,}000 / 10.98 \\approx \\mathbf{1{,}820}$ independent customers. Adding more customers per store barely helps; adding more stores does."
+    }
+  ],
+  "pitfalls": [
+    {
+      "title": "Assuming user randomization is always safe",
+      "explanation": "In shared-resource and social settings, the control group is affected by the treatment, so the difference is biased.",
+      "interviewerSignal": "The key insight."
+    },
+    {
+      "title": "Ignoring carryover in switchbacks",
+      "explanation": "Effects that persist blur the boundary between periods. Use washout periods or designs that model carryover.",
+      "interviewerSignal": "Design realism."
+    },
+    {
+      "title": "Analyzing clustered data as individuals",
+      "explanation": "Standard errors become far too small. Analyze at the cluster level or use cluster-robust methods.",
+      "interviewerSignal": "Statistical correctness."
+    },
+    {
+      "title": "Treating a smaller bias as free",
+      "explanation": "Designs that reduce interference usually add variance, so state the trade-off.",
+      "interviewerSignal": "Balanced judgment."
+    }
+  ],
+  "animations": [
+    {
+      "id": "marketplace-spillover",
+      "title": "When the control group pays",
+      "teaches": "In a shared market, extra demand from treated customers reduces what control customers get, so the measured gap overstates the effect of a full launch.",
+      "controls": [
+        "Slider: demand boost from the treatment",
+        "Slider: supply capacity",
+        "Slider: share of customers treated",
+        "Button: launch to everyone"
+      ],
+      "frames": [
+        "Treated and control customers draw from one pool of supply.",
+        "Treated demand rises and takes more of the pool.",
+        "Control orders fall.",
+        "The measured gap is compared with the change in total orders under a full launch."
+      ],
+      "takeaway": "A gap between groups can come from taking, not creating.",
+      "reducedMotion": "Group and total orders for a loose and a tight supply."
+    },
+    {
+      "id": "switchback-schedule",
+      "title": "Flip the whole system",
+      "teaches": "Alternating a whole market between variants removes cross-user spillover but introduces carryover and time effects.",
+      "controls": [
+        "Slider: period length",
+        "Slider: how long effects carry over",
+        "Toggle: drop the first part of each period",
+        "Button: new random schedule"
+      ],
+      "frames": [
+        "A timeline is split into periods coloured by variant.",
+        "Short periods give many samples but carry effects across boundaries.",
+        "Longer periods reduce contamination but give fewer comparisons.",
+        "Dropping the start of each period trades data for less bias."
+      ],
+      "takeaway": "Period length balances bias against precision.",
+      "reducedMotion": "Estimated bias and number of periods for short and long intervals."
+    }
+  ],
+  "furtherReading": [
+    {
+      "title": "Bojinov, Simchi-Levi and Zhao: switchback experiments",
+      "url": "https://arxiv.org/abs/2009.00148",
+      "sourceId": "src.switchback-paper"
+    },
+    {
+      "title": "Causal Inference: What If, on interference",
+      "url": "https://miguelhernan.org/whatifbook",
+      "sourceId": "src.hernan-robins"
+    },
+    {
+      "title": "Trustworthy Online Controlled Experiments (companion site)",
+      "url": "https://experimentguide.com/",
+      "sourceId": "src.kohavi-trustworthy"
+    }
+  ],
+  "versionNotes": [],
+  "needsReview": [
+    {
+      "claim": "SUTVA statement, design effect formula and design comparisons",
+      "reason": "Only the abstract of the switchback paper was read",
+      "raisedAt": "2026-11-30"
+    }
+  ],
+  "sources": [
+    "src.switchback-paper",
+    "src.hernan-robins",
+    "src.kohavi-trustworthy",
+    "src.openintro-stats"
+  ],
+  "lastReviewedAt": "2026-11-30"
+}

@@ -1,0 +1,349 @@
+[
+  {
+    "id": "ds.exp.interference.q01",
+    "moduleId": "ds.exp.interference",
+    "type": "single",
+    "stem": "What is **interference** in an experiment?",
+    "options": [
+      {
+        "id": "a",
+        "text": "One unit's treatment affecting another unit's outcome",
+        "isCorrect": true,
+        "explanation": "Units are not independent in their responses."
+      },
+      {
+        "id": "b",
+        "text": "Users refusing to participate",
+        "isCorrect": false,
+        "explanation": "That is non-compliance or non-response."
+      },
+      {
+        "id": "c",
+        "text": "Noise from a poorly measured metric",
+        "isCorrect": false,
+        "explanation": "Measurement noise is a different problem."
+      },
+      {
+        "id": "d",
+        "text": "Two experiments running in the same week",
+        "isCorrect": false,
+        "explanation": "That may cause interactions, but the term concerns units affecting each other."
+      }
+    ],
+    "explanation": "Interference breaks the no-spillover assumption.",
+    "difficulty": 1,
+    "tags": [
+      "interference",
+      "definitions"
+    ],
+    "estimatedSeconds": 30,
+    "sourceRefs": [
+      "src.switchback-paper",
+      "src.hernan-robins"
+    ]
+  },
+  {
+    "id": "ds.exp.interference.q02",
+    "moduleId": "ds.exp.interference",
+    "type": "single",
+    "stem": "Which design alternates an **entire market** between variants over random time blocks?",
+    "options": [
+      {
+        "id": "a",
+        "text": "A user-randomized A/B test",
+        "isCorrect": false,
+        "explanation": "Users are split at the same time."
+      },
+      {
+        "id": "b",
+        "text": "A multi-armed bandit",
+        "isCorrect": false,
+        "explanation": "It adapts allocation based on outcomes."
+      },
+      {
+        "id": "c",
+        "text": "A switchback experiment",
+        "isCorrect": true,
+        "explanation": "Everyone in a block shares one variant."
+      },
+      {
+        "id": "d",
+        "text": "A paired t-test",
+        "isCorrect": false,
+        "explanation": "It is an analysis method, not a design."
+      }
+    ],
+    "explanation": "Switchbacks randomize time blocks.",
+    "difficulty": 2,
+    "tags": [
+      "switchback"
+    ],
+    "estimatedSeconds": 45,
+    "sourceRefs": [
+      "src.switchback-paper",
+      "src.hernan-robins"
+    ]
+  },
+  {
+    "id": "ds.exp.interference.q03",
+    "moduleId": "ds.exp.interference",
+    "type": "single",
+    "stem": "Clusters have 101 members each with intraclass correlation 0.01. What is the design effect?",
+    "options": [
+      {
+        "id": "a",
+        "text": "2",
+        "isCorrect": true,
+        "explanation": "One plus 100 times 0.01."
+      },
+      {
+        "id": "b",
+        "text": "1.01",
+        "isCorrect": false,
+        "explanation": "This ignores the cluster size."
+      },
+      {
+        "id": "c",
+        "text": "0.01",
+        "isCorrect": false,
+        "explanation": "The design effect is at least one for positive correlation."
+      },
+      {
+        "id": "d",
+        "text": "101",
+        "isCorrect": false,
+        "explanation": "This would require a correlation of one."
+      }
+    ],
+    "explanation": "DEFF = 1 + (m − 1)ρ.",
+    "difficulty": 2,
+    "tags": [
+      "design-effect",
+      "calculation"
+    ],
+    "estimatedSeconds": 60,
+    "sourceRefs": [
+      "src.switchback-paper",
+      "src.hernan-robins"
+    ]
+  },
+  {
+    "id": "ds.exp.interference.q04",
+    "moduleId": "ds.exp.interference",
+    "type": "single",
+    "stem": "Treated riders get a discount and compete with control riders for the same drivers. Compared with the effect of giving **everyone** the discount, the measured treatment-control gap is likely to be:",
+    "options": [
+      {
+        "id": "a",
+        "text": "Larger, because treated demand takes drivers away from control riders",
+        "isCorrect": true,
+        "explanation": "The control group is made worse off, widening the gap."
+      },
+      {
+        "id": "b",
+        "text": "Unrelated to the sign of the effect",
+        "isCorrect": false,
+        "explanation": "The competition has a clear direction here."
+      },
+      {
+        "id": "c",
+        "text": "Smaller, because control riders benefit",
+        "isCorrect": false,
+        "explanation": "Control riders lose access to shared supply."
+      },
+      {
+        "id": "d",
+        "text": "Exactly equal",
+        "isCorrect": false,
+        "explanation": "Spillover breaks the equality."
+      }
+    ],
+    "explanation": "Shared supply inflates the gap.",
+    "difficulty": 3,
+    "tags": [
+      "marketplace",
+      "direction"
+    ],
+    "estimatedSeconds": 90,
+    "sourceRefs": [
+      "src.switchback-paper",
+      "src.hernan-robins"
+    ]
+  },
+  {
+    "id": "ds.exp.interference.q05",
+    "moduleId": "ds.exp.interference",
+    "type": "single",
+    "stem": "A new group-chat feature helps treated users **and** their untreated friends, who join chats. The user-level difference will likely:",
+    "options": [
+      {
+        "id": "a",
+        "text": "Understate the effect of launching to everyone, because control users also benefit",
+        "isCorrect": true,
+        "explanation": "Positive spillover shrinks the gap."
+      },
+      {
+        "id": "b",
+        "text": "Be undefined",
+        "isCorrect": false,
+        "explanation": "It is defined but misleading."
+      },
+      {
+        "id": "c",
+        "text": "Be unbiased",
+        "isCorrect": false,
+        "explanation": "Spillover to controls changes the comparison."
+      },
+      {
+        "id": "d",
+        "text": "Overstate it, because control users are harmed",
+        "isCorrect": false,
+        "explanation": "Here controls gain."
+      }
+    ],
+    "explanation": "Positive spillover biases toward zero.",
+    "difficulty": 3,
+    "tags": [
+      "social",
+      "direction"
+    ],
+    "estimatedSeconds": 90,
+    "sourceRefs": [
+      "src.switchback-paper",
+      "src.hernan-robins"
+    ]
+  },
+  {
+    "id": "ds.exp.interference.q06",
+    "moduleId": "ds.exp.interference",
+    "type": "multi",
+    "stem": "Which are real concerns for a **switchback** design? Select all that apply.",
+    "options": [
+      {
+        "id": "a",
+        "text": "Users in the same block seeing different variants",
+        "isCorrect": false,
+        "explanation": "Within a block everyone shares one variant."
+      },
+      {
+        "id": "b",
+        "text": "The need for a larger significance level",
+        "isCorrect": false,
+        "explanation": "Design, not alpha, addresses these issues."
+      },
+      {
+        "id": "c",
+        "text": "A limited number of independent blocks",
+        "isCorrect": true,
+        "explanation": "Precision depends on the number of periods."
+      },
+      {
+        "id": "d",
+        "text": "Time-of-day patterns unbalanced between variants",
+        "isCorrect": true,
+        "explanation": "The schedule must balance them."
+      },
+      {
+        "id": "e",
+        "text": "Carryover from one block into the next",
+        "isCorrect": true,
+        "explanation": "The system may not reset instantly."
+      }
+    ],
+    "explanation": "Carryover, balance and power are the issues.",
+    "difficulty": 3,
+    "tags": [
+      "switchback-risks"
+    ],
+    "estimatedSeconds": 90,
+    "sourceRefs": [
+      "src.switchback-paper",
+      "src.hernan-robins"
+    ]
+  },
+  {
+    "id": "ds.exp.interference.q07",
+    "moduleId": "ds.exp.interference",
+    "type": "single",
+    "stem": "A team runs the same user-level test with 10% and then 50% of users treated and finds the lift much smaller at 50%. What does this suggest?",
+    "options": [
+      {
+        "id": "a",
+        "text": "Proof the feature is useless",
+        "isCorrect": false,
+        "explanation": "The effect still exists but depends on saturation."
+      },
+      {
+        "id": "b",
+        "text": "A sample ratio mismatch",
+        "isCorrect": false,
+        "explanation": "Changing the planned share is intentional."
+      },
+      {
+        "id": "c",
+        "text": "Interference, since the effect depends on how many others are treated",
+        "isCorrect": true,
+        "explanation": "Without spillover the lift should not vary with the share."
+      },
+      {
+        "id": "d",
+        "text": "A calculation error, because shares cannot matter",
+        "isCorrect": false,
+        "explanation": "They matter when units interact."
+      }
+    ],
+    "explanation": "Share-dependent effects signal interference.",
+    "difficulty": 4,
+    "tags": [
+      "detection"
+    ],
+    "estimatedSeconds": 90,
+    "sourceRefs": [
+      "src.switchback-paper",
+      "src.hernan-robins"
+    ]
+  },
+  {
+    "id": "ds.exp.interference.q08",
+    "moduleId": "ds.exp.interference",
+    "type": "single",
+    "stem": "A ride service wants to test surge pricing in 6 cities. Drivers move within a city but rarely between cities. Which plan is most reasonable?",
+    "options": [
+      {
+        "id": "a",
+        "text": "Randomize individual riders within each city",
+        "isCorrect": false,
+        "explanation": "Riders compete for the same drivers, biasing the comparison."
+      },
+      {
+        "id": "b",
+        "text": "Switchback blocks within cities with washout periods, analyzed by block, acknowledging limited power and checking carryover",
+        "isCorrect": true,
+        "explanation": "Within-city spillover is contained in each block, and blocks provide many comparisons."
+      },
+      {
+        "id": "c",
+        "text": "Assign three cities to each arm for one week and treat riders as independent",
+        "isCorrect": false,
+        "explanation": "With three clusters per arm and individual-level analysis, uncertainty is badly understated."
+      },
+      {
+        "id": "d",
+        "text": "Apply the price to everyone and compare with last month",
+        "isCorrect": false,
+        "explanation": "Time effects confound before-and-after comparisons."
+      }
+    ],
+    "explanation": "Match the design to the mechanism and be honest about power.",
+    "difficulty": 5,
+    "tags": [
+      "judgment",
+      "design"
+    ],
+    "estimatedSeconds": 150,
+    "sourceRefs": [
+      "src.switchback-paper",
+      "src.kohavi-trustworthy"
+    ]
+  }
+]

@@ -1,0 +1,180 @@
+---
+moduleId: ds.exp.bandits
+title: Multi-Armed Bandits
+readingMinutes: 22
+updatedAt: "2026-11-30"
+---
+
+## Twenty headlines, one afternoon
+
+A news site has twenty candidate headlines for a story that will be old by tonight. Testing them all with
+equal traffic and analyzing tomorrow is useless: by then the audience has left, and half the visitors saw
+poor headlines. Better to learn **while** serving, shifting visitors toward what works.
+
+That is the **multi-armed bandit** problem, named after a row of slot machines with unknown payouts. Each
+round you choose an arm, receive its reward and learn only about that arm.
+
+## Exploration against exploitation
+
+**Exploit** the option with the best record and you collect reward now, but a better option that had bad
+luck early may never get another chance. **Explore** uncertain options and you learn, at the cost of
+showing worse ones. Good algorithms balance the two, exploring much at first and less as evidence
+accumulates.
+
+The score is **regret**: the reward you would have earned by always picking the best arm, minus what you
+actually earned:
+
+$$
+R(T) = T\mu^\star - \mathbb{E}\Big[\sum_{t=1}^T \mu_{a_t}\Big].
+$$
+
+An algorithm that never stops choosing a poor arm a constant share of the time has regret growing in a
+straight line. Good ones make it grow far more slowly.
+
+## Three algorithms
+
+### Epsilon-greedy
+
+With probability $1-\varepsilon$ play the arm with the highest average so far; otherwise pick an arm at
+random. Easy to explain and implement. With a fixed $\varepsilon$ it keeps wasting a share of rounds
+forever, including on obviously bad arms. Decreasing $\varepsilon$ over time fixes the waste, at the cost
+of choosing a schedule.
+
+A pure greedy strategy, $\varepsilon = 0$, can lock onto a mediocre arm after unlucky early results from
+the best one.
+
+### Upper confidence bound
+
+Act with **optimism under uncertainty**. For each arm compute its average plus a bonus that shrinks as it is
+tried:
+
+$$
+\mathrm{UCB}_a(t) = \hat\mu_a + \sqrt{\frac{2\ln t}{n_a}} .
+$$
+
+Play the largest. An arm is chosen either because it looks good or because it is poorly known, and both
+reasons resolve with data. The logarithm lets the bonus of neglected arms grow slowly, so none is abandoned
+completely. For independent, bounded rewards, UCB1 achieves regret that grows logarithmically in the
+horizon when there is a clear gap between arms. The first worked example shows it picking a lower-average
+arm because it has been tried only twice.
+
+### Thompson sampling
+
+Keep a Bayesian belief about each arm's value. Each round, **draw one sample** from each belief and play the
+arm with the highest draw. For yes/no rewards, use a Beta posterior and update the played arm: add one to
+$\alpha$ for success, to $\beta$ for failure.
+
+<Animation id="thompson-sampling" />
+
+Arms are chosen with probability equal to the current belief that they are best. Uncertain arms get chances
+in proportion to how plausible it is that they win, and poor, well-measured arms are rarely played. It adapts
+naturally to priors and to complicated reward models through posterior sampling, and because it randomizes,
+it behaves well when feedback arrives in batches. A bad prior or a wrong model can mislead it, and it can
+explore too little or too much if the assumed noise is wrong.
+
+<Animation id="regret-curves" />
+
+## When not to use a bandit
+
+| Need | Prefer |
+|---|---|
+| A precise, unbiased estimate of an effect | A/B test |
+| Several metrics and guardrails to weigh | A/B test |
+| A lasting product decision | A/B test, perhaps then a bandit for tuning |
+| Short-lived content, many options | Bandit |
+| A single fast, clear reward and costly bad options | Bandit |
+| Delayed or sparse rewards | Usually an A/B test or carefully designed bandit |
+
+A bandit optimizes reward during the experiment. It does so by sampling losers less, which leaves their
+estimates noisy and, because allocation depended on earlier results, biased if analyzed naively. If you later
+need to claim "B is 3% better than A", the bandit data are a poor basis without special methods. A small
+fixed random holdout alongside the bandit gives clean comparisons.
+
+"When would you use a bandit instead of an A/B test?" Answer: when the opportunity cost of showing inferior
+options is large, the options and rewards are short-lived or numerous, feedback is quick, and no precise
+estimate or multi-metric decision is required.
+
+## Practical complications
+
+- **Delayed rewards.** If conversion takes days, early updates reflect fast converters only. Batch updates,
+  model the delay, or use an earlier proxy with care.
+- **Non-stationarity.** Preferences shift. Discount old data, restart periodically or keep a floor of
+  exploration so that changes are noticed.
+- **Many arms, little traffic.** Share information across arms with features or hierarchical priors.
+- **Contextual bandits.** When the best option depends on the visitor, model reward as a function of context
+  and arm. This is the step toward personalization, and it requires logging the probability with which each
+  action was chosen so that policies can be evaluated offline.
+- **Safety and fairness.** Constrain which options can be shown, cap exposure, and monitor guardrails; an
+  algorithm maximizing clicks will happily find harmful content that gets clicks.
+- **Feedback loops.** The algorithm's choices determine its training data.
+
+## Off-policy evaluation
+
+To compare a new strategy using logged data, weight each logged reward by the ratio between the new and old
+probabilities of the logged action. This inverse-propensity idea works only if the old policy gave every
+relevant action a nonzero chance, and it has high variance when probabilities are small. Log probabilities at
+decision time; reconstructing them later is unreliable.
+
+## A worked scenario
+
+A retailer wants to choose among eight banner designs during a three-day sale. Use Thompson sampling with a
+weakly informative prior based on past banners, update every hour, require each design to keep at least a
+small share so late shifts are noticed, and hold 5% of traffic on a uniform random split to estimate each
+design's rate without adaptive bias. Report realized sales, and estimates from the holdout.
+
+## Comparing the algorithms by hand
+
+Suppose three advertisements have true click rates of 2%, 3% and 3.2%, unknown to us. Uniform allocation
+shows each a third of the time forever, losing about half a point of click rate on two thirds of the
+traffic's worth of comparisons. Epsilon-greedy with a tenth of rounds random soon favours one of the better
+two, but because their rates are close it may favour the wrong one for a long while, and it keeps showing
+the worst advertisement in about a thirtieth of all rounds for as long as it runs. UCB keeps checking the
+two close ones, shrinking its bonus on each as data accumulate, and quickly leaves the weak one behind.
+Thompson sampling behaves similarly: the weak advertisement's posterior soon rarely produces the highest
+draw, while the two strong ones share traffic roughly in proportion to how likely each is to be best.
+
+Notice that distinguishing 3% from 3.2% needs a great deal of data however it is gathered. A bandit does
+not make small differences easy to see; it makes mistakes about them cheap, since showing the second-best
+option costs little. When the gap is large, adaptive methods identify the winner fast and save a lot. When
+the gap is tiny, the saving is small and so is the harm of choosing wrongly.
+
+## Setting priors and floors
+
+For a new campaign, start priors from the click rates of similar past advertisements, worth a modest number
+of observations, so that a lucky first few impressions do not dominate. Set a minimum share per option, for
+example one percent, to keep learning if behaviour changes, and a maximum share if concentration is risky.
+Decide when to retire options, and what happens to a new option added mid-run, which begins with the prior
+and therefore gets explored in proportion to its uncertainty.
+
+## Monitoring a running bandit
+
+Watch the allocation over time, the realized reward against the best single fixed option estimated from the
+holdout, the reward by segment, and the guardrails. Sudden swings in allocation may signal a logging fault,
+a bot, or a genuine change. Keep a record of every decision with its probability, the context and the
+reward, so that the run can be audited and new strategies evaluated offline later.
+
+## The link to reinforcement learning
+
+A bandit is reinforcement learning with a single state: actions do not change what happens next. When they
+do, such as when today's recommendation shapes tomorrow's interest, the problem has states and delayed
+consequences, and requires methods that plan over sequences of decisions. Start with the bandit
+formulation only when that assumption is reasonable, and state it.
+
+## Reporting results
+
+At the end, report total reward compared with the uniform and the best-fixed benchmarks, how traffic
+shifted over time, estimates from the randomized holdout with intervals, and any guardrail breaches. Say
+plainly that arm estimates from adaptive data carry extra uncertainty.
+
+## The interview angle
+
+Describe the exploration trade-off, one sentence on each algorithm, regret, and the cases where an A/B test
+is still the right tool.
+
+## Summary
+
+- Bandits learn while earning, balancing exploration and exploitation.
+- Epsilon-greedy is simple; UCB is optimistic about the uncertain; Thompson sampling samples from beliefs.
+- Regret measures the cost of learning.
+- Adaptive data make naive estimates biased; keep a holdout when estimates matter.
+- Watch delays, drifting rewards, safety and logging of action probabilities.
