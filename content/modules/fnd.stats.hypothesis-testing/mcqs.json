@@ -1,0 +1,381 @@
+[
+  {
+    "id": "fnd.stats.hypothesis-testing.q01",
+    "moduleId": "fnd.stats.hypothesis-testing",
+    "type": "single",
+    "stem": "Which statement defines a p-value?",
+    "options": [
+      {
+        "id": "a",
+        "text": "The probability that the result was produced by chance alone",
+        "isCorrect": false,
+        "explanation": "This is another way of asking for the probability of the null, which the p-value does not give."
+      },
+      {
+        "id": "b",
+        "text": "The probability that the null hypothesis is true",
+        "isCorrect": false,
+        "explanation": "The calculation assumes the null, so it cannot report its probability."
+      },
+      {
+        "id": "c",
+        "text": "The probability, assuming the null and its model, of a statistic at least as extreme as the one observed",
+        "isCorrect": true,
+        "explanation": "This is the definition: a statement about data under the null."
+      },
+      {
+        "id": "d",
+        "text": "The probability of making a type II error",
+        "isCorrect": false,
+        "explanation": "That is beta, which depends on a particular alternative."
+      }
+    ],
+    "explanation": "It is computed under the null: the chance of a statistic at least as extreme as observed.",
+    "difficulty": 1,
+    "tags": [
+      "p-value"
+    ],
+    "estimatedSeconds": 30,
+    "sourceRefs": [
+      "src.mit-ocw-18-05",
+      "src.asa-pvalues"
+    ]
+  },
+  {
+    "id": "fnd.stats.hypothesis-testing.q02",
+    "moduleId": "fnd.stats.hypothesis-testing",
+    "type": "single",
+    "stem": "What is a type II error?",
+    "options": [
+      {
+        "id": "a",
+        "text": "Rejecting a true null hypothesis",
+        "isCorrect": false,
+        "explanation": "That is a type I error."
+      },
+      {
+        "id": "b",
+        "text": "Using the wrong test statistic",
+        "isCorrect": false,
+        "explanation": "That is a design mistake, not the name of an error type."
+      },
+      {
+        "id": "c",
+        "text": "Failing to reject a false null hypothesis",
+        "isCorrect": true,
+        "explanation": "A real effect goes undetected."
+      },
+      {
+        "id": "d",
+        "text": "Obtaining a p-value above 1",
+        "isCorrect": false,
+        "explanation": "A p-value cannot exceed 1."
+      }
+    ],
+    "explanation": "Failing to reject a null hypothesis that is false.",
+    "difficulty": 1,
+    "tags": [
+      "errors"
+    ],
+    "estimatedSeconds": 20,
+    "sourceRefs": [
+      "src.mit-ocw-18-05",
+      "src.nist-handbook"
+    ]
+  },
+  {
+    "id": "fnd.stats.hypothesis-testing.q03",
+    "moduleId": "fnd.stats.hypothesis-testing",
+    "type": "single",
+    "stem": "A test gives p = 0.03 at a preset level of 0.05. Which conclusion is correct?",
+    "options": [
+      {
+        "id": "a",
+        "text": "There is a 97% chance the effect is real",
+        "isCorrect": false,
+        "explanation": "One minus p is not the probability of the alternative."
+      },
+      {
+        "id": "b",
+        "text": "The effect is large enough to matter",
+        "isCorrect": false,
+        "explanation": "Significance does not measure size or importance."
+      },
+      {
+        "id": "c",
+        "text": "There is a 3% chance the null hypothesis is true",
+        "isCorrect": false,
+        "explanation": "The p-value conditions on the null; it is not its probability."
+      },
+      {
+        "id": "d",
+        "text": "Data at least this extreme would occur about 3% of the time if the null and the model held, so we reject at the 5% level",
+        "isCorrect": true,
+        "explanation": "It states what was computed and the decision rule."
+      }
+    ],
+    "explanation": "The data would be fairly unusual if the null and the model held, so the null is rejected at that level; this says nothing about effect size.",
+    "difficulty": 2,
+    "tags": [
+      "interpretation"
+    ],
+    "estimatedSeconds": 45,
+    "sourceRefs": [
+      "src.mit-ocw-18-05",
+      "src.asa-pvalues"
+    ]
+  },
+  {
+    "id": "fnd.stats.hypothesis-testing.q04",
+    "moduleId": "fnd.stats.hypothesis-testing",
+    "type": "single",
+    "stem": "A sample of 64 with known standard deviation 8 averages 52. The null mean is 50. What is the z statistic?",
+    "options": [
+      {
+        "id": "a",
+        "text": "$16$",
+        "isCorrect": false,
+        "explanation": "This multiplies by n rather than by its square root."
+      },
+      {
+        "id": "b",
+        "text": "$2$",
+        "isCorrect": true,
+        "explanation": "The difference of 2 divided by a standard error of 1."
+      },
+      {
+        "id": "c",
+        "text": "$6.5$",
+        "isCorrect": false,
+        "explanation": "The null value must be subtracted before dividing."
+      },
+      {
+        "id": "d",
+        "text": "$0.25$",
+        "isCorrect": false,
+        "explanation": "This divides by the standard deviation instead of the standard error."
+      }
+    ],
+    "explanation": "$\\mathrm{SE} = 8/8 = 1$, so $z = 2$.",
+    "difficulty": 2,
+    "tags": [
+      "z-test"
+    ],
+    "estimatedSeconds": 45,
+    "sourceRefs": [
+      "src.mit-ocw-18-05",
+      "src.nist-handbook"
+    ]
+  },
+  {
+    "id": "fnd.stats.hypothesis-testing.q05",
+    "moduleId": "fnd.stats.hypothesis-testing",
+    "type": "single",
+    "stem": "Everything else fixed, which change **increases** power?",
+    "options": [
+      {
+        "id": "a",
+        "text": "Targeting a smaller true effect",
+        "isCorrect": false,
+        "explanation": "Smaller effects are harder to detect."
+      },
+      {
+        "id": "b",
+        "text": "Doubling the sample size",
+        "isCorrect": true,
+        "explanation": "The effect becomes more standard errors away from the null."
+      },
+      {
+        "id": "c",
+        "text": "Measuring the outcome with more noise",
+        "isCorrect": false,
+        "explanation": "Noise widens both distributions and hides the effect."
+      },
+      {
+        "id": "d",
+        "text": "Lowering alpha from 0.05 to 0.01",
+        "isCorrect": false,
+        "explanation": "A stricter cut-off makes rejection harder and lowers power."
+      }
+    ],
+    "explanation": "A larger sample shrinks the standard error, separating the null and alternative distributions.",
+    "difficulty": 2,
+    "tags": [
+      "power"
+    ],
+    "estimatedSeconds": 45,
+    "sourceRefs": [
+      "src.mit-ocw-18-05",
+      "src.nist-handbook"
+    ]
+  },
+  {
+    "id": "fnd.stats.hypothesis-testing.q06",
+    "moduleId": "fnd.stats.hypothesis-testing",
+    "type": "multi",
+    "stem": "Which statements about a non-significant result are correct?",
+    "options": [
+      {
+        "id": "a",
+        "text": "It does not show that the effect is zero",
+        "isCorrect": true,
+        "explanation": "Many non-zero effects are compatible with the same data."
+      },
+      {
+        "id": "b",
+        "text": "It proves the null hypothesis",
+        "isCorrect": false,
+        "explanation": "Tests are not designed to confirm the null."
+      },
+      {
+        "id": "c",
+        "text": "Low power is one possible reason for it",
+        "isCorrect": true,
+        "explanation": "A small study often misses real effects."
+      },
+      {
+        "id": "d",
+        "text": "A confidence interval helps show which effect sizes remain compatible with the data",
+        "isCorrect": true,
+        "explanation": "It separates a precise null result from an uninformative one."
+      }
+    ],
+    "explanation": "It means the data are not unusual enough under the null at that level; it does not prove the null.",
+    "difficulty": 3,
+    "tags": [
+      "non-significance"
+    ],
+    "estimatedSeconds": 75,
+    "sourceRefs": [
+      "src.mit-ocw-18-05",
+      "src.asa-pvalues"
+    ]
+  },
+  {
+    "id": "fnd.stats.hypothesis-testing.q07",
+    "moduleId": "fnd.stats.hypothesis-testing",
+    "type": "single",
+    "stem": "You test 10 unrelated true null hypotheses at level 0.05 each. What is the approximate chance of at least one rejection?",
+    "options": [
+      {
+        "id": "a",
+        "text": "$50\\%$",
+        "isCorrect": false,
+        "explanation": "Adding ten rates overcounts the cases with several rejections."
+      },
+      {
+        "id": "b",
+        "text": "$5\\%$",
+        "isCorrect": false,
+        "explanation": "That is the rate for a single test."
+      },
+      {
+        "id": "c",
+        "text": "About $40\\%$",
+        "isCorrect": true,
+        "explanation": "The complement of ten non-rejections."
+      },
+      {
+        "id": "d",
+        "text": "$0.5\\%$",
+        "isCorrect": false,
+        "explanation": "This divides the level by 10, which is the Bonferroni threshold per test."
+      }
+    ],
+    "explanation": "$1 - 0.95^{10} \\approx 0.40$.",
+    "difficulty": 3,
+    "tags": [
+      "multiple-testing"
+    ],
+    "estimatedSeconds": 60,
+    "sourceRefs": [
+      "src.mit-ocw-18-05",
+      "src.nist-handbook"
+    ]
+  },
+  {
+    "id": "fnd.stats.hypothesis-testing.q08",
+    "moduleId": "fnd.stats.hypothesis-testing",
+    "type": "single",
+    "stem": "An analyst checks a running experiment every morning and stops the first day p falls below 0.05. There is truly no effect. What happens to the false-positive rate?",
+    "options": [
+      {
+        "id": "a",
+        "text": "It becomes exactly zero if the experiment runs long enough",
+        "isCorrect": false,
+        "explanation": "Running longer with this rule only adds chances to stop on noise."
+      },
+      {
+        "id": "b",
+        "text": "It stays at 5%, since each look uses the 0.05 threshold",
+        "isCorrect": false,
+        "explanation": "Each look has that rate on its own; the chance that any look crosses is larger."
+      },
+      {
+        "id": "c",
+        "text": "It falls below 5%, because more data accumulate",
+        "isCorrect": false,
+        "explanation": "More data do not undo the extra opportunities to stop."
+      },
+      {
+        "id": "d",
+        "text": "It rises well above 5%, because every look is another chance to cross the threshold",
+        "isCorrect": true,
+        "explanation": "The nominal level assumes one analysis at a sample size fixed in advance."
+      }
+    ],
+    "explanation": "Repeated looks give many chances to cross the threshold, so the overall rate exceeds 5%.",
+    "difficulty": 4,
+    "tags": [
+      "peeking"
+    ],
+    "estimatedSeconds": 75,
+    "sourceRefs": [
+      "src.mit-ocw-18-05",
+      "src.asa-pvalues"
+    ]
+  },
+  {
+    "id": "fnd.stats.hypothesis-testing.q09",
+    "moduleId": "fnd.stats.hypothesis-testing",
+    "type": "single",
+    "stem": "A study with 40 users per group reports p = 0.30 for a feature, and the 95% interval for the lift runs from −2% to +9%. A lift of 3% would justify launching. What should be recommended?",
+    "options": [
+      {
+        "id": "a",
+        "text": "Lower the threshold to 0.35 so the result becomes significant",
+        "isCorrect": false,
+        "explanation": "Moving the level after seeing the data destroys its meaning."
+      },
+      {
+        "id": "b",
+        "text": "Reject the feature, because p above 0.05 shows it does nothing",
+        "isCorrect": false,
+        "explanation": "The interval includes lifts far above the launch threshold."
+      },
+      {
+        "id": "c",
+        "text": "Launch it, because most of the interval is positive",
+        "isCorrect": false,
+        "explanation": "Harm and negligible gains are also compatible with the data."
+      },
+      {
+        "id": "d",
+        "text": "Treat the result as inconclusive: both no benefit and a worthwhile lift remain compatible, so gather more data sized for a 3% effect",
+        "isCorrect": true,
+        "explanation": "The interval contains values that would lead to opposite decisions."
+      }
+    ],
+    "explanation": "The data cannot distinguish harm from a worthwhile gain; collect more data or decide on other grounds, but do not claim no effect.",
+    "difficulty": 5,
+    "tags": [
+      "decision",
+      "interval"
+    ],
+    "estimatedSeconds": 90,
+    "sourceRefs": [
+      "src.mit-ocw-18-05",
+      "src.asa-pvalues"
+    ]
+  }
+]

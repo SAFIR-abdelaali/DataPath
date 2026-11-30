@@ -1,0 +1,211 @@
+---
+moduleId: fnd.stats.hypothesis-testing
+title: Hypothesis Testing
+readingMinutes: 31
+updatedAt: "2026-11-30"
+---
+
+## What does p = 0.03 mean?
+
+It is one of the most common interview questions and one of the most commonly botched. The tempting
+answers, "a 3% chance the result is due to chance" or "97% sure the effect is real", are both wrong.
+
+The correct answer is a sentence with a condition at the front: **if** there were no effect (and the
+model's assumptions held), results at least this extreme would appear about 3% of the time. Everything in
+this lesson unpacks that sentence.
+
+## The logic
+
+A hypothesis test is an argument by contradiction, softened by probability.
+
+1. Assume a boring explanation, the **null hypothesis** $H_0$.
+2. Work out what data that assumption would typically produce.
+3. Compare the actual data.
+4. If they would be very unusual under $H_0$, doubt $H_0$.
+
+The **alternative hypothesis** $H_a$ describes what you are looking for, and it determines which outcomes
+count as "unusual".
+
+| Question | $H_0$ | $H_a$ |
+|---|---|---|
+| Is the coin biased? | $p = 0.5$ | $p \neq 0.5$ |
+| Is the new page better? | $p_B - p_A \le 0$ | $p_B - p_A > 0$ |
+| Did mean delivery time change? | $\mu = 30$ | $\mu \neq 30$ |
+
+A **simple** hypothesis fixes the distribution completely (a fair coin); a **composite** one allows a range
+of parameter values.
+
+## Test statistic and null distribution
+
+A **test statistic** compresses the data into a number that measures disagreement with the null. Its
+distribution when $H_0$ is true, the **null distribution**, must be known, exactly or approximately.
+
+- Counting heads: the count itself, Binomial$(n, 0.5)$ under the null.
+- A mean with known spread: $z = (\bar x - \mu_0)/(\sigma/\sqrt n)$, standard normal.
+- A mean with estimated spread: $t = (\bar x - \mu_0)/(s/\sqrt n)$, Student's $t$ with $n-1$ degrees of
+  freedom (exact for normal data, approximate for large samples).
+
+The common shape is **(estimate − null value) / standard error**: how many standard errors away is what
+you saw?
+
+## The p-value
+
+$$
+p = P_{H_0}\big(\text{statistic at least as extreme as observed}\big).
+$$
+
+<Animation id="null-distribution-pvalue" />
+
+Sixty heads in 100 tosses: under a fair coin, $P(X \ge 60) = 0.028$. For a two-sided alternative, results
+of 40 or fewer are equally extreme, so $p = 0.057$.
+
+For a $z$ statistic: $p = 2\,P(Z \ge |z|)$. With a sample of 36, mean 105 against a null of 100 and known
+$\sigma = 15$, $z = 2$ and $p \approx 0.046$.
+
+### What it is not
+
+The American Statistical Association's statement on p-values gives principles worth carrying into any
+interview. In paraphrase:
+
+1. A p-value can indicate how incompatible the data are with a specified model.
+2. It does **not** measure the probability that the hypothesis is true, or that chance alone produced the
+   data.
+3. Decisions should not rest only on whether it crosses a threshold.
+4. Honest inference requires reporting everything that was tried.
+5. It does **not** measure the size or importance of an effect.
+6. On its own it is not a good measure of evidence for a hypothesis.
+
+Why can it not be $P(H_0 \mid \text{data})$? Because the calculation **assumed** $H_0$. Reversing the
+condition needs a prior probability for $H_0$ and Bayes' rule, exactly as with the medical test.
+
+The whole model is on trial, not only the parameter. A tiny p-value can arise from dependence between
+observations, a broken data pipeline or a wrong distribution.
+
+## Decisions and errors
+
+Choose a **significance level** $\alpha$ **before** seeing the data and reject $H_0$ when $p \le \alpha$.
+
+| | $H_0$ true | $H_0$ false |
+|---|---|---|
+| Reject $H_0$ | **Type I error** (rate $\alpha$) | Correct (**power**, $1-\beta$) |
+| Do not reject | Correct | **Type II error** (rate $\beta$) |
+
+The wording "do not reject" is deliberate. Failing to find evidence against the null is not evidence for
+it.
+
+$\alpha$ is a property of the procedure: among all situations where the null is true, you will raise a
+false alarm at most that often. The convention 0.05 is a habit, not a law. Choose it from the costs of the
+two errors: strict when a false alarm is expensive, looser when missing a real effect is worse.
+
+## Power
+
+**Power** is the probability of rejecting $H_0$ when a particular alternative is true. It depends on four
+things:
+
+- **effect size** $\delta$: bigger effects are easier to see;
+- **noise** $\sigma$: less is better;
+- **sample size** $n$: more is better;
+- **significance level** $\alpha$: stricter lowers power.
+
+For a two-sided $z$ test of a mean, approximately
+
+$$
+1 - \beta \approx \Phi\!\left(\frac{|\delta|\sqrt n}{\sigma} - z_{1-\alpha/2}\right).
+$$
+
+<Animation id="type1-type2-tradeoff" />
+
+With $\sigma = 10$, a shift of 3 and $n = 100$, the effect is 3 standard errors and power is about 85%. A
+one-sided test would have about 91% in the predicted direction.
+
+Solving for $n$:
+
+$$
+n \approx \frac{(z_{1-\alpha/2} + z_{1-\beta})^2 \sigma^2}{\delta^2}.
+$$
+
+For 80% power here, $n = 88$; for 90%, 117. Because $\delta$ is squared, **halving the effect quadruples
+the sample**.
+
+Plan power before collecting data, using the **smallest effect worth acting on**, not a hopeful guess.
+Computing "observed power" from the effect you found adds nothing: it is a restatement of the p-value.
+
+Underpowered studies have a second hazard: the results that do cross the threshold tend to **overestimate**
+the effect, because only unusually large estimates could pass.
+
+## Statistical versus practical significance
+
+Two pages with a million visitors each convert at 10.00% and 10.12%. The test gives $p \approx 0.005$. The
+effect is real by the usual standard and tiny. Conversely, a pilot with 20 users per group might show a
+large, valuable improvement with $p = 0.2$.
+
+Always report the **estimate and an interval**, then compare them with what would change a decision.
+
+| Interval for the lift (threshold to act: 3%) | Reading |
+|---|---|
+| (4%, 8%) | Clearly worthwhile |
+| (0.1%, 0.4%) | Real but too small |
+| (−2%, 9%) | Inconclusive |
+| (−0.5%, 0.5%) | Any effect is small |
+
+The first and last rows are decisive whatever the p-value; the third says to learn more.
+
+## Many tests
+
+Run 20 independent tests where nothing is going on, each at 0.05, and the chance of at least one
+"discovery" is $1 - 0.95^{20} \approx 64\%$. Searching metrics, segments or time windows multiplies
+opportunities.
+
+- **Bonferroni**: test each at $\alpha/m$. Controls the chance of any false positive, at a cost in power.
+- **False discovery rate** control (Benjamini–Hochberg): limit the expected share of false positives among
+  discoveries; covered in the inference modules.
+- **Pre-specify** a primary metric and treat the rest as exploratory.
+
+Even without multiplicity, base rates matter. Of 1,000 hypotheses with 100 real effects, tested with 80%
+power at 0.05, expect 80 true and 45 false positives: about **36%** of "significant" findings are false.
+
+## Ways to break a test
+
+- **Peeking and stopping** when significant raises the false-positive rate well above $\alpha$. Fix the
+  sample size, or use sequential methods designed for repeated looks.
+- **Choosing the direction** after seeing data turns a two-sided 0.05 into an effective 0.10.
+- **Trying analyses until one works** ("p-hacking"): outlier rules, subgroups, transformations.
+- **Ignoring dependence**: treating sessions from one user as independent understates standard errors.
+- **Wrong test**: unpaired methods on paired data waste power; paired methods on unpaired data are invalid.
+
+## Choosing sides
+
+A **one-sided** test puts the whole rejection region in one tail. It is legitimate only when the direction
+was fixed beforehand and an effect in the other direction would lead to the same decision as no effect.
+Otherwise use two sides.
+
+## Tests and intervals
+
+For matching procedures, a two-sided test at level $\alpha$ rejects the value $\mu_0$ exactly when $\mu_0$
+lies outside the $1-\alpha$ confidence interval. The interval therefore contains more information: every
+value that would not be rejected. The next module builds on this.
+
+## The interview angle
+
+*"What does p = 0.03 mean?"* Give the conditional definition, say what it is not, then add that it says
+nothing about the size of the effect and ask what the effect and interval were.
+
+*"Statistical versus practical significance?"* Detectability against magnitude; sample size can make
+anything detectable.
+
+*"How do alpha, power and sample size relate?"* Fix any three of $\alpha$, power, effect and $n$ (with the
+noise) and the fourth follows.
+
+Likely follow-ups:
+
+- *Your test is not significant; what now?* Check power and the interval; do not declare no effect.
+- *You ran 30 segments and one is significant?* Expected by chance; correct or replicate.
+
+## Summary
+
+- A test asks how unusual the data would be if the null model were true.
+- The p-value is not the probability of the null and not an effect size.
+- $\alpha$ controls false alarms; power depends on effect, noise, sample size and $\alpha$.
+- Non-significance is not proof of no effect.
+- Multiple looks and multiple comparisons inflate false positives.
+- Report estimates and intervals, and decide with practical thresholds.

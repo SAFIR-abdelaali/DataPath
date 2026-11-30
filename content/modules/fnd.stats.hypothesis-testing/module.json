@@ -1,0 +1,395 @@
+{
+  "moduleId": "fnd.stats.hypothesis-testing",
+  "status": "drafted",
+  "definitions": [
+    {
+      "term": "Null hypothesis",
+      "definition": "The hypothesis $H_0$ under which the distribution of the test statistic is computed, typically \"no effect\" or a default value.",
+      "plain": "The boring explanation that the data are given a chance to contradict.",
+      "related": [
+        "alternative hypothesis"
+      ]
+    },
+    {
+      "term": "Alternative hypothesis",
+      "definition": "The hypothesis $H_a$ against which $H_0$ is tested; it determines which outcomes count as extreme.",
+      "plain": "What you would conclude if the boring explanation fails.",
+      "related": [
+        "one-sided",
+        "two-sided"
+      ]
+    },
+    {
+      "term": "Test statistic",
+      "definition": "A function of the data chosen so that its distribution under the null is known and it tends to differ under the alternative.",
+      "plain": "One number that measures how far the data are from what the null predicts.",
+      "related": [
+        "null distribution"
+      ]
+    },
+    {
+      "term": "Null distribution",
+      "definition": "The sampling distribution of the test statistic when the null hypothesis is true.",
+      "plain": "The range of results chance alone would produce.",
+      "related": [
+        "p-value"
+      ]
+    },
+    {
+      "term": "p-value",
+      "definition": "The probability, computed under $H_0$ and its model assumptions, of a test statistic at least as extreme as the one observed.",
+      "plain": "How often a world with no effect would produce data this unusual or more so.",
+      "related": [
+        "significance level"
+      ]
+    },
+    {
+      "term": "Significance level",
+      "definition": "The threshold $\\alpha$ fixed in advance; the test rejects $H_0$ when $p \\le \\alpha$, so that the probability of rejecting a true null is at most $\\alpha$.",
+      "plain": "How often you are willing to raise a false alarm when nothing is going on.",
+      "related": [
+        "type I error"
+      ]
+    },
+    {
+      "term": "Type I and type II errors",
+      "definition": "Type I: rejecting a true null (rate $\\alpha$). Type II: failing to reject a false null (rate $\\beta$).",
+      "plain": "A false alarm, and a missed detection.",
+      "related": [
+        "power"
+      ]
+    },
+    {
+      "term": "Power",
+      "definition": "$1 - \\beta$: the probability of rejecting $H_0$ when a specified alternative is true.",
+      "plain": "The chance your study notices an effect of a given size if it is really there.",
+      "related": [
+        "sample size",
+        "effect size"
+      ]
+    },
+    {
+      "term": "Effect size",
+      "definition": "The magnitude of the difference or association, in the original units or standardized.",
+      "plain": "How big the thing is, separately from how sure you are.",
+      "related": [
+        "practical significance"
+      ]
+    },
+    {
+      "term": "Multiple testing",
+      "definition": "Carrying out many tests, which raises the chance that some are significant by chance unless the procedure accounts for it.",
+      "plain": "Buy enough tickets and one will win.",
+      "related": [
+        "Bonferroni",
+        "false discovery rate"
+      ]
+    }
+  ],
+  "formulas": [
+    {
+      "name": "One-sample z statistic",
+      "latex": "z = \\frac{\\bar x - \\mu_0}{\\sigma / \\sqrt{n}}",
+      "symbols": [
+        {
+          "symbol": "\\bar x",
+          "meaning": "sample mean"
+        },
+        {
+          "symbol": "\\mu_0",
+          "meaning": "mean under the null"
+        },
+        {
+          "symbol": "\\sigma",
+          "meaning": "known standard deviation"
+        },
+        {
+          "symbol": "n",
+          "meaning": "sample size"
+        }
+      ],
+      "intuition": "The distance from the null value measured in standard errors."
+    },
+    {
+      "name": "One-sample t statistic",
+      "latex": "t = \\frac{\\bar x - \\mu_0}{s / \\sqrt{n}}",
+      "symbols": [
+        {
+          "symbol": "s",
+          "meaning": "sample standard deviation"
+        }
+      ],
+      "intuition": "Same idea with the spread estimated; compare with a t distribution with n − 1 degrees of freedom."
+    },
+    {
+      "name": "Two-sided p-value from z",
+      "latex": "p = 2\\, P(Z \\ge |z|)",
+      "symbols": [
+        {
+          "symbol": "Z",
+          "meaning": "standard normal variable"
+        }
+      ],
+      "intuition": "Count both tails, because a surprise in either direction would have mattered."
+    },
+    {
+      "name": "Approximate power of a two-sided z test",
+      "latex": "1 - \\beta \\approx \\Phi\\!\\Big(\\frac{|\\delta|\\sqrt n}{\\sigma} - z_{1-\\alpha/2}\\Big)",
+      "symbols": [
+        {
+          "symbol": "\\delta",
+          "meaning": "true effect"
+        },
+        {
+          "symbol": "\\Phi",
+          "meaning": "standard normal CDF"
+        },
+        {
+          "symbol": "z_{1-\\alpha/2}",
+          "meaning": "critical value, 1.96 for α = 0.05"
+        }
+      ],
+      "intuition": "Power rises with the effect measured in standard errors."
+    },
+    {
+      "name": "Sample size for a mean",
+      "latex": "n \\approx \\frac{(z_{1-\\alpha/2} + z_{1-\\beta})^2 \\, \\sigma^2}{\\delta^2}",
+      "symbols": [
+        {
+          "symbol": "z_{1-\\beta}",
+          "meaning": "0.84 for 80% power"
+        },
+        {
+          "symbol": "\\delta",
+          "meaning": "smallest effect worth detecting"
+        }
+      ],
+      "intuition": "Halving the effect to detect quadruples the sample."
+    },
+    {
+      "name": "Bonferroni correction",
+      "latex": "\\alpha_{\\text{per test}} = \\frac{\\alpha}{m}",
+      "symbols": [
+        {
+          "symbol": "m",
+          "meaning": "number of tests"
+        }
+      ],
+      "intuition": "Share the false-alarm budget; the chance of any false alarm then stays at most α."
+    }
+  ],
+  "comparisons": [
+    {
+      "title": "Type I vs type II error",
+      "dimensions": [
+        "Happens when",
+        "Controlled by",
+        "Typical name",
+        "Reduced by"
+      ],
+      "items": [
+        {
+          "name": "Type I",
+          "values": [
+            "The null is true and is rejected",
+            "The significance level, chosen in advance",
+            "False positive",
+            "A stricter level"
+          ]
+        },
+        {
+          "name": "Type II",
+          "values": [
+            "The null is false and is not rejected",
+            "Sample size, effect size, noise and level",
+            "False negative",
+            "More data, less noise, a looser level"
+          ]
+        }
+      ],
+      "verdict": "At a fixed sample size, lowering one rate raises the other. More information is the way to lower both."
+    },
+    {
+      "title": "Statistical vs practical significance",
+      "dimensions": [
+        "Question answered",
+        "Depends on sample size",
+        "Judged with"
+      ],
+      "items": [
+        {
+          "name": "Statistical significance",
+          "values": [
+            "Would data like this be unusual if there were no effect?",
+            "Strongly",
+            "The p-value against a preset level"
+          ]
+        },
+        {
+          "name": "Practical significance",
+          "values": [
+            "Is the effect large enough to matter?",
+            "Not in itself",
+            "Effect size, interval, costs and benefits"
+          ]
+        }
+      ],
+      "verdict": "Report the estimate and its interval; decide with the smallest effect that would change a decision."
+    },
+    {
+      "title": "One-sided vs two-sided tests",
+      "dimensions": [
+        "Alternative",
+        "p-value",
+        "Appropriate when"
+      ],
+      "items": [
+        {
+          "name": "Two-sided",
+          "values": [
+            "Different in either direction",
+            "Both tails",
+            "A change either way would matter; the usual default"
+          ]
+        },
+        {
+          "name": "One-sided",
+          "values": [
+            "Greater (or less) only",
+            "One tail, half as large for a symmetric statistic in the predicted direction",
+            "The direction was fixed beforehand and the other direction would lead to the same action as no effect"
+          ]
+        }
+      ],
+      "verdict": "Choosing the side after seeing the data doubles the real false-positive rate."
+    }
+  ],
+  "workedExamples": [
+    {
+      "title": "A coin that landed heads 60 times",
+      "problem": "A coin gives 60 heads in 100 tosses. Test fairness.",
+      "solution": "$H_0$: $p = 0.5$; $H_a$: $p \\neq 0.5$. Under the null the count is Binomial(100, 0.5).\n\n$P(X \\ge 60) = 0.0284$, and by symmetry $P(X \\le 40)$ is the same, so $p = 0.057$.\n\nAt $\\alpha = 0.05$ we do not reject. That is **not** evidence that the coin is fair: a coin with $p = 0.55$ would often produce results like this too. A one-sided test would report 0.028, which is legitimate only if \"biased toward heads\" had been the sole question before tossing."
+    },
+    {
+      "title": "A mean with known spread",
+      "problem": "A process should average 100 with $\\sigma = 15$. A sample of 36 averages 105.",
+      "solution": "$\\mathrm{SE} = 15/6 = 2.5$, so $z = (105 - 100)/2.5 = 2.0$ and $p = 2\\,P(Z \\ge 2) \\approx 0.046$.\n\nReject at 0.05, not at 0.01. The estimated shift is 5 units, with a 95% interval of about 0.1 to 9.9: the data cannot yet say whether the shift is trivial or large."
+    },
+    {
+      "title": "Power and sample size",
+      "problem": "Noise has $\\sigma = 10$ and a shift of 3 would matter. With $n = 100$ and $\\alpha = 0.05$ two-sided, what is the power? What $n$ gives 80% and 90%?",
+      "solution": "Standard error $= 1$, so the effect is 3 standard errors. Power $\\approx \\Phi(3 - 1.96) = \\Phi(1.04) \\approx 0.85$. (One-sided: $\\Phi(3 - 1.645) \\approx 0.91$.)\n\nFor 80%: $n \\approx (1.96 + 0.84)^2 \\cdot 100/9 \\approx 87.2$, so 88. For 90%: $(1.96 + 1.28)^2 \\cdot 100/9 \\approx 116.8$, so 117."
+    },
+    {
+      "title": "Significant and negligible",
+      "problem": "Two versions of a page each get 1,000,000 visitors and convert at 10.00% and 10.12%.",
+      "solution": "The pooled rate is 10.06%, so the standard error of the difference is $\\sqrt{2 \\cdot 0.1006 \\cdot 0.8994 / 10^6} \\approx 0.000425$. $z = 0.0012/0.000425 \\approx 2.82$, $p \\approx 0.005$.\n\nThe difference is clearly detectable and small: 0.12 percentage points. Whether it is worth shipping depends on its value and cost, which the p-value does not contain."
+    },
+    {
+      "title": "Twenty metrics",
+      "problem": "A team checks 20 independent metrics with no real effect at the 0.05 level.",
+      "solution": "$P(\\text{at least one significant}) = 1 - 0.95^{20} \\approx 0.64$.\n\nA Bonferroni threshold of $0.05/20 = 0.0025$ keeps the chance of any false alarm at or below 5%, at the cost of power."
+    }
+  ],
+  "pitfalls": [
+    {
+      "title": "Reading p as the probability that the null is true",
+      "explanation": "The p-value is computed assuming the null; it cannot be the probability of that assumption. That would need a prior and Bayes' rule.",
+      "interviewerSignal": "The single most tested misconception."
+    },
+    {
+      "title": "Treating non-significance as proof of no effect",
+      "explanation": "A small study may lack the power to detect an important effect. Show the interval.",
+      "interviewerSignal": "Separates absence of evidence from evidence of absence."
+    },
+    {
+      "title": "Optional stopping",
+      "explanation": "Checking repeatedly and stopping when p dips below the level inflates the false-positive rate far above α unless the design accounts for it.",
+      "interviewerSignal": "Central to experiment questions."
+    },
+    {
+      "title": "Choosing tests or sides after seeing the data",
+      "explanation": "Forking analytic choices makes the nominal level meaningless. Plan the analysis, and report everything tried.",
+      "interviewerSignal": "Research integrity."
+    },
+    {
+      "title": "Ignoring the model assumptions",
+      "explanation": "A small p-value signals incompatibility with the whole model, including independence and the sampling procedure, not only with the null parameter value.",
+      "interviewerSignal": "Careful interpretation."
+    }
+  ],
+  "animations": [
+    {
+      "id": "null-distribution-pvalue",
+      "title": "Where the p-value comes from",
+      "teaches": "A p-value is the share of the null distribution at least as extreme as the observed result.",
+      "controls": [
+        "Slider: number of tosses",
+        "Slider: observed heads",
+        "Choose the alternative: two-sided, greater, less",
+        "Button: simulate experiments under the null"
+      ],
+      "frames": [
+        "Bars show how many heads a fair coin produces and how often.",
+        "The observed count is marked.",
+        "Bars at least as extreme in the direction of the alternative are shaded; their total is the p-value.",
+        "Simulated fair-coin experiments pile up on the same shape.",
+        "With more tosses, the same proportion of heads moves further into the tail."
+      ],
+      "takeaway": "The p-value speaks about data assuming the null, not about the null given the data.",
+      "reducedMotion": "Static null distribution with the shaded tail and the p-value printed."
+    },
+    {
+      "id": "type1-type2-tradeoff",
+      "title": "The two ways to be wrong",
+      "teaches": "For a fixed sample, moving the cut-off trades false alarms against missed effects; a larger sample or effect separates the two distributions.",
+      "controls": [
+        "Slider: true effect",
+        "Slider: sample size",
+        "Slider: significance level",
+        "Toggle: one-sided test"
+      ],
+      "frames": [
+        "One curve shows the test statistic if there is no effect, another if there is.",
+        "The cut-off divides the axis into reject and do not reject.",
+        "The tail of the no-effect curve beyond the cut-off is the type I error rate.",
+        "The part of the effect curve short of the cut-off is the type II error rate; the rest is power.",
+        "Increasing the sample pulls the curves apart."
+      ],
+      "takeaway": "Alpha is chosen; beta depends on the effect, the noise and the sample size.",
+      "reducedMotion": "Static pair of curves with the cut-off, both error areas and power listed."
+    }
+  ],
+  "furtherReading": [
+    {
+      "title": "MIT 18.05: Null Hypothesis Significance Testing I to III",
+      "url": "https://ocw.mit.edu/courses/18-05-introduction-to-probability-and-statistics-spring-2022/pages/classes-reading-and-in-class-materials/",
+      "sourceId": "src.mit-ocw-18-05"
+    },
+    {
+      "title": "NIST e-Handbook: What are statistical tests?",
+      "url": "https://www.itl.nist.gov/div898/handbook/prc/section1/prc13.htm",
+      "sourceId": "src.nist-handbook"
+    },
+    {
+      "title": "ASA Statement on Statistical Significance and P-Values",
+      "url": "https://www.amstat.org/asa/files/pdfs/P-ValueStatement.pdf",
+      "sourceId": "src.asa-pvalues"
+    }
+  ],
+  "sources": [
+    "src.mit-ocw-18-05",
+    "src.nist-handbook",
+    "src.asa-pvalues",
+    "src.openintro-stats"
+  ],
+  "versionNotes": [],
+  "needsReview": [
+    {
+      "claim": "Effects of optional stopping and post-hoc choice of sides, and the Bonferroni guarantee",
+      "reason": "Standard results not read in the opened sources for this module",
+      "raisedAt": "2026-11-30"
+    }
+  ],
+  "lastReviewedAt": "2026-11-30"
+}

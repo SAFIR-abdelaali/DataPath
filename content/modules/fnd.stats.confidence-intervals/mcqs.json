@@ -1,0 +1,380 @@
+[
+  {
+    "id": "fnd.stats.confidence-intervals.q01",
+    "moduleId": "fnd.stats.confidence-intervals",
+    "type": "single",
+    "stem": "What does a 95% confidence level describe?",
+    "options": [
+      {
+        "id": "a",
+        "text": "The share of the data that lies inside the interval",
+        "isCorrect": false,
+        "explanation": "The interval concerns a parameter, not individual observations."
+      },
+      {
+        "id": "b",
+        "text": "The probability that a repeat study gets the same estimate",
+        "isCorrect": false,
+        "explanation": "Estimates vary continuously from sample to sample."
+      },
+      {
+        "id": "c",
+        "text": "The share of repeated samples whose intervals would contain the true parameter",
+        "isCorrect": true,
+        "explanation": "Confidence is a property of the procedure."
+      },
+      {
+        "id": "d",
+        "text": "The probability that this particular interval contains the parameter",
+        "isCorrect": false,
+        "explanation": "In the frequentist view this interval either contains it or does not."
+      }
+    ],
+    "explanation": "The long-run success rate of the interval procedure.",
+    "difficulty": 1,
+    "tags": [
+      "interpretation"
+    ],
+    "estimatedSeconds": 30,
+    "sourceRefs": [
+      "src.nist-handbook",
+      "src.mit-ocw-18-05"
+    ]
+  },
+  {
+    "id": "fnd.stats.confidence-intervals.q02",
+    "moduleId": "fnd.stats.confidence-intervals",
+    "type": "single",
+    "stem": "What is the margin of error of a symmetric interval?",
+    "options": [
+      {
+        "id": "a",
+        "text": "The difference between the estimate and the truth",
+        "isCorrect": false,
+        "explanation": "That error is unknown."
+      },
+      {
+        "id": "b",
+        "text": "The whole width of the interval",
+        "isCorrect": false,
+        "explanation": "The margin is half the width."
+      },
+      {
+        "id": "c",
+        "text": "The standard deviation of the data",
+        "isCorrect": false,
+        "explanation": "That describes individual variation."
+      },
+      {
+        "id": "d",
+        "text": "The critical value times the standard error",
+        "isCorrect": true,
+        "explanation": "It is the amount added to and subtracted from the estimate."
+      }
+    ],
+    "explanation": "The critical value times the standard error: half the width.",
+    "difficulty": 1,
+    "tags": [
+      "margin"
+    ],
+    "estimatedSeconds": 20,
+    "sourceRefs": [
+      "src.nist-handbook",
+      "src.mit-ocw-18-05"
+    ]
+  },
+  {
+    "id": "fnd.stats.confidence-intervals.q03",
+    "moduleId": "fnd.stats.confidence-intervals",
+    "type": "single",
+    "stem": "$n = 100$, $\\bar x = 30$, $s = 10$. Which is closest to the 95% interval for the mean?",
+    "options": [
+      {
+        "id": "a",
+        "text": "$(29.8,\\ 30.2)$",
+        "isCorrect": false,
+        "explanation": "This divides the standard deviation by n instead of its square root."
+      },
+      {
+        "id": "b",
+        "text": "$(29.0,\\ 31.0)$",
+        "isCorrect": false,
+        "explanation": "That is one standard error, roughly a 68% interval."
+      },
+      {
+        "id": "c",
+        "text": "$(10.4,\\ 49.6)$",
+        "isCorrect": false,
+        "explanation": "This uses the standard deviation instead of the standard error."
+      },
+      {
+        "id": "d",
+        "text": "$(28.0,\\ 32.0)$",
+        "isCorrect": true,
+        "explanation": "The standard error is 1 and the margin about 2."
+      }
+    ],
+    "explanation": "$30 \\pm 1.98 \\times 1 \\approx (28.0, 32.0)$.",
+    "difficulty": 2,
+    "tags": [
+      "mean"
+    ],
+    "estimatedSeconds": 45,
+    "sourceRefs": [
+      "src.nist-handbook",
+      "src.mit-ocw-18-05"
+    ]
+  },
+  {
+    "id": "fnd.stats.confidence-intervals.q04",
+    "moduleId": "fnd.stats.confidence-intervals",
+    "type": "single",
+    "stem": "To halve the width of an interval for a mean, roughly what must happen to the sample size?",
+    "options": [
+      {
+        "id": "a",
+        "text": "Nothing, if the confidence level is raised",
+        "isCorrect": false,
+        "explanation": "Raising the level widens the interval."
+      },
+      {
+        "id": "b",
+        "text": "It must be about four times as large",
+        "isCorrect": true,
+        "explanation": "The square root of 4 is 2."
+      },
+      {
+        "id": "c",
+        "text": "It must be twice as large",
+        "isCorrect": false,
+        "explanation": "Doubling n narrows the interval by a factor of about 1.4."
+      },
+      {
+        "id": "d",
+        "text": "It must be half as large",
+        "isCorrect": false,
+        "explanation": "Less data widens the interval."
+      }
+    ],
+    "explanation": "Width is proportional to one over the square root of n.",
+    "difficulty": 2,
+    "tags": [
+      "root-n"
+    ],
+    "estimatedSeconds": 30,
+    "sourceRefs": [
+      "src.nist-handbook",
+      "src.mit-ocw-18-05"
+    ]
+  },
+  {
+    "id": "fnd.stats.confidence-intervals.q05",
+    "moduleId": "fnd.stats.confidence-intervals",
+    "type": "single",
+    "stem": "Raising the confidence level from 90% to 99% with the same data does what?",
+    "options": [
+      {
+        "id": "a",
+        "text": "Moves its centre",
+        "isCorrect": false,
+        "explanation": "The estimate is unchanged."
+      },
+      {
+        "id": "b",
+        "text": "Widens the interval",
+        "isCorrect": true,
+        "explanation": "Capturing the truth more often needs a larger range."
+      },
+      {
+        "id": "c",
+        "text": "Narrows the interval",
+        "isCorrect": false,
+        "explanation": "A narrower range would miss more often."
+      },
+      {
+        "id": "d",
+        "text": "Reduces the standard error",
+        "isCorrect": false,
+        "explanation": "The standard error depends on data and n, not on the chosen level."
+      }
+    ],
+    "explanation": "A larger critical value gives a wider interval.",
+    "difficulty": 2,
+    "tags": [
+      "level"
+    ],
+    "estimatedSeconds": 30,
+    "sourceRefs": [
+      "src.nist-handbook",
+      "src.mit-ocw-18-05"
+    ]
+  },
+  {
+    "id": "fnd.stats.confidence-intervals.q06",
+    "moduleId": "fnd.stats.confidence-intervals",
+    "type": "multi",
+    "stem": "Which statements about proportion intervals are correct?",
+    "options": [
+      {
+        "id": "a",
+        "text": "statsmodels uses the Wilson method by default",
+        "isCorrect": false,
+        "explanation": "Its default is the normal approximation."
+      },
+      {
+        "id": "b",
+        "text": "The Wald interval can extend below 0",
+        "isCorrect": true,
+        "explanation": "It subtracts a fixed margin without regard to the boundary."
+      },
+      {
+        "id": "c",
+        "text": "With zero successes the Wald interval has zero width",
+        "isCorrect": true,
+        "explanation": "The estimated standard error is zero."
+      },
+      {
+        "id": "d",
+        "text": "The Wilson interval's limits stay between 0 and 1",
+        "isCorrect": true,
+        "explanation": "It is derived by inverting a test about p."
+      }
+    ],
+    "explanation": "The Wald interval breaks near the boundaries; Wilson respects them.",
+    "difficulty": 3,
+    "tags": [
+      "proportion"
+    ],
+    "estimatedSeconds": 75,
+    "sourceRefs": [
+      "src.nist-handbook",
+      "src.statsmodels-docs"
+    ]
+  },
+  {
+    "id": "fnd.stats.confidence-intervals.q07",
+    "moduleId": "fnd.stats.confidence-intervals",
+    "type": "single",
+    "stem": "A 95% interval for the difference in means (new minus old) is (−0.4, 2.6). Which is correct?",
+    "options": [
+      {
+        "id": "a",
+        "text": "95% of individual differences lie in this range",
+        "isCorrect": false,
+        "explanation": "The interval is about the difference of means."
+      },
+      {
+        "id": "b",
+        "text": "The two means are equal",
+        "isCorrect": false,
+        "explanation": "Zero is one compatible value among many."
+      },
+      {
+        "id": "c",
+        "text": "The difference is significant because most of the interval is positive",
+        "isCorrect": false,
+        "explanation": "The matching test depends on whether zero is inside."
+      },
+      {
+        "id": "d",
+        "text": "No difference is not rejected at the 5% level, and gains up to about 2.6 remain compatible with the data",
+        "isCorrect": true,
+        "explanation": "The interval collects the values a matching test would not reject."
+      }
+    ],
+    "explanation": "Zero is inside, so a two-sided test at 5% would not reject no difference; positive differences up to 2.6 remain compatible.",
+    "difficulty": 3,
+    "tags": [
+      "duality"
+    ],
+    "estimatedSeconds": 60,
+    "sourceRefs": [
+      "src.nist-handbook",
+      "src.mit-ocw-18-05"
+    ]
+  },
+  {
+    "id": "fnd.stats.confidence-intervals.q08",
+    "moduleId": "fnd.stats.confidence-intervals",
+    "type": "single",
+    "stem": "Two independent groups have 95% intervals for their means that overlap slightly. What can be concluded about the difference?",
+    "options": [
+      {
+        "id": "a",
+        "text": "The intervals were computed incorrectly",
+        "isCorrect": false,
+        "explanation": "Overlap is perfectly normal."
+      },
+      {
+        "id": "b",
+        "text": "The difference is significant",
+        "isCorrect": false,
+        "explanation": "Overlap certainly does not establish significance either."
+      },
+      {
+        "id": "c",
+        "text": "Nothing definite: compute an interval for the difference, which may exclude zero despite the overlap",
+        "isCorrect": true,
+        "explanation": "The standard error of a difference is smaller than the sum of the two margins."
+      },
+      {
+        "id": "d",
+        "text": "The difference is not significant",
+        "isCorrect": false,
+        "explanation": "This is the common error; overlapping intervals can accompany a significant difference."
+      }
+    ],
+    "explanation": "Overlap does not settle it; the interval for the difference may still exclude zero.",
+    "difficulty": 4,
+    "tags": [
+      "overlap"
+    ],
+    "estimatedSeconds": 75,
+    "sourceRefs": [
+      "src.nist-handbook",
+      "src.mit-ocw-18-05"
+    ]
+  },
+  {
+    "id": "fnd.stats.confidence-intervals.q09",
+    "moduleId": "fnd.stats.confidence-intervals",
+    "type": "single",
+    "stem": "A survey of volunteers yields a very narrow 95% interval. A sceptic says it is still unreliable. Who is right?",
+    "options": [
+      {
+        "id": "a",
+        "text": "The sceptic: the interval measures sampling variability under the model and ignores selection bias",
+        "isCorrect": true,
+        "explanation": "A narrow interval around a biased estimate can miss the truth almost always."
+      },
+      {
+        "id": "b",
+        "text": "The surveyor, provided the sample exceeds a few thousand",
+        "isCorrect": false,
+        "explanation": "Size reduces random error and leaves the bias."
+      },
+      {
+        "id": "c",
+        "text": "The surveyor: a narrow interval proves the estimate is accurate",
+        "isCorrect": false,
+        "explanation": "Precision is not accuracy."
+      },
+      {
+        "id": "d",
+        "text": "Neither, since intervals cannot be computed from volunteers",
+        "isCorrect": false,
+        "explanation": "They can be computed; their interpretation is what fails."
+      }
+    ],
+    "explanation": "The width reflects random error only; self-selection can shift the estimate far from the truth while keeping the interval narrow.",
+    "difficulty": 5,
+    "tags": [
+      "bias"
+    ],
+    "estimatedSeconds": 90,
+    "sourceRefs": [
+      "src.nist-handbook",
+      "src.mit-ocw-18-05"
+    ]
+  }
+]

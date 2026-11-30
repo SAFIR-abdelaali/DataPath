@@ -1,0 +1,389 @@
+{
+  "moduleId": "fnd.stats.confidence-intervals",
+  "status": "drafted",
+  "definitions": [
+    {
+      "term": "Confidence interval",
+      "definition": "A random interval computed from data by a procedure that contains the true parameter with probability at least (or approximately) $1 - \\alpha$ over repeated sampling, whatever the parameter's value.",
+      "plain": "A range produced by a method that captures the truth in a stated share of studies.",
+      "related": [
+        "coverage",
+        "confidence level"
+      ]
+    },
+    {
+      "term": "Confidence level",
+      "definition": "The long-run coverage $1 - \\alpha$ that the procedure is designed to achieve, such as 95%.",
+      "plain": "How often the method succeeds, not how likely this one interval is.",
+      "related": [
+        "coverage"
+      ]
+    },
+    {
+      "term": "Coverage probability",
+      "definition": "The actual probability that the interval procedure contains the true parameter; it can differ from the nominal level when assumptions or approximations fail.",
+      "plain": "The success rate you really get.",
+      "related": [
+        "nominal level"
+      ]
+    },
+    {
+      "term": "Margin of error",
+      "definition": "Half the width of a symmetric interval: the critical value times the standard error.",
+      "plain": "The plus-or-minus.",
+      "related": [
+        "standard error"
+      ]
+    },
+    {
+      "term": "Critical value",
+      "definition": "The quantile of the reference distribution that leaves $\\alpha/2$ in each tail, such as $z_{0.975} = 1.96$.",
+      "plain": "How many standard errors wide each side is.",
+      "related": [
+        "t distribution"
+      ]
+    },
+    {
+      "term": "Pivot",
+      "definition": "A function of the data and the parameter whose distribution does not depend on unknown quantities, used to construct intervals.",
+      "plain": "A quantity with a known distribution that can be turned around to bound the parameter.",
+      "related": [
+        "t statistic"
+      ]
+    },
+    {
+      "term": "Wald interval",
+      "definition": "An interval of the form estimate plus or minus a critical value times the estimated standard error.",
+      "plain": "The simple textbook plus-or-minus.",
+      "related": [
+        "Wilson interval"
+      ]
+    },
+    {
+      "term": "Wilson score interval",
+      "definition": "An interval for a proportion obtained by keeping all values p that a score test would not reject; it stays within 0 and 1 and behaves well for small counts.",
+      "plain": "A better proportion interval, centred slightly toward one half.",
+      "related": [
+        "proportion"
+      ]
+    },
+    {
+      "term": "Credible interval",
+      "definition": "A Bayesian interval containing a stated posterior probability for the parameter, given a prior and the model.",
+      "plain": "A range you may call probable, provided you accept a prior.",
+      "related": [
+        "posterior"
+      ]
+    }
+  ],
+  "formulas": [
+    {
+      "name": "Interval for a mean, spread known",
+      "latex": "\\bar x \\pm z_{1-\\alpha/2} \\frac{\\sigma}{\\sqrt n}",
+      "symbols": [
+        {
+          "symbol": "z_{1-\\alpha/2}",
+          "meaning": "1.96 for 95%"
+        },
+        {
+          "symbol": "\\sigma",
+          "meaning": "known standard deviation"
+        }
+      ],
+      "intuition": "Estimate plus or minus a number of standard errors."
+    },
+    {
+      "name": "t interval for a mean",
+      "latex": "\\bar x \\pm t_{n-1,\\,1-\\alpha/2} \\frac{s}{\\sqrt n}",
+      "symbols": [
+        {
+          "symbol": "t_{n-1}",
+          "meaning": "critical value with n − 1 degrees of freedom"
+        },
+        {
+          "symbol": "s",
+          "meaning": "sample standard deviation"
+        }
+      ],
+      "intuition": "Slightly wider than the z interval to pay for estimating the spread."
+    },
+    {
+      "name": "Wald interval for a proportion",
+      "latex": "\\hat p \\pm z \\sqrt{\\frac{\\hat p (1 - \\hat p)}{n}}",
+      "symbols": [
+        {
+          "symbol": "\\hat p",
+          "meaning": "observed proportion"
+        }
+      ],
+      "intuition": "Simple, and unreliable for small samples or proportions near 0 or 1."
+    },
+    {
+      "name": "Wilson score interval",
+      "latex": "\\frac{\\hat p + \\frac{z^2}{2n} \\pm z \\sqrt{\\frac{\\hat p(1-\\hat p)}{n} + \\frac{z^2}{4n^2}}}{1 + \\frac{z^2}{n}}",
+      "symbols": [
+        {
+          "symbol": "z",
+          "meaning": "critical value"
+        },
+        {
+          "symbol": "n",
+          "meaning": "number of trials"
+        }
+      ],
+      "intuition": "The centre is pulled toward one half and the limits never leave the unit interval."
+    },
+    {
+      "name": "Difference of two means",
+      "latex": "(\\bar x_1 - \\bar x_2) \\pm z \\sqrt{\\frac{s_1^2}{n_1} + \\frac{s_2^2}{n_2}}",
+      "symbols": [
+        {
+          "symbol": "s_1, s_2",
+          "meaning": "sample standard deviations of independent groups"
+        }
+      ],
+      "intuition": "Variances of independent estimates add; use a t critical value for small groups."
+    },
+    {
+      "name": "Sample size for a proportion margin",
+      "latex": "n \\ge \\frac{z^2\\, p(1-p)}{m^2}",
+      "symbols": [
+        {
+          "symbol": "m",
+          "meaning": "target margin of error"
+        },
+        {
+          "symbol": "p",
+          "meaning": "guessed proportion; 0.5 is the worst case"
+        }
+      ],
+      "intuition": "Margin shrinks with the square root of n."
+    }
+  ],
+  "comparisons": [
+    {
+      "title": "Confidence interval vs credible interval",
+      "dimensions": [
+        "Probability refers to",
+        "Needs a prior",
+        "Parameter treated as",
+        "May say 95% chance the parameter is inside"
+      ],
+      "items": [
+        {
+          "name": "Confidence interval",
+          "values": [
+            "The procedure over repeated samples",
+            "No",
+            "Fixed and unknown",
+            "No"
+          ]
+        },
+        {
+          "name": "Credible interval",
+          "values": [
+            "The parameter given the observed data",
+            "Yes",
+            "Uncertain, with a distribution",
+            "Yes, under the prior and model"
+          ]
+        }
+      ],
+      "verdict": "They answer different questions. They can nearly coincide with much data and a weak prior."
+    },
+    {
+      "title": "Wald vs Wilson vs exact binomial",
+      "dimensions": [
+        "Behaviour near 0 or 1",
+        "Coverage at small n",
+        "Complexity"
+      ],
+      "items": [
+        {
+          "name": "Wald",
+          "values": [
+            "Can leave 0 to 1 or collapse to a point",
+            "Often well below nominal",
+            "Very simple"
+          ]
+        },
+        {
+          "name": "Wilson",
+          "values": [
+            "Stays inside 0 to 1",
+            "Usually close to nominal",
+            "Simple formula"
+          ]
+        },
+        {
+          "name": "Exact (Clopper–Pearson)",
+          "values": [
+            "Stays inside 0 to 1",
+            "At least nominal, often conservative",
+            "Needs Beta quantiles"
+          ]
+        }
+      ],
+      "verdict": "Prefer Wilson as a default for a proportion; use an exact interval when coverage must not fall short."
+    },
+    {
+      "title": "z vs t interval",
+      "dimensions": [
+        "Spread",
+        "Critical value at 95%",
+        "When they agree"
+      ],
+      "items": [
+        {
+          "name": "z",
+          "values": [
+            "Known",
+            "1.96",
+            "Large samples"
+          ]
+        },
+        {
+          "name": "t",
+          "values": [
+            "Estimated from the sample",
+            "Larger than 1.96, 2.26 with 10 observations",
+            "Large samples"
+          ]
+        }
+      ],
+      "verdict": "Use t whenever the standard deviation comes from the data; the cost vanishes as n grows."
+    }
+  ],
+  "workedExamples": [
+    {
+      "title": "A mean",
+      "problem": "A sample of 64 has mean 52 and standard deviation 12. Give a 95% interval.",
+      "solution": "$\\mathrm{SE} = 12/8 = 1.5$. With 63 degrees of freedom the critical value is about 2.00, so the margin is about 3.0: **(49.0, 55.0)**.\n\nUsing 1.96 would give (49.1, 54.9), almost the same at this size."
+    },
+    {
+      "title": "A small sample",
+      "problem": "$n = 10$, mean 20, $s = 4$.",
+      "solution": "$\\mathrm{SE} = 4/\\sqrt{10} = 1.265$. The $t$ critical value with 9 degrees of freedom is 2.262: margin 2.86, interval **(17.14, 22.86)**.\n\nUsing 1.96 would give a margin of 2.48 and overstate the precision. The t interval also assumes the data are roughly normal at such a small size."
+    },
+    {
+      "title": "A proportion two ways",
+      "problem": "8 of 50 users clicked. Compute Wald and Wilson 95% intervals.",
+      "solution": "$\\hat p = 0.16$.\n\nWald: $\\mathrm{SE} = \\sqrt{0.16 \\cdot 0.84/50} = 0.0518$, interval $0.16 \\pm 0.102 = (0.058,\\ 0.262)$.\n\nWilson: with $z^2 = 3.8416$, the denominator is $1.0768$, the centre $0.184$ and the half-width $0.101$, giving $(0.083,\\ 0.285)$. It sits higher, away from zero."
+    },
+    {
+      "title": "Zero successes",
+      "problem": "No failures occurred in 30 trials.",
+      "solution": "Wald gives $0 \\pm 0$: certainty from 30 trials, which is absurd.\n\nWilson gives $(0,\\ 0.114)$. A handy approximation, the **rule of three**, puts the 95% upper bound near $3/n = 0.10$."
+    },
+    {
+      "title": "Planning a poll",
+      "problem": "What sample gives a margin of 3 percentage points at 95% for a proportion?",
+      "solution": "Worst case $p = 0.5$: $n \\ge 1.96^2 \\cdot 0.25 / 0.03^2 = 1067.1$, so **1,068**. Halving the margin to 1.5 points needs about 4,269."
+    },
+    {
+      "title": "Overlapping intervals",
+      "problem": "Two independent estimates are 0 and 3, each with standard error 1.",
+      "solution": "Their 95% intervals are $(-1.96, 1.96)$ and $(1.04, 4.96)$, which overlap. Yet the difference has standard error $\\sqrt2 = 1.41$, $z = 2.12$, $p \\approx 0.034$. Judge a difference with an interval **for the difference**."
+    }
+  ],
+  "pitfalls": [
+    {
+      "title": "Saying there is a 95% probability the parameter is in this interval",
+      "explanation": "In the frequentist framework the parameter is fixed and this interval either contains it or not. The 95% describes the procedure.",
+      "interviewerSignal": "The classic question."
+    },
+    {
+      "title": "Reading the interval as the range of individual values",
+      "explanation": "It concerns the parameter, such as the mean. Individual observations vary far more; that is a prediction interval.",
+      "interviewerSignal": "Frequently confused."
+    },
+    {
+      "title": "Using overlap of two intervals as a test",
+      "explanation": "Intervals can overlap while the difference is significant.",
+      "interviewerSignal": "A subtle practical error."
+    },
+    {
+      "title": "Trusting the interval when the data are biased or dependent",
+      "explanation": "The width reflects random sampling error under the model, not selection bias or ignored correlation.",
+      "interviewerSignal": "Judgment about assumptions."
+    },
+    {
+      "title": "Using the Wald proportion interval for rare events",
+      "explanation": "Its coverage can be far below the stated level and it can include negative values.",
+      "interviewerSignal": "Technical care."
+    }
+  ],
+  "animations": [
+    {
+      "id": "ci-coverage-rain",
+      "title": "Intervals raining on the truth",
+      "teaches": "A 95% procedure captures the fixed true value in about 95 of 100 repeated samples; any single interval either does or does not.",
+      "controls": [
+        "Choose the method: z with known spread, t, Wald proportion, Wilson proportion",
+        "Slider: sample size",
+        "Slider: confidence level",
+        "Slider: true proportion (proportion methods)",
+        "Button: draw more samples"
+      ],
+      "frames": [
+        "A vertical line marks the true value.",
+        "Each new sample drops one interval across the chart.",
+        "Intervals that miss the line are marked with a different color and symbol.",
+        "A running tally shows the share that cover.",
+        "With a rare proportion and a small sample, the simple method covers far less often than it claims."
+      ],
+      "takeaway": "Confidence is a property of the method, measured over many samples.",
+      "reducedMotion": "A static column of intervals with the true value, misses marked and the coverage share printed."
+    }
+  ],
+  "furtherReading": [
+    {
+      "title": "NIST e-Handbook: What are confidence intervals?",
+      "url": "https://www.itl.nist.gov/div898/handbook/prc/section1/prc14.htm",
+      "sourceId": "src.nist-handbook"
+    },
+    {
+      "title": "NIST e-Handbook: Confidence intervals for a proportion",
+      "url": "https://www.itl.nist.gov/div898/handbook/prc/section2/prc241.htm",
+      "sourceId": "src.nist-handbook"
+    },
+    {
+      "title": "MIT 18.05: Confidence intervals, three views",
+      "url": "https://ocw.mit.edu/courses/18-05-introduction-to-probability-and-statistics-spring-2022/pages/classes-reading-and-in-class-materials/",
+      "sourceId": "src.mit-ocw-18-05"
+    },
+    {
+      "title": "statsmodels: proportion_confint",
+      "url": "https://www.statsmodels.org/stable/generated/statsmodels.stats.proportion.proportion_confint.html",
+      "sourceId": "src.statsmodels-docs"
+    }
+  ],
+  "sources": [
+    "src.nist-handbook",
+    "src.mit-ocw-18-05",
+    "src.statsmodels-docs",
+    "src.openintro-stats"
+  ],
+  "versionNotes": [
+    {
+      "tool": "statsmodels",
+      "version": "0.15.0",
+      "checkedAt": "2026-11-30",
+      "note": "proportion_confint defaults to method='normal' (Wald); 'wilson', 'beta' (Clopper–Pearson), 'agresti_coull', 'jeffreys' and 'binom_test' are also offered."
+    },
+    {
+      "tool": "SciPy",
+      "version": "1.18.0",
+      "checkedAt": "2026-11-30",
+      "note": "binomtest(...).proportion_ci defaults to the exact method."
+    }
+  ],
+  "needsReview": [
+    {
+      "claim": "Coverage behaviour of Wald and Clopper–Pearson intervals at small samples and the rule of three",
+      "reason": "NIST and statsmodels pages confirm the methods exist and the Wilson formula; the coverage comparisons were not read in an opened source",
+      "raisedAt": "2026-11-30"
+    }
+  ],
+  "lastReviewedAt": "2026-11-30"
+}

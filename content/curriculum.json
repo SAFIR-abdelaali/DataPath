@@ -433,7 +433,7 @@
       ],
       "models": [],
       "batch": 3,
-      "status": "planned"
+      "status": "drafted"
     },
     {
       "id": "fnd.stats.descriptive",
@@ -634,7 +634,7 @@
       ],
       "models": [],
       "batch": 3,
-      "status": "planned"
+      "status": "drafted"
     },
     {
       "id": "fnd.stats.hypothesis-testing",
@@ -663,7 +663,7 @@
       ],
       "models": [],
       "batch": 3,
-      "status": "planned"
+      "status": "drafted"
     },
     {
       "id": "fnd.stats.confidence-intervals",
@@ -691,7 +691,7 @@
       ],
       "models": [],
       "batch": 3,
-      "status": "planned"
+      "status": "drafted"
     },
     {
       "id": "fnd.data.types-measurement",

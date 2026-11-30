@@ -1,0 +1,395 @@
+{
+  "moduleId": "fnd.math.information-theory",
+  "status": "drafted",
+  "definitions": [
+    {
+      "term": "Surprisal (self-information)",
+      "definition": "$-\\log p(x)$, the information gained from observing an outcome of probability $p(x)$.",
+      "plain": "Rare events are more surprising and tell you more.",
+      "related": [
+        "entropy",
+        "bit"
+      ]
+    },
+    {
+      "term": "Entropy",
+      "definition": "$H(X) = -\\sum_x p(x) \\log p(x)$, the expected surprisal; with base-2 logarithms it is measured in bits.",
+      "plain": "The average amount of uncertainty about the outcome.",
+      "related": [
+        "surprisal",
+        "impurity"
+      ]
+    },
+    {
+      "term": "Cross-entropy",
+      "definition": "$H(p, q) = -\\sum_x p(x) \\log q(x)$: the average surprisal when outcomes follow $p$ but are scored with $q$.",
+      "plain": "The cost of predicting with the wrong probabilities.",
+      "related": [
+        "log loss",
+        "KL divergence"
+      ]
+    },
+    {
+      "term": "Kullback–Leibler divergence",
+      "definition": "$D_{KL}(p \\,\\|\\, q) = \\sum_x p(x) \\log \\dfrac{p(x)}{q(x)} \\ge 0$, equal to zero only when $p = q$; it is not symmetric.",
+      "plain": "The extra surprise paid for believing q when the truth is p.",
+      "related": [
+        "relative entropy",
+        "cross-entropy"
+      ]
+    },
+    {
+      "term": "Joint and conditional entropy",
+      "definition": "$H(X, Y)$ is the entropy of the pair; $H(Y \\mid X) = H(X, Y) - H(X)$ is the uncertainty left about $Y$ once $X$ is known.",
+      "plain": "Uncertainty about both together, and about one after seeing the other.",
+      "related": [
+        "mutual information"
+      ]
+    },
+    {
+      "term": "Mutual information",
+      "definition": "$I(X;Y) = H(Y) - H(Y \\mid X) = D_{KL}\\big(p(x,y) \\,\\|\\, p(x)p(y)\\big)$; non-negative, symmetric and zero exactly when $X$ and $Y$ are independent.",
+      "plain": "How much knowing one variable reduces uncertainty about the other.",
+      "related": [
+        "dependence",
+        "information gain"
+      ]
+    },
+    {
+      "term": "Information gain",
+      "definition": "The reduction in label entropy from splitting a dataset on a feature: the parent's entropy minus the size-weighted entropy of the children.",
+      "plain": "How much a question in a decision tree clears things up.",
+      "related": [
+        "decision tree",
+        "Gini impurity"
+      ]
+    },
+    {
+      "term": "Log loss",
+      "definition": "The average negative log probability that a model assigns to the true labels; the cross-entropy between observed labels and predictions.",
+      "plain": "A score that punishes confident wrong predictions heavily.",
+      "related": [
+        "cross-entropy",
+        "maximum likelihood"
+      ]
+    }
+  ],
+  "formulas": [
+    {
+      "name": "Entropy",
+      "latex": "H(X) = -\\sum_{x} p(x) \\log_2 p(x)",
+      "symbols": [
+        {
+          "symbol": "p(x)",
+          "meaning": "probability of outcome x"
+        },
+        {
+          "symbol": "\\log_2",
+          "meaning": "base two, giving bits"
+        }
+      ],
+      "intuition": "Maximum, log2 of K, when all K outcomes are equally likely; zero when one is certain."
+    },
+    {
+      "name": "Cross-entropy decomposition",
+      "latex": "H(p, q) = H(p) + D_{KL}(p \\,\\|\\, q)",
+      "symbols": [
+        {
+          "symbol": "p",
+          "meaning": "true distribution"
+        },
+        {
+          "symbol": "q",
+          "meaning": "predicted distribution"
+        }
+      ],
+      "intuition": "The part you cannot remove plus the penalty for being wrong."
+    },
+    {
+      "name": "KL divergence",
+      "latex": "D_{KL}(p \\,\\|\\, q) = \\sum_x p(x) \\log \\frac{p(x)}{q(x)}",
+      "symbols": [
+        {
+          "symbol": "p(x)/q(x)",
+          "meaning": "how much more likely p makes x than q does"
+        }
+      ],
+      "intuition": "Weighted by p: mistakes where p puts mass are what count."
+    },
+    {
+      "name": "Binary cross-entropy",
+      "latex": "\\ell = -\\big[\\, y \\log \\hat p + (1 - y) \\log(1 - \\hat p) \\,\\big]",
+      "symbols": [
+        {
+          "symbol": "y",
+          "meaning": "true label, 0 or 1"
+        },
+        {
+          "symbol": "\\hat p",
+          "meaning": "predicted probability of class 1"
+        }
+      ],
+      "intuition": "Only the probability given to what actually happened is scored."
+    },
+    {
+      "name": "Mutual information",
+      "latex": "I(X; Y) = H(X) + H(Y) - H(X, Y)",
+      "symbols": [
+        {
+          "symbol": "H(X,Y)",
+          "meaning": "joint entropy"
+        }
+      ],
+      "intuition": "The overlap between the two uncertainties."
+    }
+  ],
+  "comparisons": [
+    {
+      "title": "Entropy vs cross-entropy vs KL divergence",
+      "dimensions": [
+        "Needs",
+        "Minimum",
+        "Meaning"
+      ],
+      "items": [
+        {
+          "name": "Entropy",
+          "values": [
+            "One distribution p",
+            "0, for a certain outcome",
+            "Irreducible average surprise"
+          ]
+        },
+        {
+          "name": "Cross-entropy",
+          "values": [
+            "Truth p and model q",
+            "H(p), when q equals p",
+            "Average surprise when using q"
+          ]
+        },
+        {
+          "name": "KL divergence",
+          "values": [
+            "Truth p and model q",
+            "0, when q equals p",
+            "Excess surprise caused by the mismatch"
+          ]
+        }
+      ],
+      "verdict": "Minimizing cross-entropy over a model q is the same as minimizing KL divergence from the data distribution, because the entropy term does not depend on q."
+    },
+    {
+      "title": "Forward vs reverse KL",
+      "dimensions": [
+        "Averaged over",
+        "Punishes heavily",
+        "Typical fitted shape when q is simpler than p"
+      ],
+      "items": [
+        {
+          "name": "KL(p‖q), forward",
+          "values": [
+            "p",
+            "q near zero where p has mass",
+            "Broad: covers all modes"
+          ]
+        },
+        {
+          "name": "KL(q‖p), reverse",
+          "values": [
+            "q",
+            "q with mass where p is near zero",
+            "Narrow: settles on one mode"
+          ]
+        }
+      ],
+      "verdict": "Direction changes what the approximation sacrifices. Maximum likelihood corresponds to the forward direction; common variational inference uses the reverse."
+    },
+    {
+      "title": "Entropy vs Gini impurity",
+      "dimensions": [
+        "Formula",
+        "Maximum for two classes",
+        "Logarithm needed"
+      ],
+      "items": [
+        {
+          "name": "Entropy",
+          "values": [
+            "Minus the sum of p log p",
+            "1 bit",
+            "Yes"
+          ]
+        },
+        {
+          "name": "Gini",
+          "values": [
+            "One minus the sum of p squared",
+            "0.5",
+            "No"
+          ]
+        }
+      ],
+      "verdict": "Both are zero for a pure node and largest at an even split, and usually pick similar splits."
+    },
+    {
+      "title": "Mutual information vs correlation",
+      "dimensions": [
+        "Detects",
+        "Range",
+        "Sign"
+      ],
+      "items": [
+        {
+          "name": "Mutual information",
+          "values": [
+            "Any form of dependence",
+            "Zero upwards",
+            "None"
+          ]
+        },
+        {
+          "name": "Pearson correlation",
+          "values": [
+            "Linear association",
+            "-1 to 1",
+            "Direction of the linear trend"
+          ]
+        }
+      ],
+      "verdict": "Zero mutual information means independence; zero correlation does not. Mutual information is harder to estimate from continuous data."
+    }
+  ],
+  "workedExamples": [
+    {
+      "title": "Entropy of a skewed source",
+      "problem": "Four symbols occur with probabilities $1/2, 1/4, 1/8, 1/8$. Find the entropy.",
+      "solution": "Surprisals are 1, 2, 3 and 3 bits. The expected value is $\\tfrac12(1) + \\tfrac14(2) + \\tfrac18(3) + \\tfrac18(3) = 1.75$ bits.\n\nA code using words 0, 10, 110, 111 achieves exactly this average length, while two bits per symbol would waste a quarter bit. Four equally likely symbols would need the full 2 bits."
+    },
+    {
+      "title": "Asymmetry of KL",
+      "problem": "$p = (0.5, 0.5)$ and $q = (0.9, 0.1)$. Compute both divergences in bits and the cross-entropy $H(p,q)$.",
+      "solution": "$D_{KL}(p\\|q) = 0.5 \\log_2\\tfrac{0.5}{0.9} + 0.5 \\log_2 \\tfrac{0.5}{0.1} = -0.424 + 1.161 = 0.737$.\n\n$D_{KL}(q\\|p) = 0.9 \\log_2 1.8 + 0.1 \\log_2 0.2 = 0.763 - 0.232 = 0.531$.\n\n$H(p,q) = H(p) + D_{KL}(p\\|q) = 1 + 0.737 = 1.737$ bits."
+    },
+    {
+      "title": "Log loss for one example",
+      "problem": "The true class gets predicted probability 0.7 from model A and 0.01 from model B. Compare their losses.",
+      "solution": "Model A: $-\\ln 0.7 \\approx 0.357$ nats. Model B: $-\\ln 0.01 \\approx 4.605$ nats, about thirteen times larger. A prediction of exactly 0 for the true class would give an infinite loss, which is why probabilities are clipped."
+    },
+    {
+      "title": "Information gain of a split",
+      "problem": "A node has 10 positives and 10 negatives. A split sends 8 positives and 2 negatives left, and the rest right.",
+      "solution": "Parent entropy: 1 bit. Each child has proportions $0.8, 0.2$, entropy $\\approx 0.722$. Weighted child entropy is $0.722$, so the gain is $1 - 0.722 = 0.278$ bits.\n\nThis equals the mutual information between the feature and the label in this sample, whose joint probabilities are $0.4, 0.1, 0.1, 0.4$."
+    }
+  ],
+  "pitfalls": [
+    {
+      "title": "Treating KL as a distance",
+      "explanation": "It is not symmetric and does not satisfy the triangle inequality.",
+      "interviewerSignal": "A very common probe."
+    },
+    {
+      "title": "Forgetting where KL is infinite",
+      "explanation": "If q gives zero probability to something p allows, the forward divergence is infinite. Smoothing or clipping is needed in practice.",
+      "interviewerSignal": "Shows hands-on awareness."
+    },
+    {
+      "title": "Mixing logarithm bases",
+      "explanation": "Bits use base 2 and nats use the natural logarithm; they differ by a constant factor of about 0.693. Libraries often default to nats.",
+      "interviewerSignal": "Catches silent scale mistakes."
+    },
+    {
+      "title": "Reading information gain as always favouring good features",
+      "explanation": "Features with many distinct values, such as an identifier, can show high gain by splitting the training data into pure fragments.",
+      "interviewerSignal": "A classic decision-tree trap."
+    },
+    {
+      "title": "Estimating mutual information naively from small samples",
+      "explanation": "Plug-in estimates are biased upwards: unrelated variables look dependent when there are many categories and few rows.",
+      "interviewerSignal": "Careful use of the measure."
+    }
+  ],
+  "animations": [
+    {
+      "id": "entropy-bits",
+      "title": "Uncertainty, counted in bits",
+      "teaches": "Entropy is the average surprise: highest when outcomes are equally likely, zero when one is certain.",
+      "controls": [
+        "Sliders: weight of each outcome",
+        "Choose the number of outcomes",
+        "Presets: even, skewed, certain"
+      ],
+      "frames": [
+        "Bars show the probability of each outcome.",
+        "Next to each, a bar shows its surprise in bits, long for rare outcomes.",
+        "Multiplying the two and adding gives the entropy.",
+        "Even probabilities give the highest entropy for that number of outcomes.",
+        "Piling probability on one outcome drives entropy to zero."
+      ],
+      "takeaway": "Rare outcomes are surprising but contribute little because they are rare.",
+      "reducedMotion": "Static bars of probability, surprise and contribution with the entropy total."
+    },
+    {
+      "id": "kl-divergence-overlap",
+      "title": "The cost of the wrong distribution",
+      "teaches": "KL divergence sums, over outcomes weighted by the truth, how badly the model's probability misses; swapping the roles changes the answer.",
+      "controls": [
+        "Slider: centre of the model q",
+        "Slider: width of the model q",
+        "Choose the true distribution p: one peak or two peaks",
+        "Choose the direction shown: p relative to q, or q relative to p"
+      ],
+      "frames": [
+        "Bars for the true distribution and the model are overlaid across outcomes.",
+        "A second row shows each outcome's contribution, positive or negative.",
+        "Moving the model away from the truth makes the total grow.",
+        "With two peaks, one direction prefers a wide model and the other prefers a single peak."
+      ],
+      "takeaway": "KL is never negative in total, zero only for a perfect match, and depends on direction.",
+      "reducedMotion": "Static overlaid bars with per-outcome contributions and both divergences printed."
+    }
+  ],
+  "furtherReading": [
+    {
+      "title": "Dive into Deep Learning: Entropy, Cross-Entropy, and KL Divergence",
+      "url": "https://d2l.ai/chapter_appendix-mathematics-for-deep-learning/information-theory.html",
+      "sourceId": "src.d2l"
+    },
+    {
+      "title": "Dive into Deep Learning: Mutual Information",
+      "url": "https://d2l.ai/chapter_mdl-information-theory/mdl-mutual-information.html",
+      "sourceId": "src.d2l"
+    },
+    {
+      "title": "SciPy: scipy.stats.entropy",
+      "url": "https://docs.scipy.org/doc/scipy/reference/generated/scipy.stats.entropy.html",
+      "sourceId": "src.scipy-stats-docs"
+    }
+  ],
+  "sources": [
+    "src.d2l",
+    "src.scipy-stats-docs"
+  ],
+  "versionNotes": [
+    {
+      "tool": "SciPy",
+      "version": "1.18.0",
+      "checkedAt": "2026-11-30",
+      "note": "scipy.stats.entropy uses the natural logarithm by default (pass base=2 for bits) and returns KL divergence when a second distribution is given."
+    }
+  ],
+  "needsReview": [
+    {
+      "claim": "The behaviour of forward and reverse KL fits, the optimal code length reading of entropy and the upward bias of plug-in mutual information",
+      "reason": "Not seen on the opened D2L or SciPy pages; standard textbook statements",
+      "raisedAt": "2026-11-30"
+    },
+    {
+      "claim": "Information gain favouring many-valued features",
+      "reason": "Established in decision tree literature; not checked against an opened source here",
+      "raisedAt": "2026-11-30"
+    }
+  ],
+  "lastReviewedAt": "2026-11-30"
+}
