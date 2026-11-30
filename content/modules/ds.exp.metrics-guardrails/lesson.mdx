@@ -1,0 +1,185 @@
+---
+moduleId: ds.exp.metrics-guardrails
+title: Experiment Metrics and Guardrails
+readingMinutes: 22
+updatedAt: "2026-11-30"
+---
+
+## Clicks up, revenue down
+
+A recommendation change lifts click-through by 6%. Revenue per user falls by 2%. Is it a success? The
+answer depends on a conversation that should have happened before the experiment: which number decides,
+which numbers can veto, and why.
+
+Metrics are how a product team states what it values. A badly chosen one can lead a hundred correct
+experiments in the wrong direction.
+
+## A hierarchy of metrics
+
+- **Primary metric**: the one number (or composite fixed in advance) that decides whether the change
+  worked. One is best; a few demand correction for multiplicity.
+- **Secondary metrics**: explain the mechanism. Did more users start checkout, or did each start finish more
+  often?
+- **Guardrails**: things that must not deteriorate beyond a limit: latency, crashes, errors, revenue,
+  unsubscribes, complaints, returns, fairness across groups.
+- **Data-quality metrics**: sample ratio, logging rates, share of missing values. If these fail, nothing else
+  counts.
+
+<Animation id="guardrail-dashboard" />
+
+## What makes a good primary metric
+
+1. **Tied to value**: improving it should mean users or the business are better off in the long run.
+2. **Movable** by the change within the experiment's duration.
+3. **Sensitive** enough to detect effects of realistic size.
+4. **Hard to game**: no easy way to raise it while harming the goal.
+5. **Defined precisely**: population, window, units, treatment of outliers and refunds.
+6. **Stable and understood**: people know its normal variation.
+
+These pull against one another. Long-term retention reflects value but moves slowly and noisily; clicks move
+quickly and can be gamed. A common solution is a short-term metric with an established link to the long-term
+outcome, plus guardrails and periodic checks that the link still holds.
+
+An **overall evaluation criterion** can combine several measures with agreed weights. It makes trade-offs
+explicit and reduces after-the-fact argument, at the cost of choosing weights.
+
+## Proxies and their failure
+
+Every online metric is a proxy. Click-through rises with sensational headlines; session length rises when a
+task becomes harder; notification opens rise when you send more notifications and users later unsubscribe.
+Ask what a mischievous team could do to raise the metric while making the product worse, and add a guardrail
+that catches it.
+
+Validate surrogate metrics against the outcome they stand for using past experiments: when the surrogate
+moved, did the long-term outcome move the same way? A correlation across users is not enough; what matters is
+whether **treatment effects** on one predict treatment effects on the other.
+
+## Per-user, per-session and ratio metrics
+
+If users are randomized, **per-user** metrics are straightforward: each user contributes one value, and the
+usual formulas apply. Many natural metrics are **ratios** with a denominator that also varies per user:
+clicks per page view, revenue per order, errors per request.
+
+Two definitions differ:
+
+- **ratio of totals**, $\sum X_i / \sum Y_i$, weighting heavy users more;
+- **average of user ratios**, $\frac1n\sum X_i/Y_i$, weighting users equally.
+
+Choose the one that matches the question, and notice that the treatment may change the denominator itself,
+which complicates interpretation.
+
+### The delta method
+
+Page views from the same user are correlated, so a binomial formula on views understates uncertainty. Treat
+each user as one observation with numerator $X_i$ and denominator $Y_i$, and approximate:
+
+$$
+\mathrm{Var}\Big(\tfrac{\bar X}{\bar Y}\Big) \approx \tfrac1n\Big[\tfrac{\sigma_X^2}{\mu_Y^2} + \tfrac{\mu_X^2\sigma_Y^2}{\mu_Y^4} - \tfrac{2\mu_X\sigma_{XY}}{\mu_Y^3}\Big].
+$$
+
+The first worked example finds a standard error 15% larger than the naive one. The bootstrap over users is an
+equivalent computational route.
+
+## Skewed and rare metrics
+
+Revenue is dominated by a few large spenders. Options: cap values at a high percentile chosen before the
+test, use a log or a binary version as a secondary view, or accept the noise and run longer. Capping changes
+what is measured, so report the uncapped value too. Rare events, such as chargebacks, need large samples; a
+guardrail you cannot detect is not a guardrail.
+
+## Guardrails with teeth
+
+State, for each guardrail, the **largest acceptable deterioration** and how it will be tested. This is a
+non-inferiority question: can we rule out harm larger than the margin? Failing to find a significant
+decrease is not the same as ruling it out; with a wide interval, harm remains possible. Safety guardrails may
+trigger automatic stops.
+
+Decide beforehand what happens when the primary improves and a guardrail worsens slightly: a trade-off ratio,
+an escalation, or a redesign.
+
+## Many metrics
+
+A dashboard with a hundred metrics will show several significant changes by chance. Keep the deciding set
+small, correct or label the rest, and investigate surprises with follow-up tests.
+
+## Looking at the whole picture
+
+For the opening case, revenue is credibly down, so the launch should stop regardless of clicks. Then use the
+secondary metrics to learn why: fewer purchases per click, smaller orders or more returns point to different
+fixes. Finally, revisit the primary metric; if clicks rose while value fell, clicks were the wrong target.
+
+## A metric tree for one product
+
+Take a food delivery service. The goal is a healthy business that customers return to. A reasonable tree:
+
+- **Goal**: weekly orders per active customer, sustained over months, with positive margin.
+- **Primary metric for a checkout test**: orders per exposed user over two weeks.
+- **Secondary**: checkout completion rate, time to complete, average order value, items per order.
+- **Guardrails**: page latency, payment errors, refunds and complaints per order, courier waiting time.
+- **Data quality**: sample ratio, share of events with missing identifiers, delay of the order pipeline.
+
+Each level answers a different question. If orders rise, the secondaries say whether it came from more
+completions or larger baskets. If refunds rise too, the launch pauses. If the order pipeline is delayed
+for one variant, nothing above it can be believed. Writing the tree takes an hour and prevents most
+arguments later, because each metric already has a role and, where needed, a limit.
+
+## Sensitivity in practice
+
+Two metrics may measure the same idea with very different noise. Revenue per user varies enormously; the
+share of users who order at all varies less; orders per user sits between. Before choosing, estimate from
+past experiments how often each moved significantly and in the same direction as the goal. A metric that
+almost never detects anything cannot guide decisions, however meaningful it sounds. A metric that moves
+easily but disagrees with long-term results is worse.
+
+Variance reduction using pre-experiment data helps most for metrics that are stable per user, such as
+orders for returning customers, and hardly at all for new users with no history. Capping or
+transforming heavy-tailed values reduces noise but changes the question, so record the rule and report both
+versions.
+
+## Counting windows and delayed outcomes
+
+Metrics depend on the window. Orders within one day of exposure differ from orders within fourteen.
+Refunds arrive weeks later, so a guardrail read at the end of a short test sees only part of the harm. Use
+a consistent window per user, measured from first exposure, and wait until the window has closed for
+everyone included, or use methods that account for partial observation. Mixing users with long and short
+histories in one average biases results toward whoever was exposed earlier.
+
+## When metrics disagree
+
+Disagreement is information. If the share who click rises while orders fall, either the clicks were
+shallow or the new path distracts from buying. If revenue per user rises while orders per user fall, bigger
+baskets replaced frequency, which may or may not be durable. Resist choosing the flattering one. State the
+pattern, propose the mechanism it suggests, and design the next test to distinguish the explanations. The
+pre-agreed rule decides this launch; the investigation improves the next rule.
+
+## Communicating a result
+
+Report the primary metric first with its estimate and interval, then each guardrail with its limit and
+verdict, then the secondary metrics that explain the story. Use absolute and relative changes, name the
+population and window, and state the decision the pre-agreed rule gives. Put surprises in their own
+section, labeled as hypotheses.
+
+## Governance
+
+Metric definitions change over time. Keep them in one place with versions, owners and change notes, so that
+a result from last year can be reproduced and compared with one from this year. When a definition changes,
+re-run past key experiments under the new one before drawing conclusions about trends.
+
+## Defining a metric properly
+
+A usable definition names the unit, the numerator, the denominator, the time window, filters, the handling of
+bots, refunds and currency, and the data source. "Conversion" without these is several different numbers, and
+two teams will report different results from the same test.
+
+## The interview angle
+
+Propose a primary metric tied to the goal, two or three guardrails with limits, and secondary metrics for
+mechanism; mention ratio-metric variance and the risk of proxies.
+
+## Summary
+
+- One primary metric decides; guardrails veto; secondary metrics explain.
+- Good metrics are meaningful, sensitive, precise and hard to game.
+- Ratio metrics need the delta method or a user-level bootstrap.
+- Guardrails require margins, power and a plan for trade-offs.
+- Validate surrogates by how their treatment effects track long-term ones.

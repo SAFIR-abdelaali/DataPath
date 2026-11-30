@@ -1,0 +1,237 @@
+{
+  "moduleId": "ds.exp.variance-reduction",
+  "status": "drafted",
+  "definitions": [
+    {
+      "term": "Variance reduction",
+      "definition": "Changing the design or the estimator so the estimated treatment effect varies less across repeated experiments without introducing bias.",
+      "plain": "Getting a sharper answer from the same users.",
+      "related": [
+        "sensitivity"
+      ]
+    },
+    {
+      "term": "Covariate",
+      "definition": "A variable measured for each unit that is related to the outcome and, to be safe, unaffected by the treatment.",
+      "plain": "Extra information that explains part of the noise.",
+      "related": [
+        "pre-experiment data"
+      ]
+    },
+    {
+      "term": "CUPED",
+      "definition": "Controlled-experiment Using Pre-Experiment Data: subtracting from the outcome the part predicted by a pre-experiment covariate, using a coefficient estimated from pooled data.",
+      "plain": "Remove what we already knew about each user.",
+      "related": [
+        "control variates"
+      ]
+    },
+    {
+      "term": "Stratification",
+      "definition": "Assigning treatment separately within groups defined before the experiment so every group is balanced.",
+      "plain": "Randomize inside each bucket.",
+      "related": [
+        "blocking"
+      ]
+    },
+    {
+      "term": "Post-stratification",
+      "definition": "Analyzing within groups defined by pre-treatment variables and combining the group differences with fixed weights, although assignment was not stratified.",
+      "plain": "Compare like with like after the fact.",
+      "related": [
+        "weighting"
+      ]
+    },
+    {
+      "term": "Regression adjustment",
+      "definition": "Estimating the treatment effect from a regression of the outcome on a treatment indicator and pre-treatment covariates, usually with their interaction.",
+      "plain": "Let a model soak up predictable variation.",
+      "related": [
+        "ANCOVA"
+      ]
+    }
+  ],
+  "formulas": [
+    {
+      "name": "CUPED adjusted outcome",
+      "latex": "Y_i^{\\text{cv}} = Y_i - \\theta\\,(X_i - \\bar X), \\qquad \\theta = \\frac{\\mathrm{Cov}(Y, X)}{\\mathrm{Var}(X)}",
+      "symbols": [
+        {
+          "symbol": "X_i",
+          "meaning": "pre-experiment covariate of unit i"
+        },
+        {
+          "symbol": "\\theta",
+          "meaning": "coefficient estimated on both variants pooled"
+        }
+      ],
+      "intuition": "Subtracting the centred covariate leaves the mean unchanged and removes the predictable part of the noise."
+    },
+    {
+      "name": "Variance after adjustment",
+      "latex": "\\mathrm{Var}(Y^{\\text{cv}}) = \\mathrm{Var}(Y)\\,(1 - \\rho^2)",
+      "symbols": [
+        {
+          "symbol": "\\rho",
+          "meaning": "correlation between outcome and covariate"
+        }
+      ],
+      "intuition": "A correlation of 0.7 halves the variance, which halves the sample needed."
+    },
+    {
+      "name": "Post-stratified estimator",
+      "latex": "\\hat\\Delta = \\sum_{k} w_k\\,\\big(\\bar y_{T,k} - \\bar y_{C,k}\\big)",
+      "symbols": [
+        {
+          "symbol": "w_k",
+          "meaning": "population share of stratum k"
+        },
+        {
+          "symbol": "\\bar y_{T,k}",
+          "meaning": "treatment mean in stratum k"
+        }
+      ],
+      "intuition": "Differences between strata no longer add noise to the overall comparison."
+    }
+  ],
+  "comparisons": [
+    {
+      "title": "Ways to reduce variance",
+      "dimensions": [
+        "When applied",
+        "Needs",
+        "Gain depends on"
+      ],
+      "items": [
+        {
+          "name": "CUPED",
+          "values": [
+            "Analysis",
+            "A pre-period measurement per unit",
+            "Correlation with the outcome"
+          ]
+        },
+        {
+          "name": "Stratified assignment",
+          "values": [
+            "Design",
+            "Strata known before assignment",
+            "Variance between strata"
+          ]
+        },
+        {
+          "name": "Post-stratification",
+          "values": [
+            "Analysis",
+            "Pre-treatment group labels",
+            "Variance between strata"
+          ]
+        },
+        {
+          "name": "Regression adjustment",
+          "values": [
+            "Analysis",
+            "Several pre-treatment covariates",
+            "Explained variance"
+          ]
+        },
+        {
+          "name": "Capping extreme values",
+          "values": [
+            "Analysis",
+            "A rule fixed in advance",
+            "Tail weight; changes the estimand"
+          ]
+        }
+      ],
+      "verdict": "Use CUPED with the same metric from the pre-period as the default; add stratification when important groups are known before assignment."
+    }
+  ],
+  "workedExamples": [
+    {
+      "title": "What a correlation buys",
+      "problem": "A test needs 40,000 users per group. A pre-experiment version of the metric has correlation 0.7 with the outcome. How many users are needed with CUPED?",
+      "solution": "Variance multiplies by $1 - 0.7^2 = \\mathbf{0.51}$. The sample needed scales with variance, so about $40{,}000 \\times 0.51 = \\mathbf{20{,}400}$ per group. A correlation of 0.3 would multiply by 0.91 and save only 9%."
+    },
+    {
+      "title": "Adjusting one user",
+      "problem": "θ was estimated as 0.8 and the mean pre-period value is 10 orders. A treated user had 14 orders before and 15 during the test. What is the adjusted value?",
+      "solution": "$Y^{cv} = 15 - 0.8 \\times (14 - 10) = 15 - 3.2 = \\mathbf{11.8}$. A heavy previous buyer's high count is partly expected, so it is pulled toward the average. Averaging adjusted values by variant gives the CUPED difference."
+    }
+  ],
+  "pitfalls": [
+    {
+      "title": "Using a covariate affected by the treatment",
+      "explanation": "Adjusting for something the change influences removes part of the effect and biases the estimate. Use pre-experiment data or values fixed at first exposure.",
+      "interviewerSignal": "The key validity condition."
+    },
+    {
+      "title": "Estimating θ separately per arm without care",
+      "explanation": "Using different coefficients can bias the difference; estimate one pooled coefficient or use an interacted regression.",
+      "interviewerSignal": "Method understanding."
+    },
+    {
+      "title": "Expecting gains for new users",
+      "explanation": "Users with no history have no covariate. Mark them with an indicator and expect little improvement.",
+      "interviewerSignal": "Practical limits."
+    },
+    {
+      "title": "Choosing the covariate after seeing results",
+      "explanation": "Selecting whichever gives significance inflates false positives. Fix the method in advance.",
+      "interviewerSignal": "Discipline."
+    }
+  ],
+  "animations": [
+    {
+      "id": "cuped-shrink",
+      "title": "Same users, tighter estimate",
+      "teaches": "Subtracting what pre-experiment behaviour predicts narrows the spread of the outcome without moving the treatment effect.",
+      "controls": [
+        "Slider: correlation with pre-period",
+        "Slider: true effect",
+        "Toggle: apply CUPED",
+        "Button: new experiment"
+      ],
+      "frames": [
+        "Each user's outcome is plotted against their pre-period value for both variants.",
+        "A fitted slope shows the predictable part.",
+        "Applying the adjustment tilts the cloud flat and narrows it.",
+        "The estimated effect stays centred while its interval shrinks."
+      ],
+      "takeaway": "The gain is one minus the squared correlation.",
+      "reducedMotion": "Distributions of raw and adjusted outcomes with intervals for correlations 0.3, 0.7 and 0.9."
+    }
+  ],
+  "furtherReading": [
+    {
+      "title": "Deng, Xu, Kohavi, Walker (2013): CUPED",
+      "url": "https://exp-platform.com/Documents/2013-02-CUPED-ImprovingSensitivityOfControlledExperiments.pdf",
+      "sourceId": "src.deng-cuped"
+    },
+    {
+      "title": "Trustworthy Online Controlled Experiments (companion site)",
+      "url": "https://experimentguide.com/",
+      "sourceId": "src.kohavi-trustworthy"
+    },
+    {
+      "title": "statsmodels: linear models",
+      "url": "https://www.statsmodels.org/stable/index.html",
+      "sourceId": "src.statsmodels-docs"
+    }
+  ],
+  "versionNotes": [],
+  "needsReview": [
+    {
+      "claim": "Interacted regression adjustment, post-stratification variance and capping advice",
+      "reason": "Only the CUPED paper was read for the method details",
+      "raisedAt": "2026-11-30"
+    }
+  ],
+  "sources": [
+    "src.deng-cuped",
+    "src.openintro-stats",
+    "src.kohavi-trustworthy",
+    "src.statsmodels-docs"
+  ],
+  "lastReviewedAt": "2026-11-30"
+}

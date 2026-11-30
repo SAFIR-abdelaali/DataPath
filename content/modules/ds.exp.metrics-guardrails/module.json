@@ -1,0 +1,254 @@
+{
+  "moduleId": "ds.exp.metrics-guardrails",
+  "status": "drafted",
+  "definitions": [
+    {
+      "term": "Primary metric",
+      "definition": "The single metric (or pre-declared composite) whose change decides the experiment.",
+      "plain": "The number that settles it.",
+      "related": [
+        "overall evaluation criterion"
+      ]
+    },
+    {
+      "term": "Secondary metric",
+      "definition": "A metric that helps explain how or why the primary metric moved, without deciding the outcome alone.",
+      "plain": "The clues about mechanism.",
+      "related": [
+        "diagnostic metric"
+      ]
+    },
+    {
+      "term": "Guardrail metric",
+      "definition": "A metric that must not deteriorate beyond an agreed limit, protecting user experience, revenue, reliability or trust.",
+      "plain": "The line you will not cross.",
+      "related": [
+        "non-inferiority"
+      ]
+    },
+    {
+      "term": "Ratio metric",
+      "definition": "A metric defined as a total divided by another total, such as clicks per page view, where numerator and denominator both vary across randomization units.",
+      "plain": "A rate built from two sums.",
+      "related": [
+        "delta method"
+      ]
+    },
+    {
+      "term": "Delta method",
+      "definition": "A technique that approximates the variance of a smooth function of random quantities, such as a ratio of means, using their variances and covariance.",
+      "plain": "A formula for the noise of a ratio.",
+      "related": [
+        "Taylor approximation"
+      ]
+    },
+    {
+      "term": "Sensitivity",
+      "definition": "How readily a metric moves detectably when the underlying thing it measures changes.",
+      "plain": "Whether the metric can see your change.",
+      "related": [
+        "power"
+      ]
+    },
+    {
+      "term": "Surrogate metric",
+      "definition": "A short-term measure used in place of a long-term outcome because it is believed to predict the treatment effect on it.",
+      "plain": "A stand-in you can measure now.",
+      "related": [
+        "proxy",
+        "leading indicator"
+      ]
+    }
+  ],
+  "formulas": [
+    {
+      "name": "Variance of a ratio of means (delta method)",
+      "latex": "\\mathrm{Var}\\Big(\\frac{\\bar X}{\\bar Y}\\Big) \\approx \\frac{1}{n}\\Big[\\frac{\\sigma_X^2}{\\mu_Y^2} + \\frac{\\mu_X^2\\,\\sigma_Y^2}{\\mu_Y^4} - \\frac{2\\mu_X\\,\\sigma_{XY}}{\\mu_Y^3}\\Big]",
+      "symbols": [
+        {
+          "symbol": "X_i, Y_i",
+          "meaning": "per-user numerator and denominator"
+        },
+        {
+          "symbol": "\\sigma_{XY}",
+          "meaning": "their covariance across users"
+        },
+        {
+          "symbol": "n",
+          "meaning": "number of users"
+        }
+      ],
+      "intuition": "The ratio's noise comes from both parts and is reduced when they move together."
+    },
+    {
+      "name": "Per-user average of ratios versus ratio of totals",
+      "latex": "\\frac{1}{n}\\sum_i \\frac{X_i}{Y_i} \\;\\ne\\; \\frac{\\sum_i X_i}{\\sum_i Y_i}",
+      "symbols": [
+        {
+          "symbol": "X_i / Y_i",
+          "meaning": "each user's own rate"
+        }
+      ],
+      "intuition": "The first weights users equally; the second weights them by their denominator."
+    }
+  ],
+  "comparisons": [
+    {
+      "title": "Roles of experiment metrics",
+      "dimensions": [
+        "Question",
+        "Decides the result",
+        "Correction for multiplicity"
+      ],
+      "items": [
+        {
+          "name": "Primary",
+          "values": [
+            "Did the change achieve its aim?",
+            "Yes",
+            "None if there is one"
+          ]
+        },
+        {
+          "name": "Secondary",
+          "values": [
+            "Why did it move?",
+            "No",
+            "Treat as exploratory"
+          ]
+        },
+        {
+          "name": "Guardrail",
+          "values": [
+            "Did it cause harm?",
+            "Can block a launch",
+            "Thresholds set in advance"
+          ]
+        },
+        {
+          "name": "Data quality",
+          "values": [
+            "Can the numbers be trusted?",
+            "Invalidates results",
+            "Strict thresholds"
+          ]
+        }
+      ],
+      "verdict": "Name one primary metric, a few guardrails with explicit limits, and treat everything else as explanation."
+    },
+    {
+      "title": "Ratio of totals vs average of per-user ratios",
+      "dimensions": [
+        "Weighting",
+        "Answers",
+        "Handling users with zero denominator"
+      ],
+      "items": [
+        {
+          "name": "Ratio of totals",
+          "values": [
+            "By denominator volume",
+            "What share of all page views got a click?",
+            "Included naturally"
+          ]
+        },
+        {
+          "name": "Average of user ratios",
+          "values": [
+            "Every user equally",
+            "What is a typical user's rate?",
+            "Must be defined or excluded"
+          ]
+        }
+      ],
+      "verdict": "Choose by the question; they can move in opposite directions when heavy users behave differently."
+    }
+  ],
+  "workedExamples": [
+    {
+      "title": "Noise of a click-through ratio",
+      "problem": "Per user, clicks have mean 2 and variance 5, page views have mean 20 and variance 150, and their covariance is 20. With 1,000 users, find the standard error of total clicks over total views, and compare with treating the 20,000 views as independent trials.",
+      "solution": "The rate is $2/20 = 0.10$.\n\nPer-user variance term: $5/400 + 4 \\times 150/160{,}000 - 2 \\times 2 \\times 20/8{,}000 = 0.0125 + 0.00375 - 0.01 = 0.00625$.\n\nStandard error: $\\sqrt{0.00625/1000} = \\mathbf{0.0025}$.\n\nThe naive binomial formula gives $\\sqrt{0.1 \\times 0.9 / 20{,}000} = 0.0021$, about 15% too small, because views from one user are correlated."
+    },
+    {
+      "title": "Clicks up, revenue down",
+      "problem": "A new ranking raises click-through by 6% and lowers revenue per user by 2% (interval −3.5% to −0.5%). What do you do?",
+      "solution": "Revenue per user is a deciding or guardrail quantity and is credibly down, so the change should not ship as it is, whatever clicks do. Investigate the mechanism: perhaps the ranking surfaces cheaper or clickbait items, or clicks replace purchases. Check purchases per user, order value, returns and session length. Click-through was a proxy that stopped tracking value, which is a reason to revisit the metric hierarchy."
+    }
+  ],
+  "pitfalls": [
+    {
+      "title": "Choosing the metric that moved",
+      "explanation": "Picking the winner after seeing results guarantees good news by chance. Declare metrics in advance.",
+      "interviewerSignal": "Integrity."
+    },
+    {
+      "title": "Optimizing an easy proxy",
+      "explanation": "Clicks, time spent or notifications opened can rise while user value falls. Validate proxies against long-term outcomes.",
+      "interviewerSignal": "Product judgment."
+    },
+    {
+      "title": "Using a naive standard error for ratios",
+      "explanation": "Treating page views as independent when users were randomized understates uncertainty.",
+      "interviewerSignal": "Statistical correctness."
+    },
+    {
+      "title": "Guardrails without thresholds",
+      "explanation": "\"Watch latency\" decides nothing. State how much deterioration blocks a launch.",
+      "interviewerSignal": "Operational clarity."
+    }
+  ],
+  "animations": [
+    {
+      "id": "guardrail-dashboard",
+      "title": "Winning without breaking things",
+      "teaches": "A launch decision weighs the primary metric against guardrails with limits set in advance.",
+      "controls": [
+        "Slider: change in the primary metric",
+        "Slider: change in revenue",
+        "Slider: change in page load time",
+        "Slider: sample size"
+      ],
+      "frames": [
+        "A table lists metrics with their estimates and intervals.",
+        "Each guardrail shows its allowed limit.",
+        "Cells turn to pass, fail or inconclusive.",
+        "An overall verdict follows the pre-agreed rule."
+      ],
+      "takeaway": "A win on the primary metric ships only if the guardrails hold.",
+      "reducedMotion": "The metric table with verdicts for a winning, a harmful and an inconclusive scenario."
+    }
+  ],
+  "furtherReading": [
+    {
+      "title": "Trustworthy Online Controlled Experiments (companion site): metrics",
+      "url": "https://experimentguide.com/",
+      "sourceId": "src.kohavi-trustworthy"
+    },
+    {
+      "title": "Deng et al. (2013): variance reduction and ratio metrics",
+      "url": "https://exp-platform.com/Documents/2013-02-CUPED-ImprovingSensitivityOfControlledExperiments.pdf",
+      "sourceId": "src.deng-cuped"
+    },
+    {
+      "title": "Rules of Machine Learning: choosing objectives",
+      "url": "https://developers.google.com/machine-learning/guides/rules-of-ml",
+      "sourceId": "src.google-rules-of-ml"
+    }
+  ],
+  "versionNotes": [],
+  "needsReview": [
+    {
+      "claim": "Metric hierarchy advice and surrogate validation",
+      "reason": "The experimentation book and blog posts were not opened",
+      "raisedAt": "2026-11-30"
+    }
+  ],
+  "sources": [
+    "src.deng-cuped",
+    "src.google-rules-of-ml",
+    "src.kohavi-trustworthy",
+    "src.netflix-techblog"
+  ],
+  "lastReviewedAt": "2026-11-30"
+}

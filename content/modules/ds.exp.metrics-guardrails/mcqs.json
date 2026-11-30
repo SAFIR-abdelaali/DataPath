@@ -1,0 +1,346 @@
+[
+  {
+    "id": "ds.exp.metrics-guardrails.q01",
+    "moduleId": "ds.exp.metrics-guardrails",
+    "type": "single",
+    "stem": "What is a **guardrail metric**?",
+    "options": [
+      {
+        "id": "a",
+        "text": "A metric used only to check the sample ratio",
+        "isCorrect": false,
+        "explanation": "Sample ratio is a data-quality check."
+      },
+      {
+        "id": "b",
+        "text": "A measure that must not deteriorate beyond an agreed limit, even if the primary metric improves",
+        "isCorrect": true,
+        "explanation": "It protects experience, reliability or revenue."
+      },
+      {
+        "id": "c",
+        "text": "The metric that decides whether the experiment succeeded",
+        "isCorrect": false,
+        "explanation": "That is the primary metric."
+      },
+      {
+        "id": "d",
+        "text": "Any metric that happens to move",
+        "isCorrect": false,
+        "explanation": "Guardrails are chosen in advance for what they protect."
+      }
+    ],
+    "explanation": "Guardrails can veto a launch.",
+    "difficulty": 1,
+    "tags": [
+      "guardrail",
+      "definitions"
+    ],
+    "estimatedSeconds": 30,
+    "sourceRefs": [
+      "src.deng-cuped",
+      "src.kohavi-trustworthy"
+    ]
+  },
+  {
+    "id": "ds.exp.metrics-guardrails.q02",
+    "moduleId": "ds.exp.metrics-guardrails",
+    "type": "single",
+    "stem": "Users are randomized. Why is a binomial standard error on total page views wrong for click-through rate?",
+    "options": [
+      {
+        "id": "a",
+        "text": "Click-through can exceed one in every case",
+        "isCorrect": false,
+        "explanation": "The problem is dependence, not the range."
+      },
+      {
+        "id": "b",
+        "text": "Page views from one user are correlated, so they are not independent trials",
+        "isCorrect": true,
+        "explanation": "The effective number of independent observations is smaller."
+      },
+      {
+        "id": "c",
+        "text": "The binomial formula cannot be used with large counts",
+        "isCorrect": false,
+        "explanation": "Counts are not the issue."
+      },
+      {
+        "id": "d",
+        "text": "Page views are not numbers",
+        "isCorrect": false,
+        "explanation": "They are counts, but clustered by user."
+      }
+    ],
+    "explanation": "Use the delta method or a user-level bootstrap.",
+    "difficulty": 2,
+    "tags": [
+      "ratio-metric"
+    ],
+    "estimatedSeconds": 45,
+    "sourceRefs": [
+      "src.deng-cuped",
+      "src.kohavi-trustworthy"
+    ]
+  },
+  {
+    "id": "ds.exp.metrics-guardrails.q03",
+    "moduleId": "ds.exp.metrics-guardrails",
+    "type": "single",
+    "stem": "User A has 1 click in 2 views, user B 10 clicks in 100 views. What are the ratio of totals and the average of user ratios?",
+    "options": [
+      {
+        "id": "a",
+        "text": "0.30 and 0.108",
+        "isCorrect": false,
+        "explanation": "The two definitions are swapped."
+      },
+      {
+        "id": "b",
+        "text": "Both 0.30",
+        "isCorrect": false,
+        "explanation": "Pooling counts gives a different value."
+      },
+      {
+        "id": "c",
+        "text": "About 0.108 and 0.30",
+        "isCorrect": true,
+        "explanation": "Totals give 11/102, and the user rates 0.5 and 0.1 average to 0.3."
+      },
+      {
+        "id": "d",
+        "text": "Both 0.108",
+        "isCorrect": false,
+        "explanation": "The two weightings differ when users' volumes differ."
+      }
+    ],
+    "explanation": "Weighting by volume or by user gives different answers.",
+    "difficulty": 2,
+    "tags": [
+      "ratio-definitions"
+    ],
+    "estimatedSeconds": 60,
+    "sourceRefs": [
+      "src.deng-cuped",
+      "src.kohavi-trustworthy"
+    ]
+  },
+  {
+    "id": "ds.exp.metrics-guardrails.q04",
+    "moduleId": "ds.exp.metrics-guardrails",
+    "type": "single",
+    "stem": "A team's primary metric is **time spent in the app**. A change that makes search results harder to find raises it. What does this show?",
+    "options": [
+      {
+        "id": "a",
+        "text": "The proxy can rise while user value falls, so it needs guardrails or replacement",
+        "isCorrect": true,
+        "explanation": "Longer time may reflect friction."
+      },
+      {
+        "id": "b",
+        "text": "The change is good, since the metric improved",
+        "isCorrect": false,
+        "explanation": "The mechanism reveals harm."
+      },
+      {
+        "id": "c",
+        "text": "The experiment had a sample ratio mismatch",
+        "isCorrect": false,
+        "explanation": "Nothing here concerns group sizes."
+      },
+      {
+        "id": "d",
+        "text": "Time spent can never be a metric",
+        "isCorrect": false,
+        "explanation": "It can be informative when interpreted with success measures."
+      }
+    ],
+    "explanation": "Check what behaviour moves the proxy.",
+    "difficulty": 3,
+    "tags": [
+      "proxy"
+    ],
+    "estimatedSeconds": 90,
+    "sourceRefs": [
+      "src.deng-cuped",
+      "src.kohavi-trustworthy"
+    ]
+  },
+  {
+    "id": "ds.exp.metrics-guardrails.q05",
+    "moduleId": "ds.exp.metrics-guardrails",
+    "type": "multi",
+    "stem": "Which properties make a **good primary metric**? Select all that apply.",
+    "options": [
+      {
+        "id": "a",
+        "text": "Its definition fixes the population, window and filters",
+        "isCorrect": true,
+        "explanation": "Ambiguity produces conflicting results."
+      },
+      {
+        "id": "b",
+        "text": "It has the largest possible variance",
+        "isCorrect": false,
+        "explanation": "High variance makes effects harder to detect."
+      },
+      {
+        "id": "c",
+        "text": "It is tied to long-term value",
+        "isCorrect": true,
+        "explanation": "Otherwise optimizing it can mislead."
+      },
+      {
+        "id": "d",
+        "text": "It is whichever metric improves most after the test",
+        "isCorrect": false,
+        "explanation": "Choosing afterwards invalidates inference."
+      },
+      {
+        "id": "e",
+        "text": "It can move detectably within the experiment's duration",
+        "isCorrect": true,
+        "explanation": "An insensitive metric cannot decide anything."
+      }
+    ],
+    "explanation": "Meaningful, sensitive and precisely defined.",
+    "difficulty": 3,
+    "tags": [
+      "metric-quality"
+    ],
+    "estimatedSeconds": 90,
+    "sourceRefs": [
+      "src.deng-cuped",
+      "src.kohavi-trustworthy"
+    ]
+  },
+  {
+    "id": "ds.exp.metrics-guardrails.q06",
+    "moduleId": "ds.exp.metrics-guardrails",
+    "type": "single",
+    "stem": "A latency guardrail shows no significant increase, but the 95% interval runs from −20 ms to +180 ms and the allowed increase is 50 ms. What is the right conclusion?",
+    "options": [
+      {
+        "id": "a",
+        "text": "The test cannot rule out harm beyond the margin, so the guardrail is inconclusive",
+        "isCorrect": true,
+        "explanation": "Absence of significance is not evidence of safety."
+      },
+      {
+        "id": "b",
+        "text": "The guardrail fails because the upper bound is positive",
+        "isCorrect": false,
+        "explanation": "The question is whether it exceeds the margin, which remains possible but not established."
+      },
+      {
+        "id": "c",
+        "text": "Latency cannot be a guardrail",
+        "isCorrect": false,
+        "explanation": "It is a common one."
+      },
+      {
+        "id": "d",
+        "text": "The guardrail passes because p is above 0.05",
+        "isCorrect": false,
+        "explanation": "A wide interval includes unacceptable increases."
+      }
+    ],
+    "explanation": "Compare the interval with the margin.",
+    "difficulty": 3,
+    "tags": [
+      "non-inferiority"
+    ],
+    "estimatedSeconds": 90,
+    "sourceRefs": [
+      "src.deng-cuped",
+      "src.kohavi-trustworthy"
+    ]
+  },
+  {
+    "id": "ds.exp.metrics-guardrails.q07",
+    "moduleId": "ds.exp.metrics-guardrails",
+    "type": "single",
+    "stem": "A team wants to use week-one activity as a surrogate for six-month retention. What is the strongest evidence that it is suitable?",
+    "options": [
+      {
+        "id": "a",
+        "text": "Users who are active in week one are retained more",
+        "isCorrect": false,
+        "explanation": "A user-level correlation can arise from who those users are."
+      },
+      {
+        "id": "b",
+        "text": "Across many past experiments, treatment effects on week-one activity predicted treatment effects on retention in direction and size",
+        "isCorrect": true,
+        "explanation": "A surrogate must carry the effect of changes, not merely correlate across users."
+      },
+      {
+        "id": "c",
+        "text": "Leadership prefers the faster metric",
+        "isCorrect": false,
+        "explanation": "Preference is not evidence."
+      },
+      {
+        "id": "d",
+        "text": "Week-one activity has a lower variance",
+        "isCorrect": false,
+        "explanation": "Sensitivity is useful but says nothing about validity."
+      }
+    ],
+    "explanation": "Validate surrogates on effects.",
+    "difficulty": 4,
+    "tags": [
+      "surrogate"
+    ],
+    "estimatedSeconds": 90,
+    "sourceRefs": [
+      "src.google-rules-of-ml",
+      "src.kohavi-trustworthy"
+    ]
+  },
+  {
+    "id": "ds.exp.metrics-guardrails.q08",
+    "moduleId": "ds.exp.metrics-guardrails",
+    "type": "single",
+    "stem": "The primary metric rises 2% with a clear interval, while support contacts per user rise 4% (also clear), and no rule was set for this trade-off. What is the best course?",
+    "options": [
+      {
+        "id": "a",
+        "text": "Reject the change automatically, since any guardrail movement is disqualifying",
+        "isCorrect": false,
+        "explanation": "Without an agreed limit, size and cost matter."
+      },
+      {
+        "id": "b",
+        "text": "Ship, because only the primary metric counts",
+        "isCorrect": false,
+        "explanation": "A credible harm cannot be ignored just because no limit was written."
+      },
+      {
+        "id": "c",
+        "text": "Drop support contacts from the dashboard",
+        "isCorrect": false,
+        "explanation": "Hiding the harm does not remove it."
+      },
+      {
+        "id": "d",
+        "text": "Do not decide from the dashboard alone; find out what drives the contacts, estimate their cost against the gain, and agree a rule now that will apply to future tests",
+        "isCorrect": true,
+        "explanation": "The harm is real and its weight must be judged, then written down."
+      }
+    ],
+    "explanation": "Missing rules call for explicit judgment, then pre-agreement next time.",
+    "difficulty": 5,
+    "tags": [
+      "judgment",
+      "tradeoff"
+    ],
+    "estimatedSeconds": 150,
+    "sourceRefs": [
+      "src.kohavi-trustworthy",
+      "src.deng-cuped"
+    ]
+  }
+]
