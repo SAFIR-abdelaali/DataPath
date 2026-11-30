@@ -19,6 +19,7 @@ import { matches, MODES, type Filter, type Mode } from "@/lib/practice/select";
 import { MODE_LABEL, TRACK_LABEL } from "@/lib/practice/share";
 import type { PracticeModule } from "@/lib/content/practice";
 import { cn } from "@/lib/utils";
+import { SelectField } from "./select-field";
 
 export interface Config {
   mode: Mode;
@@ -91,38 +92,6 @@ function Segmented({
         ))}
       </div>
     </fieldset>
-  );
-}
-
-function Select({
-  label,
-  value,
-  onChange,
-  options,
-  all,
-}: {
-  label: string;
-  value: string | undefined;
-  onChange: (v: string | undefined) => void;
-  options: { value: string; label: string }[];
-  all: string;
-}) {
-  return (
-    <label className="grid min-w-0 gap-1.5 text-sm">
-      <span className="text-ink font-medium">{label}</span>
-      <select
-        value={value ?? ""}
-        onChange={(e) => onChange(e.target.value || undefined)}
-        className="border-line bg-surface-1 text-ink h-10 w-full min-w-0 rounded-md border px-2"
-      >
-        <option value="">{all}</option>
-        {options.map((o) => (
-          <option key={o.value} value={o.value}>
-            {o.label}
-          </option>
-        ))}
-      </select>
-    </label>
   );
 }
 
@@ -243,14 +212,14 @@ export function Setup({
           <div className="grid gap-3 sm:grid-cols-2 lg:grid-cols-4">
             {mode !== "module" && (
               <>
-                <Select
+                <SelectField
                   label="Track"
                   all="All tracks"
                   value={filter.track}
                   options={tracks.map((t) => ({ value: t, label: TRACK_LABEL[t] }))}
                   onChange={(v) => setFilter({ track: v as TrackId | undefined })}
                 />
-                <Select
+                <SelectField
                   label="Area"
                   all="All areas"
                   value={filter.area}
@@ -259,7 +228,7 @@ export function Setup({
                 />
               </>
             )}
-            <Select
+            <SelectField
               label="Module"
               all={mode === "module" ? "Choose a module" : "All modules"}
               value={filter.moduleId}
@@ -270,7 +239,7 @@ export function Setup({
               onChange={(v) => setFilter({ ...filter, moduleId: v, tag: undefined })}
             />
             {mode !== "module" && (
-              <Select
+              <SelectField
                 label="Topic"
                 all="All topics"
                 value={filter.tag}
