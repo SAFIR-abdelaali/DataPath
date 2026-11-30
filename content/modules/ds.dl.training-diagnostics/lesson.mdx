@@ -1,0 +1,167 @@
+---
+moduleId: ds.dl.training-diagnostics
+title: Diagnosing Neural Network Training
+readingMinutes: 22
+updatedAt: "2026-11-30"
+---
+
+## Silent failures
+
+Ordinary software tends to fail loudly. A neural network usually fails quietly. A mislabeled column, a
+forgotten normalization step or a loss applied to the wrong tensor still produces a number that goes down,
+just not far enough. The skill this module teaches is turning a vague "it does not work" into a short list of
+testable causes, in an order that spends minutes before it spends days.
+
+## Start with the data
+
+Look at what actually enters the model, after every preprocessing step. Display a batch of images with their
+labels; decode a batch of token identifiers back to text; print summary statistics of numeric features. Check
+that labels line up with inputs after shuffling and joining, that class proportions are what you expect, that
+no feature is constant or filled with missing values, and that training and validation come from the intended
+sources. A surprising share of problems is visible at this stage and invisible later.
+
+## Cheap checks with known answers
+
+Course notes from Stanford recommend several tests whose correct result you can state in advance.
+
+1. **Initial loss.** With balanced classes and small random outputs, an untrained classifier should assign
+   about equal probability to each, so cross-entropy should be close to $\ln K$. For ten classes that is about
+   2.30. The first worked example shows a value twice the expectation, which signals badly scaled outputs or
+   inputs.
+2. **Regularization.** Increasing the penalty strength should increase the total loss.
+3. **Overfit a tiny subset.** Turn regularization off and train on about twenty examples. The loss should
+   approach zero. If it cannot, do not train on the full set.
+
+Add a **baseline**: the accuracy of predicting the majority class, or of a simple linear model. A network
+that does not beat it has not yet learned anything useful.
+
+## Reading learning curves
+
+Plot training and validation loss against steps, and the task metric as well.
+
+<Animation id="loss-curve-doctor" />
+
+- **Both high and close together**: underfitting. Either the model lacks capacity or optimization is failing.
+- **Training low, validation high or rising**: overfitting.
+- **Loss rising or turning into "not a number"**: unstable steps or a numerical fault.
+- **Loss flat from the start**: no effective learning, from a tiny or huge rate, dead units, broken gradient
+  flow or targets unrelated to inputs.
+- **Very noisy curve**: small batches, a high rate or a few extreme examples.
+- **Periodic pattern**: often data that are not shuffled, so each part of an epoch differs.
+- **Validation better than training**: possible when dropout and augmentation make training harder, but a
+  large margin suggests an easier validation set or leakage.
+
+Smoothing helps the eye but can hide spikes; keep the raw values available.
+
+## Optimization or generalization
+
+The single most useful question is whether the model **cannot fit the training data** or fits it and **fails
+to generalize**. The first is an optimization or capacity problem: examine the learning rate, initialization,
+normalization, architecture and code. The second is addressed with data, augmentation and regularization.
+Applying regularization to an optimization problem makes it worse.
+
+## Choosing the learning rate
+
+Because the learning rate is so influential, test it early. In a **range test** you start very small,
+multiply the rate steadily over a few hundred steps and record the loss. Nothing happens at first, then the
+loss falls quickly, then it explodes. Pick a rate from the steep, still stable region. Smith introduced this
+test along with cyclical schedules.
+
+## Looking inside the network
+
+When curves are not enough, record per-layer statistics.
+
+- **Activations**: mean, spread and fraction of zeros or saturated values. A layer where almost every
+  rectified unit is zero is dead.
+- **Gradients**: norm per layer. Values shrinking by orders of magnitude toward the input indicate vanishing
+  gradients; huge values indicate explosion. Exactly zero often means a disconnected branch.
+- **Updates**: the ratio of the change in a layer's weights to their size. The course notes suggest roughly
+  one thousandth as a guide. The second worked example finds a ratio far above it.
+
+## Taming instability
+
+If the loss spikes or diverges, lower the learning rate, add warmup and apply **gradient clipping**, which
+rescales a gradient whose norm exceeds a threshold. Pascanu and colleagues proposed this for recurrent
+networks and reported that training was not very sensitive to the threshold. Also check for numerical
+hazards: logarithms of zero, division by a tiny variance, and overflow in reduced precision. If a failure
+appears at a particular step, save the batch that caused it and inspect it.
+
+## A checklist of common bugs
+
+- The model is in training mode during evaluation, or in evaluation mode during training.
+- A softmax is applied before a loss that already includes it.
+- Gradients are not cleared between steps.
+- Labels are shifted by one position in a sequence task, or by one index in class numbering.
+- Preprocessing differs between training and validation.
+- Parameters of a new layer were never given to the optimizer.
+- Broadcasting turns an element-wise loss into an all-pairs loss.
+- Data augmentation is applied to the labels incorrectly, or to validation data.
+
+## Leakage and honest evaluation
+
+Results that are too good deserve as much suspicion as results that are too bad. Duplicated examples across
+splits, records from the same person or session on both sides, features computed with future information and
+normalization statistics taken from the full dataset all inflate validation scores. Split by the unit that
+will be new in production, such as users or time periods, and compute every statistic on training data only.
+
+## Working method
+
+Change one thing at a time. Record the code version, data version, settings and seed of every run. Keep a
+known good configuration to return to. When a change helps, confirm it with a second seed before building on
+it. These habits sound slow and are the fastest way through a hard problem, because they stop you from
+chasing noise.
+
+## Two worked diagnoses
+
+**A flat loss.** A team trains a text classifier with five classes. The loss starts near 1.6 and stays
+there. The starting value is right, since $\ln 5$ is about 1.61, so the output layer and loss are plausible.
+The single-batch test also stays at 1.6, which rules out lack of data and points to the learning loop.
+Printing gradient norms shows zeros in every layer below the classifier. The cause is a line that converts
+the encoder's output to a plain array and back, cutting the graph. Only the final layer could learn, and
+from features that carried no signal. Removing the conversion lets the small batch fit within a hundred
+steps.
+
+**A late explosion.** An image model trains well for six thousand steps, then the loss jumps and never
+recovers. Early checks pass, so the setup is sound. Logging shows the gradient norm rising a hundredfold at
+one batch. Saving and viewing that batch reveals several nearly blank images whose per-image variance is
+close to zero, so a custom standardization divided by almost nothing. Adding a floor to the denominator
+fixes the cause; clipping the gradient norm protects against the next surprise.
+
+In both cases the method mattered more than the specific bug: predict what a healthy run would show, find
+the first place where reality differs, and change only that.
+
+## Distribution mismatch
+
+A model can pass every check and still disappoint in use because production data differ from training data:
+another camera, a new customer segment, a changed logging format. Compare feature summaries between the
+training set and a sample of recent inputs, and hold out a recent time period as an extra evaluation set.
+If performance drops only there, the problem is the data distribution, and more regularization will not
+help. Collect or reweight data that resemble the target, and monitor the same summaries after release.
+
+## When to stop debugging and simplify
+
+If a complex model resists diagnosis, shrink the problem. Replace it with a linear model and confirm that
+the pipeline produces sensible results; then add layers back one stage at a time. Use a small, clean subset
+where you can inspect every example. Disable augmentation, dropout, mixed precision and distributed
+training, and restore them one by one. A known implementation of a standard architecture on the same data
+separates problems in your code from problems in the task itself. Simplifying feels like a retreat, yet it
+almost always reaches the cause faster than guessing within the full system.
+
+Write each prediction down before running the check, so that a surprising result is recognized as one.
+
+## What an interviewer is listening for
+
+*"The loss is not decreasing. What do you check?"* A strong answer proceeds in order: data and labels, the
+initial loss, a single-batch overfit test, gradient flow, learning rate, then architecture. It names what
+each check would reveal.
+
+*"Training is great and validation is poor."* Distinguish overfitting from distribution mismatch and leakage,
+and propose a test for each.
+
+## Summary
+
+- Inspect the data before the model.
+- Verify the initial loss and overfit a tiny batch.
+- Use curve shapes to separate underfitting, overfitting and instability.
+- Monitor activations, gradients and update sizes by layer.
+- Treat implausibly good results as bugs until shown otherwise.

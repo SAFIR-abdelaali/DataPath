@@ -1,0 +1,279 @@
+{
+  "moduleId": "ds.dl.perceptron-mlp",
+  "status": "drafted",
+  "definitions": [
+    {
+      "term": "Artificial neuron",
+      "definition": "A unit that computes a weighted sum of its inputs plus a bias and passes it through an activation function.",
+      "plain": "Add up evidence, then squash or gate it.",
+      "related": [
+        "activation function"
+      ]
+    },
+    {
+      "term": "Perceptron",
+      "definition": "A single neuron with a threshold output, trained by correcting its weights when it misclassifies an example.",
+      "plain": "The oldest linear classifier that learns from mistakes.",
+      "related": [
+        "linear classifier"
+      ]
+    },
+    {
+      "term": "Hidden layer",
+      "definition": "A layer of units between input and output whose values are learned representations rather than given or target quantities.",
+      "plain": "The network's own intermediate features.",
+      "related": [
+        "representation"
+      ]
+    },
+    {
+      "term": "Multilayer perceptron",
+      "definition": "A feedforward network of fully connected layers with nonlinear activations between them.",
+      "plain": "Stacked weighted sums with bends in between.",
+      "related": [
+        "MLP",
+        "dense network"
+      ]
+    },
+    {
+      "term": "Activation function",
+      "definition": "A nonlinear function applied to each unit's weighted sum.",
+      "plain": "The bend that lets layers do more together than one.",
+      "related": [
+        "ReLU",
+        "sigmoid"
+      ]
+    },
+    {
+      "term": "Universal approximation",
+      "definition": "The property that a network with a suitable nonlinearity and enough hidden units can approximate any continuous function on a bounded region to a chosen accuracy.",
+      "plain": "Enough units can draw any smooth shape; the theorem does not say how to find them.",
+      "related": [
+        "expressiveness"
+      ]
+    },
+    {
+      "term": "Forward pass",
+      "definition": "The computation that carries an input through the layers to an output and a loss.",
+      "plain": "Running the model once.",
+      "related": [
+        "backpropagation"
+      ]
+    }
+  ],
+  "formulas": [
+    {
+      "name": "One layer",
+      "latex": "h = \\phi(W x + b)",
+      "symbols": [
+        {
+          "symbol": "x",
+          "meaning": "input vector of length d"
+        },
+        {
+          "symbol": "W",
+          "meaning": "weight matrix with one row per unit"
+        },
+        {
+          "symbol": "b",
+          "meaning": "bias vector"
+        },
+        {
+          "symbol": "\\phi",
+          "meaning": "activation applied element by element"
+        }
+      ],
+      "intuition": "An affine map followed by a bend."
+    },
+    {
+      "name": "Two linear layers collapse into one",
+      "latex": "W_2 (W_1 x + b_1) + b_2 = (W_2 W_1) x + (W_2 b_1 + b_2)",
+      "symbols": [
+        {
+          "symbol": "W_1, W_2",
+          "meaning": "weight matrices"
+        }
+      ],
+      "intuition": "Without a nonlinearity, depth adds parameters but no new functions."
+    },
+    {
+      "name": "Parameter count of a dense layer",
+      "latex": "(d_\\text{in} + 1) \\times d_\\text{out}",
+      "symbols": [
+        {
+          "symbol": "d_\\text{in}",
+          "meaning": "number of inputs"
+        },
+        {
+          "symbol": "d_\\text{out}",
+          "meaning": "number of units"
+        }
+      ],
+      "intuition": "One weight per input and one bias for every unit."
+    }
+  ],
+  "comparisons": [
+    {
+      "title": "Linear model and multilayer network",
+      "dimensions": [
+        "Features",
+        "Decision boundary",
+        "Training"
+      ],
+      "items": [
+        {
+          "name": "Logistic regression",
+          "values": [
+            "Chosen by the analyst",
+            "Linear in the features",
+            "Convex, one optimum"
+          ]
+        },
+        {
+          "name": "Multilayer perceptron",
+          "values": [
+            "Learned in hidden layers",
+            "Flexible and curved",
+            "Non-convex, depends on initialization and optimizer"
+          ]
+        }
+      ],
+      "verdict": "Use the linear model when the features already capture the structure; use the network when they must be learned and there is data to learn them."
+    },
+    {
+      "title": "Width and depth",
+      "dimensions": [
+        "What it adds",
+        "Typical risk"
+      ],
+      "items": [
+        {
+          "name": "Wider layers",
+          "values": [
+            "More units to combine at each level",
+            "Parameter growth without reuse of intermediate features"
+          ]
+        },
+        {
+          "name": "Deeper networks",
+          "values": [
+            "Features built from earlier features",
+            "Harder optimization without good initialization, normalization or skips"
+          ]
+        }
+      ],
+      "verdict": "Depth often represents compositional structure with fewer units than width alone, but it has to be trainable."
+    }
+  ],
+  "workedExamples": [
+    {
+      "title": "Solving exclusive or",
+      "problem": "With ReLU units $h_1 = \\max(0, x_1 + x_2)$ and $h_2 = \\max(0, x_1 + x_2 - 1)$ and output $y = h_1 - 2 h_2$, compute the output for the four binary inputs.",
+      "solution": "| Input | h1 | h2 | y |\n|---|---|---|---|\n| (0, 0) | 0 | 0 | **0** |\n| (0, 1) | 1 | 0 | **1** |\n| (1, 0) | 1 | 0 | **1** |\n| (1, 1) | 2 | 1 | **0** |\n\nThe output is the exclusive or. No single linear threshold can produce it, since the two positive points lie on opposite corners."
+    },
+    {
+      "title": "Counting parameters",
+      "problem": "A network takes 784 inputs, has hidden layers of 128 and 64 units, and 10 outputs. How many parameters does it have?",
+      "solution": "$(784 + 1) \\times 128 = 100{,}480$; $(128 + 1) \\times 64 = 8{,}256$; $(64 + 1) \\times 10 = 650$. Total $= \\mathbf{109{,}386}$. Most parameters sit in the first layer."
+    }
+  ],
+  "pitfalls": [
+    {
+      "title": "Saying a deeper linear network is more expressive",
+      "explanation": "A chain of linear layers equals one linear map.",
+      "interviewerSignal": "Checks the understanding of nonlinearity."
+    },
+    {
+      "title": "Reading universal approximation as a guarantee of success",
+      "explanation": "It is about existence, not about training, sample size or generalization.",
+      "interviewerSignal": "Separates capacity from learning."
+    },
+    {
+      "title": "Skipping feature scaling",
+      "explanation": "Inputs on very different scales slow optimization and distort initialization assumptions.",
+      "interviewerSignal": "Practical habit."
+    },
+    {
+      "title": "Reaching for a network on small tabular data",
+      "explanation": "Tree ensembles are often as good or better with less tuning.",
+      "interviewerSignal": "Model choice judgment."
+    }
+  ],
+  "animations": [
+    {
+      "id": "mlp-forward-pass",
+      "title": "One input through the layers",
+      "teaches": "A network computes weighted sums and nonlinearities layer by layer.",
+      "controls": [
+        "Slider: first input",
+        "Slider: second input",
+        "Button: step to the next layer",
+        "Toggle: remove the activation"
+      ],
+      "frames": [
+        "Input values enter the network.",
+        "Each hidden unit shows its weighted sum and activation.",
+        "The output combines the hidden values.",
+        "Without activations the whole network equals one weighted sum."
+      ],
+      "takeaway": "Nonlinear steps between layers are what make depth useful.",
+      "reducedMotion": "A table of every unit's value for the chosen inputs."
+    },
+    {
+      "id": "universal-approx",
+      "title": "Building a curve from bends",
+      "teaches": "Adding hidden units lets a one-layer network follow a target curve more closely.",
+      "controls": [
+        "Slider: number of hidden units",
+        "Choose target: wave, step or bump",
+        "Toggle: show each unit's contribution"
+      ],
+      "frames": [
+        "A target curve and a flat approximation.",
+        "Each ReLU unit adds one bend.",
+        "With more units the pieces follow the curve more closely.",
+        "The readout reports the largest remaining error."
+      ],
+      "takeaway": "Capacity grows with units, though finding the weights is a separate problem.",
+      "reducedMotion": "A table of error against number of units."
+    }
+  ],
+  "furtherReading": [
+    {
+      "title": "Dive into Deep Learning: multilayer perceptrons",
+      "url": "https://d2l.ai/",
+      "sourceId": "src.d2l"
+    },
+    {
+      "title": "PyTorch documentation: linear layers",
+      "url": "https://docs.pytorch.org/docs/2.15/",
+      "sourceId": "src.pytorch-docs"
+    },
+    {
+      "title": "The Elements of Statistical Learning: neural networks",
+      "url": "https://hastie.su.domains/ElemStatLearn/",
+      "sourceId": "src.esl"
+    }
+  ],
+  "versionNotes": [
+    {
+      "tool": "PyTorch",
+      "version": "2.15",
+      "checkedAt": "2026-11-30",
+      "note": "Linear weights and biases default to a uniform draw within plus or minus one over the square root of the number of inputs"
+    }
+  ],
+  "needsReview": [
+    {
+      "claim": "Perceptron history, universal approximation statement and depth against width remarks",
+      "reason": "Established results; neither the textbook chapter nor an approximation theorem paper was opened for this batch",
+      "raisedAt": "2026-11-30"
+    }
+  ],
+  "sources": [
+    "src.d2l",
+    "src.pytorch-docs",
+    "src.esl"
+  ],
+  "lastReviewedAt": "2026-11-30"
+}

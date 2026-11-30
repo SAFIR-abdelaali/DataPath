@@ -1,0 +1,156 @@
+---
+moduleId: ds.dl.regularization
+title: Regularization and Normalization in Deep Learning
+readingMinutes: 24
+updatedAt: "2026-11-30"
+---
+
+## Models that can memorize anything
+
+A modern network often has far more parameters than training examples. Zhang and colleagues showed that
+standard image networks trained by stochastic gradient descent can fit **random labels** almost perfectly,
+even with the usual explicit regularization in place. They can memorize. Yet on real labels the same
+architectures often generalize well. So regularization in deep learning is not simply about limiting
+capacity. It is a collection of techniques that steer training toward solutions that behave well on new data,
+alongside a second collection, normalization, whose first purpose is to make training work smoothly.
+
+## More and better data
+
+The most reliable regularizer is more representative data. When collecting it is expensive,
+**augmentation** is the next best thing: apply changes that leave the label correct. For photographs that
+means shifts, crops, small rotations, brightness changes and often horizontal flips. For audio, added noise
+and time stretching. For text, the options are narrower, because small edits easily change meaning.
+
+Augmentation encodes what you believe the model should ignore. Choose it with that question in mind. A flip
+is harmless for a cat and wrong for a digit or a road sign. Apply random augmentation only to training data;
+validation and test inputs should reflect what the model will really see. Methods that blend two images and
+their labels, or cut out patches, push the same idea further.
+
+## Weight decay and early stopping
+
+**Weight decay** shrinks weights a little at each step, favoring smaller ones, as the optimizer module
+described. It is cheap and almost always present.
+
+**Early stopping** watches a validation metric and keeps the parameters from the best point. It limits how far
+training can travel from its starting point and costs nothing beyond a held-out set. Two cautions apply: the
+validation set used for stopping becomes slightly optimistic as an estimate of performance, so keep a separate
+test set; and noisy metrics need a patience window rather than stopping at the first rise.
+
+## Dropout
+
+**Dropout** zeroes each activation with probability $p$, drawing a fresh random mask at every training step.
+No unit can rely on a particular partner being present, which discourages fragile co-adaptation. Srivastava
+and colleagues describe training with dropout as sampling from an exponential number of thinned networks that
+share weights, and prediction with the full network as an inexpensive approximation to averaging them.
+
+<Animation id="dropout-mask" />
+
+The common **inverted** form divides surviving activations by $1 - p$ during training. The expected value of
+each activation then matches what the full network produces, so at prediction time the layer does nothing at
+all. The first worked example checks this with numbers. In PyTorch the behaviour switches with the model's
+mode: random masks in training, identity in evaluation. Forgetting to switch is among the most frequent
+production bugs, and it shows up as different answers to the same question.
+
+Dropout is used heavily in fully connected layers and in transformers at modest rates. In convolutional layers
+neighbouring activations are correlated, so dropping single values does less, and whole channels or regions
+are dropped instead.
+
+## Normalization
+
+During training the distribution of values entering each layer keeps changing as earlier weights move, and
+their scale can drift far from where activations behave well. **Normalization layers** subtract a mean and
+divide by a standard deviation, then apply a learned scale $\gamma$ and shift $\beta$ so the layer can still
+represent whatever range is useful.
+
+<Animation id="batchnorm-shift" />
+
+**Batch normalization**, introduced by Ioffe and Szegedy, computes the statistics for each feature over the
+current mini-batch. The authors reported that it allows much higher learning rates, reduces sensitivity to
+initialization and acts as a mild regularizer; on a large image classifier it reached the same accuracy with
+far fewer training steps. Because one example's output depends on its batch mates during training, the layer
+also keeps **running averages** of the statistics and uses them at prediction time. The second and third
+worked examples compute a normalized value and an update of the running mean. In PyTorch the "momentum"
+argument of this layer weights the new batch in that average, and has nothing to do with the optimizer.
+
+Why it helps is debated. The original explanation was reducing "internal covariate shift". Santurkar and
+colleagues later argued that this plays little role and that the main effect is a **smoother optimization
+landscape**, which makes gradients more predictive. A careful answer mentions both and says which is the
+motivation and which is the later analysis.
+
+## Layer normalization and relatives
+
+**Layer normalization** computes the statistics across the features of **one example**. It does not care about
+batch size, behaves identically in training and prediction, and applies naturally to sequences of varying
+length, which is why transformers and recurrent networks use it. **Group normalization** splits channels into
+groups and normalizes within each, a middle path for vision with small batches. **Instance normalization**
+treats each channel of each example separately and appears in style transfer.
+
+## Where batch normalization bites
+
+Its dependence on the batch creates several traps. With very small batches the statistics are noisy. In
+distributed training each device may compute them on its own slice unless they are synchronized. When the
+data seen at prediction time differ from training data, the stored averages no longer fit. During fine-tuning
+on a small new dataset, updating running statistics can silently damage a pretrained model, so they are often
+frozen. And if examples within a batch are related, the layer can leak information between them and make
+training results look better than prediction will.
+
+## Combining techniques
+
+Interactions matter. Heavy dropout together with batch normalization often helps less than either suggests.
+Strong augmentation may remove the need for dropout. Every added regularizer reduces training fit, so judge
+them on validation performance and add one at a time. **Label smoothing**, which asks the model for slightly
+less than complete certainty by mixing the target with a uniform distribution, often improves calibration and
+is common in large classifiers.
+
+## Diagnose before regularizing
+
+Regularization treats overfitting: low training error with much higher validation error. If training error
+itself is high, the model is **underfitting** or not optimizing, and adding regularization will make it worse.
+First confirm the model can fit a small subset, then control the gap. The next module turns this into a
+procedure.
+
+Be equally careful about the size of the gap you react to. A small difference between training and validation
+error is normal and often harmless; what matters is whether validation performance meets the goal and whether
+a change improves it. A run with a large gap and the best validation score is still the best model. When a
+validation set is small, differences of a few examples are noise, so repeat with several seeds before
+concluding that one regularizer beats another, and prefer the simpler configuration when they tie.
+
+Finally, remember the order of leverage. Cleaning mislabeled data, collecting examples of the cases the model
+gets wrong and starting from pretrained weights usually move validation performance more than adjusting a drop
+probability from 0.2 to 0.3. Regularizers are fine tuning; data and architecture set the ceiling.
+
+## A case in practice
+
+Suppose an image classifier reaches 99% accuracy on its training photographs and 82% on validation
+photographs from the same source. The gap says overfitting, and the order of attack follows from cost and
+leverage. First read a sample of the errors: if many validation images are mislabeled or show conditions
+absent from training, fix the data. Next add augmentation that mimics those conditions, such as lighting and
+framing changes. Then start from pretrained weights if the dataset is small. Only after that raise weight
+decay or add dropout before the final layer, and stop training when validation loss turns upward. Change one
+thing per run and keep the split fixed, so each effect can be attributed.
+
+Now suppose instead that training accuracy is 70% and validation 68%. The same remedies would hurt. The
+model is not fitting: reduce regularization, check the learning rate, train longer or use a larger network.
+
+The same reasoning applies to fine-tuning a large pretrained model on a small dataset. Freezing early
+layers, using a small learning rate and stopping early restrict how far the weights can move from a good
+starting point, which is itself a strong form of regularization. Unfreeze more only if validation results
+show the model is underfitting, and recheck the gap after each step.
+
+## What an interviewer is listening for
+
+*"Why does batch norm help?"* It stabilizes the scale of activations and permits larger rates; later work
+attributes the benefit mainly to a smoother loss surface.
+
+*"What does dropout do at inference?"* Nothing in the inverted form, since training already rescaled.
+
+*"Batch norm or layer norm for a transformer?"* Layer norm: independent of batch and sequence length.
+
+## Summary
+
+- Networks can memorize, so generalization needs steering.
+- Data and augmentation come first; weight decay and early stopping are cheap.
+- Dropout removes random units in training and nothing at prediction.
+- Batch normalization uses batch statistics in training and running averages later.
+- Layer normalization is per example and batch-independent.
+- Regularize overfitting, not underfitting.

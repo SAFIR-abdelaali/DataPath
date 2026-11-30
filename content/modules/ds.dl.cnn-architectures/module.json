@@ -1,0 +1,303 @@
+{
+  "moduleId": "ds.dl.cnn-architectures",
+  "status": "drafted",
+  "definitions": [
+    {
+      "term": "Backbone",
+      "definition": "The main feature-extracting network to which task-specific layers are attached.",
+      "plain": "The reusable body of a vision model.",
+      "related": [
+        "transfer learning"
+      ]
+    },
+    {
+      "term": "Residual connection",
+      "definition": "A shortcut that adds a block's input to its output.",
+      "plain": "Carry the input forward and learn only the change.",
+      "related": [
+        "ResNet"
+      ]
+    },
+    {
+      "term": "Degradation problem",
+      "definition": "The observation that adding layers to a plain deep network can increase training error.",
+      "plain": "Deeper but worse even on the training set.",
+      "related": [
+        "optimization"
+      ]
+    },
+    {
+      "term": "Bottleneck block",
+      "definition": "A block that reduces channels with a 1×1 convolution, applies a larger convolution, then restores channels.",
+      "plain": "Squeeze, process, expand.",
+      "related": [
+        "efficiency"
+      ]
+    },
+    {
+      "term": "Inception module",
+      "definition": "A block that applies filters of several sizes in parallel and concatenates the results.",
+      "plain": "Look at several scales at once.",
+      "related": [
+        "GoogLeNet"
+      ]
+    },
+    {
+      "term": "Dense connectivity",
+      "definition": "A pattern in which each layer receives the feature maps of all earlier layers in its block.",
+      "plain": "Every layer can reuse everything before it.",
+      "related": [
+        "DenseNet"
+      ]
+    },
+    {
+      "term": "Compound scaling",
+      "definition": "Increasing depth, width and input resolution together by fixed ratios.",
+      "plain": "Grow all three dimensions in balance.",
+      "related": [
+        "EfficientNet"
+      ]
+    }
+  ],
+  "formulas": [
+    {
+      "name": "Residual block",
+      "latex": "y = F(x, \\{W_i\\}) + x",
+      "symbols": [
+        {
+          "symbol": "F",
+          "meaning": "the layers inside the block"
+        },
+        {
+          "symbol": "x",
+          "meaning": "block input carried by the shortcut"
+        }
+      ],
+      "intuition": "If the best change is nothing, the layers only need to output zero."
+    },
+    {
+      "name": "Depthwise separable cost ratio",
+      "latex": "\\frac{D_K^2 M D_F^2 + M N D_F^2}{D_K^2 M N D_F^2} = \\frac{1}{N} + \\frac{1}{D_K^2}",
+      "symbols": [
+        {
+          "symbol": "D_K",
+          "meaning": "kernel size"
+        },
+        {
+          "symbol": "D_F",
+          "meaning": "feature map size"
+        },
+        {
+          "symbol": "M, N",
+          "meaning": "input and output channels"
+        }
+      ],
+      "intuition": "Filtering and channel mixing are done separately, each cheaply."
+    },
+    {
+      "name": "Compound scaling rule",
+      "latex": "d = \\alpha^\\phi,\\; w = \\beta^\\phi,\\; r = \\gamma^\\phi, \\qquad \\alpha \\beta^2 \\gamma^2 \\approx 2",
+      "symbols": [
+        {
+          "symbol": "d, w, r",
+          "meaning": "multipliers for depth, width and resolution"
+        },
+        {
+          "symbol": "\\phi",
+          "meaning": "chosen amount of extra compute"
+        }
+      ],
+      "intuition": "Each increase of φ roughly doubles the computation."
+    }
+  ],
+  "comparisons": [
+    {
+      "title": "Landmark ideas",
+      "dimensions": [
+        "Key idea",
+        "What it improved"
+      ],
+      "items": [
+        {
+          "name": "LeNet",
+          "values": [
+            "Convolution and pooling stacked",
+            "Showed learned filters work on digits"
+          ]
+        },
+        {
+          "name": "AlexNet",
+          "values": [
+            "Deeper network with ReLU and dropout on GPUs",
+            "Large jump on ImageNet in 2012"
+          ]
+        },
+        {
+          "name": "VGG",
+          "values": [
+            "Deep stacks of 3×3 filters",
+            "Simplicity and depth of 16 to 19 layers"
+          ]
+        },
+        {
+          "name": "Inception",
+          "values": [
+            "Parallel filter sizes with 1×1 bottlenecks",
+            "Accuracy at a controlled compute budget"
+          ]
+        },
+        {
+          "name": "ResNet",
+          "values": [
+            "Residual shortcuts",
+            "Training of very deep networks"
+          ]
+        },
+        {
+          "name": "DenseNet",
+          "values": [
+            "Concatenate all earlier features",
+            "Feature reuse with fewer computations"
+          ]
+        },
+        {
+          "name": "MobileNet",
+          "values": [
+            "Depthwise separable convolutions",
+            "Small, fast models"
+          ]
+        },
+        {
+          "name": "EfficientNet",
+          "values": [
+            "Compound scaling",
+            "Better accuracy per parameter"
+          ]
+        }
+      ],
+      "verdict": "Each design removed a specific obstacle: representation, compute or trainability."
+    },
+    {
+      "title": "Residual and dense connections",
+      "dimensions": [
+        "Combines by",
+        "Channels"
+      ],
+      "items": [
+        {
+          "name": "Residual",
+          "values": [
+            "Adding input to output",
+            "Stay constant within a stage"
+          ]
+        },
+        {
+          "name": "Dense",
+          "values": [
+            "Concatenating feature maps",
+            "Grow layer by layer within a block"
+          ]
+        }
+      ],
+      "verdict": "Both shorten the path for gradients; concatenation reuses features explicitly at a memory cost."
+    }
+  ],
+  "workedExamples": [
+    {
+      "title": "Degradation in numbers",
+      "problem": "On ImageNet validation, the ResNet paper reports top-1 errors of 27.94% for an 18-layer plain network, 28.54% for a 34-layer plain network, 27.88% for an 18-layer residual network and 25.03% for a 34-layer residual network. What does each pair show?",
+      "solution": "Plain networks: going from 18 to 34 layers **raised** error by **0.60 points**. Residual networks: the same step **lowered** it by **2.85 points**. At 34 layers the residual version is **3.51 points** better than the plain one."
+    },
+    {
+      "title": "Savings from separable convolutions",
+      "problem": "With 3×3 kernels and 256 output channels, what fraction of the standard cost does a depthwise separable layer need?",
+      "solution": "$1/256 + 1/9 = 0.0039 + 0.1111 = \\mathbf{0.115}$, so about **8.7 times** less computation."
+    },
+    {
+      "title": "One step of compound scaling",
+      "problem": "With $\\alpha = 1.2$, $\\beta = 1.1$ and $\\gamma = 1.15$, what are the multipliers at $\\phi = 2$, and by about how much does compute grow?",
+      "solution": "Depth $1.2^2 = 1.44$, width $1.1^2 = 1.21$, resolution $1.15^2 = 1.32$. Compute grows by about $2^2 = \\mathbf{4}$ times; the product $\\alpha\\beta^2\\gamma^2 = 1.2 \\times 1.21 \\times 1.3225 = 1.92$ is close to 2."
+    }
+  ],
+  "pitfalls": [
+    {
+      "title": "Saying ResNet fixes overfitting",
+      "explanation": "The problem it addresses shows up as higher training error.",
+      "interviewerSignal": "Understands degradation."
+    },
+    {
+      "title": "Describing residual links only as a vanishing gradient fix",
+      "explanation": "They also make the identity easy to represent and smooth optimization.",
+      "interviewerSignal": "Nuanced explanation."
+    },
+    {
+      "title": "Choosing the largest backbone by default",
+      "explanation": "Latency, memory and data size matter.",
+      "interviewerSignal": "Engineering judgment."
+    },
+    {
+      "title": "Comparing parameter counts as speed",
+      "explanation": "Operations, memory access and hardware determine latency.",
+      "interviewerSignal": "Measures what matters."
+    }
+  ],
+  "animations": [
+    {
+      "id": "residual-skip",
+      "title": "A shortcut around a block",
+      "teaches": "A residual block adds its input to its output, so learning nothing leaves the signal intact.",
+      "controls": [
+        "Slider: number of blocks",
+        "Toggle: shortcuts on or off",
+        "Slider: strength of each block"
+      ],
+      "frames": [
+        "A stack of blocks with a signal passing through.",
+        "Without shortcuts the signal and gradient shrink with depth.",
+        "With shortcuts a direct path remains.",
+        "Bars show the gradient reaching each block."
+      ],
+      "takeaway": "A direct path lets depth add without erasing.",
+      "reducedMotion": "A table of signal size by block with and without shortcuts."
+    }
+  ],
+  "furtherReading": [
+    {
+      "title": "He et al. (2015): Deep Residual Learning",
+      "url": "https://arxiv.org/abs/1512.03385",
+      "sourceId": "src.resnet-paper"
+    },
+    {
+      "title": "Huang et al.: Densely Connected Convolutional Networks",
+      "url": "https://arxiv.org/abs/1608.06993",
+      "sourceId": "src.densenet-paper"
+    },
+    {
+      "title": "Howard et al.: MobileNets",
+      "url": "https://arxiv.org/abs/1704.04861",
+      "sourceId": "src.mobilenet-paper"
+    },
+    {
+      "title": "Tan and Le: EfficientNet",
+      "url": "https://arxiv.org/abs/1905.11946",
+      "sourceId": "src.efficientnet-paper"
+    }
+  ],
+  "versionNotes": [],
+  "needsReview": [
+    {
+      "claim": "LeNet and AlexNet history, practical latency advice and the description of gradient flow",
+      "reason": "Established knowledge; no LeNet or AlexNet paper was opened, and only abstracts were read for VGG, Inception and DenseNet",
+      "raisedAt": "2026-11-30"
+    }
+  ],
+  "sources": [
+    "src.resnet-paper",
+    "src.densenet-paper",
+    "src.mobilenet-paper",
+    "src.efficientnet-paper",
+    "src.vgg-paper",
+    "src.inception-paper"
+  ],
+  "lastReviewedAt": "2026-11-30"
+}

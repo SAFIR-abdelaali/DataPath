@@ -1,0 +1,263 @@
+{
+  "moduleId": "ds.dl.attention",
+  "status": "drafted",
+  "definitions": [
+    {
+      "term": "Attention",
+      "definition": "A mechanism that outputs a weighted combination of values, with weights computed from how well a query matches each key.",
+      "plain": "Look up information by relevance, softly.",
+      "related": [
+        "query",
+        "key",
+        "value"
+      ]
+    },
+    {
+      "term": "Query",
+      "definition": "A vector describing what a position is looking for.",
+      "plain": "The question being asked.",
+      "related": [
+        "key"
+      ]
+    },
+    {
+      "term": "Key",
+      "definition": "A vector describing what a position offers, compared with queries.",
+      "plain": "The label on each drawer.",
+      "related": [
+        "query"
+      ]
+    },
+    {
+      "term": "Value",
+      "definition": "The vector that is mixed into the output according to the attention weight.",
+      "plain": "The content of the drawer.",
+      "related": [
+        "context"
+      ]
+    },
+    {
+      "term": "Self-attention",
+      "definition": "Attention in which queries, keys and values all come from the same sequence.",
+      "plain": "Each element looks at the others in its own sentence.",
+      "related": [
+        "transformer"
+      ]
+    },
+    {
+      "term": "Cross-attention",
+      "definition": "Attention in which queries come from one sequence and keys and values from another.",
+      "plain": "The writer consults the source.",
+      "related": [
+        "encoder-decoder"
+      ]
+    },
+    {
+      "term": "Multi-head attention",
+      "definition": "Several attention operations run in parallel on different learned projections and concatenated.",
+      "plain": "Several views of relevance at once.",
+      "related": [
+        "heads"
+      ]
+    },
+    {
+      "term": "Attention mask",
+      "definition": "A rule that forbids some positions from attending to others.",
+      "plain": "Blinkers.",
+      "related": [
+        "causal",
+        "padding"
+      ]
+    }
+  ],
+  "formulas": [
+    {
+      "name": "Scaled dot-product attention",
+      "latex": "\\mathrm{Attention}(Q, K, V) = \\mathrm{softmax}\\!\\left(\\frac{Q K^\\top}{\\sqrt{d_k}}\\right) V",
+      "symbols": [
+        {
+          "symbol": "Q, K, V",
+          "meaning": "matrices of queries, keys and values"
+        },
+        {
+          "symbol": "d_k",
+          "meaning": "dimension of the keys"
+        }
+      ],
+      "intuition": "Match, scale, normalize, mix."
+    },
+    {
+      "name": "Variance of a dot product",
+      "latex": "\\operatorname{Var}\\Big(\\sum_{i=1}^{d_k} q_i k_i\\Big) = d_k",
+      "symbols": [
+        {
+          "symbol": "q_i, k_i",
+          "meaning": "independent components with mean 0 and variance 1"
+        }
+      ],
+      "intuition": "Raw scores grow with dimension, which would push softmax into flat regions."
+    },
+    {
+      "name": "Multi-head attention",
+      "latex": "\\mathrm{MultiHead}(Q,K,V) = \\mathrm{Concat}(\\mathrm{head}_1, \\dots, \\mathrm{head}_h)\\, W^O",
+      "symbols": [
+        {
+          "symbol": "h",
+          "meaning": "number of heads"
+        },
+        {
+          "symbol": "W^O",
+          "meaning": "output projection"
+        }
+      ],
+      "intuition": "Each head attends with its own projections, then the results are combined."
+    }
+  ],
+  "comparisons": [
+    {
+      "title": "Additive and dot-product attention",
+      "dimensions": [
+        "Score",
+        "Cost",
+        "Origin here"
+      ],
+      "items": [
+        {
+          "name": "Additive",
+          "values": [
+            "A small network on query and key",
+            "More computation per pair",
+            "Bahdanau and colleagues for translation"
+          ]
+        },
+        {
+          "name": "Scaled dot product",
+          "values": [
+            "Dot product divided by the root of the dimension",
+            "Fast with matrix multiplication",
+            "The transformer"
+          ]
+        }
+      ],
+      "verdict": "Dot-product attention is preferred for speed; scaling keeps it well behaved in high dimensions."
+    },
+    {
+      "title": "Self-attention and cross-attention",
+      "dimensions": [
+        "Queries from",
+        "Keys and values from",
+        "Use"
+      ],
+      "items": [
+        {
+          "name": "Self-attention",
+          "values": [
+            "The sequence",
+            "The same sequence",
+            "Build context within text"
+          ]
+        },
+        {
+          "name": "Cross-attention",
+          "values": [
+            "The output being produced",
+            "Another sequence or modality",
+            "Translation, retrieval conditioning"
+          ]
+        }
+      ],
+      "verdict": "The formula is identical; only the sources differ."
+    }
+  ],
+  "workedExamples": [
+    {
+      "title": "Attention weights on three items",
+      "problem": "A query has dot products 2, 1 and 0 with three keys, and $d_k = 4$. Compute the weights.",
+      "solution": "Scaled scores: $2/2 = 1$, $0.5$, $0$. Exponentials: $2.718$, $1.649$, $1.000$, sum $5.367$. Weights: **0.51**, **0.31** and **0.19**."
+    },
+    {
+      "title": "Mixing the values",
+      "problem": "With those weights and scalar values 10, 20 and 40, what is the output?",
+      "solution": "$0.506 \\times 10 + 0.307 \\times 20 + 0.186 \\times 40 = 5.06 + 6.14 + 7.44 = \\mathbf{18.64}$ (using weights to three decimals)."
+    },
+    {
+      "title": "Why scaling matters",
+      "problem": "With $d_k = 64$, what is the standard deviation of an unscaled dot product under the stated assumptions, and after scaling?",
+      "solution": "Variance $64$ gives a standard deviation of **8**. Dividing by $\\sqrt{64} = 8$ brings it to **1**."
+    }
+  ],
+  "pitfalls": [
+    {
+      "title": "Reading attention weights as explanations",
+      "explanation": "They show where information was mixed, which need not be what drove the prediction.",
+      "interviewerSignal": "Healthy skepticism."
+    },
+    {
+      "title": "Forgetting padding masks",
+      "explanation": "Attention spends weight on meaningless positions.",
+      "interviewerSignal": "Implementation care."
+    },
+    {
+      "title": "Saying attention is free for long inputs",
+      "explanation": "The score matrix grows with the square of the length.",
+      "interviewerSignal": "Knows the complexity."
+    },
+    {
+      "title": "Assuming attention knows word order",
+      "explanation": "Without position information it treats the input as a set.",
+      "interviewerSignal": "Understands permutation behaviour."
+    }
+  ],
+  "animations": [
+    {
+      "id": "attention-heatmap",
+      "title": "Who looks at whom",
+      "teaches": "Each query spreads a unit of attention over keys according to their match.",
+      "controls": [
+        "Choose the query word",
+        "Slider: temperature of the scores",
+        "Toggle: causal mask",
+        "Toggle: second head"
+      ],
+      "frames": [
+        "A sentence and a grid of weights.",
+        "Selecting a word highlights its row.",
+        "Sharper scores concentrate the weight.",
+        "A mask blocks later words and the row renormalizes."
+      ],
+      "takeaway": "The output is a weighted mix, and the weights depend on the query.",
+      "reducedMotion": "A table of the chosen word's weights."
+    }
+  ],
+  "furtherReading": [
+    {
+      "title": "Vaswani et al.: Attention Is All You Need",
+      "url": "https://arxiv.org/abs/1706.03762",
+      "sourceId": "src.transformer-paper"
+    },
+    {
+      "title": "Bahdanau, Cho and Bengio: Neural Machine Translation by Jointly Learning to Align and Translate",
+      "url": "https://arxiv.org/abs/1409.0473",
+      "sourceId": "src.bahdanau-paper"
+    },
+    {
+      "title": "Dive into Deep Learning: attention mechanisms",
+      "url": "https://d2l.ai/",
+      "sourceId": "src.d2l"
+    }
+  ],
+  "versionNotes": [],
+  "needsReview": [
+    {
+      "claim": "Interpretability of attention weights and efficient attention variants",
+      "reason": "Established discussion; no page about them was opened",
+      "raisedAt": "2026-11-30"
+    }
+  ],
+  "sources": [
+    "src.transformer-paper",
+    "src.bahdanau-paper",
+    "src.d2l"
+  ],
+  "lastReviewedAt": "2026-11-30"
+}

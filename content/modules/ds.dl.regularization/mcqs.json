@@ -1,0 +1,352 @@
+[
+  {
+    "id": "ds.dl.regularization.q01",
+    "moduleId": "ds.dl.regularization",
+    "type": "single",
+    "stem": "What does dropout do at **prediction** time in the usual (inverted) implementation?",
+    "options": [
+      {
+        "id": "a",
+        "text": "Multiplies activations by the drop probability",
+        "isCorrect": false,
+        "explanation": "No scaling is needed at prediction."
+      },
+      {
+        "id": "b",
+        "text": "Nothing: all units are used without rescaling",
+        "isCorrect": true,
+        "explanation": "Scaling was already applied during training."
+      },
+      {
+        "id": "c",
+        "text": "Removes the least important units permanently",
+        "isCorrect": false,
+        "explanation": "Dropout does not prune."
+      },
+      {
+        "id": "d",
+        "text": "Drops the same fraction of units as in training",
+        "isCorrect": false,
+        "explanation": "Predictions would be random."
+      }
+    ],
+    "explanation": "Identity in evaluation mode.",
+    "difficulty": 1,
+    "tags": [
+      "dropout"
+    ],
+    "estimatedSeconds": 40,
+    "sourceRefs": [
+      "src.pytorch-docs",
+      "src.dropout-paper",
+      "src.batchnorm-paper",
+      "src.layernorm-paper"
+    ]
+  },
+  {
+    "id": "ds.dl.regularization.q02",
+    "moduleId": "ds.dl.regularization",
+    "type": "single",
+    "stem": "With drop probability 0.5, what is a surviving activation of 3 multiplied to during training?",
+    "options": [
+      {
+        "id": "a",
+        "text": "6",
+        "isCorrect": true,
+        "explanation": "Divided by 1 − 0.5."
+      },
+      {
+        "id": "b",
+        "text": "3",
+        "isCorrect": false,
+        "explanation": "Inverted dropout rescales survivors."
+      },
+      {
+        "id": "c",
+        "text": "1.5",
+        "isCorrect": false,
+        "explanation": "This multiplies by the keep probability."
+      },
+      {
+        "id": "d",
+        "text": "4.5",
+        "isCorrect": false,
+        "explanation": "This has no basis in the formula."
+      }
+    ],
+    "explanation": "3 / (1 − p).",
+    "difficulty": 2,
+    "tags": [
+      "dropout",
+      "calculation"
+    ],
+    "estimatedSeconds": 60,
+    "sourceRefs": [
+      "src.pytorch-docs",
+      "src.dropout-paper",
+      "src.batchnorm-paper",
+      "src.layernorm-paper"
+    ]
+  },
+  {
+    "id": "ds.dl.regularization.q03",
+    "moduleId": "ds.dl.regularization",
+    "type": "single",
+    "stem": "Which statistics does batch normalization use at prediction time by default?",
+    "options": [
+      {
+        "id": "a",
+        "text": "Running averages collected during training",
+        "isCorrect": true,
+        "explanation": "So one example's output does not depend on the others in its batch."
+      },
+      {
+        "id": "b",
+        "text": "The statistics of the first training batch",
+        "isCorrect": false,
+        "explanation": "Averages over training are stored."
+      },
+      {
+        "id": "c",
+        "text": "The statistics of the current prediction batch",
+        "isCorrect": false,
+        "explanation": "Outputs would depend on what else is being scored."
+      },
+      {
+        "id": "d",
+        "text": "Zero mean and unit variance of the raw inputs",
+        "isCorrect": false,
+        "explanation": "It uses learned and collected values."
+      }
+    ],
+    "explanation": "Running statistics for evaluation.",
+    "difficulty": 2,
+    "tags": [
+      "batchnorm"
+    ],
+    "estimatedSeconds": 60,
+    "sourceRefs": [
+      "src.pytorch-docs",
+      "src.dropout-paper",
+      "src.batchnorm-paper",
+      "src.layernorm-paper"
+    ]
+  },
+  {
+    "id": "ds.dl.regularization.q04",
+    "moduleId": "ds.dl.regularization",
+    "type": "single",
+    "stem": "What is **layer normalization** computed over?",
+    "options": [
+      {
+        "id": "a",
+        "text": "The entire training set",
+        "isCorrect": false,
+        "explanation": "It is computed on the fly."
+      },
+      {
+        "id": "b",
+        "text": "The features of a single example",
+        "isCorrect": true,
+        "explanation": "No other examples are involved."
+      },
+      {
+        "id": "c",
+        "text": "One feature across the batch",
+        "isCorrect": false,
+        "explanation": "That is batch normalization."
+      },
+      {
+        "id": "d",
+        "text": "The weights of the layer",
+        "isCorrect": false,
+        "explanation": "It normalizes activations."
+      }
+    ],
+    "explanation": "Per example, across features.",
+    "difficulty": 2,
+    "tags": [
+      "layernorm"
+    ],
+    "estimatedSeconds": 45,
+    "sourceRefs": [
+      "src.pytorch-docs",
+      "src.dropout-paper",
+      "src.batchnorm-paper",
+      "src.layernorm-paper"
+    ]
+  },
+  {
+    "id": "ds.dl.regularization.q05",
+    "moduleId": "ds.dl.regularization",
+    "type": "multi",
+    "stem": "Which are typical consequences of using batch normalization with a batch size of 2?",
+    "options": [
+      {
+        "id": "a",
+        "text": "Noisy estimates of the mean and variance",
+        "isCorrect": true,
+        "explanation": "Two values say little about a distribution."
+      },
+      {
+        "id": "b",
+        "text": "Layer normalization suffers in the same way",
+        "isCorrect": false,
+        "explanation": "It does not use the batch."
+      },
+      {
+        "id": "c",
+        "text": "No effect, since normalization is independent of batch size",
+        "isCorrect": false,
+        "explanation": "Batch normalization depends on it directly."
+      },
+      {
+        "id": "d",
+        "text": "A larger gap between training and prediction behaviour",
+        "isCorrect": true,
+        "explanation": "Running statistics differ from tiny-batch ones."
+      }
+    ],
+    "explanation": "Prefer other normalizations for tiny batches.",
+    "difficulty": 3,
+    "tags": [
+      "batchnorm",
+      "batch-size"
+    ],
+    "estimatedSeconds": 75,
+    "sourceRefs": [
+      "src.pytorch-docs",
+      "src.dropout-paper",
+      "src.batchnorm-paper",
+      "src.layernorm-paper"
+    ]
+  },
+  {
+    "id": "ds.dl.regularization.q06",
+    "moduleId": "ds.dl.regularization",
+    "type": "single",
+    "stem": "What did Santurkar and colleagues argue about **why** batch normalization helps?",
+    "options": [
+      {
+        "id": "a",
+        "text": "It works only because it reduces the number of parameters",
+        "isCorrect": false,
+        "explanation": "It adds parameters."
+      },
+      {
+        "id": "b",
+        "text": "It makes the optimization landscape smoother, with more predictive gradients",
+        "isCorrect": true,
+        "explanation": "They questioned the covariate shift explanation."
+      },
+      {
+        "id": "c",
+        "text": "It mainly removes internal covariate shift, which is the whole effect",
+        "isCorrect": false,
+        "explanation": "That was the original motivation they disputed."
+      },
+      {
+        "id": "d",
+        "text": "It has no effect on optimization",
+        "isCorrect": false,
+        "explanation": "Their claim concerns optimization benefits."
+      }
+    ],
+    "explanation": "A smoother landscape.",
+    "difficulty": 3,
+    "tags": [
+      "batchnorm",
+      "explanation"
+    ],
+    "estimatedSeconds": 75,
+    "sourceRefs": [
+      "src.batchnorm-smoothing-paper"
+    ]
+  },
+  {
+    "id": "ds.dl.regularization.q07",
+    "moduleId": "ds.dl.regularization",
+    "type": "single",
+    "stem": "A study showed that standard networks can fit **random labels**. What follows?",
+    "options": [
+      {
+        "id": "a",
+        "text": "Capacity and explicit regularization alone do not explain why networks generalize",
+        "isCorrect": true,
+        "explanation": "The same networks generalize on real labels and memorize random ones."
+      },
+      {
+        "id": "b",
+        "text": "Regularization is useless in all cases",
+        "isCorrect": false,
+        "explanation": "It can still help; it is not the whole explanation."
+      },
+      {
+        "id": "c",
+        "text": "Neural networks cannot generalize",
+        "isCorrect": false,
+        "explanation": "They often do on real data."
+      },
+      {
+        "id": "d",
+        "text": "Training accuracy proves test accuracy",
+        "isCorrect": false,
+        "explanation": "Memorized random labels show the opposite."
+      }
+    ],
+    "explanation": "Fitting power is not evidence of generalization.",
+    "difficulty": 3,
+    "tags": [
+      "generalization"
+    ],
+    "estimatedSeconds": 90,
+    "sourceRefs": [
+      "src.random-labels-paper"
+    ]
+  },
+  {
+    "id": "ds.dl.regularization.q08",
+    "moduleId": "ds.dl.regularization",
+    "type": "single",
+    "stem": "A deployed model gives different outputs for the **same input** on repeated calls. What is the most likely cause among these?",
+    "options": [
+      {
+        "id": "a",
+        "text": "The learning rate was too high",
+        "isCorrect": false,
+        "explanation": "No updates happen during prediction."
+      },
+      {
+        "id": "b",
+        "text": "The labels were smoothed",
+        "isCorrect": false,
+        "explanation": "That changes training targets only."
+      },
+      {
+        "id": "c",
+        "text": "The model was left in training mode, so dropout is still sampling masks",
+        "isCorrect": true,
+        "explanation": "Switching to evaluation mode makes it deterministic."
+      },
+      {
+        "id": "d",
+        "text": "Weight decay is too large",
+        "isCorrect": false,
+        "explanation": "It affects training only."
+      }
+    ],
+    "explanation": "Check the mode.",
+    "difficulty": 4,
+    "tags": [
+      "production",
+      "debugging"
+    ],
+    "estimatedSeconds": 90,
+    "sourceRefs": [
+      "src.pytorch-docs",
+      "src.dropout-paper",
+      "src.batchnorm-paper",
+      "src.layernorm-paper"
+    ]
+  }
+]

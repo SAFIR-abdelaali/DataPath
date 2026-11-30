@@ -1,0 +1,315 @@
+{
+  "moduleId": "ds.dl.rnn-lstm-gru",
+  "status": "drafted",
+  "definitions": [
+    {
+      "term": "Recurrent neural network",
+      "definition": "A network that processes a sequence step by step, updating a hidden state with the same weights at every step.",
+      "plain": "A reader keeping a running summary.",
+      "related": [
+        "RNN"
+      ]
+    },
+    {
+      "term": "Hidden state",
+      "definition": "The vector a recurrent network carries from one step to the next.",
+      "plain": "The memory of what has been read.",
+      "related": [
+        "state"
+      ]
+    },
+    {
+      "term": "Backpropagation through time",
+      "definition": "Computing gradients by unrolling the recurrence over steps and applying backpropagation to the unrolled graph.",
+      "plain": "Treat each time step as a layer.",
+      "related": [
+        "truncation"
+      ]
+    },
+    {
+      "term": "Gate",
+      "definition": "A vector of values between zero and one, computed from the input and state, that scales how much information passes.",
+      "plain": "A learned dimmer switch.",
+      "related": [
+        "sigmoid"
+      ]
+    },
+    {
+      "term": "Cell state",
+      "definition": "The additive memory of an LSTM, separate from the hidden state it exposes.",
+      "plain": "The long-term notebook.",
+      "related": [
+        "LSTM"
+      ]
+    },
+    {
+      "term": "Gradient clipping",
+      "definition": "Rescaling a gradient whose norm exceeds a threshold.",
+      "plain": "Cap the size of a step.",
+      "related": [
+        "exploding gradients"
+      ]
+    },
+    {
+      "term": "Sequence-to-sequence",
+      "definition": "A design in which an encoder reads one sequence and a decoder produces another.",
+      "plain": "Read it all, then write the answer.",
+      "related": [
+        "encoder-decoder"
+      ]
+    }
+  ],
+  "formulas": [
+    {
+      "name": "Plain recurrent update",
+      "latex": "h_t = \\tanh(W_x x_t + W_h h_{t-1} + b)",
+      "symbols": [
+        {
+          "symbol": "h_t",
+          "meaning": "state after step t"
+        },
+        {
+          "symbol": "x_t",
+          "meaning": "input at step t"
+        }
+      ],
+      "intuition": "The new state mixes the new input with the old state."
+    },
+    {
+      "name": "LSTM cell and output",
+      "latex": "c_t = f_t \\odot c_{t-1} + i_t \\odot g_t, \\qquad h_t = o_t \\odot \\tanh(c_t)",
+      "symbols": [
+        {
+          "symbol": "f_t, i_t, o_t",
+          "meaning": "forget, input and output gates"
+        },
+        {
+          "symbol": "g_t",
+          "meaning": "candidate values"
+        },
+        {
+          "symbol": "\\odot",
+          "meaning": "element-wise product"
+        }
+      ],
+      "intuition": "Memory is kept, added to and read out under separate controls."
+    },
+    {
+      "name": "GRU update",
+      "latex": "h_t = z_t \\odot h_{t-1} + (1 - z_t) \\odot \\tilde h_t",
+      "symbols": [
+        {
+          "symbol": "z_t",
+          "meaning": "update gate"
+        },
+        {
+          "symbol": "\\tilde h_t",
+          "meaning": "candidate state, formed using a reset gate"
+        }
+      ],
+      "intuition": "A blend of the old state and a proposed new one."
+    },
+    {
+      "name": "Parameters of one recurrent layer with two bias vectors",
+      "latex": "g\\,\\big(h(h + d) + 2h\\big)",
+      "symbols": [
+        {
+          "symbol": "g",
+          "meaning": "number of weight sets: 1 for a plain RNN, 3 for a GRU, 4 for an LSTM"
+        },
+        {
+          "symbol": "h, d",
+          "meaning": "hidden and input sizes"
+        }
+      ],
+      "intuition": "Each gate or candidate has its own input weights, state weights and biases."
+    }
+  ],
+  "comparisons": [
+    {
+      "title": "Recurrent cells",
+      "dimensions": [
+        "Gates",
+        "Separate memory",
+        "Relative size"
+      ],
+      "items": [
+        {
+          "name": "Plain RNN",
+          "values": [
+            "None",
+            "No",
+            "1"
+          ]
+        },
+        {
+          "name": "GRU",
+          "values": [
+            "Update and reset",
+            "No",
+            "About 3"
+          ]
+        },
+        {
+          "name": "LSTM",
+          "values": [
+            "Forget, input and output",
+            "Yes, a cell state",
+            "About 4"
+          ]
+        }
+      ],
+      "verdict": "Gated cells keep information far longer than a plain RNN; compare GRU and LSTM on your task."
+    },
+    {
+      "title": "Recurrence and attention",
+      "dimensions": [
+        "Access to the past",
+        "Parallel over positions",
+        "Cost in length"
+      ],
+      "items": [
+        {
+          "name": "Recurrent network",
+          "values": [
+            "Through a fixed-size state",
+            "No",
+            "Linear"
+          ]
+        },
+        {
+          "name": "Self-attention",
+          "values": [
+            "Direct to every position",
+            "Yes",
+            "Quadratic"
+          ]
+        }
+      ],
+      "verdict": "Transformers train in parallel and handle long-range links; recurrence remains attractive for small streaming models."
+    }
+  ],
+  "workedExamples": [
+    {
+      "title": "Parameter counts",
+      "problem": "With input size 100 and hidden size 200, how many parameters does one layer have for each cell, using two bias vectors per set?",
+      "solution": "One set: $200 \\times (200 + 100) + 2 \\times 200 = 60{,}400$. Plain RNN **60,400**; GRU $3 \\times 60{,}400 = \\mathbf{181{,}200}$; LSTM $4 \\times 60{,}400 = \\mathbf{241{,}600}$."
+    },
+    {
+      "title": "How memory fades",
+      "problem": "A forget gate stays at 0.9 and nothing new is added. How much of a stored value remains after 20 steps? What if it stays at 0.99?",
+      "solution": "$0.9^{20} = \\mathbf{0.12}$. $0.99^{20} = \\mathbf{0.82}$. Gates close to one preserve information over long spans."
+    },
+    {
+      "title": "One GRU blend",
+      "problem": "The old state is 0.8, the candidate is −0.2 and the update gate is 0.75. What is the new state in the form used here?",
+      "solution": "$0.75 \\times 0.8 + 0.25 \\times (-0.2) = 0.6 - 0.05 = \\mathbf{0.55}$."
+    }
+  ],
+  "pitfalls": [
+    {
+      "title": "Believing gates eliminate the vanishing gradient",
+      "explanation": "They ease it; very long dependencies remain difficult.",
+      "interviewerSignal": "Honest about limits."
+    },
+    {
+      "title": "Using clipping to fix vanishing gradients",
+      "explanation": "Clipping bounds large gradients only.",
+      "interviewerSignal": "Distinguishes the two problems."
+    },
+    {
+      "title": "Mixing up gate conventions",
+      "explanation": "Sources differ on whether the update gate weights the old or new state.",
+      "interviewerSignal": "Reads definitions carefully."
+    },
+    {
+      "title": "Padding sequences without masking",
+      "explanation": "The loss and state absorb meaningless steps.",
+      "interviewerSignal": "Implementation care."
+    }
+  ],
+  "animations": [
+    {
+      "id": "rnn-unroll",
+      "title": "One cell, many steps",
+      "teaches": "A recurrent network applies the same weights at each step and passes a state forward.",
+      "controls": [
+        "Slider: sequence length",
+        "Slider: recurrent weight",
+        "Button: step through"
+      ],
+      "frames": [
+        "A single cell is unrolled across time.",
+        "The state updates at each step.",
+        "A gradient flows backward through the same weight.",
+        "Its size shrinks or grows with the weight."
+      ],
+      "takeaway": "Reusing one weight over many steps compounds its effect.",
+      "reducedMotion": "A table of state and gradient size at each step."
+    },
+    {
+      "id": "lstm-gates",
+      "title": "Keep, write, read",
+      "teaches": "Gates decide how much memory survives, what is added and what is exposed.",
+      "controls": [
+        "Slider: forget gate",
+        "Slider: input gate",
+        "Slider: output gate",
+        "Button: next step"
+      ],
+      "frames": [
+        "A cell value and an incoming candidate.",
+        "The forget gate scales the old memory.",
+        "The input gate adds part of the candidate.",
+        "The output gate controls what is shown."
+      ],
+      "takeaway": "An additive memory with learned controls can hold information.",
+      "reducedMotion": "A table of cell and output values over a few steps."
+    }
+  ],
+  "furtherReading": [
+    {
+      "title": "PyTorch documentation: LSTM and GRU",
+      "url": "https://docs.pytorch.org/docs/2.15/",
+      "sourceId": "src.pytorch-docs"
+    },
+    {
+      "title": "Cho et al.: RNN Encoder-Decoder (the gated unit)",
+      "url": "https://arxiv.org/abs/1406.1078",
+      "sourceId": "src.gru-paper"
+    },
+    {
+      "title": "Pascanu et al.: training recurrent networks",
+      "url": "https://arxiv.org/abs/1211.5063",
+      "sourceId": "src.rnn-difficulty-paper"
+    },
+    {
+      "title": "Dive into Deep Learning: gated recurrent networks",
+      "url": "https://d2l.ai/",
+      "sourceId": "src.d2l"
+    }
+  ],
+  "versionNotes": [
+    {
+      "tool": "PyTorch",
+      "version": "2.15",
+      "checkedAt": "2026-11-30",
+      "note": "LSTM and GRU layers use two bias vectors per gate; the GRU applies the reset gate after the state weight multiplication, which differs from the original paper"
+    }
+  ],
+  "needsReview": [
+    {
+      "claim": "LSTM history, bidirectional use and the comparison with transformers",
+      "reason": "Established knowledge; the original LSTM paper was not opened",
+      "raisedAt": "2026-11-30"
+    }
+  ],
+  "sources": [
+    "src.pytorch-docs",
+    "src.rnn-difficulty-paper",
+    "src.gru-paper",
+    "src.d2l",
+    "src.transformer-paper"
+  ],
+  "lastReviewedAt": "2026-11-30"
+}

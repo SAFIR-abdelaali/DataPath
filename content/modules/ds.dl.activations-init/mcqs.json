@@ -1,0 +1,347 @@
+[
+  {
+    "id": "ds.dl.activations-init.q01",
+    "moduleId": "ds.dl.activations-init",
+    "type": "single",
+    "stem": "What is the **largest** value of the derivative of the sigmoid function?",
+    "options": [
+      {
+        "id": "a",
+        "text": "1",
+        "isCorrect": false,
+        "explanation": "That is the maximum slope of tanh and of the positive side of ReLU."
+      },
+      {
+        "id": "b",
+        "text": "0.5",
+        "isCorrect": false,
+        "explanation": "That is the output at zero, not the slope."
+      },
+      {
+        "id": "c",
+        "text": "0.25",
+        "isCorrect": true,
+        "explanation": "It occurs at zero, where the output is one half."
+      },
+      {
+        "id": "d",
+        "text": "It is unbounded",
+        "isCorrect": false,
+        "explanation": "The sigmoid is flat at both ends and bounded in between."
+      }
+    ],
+    "explanation": "σ'(z) = σ(z)(1 − σ(z)) peaks at 1/4.",
+    "difficulty": 1,
+    "tags": [
+      "sigmoid"
+    ],
+    "estimatedSeconds": 40,
+    "sourceRefs": [
+      "src.pytorch-docs",
+      "src.he-init-paper",
+      "src.d2l"
+    ]
+  },
+  {
+    "id": "ds.dl.activations-init.q02",
+    "moduleId": "ds.dl.activations-init",
+    "type": "multi",
+    "stem": "Which can help when many ReLU units have **died**?",
+    "options": [
+      {
+        "id": "a",
+        "text": "Initializing all biases to a large negative value",
+        "isCorrect": false,
+        "explanation": "This switches more units off."
+      },
+      {
+        "id": "b",
+        "text": "Using a leaky variant with a nonzero negative slope",
+        "isCorrect": true,
+        "explanation": "A gradient then flows for negative inputs."
+      },
+      {
+        "id": "c",
+        "text": "Removing all bias terms and weights",
+        "isCorrect": false,
+        "explanation": "There would be nothing left to learn."
+      },
+      {
+        "id": "d",
+        "text": "Lowering a learning rate that is causing large updates",
+        "isCorrect": true,
+        "explanation": "Big steps can push units permanently negative."
+      }
+    ],
+    "explanation": "Keep units receiving gradient.",
+    "difficulty": 2,
+    "tags": [
+      "relu",
+      "dead-units"
+    ],
+    "estimatedSeconds": 75,
+    "sourceRefs": [
+      "src.pytorch-docs",
+      "src.he-init-paper",
+      "src.d2l"
+    ]
+  },
+  {
+    "id": "ds.dl.activations-init.q03",
+    "moduleId": "ds.dl.activations-init",
+    "type": "single",
+    "stem": "Which initialization is designed with **ReLU** layers in mind?",
+    "options": [
+      {
+        "id": "a",
+        "text": "He (Kaiming)",
+        "isCorrect": true,
+        "explanation": "Its factor of two compensates for the zeroed half."
+      },
+      {
+        "id": "b",
+        "text": "All zeros",
+        "isCorrect": false,
+        "explanation": "It fails to break symmetry."
+      },
+      {
+        "id": "c",
+        "text": "All ones",
+        "isCorrect": false,
+        "explanation": "Identical weights keep units identical and scale badly."
+      },
+      {
+        "id": "d",
+        "text": "Xavier with no gain adjustment",
+        "isCorrect": false,
+        "explanation": "It assumes roughly symmetric, near-linear behaviour."
+      }
+    ],
+    "explanation": "Variance 2 divided by the number of inputs.",
+    "difficulty": 2,
+    "tags": [
+      "initialization"
+    ],
+    "estimatedSeconds": 45,
+    "sourceRefs": [
+      "src.pytorch-docs",
+      "src.he-init-paper",
+      "src.d2l"
+    ]
+  },
+  {
+    "id": "ds.dl.activations-init.q04",
+    "moduleId": "ds.dl.activations-init",
+    "type": "single",
+    "stem": "A ReLU layer has 200 inputs per unit. What variance does He normal initialization use?",
+    "options": [
+      {
+        "id": "a",
+        "text": "0.005",
+        "isCorrect": false,
+        "explanation": "This is 1 / 200, missing the factor two."
+      },
+      {
+        "id": "b",
+        "text": "0.1",
+        "isCorrect": false,
+        "explanation": "This is the standard deviation, not the variance."
+      },
+      {
+        "id": "c",
+        "text": "0.02",
+        "isCorrect": false,
+        "explanation": "This corresponds to 100 inputs."
+      },
+      {
+        "id": "d",
+        "text": "0.01",
+        "isCorrect": true,
+        "explanation": "2 / 200."
+      }
+    ],
+    "explanation": "Variance = 2 / n_in.",
+    "difficulty": 2,
+    "tags": [
+      "he",
+      "calculation"
+    ],
+    "estimatedSeconds": 60,
+    "sourceRefs": [
+      "src.pytorch-docs",
+      "src.he-init-paper",
+      "src.d2l"
+    ]
+  },
+  {
+    "id": "ds.dl.activations-init.q05",
+    "moduleId": "ds.dl.activations-init",
+    "type": "single",
+    "stem": "Why do deep stacks of sigmoid layers often learn slowly in the early layers?",
+    "options": [
+      {
+        "id": "a",
+        "text": "The sigmoid cannot be differentiated",
+        "isCorrect": false,
+        "explanation": "It is differentiable everywhere."
+      },
+      {
+        "id": "b",
+        "text": "Gradients are multiplied by small slopes at each layer and shrink on the way back",
+        "isCorrect": true,
+        "explanation": "The product decays roughly geometrically."
+      },
+      {
+        "id": "c",
+        "text": "The loss ignores early layers",
+        "isCorrect": false,
+        "explanation": "The loss depends on them through later layers."
+      },
+      {
+        "id": "d",
+        "text": "Early layers have no parameters",
+        "isCorrect": false,
+        "explanation": "They do."
+      }
+    ],
+    "explanation": "Repeated small factors vanish.",
+    "difficulty": 3,
+    "tags": [
+      "vanishing"
+    ],
+    "estimatedSeconds": 75,
+    "sourceRefs": [
+      "src.pytorch-docs",
+      "src.he-init-paper",
+      "src.d2l"
+    ]
+  },
+  {
+    "id": "ds.dl.activations-init.q06",
+    "moduleId": "ds.dl.activations-init",
+    "type": "single",
+    "stem": "What happens to softmax probabilities if the same constant is added to every score?",
+    "options": [
+      {
+        "id": "a",
+        "text": "The largest one grows",
+        "isCorrect": false,
+        "explanation": "Only differences matter."
+      },
+      {
+        "id": "b",
+        "text": "They all become equal",
+        "isCorrect": false,
+        "explanation": "Differences between scores are preserved."
+      },
+      {
+        "id": "c",
+        "text": "Nothing",
+        "isCorrect": true,
+        "explanation": "The constant cancels between numerator and denominator."
+      },
+      {
+        "id": "d",
+        "text": "They no longer sum to one",
+        "isCorrect": false,
+        "explanation": "Softmax always normalizes."
+      }
+    ],
+    "explanation": "Softmax depends on score differences.",
+    "difficulty": 2,
+    "tags": [
+      "softmax"
+    ],
+    "estimatedSeconds": 45,
+    "sourceRefs": [
+      "src.pytorch-docs",
+      "src.he-init-paper",
+      "src.d2l"
+    ]
+  },
+  {
+    "id": "ds.dl.activations-init.q07",
+    "moduleId": "ds.dl.activations-init",
+    "type": "single",
+    "stem": "All weights in a hidden layer start with the **same** value. What is the consequence?",
+    "options": [
+      {
+        "id": "a",
+        "text": "Training converges faster",
+        "isCorrect": false,
+        "explanation": "The layer acts as a single unit."
+      },
+      {
+        "id": "b",
+        "text": "Only the bias is learned",
+        "isCorrect": false,
+        "explanation": "Weights still change, but together."
+      },
+      {
+        "id": "c",
+        "text": "The units compute identical values, receive identical gradients and remain copies of each other",
+        "isCorrect": true,
+        "explanation": "Randomness is needed to differentiate them."
+      },
+      {
+        "id": "d",
+        "text": "The network cannot compute gradients",
+        "isCorrect": false,
+        "explanation": "Gradients exist; they are just identical."
+      }
+    ],
+    "explanation": "Break symmetry with random weights.",
+    "difficulty": 3,
+    "tags": [
+      "zero-init"
+    ],
+    "estimatedSeconds": 75,
+    "sourceRefs": [
+      "src.pytorch-docs",
+      "src.he-init-paper",
+      "src.d2l"
+    ]
+  },
+  {
+    "id": "ds.dl.activations-init.q08",
+    "moduleId": "ds.dl.activations-init",
+    "type": "single",
+    "stem": "How does **GELU** differ from ReLU?",
+    "options": [
+      {
+        "id": "a",
+        "text": "It scales each input by the normal cumulative probability of that input, giving a smooth transition rather than a hard gate at zero",
+        "isCorrect": true,
+        "explanation": "Inputs are weighted by value, not gated only by sign."
+      },
+      {
+        "id": "b",
+        "text": "It is bounded between zero and one",
+        "isCorrect": false,
+        "explanation": "It grows with large positive inputs."
+      },
+      {
+        "id": "c",
+        "text": "It is identical for positive inputs",
+        "isCorrect": false,
+        "explanation": "The scaling factor is below one, approaching it for large values."
+      },
+      {
+        "id": "d",
+        "text": "It has no negative outputs",
+        "isCorrect": false,
+        "explanation": "Slightly negative inputs give slightly negative outputs."
+      }
+    ],
+    "explanation": "x times Φ(x).",
+    "difficulty": 4,
+    "tags": [
+      "gelu"
+    ],
+    "estimatedSeconds": 90,
+    "sourceRefs": [
+      "src.gelu-paper",
+      "src.pytorch-docs"
+    ]
+  }
+]

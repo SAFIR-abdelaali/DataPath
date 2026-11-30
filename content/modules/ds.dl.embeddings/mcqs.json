@@ -1,0 +1,341 @@
+[
+  {
+    "id": "ds.dl.embeddings.q01",
+    "moduleId": "ds.dl.embeddings",
+    "type": "single",
+    "stem": "What does **one-hot** encoding say about the similarity of two different items?",
+    "options": [
+      {
+        "id": "a",
+        "text": "Similarity is learned automatically",
+        "isCorrect": false,
+        "explanation": "The encoding is fixed."
+      },
+      {
+        "id": "b",
+        "text": "Items with nearby indices are similar",
+        "isCorrect": false,
+        "explanation": "Index order carries no meaning."
+      },
+      {
+        "id": "c",
+        "text": "Frequent items are more similar",
+        "isCorrect": false,
+        "explanation": "Frequency is not encoded."
+      },
+      {
+        "id": "d",
+        "text": "All pairs are equally dissimilar",
+        "isCorrect": true,
+        "explanation": "Their vectors never overlap."
+      }
+    ],
+    "explanation": "No notion of similarity.",
+    "difficulty": 1,
+    "tags": [
+      "one-hot"
+    ],
+    "estimatedSeconds": 40,
+    "sourceRefs": [
+      "src.word2vec-paper",
+      "src.negative-sampling-paper",
+      "src.d2l"
+    ]
+  },
+  {
+    "id": "ds.dl.embeddings.q02",
+    "moduleId": "ds.dl.embeddings",
+    "type": "single",
+    "stem": "How is an **embedding layer** applied to an item identifier?",
+    "options": [
+      {
+        "id": "a",
+        "text": "The identifier is hashed into the label",
+        "isCorrect": false,
+        "explanation": "Labels are unrelated."
+      },
+      {
+        "id": "b",
+        "text": "A random vector is drawn at each prediction",
+        "isCorrect": false,
+        "explanation": "The vector is learned and fixed at prediction."
+      },
+      {
+        "id": "c",
+        "text": "The row of a learned table for that identifier is looked up",
+        "isCorrect": true,
+        "explanation": "Equivalent to multiplying a one-hot vector by the table."
+      },
+      {
+        "id": "d",
+        "text": "The identifier is used as a number in a regression",
+        "isCorrect": false,
+        "explanation": "That would impose a false order."
+      }
+    ],
+    "explanation": "Table lookup.",
+    "difficulty": 1,
+    "tags": [
+      "lookup"
+    ],
+    "estimatedSeconds": 40,
+    "sourceRefs": [
+      "src.word2vec-paper",
+      "src.negative-sampling-paper",
+      "src.d2l"
+    ]
+  },
+  {
+    "id": "ds.dl.embeddings.q03",
+    "moduleId": "ds.dl.embeddings",
+    "type": "single",
+    "stem": "What does the **skip-gram** task predict?",
+    "options": [
+      {
+        "id": "a",
+        "text": "The language of a document",
+        "isCorrect": false,
+        "explanation": "It is not a classification of documents."
+      },
+      {
+        "id": "b",
+        "text": "The centre word from its neighbours",
+        "isCorrect": false,
+        "explanation": "That is the continuous bag of words task."
+      },
+      {
+        "id": "c",
+        "text": "The surrounding words from a centre word",
+        "isCorrect": true,
+        "explanation": "Each centre word has several targets."
+      },
+      {
+        "id": "d",
+        "text": "The next sentence",
+        "isCorrect": false,
+        "explanation": "It works with a word window."
+      }
+    ],
+    "explanation": "Centre to context.",
+    "difficulty": 2,
+    "tags": [
+      "skip-gram"
+    ],
+    "estimatedSeconds": 60,
+    "sourceRefs": [
+      "src.word2vec-paper"
+    ]
+  },
+  {
+    "id": "ds.dl.embeddings.q04",
+    "moduleId": "ds.dl.embeddings",
+    "type": "single",
+    "stem": "Why is **negative sampling** used?",
+    "options": [
+      {
+        "id": "a",
+        "text": "To delete rare words",
+        "isCorrect": false,
+        "explanation": "Rare words are kept."
+      },
+      {
+        "id": "b",
+        "text": "To remove the need for training data",
+        "isCorrect": false,
+        "explanation": "Observed pairs are still required."
+      },
+      {
+        "id": "c",
+        "text": "To avoid computing a normalization over the whole vocabulary for every training pair",
+        "isCorrect": true,
+        "explanation": "A few contrasts are far cheaper."
+      },
+      {
+        "id": "d",
+        "text": "To make all vectors negative",
+        "isCorrect": false,
+        "explanation": "The name refers to unobserved example pairs."
+      }
+    ],
+    "explanation": "Cheap contrastive training.",
+    "difficulty": 3,
+    "tags": [
+      "negative-sampling"
+    ],
+    "estimatedSeconds": 75,
+    "sourceRefs": [
+      "src.negative-sampling-paper"
+    ]
+  },
+  {
+    "id": "ds.dl.embeddings.q05",
+    "moduleId": "ds.dl.embeddings",
+    "type": "single",
+    "stem": "What is the cosine similarity of (1, 0) and (0, 5)?",
+    "options": [
+      {
+        "id": "a",
+        "text": "5",
+        "isCorrect": false,
+        "explanation": "That is not a cosine."
+      },
+      {
+        "id": "b",
+        "text": "1",
+        "isCorrect": false,
+        "explanation": "They do not point in the same direction."
+      },
+      {
+        "id": "c",
+        "text": "0",
+        "isCorrect": true,
+        "explanation": "The vectors are perpendicular."
+      },
+      {
+        "id": "d",
+        "text": "−1",
+        "isCorrect": false,
+        "explanation": "They are not opposite."
+      }
+    ],
+    "explanation": "Zero dot product.",
+    "difficulty": 2,
+    "tags": [
+      "cosine",
+      "calculation"
+    ],
+    "estimatedSeconds": 60,
+    "sourceRefs": [
+      "src.word2vec-paper",
+      "src.negative-sampling-paper",
+      "src.d2l"
+    ]
+  },
+  {
+    "id": "ds.dl.embeddings.q06",
+    "moduleId": "ds.dl.embeddings",
+    "type": "multi",
+    "stem": "Which statements about learned word vectors are correct?",
+    "options": [
+      {
+        "id": "a",
+        "text": "Words used in similar contexts tend to be close",
+        "isCorrect": true,
+        "explanation": "That is what the training objective captures."
+      },
+      {
+        "id": "b",
+        "text": "Each dimension has a fixed human meaning",
+        "isCorrect": false,
+        "explanation": "Dimensions are generally not interpretable individually."
+      },
+      {
+        "id": "c",
+        "text": "Opposites can be close to each other",
+        "isCorrect": true,
+        "explanation": "They often share contexts."
+      },
+      {
+        "id": "d",
+        "text": "They are free of social bias",
+        "isCorrect": false,
+        "explanation": "They reflect associations in the training text."
+      }
+    ],
+    "explanation": "Closeness reflects context.",
+    "difficulty": 3,
+    "tags": [
+      "interpretation"
+    ],
+    "estimatedSeconds": 75,
+    "sourceRefs": [
+      "src.word2vec-paper",
+      "src.negative-sampling-paper",
+      "src.d2l"
+    ]
+  },
+  {
+    "id": "ds.dl.embeddings.q07",
+    "moduleId": "ds.dl.embeddings",
+    "type": "single",
+    "stem": "Why might embeddings help a model with a **high-cardinality** categorical feature?",
+    "options": [
+      {
+        "id": "a",
+        "text": "They guarantee better accuracy than every tree model",
+        "isCorrect": false,
+        "explanation": "Results depend on the data."
+      },
+      {
+        "id": "b",
+        "text": "Related categories can receive similar vectors and share statistical strength, with fewer weights than one-hot inputs",
+        "isCorrect": true,
+        "explanation": "The representation is learned from the target."
+      },
+      {
+        "id": "c",
+        "text": "They convert categories into ordered numbers",
+        "isCorrect": false,
+        "explanation": "No order is imposed."
+      },
+      {
+        "id": "d",
+        "text": "They remove the need for any training data on rare categories",
+        "isCorrect": false,
+        "explanation": "Rare categories remain poorly estimated."
+      }
+    ],
+    "explanation": "Compact, shared representation.",
+    "difficulty": 3,
+    "tags": [
+      "tabular"
+    ],
+    "estimatedSeconds": 90,
+    "sourceRefs": [
+      "src.entity-embeddings-paper"
+    ]
+  },
+  {
+    "id": "ds.dl.embeddings.q08",
+    "moduleId": "ds.dl.embeddings",
+    "type": "single",
+    "stem": "A new product appears with no interaction history. What is a sensible way to represent it?",
+    "options": [
+      {
+        "id": "a",
+        "text": "Leave its table row random and treat it like any other",
+        "isCorrect": false,
+        "explanation": "A random vector carries no information."
+      },
+      {
+        "id": "b",
+        "text": "Use the vector of the most popular product",
+        "isCorrect": false,
+        "explanation": "It would inherit unrelated behaviour."
+      },
+      {
+        "id": "c",
+        "text": "Build its vector from content features such as text or category, until interactions accumulate",
+        "isCorrect": true,
+        "explanation": "A model of attributes can place unseen items."
+      },
+      {
+        "id": "d",
+        "text": "Retrain the word vectors from another language",
+        "isCorrect": false,
+        "explanation": "Unrelated to the product."
+      }
+    ],
+    "explanation": "Fall back on content.",
+    "difficulty": 4,
+    "tags": [
+      "cold-start"
+    ],
+    "estimatedSeconds": 90,
+    "sourceRefs": [
+      "src.word2vec-paper",
+      "src.negative-sampling-paper",
+      "src.d2l"
+    ]
+  }
+]

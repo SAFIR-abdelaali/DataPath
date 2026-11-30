@@ -1,0 +1,323 @@
+{
+  "moduleId": "ds.dl.transformers",
+  "status": "drafted",
+  "definitions": [
+    {
+      "term": "Transformer block",
+      "definition": "A unit made of self-attention and a position-wise feedforward network, each wrapped with a residual connection and layer normalization.",
+      "plain": "Exchange information between positions, then process each position.",
+      "related": [
+        "encoder",
+        "decoder"
+      ]
+    },
+    {
+      "term": "Position-wise feedforward network",
+      "definition": "A small multilayer network applied to every position separately with shared weights.",
+      "plain": "Each token thinks on its own after listening to others.",
+      "related": [
+        "MLP"
+      ]
+    },
+    {
+      "term": "Positional encoding",
+      "definition": "Information added to token vectors, or built into attention, that tells the model where each token is.",
+      "plain": "Page numbers for tokens.",
+      "related": [
+        "order"
+      ]
+    },
+    {
+      "term": "Causal mask",
+      "definition": "A mask that lets each position attend only to itself and earlier positions.",
+      "plain": "No peeking ahead.",
+      "related": [
+        "autoregressive"
+      ]
+    },
+    {
+      "term": "Encoder-only model",
+      "definition": "A transformer whose positions attend in both directions, used to build representations.",
+      "plain": "A reader.",
+      "related": [
+        "BERT"
+      ]
+    },
+    {
+      "term": "Decoder-only model",
+      "definition": "A transformer with causal masking trained to predict the next token.",
+      "plain": "A writer.",
+      "related": [
+        "GPT"
+      ]
+    },
+    {
+      "term": "Encoder-decoder model",
+      "definition": "A transformer with an encoder for the input and a decoder that attends to it while generating.",
+      "plain": "Read, then write.",
+      "related": [
+        "T5"
+      ]
+    },
+    {
+      "term": "Pre-normalization",
+      "definition": "Applying layer normalization to the input of each sublayer, inside the residual branch.",
+      "plain": "Normalize before processing.",
+      "related": [
+        "post-normalization"
+      ]
+    }
+  ],
+  "formulas": [
+    {
+      "name": "Post-normalization block (original)",
+      "latex": "y = \\mathrm{LayerNorm}\\big(x + \\mathrm{Sublayer}(x)\\big)",
+      "symbols": [
+        {
+          "symbol": "Sublayer",
+          "meaning": "attention or the feedforward network"
+        }
+      ],
+      "intuition": "Add first, then normalize."
+    },
+    {
+      "name": "Pre-normalization block",
+      "latex": "y = x + \\mathrm{Sublayer}\\big(\\mathrm{LayerNorm}(x)\\big)",
+      "symbols": [
+        {
+          "symbol": "x",
+          "meaning": "input to the sublayer"
+        }
+      ],
+      "intuition": "The shortcut path stays untouched from bottom to top."
+    },
+    {
+      "name": "Sinusoidal positional encoding",
+      "latex": "PE_{(pos, 2i)} = \\sin\\!\\big(pos / 10000^{2i/d}\\big), \\quad PE_{(pos, 2i+1)} = \\cos\\!\\big(pos / 10000^{2i/d}\\big)",
+      "symbols": [
+        {
+          "symbol": "pos",
+          "meaning": "position in the sequence"
+        },
+        {
+          "symbol": "i",
+          "meaning": "index of the dimension pair"
+        },
+        {
+          "symbol": "d",
+          "meaning": "model width"
+        }
+      ],
+      "intuition": "Waves of many frequencies give each position a distinct pattern."
+    },
+    {
+      "name": "Position-wise feedforward network",
+      "latex": "\\mathrm{FFN}(x) = W_2\\, \\phi(W_1 x + b_1) + b_2",
+      "symbols": [
+        {
+          "symbol": "\\phi",
+          "meaning": "activation, ReLU in the original model"
+        }
+      ],
+      "intuition": "Expand, bend, contract, at each position."
+    }
+  ],
+  "comparisons": [
+    {
+      "title": "Encoder-only, decoder-only and encoder-decoder",
+      "dimensions": [
+        "Masking",
+        "Pretraining objective",
+        "Natural uses"
+      ],
+      "items": [
+        {
+          "name": "Encoder-only (BERT)",
+          "values": [
+            "Attends both ways",
+            "Recover masked tokens",
+            "Classification, tagging, retrieval"
+          ]
+        },
+        {
+          "name": "Decoder-only (GPT)",
+          "values": [
+            "Causal",
+            "Predict the next token",
+            "Generation and prompted tasks"
+          ]
+        },
+        {
+          "name": "Encoder-decoder (T5)",
+          "values": [
+            "Encoder both ways, decoder causal with cross-attention",
+            "Reconstruct corrupted text",
+            "Translation, summarization"
+          ]
+        }
+      ],
+      "verdict": "Choose by whether you need representations, open generation or a mapping from one text to another."
+    },
+    {
+      "title": "Transformer and recurrent network",
+      "dimensions": [
+        "Positions interact",
+        "Training parallelism",
+        "Cost in length"
+      ],
+      "items": [
+        {
+          "name": "Transformer",
+          "values": [
+            "Directly",
+            "High",
+            "Quadratic"
+          ]
+        },
+        {
+          "name": "Recurrent network",
+          "values": [
+            "Through a passed state",
+            "Low",
+            "Linear"
+          ]
+        }
+      ],
+      "verdict": "Transformers dominate large language tasks; recurrence remains useful for constant-memory streaming."
+    }
+  ],
+  "workedExamples": [
+    {
+      "title": "Parameters of the feedforward part",
+      "problem": "With width 512 and inner size 2,048, how many parameters does one feedforward network have, with biases?",
+      "solution": "First layer: $(512 + 1) \\times 2048 = 1{,}050{,}624$. Second: $(2048 + 1) \\times 512 = 1{,}049{,}088$. Total $\\mathbf{2{,}099{,}712}$."
+    },
+    {
+      "title": "Attention projections",
+      "problem": "For the same width with 8 heads of 64 dimensions, count the weights of the query, key, value and output projections without biases.",
+      "solution": "Each of the four is $512 \\times 512 = 262{,}144$, since $8 \\times 64 = 512$. Total $\\mathbf{1{,}048{,}576}$, about half of the feedforward part."
+    },
+    {
+      "title": "Cost of doubling the context",
+      "problem": "How do the number of attention scores change when the sequence grows from 4,000 to 8,000 tokens?",
+      "solution": "From $1.6 \\times 10^7$ to $6.4 \\times 10^7$ per head and layer: **four times** as many."
+    }
+  ],
+  "pitfalls": [
+    {
+      "title": "Thinking attention is the whole model",
+      "explanation": "Feedforward networks hold a large share of the parameters and computation.",
+      "interviewerSignal": "Complete picture."
+    },
+    {
+      "title": "Forgetting the causal mask in a language model",
+      "explanation": "Training loss looks superb and generation fails.",
+      "interviewerSignal": "Debugging experience."
+    },
+    {
+      "title": "Confusing the three families",
+      "explanation": "An encoder-only model is not built for open generation.",
+      "interviewerSignal": "Matches architecture to task."
+    },
+    {
+      "title": "Using a pretrained model with a different tokenizer",
+      "explanation": "Token identifiers no longer match the learned embeddings.",
+      "interviewerSignal": "Practical care."
+    }
+  ],
+  "animations": [
+    {
+      "id": "transformer-block-flow",
+      "title": "Through one block",
+      "teaches": "A block lets positions exchange information and then transforms each one, keeping shortcuts around both steps.",
+      "controls": [
+        "Button: step through the block",
+        "Toggle: normalize before or after",
+        "Slider: highlight a token"
+      ],
+      "frames": [
+        "Token vectors enter.",
+        "Self-attention mixes information across tokens.",
+        "A shortcut adds the input and normalization follows or precedes.",
+        "The feedforward network processes each token."
+      ],
+      "takeaway": "Mix across positions, then transform within each.",
+      "reducedMotion": "A list of the block's stages with the shape at each."
+    },
+    {
+      "id": "positional-encoding",
+      "title": "Waves for positions",
+      "teaches": "Sinusoids of different frequencies give every position its own pattern.",
+      "controls": [
+        "Slider: position",
+        "Slider: model width",
+        "Toggle: show similarity between positions"
+      ],
+      "frames": [
+        "A grid of values over positions and dimensions.",
+        "Fast waves sit in early dimensions and slow ones later.",
+        "A chosen position's row is highlighted.",
+        "Nearby positions have similar patterns."
+      ],
+      "takeaway": "Order enters through added information.",
+      "reducedMotion": "A table of encoding values for the chosen position."
+    },
+    {
+      "id": "causal-mask",
+      "title": "No looking ahead",
+      "teaches": "The mask blanks scores for later tokens before the softmax.",
+      "controls": [
+        "Slider: sequence length",
+        "Toggle: apply the mask",
+        "Slider: current position"
+      ],
+      "frames": [
+        "A square grid of attention scores.",
+        "Cells above the diagonal are blanked.",
+        "Each row renormalizes over visible tokens.",
+        "Generation proceeds one row at a time."
+      ],
+      "takeaway": "Training in parallel is safe because the future is hidden.",
+      "reducedMotion": "The weight table with and without the mask."
+    }
+  ],
+  "furtherReading": [
+    {
+      "title": "Vaswani et al.: Attention Is All You Need",
+      "url": "https://arxiv.org/abs/1706.03762",
+      "sourceId": "src.transformer-paper"
+    },
+    {
+      "title": "Devlin et al.: BERT",
+      "url": "https://arxiv.org/abs/1810.04805",
+      "sourceId": "src.bert-paper"
+    },
+    {
+      "title": "Raffel et al.: T5",
+      "url": "https://arxiv.org/abs/1910.10683",
+      "sourceId": "src.t5-paper"
+    },
+    {
+      "title": "Xiong et al.: layer normalization in the transformer",
+      "url": "https://arxiv.org/abs/2002.04745",
+      "sourceId": "src.prenorm-paper"
+    }
+  ],
+  "versionNotes": [],
+  "needsReview": [
+    {
+      "claim": "Rotary and learned position methods, tokenization remarks and serving advice",
+      "reason": "Established knowledge; no page about them was opened for this batch",
+      "raisedAt": "2026-11-30"
+    }
+  ],
+  "sources": [
+    "src.transformer-paper",
+    "src.bert-paper",
+    "src.t5-paper",
+    "src.gpt3-paper",
+    "src.prenorm-paper",
+    "src.d2l"
+  ],
+  "lastReviewedAt": "2026-11-30"
+}

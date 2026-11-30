@@ -1,0 +1,345 @@
+[
+  {
+    "id": "ds.dl.rnn-lstm-gru.q01",
+    "moduleId": "ds.dl.rnn-lstm-gru",
+    "type": "single",
+    "stem": "What is shared across time steps in a recurrent network?",
+    "options": [
+      {
+        "id": "a",
+        "text": "The hidden state values",
+        "isCorrect": false,
+        "explanation": "The state changes as the sequence is read."
+      },
+      {
+        "id": "b",
+        "text": "The labels",
+        "isCorrect": false,
+        "explanation": "Labels depend on the task and position."
+      },
+      {
+        "id": "c",
+        "text": "The weights of the cell",
+        "isCorrect": true,
+        "explanation": "The same function is applied at every step."
+      },
+      {
+        "id": "d",
+        "text": "The inputs",
+        "isCorrect": false,
+        "explanation": "Inputs differ from step to step."
+      }
+    ],
+    "explanation": "One set of weights, many steps.",
+    "difficulty": 1,
+    "tags": [
+      "recurrence"
+    ],
+    "estimatedSeconds": 40,
+    "sourceRefs": [
+      "src.pytorch-docs",
+      "src.rnn-difficulty-paper",
+      "src.d2l"
+    ]
+  },
+  {
+    "id": "ds.dl.rnn-lstm-gru.q02",
+    "moduleId": "ds.dl.rnn-lstm-gru",
+    "type": "single",
+    "stem": "What is **backpropagation through time**?",
+    "options": [
+      {
+        "id": "a",
+        "text": "Training on data sorted by date",
+        "isCorrect": false,
+        "explanation": "It concerns gradient computation."
+      },
+      {
+        "id": "b",
+        "text": "Updating weights while predicting the future",
+        "isCorrect": false,
+        "explanation": "Prediction does not update weights."
+      },
+      {
+        "id": "c",
+        "text": "Reversing the order of the input sequence",
+        "isCorrect": false,
+        "explanation": "The gradients flow backward; the data are not reversed."
+      },
+      {
+        "id": "d",
+        "text": "Applying backpropagation to the network unrolled over the sequence steps",
+        "isCorrect": true,
+        "explanation": "Each step acts like a layer."
+      }
+    ],
+    "explanation": "Gradients over the unrolled graph.",
+    "difficulty": 2,
+    "tags": [
+      "bptt"
+    ],
+    "estimatedSeconds": 60,
+    "sourceRefs": [
+      "src.pytorch-docs",
+      "src.rnn-difficulty-paper",
+      "src.d2l"
+    ]
+  },
+  {
+    "id": "ds.dl.rnn-lstm-gru.q03",
+    "moduleId": "ds.dl.rnn-lstm-gru",
+    "type": "single",
+    "stem": "Why is learning **long-range** dependencies hard for a plain RNN?",
+    "options": [
+      {
+        "id": "a",
+        "text": "Gradients are multiplied repeatedly by similar factors and tend to vanish or explode",
+        "isCorrect": true,
+        "explanation": "The signal from distant steps is lost or unstable."
+      },
+      {
+        "id": "b",
+        "text": "It cannot process sequences longer than ten steps",
+        "isCorrect": false,
+        "explanation": "There is no hard limit."
+      },
+      {
+        "id": "c",
+        "text": "The state grows with sequence length",
+        "isCorrect": false,
+        "explanation": "Its size is fixed."
+      },
+      {
+        "id": "d",
+        "text": "It uses different weights at each step",
+        "isCorrect": false,
+        "explanation": "Weights are shared, which is why factors repeat."
+      }
+    ],
+    "explanation": "Repeated products.",
+    "difficulty": 3,
+    "tags": [
+      "vanishing"
+    ],
+    "estimatedSeconds": 75,
+    "sourceRefs": [
+      "src.pytorch-docs",
+      "src.rnn-difficulty-paper",
+      "src.d2l"
+    ]
+  },
+  {
+    "id": "ds.dl.rnn-lstm-gru.q04",
+    "moduleId": "ds.dl.rnn-lstm-gru",
+    "type": "single",
+    "stem": "Which LSTM gate controls how much of the previous **cell state** is kept?",
+    "options": [
+      {
+        "id": "a",
+        "text": "The input gate",
+        "isCorrect": false,
+        "explanation": "It scales the candidate being added."
+      },
+      {
+        "id": "b",
+        "text": "The output gate",
+        "isCorrect": false,
+        "explanation": "It controls what is exposed."
+      },
+      {
+        "id": "c",
+        "text": "The reset gate",
+        "isCorrect": false,
+        "explanation": "That belongs to the GRU."
+      },
+      {
+        "id": "d",
+        "text": "The forget gate",
+        "isCorrect": true,
+        "explanation": "It multiplies the old cell state."
+      }
+    ],
+    "explanation": "c_t = f_t ⊙ c_{t−1} + i_t ⊙ g_t.",
+    "difficulty": 2,
+    "tags": [
+      "lstm"
+    ],
+    "estimatedSeconds": 45,
+    "sourceRefs": [
+      "src.pytorch-docs",
+      "src.rnn-difficulty-paper",
+      "src.d2l"
+    ]
+  },
+  {
+    "id": "ds.dl.rnn-lstm-gru.q05",
+    "moduleId": "ds.dl.rnn-lstm-gru",
+    "type": "single",
+    "stem": "A forget gate stays at 0.5 with nothing added. How much of a stored value of 8 remains after 3 steps?",
+    "options": [
+      {
+        "id": "a",
+        "text": "4",
+        "isCorrect": false,
+        "explanation": "That is after one step."
+      },
+      {
+        "id": "b",
+        "text": "6.5",
+        "isCorrect": false,
+        "explanation": "The decay is multiplicative."
+      },
+      {
+        "id": "c",
+        "text": "1",
+        "isCorrect": true,
+        "explanation": "8 × 0.5³."
+      },
+      {
+        "id": "d",
+        "text": "8",
+        "isCorrect": false,
+        "explanation": "A gate below one reduces the value."
+      }
+    ],
+    "explanation": "8 × 0.125.",
+    "difficulty": 3,
+    "tags": [
+      "memory",
+      "calculation"
+    ],
+    "estimatedSeconds": 90,
+    "sourceRefs": [
+      "src.pytorch-docs",
+      "src.rnn-difficulty-paper",
+      "src.d2l"
+    ]
+  },
+  {
+    "id": "ds.dl.rnn-lstm-gru.q06",
+    "moduleId": "ds.dl.rnn-lstm-gru",
+    "type": "single",
+    "stem": "How does a **GRU** differ from an LSTM?",
+    "options": [
+      {
+        "id": "a",
+        "text": "It cannot be trained with gradients",
+        "isCorrect": false,
+        "explanation": "It is trained the same way."
+      },
+      {
+        "id": "b",
+        "text": "It has more gates",
+        "isCorrect": false,
+        "explanation": "It has fewer."
+      },
+      {
+        "id": "c",
+        "text": "It processes all positions in parallel",
+        "isCorrect": false,
+        "explanation": "It is still sequential."
+      },
+      {
+        "id": "d",
+        "text": "It has two gates and a single state with no separate cell memory",
+        "isCorrect": true,
+        "explanation": "Fewer parameters for the same hidden size."
+      }
+    ],
+    "explanation": "Simpler gating.",
+    "difficulty": 2,
+    "tags": [
+      "gru"
+    ],
+    "estimatedSeconds": 60,
+    "sourceRefs": [
+      "src.gru-paper",
+      "src.pytorch-docs"
+    ]
+  },
+  {
+    "id": "ds.dl.rnn-lstm-gru.q07",
+    "moduleId": "ds.dl.rnn-lstm-gru",
+    "type": "multi",
+    "stem": "Which statements about **gradient clipping** are correct?",
+    "options": [
+      {
+        "id": "a",
+        "text": "It limits the damage from exploding gradients",
+        "isCorrect": true,
+        "explanation": "Large gradients are rescaled."
+      },
+      {
+        "id": "b",
+        "text": "It solves vanishing gradients",
+        "isCorrect": false,
+        "explanation": "Small gradients are left small."
+      },
+      {
+        "id": "c",
+        "text": "It changes the model's predictions at inference",
+        "isCorrect": false,
+        "explanation": "It is a training operation."
+      },
+      {
+        "id": "d",
+        "text": "Clipping by norm keeps the gradient's direction",
+        "isCorrect": true,
+        "explanation": "All components scale by the same factor."
+      }
+    ],
+    "explanation": "A cap on step size.",
+    "difficulty": 3,
+    "tags": [
+      "clipping"
+    ],
+    "estimatedSeconds": 75,
+    "sourceRefs": [
+      "src.pytorch-docs",
+      "src.rnn-difficulty-paper",
+      "src.d2l"
+    ]
+  },
+  {
+    "id": "ds.dl.rnn-lstm-gru.q08",
+    "moduleId": "ds.dl.rnn-lstm-gru",
+    "type": "single",
+    "stem": "What is the main reason transformers replaced recurrent networks for large language tasks?",
+    "options": [
+      {
+        "id": "a",
+        "text": "Transformers need no position information",
+        "isCorrect": false,
+        "explanation": "They require it explicitly."
+      },
+      {
+        "id": "b",
+        "text": "Attention relates positions directly and allows computation across positions in parallel during training",
+        "isCorrect": true,
+        "explanation": "This scales well on modern hardware."
+      },
+      {
+        "id": "c",
+        "text": "Recurrent networks cannot represent sequences",
+        "isCorrect": false,
+        "explanation": "They can."
+      },
+      {
+        "id": "d",
+        "text": "Attention costs less memory for very long sequences",
+        "isCorrect": false,
+        "explanation": "Its cost grows quadratically with length."
+      }
+    ],
+    "explanation": "Direct access and parallel training.",
+    "difficulty": 4,
+    "tags": [
+      "transformers",
+      "comparison"
+    ],
+    "estimatedSeconds": 90,
+    "sourceRefs": [
+      "src.transformer-paper"
+    ]
+  }
+]

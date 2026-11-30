@@ -1,0 +1,163 @@
+---
+moduleId: ds.dl.activations-init
+title: Activations and Initialization
+readingMinutes: 22
+updatedAt: "2026-11-30"
+---
+
+## Two small choices with large effects
+
+An activation function and the scale of the starting weights look like details. In a network of two layers
+they often are. In a network of fifty they decide whether training works at all. Both choices answer the same
+question: as a signal passes forward and a gradient passes backward through many layers, does it keep a
+usable size?
+
+## What an activation must do
+
+It must be **nonlinear**, or the layers collapse into one. It should let **gradients** through where learning
+needs to happen, since a flat region passes nothing back. It should be **cheap**, because it runs for every
+unit on every example. And its output range shapes what the next layer receives.
+
+<Animation id="activation-gallery" />
+
+## Sigmoid and tanh
+
+The **sigmoid** squashes any number into the range from zero to one. It was the classic choice because it
+resembles a firing rate and reads as a probability. Its slope, $\sigma(z)(1 - \sigma(z))$, is at most one
+quarter, at zero, and approaches nothing for large positive or negative inputs, where the unit is
+**saturated**. Its outputs are also all positive, so the inputs to the next layer share a sign, which makes
+the updates of that layer's weights move together.
+
+**Tanh** is a shifted and stretched sigmoid with outputs between minus one and one. It is centred at zero and
+its slope reaches one, both improvements, but it still saturates. Both functions remain useful where a
+bounded value is wanted: sigmoids as gates in recurrent cells and as outputs for yes-or-no tasks, tanh for
+bounded state.
+
+## The rectifier
+
+The **rectified linear unit** returns $\max(0, z)$. On the positive side its slope is exactly one, so
+gradients pass through unchanged, and computing it is trivial. These properties made much deeper networks
+trainable. The output is also **sparse**: for a given input many units are silent.
+
+Its weakness is the flat negative side. If a unit's weighted sum is negative for every example, it outputs
+zero everywhere, receives no gradient and cannot recover: it is **dead**. A large learning rate that throws
+the weights far in one step is a common cause. Variants keep some gradient alive:
+
+- **Leaky ReLU** uses a small fixed slope for negative inputs.
+- **Parametric ReLU** learns that slope; He and colleagues introduced it with a starting value of 0.25.
+- **ELU** curves smoothly into a negative plateau.
+- **GELU** multiplies the input by the probability that a standard normal variable falls below it,
+  $z\,\Phi(z)$. It behaves like a rectifier far from zero and is smooth near it, and it is common in
+  transformer models. Libraries often offer a faster approximation based on tanh.
+
+In practice the differences among rectifier variants are usually small. Change the activation after you have
+checked the learning rate, initialization and normalization, not instead of them.
+
+## Output functions
+
+The last layer is chosen by the task, not by fashion. Use a **linear** output for regression, a **sigmoid**
+for a binary or multi-label target, and a **softmax** for one of several exclusive classes:
+$p_k = e^{z_k} / \sum_j e^{z_j}$. Softmax depends only on differences between scores; adding a constant to
+all of them changes nothing. During training, feed the raw scores to a loss that includes the softmax, which
+avoids overflow and the common error of applying it twice.
+
+## Why signals vanish or explode
+
+Backpropagation multiplies the gradient by each layer's local derivative. Through $n$ layers it meets roughly
+$n$ factors of weight size and activation slope. If the typical factor is 0.5, twenty layers leave about one
+millionth. If it is 1.5, they multiply the signal by more than three thousand. The first worked example shows
+that even in the best case, ten sigmoid slopes shrink a gradient to under one millionth.
+
+<Animation id="vanishing-gradients" />
+
+Vanishing gradients leave early layers almost untrained while later ones adapt to their near-random output.
+Exploding gradients cause wild jumps in the loss and numbers that overflow. The forward pass suffers the same
+way: activations that shrink or grow layer by layer saturate units or produce meaningless outputs.
+
+## Initialization as variance bookkeeping
+
+Weights start random to break symmetry, as the first module explained. How large should they be? Consider one
+unit summing $n$ inputs, each multiplied by an independent random weight with mean zero. The variance of the
+sum is roughly $n$ times the weight variance times the mean square of the inputs. To keep the signal at the
+same scale from layer to layer, the weight variance must shrink as $n$ grows.
+
+- **Xavier**, also called Glorot, initialization sets the variance to $2/(n_\text{in} + n_\text{out})$,
+  balancing the requirement for the forward pass (about $1/n_\text{in}$) and for the backward pass (about
+  $1/n_\text{out}$). It assumes the activation behaves roughly linearly around zero, as tanh does. A gain
+  factor adjusts for other functions.
+- **He**, also called Kaiming, initialization sets it to $2/n_\text{in}$. A rectifier zeroes about half of
+  its inputs, which halves the mean square, and the factor two restores it. Using $n_\text{out}$ instead
+  preserves the gradient scale; either choice usually works.
+
+The second worked example computes the spread for a layer with 512 inputs. He and colleagues reported that a
+thirty-layer rectifier network failed to make progress with the Xavier scale but converged with theirs.
+
+Biases usually start at zero. Frameworks ship defaults that may not match your activation: PyTorch 2.15, for
+instance, documents a uniform default for linear layers whose range depends only on the number of inputs.
+Setting the initialization explicitly for deep networks removes the doubt.
+
+## Orthogonal and pretrained starts
+
+Two further options appear often. **Orthogonal** initialization picks weight matrices that preserve vector
+lengths exactly, which helps recurrent networks where the same matrix is applied many times. And in much
+current work the best initialization is **pretrained weights** from a related task, in which case the careful
+choice has already been made and the newly added layers are the only ones to initialize.
+
+## Other defenses
+
+Initialization controls the signal only at the start; training moves the weights. **Normalization layers**
+re-scale activations during training, and **residual connections** give gradients a direct route past each
+block. Gradient **clipping** caps rare very large steps. These later tools are why very deep networks are
+routine, and they reduce, without removing, sensitivity to initialization.
+
+## Diagnosing in practice
+
+Record, for each layer, the standard deviation of activations, the fraction of rectified units that are zero
+for a batch, and the norm of the gradients. Healthy networks show values of similar order across depth. A
+layer with nearly all units at zero, activations pinned at plus or minus one, or gradients thousands of times
+smaller than elsewhere points to the problem directly. Check these in the first few steps, before spending
+hours on training.
+
+## A worked picture of depth
+
+Imagine a twenty-layer rectifier network where every weight is drawn with a spread that is slightly too
+small, so each layer keeps eighty percent of the signal's scale. After one layer the loss is barely
+noticeable. After twenty, the scale is $0.8^{20}$, about one hundredth, and the output hardly depends on the
+input at all. The same arithmetic applies to the gradient on its way back, so the first layers receive an
+update roughly a hundred times weaker than intended. Increase the spread until each layer multiplies the
+scale by 1.2 instead and the product becomes about 38: activations grow, a softmax at the end saturates and
+the first training step can overshoot badly.
+
+Neither factor is dramatically wrong on its own. Depth is what turns a small error into a large one, which
+is why a setting that was harmless in a three-layer model can stop a deep one from training. It also
+explains why initialization advice is stated as a variance with the number of inputs in the denominator: it
+is the one choice that makes the per-layer factor close to one whatever the width.
+
+## Choosing in one pass
+
+A compact decision rule covers most cases. For hidden layers in a feedforward or convolutional network,
+start with ReLU and He initialization. For transformer blocks, follow the architecture's convention, usually
+GELU or a relative. For gates in recurrent cells, keep the sigmoid, since a value between zero and one is the
+point. If you must use tanh, pair it with Xavier. If you change the activation, revisit the initialization in
+the same edit, because the two were chosen together. Then verify with the per-layer statistics rather than
+trusting the rule.
+
+## What an interviewer is listening for
+
+*"Why ReLU over sigmoid?"* Its slope is one for positive inputs, so gradients survive depth, and it is
+cheap; the cost is that units can die.
+
+*"What are dead ReLUs and how do you fix them?"* Units that are always negative receive no gradient. Lower
+the learning rate, check initialization and bias, or use a leaky or smooth variant.
+
+*"Why does initialization depend on the activation?"* The activation changes the variance of the signal, and
+the weight scale must compensate.
+
+## Summary
+
+- Activations add nonlinearity and control gradient flow.
+- Sigmoid and tanh saturate; rectifiers pass gradients but can die.
+- Choose output functions by task and use losses that take raw scores.
+- Repeated factors below or above one make gradients vanish or explode.
+- Xavier suits symmetric activations, He suits rectifiers.
+- Monitor activations and gradients layer by layer.

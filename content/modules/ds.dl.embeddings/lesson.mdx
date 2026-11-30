@@ -1,0 +1,162 @@
+---
+moduleId: ds.dl.embeddings
+title: Embeddings and Representation Learning
+readingMinutes: 24
+updatedAt: "2026-11-30"
+---
+
+## Names without meaning
+
+A computer stores the word "cat" as an arbitrary number, and a product as an identifier. Nothing in those
+numbers says that "cat" is closer to "kitten" than to "carburettor". If a model is to generalize from one to
+another, similarity has to come from somewhere. **Embeddings** supply it: each item gets a vector of a few
+dozen to a few thousand numbers, learned from data, so that items which behave alike end up near one another.
+
+## From one-hot to dense
+
+The naive encoding is **one-hot**: a vector as long as the vocabulary, with a single one. Every pair of
+different items is equally far apart, and a layer reading this vector needs separate weights for every item.
+An embedding replaces it with a short dense vector. The **embedding table** has one row per item; looking up
+a row is the same as multiplying the one-hot vector by the table, only faster. The first worked example shows
+the saving: a feature with 50,000 values drops from 6.4 million weights to about 1.6 million, while also
+letting related items share what is learned.
+
+## Where the vectors come from
+
+The table is a set of parameters, trained by gradient descent like any other. What the vectors come to mean
+depends entirely on the task that trains them. Train them to predict clicks and items that attract the same
+clicks will cluster. Train them to predict neighbouring words and words used in similar places will cluster.
+There is no universal embedding, only an embedding that was useful for some objective on some data.
+
+## word2vec
+
+Mikolov and colleagues proposed two simple tasks over a window of text.
+
+- **Continuous bag of words**: average the vectors of the surrounding words and predict the centre word.
+- **Skip-gram**: use the centre word's vector to predict each surrounding word.
+
+Both drop the hidden layer of earlier language models, which made them fast enough to train on very large
+corpora. In the original experiments the bag-of-words variant was quicker, while skip-gram scored higher on a
+test of analogy questions, notably the semantic ones.
+
+The idea rests on an old observation about language: words that occur in similar contexts tend to have
+related meanings. Prediction forces the model to give such words similar vectors, because similar vectors make
+similar predictions.
+
+## Negative sampling
+
+Predicting one word out of a vocabulary of hundreds of thousands would require a score for every word at
+every step. **Negative sampling** changes the question. Given a pair of words, was it observed in the text or
+drawn at random? For each real pair the model sees a handful of random negatives, and it learns to raise the
+dot product of real pairs and lower that of random ones. The second paper reports that five to twenty
+negatives help on small datasets and two to five suffice on large ones, and that sampling negatives in
+proportion to word frequency raised to the power three quarters worked better than uniform or raw frequency.
+It also randomly discards very frequent words, which speeds training and improves rare-word vectors.
+
+This contrast between matching and non-matching pairs is the ancestor of much current **contrastive
+learning**, including models that align images with captions and retrieval models that align questions with
+passages.
+
+<Animation id="embedding-space" />
+
+## Measuring similarity
+
+Two measures dominate. The **dot product** $a^\top b$ grows with both alignment and length. **Cosine
+similarity** divides out the lengths and measures only direction. The second and third worked examples show
+that they can rank items differently: a longer vector wins on the dot product even when a shorter one points
+almost the same way. Length often tracks how frequent or popular an item is, so a dot-product recommender can
+favour popular items, which may or may not be wanted. Use the measure the model was trained with, and if
+vectors are normalized to unit length the two agree.
+
+## What the space does and does not mean
+
+Some directions in word spaces line up with relationships, which gave rise to the well-known arithmetic on
+analogies. It is real but easy to oversell: results depend on how the test is run and fail for many
+relationships. Individual **dimensions** usually have no interpretation, because rotating the whole space
+leaves all dot products and angles unchanged. Proximity reflects shared contexts, so opposites such as "hot"
+and "cold" can be neighbours. Vectors also absorb associations present in their training data, including
+social stereotypes, which matters whenever they feed decisions about people. And two training runs produce
+spaces that cannot be compared coordinate by coordinate.
+
+## Static and contextual
+
+word2vec gives each word **one** vector, whatever the sentence: "bank" beside a river and "bank" with an
+account share it. **Contextual** representations, produced by recurrent networks and especially by
+transformers, compute a vector for each occurrence from its surroundings. For text tasks today these usually
+replace static vectors, which remain useful when speed, size or simplicity matter.
+
+## Embeddings for tables
+
+The same idea applies to categorical columns. Guo and Berkhahn described learning **entity embeddings** for
+categories inside a supervised network, which reduced memory compared with one-hot inputs and performed well
+in a competition with simple features. The learned vectors can then be passed to other models as features.
+Choose a dimension that grows slowly with the number of categories, regularize rare ones and decide what an
+unseen category receives. Compare with target encoding and with tree models that handle categories directly.
+
+## Using embeddings
+
+Once items are vectors, many tasks become geometry. **Retrieval** finds the nearest vectors to a query, using
+approximate search structures when there are millions. **Recommendation** scores users against items.
+**Clustering** groups them. **Transfer learning** reuses vectors trained on a large corpus for a task with
+little labelled data.
+
+Evaluate through the use. Neighbour lists that look sensible to a person may still not help the downstream
+metric. Measure recall of known relevant items, or the performance of the model that consumes the vectors.
+
+## Operating them
+
+An embedding table must be versioned with the model that produced it. Updating the table without reindexing
+stored vectors mixes incompatible spaces and quietly breaks search. New items have no learned row: this is the
+**cold start** problem, handled by building a vector from content such as title, description or category until
+behaviour accumulates, or by using a shared "unknown" row as a last resort.
+
+## Choosing the dimension
+
+There is no formula for the right size. A small dimension forces many items to share directions, which
+regularizes but blurs distinctions; a large one can memorize, costs memory and slows retrieval. Common
+practice is to try a few sizes spaced by factors of two and pick the smallest that performs about as well as
+the best on held-out data. The amount of data per item matters more than the number of items: a million
+products seen twice each cannot support rich vectors, however large the table. Regularization, shared
+content features and a lower dimension for rare items all help. When memory is the limit, hashing several
+identifiers into shared rows or storing vectors at lower numerical precision trades a little accuracy for a
+much smaller table.
+
+## A worked story: similar products
+
+A shop wants a "similar items" shelf. The first version trains vectors with a skip-gram objective on
+browsing sessions, treating each session as a sentence and each product as a word. Products viewed in the
+same sessions become neighbours. Reading the neighbour lists reveals two issues. Popular products appear
+near almost everything, because they co-occur with everything; down-weighting or subsampling them helps.
+And some neighbours are complements, such as a phone and its case, while the shelf is meant to show
+substitutes. The objective learned "viewed together", which mixes both. Changing the training pairs, for
+instance to products compared before a single purchase, aligns the geometry with the intent. The lesson
+generalizes: if the neighbours are wrong, change what counts as a positive pair before changing the model.
+
+The team then measures success with an online experiment on the shelf's click and purchase rates, since
+agreement with human judgement of similarity does not guarantee that shoppers benefit. They also schedule
+retraining, rebuild the search index with every new version and keep the previous version available for
+rollback.
+
+## Visualizing with care
+
+Projections to two dimensions with methods such as t-SNE or UMAP are useful for spotting clusters and
+errors, but they distort distances, and the picture changes with settings and random seeds. Use them to
+generate questions and answer those questions with measurements in the original space, as the lesson on
+dimensionality reduction explained.
+
+## What an interviewer is listening for
+
+*"Embeddings for categorical features?"* A learned low-dimensional vector per category, sharing strength and
+saving parameters, with a plan for rare and unseen values.
+
+*"What makes two embeddings close?"* Similar behaviour under the training objective, such as similar
+contexts; closeness depends on the similarity measure.
+
+## Summary
+
+- Embeddings replace arbitrary identifiers with learned dense vectors.
+- Their meaning comes from the training objective and data.
+- word2vec predicts neighbours, with negative sampling for efficiency.
+- Dot product and cosine rank differently.
+- Dimensions are not individually meaningful, and biases carry over.
+- Version the vectors and plan for new items.

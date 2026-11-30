@@ -1,0 +1,123 @@
+{
+  "aliases": [
+    "LSTM"
+  ],
+  "needsReview": [
+    {
+      "claim": "Ratings, strengths, weaknesses and guidance in this profile",
+      "reason": "Editorial judgment based on established practice; not measured or checked against an opened comparison study",
+      "raisedAt": "2026-11-30"
+    }
+  ],
+  "family": "neural",
+  "moduleId": "ds.dl.rnn-lstm-gru",
+  "tasks": [
+    "classification",
+    "regression",
+    "forecasting",
+    "generation"
+  ],
+  "paradigm": "supervised",
+  "type": "parametric",
+  "approach": "discriminative",
+  "assumptions": [
+    "Order carries information",
+    "A fixed-size state can summarize the relevant past"
+  ],
+  "decisionBoundary": "Nonlinear functions of the sequence seen so far.",
+  "id": "lstm",
+  "name": "Long Short-Term Memory",
+  "oneLiner": "A recurrent network with a cell state controlled by forget, input and output gates.",
+  "intuition": "A notebook with a keeper who decides what to erase, what to write and what to read aloud.",
+  "howItWorks": "1. Compute gates from the input and previous hidden state.\n2. Update the cell: $c_t = f_t \\odot c_{t-1} + i_t \\odot g_t$.\n3. Expose $h_t = o_t \\odot \\tanh(c_t)$.\n4. Train with backpropagation through time.",
+  "objective": {
+    "name": "Cell update",
+    "latex": "c_t = f_t \\odot c_{t-1} + i_t \\odot g_t, \\qquad h_t = o_t \\odot \\tanh(c_t)",
+    "symbols": [
+      {
+        "symbol": "f_t, i_t, o_t",
+        "meaning": "forget, input and output gates"
+      },
+      {
+        "symbol": "g_t",
+        "meaning": "candidate values"
+      }
+    ],
+    "intuition": "An additive memory that gates can leave almost unchanged."
+  },
+  "hyperparameters": [
+    {
+      "name": "hidden size",
+      "effect": "Memory capacity",
+      "whenIncreased": "Holds more; compute grows quadratically"
+    },
+    {
+      "name": "layers",
+      "effect": "Depth",
+      "whenIncreased": "More abstraction; slower and harder to train"
+    },
+    {
+      "name": "dropout between layers",
+      "effect": "Regularization",
+      "whenIncreased": "Less overfitting"
+    }
+  ],
+  "strengths": [
+    "Keeps information longer than a plain RNN",
+    "Mature choice for moderate sequence problems"
+  ],
+  "weaknesses": [
+    "Four sets of weights per layer",
+    "Sequential computation limits parallel training"
+  ],
+  "whenToUse": [
+    "Time series and event streams of moderate length",
+    "Streaming inference with small state"
+  ],
+  "whenToAvoid": [
+    "Very long contexts",
+    "Large-scale language modelling where transformers dominate"
+  ],
+  "ratings": {
+    "interpretability": 1,
+    "accuracyOnTabular": 1,
+    "trainingSpeed": 2,
+    "predictionSpeed": 3,
+    "smallDataFriendliness": 2,
+    "highDimensionality": 3,
+    "robustnessToOutliers": 2,
+    "easeOfTuning": 2
+  },
+  "practical": {
+    "needsFeatureScaling": true,
+    "handlesMissingNatively": false,
+    "handlesCategoricalNatively": false,
+    "outputsCalibratedProbabilities": "roughly",
+    "canExtrapolate": false,
+    "trainingComplexity": "About four times the cost of a plain RNN of the same size",
+    "predictionComplexity": "Linear in sequence length"
+  },
+  "comparesWith": [
+    {
+      "modelId": "rnn",
+      "difference": "Gating and an additive cell state ease the vanishing gradient problem."
+    },
+    {
+      "modelId": "gru",
+      "difference": "GRU merges memory and output and uses two gates, so it is smaller."
+    },
+    {
+      "modelId": "transformer",
+      "difference": "Transformers access all positions at once at a cost quadratic in length."
+    }
+  ],
+  "interviewQuestions": [
+    "What does each gate do?",
+    "Why does the additive cell state help?",
+    "LSTM or GRU?"
+  ],
+  "sourceRefs": [
+    "src.pytorch-docs",
+    "src.d2l"
+  ]
+}

@@ -1,0 +1,176 @@
+---
+moduleId: ds.dl.transformers
+title: The Transformer
+readingMinutes: 30
+updatedAt: "2026-11-30"
+---
+
+## Attention is nearly all you need
+
+In 2017 Vaswani and colleagues proposed a translation model with no recurrence and no convolution. Positions
+would exchange information only through attention, and everything else would act on each position separately.
+The design trained in parallel, scaled well with hardware and, within a few years, became the basis of most
+large language models and many models for images, audio and biology. Its parts are all familiar by now. The
+skill is knowing how they fit.
+
+## From text to vectors
+
+Text is first split into **tokens**, often pieces of words, and each token identifier is looked up in an
+embedding table. The result is a matrix with one row per token. A model expects the tokenizer it was trained
+with: change it and the identifiers point to the wrong rows.
+
+## Adding position
+
+Self-attention ignores order, so position must be supplied. The original model **added** to each token vector
+a fixed pattern of sines and cosines of many frequencies:
+
+$$
+PE_{(pos,2i)} = \sin\!\big(pos / 10000^{2i/d}\big), \qquad
+PE_{(pos,2i+1)} = \cos\!\big(pos / 10000^{2i/d}\big)
+$$
+
+Early dimensions oscillate quickly and later ones slowly, a little like the digits of a clock, so every
+position receives a distinct signature and nearby positions receive similar ones.
+
+<Animation id="positional-encoding" />
+
+Alternatives include **learned** position vectors and methods that build relative position into the attention
+scores themselves, such as rotating queries and keys by an angle that depends on position. The choice affects
+how well a model copes with sequences longer than those seen in training.
+
+## Inside a block
+
+A block has two sublayers.
+
+1. **Multi-head self-attention** lets every position gather information from the others.
+2. A **position-wise feedforward network**, two linear layers with an activation between them, transforms each
+   position on its own using the same weights everywhere.
+
+Each sublayer is wrapped in a **residual connection** and **layer normalization**. In the original model the
+output of a sublayer was added to its input and then normalized. Many later models normalize the input
+**before** the sublayer instead, leaving an unbroken path from the first block to the last. Xiong and
+colleagues showed that post-normalization produces large gradients near the output at the start of training,
+which explains why it needs warmup, while pre-normalization behaves well and can train without it.
+
+<Animation id="transformer-block-flow" />
+
+A useful summary: attention **mixes across positions**, the feedforward network **processes within a
+position**. The first two worked examples count parameters and show that the feedforward part holds about
+twice as many as the attention projections in the original sizes.
+
+## Stacking
+
+The base model used six blocks in the encoder and six in the decoder, a width of 512, eight heads of 64
+dimensions and an inner feedforward size of 2,048, with dropout of 0.1, label smoothing and a learning-rate
+warmup of 4,000 steps. Modern models are far larger, but the block is recognizably the same.
+
+## The decoder and its masks
+
+A decoder generates output one token at a time. During training the whole target sequence is available, so a
+**causal mask** blocks each position from attending to later ones. All positions can then be trained in
+parallel, each predicting the next token from those before it.
+
+<Animation id="causal-mask" />
+
+Forgetting this mask produces an unmistakable symptom: training loss falls to nearly nothing, because the
+model reads the answer, and generation is nonsense. An encoder-decoder model adds a second attention sublayer
+in each decoder block, **cross-attention**, whose queries come from the decoder and whose keys and values come
+from the encoder's output.
+
+## Three families
+
+- **Encoder-only.** BERT lets each position see both sides. It was pretrained by selecting 15% of tokens and
+  asking the model to recover them: most replaced by a mask symbol, some by random tokens and some left
+  unchanged. Such models build representations for classification, tagging and retrieval.
+- **Decoder-only.** GPT-style models predict the next token under a causal mask. At large scale, as with the
+  175-billion-parameter GPT-3, they can perform many tasks from a prompt with a few examples and no weight
+  updates.
+- **Encoder-decoder.** T5 casts every task as text in and text out, with a short prefix naming the task, and
+  was pretrained on a large cleaned web corpus by reconstructing corrupted spans.
+
+<ModelCompare ids={["transformer", "lstm", "cnn"]} />
+
+## From states to outputs
+
+The final vector at each position feeds a small output layer. A language model projects it to one score per
+vocabulary item, often reusing the embedding table, and applies a softmax. A classifier pools the sequence, or
+reads a special token, and predicts a label. Fine-tuning adapts a pretrained model with relatively little
+labelled data, either by updating all weights with a small learning rate or by training small added modules
+while the rest stays frozen.
+
+## Cost
+
+Attention compares every pair of positions, so scores grow with the **square** of the length: the third worked
+example shows that doubling the context quadruples them. The feedforward network grows linearly with length
+and with the square of the width. In generation, the keys and values of earlier tokens are cached so that each
+new token costs work proportional to the length so far; the cache often dominates serving memory. Long-context
+variants restrict or approximate attention and memory-efficient implementations compute it in pieces.
+
+## Training stability
+
+Transformers are usually trained with a decoupled weight decay optimizer, warmup followed by decay, gradient
+clipping and large batches built by accumulation. Dropout is modest and often reduced as data grow. Most of
+the earlier advice on diagnosis applies unchanged: check the initial loss against the logarithm of the
+vocabulary size and overfit a few sequences first.
+
+## When it is the wrong tool
+
+Without pretraining or large data, a transformer can lose to simpler models. On modest tabular data, boosted
+trees remain a strong choice. On a device with a tight budget, a small convolutional or recurrent model may
+meet the need. Choose it when long-range relations matter and when a suitable pretrained model or ample data
+exist.
+
+## Following one example through
+
+Take the input "the cat sat" in a decoder-only model. The tokenizer yields three or more identifiers. Each is
+replaced by its row of the embedding table, giving a matrix with one row per token and as many columns as the
+model is wide, and position information is added or applied inside attention. In the first block, each row is
+projected into queries, keys and values. The causal mask means the first token can attend only to itself, the
+second to the first two and the third to all three. Each row is replaced by its own value plus a weighted mix
+of what it attended to, then passed through the feedforward network with the same weights for every row.
+After the last block, the final row for "sat" is turned into a score for every item in the vocabulary, and the
+highest scoring items are the model's guesses for what comes next. During training the first and second rows
+are scored too, against "cat" and "sat", so one short sentence yields several training targets in a single
+pass.
+
+Generation then chooses a token, appends it and repeats. Choosing always the most likely token gives
+predictable and sometimes repetitive text. Sampling from the probabilities adds variety, and a temperature
+or a cut-off on unlikely tokens controls how much. These are decisions made outside the network, and they
+change its behaviour considerably without changing a single weight.
+
+## Where the parameters and the time go
+
+In the original sizes each block holds about one million attention weights and two million in the
+feedforward network, so six encoder blocks contain close to twenty million, before the embedding table, which
+can be comparable or larger for a big vocabulary. In very large models the same pattern holds: parameters grow
+with the number of layers and the square of the width, but not with the number of heads at fixed width, and not
+with the length of the input. Computation, by contrast, depends on the length: linearly for the feedforward
+part and quadratically for attention. For short inputs the feedforward part usually dominates time; for long
+ones attention does. Knowing which regime applies tells you which optimization is worth attempting.
+
+## Using a pretrained model
+
+Most projects start from a published checkpoint. Check its licence, its tokenizer, its maximum length and what
+it was trained on. Establish a baseline with a prompt or a simple classifier on frozen outputs before
+fine-tuning anything. If fine-tuning, keep a held-out set that resembles production inputs, watch for
+overfitting on small data and compare the result with the frozen baseline. Large gains from fine-tuning on a
+few hundred examples deserve the same suspicion as any result that seems too good.
+
+## What an interviewer is listening for
+
+*"BERT or GPT?"* Bidirectional encoder trained to recover masked tokens for understanding tasks, against a
+causal decoder trained to predict the next token for generation.
+
+*"Why is attention quadratic and what can be done?"* Every pair is scored; use caching, windows, sparsity or
+efficient kernels, with trade-offs.
+
+*"Why residuals and layer norm?"* To keep gradients and signal scale healthy through many blocks.
+
+## Summary
+
+- Tokens become vectors, and position is added or built into attention.
+- Each block mixes across positions, then transforms each, with residuals and normalization.
+- Causal masks allow parallel training of autoregressive models.
+- Encoder-only, decoder-only and encoder-decoder designs serve different tasks.
+- Attention cost grows quadratically with length.
+- Pretraining is what usually makes transformers worth their cost.

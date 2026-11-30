@@ -1,0 +1,192 @@
+---
+moduleId: ds.dl.cnn
+title: Convolutional Neural Networks
+readingMinutes: 26
+updatedAt: "2026-11-30"
+---
+
+## The waste in a dense layer
+
+Give a dense layer a modest colour photograph of 224 by 224 pixels and it receives about 150,000 numbers.
+A single hidden layer of 1,000 units then needs about 150 million weights. Worse than the size is the
+blindness: the layer treats a pixel and its neighbour as no more related than two pixels in opposite
+corners, and if it learns to recognize an edge in the top left, it must learn the same edge again for every
+other place.
+
+**Convolutional networks** build two facts about images into the architecture. Nearby values are related,
+and a pattern worth detecting in one place is worth detecting elsewhere.
+
+## The operation
+
+Take a small grid of weights, say three by three, called a **kernel** or filter. Lay it over the top left
+window of the input, multiply element by element, add the results and add a bias. That single number is the
+output for that position. Slide the window one step and repeat. The grid of outputs is a **feature map**.
+
+<Animation id="convolution-kernel-slide" />
+
+A filter with negative weights on one side and positive on the other responds to vertical edges. Equal
+positive weights blur. Nobody writes these in a trained network: the weights are learned, and early layers
+often end up detecting edges and colour contrasts on their own.
+
+A note on names: mathematics defines convolution with the kernel flipped. Deep learning libraries skip the
+flip and compute **cross-correlation**, as PyTorch's documentation states. Since the weights are learned, the
+difference does not matter, but it is a fair interview detail.
+
+## Channels
+
+Inputs have **channels**: three colours at the start, then many feature maps. A filter always spans **all**
+input channels, so a three by three filter on a 64-channel input has $3 \times 3 \times 64 = 576$ weights
+plus a bias. Each filter yields one output map, and a layer with 128 filters yields 128 maps. The parameter
+count is
+
+$$
+(k_h\, k_w\, c_\text{in} + 1) \times c_\text{out}
+$$
+
+and it does not depend on the image size at all. The first worked example computes a layer with about a
+thousand parameters that processes every position of its input.
+
+## Stride, padding and output size
+
+**Stride** is how far the window moves between applications. A stride of two roughly halves each spatial
+dimension. **Padding** adds a border, usually of zeros, so that edge pixels are covered more often and the
+size can be preserved: with a three by three kernel, stride one and padding one, the output keeps the input's
+height and width. **Dilation** spreads the kernel's weights apart, widening its reach without more
+parameters. The general size along one dimension is
+
+$$
+n_\text{out} = \left\lfloor \frac{n_\text{in} + 2p - d(k-1) - 1}{s} \right\rfloor + 1
+$$
+
+Being able to apply this quickly is expected in interviews.
+
+## Pooling
+
+A **pooling** layer summarizes small neighbourhoods, most often with a maximum or an average over a two by
+two window with stride two. It has no weights. It shrinks the maps, lowers computation and makes the output
+less sensitive to small shifts. Many modern designs replace intermediate pooling with strided convolutions,
+and finish with **global average pooling**, which reduces each map to a single number before the classifier.
+That removes the huge dense layers of older networks and lets the model accept different input sizes.
+
+## Receptive fields
+
+A unit in the first layer sees a three by three patch. A unit in the second sees three by three first-layer
+outputs, which together cover five by five pixels. The region of the input that can influence a unit is its
+**receptive field**. It grows with depth and grows faster after downsampling, because each step in a
+downsampled map spans several input pixels. The second worked example traces a small stack to a field of
+eight pixels.
+
+<Animation id="receptive-field" />
+
+This is how hierarchy arises: early units can only see small details, later units combine them over larger
+areas. If a task needs context across the whole image, check that the final units can actually see it. In
+practice the central pixels of a receptive field influence the output more than those at its edge, so the
+effective view is smaller than the theoretical one.
+
+## Stacking small filters
+
+Two three by three layers see the same five by five region as one five by five layer. The stack uses fewer
+weights and applies a nonlinearity twice. The third worked example compares the counts. This observation led
+designers toward deep stacks of small filters.
+
+## One by one convolutions
+
+A **one by one** convolution looks at a single position and mixes its channels. It cannot widen the view, but
+it can shrink or expand the number of channels cheaply and add a nonlinear combination of features. Placed
+before an expensive larger convolution, it reduces the channels first, the **bottleneck** idea.
+
+## Depthwise separable convolutions
+
+A standard convolution mixes space and channels at once. A **depthwise separable** convolution splits the job:
+a depthwise step filters each channel on its own, then a one by one step mixes channels. Howard and
+colleagues, in the MobileNet paper, give the cost relative to a standard convolution as $1/N + 1/D_K^2$ for
+$N$ output channels and kernel size $D_K$, about eight to nine times cheaper with three by three kernels, at a
+small loss in accuracy.
+
+## Equivariance and invariance
+
+Shift an object in the input and the feature maps shift with it: convolution is **translation equivariant**.
+Classification usually wants the answer unchanged when the object moves, which is **invariance**. It comes
+approximately from pooling and from training on shifted examples, not from convolution itself. Striding can
+also make outputs change noticeably under tiny shifts. Convolutions are not naturally equivariant to
+rotation or scale, which is why augmentation covers those.
+
+## When to use them
+
+<ModelCompare ids={["cnn", "mlp", "resnet"]} />
+
+Convolutional networks suit images, video, spectrograms and sequences with local patterns. Pretrained
+networks make them effective even with a few thousand labelled images. They are a poor fit when neighbouring
+features have no spatial meaning, as in most tables, and when relations between distant parts dominate and
+cannot be captured by stacking layers within the compute budget.
+
+## Beyond classification
+
+The same building blocks serve other tasks. **Detection** predicts boxes and classes from feature maps at
+several resolutions. **Segmentation** labels every pixel, typically by downsampling to gather context and
+then upsampling, with connections that carry fine detail across. One-dimensional convolutions over time or
+over token sequences offer fast, parallel sequence models with a limited view.
+
+## Practical checks
+
+Print the shape after each layer. Confirm that the final receptive field covers the objects of interest.
+Normalize inputs the way any pretrained weights expect. And look at examples after augmentation, since a
+crop can remove the very thing the label describes.
+
+## Why the assumptions pay off
+
+It is worth seeing how much the two assumptions save. Take a layer that maps a 224 by 224 image with 3
+channels to 64 feature maps of the same height and width. A convolution with three by three filters needs
+$(9 \cdot 3 + 1) \times 64 = 1{,}792$ parameters. A dense layer producing the same number of outputs would
+need roughly 150,000 inputs times 3.2 million outputs, close to five hundred billion weights, which could
+not even be stored. The convolution can represent far fewer functions, but the ones it gives up, those that
+treat every position differently, are mostly ones that images do not call for. Fewer free parameters also
+mean each weight is estimated from many more observations: every image offers tens of thousands of windows
+from which to learn the same filter. This is what people mean by **inductive bias**: a built-in preference
+that helps when it matches the data and hurts when it does not.
+
+## What the layers come to represent
+
+In trained image models the progression is often visible. First-layer filters resemble oriented edges, spots
+and colour contrasts. A few layers up, responses correspond to textures and simple shapes. Near the top, some
+channels respond to parts of objects. The progression is a tendency, not a guarantee, and a channel that
+appears to detect a meaningful part may be relying on background or texture cues. Visualization methods help
+find such shortcuts, for example a classifier that recognizes boats mainly by the water around them. Testing
+on images where the usual background is changed is a direct way to check.
+
+## Transfer learning in practice
+
+Because early features are broadly useful, a network pretrained on a large dataset is the usual starting
+point. Replace the final classifier, train it first with the rest frozen, then optionally unfreeze upper
+stages with a much smaller learning rate. Match the preprocessing used in pretraining: the same input size or
+a compatible one, the same channel order and the same normalization constants. Decide how to treat batch
+normalization statistics, since a small new dataset can corrupt them. Pretraining helps most when the new
+images resemble the original ones; for medical or satellite imagery the benefit is real but smaller, and it
+should be measured against training from scratch if there is enough data.
+
+## Common design mistakes
+
+Three errors recur. Downsampling too quickly throws away the detail that small objects depend on. Ending with
+a large flattened dense layer reintroduces the parameter explosion that convolutions avoided and ties the
+model to one input size. And changing the input resolution at prediction time shifts the apparent size of
+objects relative to the filters, which can reduce accuracy even though the network still runs. Each is easy to
+catch by tracking shapes and receptive fields through the network and by testing at the resolution that will
+be used.
+
+## What an interviewer is listening for
+
+*"Why CNNs for images?"* Local connectivity and shared weights give far fewer parameters and an assumption
+that matches images.
+
+*"Compute the output shape."* Apply the formula, channel count equals the number of filters.
+
+*"What is a one by one convolution for?"* Channel mixing and dimension change at low cost.
+
+## Summary
+
+- A filter computes one weighted sum at every position and spans all channels.
+- Weight sharing makes parameters independent of image size.
+- Stride, padding and kernel size set the output shape.
+- Receptive fields grow with depth and downsampling.
+- Convolution is equivariant; invariance is learned or pooled.
+- Separable and one by one convolutions cut cost.

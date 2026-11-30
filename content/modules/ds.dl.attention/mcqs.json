@@ -1,0 +1,339 @@
+[
+  {
+    "id": "ds.dl.attention.q01",
+    "moduleId": "ds.dl.attention",
+    "type": "single",
+    "stem": "In attention, what determines the **weight** given to a value?",
+    "options": [
+      {
+        "id": "a",
+        "text": "The size of the value",
+        "isCorrect": false,
+        "explanation": "Values are mixed after weights are chosen."
+      },
+      {
+        "id": "b",
+        "text": "How well its key matches the query",
+        "isCorrect": true,
+        "explanation": "Scores are normalized into weights."
+      },
+      {
+        "id": "c",
+        "text": "Its position index alone",
+        "isCorrect": false,
+        "explanation": "Position matters only if encoded in the vectors."
+      },
+      {
+        "id": "d",
+        "text": "A fixed constant",
+        "isCorrect": false,
+        "explanation": "Weights depend on the input."
+      }
+    ],
+    "explanation": "Query-key compatibility.",
+    "difficulty": 1,
+    "tags": [
+      "basics"
+    ],
+    "estimatedSeconds": 40,
+    "sourceRefs": [
+      "src.transformer-paper",
+      "src.bahdanau-paper"
+    ]
+  },
+  {
+    "id": "ds.dl.attention.q02",
+    "moduleId": "ds.dl.attention",
+    "type": "single",
+    "stem": "Two keys receive equal scores. What weights result?",
+    "options": [
+      {
+        "id": "a",
+        "text": "0.5 and 0.5",
+        "isCorrect": true,
+        "explanation": "Softmax of equal scores is uniform."
+      },
+      {
+        "id": "b",
+        "text": "0 and 0",
+        "isCorrect": false,
+        "explanation": "Weights sum to one."
+      },
+      {
+        "id": "c",
+        "text": "1 and 1",
+        "isCorrect": false,
+        "explanation": "Weights are normalized."
+      },
+      {
+        "id": "d",
+        "text": "1 and 0",
+        "isCorrect": false,
+        "explanation": "There is no reason to prefer either."
+      }
+    ],
+    "explanation": "Equal scores, equal shares.",
+    "difficulty": 2,
+    "tags": [
+      "softmax",
+      "calculation"
+    ],
+    "estimatedSeconds": 60,
+    "sourceRefs": [
+      "src.transformer-paper",
+      "src.bahdanau-paper"
+    ]
+  },
+  {
+    "id": "ds.dl.attention.q03",
+    "moduleId": "ds.dl.attention",
+    "type": "single",
+    "stem": "Why are dot products divided by the square root of the key dimension?",
+    "options": [
+      {
+        "id": "a",
+        "text": "To enforce word order",
+        "isCorrect": false,
+        "explanation": "It is unrelated to position."
+      },
+      {
+        "id": "b",
+        "text": "To make the weights sum to the dimension",
+        "isCorrect": false,
+        "explanation": "Softmax makes them sum to one."
+      },
+      {
+        "id": "c",
+        "text": "Their spread grows with the dimension, which would push softmax into regions with tiny gradients",
+        "isCorrect": true,
+        "explanation": "Scaling keeps scores moderate."
+      },
+      {
+        "id": "d",
+        "text": "To reduce the number of parameters",
+        "isCorrect": false,
+        "explanation": "The scaling has no parameters."
+      }
+    ],
+    "explanation": "Control the variance of scores.",
+    "difficulty": 3,
+    "tags": [
+      "scaling"
+    ],
+    "estimatedSeconds": 75,
+    "sourceRefs": [
+      "src.transformer-paper",
+      "src.bahdanau-paper"
+    ]
+  },
+  {
+    "id": "ds.dl.attention.q04",
+    "moduleId": "ds.dl.attention",
+    "type": "single",
+    "stem": "In **self-attention**, where do queries, keys and values come from?",
+    "options": [
+      {
+        "id": "a",
+        "text": "From a fixed dictionary",
+        "isCorrect": false,
+        "explanation": "They are computed from the input."
+      },
+      {
+        "id": "b",
+        "text": "From the labels",
+        "isCorrect": false,
+        "explanation": "Labels are not used in the operation."
+      },
+      {
+        "id": "c",
+        "text": "Queries from one sequence and the rest from another",
+        "isCorrect": false,
+        "explanation": "That is cross-attention."
+      },
+      {
+        "id": "d",
+        "text": "All from the same sequence",
+        "isCorrect": true,
+        "explanation": "Each position attends to positions of that sequence."
+      }
+    ],
+    "explanation": "One sequence attends to itself.",
+    "difficulty": 2,
+    "tags": [
+      "self-attention"
+    ],
+    "estimatedSeconds": 45,
+    "sourceRefs": [
+      "src.transformer-paper",
+      "src.bahdanau-paper"
+    ]
+  },
+  {
+    "id": "ds.dl.attention.q05",
+    "moduleId": "ds.dl.attention",
+    "type": "single",
+    "stem": "What do **multiple heads** provide?",
+    "options": [
+      {
+        "id": "a",
+        "text": "Removal of the need for training",
+        "isCorrect": false,
+        "explanation": "Projections are learned."
+      },
+      {
+        "id": "b",
+        "text": "Exactly the same weights repeated",
+        "isCorrect": false,
+        "explanation": "Heads learn different projections."
+      },
+      {
+        "id": "c",
+        "text": "Several sets of projections, so different kinds of relations can be attended to at once",
+        "isCorrect": true,
+        "explanation": "Their outputs are concatenated and projected."
+      },
+      {
+        "id": "d",
+        "text": "A longer context window",
+        "isCorrect": false,
+        "explanation": "Length is unchanged."
+      }
+    ],
+    "explanation": "Parallel views.",
+    "difficulty": 3,
+    "tags": [
+      "multi-head"
+    ],
+    "estimatedSeconds": 75,
+    "sourceRefs": [
+      "src.transformer-paper",
+      "src.bahdanau-paper"
+    ]
+  },
+  {
+    "id": "ds.dl.attention.q06",
+    "moduleId": "ds.dl.attention",
+    "type": "single",
+    "stem": "How does the cost of computing all attention scores grow with sequence length n?",
+    "options": [
+      {
+        "id": "a",
+        "text": "It does not depend on n",
+        "isCorrect": false,
+        "explanation": "Each position adds comparisons."
+      },
+      {
+        "id": "b",
+        "text": "Linearly with n",
+        "isCorrect": false,
+        "explanation": "That would require skipping comparisons."
+      },
+      {
+        "id": "c",
+        "text": "Roughly with n squared",
+        "isCorrect": true,
+        "explanation": "Every query is compared with every key."
+      },
+      {
+        "id": "d",
+        "text": "With the logarithm of n",
+        "isCorrect": false,
+        "explanation": "Standard attention is not hierarchical."
+      }
+    ],
+    "explanation": "n × n scores.",
+    "difficulty": 3,
+    "tags": [
+      "complexity"
+    ],
+    "estimatedSeconds": 90,
+    "sourceRefs": [
+      "src.transformer-paper",
+      "src.bahdanau-paper"
+    ]
+  },
+  {
+    "id": "ds.dl.attention.q07",
+    "moduleId": "ds.dl.attention",
+    "type": "multi",
+    "stem": "Which uses of an **attention mask** are correct?",
+    "options": [
+      {
+        "id": "a",
+        "text": "Preventing attention to padding tokens",
+        "isCorrect": true,
+        "explanation": "Padding carries no information."
+      },
+      {
+        "id": "b",
+        "text": "Increasing the dimension of the keys",
+        "isCorrect": false,
+        "explanation": "Masks do not change shapes."
+      },
+      {
+        "id": "c",
+        "text": "Preventing a position from seeing later positions in autoregressive training",
+        "isCorrect": true,
+        "explanation": "Otherwise the target leaks."
+      },
+      {
+        "id": "d",
+        "text": "Removing the need for softmax",
+        "isCorrect": false,
+        "explanation": "Weights are still normalized."
+      }
+    ],
+    "explanation": "Masks forbid connections.",
+    "difficulty": 3,
+    "tags": [
+      "masks"
+    ],
+    "estimatedSeconds": 90,
+    "sourceRefs": [
+      "src.transformer-paper",
+      "src.bahdanau-paper"
+    ]
+  },
+  {
+    "id": "ds.dl.attention.q08",
+    "moduleId": "ds.dl.attention",
+    "type": "single",
+    "stem": "The words of an input are shuffled and no position information is given to a self-attention layer. What happens to its outputs?",
+    "options": [
+      {
+        "id": "a",
+        "text": "They become random",
+        "isCorrect": false,
+        "explanation": "The computation is deterministic and symmetric."
+      },
+      {
+        "id": "b",
+        "text": "They are shuffled the same way but otherwise unchanged",
+        "isCorrect": true,
+        "explanation": "The operation treats the input as a set."
+      },
+      {
+        "id": "c",
+        "text": "They stay in the original order",
+        "isCorrect": false,
+        "explanation": "Outputs follow their inputs."
+      },
+      {
+        "id": "d",
+        "text": "The layer raises an error",
+        "isCorrect": false,
+        "explanation": "Any order is accepted."
+      }
+    ],
+    "explanation": "Permutation equivariance.",
+    "difficulty": 4,
+    "tags": [
+      "order"
+    ],
+    "estimatedSeconds": 90,
+    "sourceRefs": [
+      "src.transformer-paper",
+      "src.bahdanau-paper"
+    ]
+  }
+]

@@ -1,0 +1,346 @@
+[
+  {
+    "id": "ds.dl.backprop.q01",
+    "moduleId": "ds.dl.backprop",
+    "type": "single",
+    "stem": "What does backpropagation compute?",
+    "options": [
+      {
+        "id": "a",
+        "text": "The gradient of the loss with respect to the parameters",
+        "isCorrect": true,
+        "explanation": "It applies the chain rule backward through the graph."
+      },
+      {
+        "id": "b",
+        "text": "The updated parameter values",
+        "isCorrect": false,
+        "explanation": "An optimizer does that using the gradients."
+      },
+      {
+        "id": "c",
+        "text": "The prediction for a new input",
+        "isCorrect": false,
+        "explanation": "That is the forward pass."
+      },
+      {
+        "id": "d",
+        "text": "The best network architecture",
+        "isCorrect": false,
+        "explanation": "Architecture is chosen separately."
+      }
+    ],
+    "explanation": "It supplies gradients; the optimizer uses them.",
+    "difficulty": 1,
+    "tags": [
+      "definitions"
+    ],
+    "estimatedSeconds": 40,
+    "sourceRefs": [
+      "src.d2l",
+      "src.cs231n"
+    ]
+  },
+  {
+    "id": "ds.dl.backprop.q02",
+    "moduleId": "ds.dl.backprop",
+    "type": "single",
+    "stem": "For $z = x \\cdot y$ with $x = 5$, $y = -2$ and an upstream gradient $\\partial L/\\partial z = 3$, what is $\\partial L/\\partial x$?",
+    "options": [
+      {
+        "id": "a",
+        "text": "3",
+        "isCorrect": false,
+        "explanation": "This treats multiplication like addition."
+      },
+      {
+        "id": "b",
+        "text": "15",
+        "isCorrect": false,
+        "explanation": "This multiplies by x, the local gradient for y."
+      },
+      {
+        "id": "c",
+        "text": "−6",
+        "isCorrect": true,
+        "explanation": "Upstream gradient times the other input: 3 × (−2)."
+      },
+      {
+        "id": "d",
+        "text": "−10",
+        "isCorrect": false,
+        "explanation": "This is the product x·y, not a gradient."
+      }
+    ],
+    "explanation": "A multiply node sends each input the upstream gradient times the other input.",
+    "difficulty": 2,
+    "tags": [
+      "local-gradients",
+      "calculation"
+    ],
+    "estimatedSeconds": 60,
+    "sourceRefs": [
+      "src.d2l",
+      "src.cs231n"
+    ]
+  },
+  {
+    "id": "ds.dl.backprop.q03",
+    "moduleId": "ds.dl.backprop",
+    "type": "single",
+    "stem": "How does an **addition** node distribute the upstream gradient to its inputs?",
+    "options": [
+      {
+        "id": "a",
+        "text": "Each input receives the upstream gradient unchanged",
+        "isCorrect": true,
+        "explanation": "The local derivative of a sum is one for each term."
+      },
+      {
+        "id": "b",
+        "text": "Only the larger input receives it",
+        "isCorrect": false,
+        "explanation": "That describes a maximum node."
+      },
+      {
+        "id": "c",
+        "text": "Each receives the gradient multiplied by the other input",
+        "isCorrect": false,
+        "explanation": "That describes multiplication."
+      },
+      {
+        "id": "d",
+        "text": "It splits the gradient equally between them",
+        "isCorrect": false,
+        "explanation": "Nothing is divided."
+      }
+    ],
+    "explanation": "Addition passes gradients through.",
+    "difficulty": 2,
+    "tags": [
+      "addition"
+    ],
+    "estimatedSeconds": 45,
+    "sourceRefs": [
+      "src.d2l",
+      "src.cs231n"
+    ]
+  },
+  {
+    "id": "ds.dl.backprop.q04",
+    "moduleId": "ds.dl.backprop",
+    "type": "single",
+    "stem": "A value feeds **two** later operations. How is its gradient obtained?",
+    "options": [
+      {
+        "id": "a",
+        "text": "By keeping whichever arrives last",
+        "isCorrect": false,
+        "explanation": "That loses one path's effect."
+      },
+      {
+        "id": "b",
+        "text": "By multiplying the two",
+        "isCorrect": false,
+        "explanation": "Products apply along a path, not across paths."
+      },
+      {
+        "id": "c",
+        "text": "By averaging the two",
+        "isCorrect": false,
+        "explanation": "The chain rule sums them."
+      },
+      {
+        "id": "d",
+        "text": "By adding the gradients arriving from both uses",
+        "isCorrect": true,
+        "explanation": "Both paths affect the loss."
+      }
+    ],
+    "explanation": "Sum over paths.",
+    "difficulty": 3,
+    "tags": [
+      "reuse"
+    ],
+    "estimatedSeconds": 75,
+    "sourceRefs": [
+      "src.d2l",
+      "src.cs231n"
+    ]
+  },
+  {
+    "id": "ds.dl.backprop.q05",
+    "moduleId": "ds.dl.backprop",
+    "type": "single",
+    "stem": "Why is **reverse mode** the usual choice for training neural networks?",
+    "options": [
+      {
+        "id": "a",
+        "text": "It avoids the chain rule",
+        "isCorrect": false,
+        "explanation": "It is an organized application of the chain rule."
+      },
+      {
+        "id": "b",
+        "text": "It needs no memory of the forward pass",
+        "isCorrect": false,
+        "explanation": "It stores intermediate values, which costs memory."
+      },
+      {
+        "id": "c",
+        "text": "It is only approximate, which makes it fast",
+        "isCorrect": false,
+        "explanation": "It is exact up to floating-point error."
+      },
+      {
+        "id": "d",
+        "text": "One backward pass gives derivatives of a single scalar loss with respect to all parameters",
+        "isCorrect": true,
+        "explanation": "Cost does not grow with a separate pass per parameter."
+      }
+    ],
+    "explanation": "Many inputs and one output favour reverse mode.",
+    "difficulty": 3,
+    "tags": [
+      "reverse-mode",
+      "efficiency"
+    ],
+    "estimatedSeconds": 90,
+    "sourceRefs": [
+      "src.d2l",
+      "src.cs231n"
+    ]
+  },
+  {
+    "id": "ds.dl.backprop.q06",
+    "moduleId": "ds.dl.backprop",
+    "type": "ordering",
+    "stem": "Order the steps of one training iteration.",
+    "options": [
+      {
+        "id": "a",
+        "text": "Clear any gradients left from the previous step",
+        "isCorrect": true,
+        "explanation": "Otherwise they accumulate."
+      },
+      {
+        "id": "b",
+        "text": "Let the optimizer update the parameters",
+        "isCorrect": true,
+        "explanation": "Gradients are now available."
+      },
+      {
+        "id": "c",
+        "text": "Run the backward pass to compute gradients",
+        "isCorrect": true,
+        "explanation": "The chain rule flows from the loss."
+      },
+      {
+        "id": "d",
+        "text": "Run the forward pass and compute the loss",
+        "isCorrect": true,
+        "explanation": "Values are needed for the backward pass."
+      }
+    ],
+    "correctOrder": [
+      "a",
+      "d",
+      "c",
+      "b"
+    ],
+    "explanation": "Reset, forward, backward, update.",
+    "difficulty": 2,
+    "tags": [
+      "training-step"
+    ],
+    "estimatedSeconds": 60,
+    "sourceRefs": [
+      "src.d2l",
+      "src.cs231n"
+    ]
+  },
+  {
+    "id": "ds.dl.backprop.q07",
+    "moduleId": "ds.dl.backprop",
+    "type": "multi",
+    "stem": "Which statements about the memory cost of backpropagation are correct?",
+    "options": [
+      {
+        "id": "a",
+        "text": "Recomputing some activations can trade extra time for less memory",
+        "isCorrect": true,
+        "explanation": "This is checkpointing."
+      },
+      {
+        "id": "b",
+        "text": "Memory use is independent of batch size",
+        "isCorrect": false,
+        "explanation": "Stored activations grow with the batch."
+      },
+      {
+        "id": "c",
+        "text": "Inference without gradients needs the same stored activations",
+        "isCorrect": false,
+        "explanation": "They can be discarded as soon as later layers no longer need them."
+      },
+      {
+        "id": "d",
+        "text": "Intermediate activations from the forward pass are usually stored for the backward pass",
+        "isCorrect": true,
+        "explanation": "Local gradients depend on them."
+      }
+    ],
+    "explanation": "Training stores activations; inference need not.",
+    "difficulty": 3,
+    "tags": [
+      "memory"
+    ],
+    "estimatedSeconds": 90,
+    "sourceRefs": [
+      "src.d2l",
+      "src.cs231n"
+    ]
+  },
+  {
+    "id": "ds.dl.backprop.q08",
+    "moduleId": "ds.dl.backprop",
+    "type": "single",
+    "stem": "A **gradient check** compares an analytic gradient with a central difference. What does a large relative error most likely indicate?",
+    "options": [
+      {
+        "id": "a",
+        "text": "A mistake in the gradient computation, once step size and nonsmooth points are ruled out",
+        "isCorrect": true,
+        "explanation": "The two should agree closely when the derivative is right."
+      },
+      {
+        "id": "b",
+        "text": "The model is overfitting",
+        "isCorrect": false,
+        "explanation": "Overfitting concerns data, not derivative correctness."
+      },
+      {
+        "id": "c",
+        "text": "The loss is minimized",
+        "isCorrect": false,
+        "explanation": "Agreement of gradients says nothing about the loss value."
+      },
+      {
+        "id": "d",
+        "text": "The learning rate is too high",
+        "isCorrect": false,
+        "explanation": "No parameter update is involved in the comparison."
+      }
+    ],
+    "explanation": "The check tests correctness of derivatives.",
+    "difficulty": 4,
+    "tags": [
+      "gradient-check"
+    ],
+    "estimatedSeconds": 90,
+    "sourceRefs": [
+      "src.d2l",
+      "src.cs231n"
+    ]
+  }
+]

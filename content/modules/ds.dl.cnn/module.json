@@ -1,0 +1,310 @@
+{
+  "moduleId": "ds.dl.cnn",
+  "status": "drafted",
+  "definitions": [
+    {
+      "term": "Convolution",
+      "definition": "An operation that slides a small array of weights over an input and computes a weighted sum at every position.",
+      "plain": "The same small pattern detector applied everywhere.",
+      "related": [
+        "kernel",
+        "cross-correlation"
+      ]
+    },
+    {
+      "term": "Filter",
+      "definition": "One learned set of weights spanning all input channels that produces one output map.",
+      "plain": "A detector for one kind of pattern.",
+      "related": [
+        "kernel"
+      ]
+    },
+    {
+      "term": "Feature map",
+      "definition": "The grid of responses produced by one filter.",
+      "plain": "Where the pattern was found and how strongly.",
+      "related": [
+        "channel"
+      ]
+    },
+    {
+      "term": "Stride",
+      "definition": "The number of positions the filter moves between applications.",
+      "plain": "The step size of the sliding window.",
+      "related": [
+        "downsampling"
+      ]
+    },
+    {
+      "term": "Padding",
+      "definition": "Extra border values added around the input before convolution.",
+      "plain": "A frame so that edges are covered and size can be kept.",
+      "related": [
+        "output shape"
+      ]
+    },
+    {
+      "term": "Pooling",
+      "definition": "Summarizing small neighbourhoods by their maximum or average.",
+      "plain": "Shrink the map while keeping the signal.",
+      "related": [
+        "global average pooling"
+      ]
+    },
+    {
+      "term": "Receptive field",
+      "definition": "The region of the original input that can influence one unit.",
+      "plain": "How much of the picture a unit can see.",
+      "related": [
+        "depth"
+      ]
+    },
+    {
+      "term": "Translation equivariance",
+      "definition": "The property that shifting the input shifts the output correspondingly.",
+      "plain": "Move the object and the response moves with it.",
+      "related": [
+        "invariance"
+      ]
+    }
+  ],
+  "formulas": [
+    {
+      "name": "Output size along one dimension",
+      "latex": "n_\\text{out} = \\left\\lfloor \\frac{n_\\text{in} + 2p - d(k - 1) - 1}{s} \\right\\rfloor + 1",
+      "symbols": [
+        {
+          "symbol": "n_\\text{in}",
+          "meaning": "input size"
+        },
+        {
+          "symbol": "p",
+          "meaning": "padding on each side"
+        },
+        {
+          "symbol": "k",
+          "meaning": "kernel size"
+        },
+        {
+          "symbol": "d",
+          "meaning": "dilation"
+        },
+        {
+          "symbol": "s",
+          "meaning": "stride"
+        }
+      ],
+      "intuition": "How many positions the filter can occupy."
+    },
+    {
+      "name": "Parameters of a convolutional layer",
+      "latex": "(k_h \\, k_w \\, c_\\text{in} + 1) \\times c_\\text{out}",
+      "symbols": [
+        {
+          "symbol": "k_h, k_w",
+          "meaning": "kernel height and width"
+        },
+        {
+          "symbol": "c_\\text{in}, c_\\text{out}",
+          "meaning": "input and output channels"
+        }
+      ],
+      "intuition": "Independent of the image size, because weights are shared across positions."
+    },
+    {
+      "name": "Receptive field growth",
+      "latex": "r_\\ell = r_{\\ell-1} + (k_\\ell - 1)\\prod_{i<\\ell} s_i",
+      "symbols": [
+        {
+          "symbol": "r_\\ell",
+          "meaning": "receptive field after layer ℓ, starting from 1"
+        },
+        {
+          "symbol": "k_\\ell",
+          "meaning": "kernel size of layer ℓ"
+        },
+        {
+          "symbol": "s_i",
+          "meaning": "strides of earlier layers"
+        }
+      ],
+      "intuition": "Each layer widens the view by its kernel, magnified by the downsampling before it."
+    }
+  ],
+  "comparisons": [
+    {
+      "title": "Dense and convolutional layers",
+      "dimensions": [
+        "Connections",
+        "Parameters",
+        "Built-in assumption"
+      ],
+      "items": [
+        {
+          "name": "Dense",
+          "values": [
+            "Every input to every unit",
+            "Grow with image size",
+            "None about position"
+          ]
+        },
+        {
+          "name": "Convolution",
+          "values": [
+            "Local windows, shared weights",
+            "Independent of image size",
+            "Nearby values matter and patterns repeat"
+          ]
+        }
+      ],
+      "verdict": "Use convolutions when data have a grid structure with local, repeating patterns."
+    },
+    {
+      "title": "Downsampling choices",
+      "dimensions": [
+        "Learnable",
+        "Effect"
+      ],
+      "items": [
+        {
+          "name": "Max pooling",
+          "values": [
+            "No",
+            "Keeps the strongest response in each window"
+          ]
+        },
+        {
+          "name": "Average pooling",
+          "values": [
+            "No",
+            "Smooths the window"
+          ]
+        },
+        {
+          "name": "Strided convolution",
+          "values": [
+            "Yes",
+            "Downsamples while mixing channels"
+          ]
+        }
+      ],
+      "verdict": "All three enlarge the receptive field of later layers; modern designs often prefer strided convolutions and global average pooling at the end."
+    }
+  ],
+  "workedExamples": [
+    {
+      "title": "Output shape and parameters",
+      "problem": "A 32×32 input with 3 channels passes through 16 filters of size 5×5, stride 1, padding 2. What are the output shape and parameter count?",
+      "solution": "Size: $\\lfloor (32 + 4 - 4 - 1)/1 \\rfloor + 1 = 32$, so the output is $\\mathbf{32 \\times 32 \\times 16}$. Parameters: $(5 \\cdot 5 \\cdot 3 + 1) \\times 16 = 76 \\times 16 = \\mathbf{1{,}216}$."
+    },
+    {
+      "title": "Receptive field of a small stack",
+      "problem": "Layers: 3×3 convolution stride 1, then 2×2 pooling stride 2, then another 3×3 convolution. What is the receptive field?",
+      "solution": "Start at 1. First convolution: $1 + 2 \\cdot 1 = 3$. Pooling: $3 + 1 \\cdot 1 = 4$. Second convolution, with stride product 2: $4 + 2 \\cdot 2 = \\mathbf{8}$."
+    },
+    {
+      "title": "Two small filters against one large",
+      "problem": "With 64 channels in and out and no biases, compare two stacked 3×3 layers with one 5×5 layer.",
+      "solution": "Two 3×3: $2 \\times 9 \\times 64 \\times 64 = \\mathbf{73{,}728}$. One 5×5: $25 \\times 64 \\times 64 = \\mathbf{102{,}400}$. Both see a 5×5 region; the stack uses fewer weights and adds a second nonlinearity."
+    }
+  ],
+  "pitfalls": [
+    {
+      "title": "Calling a CNN translation invariant",
+      "explanation": "Convolution is equivariant; invariance comes approximately from pooling and training.",
+      "interviewerSignal": "Precise vocabulary."
+    },
+    {
+      "title": "Forgetting that a filter spans all input channels",
+      "explanation": "A 3×3 filter on 64 channels has 576 weights.",
+      "interviewerSignal": "Correct counting."
+    },
+    {
+      "title": "Losing resolution too early",
+      "explanation": "Small objects vanish after aggressive downsampling.",
+      "interviewerSignal": "Task-aware design."
+    },
+    {
+      "title": "Applying a CNN to arbitrary tabular columns",
+      "explanation": "Neighbouring columns have no meaning there.",
+      "interviewerSignal": "Inductive bias judgment."
+    }
+  ],
+  "animations": [
+    {
+      "id": "convolution-kernel-slide",
+      "title": "One filter across an image",
+      "teaches": "A convolution computes the same weighted sum at every position to build a feature map.",
+      "controls": [
+        "Choose filter: edge, blur or sharpen",
+        "Button: step or run",
+        "Slider: stride",
+        "Toggle: padding"
+      ],
+      "frames": [
+        "An input grid and a small filter.",
+        "The filter covers one window and the weighted sum fills one output cell.",
+        "It moves by the stride.",
+        "The finished map shows where the pattern occurs."
+      ],
+      "takeaway": "Shared weights find the same pattern wherever it appears.",
+      "reducedMotion": "The input, filter and complete output map for the chosen settings."
+    },
+    {
+      "id": "receptive-field",
+      "title": "How far a unit can see",
+      "teaches": "Stacking layers widens the input region that influences one unit.",
+      "controls": [
+        "Slider: number of layers",
+        "Slider: kernel size",
+        "Slider: stride"
+      ],
+      "frames": [
+        "One output unit is highlighted.",
+        "Its inputs in the layer below are marked.",
+        "Tracing downward widens the region.",
+        "The readout gives the receptive field size."
+      ],
+      "takeaway": "Depth and striding grow the view quickly.",
+      "reducedMotion": "A table of receptive field after each layer."
+    }
+  ],
+  "furtherReading": [
+    {
+      "title": "Dive into Deep Learning: convolutional neural networks",
+      "url": "https://d2l.ai/",
+      "sourceId": "src.d2l"
+    },
+    {
+      "title": "PyTorch documentation: Conv2d",
+      "url": "https://docs.pytorch.org/docs/2.15/",
+      "sourceId": "src.pytorch-docs"
+    },
+    {
+      "title": "Howard et al.: MobileNets (depthwise separable convolutions)",
+      "url": "https://arxiv.org/abs/1704.04861",
+      "sourceId": "src.mobilenet-paper"
+    }
+  ],
+  "versionNotes": [
+    {
+      "tool": "PyTorch",
+      "version": "2.15",
+      "checkedAt": "2026-11-30",
+      "note": "Conv2d performs cross-correlation; output size follows the floor formula with padding, dilation and stride"
+    }
+  ],
+  "needsReview": [
+    {
+      "claim": "Receptive field recursion, equivariance remarks and pooling guidance",
+      "reason": "Standard results; not checked against an opened page",
+      "raisedAt": "2026-11-30"
+    }
+  ],
+  "sources": [
+    "src.d2l",
+    "src.pytorch-docs",
+    "src.mobilenet-paper"
+  ],
+  "lastReviewedAt": "2026-11-30"
+}

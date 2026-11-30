@@ -1,0 +1,348 @@
+[
+  {
+    "id": "ds.dl.perceptron-mlp.q01",
+    "moduleId": "ds.dl.perceptron-mlp",
+    "type": "single",
+    "stem": "What happens if a deep network has **no activation functions** between its layers?",
+    "options": [
+      {
+        "id": "a",
+        "text": "Each layer learns a different nonlinear feature",
+        "isCorrect": false,
+        "explanation": "No nonlinearity exists to create one."
+      },
+      {
+        "id": "b",
+        "text": "It computes a single linear (affine) function of the input, whatever its depth",
+        "isCorrect": true,
+        "explanation": "Composing affine maps gives another affine map."
+      },
+      {
+        "id": "c",
+        "text": "It overfits more because it has more parameters",
+        "isCorrect": false,
+        "explanation": "Extra parameters add no new functions here, so capacity does not grow."
+      },
+      {
+        "id": "d",
+        "text": "It cannot be trained with gradient descent",
+        "isCorrect": false,
+        "explanation": "Gradients exist; the model is simply limited to linear functions."
+      }
+    ],
+    "explanation": "The nonlinearity is what makes layers add expressive power.",
+    "difficulty": 1,
+    "tags": [
+      "activation"
+    ],
+    "estimatedSeconds": 40,
+    "sourceRefs": [
+      "src.d2l",
+      "src.pytorch-docs"
+    ]
+  },
+  {
+    "id": "ds.dl.perceptron-mlp.q02",
+    "moduleId": "ds.dl.perceptron-mlp",
+    "type": "single",
+    "stem": "A dense layer maps 100 inputs to 20 units. How many parameters does it have, including biases?",
+    "options": [
+      {
+        "id": "a",
+        "text": "2,020",
+        "isCorrect": true,
+        "explanation": "(100 + 1) × 20."
+      },
+      {
+        "id": "b",
+        "text": "2,000",
+        "isCorrect": false,
+        "explanation": "This omits the 20 biases."
+      },
+      {
+        "id": "c",
+        "text": "120",
+        "isCorrect": false,
+        "explanation": "This adds the sizes when they should be multiplied."
+      },
+      {
+        "id": "d",
+        "text": "2,100",
+        "isCorrect": false,
+        "explanation": "This adds one bias per input when biases belong to units."
+      }
+    ],
+    "explanation": "Inputs plus one, times units.",
+    "difficulty": 2,
+    "tags": [
+      "parameters",
+      "calculation"
+    ],
+    "estimatedSeconds": 60,
+    "sourceRefs": [
+      "src.d2l",
+      "src.pytorch-docs"
+    ]
+  },
+  {
+    "id": "ds.dl.perceptron-mlp.q03",
+    "moduleId": "ds.dl.perceptron-mlp",
+    "type": "multi",
+    "stem": "Which statements about universal approximation are correct?",
+    "options": [
+      {
+        "id": "a",
+        "text": "With enough hidden units, a suitable network can approximate a continuous function on a bounded region closely",
+        "isCorrect": true,
+        "explanation": "That is the core claim."
+      },
+      {
+        "id": "b",
+        "text": "The number of units required may be very large",
+        "isCorrect": true,
+        "explanation": "The theorem gives no efficient bound in general."
+      },
+      {
+        "id": "c",
+        "text": "It guarantees gradient descent will find those weights",
+        "isCorrect": false,
+        "explanation": "Existence says nothing about optimization."
+      },
+      {
+        "id": "d",
+        "text": "It guarantees good performance on new data from few examples",
+        "isCorrect": false,
+        "explanation": "Generalization depends on data and inductive bias."
+      }
+    ],
+    "explanation": "It is a statement about what can be represented.",
+    "difficulty": 3,
+    "tags": [
+      "universal-approximation"
+    ],
+    "estimatedSeconds": 75,
+    "sourceRefs": [
+      "src.d2l",
+      "src.pytorch-docs"
+    ]
+  },
+  {
+    "id": "ds.dl.perceptron-mlp.q04",
+    "moduleId": "ds.dl.perceptron-mlp",
+    "type": "single",
+    "stem": "Why can a single perceptron not compute exclusive or?",
+    "options": [
+      {
+        "id": "a",
+        "text": "It has no bias term",
+        "isCorrect": false,
+        "explanation": "With a bias the limit remains."
+      },
+      {
+        "id": "b",
+        "text": "Its learning rate is always too small",
+        "isCorrect": false,
+        "explanation": "No setting fixes a representational limit."
+      },
+      {
+        "id": "c",
+        "text": "It cannot accept binary inputs",
+        "isCorrect": false,
+        "explanation": "Binary inputs are fine."
+      },
+      {
+        "id": "d",
+        "text": "The two classes cannot be separated by one straight line",
+        "isCorrect": true,
+        "explanation": "The positive points sit on opposite corners."
+      }
+    ],
+    "explanation": "A hidden layer creates features in which the classes separate.",
+    "difficulty": 2,
+    "tags": [
+      "xor",
+      "representation"
+    ],
+    "estimatedSeconds": 60,
+    "sourceRefs": [
+      "src.d2l",
+      "src.pytorch-docs"
+    ]
+  },
+  {
+    "id": "ds.dl.perceptron-mlp.q05",
+    "moduleId": "ds.dl.perceptron-mlp",
+    "type": "single",
+    "stem": "What do the values of a **hidden layer** represent?",
+    "options": [
+      {
+        "id": "a",
+        "text": "Intermediate features learned from data to help the final prediction",
+        "isCorrect": true,
+        "explanation": "They are neither inputs nor targets."
+      },
+      {
+        "id": "b",
+        "text": "Randomly chosen constants",
+        "isCorrect": false,
+        "explanation": "They are computed from the input with learned weights."
+      },
+      {
+        "id": "c",
+        "text": "The raw inputs in a different order",
+        "isCorrect": false,
+        "explanation": "They are transformed, not permuted."
+      },
+      {
+        "id": "d",
+        "text": "The target values for the next training batch",
+        "isCorrect": false,
+        "explanation": "Targets are given by the data."
+      }
+    ],
+    "explanation": "Hidden layers learn representations.",
+    "difficulty": 2,
+    "tags": [
+      "hidden-layers"
+    ],
+    "estimatedSeconds": 45,
+    "sourceRefs": [
+      "src.d2l",
+      "src.pytorch-docs"
+    ]
+  },
+  {
+    "id": "ds.dl.perceptron-mlp.q06",
+    "moduleId": "ds.dl.perceptron-mlp",
+    "type": "ordering",
+    "stem": "Order the steps of a forward pass through a network with one hidden layer.",
+    "options": [
+      {
+        "id": "a",
+        "text": "Multiply the hidden values by the second weight matrix and add the bias",
+        "isCorrect": true,
+        "explanation": "The output layer uses hidden values."
+      },
+      {
+        "id": "b",
+        "text": "Apply the activation to obtain the hidden values",
+        "isCorrect": true,
+        "explanation": "The bend follows the weighted sum."
+      },
+      {
+        "id": "c",
+        "text": "Multiply the input by the first weight matrix and add the bias",
+        "isCorrect": true,
+        "explanation": "The affine step comes first."
+      },
+      {
+        "id": "d",
+        "text": "Compare the output with the target using the loss",
+        "isCorrect": true,
+        "explanation": "The loss closes the pass."
+      }
+    ],
+    "correctOrder": [
+      "c",
+      "b",
+      "a",
+      "d"
+    ],
+    "explanation": "Affine, activation, affine, loss.",
+    "difficulty": 2,
+    "tags": [
+      "forward-pass"
+    ],
+    "estimatedSeconds": 60,
+    "sourceRefs": [
+      "src.d2l",
+      "src.pytorch-docs"
+    ]
+  },
+  {
+    "id": "ds.dl.perceptron-mlp.q07",
+    "moduleId": "ds.dl.perceptron-mlp",
+    "type": "single",
+    "stem": "You have 3,000 rows of mixed numeric and categorical data. What is a sensible first comparison before committing to a multilayer network?",
+    "options": [
+      {
+        "id": "a",
+        "text": "No baseline, because networks are universal approximators",
+        "isCorrect": false,
+        "explanation": "Approximation does not imply better generalization."
+      },
+      {
+        "id": "b",
+        "text": "Regularized linear models and tree ensembles on the same validation scheme",
+        "isCorrect": true,
+        "explanation": "Strong, low-effort baselines show whether a network adds anything."
+      },
+      {
+        "id": "c",
+        "text": "A much deeper network, since more layers always help on small data",
+        "isCorrect": false,
+        "explanation": "Depth raises the risk of overfitting and tuning effort."
+      },
+      {
+        "id": "d",
+        "text": "Only a nearest-neighbour model with raw categories",
+        "isCorrect": false,
+        "explanation": "One weak baseline does not establish much."
+      }
+    ],
+    "explanation": "Capacity is not evidence; compare against baselines.",
+    "difficulty": 3,
+    "tags": [
+      "model-choice",
+      "tabular"
+    ],
+    "estimatedSeconds": 75,
+    "sourceRefs": [
+      "src.d2l",
+      "src.pytorch-docs"
+    ]
+  },
+  {
+    "id": "ds.dl.perceptron-mlp.q08",
+    "moduleId": "ds.dl.perceptron-mlp",
+    "type": "multi",
+    "stem": "A deeper network fits the training set **worse** than a shallower one. Which responses address the likely problem?",
+    "options": [
+      {
+        "id": "a",
+        "text": "Check initialization and normalization",
+        "isCorrect": true,
+        "explanation": "Poor signal scaling can stall deep networks."
+      },
+      {
+        "id": "b",
+        "text": "Add stronger dropout",
+        "isCorrect": false,
+        "explanation": "Regularization reduces training fit further."
+      },
+      {
+        "id": "c",
+        "text": "Conclude that the deeper network lacks capacity",
+        "isCorrect": false,
+        "explanation": "It can represent the shallower solution in principle, so the issue is optimization."
+      },
+      {
+        "id": "d",
+        "text": "Add skip connections",
+        "isCorrect": true,
+        "explanation": "They ease optimization in deep stacks."
+      }
+    ],
+    "explanation": "Worse training error with more depth points to optimization.",
+    "difficulty": 4,
+    "tags": [
+      "depth",
+      "optimization"
+    ],
+    "estimatedSeconds": 90,
+    "sourceRefs": [
+      "src.d2l",
+      "src.pytorch-docs"
+    ]
+  }
+]

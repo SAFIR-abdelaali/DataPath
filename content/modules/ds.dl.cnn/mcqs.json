@@ -1,0 +1,341 @@
+[
+  {
+    "id": "ds.dl.cnn.q01",
+    "moduleId": "ds.dl.cnn",
+    "type": "single",
+    "stem": "What does **weight sharing** mean in a convolutional layer?",
+    "options": [
+      {
+        "id": "a",
+        "text": "The same filter weights are applied at every position of the input",
+        "isCorrect": true,
+        "explanation": "One detector serves the whole grid."
+      },
+      {
+        "id": "b",
+        "text": "Layers share weights with the loss function",
+        "isCorrect": false,
+        "explanation": "The loss has no weights here."
+      },
+      {
+        "id": "c",
+        "text": "Pixels share their values",
+        "isCorrect": false,
+        "explanation": "It is about parameters."
+      },
+      {
+        "id": "d",
+        "text": "All filters in a layer have identical weights",
+        "isCorrect": false,
+        "explanation": "Filters differ from each other."
+      }
+    ],
+    "explanation": "One filter, many positions.",
+    "difficulty": 1,
+    "tags": [
+      "weight-sharing"
+    ],
+    "estimatedSeconds": 45,
+    "sourceRefs": [
+      "src.d2l",
+      "src.pytorch-docs"
+    ]
+  },
+  {
+    "id": "ds.dl.cnn.q02",
+    "moduleId": "ds.dl.cnn",
+    "type": "single",
+    "stem": "A 28-wide input is convolved with a kernel of size 5, stride 1 and no padding. What is the output width?",
+    "options": [
+      {
+        "id": "a",
+        "text": "28",
+        "isCorrect": false,
+        "explanation": "That would require padding of 2."
+      },
+      {
+        "id": "b",
+        "text": "23",
+        "isCorrect": false,
+        "explanation": "One position is missing."
+      },
+      {
+        "id": "c",
+        "text": "5",
+        "isCorrect": false,
+        "explanation": "That is the kernel size."
+      },
+      {
+        "id": "d",
+        "text": "24",
+        "isCorrect": true,
+        "explanation": "28 − 5 + 1."
+      }
+    ],
+    "explanation": "(n − k)/s + 1.",
+    "difficulty": 2,
+    "tags": [
+      "output-shape",
+      "calculation"
+    ],
+    "estimatedSeconds": 60,
+    "sourceRefs": [
+      "src.d2l",
+      "src.pytorch-docs"
+    ]
+  },
+  {
+    "id": "ds.dl.cnn.q03",
+    "moduleId": "ds.dl.cnn",
+    "type": "single",
+    "stem": "A 32-wide input uses kernel 3, stride 2, padding 1. What is the output width?",
+    "options": [
+      {
+        "id": "a",
+        "text": "15",
+        "isCorrect": false,
+        "explanation": "This forgets to add one."
+      },
+      {
+        "id": "b",
+        "text": "16",
+        "isCorrect": true,
+        "explanation": "floor((32 + 2 − 3)/2) + 1 = 15 + 1."
+      },
+      {
+        "id": "c",
+        "text": "32",
+        "isCorrect": false,
+        "explanation": "Stride 2 roughly halves the size."
+      },
+      {
+        "id": "d",
+        "text": "17",
+        "isCorrect": false,
+        "explanation": "The floor of 31/2 is 15, not 16."
+      }
+    ],
+    "explanation": "Apply the floor formula.",
+    "difficulty": 2,
+    "tags": [
+      "output-shape",
+      "stride"
+    ],
+    "estimatedSeconds": 60,
+    "sourceRefs": [
+      "src.d2l",
+      "src.pytorch-docs"
+    ]
+  },
+  {
+    "id": "ds.dl.cnn.q04",
+    "moduleId": "ds.dl.cnn",
+    "type": "single",
+    "stem": "How many parameters, with biases, does a layer of 8 filters of size 3×3 on a 4-channel input have?",
+    "options": [
+      {
+        "id": "a",
+        "text": "80",
+        "isCorrect": false,
+        "explanation": "This ignores the 4 input channels."
+      },
+      {
+        "id": "b",
+        "text": "296",
+        "isCorrect": true,
+        "explanation": "(3·3·4 + 1) × 8 = 37 × 8."
+      },
+      {
+        "id": "c",
+        "text": "288",
+        "isCorrect": false,
+        "explanation": "This omits the 8 biases."
+      },
+      {
+        "id": "d",
+        "text": "72",
+        "isCorrect": false,
+        "explanation": "This counts one channel and no bias."
+      }
+    ],
+    "explanation": "Each filter spans all channels.",
+    "difficulty": 2,
+    "tags": [
+      "parameters",
+      "calculation"
+    ],
+    "estimatedSeconds": 60,
+    "sourceRefs": [
+      "src.d2l",
+      "src.pytorch-docs"
+    ]
+  },
+  {
+    "id": "ds.dl.cnn.q05",
+    "moduleId": "ds.dl.cnn",
+    "type": "single",
+    "stem": "An object moves a few pixels to the right. What does a convolutional layer's output do, ignoring borders?",
+    "options": [
+      {
+        "id": "a",
+        "text": "Its responses move correspondingly",
+        "isCorrect": true,
+        "explanation": "This is translation equivariance."
+      },
+      {
+        "id": "b",
+        "text": "It stays exactly the same",
+        "isCorrect": false,
+        "explanation": "That would be invariance."
+      },
+      {
+        "id": "c",
+        "text": "It becomes zero",
+        "isCorrect": false,
+        "explanation": "The pattern is still detected."
+      },
+      {
+        "id": "d",
+        "text": "It changes unpredictably",
+        "isCorrect": false,
+        "explanation": "The operation treats all positions alike."
+      }
+    ],
+    "explanation": "Equivariance, not invariance.",
+    "difficulty": 3,
+    "tags": [
+      "equivariance"
+    ],
+    "estimatedSeconds": 75,
+    "sourceRefs": [
+      "src.d2l",
+      "src.pytorch-docs"
+    ]
+  },
+  {
+    "id": "ds.dl.cnn.q06",
+    "moduleId": "ds.dl.cnn",
+    "type": "single",
+    "stem": "How can the receptive field of a unit be enlarged?",
+    "options": [
+      {
+        "id": "a",
+        "text": "By adding more training images",
+        "isCorrect": false,
+        "explanation": "Data do not change the architecture's reach."
+      },
+      {
+        "id": "b",
+        "text": "By adding layers, using larger kernels, striding or dilation",
+        "isCorrect": true,
+        "explanation": "Each lets the unit depend on more input positions."
+      },
+      {
+        "id": "c",
+        "text": "By lowering the learning rate",
+        "isCorrect": false,
+        "explanation": "Geometry is unaffected."
+      },
+      {
+        "id": "d",
+        "text": "By increasing the number of filters only",
+        "isCorrect": false,
+        "explanation": "More channels do not widen the view."
+      }
+    ],
+    "explanation": "Depth, kernel, stride and dilation.",
+    "difficulty": 3,
+    "tags": [
+      "receptive-field"
+    ],
+    "estimatedSeconds": 90,
+    "sourceRefs": [
+      "src.d2l",
+      "src.pytorch-docs"
+    ]
+  },
+  {
+    "id": "ds.dl.cnn.q07",
+    "moduleId": "ds.dl.cnn",
+    "type": "multi",
+    "stem": "What can a **1×1 convolution** do?",
+    "options": [
+      {
+        "id": "a",
+        "text": "Shift the image by one pixel",
+        "isCorrect": false,
+        "explanation": "It does not move positions."
+      },
+      {
+        "id": "b",
+        "text": "Enlarge the receptive field",
+        "isCorrect": false,
+        "explanation": "It sees a single position."
+      },
+      {
+        "id": "c",
+        "text": "Change the number of channels",
+        "isCorrect": true,
+        "explanation": "It mixes channels at each position."
+      },
+      {
+        "id": "d",
+        "text": "Add a per-position nonlinear combination of features",
+        "isCorrect": true,
+        "explanation": "With an activation it acts like a small shared dense layer."
+      }
+    ],
+    "explanation": "Channel mixing without spatial mixing.",
+    "difficulty": 3,
+    "tags": [
+      "one-by-one"
+    ],
+    "estimatedSeconds": 75,
+    "sourceRefs": [
+      "src.d2l",
+      "src.pytorch-docs"
+    ]
+  },
+  {
+    "id": "ds.dl.cnn.q08",
+    "moduleId": "ds.dl.cnn",
+    "type": "single",
+    "stem": "Why prefer two stacked 3×3 layers over one 5×5 layer with the same channels?",
+    "options": [
+      {
+        "id": "a",
+        "text": "They have a larger receptive field than 5×5",
+        "isCorrect": false,
+        "explanation": "Both see 5×5."
+      },
+      {
+        "id": "b",
+        "text": "They need no activation",
+        "isCorrect": false,
+        "explanation": "Without one the pair would behave like a single linear filter."
+      },
+      {
+        "id": "c",
+        "text": "They cover the same region with fewer weights and one extra nonlinearity",
+        "isCorrect": true,
+        "explanation": "18 weights per channel pair against 25."
+      },
+      {
+        "id": "d",
+        "text": "They remove the need for training data",
+        "isCorrect": false,
+        "explanation": "Data are still required."
+      }
+    ],
+    "explanation": "Cheaper and more expressive.",
+    "difficulty": 4,
+    "tags": [
+      "design"
+    ],
+    "estimatedSeconds": 90,
+    "sourceRefs": [
+      "src.d2l",
+      "src.pytorch-docs"
+    ]
+  }
+]

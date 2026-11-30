@@ -1,0 +1,173 @@
+---
+moduleId: ds.dl.rnn-lstm-gru
+title: RNNs, LSTMs and GRUs
+readingMinutes: 26
+updatedAt: "2026-11-30"
+---
+
+## Data that arrive in order
+
+"The dog bit the man" and "the man bit the dog" contain the same words. Sentences, sensor readings, clicks and
+sounds carry meaning in their order, and their length varies. A dense network wants a fixed number of inputs
+and treats each position separately. A **recurrent network** instead reads one element at a time and keeps a
+summary of what it has seen.
+
+## The recurrence
+
+At step $t$ the network combines the new input $x_t$ with its previous **hidden state** $h_{t-1}$:
+
+$$
+h_t = \tanh(W_x x_t + W_h h_{t-1} + b)
+$$
+
+The new state is used to make a prediction, if one is wanted at this step, and is carried to the next. The
+crucial point is that the **same weights** are used at every step. The model therefore handles any length with
+a fixed number of parameters, and what it learns about a pattern applies wherever the pattern occurs. The
+state has a fixed size, so it must compress the past: it cannot keep everything.
+
+<Animation id="rnn-unroll" />
+
+## Shapes of problems
+
+The same cell serves different tasks depending on where inputs and outputs sit. **Many to one** reads a whole
+sequence and outputs a single label, as in sentiment classification. **Many to many** outputs at each step, as
+in tagging words or predicting the next one. **Sequence to sequence** uses one network to read an input and
+another to generate an output of different length, as in translation; Cho and colleagues used such an
+encoder-decoder and introduced a gated unit in the same work. A **bidirectional** network runs a second pass
+from the end, which helps when the whole input is available in advance and is impossible for live streams.
+
+## Training through time
+
+To compute gradients, unroll the recurrence: draw the cell once per step, each copy passing its state to the
+next. The result is a very deep network with shared weights, and ordinary backpropagation applies. This is
+**backpropagation through time**. Long sequences make the unrolled graph expensive in memory, so training
+often uses **truncated** backpropagation, which carries the state forward but only sends gradients back a
+fixed number of steps. Dependencies longer than that window cannot be learned directly.
+
+## Why long memory is hard
+
+Sending a gradient back across many steps multiplies it by roughly the same factor each time, because the
+weights are shared. If the factor is typically below one, the signal from distant steps **vanishes**, and the
+model learns only short-range patterns. If it is above one, gradients **explode**, producing wild updates.
+Pascanu and colleagues analyzed both. For explosions they proposed **clipping**: if the gradient's norm
+exceeds a threshold, rescale it to that threshold. Clipping does nothing for vanishing gradients, which need a
+change of architecture.
+
+## Gates
+
+The idea behind gated cells is to give information a path along which it can persist unchanged unless the
+network decides otherwise. A **gate** is a vector of values between zero and one, computed from the input and
+state with a sigmoid, and multiplied element by element with another vector.
+
+## Long short-term memory
+
+The **LSTM** keeps two vectors: a **cell state** $c_t$, its long-term memory, and the hidden state $h_t$ that
+other layers see. Three gates control them:
+
+- the **forget gate** $f_t$ decides how much of the old memory to keep;
+- the **input gate** $i_t$ decides how much of a new candidate $g_t$ to write;
+- the **output gate** $o_t$ decides how much of the memory to reveal.
+
+$$
+c_t = f_t \odot c_{t-1} + i_t \odot g_t, \qquad h_t = o_t \odot \tanh(c_t)
+$$
+
+<Animation id="lstm-gates" />
+
+The update of the cell is **additive**. When the forget gate is near one and the input gate near zero, the
+memory passes through the step almost untouched, and so does its gradient. The second worked example shows how
+much the gate value matters: at 0.9 only an eighth of a value survives twenty steps, while at 0.99 most of it
+does. Starting the forget gate's bias at a positive value, so that the network remembers by default, is a
+common trick.
+
+## Gated recurrent units
+
+The **GRU** simplifies the design. It has a single state and two gates. The **update gate** blends the old
+state with a candidate, and the **reset gate** controls how much of the old state goes into that candidate.
+In the convention used here and in PyTorch,
+$h_t = z_t \odot h_{t-1} + (1 - z_t) \odot \tilde h_t$; some texts define $z$ the other way round, so check
+before interpreting a gate. The third worked example computes one blend. PyTorch's documentation also notes
+that it applies the reset gate at a slightly different point from the original paper, for efficiency.
+
+## Counting the cost
+
+Each gate or candidate needs weights from the input, weights from the state and biases. A plain cell has one
+such set, a GRU three and an LSTM four. The first worked example finds that with these sizes an LSTM holds
+about 240,000 parameters per layer against 60,000 for a plain cell.
+
+<ModelCompare ids={["rnn", "lstm", "gru", "transformer"]} />
+
+Which is better, LSTM or GRU? There is no general winner. The GRU is smaller and often matches the LSTM on
+moderate tasks; the LSTM's separate memory can help on longer ones. Try both when it matters.
+
+## Practicalities
+
+Batch sequences of similar length together and **mask** the padding, so that meaningless steps affect neither
+the state nor the loss. Clip gradients. Use dropout between layers rather than freely inside the recurrence.
+For streaming, keep the state between chunks. For forecasting, split train and test by time, never at random.
+
+## Why transformers took over
+
+Two properties limit recurrence. Information must travel through every intermediate step in a fixed-size
+state, and the steps must be computed one after another, so a long sequence cannot use parallel hardware well.
+**Attention**, the subject of the next modules, lets every position look directly at every other and computes
+them in parallel. Its cost grows with the square of the length, but on modern processors the trade has been
+strongly favourable for large language tasks.
+
+Recurrent networks have not vanished. Their constant memory per step suits small devices and continuous
+streams, they can be strong on modest time series, and newer sequence models revive the idea of a compact
+carried state.
+
+## Compared with simpler sequence models
+
+Before training any recurrent network on a time series or event log, compare it with simpler options:
+lagged features fed to gradient boosted trees, classical forecasting methods, or a one-dimensional
+convolution over a window. These train faster, are easier to debug and often perform as well when the useful
+history is short. A recurrent model earns its place when the relevant past has variable length, when order
+matters in ways that fixed lags miss, or when predictions must be updated cheaply as each new item arrives.
+
+## A worked story: predicting the next event
+
+A team wants to predict which action a user will take next in an application, from the sequence of earlier
+actions. A recurrent solution maps each action to a vector, feeds the vectors one by one into a gated cell
+and applies a softmax to the state after each step, training on the action that actually followed. One
+training example therefore supplies a target at every position.
+
+Several decisions follow from how the model will be used. The split must be by time and by user, so that no
+future behaviour leaks into training. Histories longer than the truncation window contribute through the
+carried state but receive no gradient beyond it, so the window should cover the span over which behaviour is
+believed to matter. Time gaps between actions are informative and are usually added as an extra input, since
+the cell otherwise sees only order. At serving time the system stores the state for each user and updates it
+with each new action, doing a constant amount of work however long the history is. That property is the main
+practical argument for recurrence here: a model that rereads the whole history on every event grows more
+expensive as users stay longer.
+
+Before shipping, compare with a baseline built from counts of recent actions fed to boosted trees. If the
+recurrent model adds little, the simpler one wins on cost and clarity.
+
+## Reading the gates
+
+Gate values are often presented as explanations, and some caution is warranted. A gate is a vector, one value
+per memory dimension, and individual dimensions rarely correspond to a concept a person would name.
+Inspecting them can reveal useful facts, such as a memory that is reset at sentence boundaries, but the
+network is free to spread information across many dimensions. Test a hypothesis by changing the input and
+observing the prediction, instead of reading meaning into a single number. The same advice will apply to
+attention weights.
+
+## What an interviewer is listening for
+
+*"Why do gradients vanish in RNNs?"* Repeated multiplication by shared factors across many steps.
+
+*"What do LSTM gates do and why does it help?"* They control forgetting, writing and reading around an
+additive memory.
+
+*"Why did transformers replace RNNs?"* Direct access between positions and parallel training, at quadratic
+cost in length.
+
+## Summary
+
+- A recurrent network shares weights across steps and carries a fixed-size state.
+- Backpropagation through time treats steps as layers.
+- Products over many steps vanish or explode; clipping handles explosion only.
+- LSTMs and GRUs use gates to preserve information.
+- Transformers relate positions directly and parallelize, while recurrence remains useful for small streams.
