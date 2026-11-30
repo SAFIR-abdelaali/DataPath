@@ -1,0 +1,237 @@
+{
+  "id": "case.ds.dau-drop",
+  "track": "data-scientist",
+  "level": 2,
+  "moduleIds": ["ds.prod.root-cause", "ds.prod.metric-design", "ds.eda.data-quality-missingness"],
+  "title": "Why Did Daily Active Users Drop?",
+  "role": "You are the data scientist on call for a food delivery app.",
+  "scenario": "On Sunday the 14th, a product lead writes: *\"Daily active users have been falling all week. Android is down badly. Do we roll back the new release?\"*\n\n**Android app 8.2** started a staged rollout on Tuesday the 9th: 10% of users that day, 50% on the 10th and everyone from the 11th. The dashboard counts a user as active when the app on their device sends an `app_open` event.",
+  "exhibits": [
+    {
+      "id": "dau",
+      "title": "Exhibit 1: daily active users on the dashboard (thousands)",
+      "kind": "chart",
+      "description": "Client-side analytics, two weeks. Days 6-7 and 13-14 are weekends.",
+      "columns": [
+        { "name": "day", "type": "TEXT", "description": "Day of the month" },
+        { "name": "Android", "type": "REAL", "description": "Android active users, thousands" },
+        { "name": "iOS", "type": "REAL", "description": "iOS active users, thousands" },
+        { "name": "Web", "type": "REAL", "description": "Web active users, thousands" }
+      ],
+      "rows": [
+        ["Mon 1", 438, 304, 188],
+        ["Tue 2", 441, 307, 191],
+        ["Wed 3", 439, 305, 189],
+        ["Thu 4", 442, 308, 192],
+        ["Fri 5", 436, 303, 186],
+        ["Sat 6", 421, 292, 151],
+        ["Sun 7", 418, 290, 148],
+        ["Mon 8", 440, 306, 190],
+        ["Tue 9", 432, 305, 189],
+        ["Wed 10", 400, 308, 191],
+        ["Thu 11", 366, 307, 190],
+        ["Fri 12", 362, 304, 187],
+        ["Sat 13", 349, 293, 150],
+        ["Sun 14", 346, 289, 149]
+      ]
+    },
+    {
+      "id": "sources",
+      "title": "Exhibit 2: Android on two Saturdays, from different systems",
+      "kind": "table",
+      "description": "Server authenticated users are distinct accounts that made at least one signed API request that day.",
+      "columns": [
+        { "name": "measure", "type": "TEXT", "description": "What is counted" },
+        { "name": "sat_6", "type": "TEXT", "description": "Saturday the 6th" },
+        { "name": "sat_13", "type": "TEXT", "description": "Saturday the 13th" }
+      ],
+      "rows": [
+        ["Client analytics active users (thousands)", "421", "349"],
+        ["Server authenticated users (thousands)", "436", "433"],
+        ["Orders placed (thousands)", "18.2", "18.1"],
+        ["Crash-free sessions", "99.4%", "99.4%"]
+      ]
+    },
+    {
+      "id": "versions",
+      "title": "Exhibit 3: Saturday the 13th by Android app version (thousands of users)",
+      "kind": "table",
+      "description": "The same two counts, split by the version making the requests. Some users have not updated yet.",
+      "columns": [
+        { "name": "version", "type": "TEXT", "description": "App version" },
+        { "name": "client_active", "type": "REAL", "description": "Users who sent app_open" },
+        { "name": "server_authenticated", "type": "REAL", "description": "Users seen by the server" }
+      ],
+      "rows": [
+        ["8.1", 70, 73],
+        ["8.2", 279, 360]
+      ]
+    }
+  ],
+  "steps": [
+    {
+      "id": "s1",
+      "type": "choice",
+      "prompt": "What is the best **first** move?",
+      "hints": [
+        "Is the drop real, and where exactly is it?",
+        "What else produces a falling number besides users leaving?"
+      ],
+      "options": [
+        {
+          "id": "a",
+          "text": "Roll back version 8.2 immediately",
+          "isCorrect": false,
+          "explanation": "The timing is suggestive, but a rollback has costs and may not fix a measurement problem. A short verification comes first."
+        },
+        {
+          "id": "b",
+          "text": "Confirm the drop against independent data and break it down by platform, version and the same weekday",
+          "isCorrect": true,
+          "explanation": "This separates a real change in behavior from a logging or pipeline problem, and removes the weekly pattern from the comparison."
+        },
+        {
+          "id": "c",
+          "text": "Send a promotion to Android users to win them back",
+          "isCorrect": false,
+          "explanation": "It assumes users left, which has not been shown, and it would blur the signal you are trying to read."
+        },
+        {
+          "id": "d",
+          "text": "Fit a forecasting model to see whether the number will recover",
+          "isCorrect": false,
+          "explanation": "A forecast does not say why the number moved, and it would learn from possibly broken data."
+        }
+      ],
+      "modelAnswer": "Check that the metric is right before explaining it: look for pipeline delays, compare with an independent source, and segment by platform and version. Compare like days, because weekends are normally lower.",
+      "rubric": [
+        {
+          "id": "r1",
+          "criterion": "Verifies the measurement and segments the drop before acting",
+          "points": 3,
+          "level": "must"
+        }
+      ]
+    },
+    {
+      "id": "s2",
+      "type": "numeric",
+      "prompt": "Using the dashboard, by what **percentage** did Android active users fall from Saturday the 6th to Saturday the 13th? Give the size of the fall as a positive number.",
+      "hints": ["Compare the two Saturdays, not Saturday with a weekday.", "Divide the change by the earlier value."],
+      "numeric": { "answer": 17.1, "tolerance": 0.2, "unit": "percent" },
+      "modelAnswer": "$(421 - 349) / 421 \\approx 17.1\\%$. iOS and web are essentially unchanged between the same two days.",
+      "rubric": [{ "id": "r1", "criterion": "Correct week-over-week fall", "points": 2, "level": "must" }]
+    },
+    {
+      "id": "s3",
+      "type": "numeric",
+      "prompt": "From Exhibit 3: what **percentage** of the users the server saw on version 8.2 are missing from client analytics?",
+      "hints": ["Missing users are the server count minus the client count.", "Divide by the server count for that version."],
+      "numeric": { "answer": 22.5, "tolerance": 0.3, "unit": "percent" },
+      "modelAnswer": "$(360 - 279) / 360 = 22.5\\%$. On version 8.1 the gap is only $(73 - 70) / 73 \\approx 4\\%$, close to the gap before the release.",
+      "rubric": [
+        { "id": "r1", "criterion": "Correct share of missing users on 8.2", "points": 2, "level": "must" }
+      ]
+    },
+    {
+      "id": "s4",
+      "type": "written",
+      "prompt": "What is the most likely explanation? Cite the evidence for it, say what would make you doubt it, and describe how you would confirm it.",
+      "hints": [
+        "Which measures moved, and which did not?",
+        "Think about situations in which 8.2 might use the app without sending app_open, such as resuming from the background."
+      ],
+      "modelAnswer": "The most likely explanation is an **instrumentation fault in 8.2**: the app is used but often fails to send `app_open`.\n\nEvidence: only the client metric fell. Server authenticated users (436 to 433), orders (18.2 to 18.1 thousand) and crash-free sessions are flat. The gap between server and client counts is about 4% on 8.1 and 22.5% on 8.2, and the fall grew with the rollout.\n\nWhat would weaken it: a matching fall in orders or requests on 8.2, or a large share of server traffic that is background refresh with no person present, which would make server counts overstate activity.\n\nConfirm it by joining account ids: take users seen by the server on 8.2 with no `app_open`, and check whether they performed deliberate actions such as searches or orders. Then reproduce on a test device, for example by resuming the app from the background, and watch the events sent.",
+      "rubric": [
+        {
+          "id": "r1",
+          "criterion": "Concludes that the event logging in 8.2 is the likely fault",
+          "points": 2,
+          "level": "must"
+        },
+        {
+          "id": "r2",
+          "criterion": "Cites at least two independent pieces of evidence, such as flat server users or orders and the version gap",
+          "points": 3,
+          "level": "must"
+        },
+        {
+          "id": "r3",
+          "criterion": "Names what would contradict the explanation, such as background requests inflating server counts",
+          "points": 2,
+          "level": "exceptional"
+        },
+        {
+          "id": "r4",
+          "criterion": "Confirms with a user-level join or a reproduction on a device",
+          "points": 2,
+          "level": "strong"
+        }
+      ]
+    },
+    {
+      "id": "s5",
+      "type": "design",
+      "prompt": "Write your plan: what to tell the product lead today, how to repair the metric, and how to catch this sooner next time.",
+      "hints": [
+        "Be clear about what is known and what is still being checked.",
+        "What single ratio would have raised an alarm on the first day of the rollout?"
+      ],
+      "modelAnswer": "**Today:** report that orders and server-side activity are normal, that the fall is concentrated in client logging on 8.2, and that a rollback is not recommended on current evidence. Say what is still being confirmed and when you will report back.\n\n**Repair:** fix the event in a patch release. Mark the affected dates on the dashboard. If an estimate is needed for those days, rebuild activity from server logs, label it as an estimate and keep the raw series.\n\n**Prevent:** monitor the ratio of client active users to server authenticated users by platform and version, alerting during staged rollouts; compare event volumes of the new and previous versions in the first rollout stage before widening it; add automated tests for core analytics events to the release checklist. Review whether the active-user definition should come from the server.",
+      "rubric": [
+        {
+          "id": "r1",
+          "criterion": "Communicates a clear current conclusion with its remaining uncertainty",
+          "points": 2,
+          "level": "must"
+        },
+        {
+          "id": "r2",
+          "criterion": "Fixes the event and annotates or restates the affected period without silently overwriting data",
+          "points": 2,
+          "level": "strong"
+        },
+        {
+          "id": "r3",
+          "criterion": "Adds monitoring by version, such as a client-to-server ratio during rollouts",
+          "points": 3,
+          "level": "must"
+        },
+        {
+          "id": "r4",
+          "criterion": "Adds release checks for analytics events or revisits the metric definition",
+          "points": 1,
+          "level": "exceptional"
+        }
+      ]
+    }
+  ],
+  "modelAnswer": "Verify before explaining. The dashboard's Android actives fell about 17% Saturday over Saturday while iOS and web held, but server users, orders and stability did not move. The gap between server and client counts is concentrated in 8.2, so the likely cause is a broken or less frequent app_open event, not lost users. Confirm with a user-level join and a device reproduction, patch the logging, annotate the affected dates and add version-level monitoring of client against server counts.",
+  "strongAnswerStructure": [
+    "Check that the number is correct before looking for behavioral causes",
+    "Compare like periods and segment until the change is localized",
+    "Test the story against independent measures that should also move if users left",
+    "State a conclusion with its evidence, doubts and confirmation step",
+    "Repair the metric transparently and add a check that would have caught it"
+  ],
+  "commonMistakes": [
+    "Rolling back on timing alone",
+    "Comparing a weekend with a weekday and mistaking the weekly pattern for a drop",
+    "Trusting a single client-side metric without a second source",
+    "Silently backfilling the series so the incident disappears from view"
+  ],
+  "interviewerFollowUps": [
+    "How would your approach differ if orders had fallen by the same 17%?",
+    "Which segments would you check if the drop had no matching release?",
+    "How would you define an active user so that one broken event cannot move it?"
+  ],
+  "estimatedMinutes": 35,
+  "sourceRefs": ["src.kohavi-trustworthy", "src.google-rules-of-ml"],
+  "needsReview": [
+    {
+      "claim": "The statistical and product claims in every step, model answer and rubric",
+      "reason": "Not yet checked line by line against the cited sources; the lessons for these modules are not written",
+      "raisedAt": "2026-11-30"
+    }
+  ]
+}

@@ -135,5 +135,57 @@
     "tags": ["model-selection", "interview-strategy"],
     "estimatedSeconds": 60,
     "sourceRefs": ["src.google-rules-of-ml", "src.islp"]
+  },
+  {
+    "id": "ds.ml.choosing-a-model.q09",
+    "moduleId": "ds.ml.choosing-a-model",
+    "type": "single",
+    "stem": "You tune five model families with 5-fold cross-validation and report the best score found as the performance to expect. Why is that number optimistic, and what fixes it?",
+    "options": [
+      { "id": "a", "text": "Cross-validation always underestimates performance, so the number is conservative", "isCorrect": false, "explanation": "Selecting the maximum over many noisy scores pushes the reported number up." },
+      { "id": "b", "text": "Five folds are too few, and ten folds would remove the problem", "isCorrect": false, "explanation": "More folds change the noise but not the bias from picking the winner." },
+      { "id": "c", "text": "The best of many noisy estimates is biased upward. Use nested cross-validation or an untouched test set", "isCorrect": true, "explanation": "The data that chose the winner cannot also give an unbiased estimate of it." },
+      { "id": "d", "text": "The models should be compared on training error instead", "isCorrect": false, "explanation": "Training error is far more optimistic and rewards overfitting." }
+    ],
+    "explanation": "Selection and evaluation need separate data.",
+    "difficulty": 4,
+    "tags": ["model-selection", "nested-cross-validation", "optimism"],
+    "estimatedSeconds": 90,
+    "sourceRefs": ["src.esl", "src.sklearn-docs"]
+  },
+  {
+    "id": "ds.ml.choosing-a-model.q10",
+    "moduleId": "ds.ml.choosing-a-model",
+    "type": "single",
+    "stem": "You compare forecasting models for next week's demand using randomly shuffled 10-fold cross-validation. What is the main problem?",
+    "options": [
+      { "id": "a", "text": "Training folds contain observations from after the validation period, so the models can learn from the future", "isCorrect": true, "explanation": "In production only the past is available. Use splits ordered in time, such as a rolling origin." },
+      { "id": "b", "text": "Ten folds make training too slow for forecasting", "isCorrect": false, "explanation": "Cost is not what makes the estimate invalid." },
+      { "id": "c", "text": "Cross-validation cannot be used with numeric targets", "isCorrect": false, "explanation": "It works for regression. The issue is the order of the data." },
+      { "id": "d", "text": "Shuffling changes the average demand", "isCorrect": false, "explanation": "Shuffling does not change the values, only which period each fold sees." }
+    ],
+    "explanation": "The validation scheme must copy how the model will be used: predict later data from earlier data.",
+    "difficulty": 2,
+    "tags": ["model-selection", "time-series", "validation", "leakage"],
+    "estimatedSeconds": 60,
+    "sourceRefs": ["src.fpp3", "src.sklearn-docs"]
+  },
+  {
+    "id": "ds.ml.choosing-a-model.q11",
+    "moduleId": "ds.ml.choosing-a-model",
+    "type": "ordering",
+    "stem": "Order the steps to decide whether a complex model is worth deploying instead of a simple one.",
+    "options": [
+      { "id": "a", "text": "Compare the complex model on the same splits and look at the paired differences", "isCorrect": true, "explanation": "Matching splits removes variation that both models share." },
+      { "id": "b", "text": "Agree on the metric tied to the decision, and the limits on latency, cost and interpretability", "isCorrect": true, "explanation": "Without this, there is no way to say which model is better." },
+      { "id": "c", "text": "Run a limited online test before a full rollout", "isCorrect": true, "explanation": "Offline gains do not always carry over to live behavior." },
+      { "id": "d", "text": "Build a simple baseline with a sound validation scheme", "isCorrect": true, "explanation": "The baseline is the bar the added complexity must clear." }
+    ],
+    "correctOrder": ["b", "d", "a", "c"],
+    "explanation": "Define success, set the bar with a baseline, compare fairly offline, then confirm online.",
+    "difficulty": 4,
+    "tags": ["model-selection", "baseline", "judgment", "deployment"],
+    "estimatedSeconds": 90,
+    "sourceRefs": ["src.google-rules-of-ml", "src.esl"]
   }
 ]

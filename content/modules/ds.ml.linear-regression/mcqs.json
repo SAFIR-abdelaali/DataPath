@@ -134,5 +134,56 @@
     "tags": ["linear-regression", "extrapolation", "model-choice"],
     "estimatedSeconds": 90,
     "sourceRefs": ["src.islp", "src.sklearn-docs"]
+  },
+  {
+    "id": "ds.ml.linear-regression.q09",
+    "moduleId": "ds.ml.linear-regression",
+    "type": "single",
+    "stem": "A simple linear regression of $y$ on one feature $x$ (with an intercept) has slope 2.0. The standard deviation of $x$ is 3 and that of $y$ is 12. What is the $R^2$ of the fit?",
+    "options": [
+      { "id": "a", "text": "0.50", "isCorrect": false, "explanation": "0.50 is the correlation $r$. With one feature, $R^2$ is its square." },
+      { "id": "b", "text": "0.25", "isCorrect": true, "explanation": "The slope is $r \\cdot s_y / s_x$, so $r = 2.0 \\times 3 / 12 = 0.5$ and $R^2 = r^2 = 0.25$." },
+      { "id": "c", "text": "0.75", "isCorrect": false, "explanation": "0.75 is $1 - R^2$, the share of variance left unexplained." },
+      { "id": "d", "text": "It cannot be found without the raw data", "isCorrect": false, "explanation": "For simple regression the slope and the two standard deviations determine $r$, and therefore $R^2$." }
+    ],
+    "explanation": "In simple linear regression the slope is the correlation rescaled by the ratio of standard deviations, and $R^2$ equals the squared correlation.",
+    "difficulty": 3,
+    "tags": ["linear-regression", "r-squared", "calculation"],
+    "estimatedSeconds": 60,
+    "sourceRefs": ["src.islp", "src.openintro-stats"]
+  },
+  {
+    "id": "ds.ml.linear-regression.q10",
+    "moduleId": "ds.ml.linear-regression",
+    "type": "single",
+    "stem": "Which single training point is likely to change a fitted OLS line the **most**?",
+    "options": [
+      { "id": "a", "text": "A point with an extreme $x$ value that lies exactly on the trend of the others", "isCorrect": false, "explanation": "It has high leverage but agrees with the line, so removing it barely moves the fit." },
+      { "id": "b", "text": "A point near the mean of $x$ with a large residual", "isCorrect": false, "explanation": "Near the center it has little leverage: it mostly shifts the intercept a little and hardly tilts the line." },
+      { "id": "c", "text": "A point with an extreme $x$ value whose $y$ is far from the trend of the others", "isCorrect": true, "explanation": "High leverage combined with disagreement makes a point influential: the line tilts toward it." },
+      { "id": "d", "text": "A point near the mean of $x$ that lies on the line", "isCorrect": false, "explanation": "It has low leverage and no residual, so it changes almost nothing." }
+    ],
+    "explanation": "Influence needs both leverage (an unusual $x$) and a response that the other points do not predict. Cook's distance combines the two.",
+    "difficulty": 3,
+    "tags": ["linear-regression", "diagnostics", "leverage"],
+    "estimatedSeconds": 60,
+    "sourceRefs": ["src.islp", "src.esl"]
+  },
+  {
+    "id": "ds.ml.linear-regression.q11",
+    "moduleId": "ds.ml.linear-regression",
+    "type": "multi",
+    "stem": "The errors of a linear model are uncorrelated and have mean zero given the features, but their variance grows with one feature. Which statements are true for OLS? Select all that apply.",
+    "options": [
+      { "id": "a", "text": "The coefficient estimates remain unbiased", "isCorrect": true, "explanation": "Unbiasedness needs the errors to have mean zero given the features. It does not need constant variance." },
+      { "id": "b", "text": "The classical standard errors can be wrong", "isCorrect": true, "explanation": "Their formula assumes one common error variance, so intervals and p-values can mislead. Robust standard errors address this." },
+      { "id": "c", "text": "The coefficient estimates become systematically biased", "isCorrect": false, "explanation": "Non-constant variance affects the spread of the estimates, not their expected value." },
+      { "id": "d", "text": "Weighted least squares with the correct weights would be more efficient", "isCorrect": true, "explanation": "OLS is no longer the minimum-variance linear unbiased estimator. Down-weighting noisy points recovers that property." }
+    ],
+    "explanation": "Heteroscedasticity damages efficiency and the usual inference, not unbiasedness.",
+    "difficulty": 4,
+    "tags": ["linear-regression", "heteroscedasticity", "gauss-markov", "inference"],
+    "estimatedSeconds": 90,
+    "sourceRefs": ["src.islp", "src.esl"]
   }
 ]

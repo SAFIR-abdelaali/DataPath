@@ -135,5 +135,57 @@
     "tags": ["gradient-boosting", "tuning", "workflow"],
     "estimatedSeconds": 90,
     "sourceRefs": ["src.xgboost-docs", "src.lightgbm-docs"]
+  },
+  {
+    "id": "ds.ml.gradient-boosting.q09",
+    "moduleId": "ds.ml.gradient-boosting",
+    "type": "single",
+    "stem": "Boosting with squared-error loss starts from the prediction 10 for a row whose target is 20. The learning rate is 0.1 and each new tree predicts the current residual exactly. What is the prediction after two trees?",
+    "options": [
+      { "id": "a", "text": "20", "isCorrect": false, "explanation": "That would happen with a learning rate of 1 after the first tree." },
+      { "id": "b", "text": "12", "isCorrect": false, "explanation": "The second residual is 9, not 10, because the first step already moved the prediction." },
+      { "id": "c", "text": "11.9", "isCorrect": true, "explanation": "First step: $10 + 0.1 \\times 10 = 11$. Second step: $11 + 0.1 \\times 9 = 11.9$." },
+      { "id": "d", "text": "11", "isCorrect": false, "explanation": "That is the prediction after only one tree." }
+    ],
+    "explanation": "Shrinkage makes each tree close only a fraction of the remaining gap, so later trees keep correcting it.",
+    "difficulty": 2,
+    "tags": ["gradient-boosting", "learning-rate", "calculation"],
+    "estimatedSeconds": 60,
+    "sourceRefs": ["src.esl", "src.islp"]
+  },
+  {
+    "id": "ds.ml.gradient-boosting.q10",
+    "moduleId": "ds.ml.gradient-boosting",
+    "type": "single",
+    "stem": "XGBoost uses second derivatives (Hessians) of the loss as well as gradients. What does this let it do?",
+    "options": [
+      { "id": "a", "text": "Grow all trees at the same time", "isCorrect": false, "explanation": "Boosting still adds trees one after another." },
+      { "id": "b", "text": "Set leaf weights and score splits with a Newton-style step that accounts for the curvature of the loss", "isCorrect": true, "explanation": "The optimal leaf weight is $-G / (H + \\lambda)$, where $G$ and $H$ sum the gradients and Hessians in the leaf." },
+      { "id": "c", "text": "Remove the need for a learning rate", "isCorrect": false, "explanation": "Shrinkage is still applied to each tree's output." },
+      { "id": "d", "text": "Fit trees without choosing split points", "isCorrect": false, "explanation": "It still searches for splits, using these statistics to rank them." }
+    ],
+    "explanation": "A second-order approximation of the loss gives closed-form leaf weights and a principled split gain.",
+    "difficulty": 4,
+    "tags": ["gradient-boosting", "xgboost", "second-order"],
+    "estimatedSeconds": 75,
+    "sourceRefs": ["src.xgboost-docs", "src.xgboost-paper"]
+  },
+  {
+    "id": "ds.ml.gradient-boosting.q11",
+    "moduleId": "ds.ml.gradient-boosting",
+    "type": "multi",
+    "stem": "With the number of boosting rounds held fixed, which changes make a gradient-boosted model **less** likely to overfit? Select all that apply.",
+    "options": [
+      { "id": "a", "text": "Reducing the maximum tree depth", "isCorrect": true, "explanation": "Shallower trees capture fewer interactions." },
+      { "id": "b", "text": "Training each round on a random subsample of rows", "isCorrect": true, "explanation": "Subsampling adds randomness that lowers variance." },
+      { "id": "c", "text": "Requiring more samples, or more child weight, in every leaf", "isCorrect": true, "explanation": "Larger leaves stop the trees from fitting a handful of rows." },
+      { "id": "d", "text": "Raising the learning rate", "isCorrect": false, "explanation": "Larger steps fit the training data faster and, for the same number of rounds, overfit more easily." },
+      { "id": "e", "text": "Increasing the L2 penalty on leaf weights", "isCorrect": true, "explanation": "It shrinks the value each leaf can contribute." }
+    ],
+    "explanation": "Most controls either limit what a single tree can express or shrink how much it contributes.",
+    "difficulty": 2,
+    "tags": ["gradient-boosting", "regularization", "hyperparameters"],
+    "estimatedSeconds": 60,
+    "sourceRefs": ["src.xgboost-docs", "src.sklearn-docs"]
   }
 ]

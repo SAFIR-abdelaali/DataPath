@@ -1,0 +1,219 @@
+{
+  "id": "case.ds.checkout-experiment",
+  "track": "data-scientist",
+  "level": 2,
+  "moduleIds": [
+    "ds.exp.ab-fundamentals",
+    "ds.exp.power-sample-size",
+    "ds.exp.analysis-pitfalls",
+    "ds.exp.metrics-guardrails"
+  ],
+  "title": "Reading a Checkout Experiment",
+  "role": "You are the data scientist reviewing an A/B test for an online store's checkout team.",
+  "scenario": "The team built a **one-page checkout** to replace the three-page one. The experiment splits visitors who reach checkout **50/50** between the old page (control) and the new one (treatment).\n\nPrimary metric: the share of those visitors who **complete a purchase**. The baseline is **40%**, and the smallest improvement worth shipping is **+1 percentage point**. The team set a two-sided significance level of **0.05** and wants **80% power**.",
+  "exhibits": [
+    {
+      "id": "first-run",
+      "title": "Exhibit 1: visitors assigned in the first run",
+      "kind": "table",
+      "description": "Counts of visitors logged in each group after two weeks. The planned split was 50/50.",
+      "columns": [
+        { "name": "browser", "type": "TEXT", "description": "Browser family" },
+        { "name": "control", "type": "INTEGER", "description": "Visitors logged in control" },
+        { "name": "treatment", "type": "INTEGER", "description": "Visitors logged in treatment" }
+      ],
+      "rows": [
+        ["All browsers", 50980, 49020],
+        ["Chromium-based", 33480, 33470],
+        ["Safari", 12000, 10050],
+        ["Other", 5500, 5500]
+      ]
+    },
+    {
+      "id": "second-run",
+      "title": "Exhibit 2: the rerun, after a logging fix",
+      "kind": "table",
+      "description": "A fresh two-week run. Exposure is now logged on the server before either page loads. Revenue per visitor includes visitors who bought nothing.",
+      "columns": [
+        { "name": "metric", "type": "TEXT", "description": "Metric" },
+        { "name": "control", "type": "TEXT", "description": "Old checkout" },
+        { "name": "treatment", "type": "TEXT", "description": "New checkout" },
+        { "name": "difference_95_ci", "type": "TEXT", "description": "Treatment minus control, 95% confidence interval" }
+      ],
+      "rows": [
+        ["Visitors", "48,000", "48,000", "balanced"],
+        ["Purchases", "19,200", "19,824", "see step 4"],
+        ["Average order value", "62.10", "60.40", "-2.50 to -0.90"],
+        ["Revenue per visitor", "24.84", "24.95", "-0.39 to +0.60"],
+        ["Refunded orders", "3.1%", "3.2%", "-0.25 to +0.45 points"],
+        ["Checkout load time, 95th percentile", "1.9 s", "1.6 s", "faster"]
+      ]
+    }
+  ],
+  "steps": [
+    {
+      "id": "s1",
+      "type": "numeric",
+      "prompt": "Before launch: about how many visitors **per group** does the test need to detect +1 percentage point from a 40% baseline? The rule of thumb $n \\approx 16\\sigma^2/\\delta^2$ or the full formula are both accepted.",
+      "hints": [
+        "For a conversion rate, the variance of one visitor's outcome is p(1 - p).",
+        "The effect is absolute: 1 percentage point is 0.01."
+      ],
+      "numeric": { "answer": 38400, "tolerance": 600, "unit": "visitors per group" },
+      "modelAnswer": "$\\sigma^2 = 0.4 \\times 0.6 = 0.24$ and $\\delta = 0.01$, so $n \\approx 16 \\times 0.24 / 0.0001 = 38{,}400$ per group. The full two-proportion formula gives about 37,800. Halving the detectable effect would need about four times as many visitors.",
+      "rubric": [{ "id": "r1", "criterion": "Correct sample size per group", "points": 2, "level": "must" }]
+    },
+    {
+      "id": "s2",
+      "type": "choice",
+      "prompt": "Exhibit 1 shows 50,980 visitors in control and 49,020 in treatment. What should you do **first**?",
+      "hints": [
+        "How likely is a gap this large if assignment really is 50/50?",
+        "A chi-square test compares observed counts with the planned split."
+      ],
+      "options": [
+        {
+          "id": "a",
+          "text": "Compare conversion rates, since 2% fewer visitors is a small gap",
+          "isCorrect": false,
+          "explanation": "The gap is far larger than chance allows at this size. If visitors are missing for a reason linked to behavior, the comparison is biased."
+        },
+        {
+          "id": "b",
+          "text": "Stop interpreting the results and find out why the split does not match the design",
+          "isCorrect": true,
+          "explanation": "The chi-square statistic is about 38 with one degree of freedom, a p-value far below any threshold used for sample ratio mismatch. The groups are no longer comparable until the cause is found."
+        },
+        {
+          "id": "c",
+          "text": "Randomly drop 1,960 control visitors so the groups are equal",
+          "isCorrect": false,
+          "explanation": "This hides the symptom. The visitors missing from treatment are probably not a random subset, and deleting others does not restore them."
+        },
+        {
+          "id": "d",
+          "text": "Run the test for two more weeks so the counts even out",
+          "isCorrect": false,
+          "explanation": "A systematic loss continues at the same rate. More data makes the mismatch clearer, not smaller."
+        }
+      ],
+      "modelAnswer": "This is a sample ratio mismatch. With 100,000 visitors, expected counts are 50,000 each, and $\\chi^2 = 2 \\times 980^2 / 50{,}000 \\approx 38$. Treat every metric from this run as untrustworthy and investigate assignment, exposure logging and filtering.",
+      "rubric": [
+        {
+          "id": "r1",
+          "criterion": "Recognizes a sample ratio mismatch and refuses to read the metrics",
+          "points": 3,
+          "level": "must"
+        }
+      ]
+    },
+    {
+      "id": "s3",
+      "type": "written",
+      "prompt": "Use the browser breakdown in Exhibit 1. Where is the problem, what are your leading hypotheses for the cause, and how would you check each?",
+      "hints": [
+        "Which browser rows are balanced and which is not?",
+        "Think about when a visitor gets logged, and what must happen on the new page first."
+      ],
+      "modelAnswer": "The mismatch is confined to **Safari** (12,000 against 10,050); the other browsers are balanced. So random assignment as a whole is probably fine and something specific to Safari removes treatment visitors.\n\nLeading hypotheses:\n\n1. The exposure event is sent by a script that runs only after the new page loads, and that script fails or is blocked on Safari. Check client error logs, and compare server-side page requests with logged exposures by browser.\n2. The new page crashes or redirects incorrectly on some Safari versions, so visitors leave before being logged. Check crash and error rates by version, and reproduce on those versions.\n3. A bot or fraud filter treats the new page's Safari traffic differently. Compare how many records each filter removes per group.\n\nAfter fixing the cause, restart the experiment rather than patching the old data.",
+      "rubric": [
+        { "id": "r1", "criterion": "Locates the mismatch in Safari", "points": 2, "level": "must" },
+        {
+          "id": "r2",
+          "criterion": "Proposes a mechanism that loses treatment visitors, such as exposure logged after the page loads",
+          "points": 2,
+          "level": "must"
+        },
+        {
+          "id": "r3",
+          "criterion": "Gives a concrete check for each hypothesis, for example server requests against logged exposures",
+          "points": 2,
+          "level": "strong"
+        },
+        {
+          "id": "r4",
+          "criterion": "Restarts the experiment instead of reweighting or trimming the broken data",
+          "points": 1,
+          "level": "strong"
+        }
+      ]
+    },
+    {
+      "id": "s4",
+      "type": "numeric",
+      "prompt": "In the rerun (Exhibit 2), what is the **lower bound** of the 95% confidence interval for the change in conversion rate, in percentage points?",
+      "hints": [
+        "First compute both conversion rates and their difference.",
+        "The standard error of a difference of proportions is the square root of the sum of p(1 - p)/n for both groups.",
+        "Subtract 1.96 standard errors from the difference."
+      ],
+      "numeric": { "answer": 0.68, "tolerance": 0.03, "unit": "percentage points" },
+      "modelAnswer": "Rates are 40.0% and 41.3%, a difference of 1.30 points. The standard error is $\\sqrt{0.400 \\times 0.600 / 48000 + 0.413 \\times 0.587 / 48000} \\approx 0.00317$, so the interval is about $1.30 \\pm 0.62$, from **0.68** to 1.92 points. It excludes zero, but it includes values below the 1-point bar.",
+      "rubric": [{ "id": "r1", "criterion": "Correct lower bound", "points": 3, "level": "must" }]
+    },
+    {
+      "id": "s5",
+      "type": "design",
+      "prompt": "Recommend whether to ship the new checkout. Address conversion, order value, revenue, the guardrails, and what you would do next.",
+      "hints": [
+        "A significant primary metric does not settle a decision on its own.",
+        "Why might conversion rise while average order value falls?"
+      ],
+      "modelAnswer": "**Conversion** rose by 1.3 points (95% interval 0.7 to 1.9): clearly positive, though the interval includes effects below the 1-point bar. **Average order value** fell by about 1.70, and **revenue per visitor** is inconclusive (-0.39 to +0.60), so the extra purchases may be offset by smaller baskets. Refunds show no clear change and the page is faster.\n\nBefore a full rollout, find out why orders are smaller. The old flow may have shown add-on suggestions that the single page dropped, or the new page may mainly convert small-basket shoppers. The second is not a loss per order, which is why revenue per visitor matters more than order value among buyers.\n\nA reasonable recommendation follows the decision rule agreed before the test. If the rule is that conversion must improve without revenue falling, ship gradually, restore the missing add-on step in a follow-up experiment, and keep a small holdback to measure revenue with more data. State the uncertainty plainly. Do not search subgroups until one shows a significant revenue gain.",
+      "rubric": [
+        {
+          "id": "r1",
+          "criterion": "Weighs the conversion gain against the inconclusive revenue per visitor instead of deciding on significance alone",
+          "points": 3,
+          "level": "must"
+        },
+        {
+          "id": "r2",
+          "criterion": "Explains that order value is measured among buyers, whose mix changes with conversion",
+          "points": 2,
+          "level": "exceptional"
+        },
+        {
+          "id": "r3",
+          "criterion": "Proposes a next step: investigate order value, ramp gradually or keep a holdback",
+          "points": 2,
+          "level": "strong"
+        },
+        {
+          "id": "r4",
+          "criterion": "Refers to a decision rule set in advance and avoids hunting through subgroups",
+          "points": 1,
+          "level": "strong"
+        }
+      ]
+    }
+  ],
+  "modelAnswer": "Size the test first (about 38,000 visitors per group). The first run fails the sample ratio check, concentrated in Safari, so none of its metrics can be trusted; fix the logging and rerun. In the clean rerun conversion rises by about 1.3 points, with an interval from 0.7 to 1.9, while average order value falls and revenue per visitor is inconclusive. Ship only according to the agreed decision rule, gradually, with a follow-up on order value and a holdback to pin down revenue.",
+  "strongAnswerStructure": [
+    "State the primary metric, minimum effect and required sample size before looking at results",
+    "Check data quality, starting with the sample ratio, before reading any metric",
+    "Localize a failure by segment and tie each hypothesis to a check",
+    "Report effects with intervals, and compare them with the smallest effect worth having",
+    "Weigh guardrails and revenue, then recommend an action with its remaining uncertainty"
+  ],
+  "commonMistakes": [
+    "Reading results from a run with a sample ratio mismatch",
+    "Checking significance every day and stopping at the first p-value under 0.05",
+    "Treating a significant result as proof the effect exceeds the minimum worth shipping",
+    "Comparing average order value across groups without noting that the buyers differ"
+  ],
+  "interviewerFollowUps": [
+    "How would your analysis change if visitors could return and switch groups?",
+    "The team wants to peek at results daily. What method would allow that?",
+    "How could a covariate measured before the experiment shorten the next test?"
+  ],
+  "estimatedMinutes": 40,
+  "sourceRefs": ["src.kohavi-trustworthy", "src.srm-paper", "src.openintro-stats"],
+  "needsReview": [
+    {
+      "claim": "The statistical and product claims in every step, model answer and rubric",
+      "reason": "Not yet checked line by line against the cited sources; the lessons for these modules are not written",
+      "raisedAt": "2026-11-30"
+    }
+  ]
+}

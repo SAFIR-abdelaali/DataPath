@@ -134,5 +134,56 @@
     "tags": ["naive-bayes", "model-choice", "small-data", "text"],
     "estimatedSeconds": 75,
     "sourceRefs": ["src.ng-jordan-2001", "src.sklearn-docs"]
+  },
+  {
+    "id": "ds.ml.naive-bayes.q09",
+    "moduleId": "ds.ml.naive-bayes",
+    "type": "single",
+    "stem": "In a multinomial Naive Bayes model, the spam documents contain 100 words in total, the vocabulary has 50 words, and `offer` never appears in spam. With add-one (Laplace) smoothing, what is the estimate of P(`offer` | spam)?",
+    "options": [
+      { "id": "a", "text": "0", "isCorrect": false, "explanation": "That is the unsmoothed estimate, which would wipe out the whole product for any message containing the word." },
+      { "id": "b", "text": "1/100", "isCorrect": false, "explanation": "Adding one to the numerator also requires adding the vocabulary size to the denominator." },
+      { "id": "c", "text": "1/150", "isCorrect": true, "explanation": "Add-one smoothing gives $(0 + 1) / (100 + 50) = 1/150$." },
+      { "id": "d", "text": "1/50", "isCorrect": false, "explanation": "That ignores the 100 observed words in the class." }
+    ],
+    "explanation": "Laplace smoothing adds a pseudo-count to every vocabulary word, so the probabilities still sum to one.",
+    "difficulty": 2,
+    "tags": ["naive-bayes", "smoothing", "calculation"],
+    "estimatedSeconds": 45,
+    "sourceRefs": ["src.sklearn-docs", "src.islp"]
+  },
+  {
+    "id": "ds.ml.naive-bayes.q10",
+    "moduleId": "ds.ml.naive-bayes",
+    "type": "single",
+    "stem": "Why do implementations of Naive Bayes add **log** probabilities instead of multiplying probabilities?",
+    "options": [
+      { "id": "a", "text": "Logs make the independence assumption true", "isCorrect": false, "explanation": "Logs only change how the same product is computed." },
+      { "id": "b", "text": "A product of many small numbers can underflow to zero, while the sum of their logs stays representable and ranks the classes identically", "isCorrect": true, "explanation": "The logarithm is increasing, so the class with the largest product also has the largest sum of logs." },
+      { "id": "c", "text": "Logs turn the model into a nonlinear classifier", "isCorrect": false, "explanation": "In log space the multinomial and Bernoulli models are linear in the features." },
+      { "id": "d", "text": "It removes the need for smoothing", "isCorrect": false, "explanation": "A zero probability has a logarithm of minus infinity, so smoothing is still needed." }
+    ],
+    "explanation": "Working in log space is a numerical safeguard that leaves the decision unchanged.",
+    "difficulty": 1,
+    "tags": ["naive-bayes", "numerical-stability", "definitions"],
+    "estimatedSeconds": 40,
+    "sourceRefs": ["src.sklearn-docs", "src.esl"]
+  },
+  {
+    "id": "ds.ml.naive-bayes.q11",
+    "moduleId": "ds.ml.naive-bayes",
+    "type": "multi",
+    "stem": "Which statements about **Gaussian** Naive Bayes are true? Select all that apply.",
+    "options": [
+      { "id": "a", "text": "Changing a feature's units, for example from centimeters to meters, leaves predictions essentially unchanged", "isCorrect": true, "explanation": "Each class's mean and variance are re-estimated in the new units, and the rescaling cancels between classes (apart from tiny numerical smoothing)." },
+      { "id": "b", "text": "Its decision boundary can be quadratic when the classes have different feature variances", "isCorrect": true, "explanation": "Unequal variances leave squared terms in the log-odds." },
+      { "id": "c", "text": "It models the correlation between two features within a class", "isCorrect": false, "explanation": "It treats features as independent given the class, which means a diagonal covariance." },
+      { "id": "d", "text": "A strongly skewed feature may be better handled after a transformation or with a different per-feature distribution", "isCorrect": true, "explanation": "A Gaussian can describe a skewed feature badly, which distorts the likelihoods." }
+    ],
+    "explanation": "Gaussian Naive Bayes fits one normal distribution per feature and class, with no covariance between features.",
+    "difficulty": 4,
+    "tags": ["naive-bayes", "gaussian", "decision-boundary"],
+    "estimatedSeconds": 90,
+    "sourceRefs": ["src.sklearn-docs", "src.esl"]
   }
 ]
