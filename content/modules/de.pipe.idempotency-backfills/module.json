@@ -1,0 +1,301 @@
+{
+  "moduleId": "de.pipe.idempotency-backfills",
+  "status": "drafted",
+  "definitions": [
+    {
+      "term": "Idempotency",
+      "definition": "The property that running an operation again with the same input leaves the same result as running it once.",
+      "plain": "Safe to repeat.",
+      "related": [
+        "determinism"
+      ]
+    },
+    {
+      "term": "Determinism",
+      "definition": "Producing the same output whenever the input is the same.",
+      "plain": "No hidden dependence on time or chance.",
+      "related": [
+        "idempotency"
+      ]
+    },
+    {
+      "term": "Partition overwrite",
+      "definition": "Replacing the whole contents of one slice of a table, such as a day, with newly computed rows.",
+      "plain": "Rewrite the slice.",
+      "related": [
+        "atomic swap"
+      ]
+    },
+    {
+      "term": "Backfill",
+      "definition": "Running a pipeline for past periods to fill gaps, apply new logic or populate new fields.",
+      "plain": "Processing history.",
+      "related": [
+        "catchup"
+      ]
+    },
+    {
+      "term": "Data interval",
+      "definition": "The period of data that a scheduled run is responsible for.",
+      "plain": "Which window this run owns.",
+      "related": [
+        "logical date"
+      ]
+    },
+    {
+      "term": "Atomic publish",
+      "definition": "Making new results visible all at once, so readers never see a partial state.",
+      "plain": "All or nothing.",
+      "related": [
+        "staging table"
+      ]
+    },
+    {
+      "term": "Deduplication key",
+      "definition": "Values that identify a record or an operation so that repeats can be recognized.",
+      "plain": "How a repeat is spotted.",
+      "related": [
+        "unique key"
+      ]
+    },
+    {
+      "term": "Side effect",
+      "definition": "An action outside the destination data, such as sending a message, that a rerun may perform again.",
+      "plain": "Something that cannot be unwritten.",
+      "related": [
+        "outbox"
+      ]
+    }
+  ],
+  "formulas": [
+    {
+      "name": "Repeatability condition",
+      "latex": "f(f(S, I), I) = f(S, I)",
+      "symbols": [
+        {
+          "symbol": "S",
+          "meaning": "destination state"
+        },
+        {
+          "symbol": "I",
+          "meaning": "the input of the run"
+        },
+        {
+          "symbol": "f",
+          "meaning": "the load operation"
+        }
+      ],
+      "intuition": "Applying the same input twice changes nothing the second time."
+    },
+    {
+      "name": "Backfill duration",
+      "latex": "T = \\frac{n \\, t}{p}",
+      "symbols": [
+        {
+          "symbol": "n",
+          "meaning": "number of periods to process"
+        },
+        {
+          "symbol": "t",
+          "meaning": "time per period"
+        },
+        {
+          "symbol": "p",
+          "meaning": "periods processed in parallel"
+        }
+      ],
+      "intuition": "An estimate that assumes independent periods and no slowdown from sharing resources."
+    }
+  ],
+  "comparisons": [
+    {
+      "title": "Write methods on rerun",
+      "dimensions": [
+        "Repeat result",
+        "Handles removed source rows",
+        "Needs"
+      ],
+      "items": [
+        {
+          "name": "Append",
+          "values": [
+            "Duplicates",
+            "No",
+            "Nothing"
+          ]
+        },
+        {
+          "name": "Overwrite partition",
+          "values": [
+            "Same result",
+            "Yes, within the slice",
+            "A clear partition per run"
+          ]
+        },
+        {
+          "name": "Merge on key",
+          "values": [
+            "Same result for the same input",
+            "Only with delete information",
+            "A trustworthy unique key"
+          ]
+        },
+        {
+          "name": "Truncate and reload",
+          "values": [
+            "Same result",
+            "Yes",
+            "Source holding all history"
+          ]
+        }
+      ],
+      "verdict": "Prefer replacing a bounded slice where the data divide naturally by period; merge where records change across periods."
+    },
+    {
+      "title": "Backfill approaches",
+      "dimensions": [
+        "Speed",
+        "Risk to current work"
+      ],
+      "items": [
+        {
+          "name": "Sequential by period",
+          "values": [
+            "Slow",
+            "Low"
+          ]
+        },
+        {
+          "name": "Limited parallelism",
+          "values": [
+            "Moderate",
+            "Controlled"
+          ]
+        },
+        {
+          "name": "Everything at once",
+          "values": [
+            "Fast if capacity allows",
+            "Can starve daily jobs and overload sources"
+          ]
+        }
+      ],
+      "verdict": "Run bounded batches with a concurrency limit and verify each before moving on."
+    }
+  ],
+  "workedExamples": [
+    {
+      "title": "A job that dies halfway",
+      "problem": "A run must load 1,000 rows. It fails after writing 600 by appending, then is rerun in full. How many rows are present, and what changes with partition overwrite?",
+      "solution": "Appending leaves $600 + 1{,}000 = $ **1,600 rows**, 600 of them duplicates. Overwriting the run's partition replaces whatever is there with the full result, giving **1,000** however many attempts were needed, provided publication is atomic."
+    },
+    {
+      "title": "Planning two years of history",
+      "problem": "A backfill covers 730 daily partitions at 4 minutes each with 5 running in parallel. How long does it take?",
+      "solution": "$T = 730 \\times 4 / 5 = $ **584 minutes**, about 9 hours 44 minutes, if days are independent and the source and warehouse sustain five at once. Test a few days first and add time for retries and validation."
+    },
+    {
+      "title": "A clock inside the logic",
+      "problem": "A daily job selects \"orders from yesterday\" using the current date. It is rerun for 3 March on 20 March. What happens?",
+      "solution": "It processes **19 March**, the wrong day, and may overwrite or duplicate data. Pass the run's period as an input and filter on it, so that the 3 March run reads 3 March whenever it executes."
+    }
+  ],
+  "pitfalls": [
+    {
+      "title": "Reading the current time in transformations",
+      "explanation": "Reruns and backfills compute a different period.",
+      "interviewerSignal": "Parameterize by interval."
+    },
+    {
+      "title": "Appending in a retried task",
+      "explanation": "Every retry adds rows.",
+      "interviewerSignal": "Repeatable writes."
+    },
+    {
+      "title": "Backfilling without checking old data shapes",
+      "explanation": "History may lack columns or follow old rules.",
+      "interviewerSignal": "Planning."
+    },
+    {
+      "title": "Forgetting side effects",
+      "explanation": "Emails or external calls are repeated by a replay.",
+      "interviewerSignal": "Separate and guard them."
+    }
+  ],
+  "animations": [
+    {
+      "id": "idempotent-rerun",
+      "title": "Rerun without damage",
+      "teaches": "The write method decides whether a second run duplicates data.",
+      "controls": [
+        "Choose append, overwrite or merge",
+        "Slider: failure point",
+        "Button: rerun"
+      ],
+      "frames": [
+        "A run writes part of its batch and fails.",
+        "The job runs again.",
+        "Append shows duplicated rows.",
+        "Overwrite and merge converge to the correct table."
+      ],
+      "takeaway": "Design the write so that a retry is boring.",
+      "reducedMotion": "A table of row counts after failure and rerun for each method."
+    },
+    {
+      "id": "backfill-partitions",
+      "title": "Replaying history",
+      "teaches": "A backfill fills partitions in bounded parallel batches while daily runs continue.",
+      "controls": [
+        "Slider: parallel runs",
+        "Pick the date range",
+        "Toggle: reserve capacity for today"
+      ],
+      "frames": [
+        "A calendar of partitions shows gaps and old results.",
+        "Batches of partitions are processed.",
+        "Each is validated before being marked done.",
+        "The estimated finish time updates with parallelism."
+      ],
+      "takeaway": "Bounded, checked batches make history safe to rewrite.",
+      "reducedMotion": "A table of partitions with status and elapsed time."
+    }
+  ],
+  "furtherReading": [
+    {
+      "title": "Airflow: Dag runs, data intervals and backfill",
+      "url": "https://airflow.apache.org/docs/apache-airflow/stable/core-concepts/dag-run.html",
+      "sourceId": "src.airflow-dag-run"
+    },
+    {
+      "title": "Delta Lake: merge",
+      "url": "https://docs.delta.io/latest/delta-update.html",
+      "sourceId": "src.delta-merge"
+    },
+    {
+      "title": "PostgreSQL: MERGE",
+      "url": "https://www.postgresql.org/docs/current/sql-merge.html",
+      "sourceId": "src.postgres-merge"
+    },
+    {
+      "title": "dbt: incremental models",
+      "url": "https://docs.getdbt.com/docs/build/incremental-models",
+      "sourceId": "src.dbt-incremental"
+    }
+  ],
+  "versionNotes": [
+    {
+      "tool": "Apache Airflow",
+      "version": "3.4.0 documentation",
+      "checkedAt": "2026-11-30",
+      "note": "catchup defaults to False; backfills can be created with the airflow backfill create command; timetables differ in how a run's data interval is defined"
+    }
+  ],
+  "needsReview": [],
+  "sources": [
+    "src.airflow-dag-run",
+    "src.delta-merge",
+    "src.postgres-merge",
+    "src.dbt-incremental"
+  ],
+  "lastReviewedAt": "2026-11-30"
+}

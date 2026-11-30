@@ -1,0 +1,346 @@
+[
+  {
+    "id": "de.pipe.pipeline-anatomy.q01",
+    "moduleId": "de.pipe.pipeline-anatomy",
+    "type": "single",
+    "stem": "Stages process 900, 300 and 600 records per second. What is the pipeline's throughput?",
+    "options": [
+      {
+        "id": "a",
+        "text": "300 per second",
+        "isCorrect": true,
+        "explanation": "The slowest stage limits it."
+      },
+      {
+        "id": "b",
+        "text": "600 per second",
+        "isCorrect": false,
+        "explanation": "An average does not apply."
+      },
+      {
+        "id": "c",
+        "text": "900 per second",
+        "isCorrect": false,
+        "explanation": "The fastest does not set the pace."
+      },
+      {
+        "id": "d",
+        "text": "1,800 per second",
+        "isCorrect": false,
+        "explanation": "Capacities do not add in series."
+      }
+    ],
+    "explanation": "Minimum.",
+    "difficulty": 2,
+    "tags": [
+      "bottleneck",
+      "calculation"
+    ],
+    "estimatedSeconds": 60,
+    "sourceRefs": [
+      "src.airflow-dag-run",
+      "src.aws-retries"
+    ]
+  },
+  {
+    "id": "de.pipe.pipeline-anatomy.q02",
+    "moduleId": "de.pipe.pipeline-anatomy",
+    "type": "single",
+    "stem": "Input 100 per second, capacity 80. Backlog after 10 minutes?",
+    "options": [
+      {
+        "id": "a",
+        "text": "60,000",
+        "isCorrect": false,
+        "explanation": "That is total input."
+      },
+      {
+        "id": "b",
+        "text": "48,000",
+        "isCorrect": false,
+        "explanation": "That is total processed."
+      },
+      {
+        "id": "c",
+        "text": "200",
+        "isCorrect": false,
+        "explanation": "Ten seconds' worth."
+      },
+      {
+        "id": "d",
+        "text": "12,000",
+        "isCorrect": true,
+        "explanation": "20 × 600."
+      }
+    ],
+    "explanation": "(a − c)·t.",
+    "difficulty": 3,
+    "tags": [
+      "backlog",
+      "calculation"
+    ],
+    "estimatedSeconds": 90,
+    "sourceRefs": [
+      "src.airflow-dag-run",
+      "src.aws-retries"
+    ]
+  },
+  {
+    "id": "de.pipe.pipeline-anatomy.q03",
+    "moduleId": "de.pipe.pipeline-anatomy",
+    "type": "single",
+    "stem": "What is a **dead-letter queue** for?",
+    "options": [
+      {
+        "id": "a",
+        "text": "Deleting bad records silently",
+        "isCorrect": false,
+        "explanation": "They are kept."
+      },
+      {
+        "id": "b",
+        "text": "Storing all records permanently",
+        "isCorrect": false,
+        "explanation": "Only failures."
+      },
+      {
+        "id": "c",
+        "text": "Holding records that could not be processed, for inspection and replay",
+        "isCorrect": true,
+        "explanation": "Keeps the pipeline moving without losing data."
+      },
+      {
+        "id": "d",
+        "text": "Speeding up the source",
+        "isCorrect": false,
+        "explanation": "Unrelated."
+      }
+    ],
+    "explanation": "Side channel for rejects.",
+    "difficulty": 2,
+    "tags": [
+      "dlq"
+    ],
+    "estimatedSeconds": 60,
+    "sourceRefs": [
+      "src.airflow-dag-run",
+      "src.aws-retries"
+    ]
+  },
+  {
+    "id": "de.pipe.pipeline-anatomy.q04",
+    "moduleId": "de.pipe.pipeline-anatomy",
+    "type": "single",
+    "stem": "Files arrive at unpredictable times and should be processed quickly. Which trigger suits?",
+    "options": [
+      {
+        "id": "a",
+        "text": "A monthly schedule",
+        "isCorrect": false,
+        "explanation": "Too slow."
+      },
+      {
+        "id": "b",
+        "text": "Event based, on arrival",
+        "isCorrect": true,
+        "explanation": "Reacts when data exist."
+      },
+      {
+        "id": "c",
+        "text": "No trigger",
+        "isCorrect": false,
+        "explanation": "Nothing runs."
+      },
+      {
+        "id": "d",
+        "text": "Manual only",
+        "isCorrect": false,
+        "explanation": "Delays and errors."
+      }
+    ],
+    "explanation": "React to events.",
+    "difficulty": 2,
+    "tags": [
+      "trigger"
+    ],
+    "estimatedSeconds": 60,
+    "sourceRefs": [
+      "src.airflow-dag-run",
+      "src.aws-retries"
+    ]
+  },
+  {
+    "id": "de.pipe.pipeline-anatomy.q05",
+    "moduleId": "de.pipe.pipeline-anatomy",
+    "type": "ordering",
+    "stem": "Order the broad stages of a batch pipeline.",
+    "options": [
+      {
+        "id": "a",
+        "text": "Transform them",
+        "isCorrect": true,
+        "explanation": "Shape."
+      },
+      {
+        "id": "b",
+        "text": "Load and publish",
+        "isCorrect": true,
+        "explanation": "Deliver."
+      },
+      {
+        "id": "c",
+        "text": "Extract from the source",
+        "isCorrect": true,
+        "explanation": "Read."
+      },
+      {
+        "id": "d",
+        "text": "Validate the records",
+        "isCorrect": true,
+        "explanation": "Check."
+      }
+    ],
+    "correctOrder": [
+      "c",
+      "d",
+      "a",
+      "b"
+    ],
+    "explanation": "Extract, validate, transform, load.",
+    "difficulty": 2,
+    "tags": [
+      "stages"
+    ],
+    "estimatedSeconds": 60,
+    "sourceRefs": [
+      "src.airflow-dag-run",
+      "src.aws-retries"
+    ]
+  },
+  {
+    "id": "de.pipe.pipeline-anatomy.q06",
+    "moduleId": "de.pipe.pipeline-anatomy",
+    "type": "multi",
+    "stem": "Which are common failure points?",
+    "options": [
+      {
+        "id": "a",
+        "text": "The source changes its schema",
+        "isCorrect": true,
+        "explanation": "Breaks parsing."
+      },
+      {
+        "id": "b",
+        "text": "A load is retried and writes duplicates",
+        "isCorrect": true,
+        "explanation": "Non-repeatable writes."
+      },
+      {
+        "id": "c",
+        "text": "Arithmetic stops working",
+        "isCorrect": false,
+        "explanation": "Not a realistic failure."
+      },
+      {
+        "id": "d",
+        "text": "A stage slows and the backlog grows",
+        "isCorrect": true,
+        "explanation": "Capacity."
+      }
+    ],
+    "explanation": "Change, retries, capacity.",
+    "difficulty": 3,
+    "tags": [
+      "failures"
+    ],
+    "estimatedSeconds": 90,
+    "sourceRefs": [
+      "src.airflow-dag-run",
+      "src.aws-retries"
+    ]
+  },
+  {
+    "id": "de.pipe.pipeline-anatomy.q07",
+    "moduleId": "de.pipe.pipeline-anatomy",
+    "type": "single",
+    "stem": "A job reports success but the table is empty. What monitoring was missing?",
+    "options": [
+      {
+        "id": "a",
+        "text": "Checks on the output, such as row counts and freshness",
+        "isCorrect": true,
+        "explanation": "Success of the process is not success of the data."
+      },
+      {
+        "id": "b",
+        "text": "More retries",
+        "isCorrect": false,
+        "explanation": "The job did not fail."
+      },
+      {
+        "id": "c",
+        "text": "A faster scheduler",
+        "isCorrect": false,
+        "explanation": "Speed is unrelated."
+      },
+      {
+        "id": "d",
+        "text": "A larger cluster",
+        "isCorrect": false,
+        "explanation": "Not the cause."
+      }
+    ],
+    "explanation": "Test the data.",
+    "difficulty": 3,
+    "tags": [
+      "monitoring"
+    ],
+    "estimatedSeconds": 75,
+    "sourceRefs": [
+      "src.airflow-dag-run",
+      "src.aws-retries"
+    ]
+  },
+  {
+    "id": "de.pipe.pipeline-anatomy.q08",
+    "moduleId": "de.pipe.pipeline-anatomy",
+    "type": "single",
+    "stem": "Throughput does not improve after doubling the loading stage's capacity. Why?",
+    "options": [
+      {
+        "id": "a",
+        "text": "The load stage was removed",
+        "isCorrect": false,
+        "explanation": "Not stated."
+      },
+      {
+        "id": "b",
+        "text": "Capacity never affects throughput",
+        "isCorrect": false,
+        "explanation": "At the bottleneck it does."
+      },
+      {
+        "id": "c",
+        "text": "Queues cannot exist",
+        "isCorrect": false,
+        "explanation": "They can."
+      },
+      {
+        "id": "d",
+        "text": "Another stage is the bottleneck",
+        "isCorrect": true,
+        "explanation": "Only the narrowest matters."
+      }
+    ],
+    "explanation": "Improve the constraint.",
+    "difficulty": 4,
+    "tags": [
+      "tuning"
+    ],
+    "estimatedSeconds": 90,
+    "sourceRefs": [
+      "src.airflow-dag-run",
+      "src.aws-retries"
+    ]
+  }
+]

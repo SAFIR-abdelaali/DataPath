@@ -4,45 +4,6 @@
 import type { AnimationSpec } from "@content/schema";
 
 export const showcaseSpecs: Record<string, AnimationSpec> = {
-  "pipeline-stages": {
-    id: "pipeline-stages",
-    title: "Data moving through a pipeline",
-    teaches: "A pipeline is a chain of stages, and the slowest stage sets the pace for everything upstream.",
-    controls: [
-      "Play or pause",
-      "Slider: arrival rate",
-      "Slider: transform capacity",
-      "Toggle: inject bad records",
-    ],
-    frames: [
-      "Records enter at the source and travel through ingest, transform, load and serve.",
-      "While the transform stage is faster than the arrival rate, queues stay empty.",
-      "When arrivals exceed transform capacity, a queue grows in front of the transform stage and latency climbs.",
-      "With bad records switched on, a validation step diverts them to a dead-letter queue instead of stopping the run.",
-    ],
-    takeaway: "Throughput is set by the narrowest stage; bad records need a side exit, not a crash.",
-    reducedMotion:
-      "A static diagram of the five stages with the current queue length, throughput and dead-letter count printed under each.",
-  },
-  "join-row-matcher": {
-    id: "join-row-matcher",
-    title: "Which rows survive a join?",
-    teaches: "A join matches rows by key; the join type decides what happens to rows without a match.",
-    controls: [
-      "Choose join type: inner, left, right, full, semi, anti, cross",
-      "Toggle a duplicate key",
-      "Hover a result row",
-    ],
-    frames: [
-      "Two small tables, customers and orders, sit side by side.",
-      "Lines connect rows whose keys are equal.",
-      "The result table is built from the matched pairs, then from unmatched rows if the join type keeps them.",
-      "A duplicated key makes one customer match several orders, so rows multiply.",
-      "Rows with a NULL key never match.",
-    ],
-    takeaway: "Output size depends on how many matches each key has, not just on table sizes.",
-    reducedMotion: "The result table for the chosen join type, with each row labelled matched or unmatched.",
-  },
   "shuffle-partition-diagram": {
     id: "shuffle-partition-diagram",
     title: "What a shuffle moves",

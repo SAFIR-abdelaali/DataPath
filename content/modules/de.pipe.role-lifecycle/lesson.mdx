@@ -1,0 +1,166 @@
+---
+moduleId: de.pipe.role-lifecycle
+title: What a Data Engineer Does
+readingMinutes: 24
+updatedAt: "2026-11-30"
+---
+
+## Making data dependable
+
+Every report, model and automated decision in an organization rests on data that someone moved, stored, cleaned and kept
+running. That someone is usually a **data engineer**. The work is less visible than the dashboards built on it, and failures are
+very visible: a morning report is empty, a number changes without explanation, a bill doubles. The craft is building systems that
+deliver data people can rely on, at a cost the organization accepts.
+
+## The platform in layers
+
+A **data platform** can be pictured as layers.
+
+- **Sources** produce data: application databases, event streams, sensors, partner files, services.
+- **Ingestion** moves it in, by scheduled copies, change data capture or streaming.
+- **Storage** keeps it, in a warehouse, a lake or a combination.
+- **Processing and modeling** clean, combine and shape it into useful tables.
+- **Serving** delivers it to dashboards, applications, models and people.
+
+<Animation id="data-platform-layers" />
+
+Across all layers run concerns that no single layer owns: **orchestration** of the steps, **quality** checks, **security** and
+access, **privacy** and retention, **lineage** and documentation, **monitoring** and **cost**. A failure low in the stack
+propagates upward, which is why early layers deserve the most care.
+
+## Day to day
+
+Typical work includes connecting a new source, writing and reviewing transformation logic, designing tables, investigating why a
+number looks wrong, improving a slow or expensive job, handling a schema change announced late, setting up monitoring and helping
+others find and understand data. A large share is operating what already exists. Reliability and maintenance are the job, not a
+distraction from it.
+
+## Flavors of the role
+
+**Platform** engineers build shared infrastructure and tools that others use: storage, compute, orchestration, access control.
+**Analytics** engineers model cleaned data into business tables and definitions, often in SQL with testing and version control.
+**Streaming** engineers build low-latency pipelines, where ordering, state and recovery are central. Titles vary widely; read the
+problems a team owns more than the title. Neighbouring roles include database administrators, software engineers, data scientists
+and machine learning engineers.
+
+## What "good data" means
+
+Quality is fitness for a use, so it is defined with the **consumers**. Common promises concern **freshness**, how old the data may
+be; **completeness**, whether expected records are present; **correctness**, whether values match reality; **consistency** across
+tables; and **availability** of the service that provides them. An agreement between producer and consumer about schema, meaning and
+these properties is often called a **data contract**.
+
+## Objectives and budgets
+
+Vague promises cannot be tested. Site reliability practice, described in Google's book on the subject, uses **service level
+indicators**, measured quantities, and **objectives**, targets for them: for example, that the daily table is published by 06:00 on
+99% of days. The gap to perfection is an **error budget**: while misses stay within it, work proceeds as normal; when it is used
+up, reliability takes priority. The first worked example finds that a 99% hourly target over a month allows seven misses. The second
+shows a team whose pipeline meets only 95%: promising 99% would be dishonest, so they improve first or promise less.
+
+The same book advises against choosing targets from current performance alone and against demanding perfection, which costs far more
+for the last fraction.
+
+## Layered modeling
+
+A widespread pattern keeps data in stages of increasing quality: raw as received, cleaned and validated, then business-ready.
+Databricks names these bronze, silver and gold; dbt's guidance describes staging, intermediate and mart models that move from the
+shape of the source to the shape of the business, applying each transformation in one place. The names matter less than the habit:
+keep the raw record, so that history can be rebuilt, and give each rule a single home.
+
+## Skills
+
+The foundation is **SQL** and data modeling, one or more programming languages, an understanding of storage and distributed
+processing, version control and testing, cloud services, and operational habits such as monitoring and incident handling. Just as
+important are **communication** with producers and consumers, careful reading of requirements and judgment about cost. Tools change
+quickly; the ideas of this track, keys, grain, idempotency, ordering, partitioning and reliability, last longer.
+
+## Choosing what to build
+
+A new request deserves questions before a pipeline. Who will use the data, and for which decision? How fresh and how accurate must it
+be? What volume now and in a year? Who owns the source, and how stable is it? What is the cost of an error? What already exists that
+could serve? Often a simpler solution, a daily batch instead of streaming, or a view instead of a new table, meets the need and costs a
+fraction to run.
+
+## Operating
+
+Pipelines fail. Build them to be safe to rerun, to report their own health and to stop loudly when data look wrong. Write down how to
+recover. Review incidents without blaming individuals and fix the causes. An on-call rota needs alerts that mean something and a
+document that a tired person can follow at night.
+
+## Measures of success
+
+Counting pipelines or tables rewards the wrong thing. Better signs: consumers trust the numbers and use them, objectives are met,
+incidents are few and short, changes ship without breaking consumers, cost per useful question is reasonable and a new colleague can
+find and understand a data set without asking five people.
+
+## A request, followed through
+
+A marketing lead asks for "real-time sales by campaign". A data engineer starts by finding the decision behind the words. The
+team adjusts campaign budgets each morning and sometimes during a launch day. "Real time" turns out to mean data no more than an
+hour old on a handful of days. "Sales" could mean orders placed or payments settled, net or gross of refunds. "Campaign" depends on
+a tag that the website sends, which is sometimes missing.
+
+The engineer proposes an hourly load of orders and refunds, a stated definition of net sales, an "unknown campaign" group so that
+untagged orders remain visible and a check that alerts when its share rises. Streaming is set aside, with the reason recorded and
+the condition that would reopen it. The website team agrees to own the tag. This conversation took less time than building the
+wrong thing, and it produced owners for each part.
+
+## Working with producers
+
+Many pipeline failures begin upstream: a column renamed, a unit changed from currency units to cents, a field that quietly stops
+being filled. The remedy is partly technical and partly social. Agree which fields matter, version schema changes, test them before
+release and give notice. A **data contract** records this: fields and types, meanings and units, keys, expected delivery, quality
+promises and whom to call. Check it automatically at the boundary, so that a violation is caught before it spreads. A contract that
+nobody enforces or revisits becomes a stale document.
+
+## An incident, followed through
+
+The morning revenue table shows half the usual value. First, tell consumers that the figure is under investigation, so that nobody
+acts on it. Then locate the loss by comparing counts at each stage: source, raw copy, cleaned table, final table. Here the raw copy
+is complete but the cleaned table is short, because a new payment type failed a filter that listed the allowed values. Fix the rule,
+add a test for unknown values that warns instead of silently dropping, rebuild the affected dates and confirm totals against the
+source. Afterwards, write down what happened, why it was not noticed sooner and which change would have caught it. Blaming the person
+who added the payment type would teach people to hide changes.
+
+## Spending the budget
+
+An objective of 99% over 90 daily publications allows 0.9 of a late day, so strictly no whole miss fits: a single late morning
+exceeds it. Over 100 days exactly one would be allowed. The arithmetic shows why the **measurement window** and the target must be
+chosen together. A target that one ordinary event exhausts will be ignored. Choose a level that reflects what consumers truly
+need, then fund the work required to meet it.
+
+## Cost as a design input
+
+Suppose a job costs an illustrative 4 currency units per run. Run daily, it costs about 120 in a thirty-day month. Run every fifteen
+minutes at the same price per run, that is 96 runs a day and 11,520 a month. Processing only changed data would lower the price per
+run, but the question stands: which decision improves because the data are fifteen minutes old? Put the figure next to the benefit
+and let the owner of the decision choose.
+
+## Handling people's data
+
+Data engineers often hold more access than most colleagues. Collect what has a stated purpose, restrict who can read sensitive
+fields, mask or remove them where analysis does not need them, set how long they are kept and be able to delete one person's records
+across copies. These duties are far cheaper when designed in than when added after a request or a breach. Legal requirements vary by
+place and purpose, so involve the people responsible for them.
+
+## Growing in the role
+
+Early work is typically adding and repairing pipelines within an existing platform. With experience come table design, ownership of a
+domain, then choices that affect many teams: standards, platform direction and which problems not to solve. Progress shows less in the
+number of tools used than in how often systems built keep working quietly, and how clearly their limits are explained.
+
+## What an interviewer is listening for
+
+*"What does a data engineer own?"* The reliable delivery of data through ingestion, storage, transformation and serving, with quality,
+security and cost, in agreement with producers and consumers.
+
+*"What is good data?"* Data that meet stated freshness, completeness and correctness needs for a use.
+
+## Summary
+
+- A platform moves data from sources through ingestion, storage and modeling to serving.
+- Cross-cutting concerns include quality, security, lineage and cost.
+- Roles range across platform, analytics and streaming work.
+- Quality is defined with consumers and made testable with objectives.
+- Reliability, clear ownership and proportionate design matter most.

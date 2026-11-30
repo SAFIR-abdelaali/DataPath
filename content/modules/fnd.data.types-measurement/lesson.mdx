@@ -1,0 +1,159 @@
+---
+moduleId: fnd.data.types-measurement
+title: Kinds of Data
+readingMinutes: 24
+updatedAt: "2026-11-30"
+---
+
+## Not every number is a quantity
+
+A table holds a customer number, a postal code, a satisfaction score, a temperature and an order total. All are written
+with digits. Only some can sensibly be added. Knowing **what kind of data** you hold decides which summaries make sense,
+which charts are honest, which models apply and how values should be stored. Mistakes here are quiet: software will
+happily average postal codes and return a confident number that means nothing.
+
+## Three degrees of structure
+
+**Structured** data follow a fixed schema: rows and columns, each column with a name and a type. A table of orders is the
+classic case. The rigidity is a strength, since programs can rely on it, validate it and query it efficiently.
+
+**Semi-structured** data carry their own labels and can nest, and the shape may differ between records. Events recorded as
+JSON documents are the common example: one record has a discount field and the next does not. The flexibility suits
+sources that change often. It does not remove the need for a schema; it moves the work to whoever reads the data, who must
+decide what to do when a field is missing or its type changes.
+
+**Unstructured** data have no predefined fields for their content: free text, photographs, audio, video, scanned documents.
+Their meaning must be extracted, by people or models. They usually travel with structured **metadata** such as author, time
+and size, and that metadata is what makes them findable.
+
+<Animation id="data-shapes" />
+
+Most organizations hold all three, and the boundaries are practical rather than absolute: text becomes structured once a
+program pulls dates and amounts out of it.
+
+## Levels of measurement
+
+A classical scheme asks what the values of a variable allow you to say.
+
+**Nominal** values are names: colour, country, product category, postal code. You can test whether two are equal and count
+how often each appears. The most frequent value, the **mode**, is meaningful. Order and arithmetic are not.
+
+**Ordinal** values have an order but unknown spacing: small, medium, large; or a survey answer from strongly disagree to
+strongly agree. You can rank them, find a median and percentiles, and say one is higher. You cannot say that the step from
+the first to the second equals the step from the fourth to the fifth.
+
+**Interval** values have equal steps but an arbitrary zero. Temperature in Celsius and calendar dates are examples. The
+difference between 10 and 20 degrees equals that between 30 and 40, and means are sensible. Ratios are not: the first
+worked example shows that 20 degrees is not twice as warm as 10, because the zero was chosen by convention.
+
+**Ratio** values have equal steps and a true zero meaning none of the quantity: counts, money, durations, lengths. All the
+operations apply, including "twice as much".
+
+<Animation id="measurement-scales" />
+
+## A test: change the labels
+
+A handy check is to ask which changes of representation leave the meaning intact. Renaming categories is harmless for
+nominal data. Any change that keeps the order is harmless for ordinal data. Interval data survive a change of unit and
+zero, such as Celsius to Fahrenheit. Ratio data survive only a change of unit. A summary is meaningful if the conclusion it
+supports does not change under the permitted transformations. The second worked example averages colour codes, relabels
+them and gets a different "average" from the same facts, which shows the average was never about the data.
+
+## Discrete and continuous
+
+A separate distinction concerns the possible values. **Discrete** variables take separate values, such as the number of
+children. **Continuous** ones can take any value in a range, such as height, although measurement rounds them. Counts and
+measurements call for different distributions and charts.
+
+## The ordinal argument
+
+Is it acceptable to average a five-point rating? Strictly, the spacing is unknown, so the mean assumes more than the scale
+promises. In practice many analysts report means of ratings, and conclusions often agree with those from medians or shares.
+A defensible habit is to show the **distribution** of answers, report a summary that does not depend on spacing, such as the
+share choosing the top two options, and if you report a mean, say that equal spacing is an assumption. Be careful when two
+groups have similar means and very different shapes, for example one polarized and one moderate.
+
+## Identifiers are not measurements
+
+Customer numbers, account codes and postal codes identify things. Their numeric order may reflect when they were issued and
+nothing else. Feeding an identifier to a model as a number invites it to learn accidents; averaging it is meaningless. Store
+identifiers as text or as opaque keys, and treat them as categories if they enter an analysis at all.
+
+## Types in storage
+
+The **storage type** should match the meaning. Dates stored as text cannot be compared reliably and invite mixed formats.
+Numbers stored as text sort alphabetically, putting 10 before 9. Money stored in binary floating point accumulates rounding
+errors, which is why databases offer exact decimal types. Time values need a stated time zone. Booleans stored as "Y", "yes"
+and 1 in the same column require cleaning forever. Decide types where data are created, and constrain allowed values.
+
+## Missing and special values
+
+A blank can mean unknown, not applicable, refused or zero. These differ, and a single empty value cannot express which.
+Avoid magic numbers such as -999 inside numeric columns, since they enter sums. Record the reason separately where it
+matters, as the lesson on data quality explains.
+
+## Derived changes of level
+
+Analysis often changes the level of a variable. Binning ages into groups turns a ratio variable into an ordinal one and
+discards information. Encoding categories as indicator columns lets arithmetic models use nominal data without inventing an
+order. Mapping ordered categories to 1, 2, 3 imposes equal spacing; do it knowingly and test whether conclusions depend on it.
+
+## Choosing summaries and charts
+
+For nominal data use counts, shares and bar charts. For ordinal data keep the order on the axis and show the distribution.
+For numeric data use histograms, medians and means with attention to skew, and scatter plots for pairs. The level of
+measurement is the first thing to settle before any of these.
+
+## A worked classification
+
+Consider a table of delivery records. The order number is an identifier: nominal, whatever its digits suggest. The delivery
+zone is nominal too. The priority, recorded as standard, express or urgent, is ordinal: the order is meaningful and the gap
+between standard and express need not equal the gap between express and urgent. The promised date is interval-like, since
+differences between dates are meaningful while "twice a date" is nonsense. The minutes taken are ratio: zero means no time and
+forty minutes is twice twenty. The number of parcels is a ratio-scale count and discrete. The customer's comment is
+unstructured text, and the nested list of items attached to each record is semi-structured.
+
+Now decide what to report. For zones, a bar chart of counts. For priority, the share of each level in its natural order. For
+minutes, a histogram with the median and the 90th percentile, because delivery times are usually skewed. For promised dates,
+the difference from the actual date, which turns two interval values into a ratio-scale lateness with a true zero, although it
+can be negative when early. Each decision follows from the level of measurement, not from the storage type.
+
+## Why models care
+
+Statistical and machine learning methods make assumptions about types. A linear model treats a numeric input as having equal
+steps; give it zone codes and it will assume that zone four is twice zone two. Encoding the zone as separate indicator
+columns removes the false order, at the cost of more columns. Tree methods can split ordered values sensibly and handle
+unordered categories if the implementation supports them. Distance-based methods need numeric features on comparable scales, and
+a distance between category codes is meaningless. The choice of target type chooses the problem: a numeric target leads to
+regression, an unordered one to classification and an ordered one to methods that respect the ranking, or to a simplification
+that should be stated.
+
+## Units
+
+A ratio-scale number without a unit is incomplete. Store the unit with the column name or in documentation, keep one unit per
+column and convert at the boundary where data enter. Mixed units, such as pounds and kilograms or seconds and milliseconds in
+the same field, produce plausible values that are wrong by large factors and are among the most expensive errors to trace.
+Currency deserves the same care: record the currency code beside the amount, and note when and at what rate conversions were
+made, because a historical report converted at today's rate tells a different story from one converted at the rate of the day.
+
+## Documenting types
+
+For each column, a short entry is enough: its meaning, level of measurement, storage type, unit, allowed values, what missing
+means and who decides changes. This small data dictionary answers most questions before they are asked and makes validation
+rules straightforward to write.
+
+## What an interviewer is listening for
+
+*"Is a postal code numeric?"* It is written with digits and is a nominal label; do not do arithmetic on it.
+
+*"Can you take the mean of a Likert scale?"* Not without assuming equal spacing; show the distribution and say so.
+
+*"What is the difference between interval and ratio?"* A true zero, which makes ratios meaningful.
+
+## Summary
+
+- Data may be structured, semi-structured or unstructured, and all need metadata.
+- Nominal, ordinal, interval and ratio levels permit different operations.
+- A meaningful summary survives the legitimate changes of representation.
+- Identifiers are labels even when numeric.
+- Choose storage types that match meaning and keep kinds of missingness apart.

@@ -1,0 +1,106 @@
+---
+moduleId: de.dm.obt-wide-tables
+title: One Big Table and Wide Tables
+readingMinutes: 24
+updatedAt: "2026-11-30"
+---
+
+## Joining in advance
+
+A star schema asks each query to join facts to the dimensions it needs. A **wide table**, in its extreme form called **one big table**, does those joins once and stores the result: each sales row carries the product name, brand, category, store, region and customer segment beside the quantity and amount. Analysts select from one place. This is **denormalization** taken further than a dimensional model takes it.
+
+## Why it became attractive
+
+Columnar storage changes the arithmetic of width. A query reads only the columns it names, so a hundred unused columns cost little at read time, and repeated values in one column usually compress well. Joins, meanwhile, can be among the more expensive operations in a distributed engine, because matching rows must be brought together across machines. Removing them can help, and some reporting tools work more simply with a single table.
+
+These are tendencies, not guarantees. BigQuery's guidance recommends denormalizing hierarchical data, yet also observes that star schemas are already optimized for analytics and may gain little from further flattening. Measure on your engine with your queries.
+
+## What it costs
+
+**Updates.** A category rename touches one row group in a product dimension, but every matching fact row in a wide table; the third worked example counts forty million. In practice the table is rebuilt, which costs compute and time.
+
+**History.** Which category should an old row show: the one at the time of sale or today's? In a star this is the slowly changing dimension decision. In a wide table it is baked in at build time, and getting both requires two columns.
+
+**Consistency.** Teams build their own wide tables, each flattening the same dimensions with small differences. Soon "region" means three things.
+
+**Discoverability.** A table with four hundred columns is hard to understand. Similar names invite wrong choices.
+
+**Flexibility.** A new question about a process not folded into the table requires rebuilding it or joining after all.
+
+## Grain still rules
+
+A wide table has a grain, and every column must respect it. Order-level values placed on order lines repeat. Summing them overstates the truth, silently.
+
+## Fan-out
+
+The most damaging mistake is joining **independent** one-to-many relationships.
+
+<Animation id="fanout-explosion" />
+
+An order has several lines and, separately, several shipments or payments. Joining both to the order produces every combination: the second worked example turns three lines and two payments into six rows, counting line amounts twice and payments three times. The first worked example shows an order total inflated from 150 to 250 by a single join.
+
+The remedy is to bring each child to the **target grain** before joining: aggregate shipments to one row per order, and payments likewise. Alternatively keep them in separate tables or separate nested columns. Adding DISTINCT is not a remedy, since it would also merge two genuinely equal amounts.
+
+## Detecting fan-out
+
+Count rows before and after every join. If a join meant to be many-to-one increases the count, the "one" side is not unique. Test uniqueness of join keys in dimensions. Reconcile totals of important measures with the source after building. A sum that changes when you add a descriptive column is a loud warning.
+
+## Nested and repeated fields
+
+Some warehouses allow a column to hold a structure or a list. One row per order can contain a **repeated** field of lines, each with its own fields. This keeps the parent-child relationship without repeating order values, and avoids a join. BigQuery calls these STRUCT and ARRAY types and recommends them for hierarchical data queried together, because related values stay local.
+
+The price is more complex queries. Reading line items requires **flattening** the list into rows, and flattening two repeated fields together recreates the multiplication. Support varies between engines and tools, and the guidance lists limits, so confirm what your consumers can handle.
+
+## A layered answer
+
+The choice is rarely one or the other. A robust arrangement keeps a modeled core, with facts at clear grains and conformed dimensions, and **derives** wide tables from it for particular tools or heavy workloads. Definitions live in the core. The wide tables are disposable products rebuilt by the pipeline. When a number is questioned, it traces back to one source.
+
+## When wide fits well
+
+A wide table is attractive for a focused subject with stable attributes, heavy read traffic, a tool that handles joins poorly, a feature table for machine learning built at one row per entity and time, or an export to users who need one flat file. It fits badly where attributes change often, several processes at different grains must be combined or many teams need the same dimensions.
+
+## Operating wide tables
+
+Rebuild or update incrementally, and decide how late changes to attributes propagate. Partition and cluster by commonly filtered columns. Limit columns to those someone uses, and remove unused ones after checking. Document the grain at the top, mark which columns are values at the time and which are current and restrict sensitive columns, since one table now exposes many.
+
+## Measuring the decision
+
+Build both for a representative subject. Record query time and data scanned for real questions, storage used, build cost and time to apply a typical change. Include the human cost: which version did analysts use correctly? A result of a few seconds saved on a rarely run report does not justify a second source of truth. A heavily used dashboard may.
+
+## A scenario
+
+A dashboard over sales joins six tables and takes twenty seconds for hundreds of users each morning. The team keeps the star, builds a daily wide table at order-line grain with the dozen attributes the dashboard uses and points the dashboard at it. Queries speed up. The table is documented as derived, rebuilt after the star each night, with a check that its revenue equals the fact table's.
+
+## Building one safely
+
+Start from a fact table whose grain is tested. Join one dimension at a time, only through keys proven unique on the dimension side, and assert after each step that the row count equals the fact's. Select attributes deliberately and give them unambiguous names, such as customer_country_at_order and customer_country_current, instead of two columns called country. Keep surrogate or natural keys alongside the labels, so that a user can join to something you did not include and so that distinct counts are taken on identifiers, not on names that two customers may share.
+
+For information at a coarser grain, such as order-level shipping fees on a line-level table, choose one of three options and document it: allocate the amount across lines by a stated rule so that sums are correct; leave it out and direct readers to the order table; or place it on one designated line, which works for sums and surprises anyone who filters by product. Allocation is usually the clearest.
+
+Refresh strategy follows from change. If dimension attributes are meant to be current, a change to a dimension requires rebuilding affected history, which is simplest as a full rebuild while the table is small. If attributes are meant to be as of the transaction, only new facts need processing, provided the lookup uses the version valid at the time.
+
+Finally, publish the checks with the table: row count equal to the fact, total of each additive measure equal to the fact, no unexpected nulls in joined attributes. A null there means a fact failed to find its dimension row, which an inner join would have hidden by dropping it.
+
+## Retiring one
+
+Wide tables accumulate. Track who queries each, and when nobody has for a long period, announce its removal, keep the definition in version control and delete it. Rebuilding from the modeled core later is cheap, which is the advantage of treating these tables as products rather than sources.
+
+## Questions to ask before building
+
+Who will read the table, and with which tool? Which attributes do they filter and group by? Are those attributes wanted as they were at the time or as they are now? How often do they change, and how soon must a change appear? At what grain should one row be, and which measures exist at that grain? How will totals be checked against the modeled source? If these have clear answers, a wide table is likely to be useful. If they do not, the table will accumulate columns on request until nobody can say what it means, and the next team will build another beside it.
+
+## What an interviewer is listening for
+
+*"Star or one big table for a BI tool?"* Weigh workload, engine behaviour, update and consistency costs; derive wide tables from a modeled core and measure.
+
+*"Why is revenue double after this join?"* Fan-out; check key uniqueness and aggregate to the target grain first.
+
+*"What do nested fields buy?"* Hierarchy without repeated parents or joins, at the cost of flattening and tool support.
+
+## Summary
+
+- Wide tables trade joins for repetition.
+- Columnar engines make width cheaper to read, not free to maintain.
+- Respect grain and prevent fan-out.
+- Nested fields can hold hierarchies.
+- Keep definitions in a modeled source and measure before choosing.

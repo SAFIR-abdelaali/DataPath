@@ -1,0 +1,246 @@
+{
+  "moduleId": "fnd.data.lifecycle",
+  "status": "drafted",
+  "definitions": [
+    {
+      "term": "Data generation",
+      "definition": "The creation of data when something happens in a system or the world.",
+      "plain": "The moment of origin.",
+      "related": [
+        "event"
+      ]
+    },
+    {
+      "term": "Ingestion",
+      "definition": "Moving data from sources into a storage or processing system.",
+      "plain": "Bringing it in.",
+      "related": [
+        "batch",
+        "streaming"
+      ]
+    },
+    {
+      "term": "Storage",
+      "definition": "Keeping data durably in a form suited to later use.",
+      "plain": "Where it lives.",
+      "related": [
+        "warehouse",
+        "lake"
+      ]
+    },
+    {
+      "term": "Transformation",
+      "definition": "Cleaning, combining and reshaping data into useful forms.",
+      "plain": "Making it usable.",
+      "related": [
+        "modeling"
+      ]
+    },
+    {
+      "term": "Serving",
+      "definition": "Making prepared data available to people and programs.",
+      "plain": "Handing it over.",
+      "related": [
+        "dashboard",
+        "API"
+      ]
+    },
+    {
+      "term": "Lineage",
+      "definition": "The record of where data came from and how it was changed.",
+      "plain": "Its family tree.",
+      "related": [
+        "governance"
+      ]
+    },
+    {
+      "term": "Latency",
+      "definition": "The delay between an event and its availability for use.",
+      "plain": "How old the answer is.",
+      "related": [
+        "freshness"
+      ]
+    },
+    {
+      "term": "Data owner",
+      "definition": "The person or team accountable for a data set's meaning and quality.",
+      "plain": "Who answers for it.",
+      "related": [
+        "stewardship"
+      ]
+    }
+  ],
+  "formulas": [
+    {
+      "name": "End-to-end freshness",
+      "latex": "T = t_\\text{generate} + t_\\text{ingest} + t_\\text{transform} + t_\\text{publish}",
+      "symbols": [
+        {
+          "symbol": "t",
+          "meaning": "time spent in each stage, including waiting for a schedule"
+        }
+      ],
+      "intuition": "Staleness adds up across stages."
+    },
+    {
+      "name": "Compound completeness",
+      "latex": "c = \\prod_k c_k",
+      "symbols": [
+        {
+          "symbol": "c_k",
+          "meaning": "share of records surviving stage k correctly"
+        }
+      ],
+      "intuition": "Small losses at several stages add up."
+    }
+  ],
+  "comparisons": [
+    {
+      "title": "Stages and owners",
+      "dimensions": [
+        "Typical owner",
+        "Common failure"
+      ],
+      "items": [
+        {
+          "name": "Generation",
+          "values": [
+            "Application team",
+            "Missing or changed events"
+          ]
+        },
+        {
+          "name": "Ingestion",
+          "values": [
+            "Data engineering",
+            "Duplicates and delays"
+          ]
+        },
+        {
+          "name": "Transformation",
+          "values": [
+            "Data or analytics engineering",
+            "Wrong logic or joins"
+          ]
+        },
+        {
+          "name": "Serving and use",
+          "values": [
+            "Analysts, scientists, product",
+            "Misread definitions"
+          ]
+        }
+      ],
+      "verdict": "Quality problems are cheapest to fix where they start."
+    },
+    {
+      "title": "Batch and streaming",
+      "dimensions": [
+        "Latency",
+        "Complexity"
+      ],
+      "items": [
+        {
+          "name": "Batch",
+          "values": [
+            "Minutes to days",
+            "Lower"
+          ]
+        },
+        {
+          "name": "Streaming",
+          "values": [
+            "Seconds",
+            "Higher"
+          ]
+        }
+      ],
+      "verdict": "Choose by how quickly a decision needs the data."
+    }
+  ],
+  "workedExamples": [
+    {
+      "title": "Adding up delay",
+      "problem": "Events wait up to 60 minutes for an hourly load that takes 10 minutes, then a transformation that starts on the next half hour (worst wait 30 minutes) and runs 15 minutes. What is the worst-case age?",
+      "solution": "$60 + 10 + 30 + 15 = \\mathbf{115}$ minutes."
+    },
+    {
+      "title": "Losses across stages",
+      "problem": "Ingestion keeps 99% of records, parsing 98% and joining 97%. What share reaches the report correctly?",
+      "solution": "$0.99 \\times 0.98 \\times 0.97 = \\mathbf{94.1\\%}$: nearly 6% are lost though each stage looks good."
+    }
+  ],
+  "pitfalls": [
+    {
+      "title": "Fixing errors only in the dashboard",
+      "explanation": "The same wrong data feed everything else.",
+      "interviewerSignal": "Fix at source."
+    },
+    {
+      "title": "No named owner",
+      "explanation": "Problems linger.",
+      "interviewerSignal": "Accountability."
+    },
+    {
+      "title": "Collecting data with no intended use",
+      "explanation": "Cost and risk without value.",
+      "interviewerSignal": "Purpose."
+    },
+    {
+      "title": "Ignoring deletion duties",
+      "explanation": "Retention rules apply to every copy.",
+      "interviewerSignal": "Governance awareness."
+    }
+  ],
+  "animations": [
+    {
+      "id": "lifecycle-flow",
+      "title": "From a click to a decision",
+      "teaches": "A record passes through stages that add delay and can lose or alter it.",
+      "controls": [
+        "Button: send an event",
+        "Choose a failing stage",
+        "Slider: schedule interval"
+      ],
+      "frames": [
+        "An event is generated.",
+        "It is ingested and stored.",
+        "Transformation joins and cleans it.",
+        "A report shows the result, later and sometimes incomplete."
+      ],
+      "takeaway": "Every stage adds time and risk.",
+      "reducedMotion": "A table of stages with delay and failure modes."
+    }
+  ],
+  "furtherReading": [
+    {
+      "title": "MLOps guide: data and pipelines",
+      "url": "https://docs.cloud.google.com/architecture/mlops-continuous-delivery-and-automation-pipelines-in-machine-learning",
+      "sourceId": "src.google-mlops"
+    },
+    {
+      "title": "Databricks: medallion architecture",
+      "url": "https://docs.databricks.com/aws/en/lakehouse/medallion",
+      "sourceId": "src.databricks-medallion"
+    },
+    {
+      "title": "dbt: how we structure our projects",
+      "url": "https://docs.getdbt.com/best-practices/how-we-structure/1-guide-overview",
+      "sourceId": "src.dbt-structure"
+    }
+  ],
+  "versionNotes": [],
+  "needsReview": [
+    {
+      "claim": "Lifecycle stages, owners and the formulas",
+      "reason": "General practice; the stages vary between organizations",
+      "raisedAt": "2026-11-30"
+    }
+  ],
+  "sources": [
+    "src.google-mlops",
+    "src.databricks-medallion",
+    "src.dbt-structure"
+  ],
+  "lastReviewedAt": "2026-11-30"
+}

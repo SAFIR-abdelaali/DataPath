@@ -1,0 +1,259 @@
+{
+  "moduleId": "de.pipe.serialization-schemas",
+  "status": "drafted",
+  "definitions": [
+    {
+      "term": "Serialization",
+      "definition": "Converting in-memory data into bytes that can be stored or sent, and back again.",
+      "plain": "Packing and unpacking records.",
+      "related": [
+        "schema"
+      ]
+    },
+    {
+      "term": "Writer's schema",
+      "definition": "The schema used when the data were written.",
+      "plain": "How the bytes were made.",
+      "related": [
+        "reader's schema"
+      ]
+    },
+    {
+      "term": "Reader's schema",
+      "definition": "The schema the consumer expects when reading.",
+      "plain": "What the reader wants.",
+      "related": [
+        "schema resolution"
+      ]
+    },
+    {
+      "term": "Schema evolution",
+      "definition": "Changing a schema over time while old and new data and programs keep working together.",
+      "plain": "Change without breakage.",
+      "related": [
+        "compatibility"
+      ]
+    },
+    {
+      "term": "Backward compatibility",
+      "definition": "Consumers using the new schema can read data written with the previous one.",
+      "plain": "New reader, old data.",
+      "related": [
+        "forward"
+      ]
+    },
+    {
+      "term": "Forward compatibility",
+      "definition": "Consumers using the previous schema can read data written with the new one.",
+      "plain": "Old reader, new data.",
+      "related": [
+        "backward"
+      ]
+    },
+    {
+      "term": "Full compatibility",
+      "definition": "Both backward and forward compatibility hold.",
+      "plain": "Either side may upgrade first.",
+      "related": [
+        "transitive"
+      ]
+    },
+    {
+      "term": "Schema registry",
+      "definition": "A service that stores versions of schemas and rejects changes that break the chosen compatibility rule.",
+      "plain": "The gatekeeper for schemas.",
+      "related": [
+        "subject"
+      ]
+    },
+    {
+      "term": "Field number",
+      "definition": "In Protocol Buffers, the number that identifies a field in the encoded message.",
+      "plain": "The field's permanent tag.",
+      "related": [
+        "reserved"
+      ]
+    }
+  ],
+  "formulas": [
+    {
+      "name": "Average payload size",
+      "latex": "B = \\sum_{k} (o_k + v_k)",
+      "symbols": [
+        {
+          "symbol": "o_k",
+          "meaning": "bytes of per-field overhead, such as a name or tag"
+        },
+        {
+          "symbol": "v_k",
+          "meaning": "bytes of the value itself"
+        }
+      ],
+      "intuition": "Formats that keep names out of each record shrink the overhead term."
+    }
+  ],
+  "comparisons": [
+    {
+      "title": "Compatibility modes",
+      "dimensions": [
+        "Who can read what",
+        "Upgrade first",
+        "Typical safe change"
+      ],
+      "items": [
+        {
+          "name": "Backward",
+          "values": [
+            "New schema reads old data",
+            "Consumers",
+            "Add a field with a default"
+          ]
+        },
+        {
+          "name": "Forward",
+          "values": [
+            "Old schema reads new data",
+            "Producers",
+            "Add a field that old readers ignore"
+          ]
+        },
+        {
+          "name": "Full",
+          "values": [
+            "Both directions",
+            "Either",
+            "Add or remove a field with a default"
+          ]
+        }
+      ],
+      "verdict": "Pick the mode from who can be upgraded first and how long old data will be read."
+    },
+    {
+      "title": "Transitive and non-transitive checks",
+      "dimensions": [
+        "A new version is checked against",
+        "Protects"
+      ],
+      "items": [
+        {
+          "name": "Non-transitive",
+          "values": [
+            "The previous version only",
+            "Neighbouring versions"
+          ]
+        },
+        {
+          "name": "Transitive",
+          "values": [
+            "All earlier versions",
+            "Readers of long-retained data"
+          ]
+        }
+      ],
+      "verdict": "If old records stay readable for months, check against all versions, not just the last."
+    }
+  ],
+  "workedExamples": [
+    {
+      "title": "A new field without a default",
+      "problem": "Version 2 of an Avro record adds a field currency with no default. Can a version 2 reader read version 1 data?",
+      "solution": "**No.** The data were written without the field and the reader has no default to supply, so resolution fails. Adding a default makes the change backward compatible. A version 1 reader reading version 2 data simply ignores the extra field."
+    },
+    {
+      "title": "Size of one record",
+      "problem": "Compare the text `{\"user_id\":123456,\"amount\":19.99}` with an Avro binary encoding of the same two values as a long and a double.",
+      "solution": "The text is **33 bytes**, much of it names and punctuation. Avro writes the long in a variable-length form, here **3 bytes**, and the double in **8 bytes**: **11 bytes** for the record body, before any schema identifier or file header."
+    },
+    {
+      "title": "Safe rollout order",
+      "problem": "A topic uses backward compatibility. A team adds an optional field with a default. In which order should applications be deployed?",
+      "solution": "**Consumers first.** Upgraded consumers read both old messages, using the default, and new ones. Producers then start writing the field. Under backward compatibility alone there is no promise that old consumers can read new messages, so the order matters in general."
+    }
+  ],
+  "pitfalls": [
+    {
+      "title": "Reusing a deleted field number",
+      "explanation": "Old bytes are read as the new field and silently misinterpreted.",
+      "interviewerSignal": "Reserve removed numbers."
+    },
+    {
+      "title": "Renaming a field casually",
+      "explanation": "Avro matches fields by name, so a rename looks like a removal plus an addition.",
+      "interviewerSignal": "Understand resolution."
+    },
+    {
+      "title": "Treating a registry check as proof of meaning",
+      "explanation": "A unit change from currency units to cents passes every type check.",
+      "interviewerSignal": "Semantics matter."
+    },
+    {
+      "title": "Setting compatibility to none to get unblocked",
+      "explanation": "Breaking changes then reach consumers with no warning.",
+      "interviewerSignal": "Fix the change instead."
+    }
+  ],
+  "animations": [
+    {
+      "id": "schema-compat",
+      "title": "Who can read whom",
+      "teaches": "Compatibility depends on the change, the direction and the presence of defaults.",
+      "controls": [
+        "Choose a change: add, remove or rename a field",
+        "Toggle: default value present",
+        "Choose compatibility mode"
+      ],
+      "frames": [
+        "Version 1 and version 2 schemas sit side by side.",
+        "A new reader reads old data.",
+        "An old reader reads new data.",
+        "The registry accepts or rejects the change under the chosen mode."
+      ],
+      "takeaway": "Defaults make most additions and removals safe.",
+      "reducedMotion": "A table of changes against readability in each direction."
+    }
+  ],
+  "furtherReading": [
+    {
+      "title": "Apache Avro specification",
+      "url": "https://avro.apache.org/docs/1.12.0/specification/",
+      "sourceId": "src.avro-spec"
+    },
+    {
+      "title": "Protocol Buffers language guide",
+      "url": "https://protobuf.dev/programming-guides/proto3/",
+      "sourceId": "src.protobuf-guide"
+    },
+    {
+      "title": "Confluent: schema evolution and compatibility",
+      "url": "https://docs.confluent.io/platform/current/schema-registry/fundamentals/schema-evolution.html",
+      "sourceId": "src.confluent-schema-evolution"
+    }
+  ],
+  "versionNotes": [
+    {
+      "tool": "Apache Avro",
+      "version": "1.12.0",
+      "checkedAt": "2026-11-30",
+      "note": "Schema resolution matches record fields by name and uses the reader's default when the writer lacks a field"
+    },
+    {
+      "tool": "Confluent Platform",
+      "version": "8.4 documentation",
+      "checkedAt": "2026-11-30",
+      "note": "The default compatibility type is BACKWARD, checked against the latest version"
+    }
+  ],
+  "needsReview": [
+    {
+      "claim": "Protocol Buffers wire-safety details for particular type changes",
+      "reason": "Taken from a summary of the updating section and not verified line by line",
+      "raisedAt": "2026-11-30"
+    }
+  ],
+  "sources": [
+    "src.avro-spec",
+    "src.protobuf-guide",
+    "src.confluent-schema-evolution"
+  ],
+  "lastReviewedAt": "2026-11-30"
+}

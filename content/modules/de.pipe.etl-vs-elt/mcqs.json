@@ -1,0 +1,337 @@
+[
+  {
+    "id": "de.pipe.etl-vs-elt.q01",
+    "moduleId": "de.pipe.etl-vs-elt",
+    "type": "single",
+    "stem": "In ELT, where does transformation mainly happen?",
+    "options": [
+      {
+        "id": "a",
+        "text": "In the dashboard when a user opens it",
+        "isCorrect": false,
+        "explanation": "Reporting tools are not the transformation layer."
+      },
+      {
+        "id": "b",
+        "text": "In a separate engine before loading",
+        "isCorrect": false,
+        "explanation": "That order describes ETL."
+      },
+      {
+        "id": "c",
+        "text": "In the source application before extraction",
+        "isCorrect": false,
+        "explanation": "The source is left as it is."
+      },
+      {
+        "id": "d",
+        "text": "Inside the destination, after the data have been loaded",
+        "isCorrect": true,
+        "explanation": "The destination does the shaping."
+      }
+    ],
+    "explanation": "Load first, transform in place.",
+    "difficulty": 1,
+    "tags": [
+      "definition"
+    ],
+    "estimatedSeconds": 40,
+    "sourceRefs": [
+      "src.dbt-structure",
+      "src.databricks-medallion"
+    ]
+  },
+  {
+    "id": "de.pipe.etl-vs-elt.q02",
+    "moduleId": "de.pipe.etl-vs-elt",
+    "type": "single",
+    "stem": "What does keeping raw data most directly allow?",
+    "options": [
+      {
+        "id": "a",
+        "text": "Rebuilding downstream tables after a rule is corrected",
+        "isCorrect": true,
+        "explanation": "History can be reprocessed."
+      },
+      {
+        "id": "b",
+        "text": "Guaranteeing the source data were correct",
+        "isCorrect": false,
+        "explanation": "Raw means as received, errors included."
+      },
+      {
+        "id": "c",
+        "text": "Skipping access controls on sensitive fields",
+        "isCorrect": false,
+        "explanation": "Raw data need protection too."
+      },
+      {
+        "id": "d",
+        "text": "Avoiding any storage cost",
+        "isCorrect": false,
+        "explanation": "It adds storage."
+      }
+    ],
+    "explanation": "Rebuild from the record.",
+    "difficulty": 2,
+    "tags": [
+      "raw"
+    ],
+    "estimatedSeconds": 60,
+    "sourceRefs": [
+      "src.dbt-structure",
+      "src.databricks-medallion"
+    ]
+  },
+  {
+    "id": "de.pipe.etl-vs-elt.q03",
+    "moduleId": "de.pipe.etl-vs-elt",
+    "type": "single",
+    "stem": "When is transforming **before** loading clearly justified?",
+    "options": [
+      {
+        "id": "a",
+        "text": "A policy forbids a sensitive field from entering the destination",
+        "isCorrect": true,
+        "explanation": "It must be removed or tokenized first."
+      },
+      {
+        "id": "b",
+        "text": "Analysts prefer shorter column names",
+        "isCorrect": false,
+        "explanation": "Renaming can happen after loading."
+      },
+      {
+        "id": "c",
+        "text": "A report needs a daily total",
+        "isCorrect": false,
+        "explanation": "Aggregation can run in the destination."
+      },
+      {
+        "id": "d",
+        "text": "The team uses version control",
+        "isCorrect": false,
+        "explanation": "Both approaches can."
+      }
+    ],
+    "explanation": "Constraints on arrival.",
+    "difficulty": 3,
+    "tags": [
+      "judgment"
+    ],
+    "estimatedSeconds": 75,
+    "sourceRefs": [
+      "src.dbt-structure",
+      "src.databricks-medallion"
+    ]
+  },
+  {
+    "id": "de.pipe.etl-vs-elt.q04",
+    "moduleId": "de.pipe.etl-vs-elt",
+    "type": "ordering",
+    "stem": "Order the medallion layers from raw to business-ready.",
+    "options": [
+      {
+        "id": "a",
+        "text": "Silver",
+        "isCorrect": true,
+        "explanation": "Cleaned and validated."
+      },
+      {
+        "id": "b",
+        "text": "Bronze",
+        "isCorrect": true,
+        "explanation": "As received."
+      },
+      {
+        "id": "c",
+        "text": "Gold",
+        "isCorrect": true,
+        "explanation": "Shaped for business use."
+      }
+    ],
+    "correctOrder": [
+      "b",
+      "a",
+      "c"
+    ],
+    "explanation": "Bronze, silver, gold.",
+    "difficulty": 1,
+    "tags": [
+      "layers"
+    ],
+    "estimatedSeconds": 60,
+    "sourceRefs": [
+      "src.dbt-structure",
+      "src.databricks-medallion"
+    ]
+  },
+  {
+    "id": "de.pipe.etl-vs-elt.q05",
+    "moduleId": "de.pipe.etl-vs-elt",
+    "type": "single",
+    "stem": "What belongs in a staging model?",
+    "options": [
+      {
+        "id": "a",
+        "text": "The password used by the extractor",
+        "isCorrect": false,
+        "explanation": "Secrets are stored separately."
+      },
+      {
+        "id": "b",
+        "text": "A dashboard's visual layout",
+        "isCorrect": false,
+        "explanation": "Not a data model concern."
+      },
+      {
+        "id": "c",
+        "text": "The company revenue definition across five sources",
+        "isCorrect": false,
+        "explanation": "That belongs further downstream."
+      },
+      {
+        "id": "d",
+        "text": "Renaming and type casting of one source table",
+        "isCorrect": true,
+        "explanation": "Light, source-shaped cleanup."
+      }
+    ],
+    "explanation": "Tidy each source.",
+    "difficulty": 2,
+    "tags": [
+      "staging"
+    ],
+    "estimatedSeconds": 60,
+    "sourceRefs": [
+      "src.dbt-structure",
+      "src.databricks-medallion"
+    ]
+  },
+  {
+    "id": "de.pipe.etl-vs-elt.q06",
+    "moduleId": "de.pipe.etl-vs-elt",
+    "type": "single",
+    "stem": "A transformation keeps 3 million of 20 million rows. What share does it remove?",
+    "options": [
+      {
+        "id": "a",
+        "text": "67%",
+        "isCorrect": false,
+        "explanation": "Computed from the wrong ratio."
+      },
+      {
+        "id": "b",
+        "text": "15%",
+        "isCorrect": false,
+        "explanation": "That is the share kept."
+      },
+      {
+        "id": "c",
+        "text": "85%",
+        "isCorrect": true,
+        "explanation": "1 − 3/20."
+      },
+      {
+        "id": "d",
+        "text": "17%",
+        "isCorrect": false,
+        "explanation": "This is not the removed fraction."
+      }
+    ],
+    "explanation": "One minus output over input.",
+    "difficulty": 2,
+    "tags": [
+      "calculation"
+    ],
+    "estimatedSeconds": 60,
+    "sourceRefs": [
+      "src.dbt-structure",
+      "src.databricks-medallion"
+    ]
+  },
+  {
+    "id": "de.pipe.etl-vs-elt.q07",
+    "moduleId": "de.pipe.etl-vs-elt",
+    "type": "multi",
+    "stem": "Which are real risks of an ELT approach without discipline?",
+    "options": [
+      {
+        "id": "a",
+        "text": "Sensitive raw data become widely readable",
+        "isCorrect": true,
+        "explanation": "Raw storage needs access control."
+      },
+      {
+        "id": "b",
+        "text": "The destination can no longer run SQL",
+        "isCorrect": false,
+        "explanation": "Loading raw data does not remove that."
+      },
+      {
+        "id": "c",
+        "text": "Source systems lose their records",
+        "isCorrect": false,
+        "explanation": "Extraction does not delete them."
+      },
+      {
+        "id": "d",
+        "text": "Several models define the same measure differently",
+        "isCorrect": true,
+        "explanation": "Logic spreads and drifts."
+      }
+    ],
+    "explanation": "Govern layers and access.",
+    "difficulty": 3,
+    "tags": [
+      "elt"
+    ],
+    "estimatedSeconds": 90,
+    "sourceRefs": [
+      "src.dbt-structure",
+      "src.databricks-medallion"
+    ]
+  },
+  {
+    "id": "de.pipe.etl-vs-elt.q08",
+    "moduleId": "de.pipe.etl-vs-elt",
+    "type": "single",
+    "stem": "Two gold tables report different net revenue. Both clean refunds in their own code. What is the best repair?",
+    "options": [
+      {
+        "id": "a",
+        "text": "Define the refund rule once in a shared upstream model and build both from it",
+        "isCorrect": true,
+        "explanation": "One home for the rule."
+      },
+      {
+        "id": "b",
+        "text": "Delete the older table without checking consumers",
+        "isCorrect": false,
+        "explanation": "It may break users and fixes no rule."
+      },
+      {
+        "id": "c",
+        "text": "Ask each team to keep its own rule and label the pages",
+        "isCorrect": false,
+        "explanation": "The conflict remains."
+      },
+      {
+        "id": "d",
+        "text": "Average the two figures in the report",
+        "isCorrect": false,
+        "explanation": "This hides the disagreement."
+      }
+    ],
+    "explanation": "Apply each rule in one place.",
+    "difficulty": 4,
+    "tags": [
+      "debugging"
+    ],
+    "estimatedSeconds": 90,
+    "sourceRefs": [
+      "src.dbt-structure",
+      "src.databricks-medallion"
+    ]
+  }
+]

@@ -1,0 +1,263 @@
+{
+  "moduleId": "fnd.data.normalization",
+  "status": "drafted",
+  "definitions": [
+    {
+      "term": "Functional dependency",
+      "definition": "A rule that rows agreeing on some attributes must agree on others.",
+      "plain": "Knowing this tells you that.",
+      "related": [
+        "determinant"
+      ]
+    },
+    {
+      "term": "Update anomaly",
+      "definition": "Inconsistency arising when a repeated fact is changed in only some places.",
+      "plain": "Half the copies updated.",
+      "related": [
+        "redundancy"
+      ]
+    },
+    {
+      "term": "Insert anomaly",
+      "definition": "Inability to record a fact without also recording an unrelated one.",
+      "plain": "Cannot add a course without a student.",
+      "related": [
+        "design"
+      ]
+    },
+    {
+      "term": "Delete anomaly",
+      "definition": "Losing a fact unintentionally when removing another.",
+      "plain": "Deleting the last enrolment loses the course.",
+      "related": [
+        "design"
+      ]
+    },
+    {
+      "term": "First normal form",
+      "definition": "Each attribute holds a single value and rows are identifiable.",
+      "plain": "No lists in a cell.",
+      "related": [
+        "atomic"
+      ]
+    },
+    {
+      "term": "Second normal form",
+      "definition": "First normal form with no non-key attribute depending on only part of a composite key.",
+      "plain": "Whole key.",
+      "related": [
+        "partial dependency"
+      ]
+    },
+    {
+      "term": "Third normal form",
+      "definition": "Second normal form with no non-key attribute depending on another non-key attribute.",
+      "plain": "Nothing but the key.",
+      "related": [
+        "transitive dependency"
+      ]
+    },
+    {
+      "term": "Boyce-Codd normal form",
+      "definition": "Every determinant of a nontrivial dependency is a candidate key.",
+      "plain": "Every arrow starts at a key.",
+      "related": [
+        "BCNF"
+      ]
+    },
+    {
+      "term": "Denormalization",
+      "definition": "Deliberately adding redundancy to speed or simplify reading.",
+      "plain": "Copy to avoid joins.",
+      "related": [
+        "star schema"
+      ]
+    }
+  ],
+  "formulas": [
+    {
+      "name": "Functional dependency notation",
+      "latex": "X \\rightarrow Y",
+      "symbols": [
+        {
+          "symbol": "X",
+          "meaning": "determinant attributes"
+        },
+        {
+          "symbol": "Y",
+          "meaning": "attributes determined by X"
+        }
+      ],
+      "intuition": "Equal X forces equal Y."
+    },
+    {
+      "name": "Lossless decomposition",
+      "latex": "R = \\pi_{R_1}(R) \\bowtie \\pi_{R_2}(R)",
+      "symbols": [
+        {
+          "symbol": "R_1, R_2",
+          "meaning": "the new attribute sets"
+        }
+      ],
+      "intuition": "Joining the parts must give back exactly the original."
+    }
+  ],
+  "comparisons": [
+    {
+      "title": "Normal forms",
+      "dimensions": [
+        "Removes",
+        "Test"
+      ],
+      "items": [
+        {
+          "name": "1NF",
+          "values": [
+            "Repeating groups and lists",
+            "One value per cell"
+          ]
+        },
+        {
+          "name": "2NF",
+          "values": [
+            "Partial dependencies",
+            "Non-key attributes need the whole key"
+          ]
+        },
+        {
+          "name": "3NF",
+          "values": [
+            "Transitive dependencies",
+            "Non-key attributes depend only on keys"
+          ]
+        },
+        {
+          "name": "BCNF",
+          "values": [
+            "Remaining dependencies on non-keys",
+            "Every determinant is a key"
+          ]
+        }
+      ],
+      "verdict": "Third normal form is the usual target for transactional design."
+    },
+    {
+      "title": "Normalized and denormalized designs",
+      "dimensions": [
+        "Writes",
+        "Reads",
+        "Risk"
+      ],
+      "items": [
+        {
+          "name": "Normalized",
+          "values": [
+            "Simple and consistent",
+            "More joins",
+            "Complex queries"
+          ]
+        },
+        {
+          "name": "Denormalized",
+          "values": [
+            "Repeated work",
+            "Fewer joins",
+            "Inconsistency"
+          ]
+        }
+      ],
+      "verdict": "Normalize where data are written; denormalize deliberately where they are read."
+    }
+  ],
+  "workedExamples": [
+    {
+      "title": "Finding dependencies",
+      "problem": "A table enrolment(student, course, instructor, room) has course determining instructor, and instructor determining room. The key is student and course. Which normal form fails first?",
+      "solution": "Instructor depends on **part** of the key (course), so **2NF** fails. Splitting out course(course, instructor) leaves instructor determining room, a transitive dependency, fixed for 3NF by instructor(instructor, room)."
+    },
+    {
+      "title": "The cost of an anomaly",
+      "problem": "A customer's city is repeated on 240 order rows and an update changes 230 of them. What is wrong?",
+      "solution": "**Ten rows** disagree with the rest: an update anomaly. Storing the city once in a customer table makes one change sufficient."
+    },
+    {
+      "title": "A lossy split",
+      "problem": "Splitting (employee, project, location) into (employee, location) and (project, location) and rejoining yields extra rows. Why?",
+      "solution": "Location determines neither employee nor project, so the join pairs every employee at a location with every project there. A split is lossless only if the shared attributes form a **key** of one side."
+    }
+  ],
+  "pitfalls": [
+    {
+      "title": "Normalizing without knowing the business rules",
+      "explanation": "Dependencies come from meaning, not from sample rows.",
+      "interviewerSignal": "Asks about rules."
+    },
+    {
+      "title": "Splitting until queries need ten joins for nothing",
+      "explanation": "Cost without benefit.",
+      "interviewerSignal": "Pragmatism."
+    },
+    {
+      "title": "Denormalizing without a plan to keep copies consistent",
+      "explanation": "Errors accumulate.",
+      "interviewerSignal": "Maintenance."
+    },
+    {
+      "title": "Treating a list in a text column as one value",
+      "explanation": "Searching and constraints fail.",
+      "interviewerSignal": "Atomicity."
+    }
+  ],
+  "animations": [
+    {
+      "id": "normalization-split",
+      "title": "One table becomes several",
+      "teaches": "Moving dependent facts to their own tables removes repetition and anomalies.",
+      "controls": [
+        "Button: next normal form",
+        "Button: update a repeated value",
+        "Toggle: show dependencies"
+      ],
+      "frames": [
+        "A wide table with repeated facts.",
+        "Dependencies are marked.",
+        "Dependent columns move to new tables.",
+        "An update now changes one row."
+      ],
+      "takeaway": "Store each fact once.",
+      "reducedMotion": "The tables at each stage."
+    }
+  ],
+  "furtherReading": [
+    {
+      "title": "PostgreSQL: constraints",
+      "url": "https://www.postgresql.org/docs/current/ddl-constraints.html",
+      "sourceId": "src.postgres-constraints"
+    },
+    {
+      "title": "Kimball Group: dimensional design",
+      "url": "https://www.kimballgroup.com/data-warehouse-business-intelligence-resources/kimball-techniques/dimensional-modeling-techniques/four-4-step-design-process/",
+      "sourceId": "src.kimball-4step"
+    },
+    {
+      "title": "OpenIntro Statistics",
+      "url": "https://www.openintro.org/book/os/",
+      "sourceId": "src.openintro-stats"
+    }
+  ],
+  "versionNotes": [],
+  "needsReview": [
+    {
+      "claim": "Normal form definitions and decomposition theory",
+      "reason": "Classical database theory; no page presenting normalization was opened",
+      "raisedAt": "2026-11-30"
+    }
+  ],
+  "sources": [
+    "src.postgres-constraints",
+    "src.kimball-4step",
+    "src.openintro-stats"
+  ],
+  "lastReviewedAt": "2026-11-30"
+}

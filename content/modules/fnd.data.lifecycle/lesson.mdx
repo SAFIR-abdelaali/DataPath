@@ -1,0 +1,153 @@
+---
+moduleId: fnd.data.lifecycle
+title: The Data Lifecycle
+readingMinutes: 26
+updatedAt: "2026-11-30"
+---
+
+## The journey of one click
+
+A visitor taps "buy". A week later a manager looks at a chart of weekly revenue. Between those moments the record of the tap
+was created, transported, stored, cleaned, combined with other records, aggregated and displayed. Any of those steps can
+delay it, lose it or change its meaning. The **data lifecycle** is the map of that journey, and knowing it is the quickest
+way to understand why numbers disagree.
+
+## Generation
+
+Data begin when something happens: a person acts, a sensor measures, a system changes state. Applications record it as rows in
+a database, lines in a log or events sent to a stream. The decisions made here are the hardest to repair later. Which events
+are recorded, with which fields, at what moment, in which time zone and with what identifier? An event that was never sent
+cannot be reconstructed. A field whose meaning changes silently contaminates every historical comparison.
+
+The people who own generation are usually application developers, who may not know who depends on their events. Agreeing on a
+written definition, often called a **data contract**, makes that dependency visible.
+
+## Ingestion
+
+**Ingestion** moves data from sources into a place where they can be processed. It may copy a database nightly, read new rows
+every few minutes, subscribe to a stream of changes or accept files from partners. Two choices dominate. **Batch** ingestion
+moves accumulated data on a schedule; it is simple and cheap and the data are as old as the schedule. **Streaming** ingestion
+delivers records within seconds and requires continuously running infrastructure. Typical failures are duplicates when a step
+is retried, gaps when it silently skips, and late arrivals from devices that were offline.
+
+## Storage
+
+Ingested data need a durable home. Operational databases serve applications. Analytical **warehouses** are organized for
+large queries. **Data lakes** keep files of many formats cheaply in object storage, and **lakehouse** designs add table
+features on top of them. Storage decisions include format, partitioning, retention, access control and cost. Keeping the raw
+data unchanged makes it possible to rebuild everything downstream when logic turns out to be wrong.
+
+## Transformation
+
+Raw data are rarely usable as they are. **Transformation** cleans values, standardizes types, removes duplicates, joins sources
+and computes the quantities people care about. A common layered approach keeps raw data first, then a cleaned and validated
+layer, then business-level tables; Databricks calls these bronze, silver and gold, and dbt's guidance describes staging,
+intermediate and mart layers. The principle in both is to apply each rule in one place, so that two reports cannot define
+"active customer" differently.
+
+This is where most meaning is created, and where most subtle errors enter: a join that multiplies rows, a filter that excludes
+a region, a currency not converted.
+
+## Serving
+
+Prepared data are **served** to people and programs: dashboards, reports, spreadsheets, model features, application interfaces
+and exports to partners. Each consumer has different needs for freshness, speed and history. Serving includes the definitions
+shown beside the numbers, because a figure without its definition invites each reader to supply their own.
+
+## Use and feedback
+
+The purpose is a **decision** or an action: restock a shelf, change a price, alert an investigator. Use reveals problems that no
+pipeline test can, such as a number that contradicts what staff observe. A path for reporting such doubts, with someone
+responsible for answering, closes the loop. Actions then generate new data, and the cycle continues.
+
+<Animation id="lifecycle-flow" />
+
+## Delay adds up
+
+Each stage takes time, and waiting for the next scheduled run often takes more than the work itself. The first worked example
+shows a worst case of 115 minutes from an event to its appearance, although the longest single job runs for 15. To make data
+fresher, look first at the schedules and dependencies, not only at the speed of individual jobs.
+
+## Losses add up
+
+The second worked example keeps 99%, 98% and 97% of records at three stages and ends with 94%. No stage looks alarming and the
+total error is large. Measure completeness end to end, for example by comparing counts and totals in the final tables with the
+source, and investigate gaps stage by stage.
+
+## Cross-cutting concerns
+
+Some responsibilities span every stage. **Quality** checks test that data are complete, valid and consistent. **Lineage** records
+where each table came from, so that the effect of a change can be traced. **Security** limits who may see what. **Privacy** and
+retention rules require that personal data be collected for a stated purpose, kept no longer than needed and deletable from
+every copy. **Cost** accumulates in storage and computation and needs an owner. **Documentation** and a catalogue help people
+find data and understand them.
+
+## Who does what
+
+Roles differ between organizations. Application teams generate. Data engineers build ingestion, storage and much of the
+transformation, and keep it reliable. Analytics engineers and analysts define business tables and reports. Data scientists use
+data for analysis and models. A named **owner** for each important data set matters more than the title: someone who answers
+when it breaks and decides what its fields mean.
+
+## Walking through a number
+
+To explain a dashboard figure, trace it backward. Which query produced the chart? Which table does it read, and how was that
+table built? Which cleaned sources feed it? When were they last loaded? Which application created the original records, under
+which definition? Each question names a place where an error could hide. Teams that can answer them in minutes resolve disputes
+quickly; teams that cannot argue about numbers.
+
+## Designing for change
+
+Sources add fields, rename them and change meanings. Build ingestion to tolerate additions, to detect removals and type changes
+loudly and to keep raw records so that history can be reprocessed. Tell downstream users before definitions change, and version
+important data sets.
+
+## One record, followed closely
+
+Follow an order for a pair of shoes. The application writes a row to its database with an order number, a customer, an amount
+and a status of "placed". It also emits an event to a stream. Overnight a batch job copies changed rows into the raw layer of a
+warehouse; the event stream lands there within seconds. A cleaning step removes test accounts, converts the amount to a
+common currency and keeps the latest status for each order. A transformation joins orders to customers and products and builds a
+daily table of revenue by country. A dashboard reads that table and a data science feature job reads the cleaned orders.
+
+Now introduce ordinary trouble. The payment fails and the status changes to "cancelled" after the nightly copy: yesterday's
+report counted it as revenue, and today's corrects it, so the same date shows different totals on different days. The
+application is updated to send the amount in cents: every downstream figure grows a hundredfold unless a range check stops the
+load. The batch job is retried after a crash and loads rows twice: totals inflate unless the load is safe to repeat. Each problem
+has a natural place to be prevented, and each is far cheaper to prevent there than to explain at the dashboard.
+
+## Questions for each stage
+
+For **generation**: who owns the definition, and how will we hear of changes? For **ingestion**: how do we know nothing was lost
+or repeated? For **storage**: how long is it kept, who can read it and what does it cost? For **transformation**: where is each rule
+written once, and how is it tested? For **serving**: how fresh must it be, and does the consumer know the definition? For **use**:
+who acts on it, and how do they report doubts? A design review that walks these questions finds most gaps before they become
+incidents.
+
+## Batch, streaming or both
+
+Many platforms run both paths: a fast stream for operational needs and a batch load that is complete and corrected later. Two paths
+mean two implementations of the same rules, which tend to diverge. Where possible, share definitions, or compute one path from the
+same stored changes as the other, and compare their results routinely. Start with batch unless a decision genuinely needs data
+sooner, since the cheapest system that meets the need is the one that will be maintained well.
+
+## Retiring data
+
+The lifecycle ends too. Data that nobody uses still cost storage and carry risk. Set retention periods by type, delete or archive on
+schedule, include derived copies and backups in the plan and check for downstream users before removing a source. Recording why each
+data set exists makes that decision possible years later, when the people who created it have moved on.
+
+## What an interviewer is listening for
+
+*"Walk me through how a click becomes a dashboard number."* Describe generation, ingestion, storage, transformation, serving and
+use, naming delays, failure modes and checks at each.
+
+*"Where do errors creep in?"* At every handoff, most often through definitions, duplicates, joins and late data.
+
+## Summary
+
+- Data are generated, ingested, stored, transformed, served and used.
+- Early decisions about events and meaning are the hardest to repair.
+- Delays and losses accumulate across stages.
+- Quality, lineage, security, privacy and cost span the whole path.
+- Name owners and be able to trace any number to its origin.

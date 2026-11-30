@@ -1,0 +1,156 @@
+---
+moduleId: de.pipe.serialization-schemas
+title: Serialization and Schema Evolution
+readingMinutes: 28
+updatedAt: "2026-11-30"
+---
+
+## Data outlive programs
+
+A producer writes an event today. A consumer reads it a second later, another next month after a deployment, and a backfill reads it
+next year. Over that time the program that wrote it changes. **Serialization** turns records into bytes and back, and **schema
+evolution** is the discipline of changing their structure without breaking whoever must still read them. Most pipeline outages blamed on
+"bad data" are really unannounced structural or semantic changes.
+
+## Why schemas
+
+Text such as JSON travels with field names and no enforced structure. A schema declares fields, types and defaults ahead of time. It
+catches mistakes where data are produced, lets code be generated, allows a compact binary encoding and serves as documentation. The cost
+is a step of agreement before sending data, which is usually worth paying.
+
+## Avro
+
+**Avro** schemas are written in JSON. Encoded records contain values but not names or type tags, so the reader needs the schema that was
+used for writing, the **writer's schema**, which a data file includes. The reader also states the **reader's schema**, what it expects,
+and the library reconciles the two.
+
+The rules are worth knowing. Record fields are matched **by name**, so order may differ. A field present in the data but not in the
+reader's schema is ignored. A field the reader expects but the data lack takes the reader's **default**; without a default, reading
+fails. Certain types may be promoted, such as an integer read as a long, float or double. The second worked example shows the size
+benefit: 33 bytes of text become 11 bytes of values.
+
+## Protocol Buffers
+
+**Protocol Buffers** define messages in which every field has a **number**. The number, not the name, identifies the field in encoded
+form. Readers skip numbers they do not recognize. The cardinal rule is never to change or **reuse** a field number: bytes written
+under the old meaning would be read as the new one. When a field is removed, mark its number, and ideally its name, as **reserved** so
+that the compiler refuses to assign it again.
+
+Changing a field's type is safe only for particular pairs; consult the language guide before doing it, and prefer adding a new field and
+retiring the old.
+
+## Compatibility directions
+
+Describe a change by asking who can read what.
+
+- **Backward** compatible: a reader on the **new** schema can read data written with the **old**.
+- **Forward** compatible: a reader on the **old** schema can read data written with the **new**.
+- **Full** compatible: both.
+
+<Animation id="schema-compat" />
+
+In Avro terms, adding a field with a default and removing a field that had one are safe in both directions. Adding a field **without** a
+default breaks new readers on old data, as in the first worked example. Removing a field without a default breaks old readers on new data.
+
+## Order of deployment
+
+The compatibility mode dictates a rollout order. Under backward compatibility, upgrade **consumers first**, because they must be able to
+read both kinds of data before new data appear. Under forward compatibility, upgrade **producers first**, since old consumers can cope.
+Full compatibility lets either side go first, which matters when teams deploy independently or when consumers cannot be listed.
+
+## The schema registry
+
+A **schema registry** stores the versions of each schema, typically per stream or subject, and checks a proposed new version against a
+configured rule before accepting it. Producers register or look up a schema and send a short identifier with each message; consumers use
+it to fetch the writer's schema. Confluent's registry offers backward, forward, full and none, with a default of backward.
+
+Each mode also has a **transitive** variant. A non-transitive check compares only with the latest earlier version. That can let a series
+of individually acceptable changes break the ability to read much older data. If data are retained and replayed, check against all
+versions.
+
+The mode "none" switches protection off. Using it to get a failing build through moves the failure into consumers, where it costs more.
+
+## Making a breaking change
+
+Sometimes a change cannot be compatible, such as splitting a field or changing its meaning. Introduce it **alongside** the old one: add
+new fields, or publish a new stream or version. Produce both for a while, migrate consumers one by one, confirm that the old form has no
+readers and then retire it. This "expand, migrate, contract" sequence turns one risky switch into reversible steps.
+
+## What a registry cannot see
+
+A check of structure knows nothing about **meaning**. If a producer starts sending amounts in cents instead of euros under the same
+integer field, every check passes and every total is wrong. Status codes gain new values, timestamps change zone, a field that was always
+filled becomes mostly empty. Protect meaning with documented definitions, a new field when meaning changes, tests on value ranges and
+categories, and a data contract naming the owner.
+
+## The producer adds a required field
+
+A classic scenario: a producer adds a field and calls it required. For consumers on the old schema, an extra field is usually ignored.
+The trouble is for consumers on the new schema reading **old** messages, which lack the field and offer no default, and for any system
+that stores history. The remedy is to give the field a default or make it optional, agree what the default means, and only later tighten
+requirements in application checks once old data have expired. Ask also whether "unknown" is acceptable to the business.
+
+## Testing changes
+
+Keep schemas in version control and check compatibility automatically in the build, before deployment. Keep sample records from old
+versions and verify that new readers decode them to the expected values, including defaults. Test the other direction when old consumers
+exist. Decide what a consumer does with a message it cannot decode: stop, or divert it to a dead-letter location with the reason and
+alert the owner. Silently skipping it hides loss.
+
+## Choosing a format
+
+Avro is common where data are stored with their schemas and consumed by data tools. Protocol Buffers is common for service communication
+with generated code. Both support careful evolution; neither removes the need for it. Consider what your platform and consumers support,
+and use one convention consistently.
+
+## A change, followed through
+
+A topic carries order events with an identifier and an amount. The team wants to add the currency. Existing messages have none, because
+the shop only sold in euros. Version 2 adds a currency field with the default "EUR". A consumer on version 2 reading an old message fills
+in euros, which is true. A consumer on version 1 reading a new message ignores the field, which is **not** necessarily safe: once orders
+in other currencies arrive, that old consumer will add dollars to euros without complaint.
+
+The structure is fully compatible and the business meaning is not. The correct plan upgrades every consumer that sums amounts, confirms
+that they handle currency and only then allows producers to send anything but euros. This is the point to raise in an interview: the
+compatibility mode answers whether bytes can be decoded, and a person must still ask whether the decoded values will be used correctly.
+
+## Defaults are claims
+
+A default is the value a reader will believe when none was written. "EUR" above is a historical fact. A default of zero for a discount may
+also be true. A default of zero for an age, or an empty string for a country, invents data that look real in aggregates. Prefer an explicit
+null when the value is genuinely unknown and make consumers decide how to treat it.
+
+## Enumerations and new values
+
+Adding a value to a fixed list, such as a new order status, deserves the same care. Old readers may fail to decode it, map it to a fallback
+or silently drop the record, depending on the format and the code. Plan an explicit "unknown" handling from the first version and monitor
+how often it occurs.
+
+## Streams, files and tables
+
+The same ideas reach beyond messaging. Files written over several years carry several schema versions, and the reader that scans them all
+must reconcile them. Warehouse tables face the change when a column is added or retyped, where history may need a backfill. In each place,
+write down which versions must remain readable and for how long. That statement determines the compatibility mode more reliably than habit
+does, and it tells you when an old field can finally be retired.
+
+## Ownership
+
+A schema is an interface between teams. Name its owner, require review from known consumers for risky changes and publish notices of
+deprecation with a date. Automated checks stop obvious breakage, while a short conversation prevents the rest.
+
+## What an interviewer is listening for
+
+*"A producer added a required field."* Determine the compatibility direction, point out the missing default, propose an optional field
+with a default and the deployment order.
+
+*"What is a schema registry for?"* Versioned schemas and automated compatibility checks before breaking changes ship.
+
+*"Backward or forward?"* Who reads whose data, and who upgrades first.
+
+## Summary
+
+- Schemas make structure explicit; evolution keeps old and new working together.
+- Avro matches by name and relies on defaults; Protocol Buffers identifies fields by number.
+- Backward means new reads old; forward means old reads new.
+- Registries enforce structural rules, transitively if history matters.
+- Meaning needs contracts and data checks.

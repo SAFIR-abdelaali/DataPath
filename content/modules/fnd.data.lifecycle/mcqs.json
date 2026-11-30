@@ -1,0 +1,346 @@
+[
+  {
+    "id": "fnd.data.lifecycle.q01",
+    "moduleId": "fnd.data.lifecycle",
+    "type": "ordering",
+    "stem": "Order the broad stages of the data lifecycle.",
+    "options": [
+      {
+        "id": "a",
+        "text": "Serving and use",
+        "isCorrect": true,
+        "explanation": "They inform decisions."
+      },
+      {
+        "id": "b",
+        "text": "Generation",
+        "isCorrect": true,
+        "explanation": "Data are created."
+      },
+      {
+        "id": "c",
+        "text": "Transformation",
+        "isCorrect": true,
+        "explanation": "They are cleaned and shaped."
+      },
+      {
+        "id": "d",
+        "text": "Ingestion",
+        "isCorrect": true,
+        "explanation": "They are brought in."
+      }
+    ],
+    "correctOrder": [
+      "b",
+      "d",
+      "c",
+      "a"
+    ],
+    "explanation": "Create, ingest, transform, serve.",
+    "difficulty": 1,
+    "tags": [
+      "stages"
+    ],
+    "estimatedSeconds": 60,
+    "sourceRefs": [
+      "src.google-mlops",
+      "src.databricks-medallion"
+    ]
+  },
+  {
+    "id": "fnd.data.lifecycle.q02",
+    "moduleId": "fnd.data.lifecycle",
+    "type": "single",
+    "stem": "Stages add 20, 5 and 15 minutes in sequence. What is the end-to-end delay?",
+    "options": [
+      {
+        "id": "a",
+        "text": "40 minutes",
+        "isCorrect": true,
+        "explanation": "They add."
+      },
+      {
+        "id": "b",
+        "text": "15 minutes",
+        "isCorrect": false,
+        "explanation": "Only the last."
+      },
+      {
+        "id": "c",
+        "text": "20 minutes",
+        "isCorrect": false,
+        "explanation": "Only the largest."
+      },
+      {
+        "id": "d",
+        "text": "1,500 minutes",
+        "isCorrect": false,
+        "explanation": "Multiplied by mistake."
+      }
+    ],
+    "explanation": "Sum the stages.",
+    "difficulty": 2,
+    "tags": [
+      "freshness",
+      "calculation"
+    ],
+    "estimatedSeconds": 60,
+    "sourceRefs": [
+      "src.google-mlops",
+      "src.databricks-medallion"
+    ]
+  },
+  {
+    "id": "fnd.data.lifecycle.q03",
+    "moduleId": "fnd.data.lifecycle",
+    "type": "single",
+    "stem": "Two stages each keep 90% of records. What share survives both?",
+    "options": [
+      {
+        "id": "a",
+        "text": "90%",
+        "isCorrect": false,
+        "explanation": "Losses compound."
+      },
+      {
+        "id": "b",
+        "text": "80%",
+        "isCorrect": false,
+        "explanation": "Subtracting 10 twice approximates but is not exact."
+      },
+      {
+        "id": "c",
+        "text": "99%",
+        "isCorrect": false,
+        "explanation": "Not possible."
+      },
+      {
+        "id": "d",
+        "text": "81%",
+        "isCorrect": true,
+        "explanation": "0.9 × 0.9."
+      }
+    ],
+    "explanation": "Multiply.",
+    "difficulty": 3,
+    "tags": [
+      "completeness",
+      "calculation"
+    ],
+    "estimatedSeconds": 75,
+    "sourceRefs": [
+      "src.google-mlops",
+      "src.databricks-medallion"
+    ]
+  },
+  {
+    "id": "fnd.data.lifecycle.q04",
+    "moduleId": "fnd.data.lifecycle",
+    "type": "single",
+    "stem": "A mobile app stops sending an event after a release. Where should the fix be made?",
+    "options": [
+      {
+        "id": "a",
+        "text": "At the source, by the application team, with a check to catch recurrence",
+        "isCorrect": true,
+        "explanation": "Downstream patches hide the cause."
+      },
+      {
+        "id": "b",
+        "text": "In every dashboard separately",
+        "isCorrect": false,
+        "explanation": "Duplicated and incomplete."
+      },
+      {
+        "id": "c",
+        "text": "Nowhere",
+        "isCorrect": false,
+        "explanation": "Data are lost."
+      },
+      {
+        "id": "d",
+        "text": "By deleting the metric",
+        "isCorrect": false,
+        "explanation": "Avoids the problem."
+      }
+    ],
+    "explanation": "Fix where it starts.",
+    "difficulty": 2,
+    "tags": [
+      "ownership"
+    ],
+    "estimatedSeconds": 60,
+    "sourceRefs": [
+      "src.google-mlops",
+      "src.databricks-medallion"
+    ]
+  },
+  {
+    "id": "fnd.data.lifecycle.q05",
+    "moduleId": "fnd.data.lifecycle",
+    "type": "single",
+    "stem": "When is **streaming** ingestion justified?",
+    "options": [
+      {
+        "id": "a",
+        "text": "For yearly reports",
+        "isCorrect": false,
+        "explanation": "Batch suffices."
+      },
+      {
+        "id": "b",
+        "text": "Whenever data exist",
+        "isCorrect": false,
+        "explanation": "Cost and complexity rise."
+      },
+      {
+        "id": "c",
+        "text": "To avoid storing data",
+        "isCorrect": false,
+        "explanation": "Storage is still needed."
+      },
+      {
+        "id": "d",
+        "text": "When decisions need data within seconds",
+        "isCorrect": true,
+        "explanation": "Latency requirement."
+      }
+    ],
+    "explanation": "Need for speed.",
+    "difficulty": 2,
+    "tags": [
+      "streaming"
+    ],
+    "estimatedSeconds": 60,
+    "sourceRefs": [
+      "src.google-mlops",
+      "src.databricks-medallion"
+    ]
+  },
+  {
+    "id": "fnd.data.lifecycle.q06",
+    "moduleId": "fnd.data.lifecycle",
+    "type": "multi",
+    "stem": "What does **lineage** help with?",
+    "options": [
+      {
+        "id": "a",
+        "text": "Encrypting passwords",
+        "isCorrect": false,
+        "explanation": "That is a security control, not a record of origin."
+      },
+      {
+        "id": "b",
+        "text": "Explaining how a number was derived",
+        "isCorrect": true,
+        "explanation": "Traceability."
+      },
+      {
+        "id": "c",
+        "text": "Compressing files",
+        "isCorrect": false,
+        "explanation": "Unrelated."
+      },
+      {
+        "id": "d",
+        "text": "Finding which reports depend on a faulty source",
+        "isCorrect": true,
+        "explanation": "Impact analysis."
+      }
+    ],
+    "explanation": "Trace and assess impact.",
+    "difficulty": 3,
+    "tags": [
+      "lineage"
+    ],
+    "estimatedSeconds": 90,
+    "sourceRefs": [
+      "src.google-mlops",
+      "src.databricks-medallion"
+    ]
+  },
+  {
+    "id": "fnd.data.lifecycle.q07",
+    "moduleId": "fnd.data.lifecycle",
+    "type": "single",
+    "stem": "A team proposes collecting precise location \"in case it is useful\". What is the main concern?",
+    "options": [
+      {
+        "id": "a",
+        "text": "Cost, privacy risk and obligations arise without a stated purpose",
+        "isCorrect": true,
+        "explanation": "Collect with intent."
+      },
+      {
+        "id": "b",
+        "text": "It makes joins impossible",
+        "isCorrect": false,
+        "explanation": "Joining remains technically possible."
+      },
+      {
+        "id": "c",
+        "text": "Location cannot be stored",
+        "isCorrect": false,
+        "explanation": "It can."
+      },
+      {
+        "id": "d",
+        "text": "More data is always safer",
+        "isCorrect": false,
+        "explanation": "The opposite for risk."
+      }
+    ],
+    "explanation": "Purpose first.",
+    "difficulty": 3,
+    "tags": [
+      "purpose"
+    ],
+    "estimatedSeconds": 75,
+    "sourceRefs": [
+      "src.google-mlops",
+      "src.databricks-medallion"
+    ]
+  },
+  {
+    "id": "fnd.data.lifecycle.q08",
+    "moduleId": "fnd.data.lifecycle",
+    "type": "single",
+    "stem": "A dashboard number is lower than the source system's. What is a sensible method?",
+    "options": [
+      {
+        "id": "a",
+        "text": "Assume the source is wrong",
+        "isCorrect": false,
+        "explanation": "Unverified."
+      },
+      {
+        "id": "b",
+        "text": "Rebuild everything at once",
+        "isCorrect": false,
+        "explanation": "Wasteful."
+      },
+      {
+        "id": "c",
+        "text": "Add a correction factor to the dashboard",
+        "isCorrect": false,
+        "explanation": "Hides the fault."
+      },
+      {
+        "id": "d",
+        "text": "Compare record counts stage by stage to find where the loss occurs",
+        "isCorrect": true,
+        "explanation": "Localize before fixing."
+      }
+    ],
+    "explanation": "Walk the pipeline.",
+    "difficulty": 4,
+    "tags": [
+      "debugging"
+    ],
+    "estimatedSeconds": 90,
+    "sourceRefs": [
+      "src.google-mlops",
+      "src.databricks-medallion"
+    ]
+  }
+]

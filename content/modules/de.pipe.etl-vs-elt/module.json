@@ -1,0 +1,272 @@
+{
+  "moduleId": "de.pipe.etl-vs-elt",
+  "status": "drafted",
+  "definitions": [
+    {
+      "term": "ETL",
+      "definition": "Extract, transform, load: data are transformed outside the destination before being written to it.",
+      "plain": "Clean first, then store.",
+      "related": [
+        "ELT"
+      ]
+    },
+    {
+      "term": "ELT",
+      "definition": "Extract, load, transform: data are loaded close to raw and transformed inside the destination.",
+      "plain": "Store first, then shape.",
+      "related": [
+        "ETL"
+      ]
+    },
+    {
+      "term": "Staging layer",
+      "definition": "Models that give raw source tables consistent names and types with little business logic.",
+      "plain": "A tidy copy of each source.",
+      "related": [
+        "intermediate",
+        "mart"
+      ]
+    },
+    {
+      "term": "Intermediate layer",
+      "definition": "Models that combine staged data into reusable building blocks.",
+      "plain": "The steps between source and answer.",
+      "related": [
+        "staging",
+        "mart"
+      ]
+    },
+    {
+      "term": "Mart",
+      "definition": "A business-shaped table or set of tables that consumers query.",
+      "plain": "The finished product.",
+      "related": [
+        "serving"
+      ]
+    },
+    {
+      "term": "Bronze layer",
+      "definition": "Raw data kept as received, with load information, so that later layers can be rebuilt.",
+      "plain": "The original record.",
+      "related": [
+        "medallion"
+      ]
+    },
+    {
+      "term": "Silver layer",
+      "definition": "Cleaned, validated and deduplicated data that keeps detailed records.",
+      "plain": "The trustworthy detail.",
+      "related": [
+        "medallion"
+      ]
+    },
+    {
+      "term": "Gold layer",
+      "definition": "Data aggregated and modeled for specific business uses.",
+      "plain": "Ready to report.",
+      "related": [
+        "mart"
+      ]
+    }
+  ],
+  "formulas": [
+    {
+      "name": "Rows to reprocess for a changed rule",
+      "latex": "R = n_d \\, d",
+      "symbols": [
+        {
+          "symbol": "n_d",
+          "meaning": "rows arriving per day"
+        },
+        {
+          "symbol": "d",
+          "meaning": "days of history that must be rebuilt"
+        }
+      ],
+      "intuition": "Keeping raw data lets you pay this to correct history; without raw data you may be unable to correct it at all."
+    },
+    {
+      "name": "Data reduction of a step",
+      "latex": "r = 1 - \\frac{n_{out}}{n_{in}}",
+      "symbols": [
+        {
+          "symbol": "n_{in}",
+          "meaning": "rows entering the step"
+        },
+        {
+          "symbol": "n_{out}",
+          "meaning": "rows leaving it"
+        }
+      ],
+      "intuition": "Filtering early lowers the cost of everything after it, and discards what you might later want."
+    }
+  ],
+  "comparisons": [
+    {
+      "title": "ETL and ELT",
+      "dimensions": [
+        "Where transformation runs",
+        "Raw data in the destination",
+        "Changing a rule"
+      ],
+      "items": [
+        {
+          "name": "ETL",
+          "values": [
+            "In a separate engine before loading",
+            "Usually absent",
+            "May require extracting again"
+          ]
+        },
+        {
+          "name": "ELT",
+          "values": [
+            "Inside the destination",
+            "Kept",
+            "Rerun the transformation on stored raw data"
+          ]
+        }
+      ],
+      "verdict": "ELT is a common default where the destination scales and policy allows raw storage; ETL remains right when data must be reduced, masked or converted before arrival."
+    },
+    {
+      "title": "Medallion layers",
+      "dimensions": [
+        "Content",
+        "Typical reader"
+      ],
+      "items": [
+        {
+          "name": "Bronze",
+          "values": [
+            "Raw records with load details",
+            "Engineers"
+          ]
+        },
+        {
+          "name": "Silver",
+          "values": [
+            "Validated detail",
+            "Engineers, analysts and scientists"
+          ]
+        },
+        {
+          "name": "Gold",
+          "values": [
+            "Business aggregates and models",
+            "Reports and decision makers"
+          ]
+        }
+      ],
+      "verdict": "The layers are a recommended pattern with a clear purpose each, not a required structure."
+    }
+  ],
+  "workedExamples": [
+    {
+      "title": "Masking before load",
+      "problem": "A source sends 2,000,000 rows a day, each with a national identifier that policy forbids in the warehouse. Reports need to count distinct people. Where should the identifier be handled?",
+      "solution": "Transform it **before** loading: replace it with a keyed token generated outside the warehouse, then load the token. This is ETL for one sensitive field. The rest can still follow ELT. Counting distinct tokens gives distinct people, provided the same identifier always yields the same token."
+    },
+    {
+      "title": "Cost of a corrected rule",
+      "problem": "A table receives 500,000 rows a day. A revenue rule was wrong for 90 days. How many rows must be recomputed, and what makes that possible?",
+      "solution": "$500{,}000 \\times 90 = $ **45,000,000 rows**. It is possible because the raw rows for those days are still stored. If only the transformed results had been kept, the source would need to supply the history again, and may no longer hold it."
+    },
+    {
+      "title": "Filtering early",
+      "problem": "A step receives 80 million events and keeps 12 million. What share is removed, and what should be checked?",
+      "solution": "$1 - 12/80 = $ **85%** removed. Check that the removed events are still available in the raw layer, that the filter is documented and that its share is monitored, since a sudden change signals a problem."
+    }
+  ],
+  "pitfalls": [
+    {
+      "title": "Treating ELT as no design",
+      "explanation": "Loading everything and transforming ad hoc produces many conflicting versions of the same rule.",
+      "interviewerSignal": "Layering and ownership."
+    },
+    {
+      "title": "Loading forbidden data raw",
+      "explanation": "Sensitive fields can reach the destination before anyone masks them.",
+      "interviewerSignal": "Privacy awareness."
+    },
+    {
+      "title": "Putting business logic in the raw layer",
+      "explanation": "History can no longer be rebuilt from what was received.",
+      "interviewerSignal": "Separation of layers."
+    },
+    {
+      "title": "Repeating one rule in many models",
+      "explanation": "Copies drift apart and produce different totals.",
+      "interviewerSignal": "One home for each rule."
+    }
+  ],
+  "animations": [
+    {
+      "id": "etl-elt-swap",
+      "title": "Where the transform runs",
+      "teaches": "ETL and ELT contain the same steps in a different order and place.",
+      "controls": [
+        "Toggle: ETL or ELT",
+        "Change a business rule",
+        "Mark a field as sensitive"
+      ],
+      "frames": [
+        "Source rows leave the system.",
+        "In ETL a middle engine reshapes them before the warehouse.",
+        "In ELT raw rows land first and the warehouse reshapes them.",
+        "A changed rule shows which path must extract again."
+      ],
+      "takeaway": "Keeping raw data buys the ability to rebuild, at the price of storing and protecting it.",
+      "reducedMotion": "A two-column table of steps, location and effect of a rule change."
+    },
+    {
+      "id": "medallion-layers",
+      "title": "Bronze, silver, gold",
+      "teaches": "Each layer raises quality while earlier layers remain available for rebuilding.",
+      "controls": [
+        "Step through the layers",
+        "Inject a bad record",
+        "Rebuild from bronze"
+      ],
+      "frames": [
+        "Raw records arrive in bronze, flaws included.",
+        "Silver removes duplicates and rejects invalid values.",
+        "Gold aggregates for a business question.",
+        "After a rule fix, silver and gold are rebuilt from bronze."
+      ],
+      "takeaway": "Fix the rule once and rebuild downstream.",
+      "reducedMotion": "A table of three layers with the records present in each."
+    }
+  ],
+  "furtherReading": [
+    {
+      "title": "dbt: how we structure our projects",
+      "url": "https://docs.getdbt.com/best-practices/how-we-structure/1-guide-overview",
+      "sourceId": "src.dbt-structure"
+    },
+    {
+      "title": "Databricks: medallion architecture",
+      "url": "https://docs.databricks.com/aws/en/lakehouse/medallion",
+      "sourceId": "src.databricks-medallion"
+    },
+    {
+      "title": "dbt documentation",
+      "url": "https://docs.getdbt.com/",
+      "sourceId": "src.dbt-docs"
+    },
+    {
+      "title": "Azure Architecture Center: ETL and ELT",
+      "url": "https://learn.microsoft.com/en-us/azure/architecture/data-guide/relational-data/etl",
+      "sourceId": "src.ms-etl"
+    }
+  ],
+  "versionNotes": [],
+  "needsReview": [],
+  "sources": [
+    "src.dbt-structure",
+    "src.databricks-medallion",
+    "src.dbt-docs",
+    "src.ms-etl"
+  ],
+  "lastReviewedAt": "2026-11-30"
+}

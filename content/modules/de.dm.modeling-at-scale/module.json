@@ -1,0 +1,246 @@
+{
+  "moduleId": "de.dm.modeling-at-scale",
+  "status": "drafted",
+  "definitions": [
+    {
+      "term": "Conformed dimension",
+      "definition": "A dimension whose attributes share names and values wherever it is used, so facts can be combined across processes.",
+      "plain": "One shared description.",
+      "related": [
+        "drill-across"
+      ]
+    },
+    {
+      "term": "Bus matrix",
+      "definition": "A grid of business processes against dimensions, marking which dimensions each process uses.",
+      "plain": "The plan of the warehouse.",
+      "related": [
+        "conformed dimension"
+      ]
+    },
+    {
+      "term": "Drill-across",
+      "definition": "Combining measures from separate fact tables by aggregating each to shared attributes and then joining the results.",
+      "plain": "Compare processes side by side.",
+      "related": [
+        "bus"
+      ]
+    },
+    {
+      "term": "Semantic layer",
+      "definition": "A representation of data in business terms that maps tables and columns to concepts and measures.",
+      "plain": "Business words over tables.",
+      "related": [
+        "metric"
+      ]
+    },
+    {
+      "term": "Metric layer",
+      "definition": "A central definition of business metrics that reporting and other tools query.",
+      "plain": "One recipe per number.",
+      "related": [
+        "semantic layer"
+      ]
+    },
+    {
+      "term": "Metric definition",
+      "definition": "The precise statement of a measure, including its data, filters, grain and aggregation.",
+      "plain": "How a number is made.",
+      "related": [
+        "owner"
+      ]
+    },
+    {
+      "term": "Domain ownership",
+      "definition": "Making a team accountable for the data and definitions of one business area.",
+      "plain": "Each area has a keeper.",
+      "related": [
+        "governance"
+      ]
+    },
+    {
+      "term": "Deprecation",
+      "definition": "A planned, announced retirement of a table, column or metric.",
+      "plain": "Retire with notice.",
+      "related": [
+        "contract"
+      ]
+    }
+  ],
+  "formulas": [
+    {
+      "name": "Pairs of definitions to reconcile",
+      "latex": "P = \\frac{c \\, (c - 1)}{2}",
+      "symbols": [
+        {
+          "symbol": "c",
+          "meaning": "number of independent copies of a definition"
+        }
+      ],
+      "intuition": "Disagreement opportunities grow roughly with the square of the copies."
+    },
+    {
+      "name": "Reuse of shared dimensions",
+      "latex": "u_d = \\sum_{p} M_{pd}",
+      "symbols": [
+        {
+          "symbol": "M_{pd}",
+          "meaning": "1 if process p uses dimension d, otherwise 0"
+        },
+        {
+          "symbol": "u_d",
+          "meaning": "processes that share dimension d"
+        }
+      ],
+      "intuition": "Dimensions with high reuse deserve to be conformed first."
+    }
+  ],
+  "comparisons": [
+    {
+      "title": "Where a metric can be defined",
+      "dimensions": [
+        "Consistency",
+        "Flexibility"
+      ],
+      "items": [
+        {
+          "name": "In each dashboard",
+          "values": [
+            "Low",
+            "High"
+          ]
+        },
+        {
+          "name": "In shared modeled tables",
+          "values": [
+            "Good for stored grains",
+            "Moderate"
+          ]
+        },
+        {
+          "name": "In a semantic or metric layer",
+          "values": [
+            "High across tools that use it",
+            "Depends on the layer"
+          ]
+        }
+      ],
+      "verdict": "Put shared definitions as close to a single governed place as your tools allow."
+    },
+    {
+      "title": "Central and domain-owned modeling",
+      "dimensions": [
+        "Strength",
+        "Risk"
+      ],
+      "items": [
+        {
+          "name": "Central team",
+          "values": [
+            "Consistency",
+            "Bottleneck"
+          ]
+        },
+        {
+          "name": "Domain teams",
+          "values": [
+            "Knowledge and speed",
+            "Divergent definitions"
+          ]
+        }
+      ],
+      "verdict": "Let domains own their facts while shared dimensions and key metrics are agreed jointly."
+    }
+  ],
+  "workedExamples": [
+    {
+      "title": "A small bus matrix",
+      "problem": "Processes are orders, shipments and returns. Orders use date, product and customer; shipments use date, product and warehouse; returns use date, product and customer. Which dimensions should be conformed first?",
+      "solution": "Reuse counts are date **3**, product **3**, customer **2**, warehouse **1**. Conform **date** and **product** first, then **customer**."
+    },
+    {
+      "title": "Drilling across",
+      "problem": "Monthly orders are 500 for product X and returns 25. Why not join the two fact tables row by row, and what is the return rate?",
+      "solution": "A direct join multiplies each order row by each return row. **Aggregate each fact to month and product first**, then join the results: $25/500 = $ **5%**."
+    },
+    {
+      "title": "Copies of a definition",
+      "problem": "\"Active customer\" is written separately in 6 dashboards. How many pairs could disagree, and after centralizing?",
+      "solution": "$6 \\times 5 / 2 = $ **15** pairs. With one definition referenced by all six there is **none** to reconcile, although each dashboard's filters still need checking."
+    }
+  ],
+  "pitfalls": [
+    {
+      "title": "Same column name, different meaning",
+      "explanation": "Reports combine incompatible values.",
+      "interviewerSignal": "Conform and document."
+    },
+    {
+      "title": "Joining fact tables directly",
+      "explanation": "Rows multiply and totals inflate.",
+      "interviewerSignal": "Drill across."
+    },
+    {
+      "title": "A matrix drawn once and forgotten",
+      "explanation": "New processes diverge from it.",
+      "interviewerSignal": "Keep it current."
+    },
+    {
+      "title": "Treating a semantic layer as a fix for bad data",
+      "explanation": "Definitions cannot repair wrong inputs.",
+      "interviewerSignal": "Quality first."
+    }
+  ],
+  "animations": [
+    {
+      "id": "bus-matrix",
+      "title": "Processes and shared dimensions",
+      "teaches": "Filling a matrix shows which dimensions connect processes and must be conformed.",
+      "controls": [
+        "Toggle processes",
+        "Toggle a dimension for a process",
+        "Choose two processes to compare"
+      ],
+      "frames": [
+        "An empty grid of processes and dimensions.",
+        "Cells are marked as processes are added.",
+        "Columns used most often light up.",
+        "Two processes are compared through their shared dimensions."
+      ],
+      "takeaway": "Shared, consistent dimensions make cross-process analysis possible.",
+      "reducedMotion": "The matrix as a table with reuse counts."
+    }
+  ],
+  "furtherReading": [
+    {
+      "title": "Kimball Group: bus architecture",
+      "url": "https://www.kimballgroup.com/data-warehouse-business-intelligence-resources/kimball-techniques/kimball-data-warehouse-bus-architecture/",
+      "sourceId": "src.kimball-bus"
+    },
+    {
+      "title": "Kimball Group: conformed dimensions",
+      "url": "https://www.kimballgroup.com/data-warehouse-business-intelligence-resources/kimball-techniques/dimensional-modeling-techniques/conformed-dimension",
+      "sourceId": "src.kimball-conformed"
+    },
+    {
+      "title": "Wikipedia: semantic layer",
+      "url": "https://en.wikipedia.org/wiki/Semantic_layer",
+      "sourceId": "src.wikipedia-semantic-layer"
+    }
+  ],
+  "versionNotes": [],
+  "needsReview": [
+    {
+      "claim": "Features of specific semantic layer products",
+      "reason": "Vendor documentation was not opened",
+      "raisedAt": "2026-11-30"
+    }
+  ],
+  "sources": [
+    "src.kimball-bus",
+    "src.kimball-conformed",
+    "src.wikipedia-semantic-layer",
+    "src.dbt-structure"
+  ],
+  "lastReviewedAt": "2026-11-30"
+}

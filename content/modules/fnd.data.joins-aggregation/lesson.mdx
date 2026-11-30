@@ -1,0 +1,150 @@
+---
+moduleId: fnd.data.joins-aggregation
+title: Joins, Grouping and NULLs
+readingMinutes: 30
+updatedAt: "2026-11-30"
+---
+
+## Where numbers go wrong
+
+Ask experienced data people how a revenue figure doubled and many will answer "a join" before hearing the details. Joins,
+grouping and nulls are simple to describe and easy to get subtly wrong. This module builds the habit of predicting what a query
+will return **before** running it.
+
+## What a join does
+
+A **join** pairs rows from two tables according to a condition, most often equality of a key. Every pair satisfying the
+condition appears. If a key appears three times on one side and four times on the other, that key produces **twelve** rows:
+multiplicities multiply. The size of an inner join is the sum, over key values, of the product of their counts on each side.
+
+## Join types
+
+<Animation id="join-row-matcher" />
+
+- An **inner** join keeps only matching pairs.
+- A **left outer** join keeps every row of the left table; where there is no match, the right side's columns are null.
+- A **right** outer join does the same for the right table, and a **full** outer join for both.
+- A **cross** join pairs everything with everything.
+- A **semi** join answers "does a match exist?", returning each left row at most once. In SQL it is usually written with EXISTS.
+- An **anti** join returns left rows with **no** match, written with NOT EXISTS or a left join filtered to unmatched rows.
+
+The first worked example predicts three, four and five rows for inner, left and full joins of the same small tables. Practise
+this on paper until it is automatic.
+
+## Predicting cardinality
+
+Before joining, ask what one row represents on each side and whether the key is unique. If customers are unique per customer and
+orders are many per customer, the result is at the **order** grain: one row per order, with customer details repeated. That is
+fine for summing order amounts and wrong for summing anything stored on the customer.
+
+## Fan-out and double counting
+
+Join a table to two independent one-to-many tables, say orders to shipments and to payments, and rows multiply across both:
+an order with two shipments and three payments becomes six rows. Any sum of order, shipment or payment amounts is now inflated.
+The second worked example shows a total doubling. The cures: **aggregate each many side to the key before joining**, join to a
+table that is unique on the key or compute separate results and combine them. Always compare row counts and totals before and
+after a join. Adding DISTINCT hides the symptom and can remove legitimate repeats.
+
+## ON or WHERE
+
+With outer joins, where a condition sits changes the answer. A condition in ON decides which pairs **match**; left rows without a
+match remain. A condition in WHERE filters the **result**, after nulls have been filled in. Writing a left join and then filtering
+on a right-hand column in WHERE discards every unmatched row, quietly turning the join into an inner one.
+
+## Grouping
+
+**GROUP BY** collapses rows with equal key values into one row per group and computes aggregates such as count, sum, minimum,
+maximum and average. Every selected column must be a grouping column, an aggregate or determined by the grouping key. Grouping
+changes the **grain**: say out loud what one output row represents.
+
+<Animation id="group-by-collapse" />
+
+WHERE filters rows before grouping; HAVING filters groups afterwards. An aggregate query without GROUP BY treats the whole input as
+a single group and returns one row even if the input is empty.
+
+## Averages of averages
+
+Averaging group averages weights each group equally regardless of size. The overall average needs the totals: sum of sums over sum
+of counts. The same applies to ratios and rates, and is the source of many disagreements between two reports.
+
+## Null and three-valued logic
+
+A **null** means no known value. Comparing anything with null, including another null, yields **unknown**, neither true nor false.
+Use IS NULL to test for absence, and IS NOT DISTINCT FROM when two nulls should count as equal.
+
+<Animation id="null-logic-table" />
+
+With three values, AND returns false if either side is false and unknown otherwise unless both are true; OR returns true if either
+side is true; NOT of unknown is unknown. WHERE, ON and HAVING keep only **true**, so unknown rows disappear just like false ones,
+which surprises people who write "not equal to X" and lose all rows with no value.
+
+## Nulls in aggregates and keys
+
+Most aggregates **ignore** nulls: the average of 10, null and 20 is 15. Counting a column counts its non-null values, while counting
+all rows counts every row. Except for count, aggregates over no rows return **null**, not zero, so a missing group can break
+arithmetic downstream; supply a default where zero is correct. Null keys never match in an equality join. Grouping, however, puts all
+nulls into one group.
+
+## The NOT IN trap
+
+The test "id NOT IN (list)" is the same as comparing the identifier with every element and requiring all comparisons to be true. If
+the list contains one null, at least one comparison is unknown, so the whole result can never be true, and the query returns
+**no rows**. The third worked example traces this. **NOT EXISTS** asks whether a matching row exists and behaves as people expect.
+
+## Semi joins avoid fan-out
+
+When you only need to know whether a match exists, use EXISTS instead of joining. It returns each left row once, avoiding duplicates
+and the temptation to repair them afterwards.
+
+## A checking routine
+
+State the grain of each input. State whether join keys are unique, and verify it with a count. Predict the row count. Run, compare and
+explain differences. Reconcile a total with the source. These steps take a minute and prevent the errors that take days to explain.
+
+## A repair, step by step
+
+A report must show, per customer, the number of orders, the amount ordered and the number of support tickets. The tempting query joins
+customers to orders and to tickets, then groups by customer. A customer with three orders and two tickets produces six rows. The order
+count reads six, the amount is doubled and the ticket count reads six.
+
+Check the grain: orders and tickets are two independent many sides. The repair is to build two small results first. One groups orders by
+customer, giving a count and a sum. The other groups tickets by customer, giving a count. Both are unique per customer, so left joining
+them to the customer table cannot multiply rows. Customers with no orders show null counts, which should be shown as zero by supplying a
+default, because "no orders" here really is zero. The final row count equals the number of customers, which is easy to verify.
+
+Counting distinct order identifiers in the original query would repair the order count, yet the amount would remain doubled, and summing
+distinct amounts would drop two orders that happen to cost the same. Fixing the grain is the only general solution.
+
+## Self joins and ranges
+
+A table can be joined to itself, for instance to compare each employee with a manager, using two aliases. Joins need not use equality:
+matching each sale to the price valid on its date uses a range condition, and overlapping ranges in the price table would silently
+duplicate sales. Test that ranges for the same product do not overlap. Range joins are also expensive on large tables, which is one reason
+warehouses often precompute such matches.
+
+## Conditional aggregation
+
+One pass over grouped rows can compute several figures: count rows where the status is cancelled, sum amounts only for paid orders, find
+the latest date among returns. Filtered aggregates, written with a filter clause or a conditional expression, avoid joining the same table
+several times and the multiplication that follows. Be explicit about what an unmatched condition contributes, zero in a count and nothing
+in a sum, and check results against a direct query on a few customers whose records you can read by eye.
+
+## Saying it out loud
+
+A reliable habit, especially in an interview, is to narrate the grain at every step: this table has one row per order, this one has one row per shipment, so the join has one row per shipment, and therefore the order amount must be summed before the join and not after it. Speaking the grain makes the error visible before any query runs, and it shows the listener how you think.
+
+## What an interviewer is listening for
+
+*"Why did revenue double after a join?"* A one-to-many join repeated rows; aggregate to the key first and check the grain.
+
+*"What happens with NOT IN and a null?"* The condition becomes unknown, so no rows return; use NOT EXISTS.
+
+*"WHERE or ON in a left join?"* ON controls matching and keeps unmatched rows; WHERE filters afterwards.
+
+## Summary
+
+- Join output depends on how many matches each key has.
+- Outer, semi and anti joins answer different questions about missing matches.
+- Aggregate before joining many sides, and check totals.
+- Grouping changes the grain; combine ratios from totals.
+- Null comparisons are unknown; filters keep only true, and aggregates skip nulls.

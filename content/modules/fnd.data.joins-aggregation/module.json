@@ -1,0 +1,328 @@
+{
+  "moduleId": "fnd.data.joins-aggregation",
+  "status": "drafted",
+  "definitions": [
+    {
+      "term": "Inner join",
+      "definition": "A join returning only the row pairs that satisfy the condition.",
+      "plain": "Matches only.",
+      "related": [
+        "ON"
+      ]
+    },
+    {
+      "term": "Outer join",
+      "definition": "A join that also keeps unmatched rows from one or both sides, filling the other side with nulls.",
+      "plain": "Keep the lonely rows.",
+      "related": [
+        "LEFT",
+        "RIGHT",
+        "FULL"
+      ]
+    },
+    {
+      "term": "Semi join",
+      "definition": "Returning rows of one table that have at least one match, without duplicating them.",
+      "plain": "Does a match exist?",
+      "related": [
+        "EXISTS"
+      ]
+    },
+    {
+      "term": "Anti join",
+      "definition": "Returning rows of one table that have no match.",
+      "plain": "Who is missing?",
+      "related": [
+        "NOT EXISTS"
+      ]
+    },
+    {
+      "term": "Fan-out",
+      "definition": "Row multiplication caused by joining to a table with several matches per key.",
+      "plain": "One row becomes many.",
+      "related": [
+        "double counting"
+      ]
+    },
+    {
+      "term": "Grouping",
+      "definition": "Collapsing rows with equal key values into one row with aggregates.",
+      "plain": "One line per group.",
+      "related": [
+        "GROUP BY"
+      ]
+    },
+    {
+      "term": "Three-valued logic",
+      "definition": "Logic with true, false and unknown, which comparisons with null produce.",
+      "plain": "Maybe is a real answer.",
+      "related": [
+        "NULL"
+      ]
+    },
+    {
+      "term": "Cardinality",
+      "definition": "The number of rows a relation or join produces.",
+      "plain": "How many come out.",
+      "related": [
+        "keys"
+      ]
+    }
+  ],
+  "formulas": [
+    {
+      "name": "Inner join size on a key",
+      "latex": "|R \\bowtie S| = \\sum_{k} n_R(k) \\cdot n_S(k)",
+      "symbols": [
+        {
+          "symbol": "n_R(k)",
+          "meaning": "rows of R with key value k"
+        },
+        {
+          "symbol": "n_S(k)",
+          "meaning": "rows of S with key value k"
+        }
+      ],
+      "intuition": "Multiplicities multiply."
+    },
+    {
+      "name": "Left join size",
+      "latex": "|R \\text{ LEFT } S| = |R \\bowtie S| + \\#\\{\\text{rows of } R \\text{ with no match}\\}",
+      "symbols": [
+        {
+          "symbol": "R, S",
+          "meaning": "the two tables"
+        }
+      ],
+      "intuition": "Every left row appears at least once."
+    },
+    {
+      "name": "Average over nulls",
+      "latex": "\\mathrm{AVG}(x) = \\frac{\\mathrm{SUM}(x)}{\\mathrm{COUNT}(x)}",
+      "symbols": [
+        {
+          "symbol": "COUNT(x)",
+          "meaning": "number of non-null values"
+        }
+      ],
+      "intuition": "Nulls are skipped in both parts."
+    }
+  ],
+  "comparisons": [
+    {
+      "title": "Join types",
+      "dimensions": [
+        "Keeps unmatched left",
+        "Keeps unmatched right",
+        "Duplicates left rows"
+      ],
+      "items": [
+        {
+          "name": "Inner",
+          "values": [
+            "No",
+            "No",
+            "Yes, with several matches"
+          ]
+        },
+        {
+          "name": "Left outer",
+          "values": [
+            "Yes",
+            "No",
+            "Yes"
+          ]
+        },
+        {
+          "name": "Full outer",
+          "values": [
+            "Yes",
+            "Yes",
+            "Yes"
+          ]
+        },
+        {
+          "name": "Semi",
+          "values": [
+            "No",
+            "No",
+            "No"
+          ]
+        },
+        {
+          "name": "Anti",
+          "values": [
+            "Yes, only those",
+            "No",
+            "No"
+          ]
+        }
+      ],
+      "verdict": "Choose the join from the question about unmatched and repeated rows."
+    },
+    {
+      "title": "WHERE and ON with outer joins",
+      "dimensions": [
+        "Effect on unmatched rows",
+        "Use for"
+      ],
+      "items": [
+        {
+          "name": "Condition in ON",
+          "values": [
+            "Decides matching; unmatched left rows remain",
+            "Conditions on the optional side"
+          ]
+        },
+        {
+          "name": "Condition in WHERE",
+          "values": [
+            "Filters afterwards and can remove them",
+            "Conditions the final rows must meet"
+          ]
+        }
+      ],
+      "verdict": "Put conditions about the optional side in ON if unmatched rows must survive."
+    }
+  ],
+  "workedExamples": [
+    {
+      "title": "Predicting a join",
+      "problem": "Customers 1, 2, 3. Orders belong to customer 1 (two orders), customer 3 (one) and customer 9 (one). Count inner, left and full join rows.",
+      "solution": "Inner: $2 + 1 = \\mathbf{3}$. Left from customers: $3 + 1$ unmatched customer 2 $= \\mathbf{4}$. Full: $4 + 1$ unmatched order $= \\mathbf{5}$."
+    },
+    {
+      "title": "Double counting",
+      "problem": "An order of 100 has two shipments. Joining orders to shipments and summing the order amount gives what?",
+      "solution": "The order row repeats twice, so the sum is $\\mathbf{200}$. Aggregate shipments to one row per order first, or sum before joining."
+    },
+    {
+      "title": "NOT IN with a null",
+      "problem": "A table of blocked identifiers contains 5 and a null. What does \"id NOT IN (blocked)\" return for id 7?",
+      "solution": "$7 \\neq 5$ is true but $7 \\neq \\text{null}$ is unknown, so the whole test is **unknown** and the row is dropped. NOT EXISTS avoids the trap."
+    }
+  ],
+  "pitfalls": [
+    {
+      "title": "Testing equality with null",
+      "explanation": "The result is unknown, never true.",
+      "interviewerSignal": "Uses IS NULL."
+    },
+    {
+      "title": "Summing after a fan-out",
+      "explanation": "Totals inflate.",
+      "interviewerSignal": "Checks cardinality."
+    },
+    {
+      "title": "Filtering the outer side in WHERE",
+      "explanation": "The outer join silently becomes inner.",
+      "interviewerSignal": "Clause placement."
+    },
+    {
+      "title": "Expecting zero from an empty sum",
+      "explanation": "Most aggregates return null for no rows.",
+      "interviewerSignal": "Handles empties."
+    }
+  ],
+  "animations": [
+    {
+      "id": "join-row-matcher",
+      "title": "Which rows survive a join?",
+      "teaches": "A join matches rows by key; the join type decides what happens to rows without a match.",
+      "controls": [
+        "Choose join type: inner, left, right, full, semi, anti, cross",
+        "Toggle a duplicate key",
+        "Hover a result row"
+      ],
+      "frames": [
+        "Two small tables, customers and orders, sit side by side.",
+        "Lines connect rows whose keys are equal.",
+        "The result table is built from the matched pairs, then from unmatched rows if the join type keeps them.",
+        "A duplicated key makes one customer match several orders, so rows multiply.",
+        "Rows with a NULL key never match."
+      ],
+      "takeaway": "Output size depends on how many matches each key has, not just on table sizes.",
+      "reducedMotion": "The result table for the chosen join type, with each row labelled matched or unmatched."
+    },
+    {
+      "id": "group-by-collapse",
+      "title": "Many rows into one",
+      "teaches": "Grouping collapses rows that share a key and computes aggregates over them.",
+      "controls": [
+        "Choose grouping column",
+        "Choose aggregate",
+        "Toggle: include a null value"
+      ],
+      "frames": [
+        "Rows with a key and a value.",
+        "Rows with equal keys gather.",
+        "Each group becomes one row.",
+        "Nulls are skipped by most aggregates."
+      ],
+      "takeaway": "Grouping changes the grain of the data.",
+      "reducedMotion": "The input rows and the grouped result."
+    },
+    {
+      "id": "null-logic-table",
+      "title": "True, false and unknown",
+      "teaches": "Comparisons with null yield unknown, which filters treat like false.",
+      "controls": [
+        "Choose left value",
+        "Choose operator",
+        "Choose right value"
+      ],
+      "frames": [
+        "A comparison of two values.",
+        "With a null the result is unknown.",
+        "AND, OR and NOT combine the three values.",
+        "A filter keeps only true."
+      ],
+      "takeaway": "Unknown is not false, but filters drop it too.",
+      "reducedMotion": "The truth tables for the three operators."
+    }
+  ],
+  "furtherReading": [
+    {
+      "title": "PostgreSQL: joins and grouping",
+      "url": "https://www.postgresql.org/docs/current/queries-table-expressions.html",
+      "sourceId": "src.postgres-table-expressions"
+    },
+    {
+      "title": "PostgreSQL: IN, NOT IN and EXISTS",
+      "url": "https://www.postgresql.org/docs/current/functions-subquery.html",
+      "sourceId": "src.postgres-subqueries"
+    },
+    {
+      "title": "PostgreSQL: comparisons and null",
+      "url": "https://www.postgresql.org/docs/current/functions-comparisons.html",
+      "sourceId": "src.postgres-comparisons"
+    },
+    {
+      "title": "PostgreSQL: aggregate functions",
+      "url": "https://www.postgresql.org/docs/current/functions-aggregate.html",
+      "sourceId": "src.postgres-aggregates"
+    }
+  ],
+  "versionNotes": [
+    {
+      "tool": "PostgreSQL",
+      "version": "19 (current documentation)",
+      "checkedAt": "2026-11-30",
+      "note": "NOT IN returns null when there is no match and the subquery contains a null; count(*) counts rows while other aggregates ignore nulls and return null on empty input"
+    }
+  ],
+  "needsReview": [
+    {
+      "claim": "Semi and anti join terminology",
+      "reason": "Standard terminology; the pages describe the behaviour through EXISTS",
+      "raisedAt": "2026-11-30"
+    }
+  ],
+  "sources": [
+    "src.postgres-table-expressions",
+    "src.postgres-subqueries",
+    "src.postgres-comparisons",
+    "src.postgres-aggregates"
+  ],
+  "lastReviewedAt": "2026-11-30"
+}

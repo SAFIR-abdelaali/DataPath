@@ -1,0 +1,141 @@
+---
+moduleId: de.pipe.cdc
+title: Change Data Capture
+readingMinutes: 28
+updatedAt: "2026-11-30"
+---
+
+## Following a living database
+
+An operational database changes thousands of times a minute. Analytics, search indexes, caches and other services need to follow those
+changes. Copying whole tables repeatedly is slow and stale. **Change data capture** (CDC) detects inserts, updates and deletes and
+delivers them as they happen or in small batches.
+
+## Query-based capture
+
+The simplest method asks the source periodically for rows with a newer update time or identifier. It needs only read access and ordinary
+queries. Its limits follow from asking about **current state**. A row changed several times between polls appears once. A row inserted and
+deleted between polls never appears, as the third worked example shows. Hard deletes leave nothing to select. The method depends on every
+writer maintaining the marker, and frequent polling adds load.
+
+## Trigger-based capture
+
+Database triggers can write each change to a side table. This captures deletes and intermediate states, but adds work inside every
+transaction, requires schema changes in the source and must be maintained alongside it.
+
+## Log-based capture
+
+Databases already write every change to a log before applying it, for recovery and replication: PostgreSQL's **write-ahead log**, MySQL's
+binary log. Reading it yields every committed change in order, including deletes, with little extra load and low delay, and it needs no
+timestamp column. Debezium is a widely used set of connectors that does this and publishes change events.
+
+PostgreSQL's **logical decoding** converts the log into row changes. A **replication slot** records the consumer's position and makes the
+server keep the log that consumer still needs.
+
+## Events
+
+A change event typically carries the operation, the row's key, the new values and, where configured, the previous ones, with information
+about its position in the log and when it happened. Debezium marks creation, update, deletion and snapshot reads with the codes c, u, d and r,
+and by default follows a delete with a **tombstone** message for the same key.
+
+## The initial snapshot
+
+A log rarely reaches back to the creation of the database. A connector therefore begins with a **snapshot**: it notes the log position,
+reads existing rows and emits them, then streams changes from the noted position. In Debezium's PostgreSQL connector this initial mode is
+the default. Large tables take time to snapshot, and the log must be retained meanwhile.
+
+## Applying changes
+
+The consumer maintains a replica or feeds a table by applying events by key.
+
+<Animation id="cdc-log-replay" />
+
+Order matters within a key. The first worked example shows a stale update restoring a deleted row. Keeping events for one key in the same
+ordered channel preserves their sequence, and recording the last applied position per key lets the consumer ignore older events. This also
+makes redelivery harmless, which matters because delivery is generally at least once: PostgreSQL saves a slot's position only periodically,
+so after a crash some changes can be sent again.
+
+## Current state or history
+
+The destination may keep only the latest row per key, applying updates and removing deletes, or it may keep **every event** as an
+append-only history, from which current state is derived by selecting the latest per key. History enables auditing and rebuilding, at the
+cost of storage and a deduplication step. Many designs keep both: raw events and a merged table.
+
+In a warehouse, events are usually applied in small batches. Reduce each batch to the latest event per key by log position, then merge,
+deleting where the last event is a delete.
+
+## Deletes
+
+Decide what a delete means downstream: remove the row, mark it deleted or close its validity period in a history table. Erasure requests may
+require removing earlier events too, including from retained topics and raw storage.
+
+## Schema changes
+
+Sources evolve. Debezium's PostgreSQL connector does not deliver data definition statements as events. Row events reflect the new shape once
+changes occur, and consumers must cope. Agree a process with the source team: announce changes, prefer additive ones and test the pipeline
+before release.
+
+## Operating it
+
+The most important operational risk is retention. If the consumer stops, its slot keeps accumulating log on the **source** database. The
+second worked example reaches about 43 gigabytes in six hours at a modest rate, and a full disk stops the production database. Monitor
+retained log size and consumer lag, alert early and have a documented decision about when to drop a slot and take a new snapshot. Removing
+unused slots matters too.
+
+Other duties include securing replication credentials, handling large transactions, restarting without loss, and reconciling counts and sums
+between source and destination.
+
+## The outbox pattern
+
+When a service must publish events about its own changes, writing to the database and to a message system separately risks one succeeding
+without the other. An **outbox** table written in the same transaction as the business change, then captured by CDC, delivers events
+consistently. It also lets the service publish a deliberate event format instead of exposing its internal tables.
+
+## Choosing
+
+Use scheduled queries for modest tables where deletes are absent or flagged and delay is acceptable. Use log-based capture when deletes,
+completeness, low delay or source load matter and the team can operate it. Managed services reduce, but do not remove, the monitoring and
+schema duties.
+
+## A replication design, end to end
+
+Suppose the task is to keep a warehouse copy of an orders database within a few minutes of the source. Enable logical replication on the source and create a dedicated user with only the rights it needs. Start the connector, which snapshots the chosen tables and then streams from the recorded position. Publish one stream per table, partitioned by primary key. A loader collects events for a few minutes, appends them unchanged to a raw history table, keeps the latest event per key in each batch by log position and merges into the current-state table, deleting rows whose latest event is a delete and ignoring events older than what is stored.
+
+Monitor four things: retained log size on the source, the delay between a change's commit time and its arrival, the number of events that failed to apply and a daily reconciliation of row counts and amounts for a closed period. Write down the procedure for rebuilding a table from a new snapshot, because one day it will be needed.
+
+## Keys and key changes
+
+Applying changes depends on a stable key. A table without a primary key gives the consumer nothing reliable to match, so add one or define which columns identify a row. If the key itself is updated, the change behaves as the removal of one row and the creation of another, and the consumer must handle both halves.
+
+## Transactions
+
+A source transaction may change several tables together, such as an order and its lines. Events for different tables travel independently, so the destination can briefly show an order without lines. If consumers cannot tolerate that, publish downstream tables only up to a position that all inputs have passed, or accept the delay and document it.
+
+## Cost of low latency
+
+Applying every event to an analytical store individually is expensive and produces many small files. Most designs apply in short batches. Choose the interval from the freshness consumers need. Moving from five minutes to five seconds changes the engineering considerably and should answer a real decision.
+
+## Verifying the copy
+
+A replica that silently drifts is worse than none, because people trust it. Compare it with the source on a schedule. Row counts for a closed period catch gross losses. Sums of important amounts catch wrong updates. Counting keys present on one side only catches missed deletes. For small important tables, compare every column of a sample or a hash per row. Compare at a consistent point, since the source keeps changing: either restrict to records last modified before a cut-off both sides have passed, or accept a tolerance and investigate trends. When a difference appears, repair it through the normal apply path or a fresh snapshot of the affected table, and find out why it happened before closing the matter. Record the check results, so that a slow increase in mismatches is visible long before a consumer reports it.
+
+## Who depends on the stream
+
+Once change events are available, other teams will subscribe to them, often without telling anyone. The source tables then become a public interface that was never designed as one, and renaming an internal column breaks strangers. Keep a list of consumers, restrict who can read each stream and publish deliberate, stable event shapes where many teams depend on them. Review the list before every schema change.
+
+## What an interviewer is listening for
+
+*"Replicate PostgreSQL to the warehouse."* Snapshot plus log streaming, a replication slot, ordering by key, idempotent merge, deletes,
+schema change handling and slot monitoring.
+
+*"Why not poll updated-at?"* Missed deletes and intermediate states, dependence on writers, load.
+
+*"What can go wrong?"* Log growth, redelivery, order, schema changes.
+
+## Summary
+
+- CDC delivers changes instead of repeated full copies.
+- Log-based capture is complete and light on the source.
+- A snapshot establishes the start; streaming continues from a recorded position.
+- Apply by key, in order, idempotently, including deletes.
+- Watch retained log and schema changes.

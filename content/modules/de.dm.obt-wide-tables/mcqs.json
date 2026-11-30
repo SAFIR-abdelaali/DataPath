@@ -1,0 +1,338 @@
+[
+  {
+    "id": "de.dm.obt-wide-tables.q01",
+    "moduleId": "de.dm.obt-wide-tables",
+    "type": "single",
+    "stem": "A \"one big table\" design",
+    "options": [
+      {
+        "id": "a",
+        "text": "stores every table of a company in one column",
+        "isCorrect": false,
+        "explanation": "Not the idea."
+      },
+      {
+        "id": "b",
+        "text": "stores facts together with the attributes needed to analyze them",
+        "isCorrect": true,
+        "explanation": "Joins are done in advance."
+      },
+      {
+        "id": "c",
+        "text": "removes the need to define a grain",
+        "isCorrect": false,
+        "explanation": "Grain still matters."
+      },
+      {
+        "id": "d",
+        "text": "normalizes each hierarchy into its own table",
+        "isCorrect": false,
+        "explanation": "That is snowflaking."
+      }
+    ],
+    "explanation": "Pre-joined and wide.",
+    "difficulty": 1,
+    "tags": [
+      "definition"
+    ],
+    "estimatedSeconds": 40,
+    "sourceRefs": [
+      "src.bigquery-nested",
+      "src.kimball-star"
+    ]
+  },
+  {
+    "id": "de.dm.obt-wide-tables.q02",
+    "moduleId": "de.dm.obt-wide-tables",
+    "type": "single",
+    "stem": "An order with 4 lines is joined to the order's single shipping fee of 10. What does summing the fee give?",
+    "options": [
+      {
+        "id": "a",
+        "text": "10",
+        "isCorrect": false,
+        "explanation": "Only without repetition."
+      },
+      {
+        "id": "b",
+        "text": "4",
+        "isCorrect": false,
+        "explanation": "That counts lines."
+      },
+      {
+        "id": "c",
+        "text": "14",
+        "isCorrect": false,
+        "explanation": "Not how the sum works."
+      },
+      {
+        "id": "d",
+        "text": "40",
+        "isCorrect": true,
+        "explanation": "The fee repeats on each line."
+      }
+    ],
+    "explanation": "Repeated values inflate.",
+    "difficulty": 2,
+    "tags": [
+      "fanout"
+    ],
+    "estimatedSeconds": 60,
+    "sourceRefs": [
+      "src.bigquery-nested",
+      "src.kimball-star"
+    ]
+  },
+  {
+    "id": "de.dm.obt-wide-tables.q03",
+    "moduleId": "de.dm.obt-wide-tables",
+    "type": "single",
+    "stem": "An order has 4 lines and 3 payments. Joining both to the order yields how many rows?",
+    "options": [
+      {
+        "id": "a",
+        "text": "12",
+        "isCorrect": true,
+        "explanation": "4 × 3."
+      },
+      {
+        "id": "b",
+        "text": "4",
+        "isCorrect": false,
+        "explanation": "Payments add rows too."
+      },
+      {
+        "id": "c",
+        "text": "7",
+        "isCorrect": false,
+        "explanation": "They multiply."
+      },
+      {
+        "id": "d",
+        "text": "3",
+        "isCorrect": false,
+        "explanation": "Lines add rows too."
+      }
+    ],
+    "explanation": "Product of children.",
+    "difficulty": 3,
+    "tags": [
+      "calculation"
+    ],
+    "estimatedSeconds": 75,
+    "sourceRefs": [
+      "src.bigquery-nested",
+      "src.kimball-star"
+    ]
+  },
+  {
+    "id": "de.dm.obt-wide-tables.q04",
+    "moduleId": "de.dm.obt-wide-tables",
+    "type": "single",
+    "stem": "How is that multiplication avoided?",
+    "options": [
+      {
+        "id": "a",
+        "text": "Join the children to each other first",
+        "isCorrect": false,
+        "explanation": "The multiplication remains."
+      },
+      {
+        "id": "b",
+        "text": "Aggregate each child to the order grain before joining",
+        "isCorrect": true,
+        "explanation": "One row per order from each."
+      },
+      {
+        "id": "c",
+        "text": "Add DISTINCT to the sum of amounts",
+        "isCorrect": false,
+        "explanation": "Equal amounts would be wrongly merged."
+      },
+      {
+        "id": "d",
+        "text": "Sort the result",
+        "isCorrect": false,
+        "explanation": "Order changes nothing."
+      }
+    ],
+    "explanation": "Pre-aggregate.",
+    "difficulty": 3,
+    "tags": [
+      "fix"
+    ],
+    "estimatedSeconds": 75,
+    "sourceRefs": [
+      "src.bigquery-nested",
+      "src.kimball-star"
+    ]
+  },
+  {
+    "id": "de.dm.obt-wide-tables.q05",
+    "moduleId": "de.dm.obt-wide-tables",
+    "type": "single",
+    "stem": "What does a repeated field hold?",
+    "options": [
+      {
+        "id": "a",
+        "text": "A pointer to a dashboard",
+        "isCorrect": false,
+        "explanation": "Unrelated."
+      },
+      {
+        "id": "b",
+        "text": "Only one number",
+        "isCorrect": false,
+        "explanation": "That is a scalar."
+      },
+      {
+        "id": "c",
+        "text": "The same column copied into every table",
+        "isCorrect": false,
+        "explanation": "Not repetition across tables."
+      },
+      {
+        "id": "d",
+        "text": "A list of values or records within a single row",
+        "isCorrect": true,
+        "explanation": "One parent row keeps its children."
+      }
+    ],
+    "explanation": "A list in a row.",
+    "difficulty": 2,
+    "tags": [
+      "nested"
+    ],
+    "estimatedSeconds": 60,
+    "sourceRefs": [
+      "src.bigquery-nested",
+      "src.kimball-star"
+    ]
+  },
+  {
+    "id": "de.dm.obt-wide-tables.q06",
+    "moduleId": "de.dm.obt-wide-tables",
+    "type": "multi",
+    "stem": "Which are costs of very wide denormalized tables?",
+    "options": [
+      {
+        "id": "a",
+        "text": "Queries must join more tables than in a snowflake",
+        "isCorrect": false,
+        "explanation": "They join fewer."
+      },
+      {
+        "id": "b",
+        "text": "Columns cannot be read selectively in columnar storage",
+        "isCorrect": false,
+        "explanation": "Columnar engines read named columns."
+      },
+      {
+        "id": "c",
+        "text": "A renamed attribute may require rewriting many rows",
+        "isCorrect": true,
+        "explanation": "The value is repeated."
+      },
+      {
+        "id": "d",
+        "text": "Several wide tables can define the same attribute differently",
+        "isCorrect": true,
+        "explanation": "Consistency suffers."
+      }
+    ],
+    "explanation": "Update and consistency costs.",
+    "difficulty": 3,
+    "tags": [
+      "tradeoff"
+    ],
+    "estimatedSeconds": 90,
+    "sourceRefs": [
+      "src.bigquery-nested",
+      "src.kimball-star"
+    ]
+  },
+  {
+    "id": "de.dm.obt-wide-tables.q07",
+    "moduleId": "de.dm.obt-wide-tables",
+    "type": "single",
+    "stem": "What does BigQuery's guidance say about star schemas?",
+    "options": [
+      {
+        "id": "a",
+        "text": "They cannot be queried",
+        "isCorrect": false,
+        "explanation": "They can."
+      },
+      {
+        "id": "b",
+        "text": "They are already optimized for analytics, so further denormalizing may not help",
+        "isCorrect": true,
+        "explanation": "Test before changing."
+      },
+      {
+        "id": "c",
+        "text": "They forbid nested fields anywhere",
+        "isCorrect": false,
+        "explanation": "Nothing of the kind."
+      },
+      {
+        "id": "d",
+        "text": "They must always be flattened to one table",
+        "isCorrect": false,
+        "explanation": "Not the advice."
+      }
+    ],
+    "explanation": "Do not assume gains.",
+    "difficulty": 3,
+    "tags": [
+      "bigquery"
+    ],
+    "estimatedSeconds": 90,
+    "sourceRefs": [
+      "src.bigquery-nested",
+      "src.kimball-star"
+    ]
+  },
+  {
+    "id": "de.dm.obt-wide-tables.q08",
+    "moduleId": "de.dm.obt-wide-tables",
+    "type": "single",
+    "stem": "A reporting tool performs poorly with joins, while many teams reuse the same dimensions. What is a good approach?",
+    "options": [
+      {
+        "id": "a",
+        "text": "Remove the dimensions from the warehouse",
+        "isCorrect": false,
+        "explanation": "Other teams need them."
+      },
+      {
+        "id": "b",
+        "text": "Keep the modeled star as the source and publish a wide table built from it for the tool",
+        "isCorrect": true,
+        "explanation": "Definitions stay single."
+      },
+      {
+        "id": "c",
+        "text": "Replace the star with hand-edited wide tables per team",
+        "isCorrect": false,
+        "explanation": "Definitions would drift."
+      },
+      {
+        "id": "d",
+        "text": "Ask the tool users to write joins by hand",
+        "isCorrect": false,
+        "explanation": "It does not solve performance."
+      }
+    ],
+    "explanation": "Derive, do not duplicate by hand.",
+    "difficulty": 4,
+    "tags": [
+      "judgment"
+    ],
+    "estimatedSeconds": 90,
+    "sourceRefs": [
+      "src.bigquery-nested",
+      "src.kimball-star"
+    ]
+  }
+]

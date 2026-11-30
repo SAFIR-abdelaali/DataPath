@@ -1,0 +1,341 @@
+[
+  {
+    "id": "fnd.data.joins-aggregation.q01",
+    "moduleId": "fnd.data.joins-aggregation",
+    "type": "single",
+    "stem": "Key 7 appears 3 times in one table and 4 times in another. How many joined rows does key 7 produce?",
+    "options": [
+      {
+        "id": "a",
+        "text": "1",
+        "isCorrect": false,
+        "explanation": "Joins do not deduplicate."
+      },
+      {
+        "id": "b",
+        "text": "4",
+        "isCorrect": false,
+        "explanation": "Every pair appears."
+      },
+      {
+        "id": "c",
+        "text": "7",
+        "isCorrect": false,
+        "explanation": "That adds."
+      },
+      {
+        "id": "d",
+        "text": "12",
+        "isCorrect": true,
+        "explanation": "3 × 4."
+      }
+    ],
+    "explanation": "Multiplicities multiply.",
+    "difficulty": 2,
+    "tags": [
+      "cardinality",
+      "calculation"
+    ],
+    "estimatedSeconds": 60,
+    "sourceRefs": [
+      "src.postgres-table-expressions",
+      "src.postgres-subqueries",
+      "src.postgres-aggregates"
+    ]
+  },
+  {
+    "id": "fnd.data.joins-aggregation.q02",
+    "moduleId": "fnd.data.joins-aggregation",
+    "type": "single",
+    "stem": "A left join of 100 customers to orders returns at least how many rows?",
+    "options": [
+      {
+        "id": "a",
+        "text": "1",
+        "isCorrect": false,
+        "explanation": "Far fewer than required."
+      },
+      {
+        "id": "b",
+        "text": "0",
+        "isCorrect": false,
+        "explanation": "Unmatched left rows are kept."
+      },
+      {
+        "id": "c",
+        "text": "100",
+        "isCorrect": true,
+        "explanation": "Every left row appears at least once."
+      },
+      {
+        "id": "d",
+        "text": "The number of orders only",
+        "isCorrect": false,
+        "explanation": "Not the guarantee."
+      }
+    ],
+    "explanation": "Left rows survive.",
+    "difficulty": 2,
+    "tags": [
+      "left"
+    ],
+    "estimatedSeconds": 60,
+    "sourceRefs": [
+      "src.postgres-table-expressions",
+      "src.postgres-subqueries",
+      "src.postgres-aggregates"
+    ]
+  },
+  {
+    "id": "fnd.data.joins-aggregation.q03",
+    "moduleId": "fnd.data.joins-aggregation",
+    "type": "single",
+    "stem": "Revenue doubled after joining orders to a shipments table. Why?",
+    "options": [
+      {
+        "id": "a",
+        "text": "The sum function is broken",
+        "isCorrect": false,
+        "explanation": "It adds what it is given."
+      },
+      {
+        "id": "b",
+        "text": "Inner joins always double totals",
+        "isCorrect": false,
+        "explanation": "Only with multiple matches."
+      },
+      {
+        "id": "c",
+        "text": "Orders with several shipments are repeated, so their amounts are summed more than once",
+        "isCorrect": true,
+        "explanation": "Fan-out."
+      },
+      {
+        "id": "d",
+        "text": "Shipments contain revenue",
+        "isCorrect": false,
+        "explanation": "Not needed to explain it."
+      }
+    ],
+    "explanation": "Aggregate before joining.",
+    "difficulty": 3,
+    "tags": [
+      "double-count"
+    ],
+    "estimatedSeconds": 90,
+    "sourceRefs": [
+      "src.postgres-table-expressions",
+      "src.postgres-subqueries",
+      "src.postgres-aggregates"
+    ]
+  },
+  {
+    "id": "fnd.data.joins-aggregation.q04",
+    "moduleId": "fnd.data.joins-aggregation",
+    "type": "single",
+    "stem": "A NOT IN subquery returns a null among its values. What happens to rows with no match?",
+    "options": [
+      {
+        "id": "a",
+        "text": "An error is raised",
+        "isCorrect": false,
+        "explanation": "No error."
+      },
+      {
+        "id": "b",
+        "text": "The test is unknown, so they are not returned",
+        "isCorrect": true,
+        "explanation": "A classic trap."
+      },
+      {
+        "id": "c",
+        "text": "They are all returned",
+        "isCorrect": false,
+        "explanation": "The opposite."
+      },
+      {
+        "id": "d",
+        "text": "The null is ignored",
+        "isCorrect": false,
+        "explanation": "It is not."
+      }
+    ],
+    "explanation": "Use NOT EXISTS.",
+    "difficulty": 3,
+    "tags": [
+      "not-in"
+    ],
+    "estimatedSeconds": 90,
+    "sourceRefs": [
+      "src.postgres-subqueries"
+    ]
+  },
+  {
+    "id": "fnd.data.joins-aggregation.q05",
+    "moduleId": "fnd.data.joins-aggregation",
+    "type": "single",
+    "stem": "What does the comparison null = null yield?",
+    "options": [
+      {
+        "id": "a",
+        "text": "An error",
+        "isCorrect": false,
+        "explanation": "It evaluates."
+      },
+      {
+        "id": "b",
+        "text": "Unknown",
+        "isCorrect": true,
+        "explanation": "Null means no known value."
+      },
+      {
+        "id": "c",
+        "text": "False",
+        "isCorrect": false,
+        "explanation": "It is unknown."
+      },
+      {
+        "id": "d",
+        "text": "True",
+        "isCorrect": false,
+        "explanation": "Not in SQL."
+      }
+    ],
+    "explanation": "Use IS NULL or IS NOT DISTINCT FROM.",
+    "difficulty": 2,
+    "tags": [
+      "null"
+    ],
+    "estimatedSeconds": 60,
+    "sourceRefs": [
+      "src.postgres-comparisons"
+    ]
+  },
+  {
+    "id": "fnd.data.joins-aggregation.q06",
+    "moduleId": "fnd.data.joins-aggregation",
+    "type": "single",
+    "stem": "A column holds 10, null, 20. What do COUNT(column) and AVG(column) return?",
+    "options": [
+      {
+        "id": "a",
+        "text": "3 and 10",
+        "isCorrect": false,
+        "explanation": "That counts the null as zero."
+      },
+      {
+        "id": "b",
+        "text": "2 and 15",
+        "isCorrect": true,
+        "explanation": "Nulls are skipped."
+      },
+      {
+        "id": "c",
+        "text": "3 and 15",
+        "isCorrect": false,
+        "explanation": "COUNT of a column skips nulls."
+      },
+      {
+        "id": "d",
+        "text": "2 and 10",
+        "isCorrect": false,
+        "explanation": "The average is over the two values."
+      }
+    ],
+    "explanation": "Skip nulls.",
+    "difficulty": 2,
+    "tags": [
+      "aggregate"
+    ],
+    "estimatedSeconds": 60,
+    "sourceRefs": [
+      "src.postgres-aggregates"
+    ]
+  },
+  {
+    "id": "fnd.data.joins-aggregation.q07",
+    "moduleId": "fnd.data.joins-aggregation",
+    "type": "single",
+    "stem": "A LEFT JOIN is followed by WHERE right_table.status = 'open'. What happens to unmatched left rows?",
+    "options": [
+      {
+        "id": "a",
+        "text": "The query fails",
+        "isCorrect": false,
+        "explanation": "It runs."
+      },
+      {
+        "id": "b",
+        "text": "They are removed, because their status is null and the filter is not true",
+        "isCorrect": true,
+        "explanation": "Move the condition to ON to keep them."
+      },
+      {
+        "id": "c",
+        "text": "Their status becomes open",
+        "isCorrect": false,
+        "explanation": "Values are not changed."
+      },
+      {
+        "id": "d",
+        "text": "They are kept unchanged",
+        "isCorrect": false,
+        "explanation": "WHERE filters after the join."
+      }
+    ],
+    "explanation": "WHERE turns it inner.",
+    "difficulty": 3,
+    "tags": [
+      "where-on"
+    ],
+    "estimatedSeconds": 90,
+    "sourceRefs": [
+      "src.postgres-table-expressions",
+      "src.postgres-subqueries",
+      "src.postgres-aggregates"
+    ]
+  },
+  {
+    "id": "fnd.data.joins-aggregation.q08",
+    "moduleId": "fnd.data.joins-aggregation",
+    "type": "multi",
+    "stem": "Which return customers **without** any order correctly even when order.customer_id contains nulls?",
+    "options": [
+      {
+        "id": "a",
+        "text": "NOT EXISTS with a correlated subquery",
+        "isCorrect": true,
+        "explanation": "Unaffected by nulls in the list."
+      },
+      {
+        "id": "b",
+        "text": "An inner join with a not-equal condition",
+        "isCorrect": false,
+        "explanation": "Returns mismatched pairs."
+      },
+      {
+        "id": "c",
+        "text": "NOT IN against order.customer_id",
+        "isCorrect": false,
+        "explanation": "A null makes it return nothing."
+      },
+      {
+        "id": "d",
+        "text": "A left join to orders keeping rows where the order key is null, using a non-null order column",
+        "isCorrect": true,
+        "explanation": "A standard anti join."
+      }
+    ],
+    "explanation": "Prefer NOT EXISTS.",
+    "difficulty": 4,
+    "tags": [
+      "anti"
+    ],
+    "estimatedSeconds": 90,
+    "sourceRefs": [
+      "src.postgres-table-expressions",
+      "src.postgres-subqueries",
+      "src.postgres-aggregates"
+    ]
+  }
+]

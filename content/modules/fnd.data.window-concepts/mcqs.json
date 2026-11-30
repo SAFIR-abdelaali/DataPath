@@ -1,0 +1,337 @@
+[
+  {
+    "id": "fnd.data.window-concepts.q01",
+    "moduleId": "fnd.data.window-concepts",
+    "type": "single",
+    "stem": "How does a window function differ from GROUP BY aggregation?",
+    "options": [
+      {
+        "id": "a",
+        "text": "It removes duplicate rows",
+        "isCorrect": false,
+        "explanation": "Not its role."
+      },
+      {
+        "id": "b",
+        "text": "It can only count",
+        "isCorrect": false,
+        "explanation": "Many functions can be used."
+      },
+      {
+        "id": "c",
+        "text": "It computes over related rows while keeping every row",
+        "isCorrect": true,
+        "explanation": "Rows are not collapsed."
+      },
+      {
+        "id": "d",
+        "text": "It runs before WHERE",
+        "isCorrect": false,
+        "explanation": "It runs after grouping."
+      }
+    ],
+    "explanation": "Rows survive.",
+    "difficulty": 1,
+    "tags": [
+      "basics"
+    ],
+    "estimatedSeconds": 40,
+    "sourceRefs": [
+      "src.postgres-expressions",
+      "src.postgres-window-functions"
+    ]
+  },
+  {
+    "id": "fnd.data.window-concepts.q02",
+    "moduleId": "fnd.data.window-concepts",
+    "type": "single",
+    "stem": "What does PARTITION BY do in a window?",
+    "options": [
+      {
+        "id": "a",
+        "text": "Filters rows out",
+        "isCorrect": false,
+        "explanation": "No rows are removed."
+      },
+      {
+        "id": "b",
+        "text": "Restarts the calculation for each group of rows",
+        "isCorrect": true,
+        "explanation": "Each partition is independent."
+      },
+      {
+        "id": "c",
+        "text": "Splits the table into files",
+        "isCorrect": false,
+        "explanation": "Storage is unaffected."
+      },
+      {
+        "id": "d",
+        "text": "Sorts the final output",
+        "isCorrect": false,
+        "explanation": "Only ORDER BY on the query does."
+      }
+    ],
+    "explanation": "Per-group windows.",
+    "difficulty": 2,
+    "tags": [
+      "partition"
+    ],
+    "estimatedSeconds": 60,
+    "sourceRefs": [
+      "src.postgres-expressions",
+      "src.postgres-window-functions"
+    ]
+  },
+  {
+    "id": "fnd.data.window-concepts.q03",
+    "moduleId": "fnd.data.window-concepts",
+    "type": "single",
+    "stem": "Values 50, 40, 40, 30 in descending order. What does RANK give?",
+    "options": [
+      {
+        "id": "a",
+        "text": "1, 2, 3, 4",
+        "isCorrect": false,
+        "explanation": "That is ROW_NUMBER."
+      },
+      {
+        "id": "b",
+        "text": "1, 2, 2, 4",
+        "isCorrect": true,
+        "explanation": "Ties share a rank and the next is skipped."
+      },
+      {
+        "id": "c",
+        "text": "1, 1, 2, 3",
+        "isCorrect": false,
+        "explanation": "The first value is unique."
+      },
+      {
+        "id": "d",
+        "text": "1, 2, 2, 3",
+        "isCorrect": false,
+        "explanation": "That is DENSE_RANK."
+      }
+    ],
+    "explanation": "Gaps after ties.",
+    "difficulty": 2,
+    "tags": [
+      "rank"
+    ],
+    "estimatedSeconds": 60,
+    "sourceRefs": [
+      "src.postgres-expressions",
+      "src.postgres-window-functions"
+    ]
+  },
+  {
+    "id": "fnd.data.window-concepts.q04",
+    "moduleId": "fnd.data.window-concepts",
+    "type": "single",
+    "stem": "With ORDER BY and no frame clause, which rows does a window sum include for the current row in PostgreSQL?",
+    "options": [
+      {
+        "id": "a",
+        "text": "From the start of the partition through all peers of the current row",
+        "isCorrect": true,
+        "explanation": "The default is a RANGE frame."
+      },
+      {
+        "id": "b",
+        "text": "The whole partition always",
+        "isCorrect": false,
+        "explanation": "Only without ORDER BY."
+      },
+      {
+        "id": "c",
+        "text": "Only the current row",
+        "isCorrect": false,
+        "explanation": "The frame extends backward."
+      },
+      {
+        "id": "d",
+        "text": "The next three rows",
+        "isCorrect": false,
+        "explanation": "No such default."
+      }
+    ],
+    "explanation": "Peers are included.",
+    "difficulty": 3,
+    "tags": [
+      "default-frame"
+    ],
+    "estimatedSeconds": 90,
+    "sourceRefs": [
+      "src.postgres-expressions"
+    ]
+  },
+  {
+    "id": "fnd.data.window-concepts.q05",
+    "moduleId": "fnd.data.window-concepts",
+    "type": "single",
+    "stem": "How do you keep only the rows ranked first within each partition?",
+    "options": [
+      {
+        "id": "a",
+        "text": "Filter the window function in WHERE",
+        "isCorrect": false,
+        "explanation": "Not allowed."
+      },
+      {
+        "id": "b",
+        "text": "Use HAVING on the rank directly",
+        "isCorrect": false,
+        "explanation": "Windows run after HAVING."
+      },
+      {
+        "id": "c",
+        "text": "Compute the rank in a subquery and filter in the outer query",
+        "isCorrect": true,
+        "explanation": "Window results exist after WHERE."
+      },
+      {
+        "id": "d",
+        "text": "Add DISTINCT",
+        "isCorrect": false,
+        "explanation": "It does not select the top row."
+      }
+    ],
+    "explanation": "Wrap then filter.",
+    "difficulty": 3,
+    "tags": [
+      "filter"
+    ],
+    "estimatedSeconds": 90,
+    "sourceRefs": [
+      "src.postgres-expressions",
+      "src.postgres-window-functions"
+    ]
+  },
+  {
+    "id": "fnd.data.window-concepts.q06",
+    "moduleId": "fnd.data.window-concepts",
+    "type": "single",
+    "stem": "Values 2, 4, 9 with a frame of the current and one preceding row. What is the last average?",
+    "options": [
+      {
+        "id": "a",
+        "text": "3",
+        "isCorrect": false,
+        "explanation": "That is the middle row's average."
+      },
+      {
+        "id": "b",
+        "text": "6.5",
+        "isCorrect": true,
+        "explanation": "(4 + 9) / 2."
+      },
+      {
+        "id": "c",
+        "text": "9",
+        "isCorrect": false,
+        "explanation": "The previous row is included."
+      },
+      {
+        "id": "d",
+        "text": "5",
+        "isCorrect": false,
+        "explanation": "That averages all three."
+      }
+    ],
+    "explanation": "Last two rows.",
+    "difficulty": 2,
+    "tags": [
+      "moving",
+      "calculation"
+    ],
+    "estimatedSeconds": 60,
+    "sourceRefs": [
+      "src.postgres-expressions",
+      "src.postgres-window-functions"
+    ]
+  },
+  {
+    "id": "fnd.data.window-concepts.q07",
+    "moduleId": "fnd.data.window-concepts",
+    "type": "multi",
+    "stem": "Which help obtain exactly one **latest** record per user?",
+    "options": [
+      {
+        "id": "a",
+        "text": "Adding a unique column to the ordering",
+        "isCorrect": true,
+        "explanation": "It fixes arbitrary choices."
+      },
+      {
+        "id": "b",
+        "text": "DISTINCT on all columns",
+        "isCorrect": false,
+        "explanation": "It keeps every differing row."
+      },
+      {
+        "id": "c",
+        "text": "RANK on timestamp alone when ties are possible",
+        "isCorrect": false,
+        "explanation": "Ties yield several rows."
+      },
+      {
+        "id": "d",
+        "text": "ROW_NUMBER ordered by timestamp descending with a unique tie breaker, keeping number one",
+        "isCorrect": true,
+        "explanation": "Deterministic single row."
+      }
+    ],
+    "explanation": "Number and break ties.",
+    "difficulty": 3,
+    "tags": [
+      "latest"
+    ],
+    "estimatedSeconds": 90,
+    "sourceRefs": [
+      "src.postgres-expressions",
+      "src.postgres-window-functions"
+    ]
+  },
+  {
+    "id": "fnd.data.window-concepts.q08",
+    "moduleId": "fnd.data.window-concepts",
+    "type": "single",
+    "stem": "LAST_VALUE over an ordered partition returns the current row's value instead of the partition's last. Why?",
+    "options": [
+      {
+        "id": "a",
+        "text": "The default frame ends at the current row's peers",
+        "isCorrect": true,
+        "explanation": "Specify a frame to the end."
+      },
+      {
+        "id": "b",
+        "text": "The function is broken",
+        "isCorrect": false,
+        "explanation": "It follows the frame."
+      },
+      {
+        "id": "c",
+        "text": "Partitions have one row",
+        "isCorrect": false,
+        "explanation": "Not implied."
+      },
+      {
+        "id": "d",
+        "text": "ORDER BY is ignored",
+        "isCorrect": false,
+        "explanation": "It defines the frame end."
+      }
+    ],
+    "explanation": "Set the frame.",
+    "difficulty": 4,
+    "tags": [
+      "last-value"
+    ],
+    "estimatedSeconds": 90,
+    "sourceRefs": [
+      "src.postgres-window-functions"
+    ]
+  }
+]

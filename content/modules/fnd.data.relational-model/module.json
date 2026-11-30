@@ -1,0 +1,270 @@
+{
+  "moduleId": "fnd.data.relational-model",
+  "status": "drafted",
+  "definitions": [
+    {
+      "term": "Relation",
+      "definition": "A set of tuples that share the same named attributes.",
+      "plain": "A table, in theory without duplicates or order.",
+      "related": [
+        "table"
+      ]
+    },
+    {
+      "term": "Candidate key",
+      "definition": "A minimal set of attributes whose values identify each tuple uniquely.",
+      "plain": "A possible identifier.",
+      "related": [
+        "primary key"
+      ]
+    },
+    {
+      "term": "Primary key",
+      "definition": "The candidate key chosen to identify rows; its values are unique and not null.",
+      "plain": "The official identifier.",
+      "related": [
+        "constraint"
+      ]
+    },
+    {
+      "term": "Foreign key",
+      "definition": "Attributes whose values must match a key in a referenced table, unless null.",
+      "plain": "A checked pointer.",
+      "related": [
+        "referential integrity"
+      ]
+    },
+    {
+      "term": "Surrogate key",
+      "definition": "An artificial identifier with no business meaning.",
+      "plain": "A system-issued number.",
+      "related": [
+        "natural key"
+      ]
+    },
+    {
+      "term": "Selection",
+      "definition": "The operation that keeps rows satisfying a condition.",
+      "plain": "Filter rows.",
+      "related": [
+        "WHERE"
+      ]
+    },
+    {
+      "term": "Projection",
+      "definition": "The operation that keeps chosen attributes.",
+      "plain": "Pick columns.",
+      "related": [
+        "SELECT list"
+      ]
+    },
+    {
+      "term": "Logical query order",
+      "definition": "The conceptual sequence in which the clauses of a query are evaluated.",
+      "plain": "The order meaning is built, whatever the engine does.",
+      "related": [
+        "FROM",
+        "WHERE"
+      ]
+    }
+  ],
+  "formulas": [
+    {
+      "name": "Selection and projection",
+      "latex": "\\pi_{A}\\big(\\sigma_{\\theta}(R)\\big)",
+      "symbols": [
+        {
+          "symbol": "\\sigma_\\theta",
+          "meaning": "keep tuples satisfying condition theta"
+        },
+        {
+          "symbol": "\\pi_A",
+          "meaning": "keep attributes A"
+        }
+      ],
+      "intuition": "Filter, then choose columns."
+    },
+    {
+      "name": "Join as product and selection",
+      "latex": "R \\bowtie_\\theta S = \\sigma_\\theta(R \\times S)",
+      "symbols": [
+        {
+          "symbol": "R \\times S",
+          "meaning": "every pairing of tuples"
+        }
+      ],
+      "intuition": "A join keeps the pairs that satisfy the condition."
+    },
+    {
+      "name": "Size of a Cartesian product",
+      "latex": "|R \\times S| = |R| \\cdot |S|",
+      "symbols": [
+        {
+          "symbol": "|R|",
+          "meaning": "number of tuples"
+        }
+      ],
+      "intuition": "The upper bound of any inner join."
+    }
+  ],
+  "comparisons": [
+    {
+      "title": "Keys",
+      "dimensions": [
+        "Meaning",
+        "May change"
+      ],
+      "items": [
+        {
+          "name": "Natural key",
+          "values": [
+            "Taken from the business",
+            "Sometimes"
+          ]
+        },
+        {
+          "name": "Surrogate key",
+          "values": [
+            "None",
+            "Should not"
+          ]
+        }
+      ],
+      "verdict": "Use surrogate keys for stability and keep natural keys constrained to be unique."
+    },
+    {
+      "title": "Relational algebra and SQL",
+      "dimensions": [
+        "Duplicates",
+        "Order"
+      ],
+      "items": [
+        {
+          "name": "Relational algebra",
+          "values": [
+            "Not allowed",
+            "None"
+          ]
+        },
+        {
+          "name": "SQL tables",
+          "values": [
+            "Allowed unless constrained",
+            "None guaranteed without ORDER BY"
+          ]
+        }
+      ],
+      "verdict": "SQL is based on the model but differs in these important ways."
+    }
+  ],
+  "workedExamples": [
+    {
+      "title": "Product size",
+      "problem": "A table of 1,000 customers is cross joined with 50 products. How many rows result?",
+      "solution": "$1{,}000 \\times 50 = \\mathbf{50{,}000}$."
+    },
+    {
+      "title": "Why an alias fails in WHERE",
+      "problem": "A query selects price times quantity as total and filters with WHERE total greater than 100. Why is it rejected?",
+      "solution": "Logically WHERE is evaluated **before** the select list, so the name total does not exist yet. Repeat the expression in WHERE, or compute it in a subquery and filter outside."
+    }
+  ],
+  "pitfalls": [
+    {
+      "title": "Assuming rows come back in insertion order",
+      "explanation": "No order is guaranteed without ORDER BY.",
+      "interviewerSignal": "Knows set semantics."
+    },
+    {
+      "title": "Relying on a unique constraint to block duplicate nulls",
+      "explanation": "By default nulls are not equal to each other.",
+      "interviewerSignal": "Constraint detail."
+    },
+    {
+      "title": "Declaring a foreign key and expecting an index",
+      "explanation": "PostgreSQL does not index the referencing columns automatically.",
+      "interviewerSignal": "Practical knowledge."
+    },
+    {
+      "title": "Using a changeable natural value as primary key",
+      "explanation": "Updates ripple everywhere.",
+      "interviewerSignal": "Design sense."
+    }
+  ],
+  "animations": [
+    {
+      "id": "relational-algebra-ops",
+      "title": "Operations on tables",
+      "teaches": "Selection, projection, join and set operations turn relations into new relations.",
+      "controls": [
+        "Choose operation",
+        "Slider: filter threshold",
+        "Toggle: show intermediate result"
+      ],
+      "frames": [
+        "Two small tables.",
+        "A selection removes rows.",
+        "A projection removes columns.",
+        "A join pairs matching rows."
+      ],
+      "takeaway": "Every query is a composition of a few operations.",
+      "reducedMotion": "The input tables and each operation's result."
+    },
+    {
+      "id": "query-evaluation-order",
+      "title": "The order clauses mean",
+      "teaches": "A query is understood from FROM to LIMIT, not from top to bottom.",
+      "controls": [
+        "Button: next clause",
+        "Toggle: show why an alias is unavailable",
+        "Button: reset"
+      ],
+      "frames": [
+        "FROM builds the input rows.",
+        "WHERE filters them.",
+        "GROUP BY and HAVING form and filter groups.",
+        "SELECT, ORDER BY and LIMIT finish."
+      ],
+      "takeaway": "Names exist only after the clause that creates them.",
+      "reducedMotion": "A numbered list of clauses with the rows after each."
+    }
+  ],
+  "furtherReading": [
+    {
+      "title": "PostgreSQL: constraints",
+      "url": "https://www.postgresql.org/docs/current/ddl-constraints.html",
+      "sourceId": "src.postgres-constraints"
+    },
+    {
+      "title": "PostgreSQL: table expressions",
+      "url": "https://www.postgresql.org/docs/current/queries-table-expressions.html",
+      "sourceId": "src.postgres-table-expressions"
+    },
+    {
+      "title": "PostgreSQL: SELECT",
+      "url": "https://www.postgresql.org/docs/current/sql-select.html",
+      "sourceId": "src.postgres-docs-select"
+    }
+  ],
+  "versionNotes": [
+    {
+      "tool": "PostgreSQL",
+      "version": "19 (current documentation)",
+      "checkedAt": "2026-11-30",
+      "note": "Primary keys are unique and not null; unique constraints treat nulls as distinct by default; referencing columns are not indexed automatically"
+    }
+  ],
+  "needsReview": [
+    {
+      "claim": "Relational algebra notation and the history of the model",
+      "reason": "Established theory; no page presenting the algebra was opened",
+      "raisedAt": "2026-11-30"
+    }
+  ],
+  "sources": [
+    "src.postgres-constraints",
+    "src.postgres-table-expressions",
+    "src.postgres-docs-select"
+  ],
+  "lastReviewedAt": "2026-11-30"
+}

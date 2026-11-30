@@ -23,7 +23,7 @@ phase has its own plan file with tasks, file paths and acceptance criteria. The 
 | P2 Architecture, scaffold, loader, DB schema, progress API, CI           | Done                                |
 | P3 Design system and animations                                          | Done, with open items (see plan 03) |
 | P4 Practice engine                                                       | Built; DE content and checks open   |
-| P5 Content batches 2–10                                                  | Batches 2–7 drafted; 8–10 planned   |
+| P5 Content batches 2–10                                                  | Batches 2–8 drafted; 9–10 planned   |
 | P6 Launch                                                                | Planned                             |
 
 ## Sequencing and dependencies

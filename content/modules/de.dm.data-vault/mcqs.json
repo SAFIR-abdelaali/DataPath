@@ -1,0 +1,346 @@
+[
+  {
+    "id": "de.dm.data-vault.q01",
+    "moduleId": "de.dm.data-vault",
+    "type": "single",
+    "stem": "What does a **hub** hold?",
+    "options": [
+      {
+        "id": "a",
+        "text": "Relationships between concepts",
+        "isCorrect": false,
+        "explanation": "Those are links."
+      },
+      {
+        "id": "b",
+        "text": "Pre-computed report totals",
+        "isCorrect": false,
+        "explanation": "Not part of the raw vault."
+      },
+      {
+        "id": "c",
+        "text": "The unique business keys of a core concept",
+        "isCorrect": true,
+        "explanation": "The list of things."
+      },
+      {
+        "id": "d",
+        "text": "Descriptive attributes and their history",
+        "isCorrect": false,
+        "explanation": "Those are satellites."
+      }
+    ],
+    "explanation": "Keys live in hubs.",
+    "difficulty": 1,
+    "tags": [
+      "hub"
+    ],
+    "estimatedSeconds": 40,
+    "sourceRefs": [
+      "src.databricks-data-vault",
+      "src.wikipedia-data-vault",
+      "src.automatedv-hashing"
+    ]
+  },
+  {
+    "id": "de.dm.data-vault.q02",
+    "moduleId": "de.dm.data-vault",
+    "type": "single",
+    "stem": "A customer changes address. What happens in a Data Vault?",
+    "options": [
+      {
+        "id": "a",
+        "text": "The link is deleted",
+        "isCorrect": false,
+        "explanation": "Relationships are unaffected."
+      },
+      {
+        "id": "b",
+        "text": "A new satellite row is inserted",
+        "isCorrect": true,
+        "explanation": "History is preserved."
+      },
+      {
+        "id": "c",
+        "text": "The hub row is overwritten",
+        "isCorrect": false,
+        "explanation": "Hubs hold keys, and data are not overwritten."
+      },
+      {
+        "id": "d",
+        "text": "A new hub is created",
+        "isCorrect": false,
+        "explanation": "The concept already exists."
+      }
+    ],
+    "explanation": "Insert a version.",
+    "difficulty": 2,
+    "tags": [
+      "satellite"
+    ],
+    "estimatedSeconds": 60,
+    "sourceRefs": [
+      "src.databricks-data-vault",
+      "src.wikipedia-data-vault",
+      "src.automatedv-hashing"
+    ]
+  },
+  {
+    "id": "de.dm.data-vault.q03",
+    "moduleId": "de.dm.data-vault",
+    "type": "single",
+    "stem": "An order containing a product is represented by",
+    "options": [
+      {
+        "id": "a",
+        "text": "a hashdiff column alone",
+        "isCorrect": false,
+        "explanation": "That detects change."
+      },
+      {
+        "id": "b",
+        "text": "a satellite on a satellite",
+        "isCorrect": false,
+        "explanation": "Satellites do not chain."
+      },
+      {
+        "id": "c",
+        "text": "a link between the order and product hubs",
+        "isCorrect": true,
+        "explanation": "Relationships are links."
+      },
+      {
+        "id": "d",
+        "text": "a second order hub",
+        "isCorrect": false,
+        "explanation": "Hubs are one per concept."
+      }
+    ],
+    "explanation": "Link the hubs.",
+    "difficulty": 2,
+    "tags": [
+      "link"
+    ],
+    "estimatedSeconds": 60,
+    "sourceRefs": [
+      "src.databricks-data-vault",
+      "src.wikipedia-data-vault",
+      "src.automatedv-hashing"
+    ]
+  },
+  {
+    "id": "de.dm.data-vault.q04",
+    "moduleId": "de.dm.data-vault",
+    "type": "single",
+    "stem": "Why are business key values trimmed and upper-cased before hashing?",
+    "options": [
+      {
+        "id": "a",
+        "text": "To shorten the output",
+        "isCorrect": false,
+        "explanation": "Output length is fixed by the function."
+      },
+      {
+        "id": "b",
+        "text": "So that trivial formatting differences do not produce different keys",
+        "isCorrect": true,
+        "explanation": "The same entity hashes alike."
+      },
+      {
+        "id": "c",
+        "text": "To encrypt the data",
+        "isCorrect": false,
+        "explanation": "This is not encryption."
+      },
+      {
+        "id": "d",
+        "text": "To make the hash reversible",
+        "isCorrect": false,
+        "explanation": "Hashes are not meant to be reversed."
+      }
+    ],
+    "explanation": "Normalize first.",
+    "difficulty": 3,
+    "tags": [
+      "cleaning"
+    ],
+    "estimatedSeconds": 75,
+    "sourceRefs": [
+      "src.databricks-data-vault",
+      "src.wikipedia-data-vault",
+      "src.automatedv-hashing"
+    ]
+  },
+  {
+    "id": "de.dm.data-vault.q05",
+    "moduleId": "de.dm.data-vault",
+    "type": "single",
+    "stem": "What is a hashdiff used for?",
+    "options": [
+      {
+        "id": "a",
+        "text": "Choosing the record source",
+        "isCorrect": false,
+        "explanation": "That is metadata supplied by the load."
+      },
+      {
+        "id": "b",
+        "text": "Joining two hubs directly",
+        "isCorrect": false,
+        "explanation": "Links do that."
+      },
+      {
+        "id": "c",
+        "text": "Detecting whether descriptive values changed without comparing each column",
+        "isCorrect": true,
+        "explanation": "A new row is inserted only on change."
+      },
+      {
+        "id": "d",
+        "text": "Storing passwords",
+        "isCorrect": false,
+        "explanation": "Unrelated."
+      }
+    ],
+    "explanation": "Fingerprint of the payload.",
+    "difficulty": 3,
+    "tags": [
+      "hashdiff"
+    ],
+    "estimatedSeconds": 75,
+    "sourceRefs": [
+      "src.databricks-data-vault",
+      "src.wikipedia-data-vault",
+      "src.automatedv-hashing"
+    ]
+  },
+  {
+    "id": "de.dm.data-vault.q06",
+    "moduleId": "de.dm.data-vault",
+    "type": "multi",
+    "stem": "Which metadata support traceability in a vault?",
+    "options": [
+      {
+        "id": "a",
+        "text": "Record source",
+        "isCorrect": true,
+        "explanation": "Where a row came from."
+      },
+      {
+        "id": "b",
+        "text": "Load date",
+        "isCorrect": true,
+        "explanation": "When it arrived."
+      },
+      {
+        "id": "c",
+        "text": "The color of a dashboard",
+        "isCorrect": false,
+        "explanation": "Presentation says nothing about provenance."
+      },
+      {
+        "id": "d",
+        "text": "The reader's favourite chart",
+        "isCorrect": false,
+        "explanation": "A viewer preference does not trace a row."
+      }
+    ],
+    "explanation": "Origin and time.",
+    "difficulty": 3,
+    "tags": [
+      "metadata"
+    ],
+    "estimatedSeconds": 90,
+    "sourceRefs": [
+      "src.databricks-data-vault",
+      "src.wikipedia-data-vault",
+      "src.automatedv-hashing"
+    ]
+  },
+  {
+    "id": "de.dm.data-vault.q07",
+    "moduleId": "de.dm.data-vault",
+    "type": "single",
+    "stem": "Why can hash keys help loading run in parallel?",
+    "options": [
+      {
+        "id": "a",
+        "text": "Each loader can compute the key from the business key without looking it up elsewhere",
+        "isCorrect": true,
+        "explanation": "No dependency on assigning a sequence first."
+      },
+      {
+        "id": "b",
+        "text": "They remove the need to load hubs",
+        "isCorrect": false,
+        "explanation": "Hubs are still loaded."
+      },
+      {
+        "id": "c",
+        "text": "They compress all satellites",
+        "isCorrect": false,
+        "explanation": "Not their role."
+      },
+      {
+        "id": "d",
+        "text": "They guarantee the source never changes",
+        "isCorrect": false,
+        "explanation": "Sources change."
+      }
+    ],
+    "explanation": "Computed, not looked up.",
+    "difficulty": 3,
+    "tags": [
+      "parallel"
+    ],
+    "estimatedSeconds": 90,
+    "sourceRefs": [
+      "src.databricks-data-vault",
+      "src.wikipedia-data-vault",
+      "src.automatedv-hashing"
+    ]
+  },
+  {
+    "id": "de.dm.data-vault.q08",
+    "moduleId": "de.dm.data-vault",
+    "type": "single",
+    "stem": "When is a Data Vault most likely worth its overhead?",
+    "options": [
+      {
+        "id": "a",
+        "text": "One small source feeds one dashboard",
+        "isCorrect": false,
+        "explanation": "A simpler model suffices."
+      },
+      {
+        "id": "b",
+        "text": "No history is required",
+        "isCorrect": false,
+        "explanation": "A main benefit is unused."
+      },
+      {
+        "id": "c",
+        "text": "Many changing sources must be integrated with auditable history",
+        "isCorrect": true,
+        "explanation": "Its separation pays off."
+      },
+      {
+        "id": "d",
+        "text": "Analysts want to query raw tables with few joins",
+        "isCorrect": false,
+        "explanation": "A vault needs many joins."
+      }
+    ],
+    "explanation": "Integration and audit needs.",
+    "difficulty": 4,
+    "tags": [
+      "fit"
+    ],
+    "estimatedSeconds": 90,
+    "sourceRefs": [
+      "src.databricks-data-vault",
+      "src.wikipedia-data-vault",
+      "src.automatedv-hashing"
+    ]
+  }
+]

@@ -1,0 +1,166 @@
+---
+moduleId: fnd.data.oltp-olap
+title: OLTP vs OLAP
+readingMinutes: 24
+updatedAt: "2026-11-30"
+---
+
+## Two kinds of question
+
+"Place this order" and "how did sales develop by region over three years?" are both database requests, and they have almost
+nothing in common. The first touches a handful of rows, must finish in milliseconds and must never leave things half done. The
+second reads millions of rows to produce a small table, and a few seconds is fine. Systems are built for one or the other, and
+confusing them is a common source of trouble.
+
+## Transactional processing
+
+**Online transaction processing** runs the business: registering users, recording payments, updating stock. Its traffic consists
+of many short operations, mostly by key: read this account, insert this row. Several users act at once, so the database
+provides **transactions** that apply a group of changes completely or not at all, and keep concurrent work from corrupting
+each other. Schemas are usually **normalized**, so that each fact is changed in one place. The measures that matter are latency
+per operation, throughput of operations and availability.
+
+## Analytical processing
+
+**Online analytical processing** studies the business: totals, trends, comparisons across many dimensions. Queries are fewer,
+larger and often unforeseen. Each reads many rows but only some columns and then aggregates. Data arrive in batches or streams
+from operational systems, keep long history and are reorganized for reading. The measures that matter are scan throughput, query
+time and cost.
+
+## Why not use one database?
+
+For a small application one database can serve both, and doing so avoids moving data. As volume grows the two interfere. A long
+scan consumes memory, processor and disk that customer transactions need, and can delay them. Operational schemas make analytical
+queries long and slow. And operational systems often keep only current values, while analysis needs history. The usual answer is
+to **copy** data into a separate analytical system. A read replica relieves load and keeps the operational schema, which may be
+enough for a while.
+
+## Row storage
+
+Most transactional databases store each **row** together: all of one order's fields sit side by side. Fetching or writing one
+record touches little data, which is exactly the transactional pattern. A query that needs only two columns of a hundred million
+rows must still read every row in full.
+
+## Column storage
+
+Analytical systems usually store each **column** together. A query reads only the columns it names.
+
+<Animation id="row-vs-column-store" />
+
+The first worked example finds about thirty times less data to read for a two-column query. Columns also **compress** far better,
+since neighbouring values share a type and often repeat: replacing five repeated strings by small codes shrinks a column twelvefold
+in the second example, before general compression. Engines can process blocks of values at once and keep summaries, such as the
+minimum and maximum per block, to skip data that cannot match.
+
+The costs appear on the other side. Rebuilding one full row means gathering pieces from many places, and changing a single value
+may require rewriting a block. Columnar systems therefore prefer loading data in batches, and handle updates by writing new files
+and merging later. The Parquet file format, for example, divides a file into row groups containing column chunks, with metadata
+at the end that readers consult first.
+
+## Different schemas
+
+Analytical models are shaped for questions. A common design is the **star schema**: a central **fact table** records measurements
+of a process, such as order lines with quantities and amounts, and surrounding **dimension tables** describe the context: date,
+customer, product, store. Dimensions are deliberately denormalized, with category and brand stored on each product row, so queries
+join the fact to a few wide tables and group by readable attributes. Later lessons treat this design in depth.
+
+## Freshness
+
+Because analytical data are copied, they lag behind. Nightly loads give yesterday's figures. Change data capture and streaming can
+reduce the lag to seconds at higher cost and complexity. State the freshness a decision needs before paying for it, and show the
+data's age on reports.
+
+## Blurred lines
+
+Some modern systems aim to serve both kinds of work, keeping row and column copies of the same data or separating storage from
+compute so that analytical queries use separate machines. These designs can reduce data movement. They do not remove the difference
+between the workloads; they manage it internally, and their trade-offs should be understood and tested with realistic load.
+
+## Choosing
+
+Ask a few questions. How many operations per second, and how many rows does each touch? Are writes single records or large batches?
+Are queries predictable lookups or open-ended exploration? How long a history is needed? How fresh? What happens to customers if an
+analytical query is slow, or if the operational database is overloaded? Answers usually point clearly to a transactional store, an
+analytical one, or both connected by a pipeline.
+
+## A worked scenario
+
+A shop runs reports directly on its order database. As traffic grows, checkout slows every Monday morning when managers open the
+weekly dashboard. The first fix, a replica for reporting, restores checkout speed. Reports remain slow because they join eight
+normalized tables and scan years of rows. The team then loads changes into a columnar warehouse, builds a star schema for orders and
+points dashboards at it. Queries drop from minutes to seconds and checkout is untouched. They now maintain a pipeline and accept
+data a few minutes old, a trade they state to the managers.
+
+## Modeling history
+
+Analysis often asks what was true at the time. A customer who moved should perhaps count old orders in the old city. Operational
+tables overwrite; analytical designs keep versions of dimension rows with the period during which each was valid, a technique covered
+with slowly changing dimensions.
+
+## Concurrency and interference
+
+Transactional databases protect concurrent work with isolation. PostgreSQL keeps several **versions** of rows, so that
+ordinary reading does not block writing and writing does not block reading. That helps, but does not make a long report free.
+The report still competes for processor, memory and disk. While an old snapshot stays open, outdated row versions that it might
+need cannot be cleaned away, so heavily updated tables can grow. Moving reports to a read replica brings its own choice: the
+replica must apply incoming changes, and a long query there can either delay that replay or be cancelled, depending on
+configuration.
+
+## Indexes pull both ways
+
+An **index** lets the database find rows without reading the whole table, which is essential for lookups by key. Every index must
+also be updated when rows change and takes space, so a transactional table carries only those that serve real queries. A query
+reading a large share of a table usually gains little from such an index, since jumping around the table costs more than reading it
+in order. Analytical engines lean on other devices to avoid reading data: partitions by date, sorting or clustering, and per-block
+summaries.
+
+## Skipping data
+
+Suppose an events table holds three years in daily partitions of equal size, 1,095 in all, and a query asks for the last thirty
+days. Reading only those partitions touches 30 out of 1,095, under 3% of the data. If the same query also needs just 4 of 40
+equally sized columns, a columnar layout reads a tenth of that remainder, about 0.27% of the table. The figures assume equal sizes
+and a filter on the partition column; a query filtering by customer alone would skip no partitions at all.
+
+## Loading analytical stores
+
+Columnar systems write most efficiently in sizeable batches. Inserting one row at a time can create many tiny files or blocks,
+each with its own overhead, until a background job merges them. Pipelines therefore collect changes for a short period and load
+them together. Updates and deletes, such as removing a person's data on request, are possible in modern table formats and
+warehouses but cost more than in a row store, and old versions may linger until maintenance removes them.
+
+## Precomputed answers
+
+When many people ask the same summary, compute it once. A **materialized view** or summary table stores the result of a query, to
+be read quickly and refreshed on a schedule or incrementally. Keep the detailed data, because the next question will need a cut the
+summary did not keep. Label the refresh time, and be careful with measures such as distinct counts, which cannot be added up from
+daily figures: a customer active on two days would be counted twice.
+
+## Keeping two systems honest
+
+Once data live in two places they can disagree. Compare row counts and key totals for a closed period, such as yesterday's paid
+orders in both systems. Differences arise from late changes, deletes that an incremental copy missed, time zone boundaries,
+duplicate loads and definitions that drifted. Name one system as authoritative for each fact, normally the transactional one for
+current state, and document the cut-off the analytical copy uses.
+
+## Questions about hybrid systems
+
+When a product claims to handle both workloads, test the claim with your own load. Does transaction latency stay within target
+while the heaviest report runs? How old may the analytical copy be? Do the two share processors? What happens during a failure, and
+what does it cost at the volume expected next year? A demonstration with a small data set answers none of these.
+
+## What an interviewer is listening for
+
+*"Why not run analytics on the production database?"* Resource contention, unsuitable schema and missing history; copy to an
+analytical system.
+
+*"Row or column storage?"* Match to whole-record operations against few-column scans, and mention compression.
+
+*"What is a star schema?"* Facts in the middle joined to descriptive dimensions.
+
+## Summary
+
+- Transactional work is many small, safe operations; analytical work scans and summarizes.
+- Row stores suit records, column stores suit scans.
+- Columnar layouts read less and compress better, at the cost of single-row updates.
+- Dimensional schemas make analysis simpler.
+- Copying data adds freshness lag, which should match the need.

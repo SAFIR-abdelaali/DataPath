@@ -1,0 +1,303 @@
+{
+  "moduleId": "de.pipe.file-formats",
+  "status": "drafted",
+  "definitions": [
+    {
+      "term": "Row-oriented format",
+      "definition": "A file layout that stores the values of one record together.",
+      "plain": "Record after record.",
+      "related": [
+        "Avro",
+        "CSV"
+      ]
+    },
+    {
+      "term": "Columnar format",
+      "definition": "A file layout that stores the values of each column together.",
+      "plain": "Column after column.",
+      "related": [
+        "Parquet",
+        "ORC"
+      ]
+    },
+    {
+      "term": "Row group",
+      "definition": "A horizontal slice of a Parquet file holding a chunk of every column.",
+      "plain": "A block of rows.",
+      "related": [
+        "column chunk"
+      ]
+    },
+    {
+      "term": "Column chunk",
+      "definition": "The data of one column within one row group, divided into pages.",
+      "plain": "One column's block.",
+      "related": [
+        "page"
+      ]
+    },
+    {
+      "term": "Stripe",
+      "definition": "The ORC unit that holds a large block of rows with their column data and indexes.",
+      "plain": "ORC's block of rows.",
+      "related": [
+        "row group"
+      ]
+    },
+    {
+      "term": "Dictionary encoding",
+      "definition": "Storing each distinct value once and replacing repeats by small codes.",
+      "plain": "A lookup table for repeats.",
+      "related": [
+        "compression"
+      ]
+    },
+    {
+      "term": "Column pruning",
+      "definition": "Reading only the columns a query needs.",
+      "plain": "Skip unwanted columns.",
+      "related": [
+        "columnar"
+      ]
+    },
+    {
+      "term": "Predicate pushdown",
+      "definition": "Using filter conditions and stored statistics to skip data before it is fully read.",
+      "plain": "Skip blocks that cannot match.",
+      "related": [
+        "row group"
+      ]
+    }
+  ],
+  "formulas": [
+    {
+      "name": "Fraction of data read",
+      "latex": "f = f_c \\times f_g",
+      "symbols": [
+        {
+          "symbol": "f_c",
+          "meaning": "fraction of column bytes the query needs"
+        },
+        {
+          "symbol": "f_g",
+          "meaning": "fraction of row groups that cannot be skipped"
+        }
+      ],
+      "intuition": "Pruning and skipping multiply; either one alone helps less."
+    },
+    {
+      "name": "Compression ratio",
+      "latex": "C = \\frac{b_{raw}}{b_{stored}}",
+      "symbols": [
+        {
+          "symbol": "b_{raw}",
+          "meaning": "bytes before compression"
+        },
+        {
+          "symbol": "b_{stored}",
+          "meaning": "bytes after compression"
+        }
+      ],
+      "intuition": "Higher saves storage and input time, usually at some processor cost."
+    }
+  ],
+  "comparisons": [
+    {
+      "title": "Common formats",
+      "dimensions": [
+        "Layout",
+        "Schema",
+        "Best suited to"
+      ],
+      "items": [
+        {
+          "name": "CSV",
+          "values": [
+            "Text rows",
+            "Not carried in the file beyond an optional header",
+            "Simple exchange"
+          ]
+        },
+        {
+          "name": "JSON",
+          "values": [
+            "Text records, nested",
+            "Field names repeated in every record",
+            "Interfaces and logs"
+          ]
+        },
+        {
+          "name": "Avro",
+          "values": [
+            "Binary rows",
+            "Written with the data",
+            "Messages and ingestion"
+          ]
+        },
+        {
+          "name": "Parquet",
+          "values": [
+            "Binary columns",
+            "Stored in file metadata",
+            "Analytical scans"
+          ]
+        },
+        {
+          "name": "ORC",
+          "values": [
+            "Binary columns",
+            "Stored in file metadata",
+            "Analytical scans"
+          ]
+        }
+      ],
+      "verdict": "Use a row format to move whole records and a columnar format to analyze many of them."
+    },
+    {
+      "title": "Choosing a compression codec",
+      "dimensions": [
+        "Favors",
+        "Check"
+      ],
+      "items": [
+        {
+          "name": "Faster codec such as Snappy or LZ4",
+          "values": [
+            "Quick reading and writing",
+            "Storage cost"
+          ]
+        },
+        {
+          "name": "Stronger codec such as Gzip or Zstandard",
+          "values": [
+            "Smaller files",
+            "Processor time"
+          ]
+        }
+      ],
+      "verdict": "Measure on your own data and engine; the best choice depends on whether storage, network or processor is the limit."
+    }
+  ],
+  "workedExamples": [
+    {
+      "title": "Pruning and skipping together",
+      "problem": "A Parquet table has 50 equally sized columns and 200 row groups. A query needs 5 columns, and statistics rule out 180 row groups. What fraction of the data is read?",
+      "solution": "$f_c = 5/50 = 0.1$ and $f_g = 20/200 = 0.1$, so $f = 0.1 \\times 0.1 = $ **0.01**, about 1% of the data, ignoring metadata and assuming equal sizes."
+    },
+    {
+      "title": "Dictionary encoding by hand",
+      "problem": "A column has 1,000,000 values drawn from 4 country names averaging 10 bytes. Estimate the size before and after dictionary encoding with 2-bit codes.",
+      "solution": "Raw: about **10,000,000 bytes**. Codes: $1{,}000{,}000 \\times 2 = 2{,}000{,}000$ bits $= 250{,}000$ bytes, plus about 40 bytes of dictionary, roughly **250,040 bytes**, a ratio near **40**. Real files add overhead and may compress further."
+    },
+    {
+      "title": "Compression trade",
+      "problem": "A 12 GB data set becomes 4 GB with codec A and 3 GB with codec B. A reads and decompresses it in 20 s and B in 35 s on the same machine. Which wins?",
+      "solution": "Ratios are **3** and **4**. For repeated queries A is 15 s faster each time; B saves 1 GB of storage. Choose by how often the data are read compared with how long they are kept."
+    }
+  ],
+  "pitfalls": [
+    {
+      "title": "Using CSV as a long-term analytical store",
+      "explanation": "Types are ambiguous, every column must be read and quoting errors corrupt rows.",
+      "interviewerSignal": "Format choice."
+    },
+    {
+      "title": "Writing thousands of tiny files",
+      "explanation": "Opening files and reading metadata dominates the work.",
+      "interviewerSignal": "Operational awareness."
+    },
+    {
+      "title": "Expecting skipping on unsorted data",
+      "explanation": "If every row group spans the whole value range, statistics rule nothing out.",
+      "interviewerSignal": "Data layout matters."
+    },
+    {
+      "title": "Assuming one codec is always best",
+      "explanation": "Speed and ratio depend on data and hardware.",
+      "interviewerSignal": "Measure."
+    }
+  ],
+  "animations": [
+    {
+      "id": "row-vs-columnar-file",
+      "title": "Reading two columns",
+      "teaches": "A columnar file lets a query read only the columns and row groups it needs.",
+      "controls": [
+        "Toggle: row or columnar layout",
+        "Pick the columns queried",
+        "Slider: filter selectivity"
+      ],
+      "frames": [
+        "A small table is laid out on disk by rows.",
+        "The same table is laid out by columns in row groups.",
+        "Unneeded columns grey out.",
+        "Row groups outside the filter range are skipped and bytes read are totalled."
+      ],
+      "takeaway": "Layout and statistics decide how much of a file must be touched.",
+      "reducedMotion": "A table of bytes read for each layout and query."
+    }
+  ],
+  "furtherReading": [
+    {
+      "title": "Apache Parquet: file format",
+      "url": "https://parquet.apache.org/docs/file-format/",
+      "sourceId": "src.parquet-format"
+    },
+    {
+      "title": "Apache Parquet: compression",
+      "url": "https://parquet.apache.org/docs/file-format/data-pages/compression/",
+      "sourceId": "src.parquet-compression"
+    },
+    {
+      "title": "Apache ORC documentation",
+      "url": "https://orc.apache.org/docs/",
+      "sourceId": "src.orc-docs"
+    },
+    {
+      "title": "Apache Avro specification",
+      "url": "https://avro.apache.org/docs/1.12.0/specification/",
+      "sourceId": "src.avro-spec"
+    },
+    {
+      "title": "Zstandard: benchmarks",
+      "url": "https://github.com/facebook/zstd",
+      "sourceId": "src.zstd-readme"
+    },
+    {
+      "title": "Apache Spark: Parquet data source",
+      "url": "https://spark.apache.org/docs/latest/sql-data-sources-parquet.html",
+      "sourceId": "src.spark-parquet"
+    }
+  ],
+  "versionNotes": [
+    {
+      "tool": "Apache Parquet",
+      "version": "format documentation as of the check date",
+      "checkedAt": "2026-11-30",
+      "note": "Listed codecs include SNAPPY, GZIP, BROTLI, ZSTD and LZ4_RAW; the older LZ4 codec is deprecated"
+    },
+    {
+      "tool": "Apache ORC",
+      "version": "documentation as of the check date",
+      "checkedAt": "2026-11-30",
+      "note": "Default stripes are about 64 MB, with row indexes every 10,000 rows"
+    }
+  ],
+  "needsReview": [
+    {
+      "claim": "Row group skipping by minimum and maximum values in particular engines",
+      "reason": "Spark documents a Parquet filter pushdown setting, but the pages read do not spell out the skipping mechanism",
+      "raisedAt": "2026-11-30"
+    }
+  ],
+  "sources": [
+    "src.parquet-format",
+    "src.parquet-compression",
+    "src.orc-docs",
+    "src.avro-spec",
+    "src.zstd-readme",
+    "src.snappy-readme",
+    "src.spark-parquet"
+  ],
+  "lastReviewedAt": "2026-11-30"
+}

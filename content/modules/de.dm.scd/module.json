@@ -1,0 +1,309 @@
+{
+  "moduleId": "de.dm.scd",
+  "status": "drafted",
+  "definitions": [
+    {
+      "term": "Slowly changing dimension",
+      "definition": "A technique for handling changes to dimension attributes over time.",
+      "plain": "What to do when a description changes.",
+      "related": [
+        "type 1",
+        "type 2"
+      ]
+    },
+    {
+      "term": "Type 0",
+      "definition": "Keep the original value; later changes are not applied.",
+      "plain": "Frozen at first sight.",
+      "related": [
+        "original attribute"
+      ]
+    },
+    {
+      "term": "Type 1",
+      "definition": "Overwrite the old value with the new one, losing history.",
+      "plain": "Replace it.",
+      "related": [
+        "correction"
+      ]
+    },
+    {
+      "term": "Type 2",
+      "definition": "Add a new dimension row with a new surrogate key for each tracked change.",
+      "plain": "A new version row.",
+      "related": [
+        "effective date"
+      ]
+    },
+    {
+      "term": "Type 3",
+      "definition": "Add a column that keeps a previous or alternative value beside the current one.",
+      "plain": "Before and after, side by side.",
+      "related": [
+        "alternate reality"
+      ]
+    },
+    {
+      "term": "Type 4",
+      "definition": "Move rapidly changing attributes into a separate mini-dimension referenced by the fact.",
+      "plain": "Split off the volatile part.",
+      "related": [
+        "mini-dimension"
+      ]
+    },
+    {
+      "term": "Type 6",
+      "definition": "A type 2 dimension that also carries a current value overwritten on all versions of the same entity.",
+      "plain": "History and current together.",
+      "related": [
+        "hybrid"
+      ]
+    },
+    {
+      "term": "Durable key",
+      "definition": "An identifier that stays the same for one entity across all its dimension versions.",
+      "plain": "Which customer, regardless of version.",
+      "related": [
+        "natural key"
+      ]
+    },
+    {
+      "term": "Point-in-time join",
+      "definition": "Joining a record to the version of another record that was valid at the record's time.",
+      "plain": "The description as it was then.",
+      "related": [
+        "effective range"
+      ]
+    }
+  ],
+  "formulas": [
+    {
+      "name": "Version lookup condition",
+      "latex": "s_v \\le t < e_v",
+      "symbols": [
+        {
+          "symbol": "t",
+          "meaning": "time of the fact"
+        },
+        {
+          "symbol": "s_v",
+          "meaning": "start of version v, inclusive"
+        },
+        {
+          "symbol": "e_v",
+          "meaning": "end of version v, exclusive"
+        }
+      ],
+      "intuition": "Half-open intervals give exactly one match when versions neither overlap nor leave gaps."
+    },
+    {
+      "name": "Rows in a type 2 dimension",
+      "latex": "R = n \\, (1 + c \\, y)",
+      "symbols": [
+        {
+          "symbol": "n",
+          "meaning": "number of entities"
+        },
+        {
+          "symbol": "c",
+          "meaning": "average tracked changes per entity per year"
+        },
+        {
+          "symbol": "y",
+          "meaning": "years of history"
+        }
+      ],
+      "intuition": "An estimate of growth; volatile attributes make c large."
+    }
+  ],
+  "comparisons": [
+    {
+      "title": "SCD types",
+      "dimensions": [
+        "History kept",
+        "Storage change",
+        "Typical use"
+      ],
+      "items": [
+        {
+          "name": "Type 0",
+          "values": [
+            "Original only",
+            "None",
+            "Original sign-up channel"
+          ]
+        },
+        {
+          "name": "Type 1",
+          "values": [
+            "None",
+            "Update in place",
+            "Correcting a misspelling"
+          ]
+        },
+        {
+          "name": "Type 2",
+          "values": [
+            "Full",
+            "New row",
+            "Address or segment that reports must see as it was"
+          ]
+        },
+        {
+          "name": "Type 3",
+          "values": [
+            "Limited, one prior value",
+            "New column",
+            "A one-time reorganization"
+          ]
+        },
+        {
+          "name": "Type 4",
+          "values": [
+            "Through facts",
+            "Separate table",
+            "Rapidly changing profile bands"
+          ]
+        },
+        {
+          "name": "Type 6",
+          "values": [
+            "Full plus current",
+            "New row and updates",
+            "Reporting both ways"
+          ]
+        }
+      ],
+      "verdict": "Choose per attribute, from the question the business will ask about the past."
+    },
+    {
+      "title": "As-was and as-is reporting",
+      "dimensions": [
+        "Groups facts by",
+        "Obtained with"
+      ],
+      "items": [
+        {
+          "name": "As was",
+          "values": [
+            "The value valid when the fact happened",
+            "Joining on the version surrogate key"
+          ]
+        },
+        {
+          "name": "As is",
+          "values": [
+            "Today's value",
+            "A current-value column or a join on the durable key to the current row"
+          ]
+        }
+      ],
+      "verdict": "Both are legitimate; label reports so that readers know which they see."
+    }
+  ],
+  "workedExamples": [
+    {
+      "title": "A customer moves",
+      "problem": "Customer C lives in Lyon until 30 June and in Paris from 1 July. Orders of 100 occur on 10 June and 200 on 5 July. Report revenue by city under type 1 and type 2.",
+      "solution": "**Type 1** overwrites the city, so Paris shows **300** and Lyon 0. **Type 2** keeps two versions, so Lyon shows **100** and Paris **200**."
+    },
+    {
+      "title": "A boundary date",
+      "problem": "Version 1 is valid from 2025-01-01 to 2026-07-01, exclusive, and version 2 from 2026-07-01 onward. Which version matches an order dated 2026-07-01?",
+      "solution": "The condition $s_v \\le t < e_v$ excludes version 1, whose end equals the date, and includes **version 2**. With inclusive ends on both, two rows would match and the order would be counted twice."
+    },
+    {
+      "title": "Estimating growth",
+      "problem": "A dimension of 2,000,000 customers tracks changes averaging 0.5 per customer per year. How many rows after 4 years?",
+      "solution": "$R = 2{,}000{,}000 \\times (1 + 0.5 \\times 4) = $ **6,000,000 rows**. Tracking an attribute that changes monthly would multiply growth, a reason to consider a mini-dimension."
+    }
+  ],
+  "pitfalls": [
+    {
+      "title": "Joining on the natural key alone",
+      "explanation": "Every version matches and facts are multiplied.",
+      "interviewerSignal": "Use the version key or a date range."
+    },
+    {
+      "title": "Overlapping validity ranges",
+      "explanation": "A fact matches two versions.",
+      "interviewerSignal": "Test the ranges."
+    },
+    {
+      "title": "Tracking every attribute with type 2",
+      "explanation": "Rows multiply for changes nobody analyzes.",
+      "interviewerSignal": "Choose per attribute."
+    },
+    {
+      "title": "Using load time as effective time",
+      "explanation": "History reflects when data arrived, not when change happened.",
+      "interviewerSignal": "Distinguish the two."
+    }
+  ],
+  "animations": [
+    {
+      "id": "scd2-timeline",
+      "title": "Versions on a time line",
+      "teaches": "A type 2 change closes one row and opens another, and each fact picks the version valid at its date.",
+      "controls": [
+        "Choose type 1, 2 or 3",
+        "Slider: date of the change",
+        "Slider: date of an order"
+      ],
+      "frames": [
+        "A customer row with its city.",
+        "The city changes on a chosen date.",
+        "Type 2 closes the old row and adds a new one.",
+        "An order links to the version covering its date and the report updates."
+      ],
+      "takeaway": "The chosen type decides which past a report shows.",
+      "reducedMotion": "A table of dimension rows with validity and the city each order is counted under."
+    }
+  ],
+  "furtherReading": [
+    {
+      "title": "Kimball Group: type 2, add new row",
+      "url": "https://www.kimballgroup.com/data-warehouse-business-intelligence-resources/kimball-techniques/dimensional-modeling-techniques/type-2",
+      "sourceId": "src.kimball-scd2"
+    },
+    {
+      "title": "Kimball Group: type 1, overwrite",
+      "url": "https://www.kimballgroup.com/data-warehouse-business-intelligence-resources/kimball-techniques/dimensional-modeling-techniques/type-1",
+      "sourceId": "src.kimball-scd1"
+    },
+    {
+      "title": "Kimball Group: type 3, add new attribute",
+      "url": "https://www.kimballgroup.com/data-warehouse-business-intelligence-resources/kimball-techniques/dimensional-modeling-techniques/type-3",
+      "sourceId": "src.kimball-scd3"
+    },
+    {
+      "title": "Kimball Group: type 4, mini-dimension",
+      "url": "https://www.kimballgroup.com/data-warehouse-business-intelligence-resources/kimball-techniques/dimensional-modeling-techniques/type-4-mini-dimension",
+      "sourceId": "src.kimball-scd4"
+    },
+    {
+      "title": "Kimball Group: type 6",
+      "url": "https://www.kimballgroup.com/data-warehouse-business-intelligence-resources/kimball-techniques/dimensional-modeling-techniques/type-6",
+      "sourceId": "src.kimball-scd6"
+    }
+  ],
+  "versionNotes": [],
+  "needsReview": [
+    {
+      "claim": "Implementation features of particular tools, such as snapshot commands",
+      "reason": "Not verified in this module",
+      "raisedAt": "2026-11-30"
+    }
+  ],
+  "sources": [
+    "src.kimball-scd0",
+    "src.kimball-scd1",
+    "src.kimball-scd2",
+    "src.kimball-scd3",
+    "src.kimball-scd4",
+    "src.kimball-scd6",
+    "src.kimball-scd7",
+    "src.kimball-surrogate-key"
+  ],
+  "lastReviewedAt": "2026-11-30"
+}

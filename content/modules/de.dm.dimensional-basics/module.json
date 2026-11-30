@@ -1,0 +1,259 @@
+{
+  "moduleId": "de.dm.dimensional-basics",
+  "status": "drafted",
+  "definitions": [
+    {
+      "term": "Dimensional modeling",
+      "definition": "Designing analytical data as facts that record measurements and dimensions that describe their context.",
+      "plain": "Numbers surrounded by descriptions.",
+      "related": [
+        "star schema"
+      ]
+    },
+    {
+      "term": "Business process",
+      "definition": "An activity the organization performs and measures, such as ordering, shipping or paying.",
+      "plain": "What happens.",
+      "related": [
+        "fact table"
+      ]
+    },
+    {
+      "term": "Grain",
+      "definition": "The exact meaning of one row of a fact table.",
+      "plain": "What a row stands for.",
+      "related": [
+        "fact table"
+      ]
+    },
+    {
+      "term": "Fact table",
+      "definition": "A table of measurements at a declared grain, with keys to dimensions.",
+      "plain": "The events and their numbers.",
+      "related": [
+        "measure"
+      ]
+    },
+    {
+      "term": "Dimension table",
+      "definition": "A table of descriptive attributes used to filter, group and label facts.",
+      "plain": "The who, what, where and when.",
+      "related": [
+        "attribute"
+      ]
+    },
+    {
+      "term": "Surrogate key",
+      "definition": "A warehouse-assigned identifier for a dimension row, independent of source system keys.",
+      "plain": "The warehouse's own number.",
+      "related": [
+        "natural key"
+      ]
+    },
+    {
+      "term": "Star schema",
+      "definition": "A fact table joined directly to flat dimension tables.",
+      "plain": "One hop to every description.",
+      "related": [
+        "snowflake"
+      ]
+    },
+    {
+      "term": "Snowflake schema",
+      "definition": "A dimensional design in which dimension hierarchies are normalized into further tables.",
+      "plain": "Dimensions split up.",
+      "related": [
+        "star"
+      ]
+    },
+    {
+      "term": "Degenerate dimension",
+      "definition": "An identifier such as an invoice number kept in the fact table with no dimension table of its own.",
+      "plain": "A key with nothing else to describe.",
+      "related": [
+        "fact table"
+      ]
+    },
+    {
+      "term": "Role-playing dimension",
+      "definition": "One dimension referenced several times by a fact in different roles, such as order date and ship date.",
+      "plain": "One table, several meanings.",
+      "related": [
+        "date dimension"
+      ]
+    }
+  ],
+  "formulas": [
+    {
+      "name": "Fact rows per period",
+      "latex": "R = e \\times k \\times d",
+      "symbols": [
+        {
+          "symbol": "e",
+          "meaning": "events per day"
+        },
+        {
+          "symbol": "k",
+          "meaning": "fact rows per event at the grain"
+        },
+        {
+          "symbol": "d",
+          "meaning": "days in the period"
+        }
+      ],
+      "intuition": "The grain, not the number of dimensions, sets the row count."
+    }
+  ],
+  "comparisons": [
+    {
+      "title": "Star and snowflake",
+      "dimensions": [
+        "Joins",
+        "Redundancy",
+        "Ease for users"
+      ],
+      "items": [
+        {
+          "name": "Star",
+          "values": [
+            "Fewer",
+            "Repeated attributes in dimensions",
+            "Easy to navigate"
+          ]
+        },
+        {
+          "name": "Snowflake",
+          "values": [
+            "More",
+            "Less",
+            "Harder to navigate"
+          ]
+        }
+      ],
+      "verdict": "Prefer flat dimensions; Kimball advises against snowflaking because it hampers navigation and can slow queries."
+    },
+    {
+      "title": "Facts and dimensions",
+      "dimensions": [
+        "Typical content",
+        "Size and change"
+      ],
+      "items": [
+        {
+          "name": "Fact table",
+          "values": [
+            "Measurements and keys",
+            "Many rows, grows with activity"
+          ]
+        },
+        {
+          "name": "Dimension table",
+          "values": [
+            "Descriptive attributes",
+            "Fewer rows, wider, changes slowly"
+          ]
+        }
+      ],
+      "verdict": "If you would sum it, it is probably a fact; if you would group or filter by it, it is probably a dimension attribute."
+    }
+  ],
+  "workedExamples": [
+    {
+      "title": "The four steps for retail sales",
+      "problem": "Design a model for analyzing shop sales.",
+      "solution": "Process: **sales at the till**. Grain: **one row per product line on a receipt**. Dimensions: **date, store, product, customer where known, promotion**, with the receipt number as a degenerate dimension. Facts: **quantity, gross amount, discount, net amount, cost**."
+    },
+    {
+      "title": "Estimating size",
+      "problem": "A shop has 10,000 orders a day with 3 lines each. How many order-line fact rows accumulate in a year?",
+      "solution": "$10{,}000 \\times 3 \\times 365 = $ **10,950,000 rows**. An order-level grain would give 3,650,000 but could not answer product questions."
+    },
+    {
+      "title": "A mixed grain",
+      "problem": "A fact table holds order lines, and someone adds the order's shipping fee to every line. An order of 3 lines has a 9 fee. What does a sum report?",
+      "solution": "**27** instead of 9. The fee belongs to the order grain. Allocate it across lines by a stated rule, or store it in a separate order-level fact."
+    }
+  ],
+  "pitfalls": [
+    {
+      "title": "Choosing columns before the grain",
+      "explanation": "Measures at different levels get mixed and totals break.",
+      "interviewerSignal": "Declare the grain first."
+    },
+    {
+      "title": "Starting at a summary grain",
+      "explanation": "Later questions cannot be answered.",
+      "interviewerSignal": "Prefer atomic detail."
+    },
+    {
+      "title": "Using source keys directly as dimension keys",
+      "explanation": "Reuse, collisions between systems and history become problems.",
+      "interviewerSignal": "Surrogate keys."
+    },
+    {
+      "title": "Splitting every hierarchy into tables",
+      "explanation": "Queries grow long for little saving.",
+      "interviewerSignal": "Flat dimensions."
+    }
+  ],
+  "animations": [
+    {
+      "id": "star-schema-assemble",
+      "title": "Building a star",
+      "teaches": "Declaring process and grain determines which dimensions and facts fit.",
+      "controls": [
+        "Step through the four steps",
+        "Change the grain",
+        "Toggle: star or snowflake"
+      ],
+      "frames": [
+        "A business process is chosen.",
+        "The grain is stated as one sentence.",
+        "Dimensions attach around the fact table.",
+        "Measures appear, and any that do not fit the grain are rejected."
+      ],
+      "takeaway": "The grain is the contract every column must obey.",
+      "reducedMotion": "A list of the four decisions with the resulting tables."
+    }
+  ],
+  "furtherReading": [
+    {
+      "title": "Kimball Group: four-step design process",
+      "url": "https://www.kimballgroup.com/data-warehouse-business-intelligence-resources/kimball-techniques/dimensional-modeling-techniques/four-4-step-design-process/",
+      "sourceId": "src.kimball-4step"
+    },
+    {
+      "title": "Kimball Group: grain",
+      "url": "https://www.kimballgroup.com/data-warehouse-business-intelligence-resources/kimball-techniques/dimensional-modeling-techniques/grain/",
+      "sourceId": "src.kimball-grain"
+    },
+    {
+      "title": "Kimball Group: star schemas",
+      "url": "https://www.kimballgroup.com/data-warehouse-business-intelligence-resources/kimball-techniques/dimensional-modeling-techniques/star-schema-olap-cube/",
+      "sourceId": "src.kimball-star"
+    },
+    {
+      "title": "Kimball Group: snowflaked dimensions",
+      "url": "https://www.kimballgroup.com/data-warehouse-business-intelligence-resources/kimball-techniques/dimensional-modeling-techniques/snowflake-dimension",
+      "sourceId": "src.kimball-snowflake-dim"
+    },
+    {
+      "title": "Kimball Group: surrogate keys",
+      "url": "https://www.kimballgroup.com/data-warehouse-business-intelligence-resources/kimball-techniques/dimensional-modeling-techniques/dimension-surrogate-key",
+      "sourceId": "src.kimball-surrogate-key"
+    }
+  ],
+  "versionNotes": [],
+  "needsReview": [],
+  "sources": [
+    "src.kimball-4step",
+    "src.kimball-grain",
+    "src.kimball-star",
+    "src.kimball-surrogate-key",
+    "src.kimball-snowflake-dim",
+    "src.kimball-degenerate",
+    "src.kimball-junk",
+    "src.kimball-role-playing"
+  ],
+  "lastReviewedAt": "2026-11-30"
+}

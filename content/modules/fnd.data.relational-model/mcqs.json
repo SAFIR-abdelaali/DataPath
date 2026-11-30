@@ -1,0 +1,343 @@
+[
+  {
+    "id": "fnd.data.relational-model.q01",
+    "moduleId": "fnd.data.relational-model",
+    "type": "single",
+    "stem": "What does a **primary key** guarantee?",
+    "options": [
+      {
+        "id": "a",
+        "text": "Rows are stored in key order for every query",
+        "isCorrect": false,
+        "explanation": "Order is not guaranteed."
+      },
+      {
+        "id": "b",
+        "text": "The column is numeric",
+        "isCorrect": false,
+        "explanation": "Any suitable type works."
+      },
+      {
+        "id": "c",
+        "text": "Values never need an index",
+        "isCorrect": false,
+        "explanation": "One is created."
+      },
+      {
+        "id": "d",
+        "text": "Values are unique and not null",
+        "isCorrect": true,
+        "explanation": "Each row is identified."
+      }
+    ],
+    "explanation": "Unique and present.",
+    "difficulty": 1,
+    "tags": [
+      "primary-key"
+    ],
+    "estimatedSeconds": 40,
+    "sourceRefs": [
+      "src.postgres-constraints",
+      "src.postgres-docs-select"
+    ]
+  },
+  {
+    "id": "fnd.data.relational-model.q02",
+    "moduleId": "fnd.data.relational-model",
+    "type": "single",
+    "stem": "What does a **foreign key** require of a non-null value?",
+    "options": [
+      {
+        "id": "a",
+        "text": "That it match a row in the referenced table",
+        "isCorrect": true,
+        "explanation": "Referential integrity."
+      },
+      {
+        "id": "b",
+        "text": "That it never change",
+        "isCorrect": false,
+        "explanation": "Updates are possible under the rules."
+      },
+      {
+        "id": "c",
+        "text": "That it be indexed automatically",
+        "isCorrect": false,
+        "explanation": "Not in PostgreSQL for the referencing side."
+      },
+      {
+        "id": "d",
+        "text": "That it be unique in the referencing table",
+        "isCorrect": false,
+        "explanation": "Many rows may reference one."
+      }
+    ],
+    "explanation": "Must point somewhere.",
+    "difficulty": 2,
+    "tags": [
+      "foreign-key"
+    ],
+    "estimatedSeconds": 60,
+    "sourceRefs": [
+      "src.postgres-constraints",
+      "src.postgres-docs-select"
+    ]
+  },
+  {
+    "id": "fnd.data.relational-model.q03",
+    "moduleId": "fnd.data.relational-model",
+    "type": "single",
+    "stem": "By default in PostgreSQL, can a unique column hold several nulls?",
+    "options": [
+      {
+        "id": "a",
+        "text": "Yes, since two nulls are not considered equal",
+        "isCorrect": true,
+        "explanation": "An option changes this."
+      },
+      {
+        "id": "b",
+        "text": "It raises a syntax error",
+        "isCorrect": false,
+        "explanation": "No."
+      },
+      {
+        "id": "c",
+        "text": "Nulls are forbidden in unique columns",
+        "isCorrect": false,
+        "explanation": "That is the primary key."
+      },
+      {
+        "id": "d",
+        "text": "No, only one null",
+        "isCorrect": false,
+        "explanation": "Not by default."
+      }
+    ],
+    "explanation": "Nulls are distinct by default.",
+    "difficulty": 3,
+    "tags": [
+      "unique-null"
+    ],
+    "estimatedSeconds": 75,
+    "sourceRefs": [
+      "src.postgres-constraints",
+      "src.postgres-docs-select"
+    ]
+  },
+  {
+    "id": "fnd.data.relational-model.q04",
+    "moduleId": "fnd.data.relational-model",
+    "type": "ordering",
+    "stem": "Order these clauses by logical evaluation.",
+    "options": [
+      {
+        "id": "a",
+        "text": "FROM",
+        "isCorrect": true,
+        "explanation": "Build the input."
+      },
+      {
+        "id": "b",
+        "text": "SELECT",
+        "isCorrect": true,
+        "explanation": "Compute output columns."
+      },
+      {
+        "id": "c",
+        "text": "GROUP BY",
+        "isCorrect": true,
+        "explanation": "Form groups."
+      },
+      {
+        "id": "d",
+        "text": "WHERE",
+        "isCorrect": true,
+        "explanation": "Filter rows."
+      }
+    ],
+    "correctOrder": [
+      "a",
+      "d",
+      "c",
+      "b"
+    ],
+    "explanation": "FROM, WHERE, GROUP BY, SELECT.",
+    "difficulty": 2,
+    "tags": [
+      "logical-order"
+    ],
+    "estimatedSeconds": 75,
+    "sourceRefs": [
+      "src.postgres-constraints",
+      "src.postgres-docs-select"
+    ]
+  },
+  {
+    "id": "fnd.data.relational-model.q05",
+    "moduleId": "fnd.data.relational-model",
+    "type": "single",
+    "stem": "Why can a column alias defined in SELECT not be used in WHERE?",
+    "options": [
+      {
+        "id": "a",
+        "text": "The engine forbids all aliases",
+        "isCorrect": false,
+        "explanation": "They are usable elsewhere."
+      },
+      {
+        "id": "b",
+        "text": "Aliases are only comments",
+        "isCorrect": false,
+        "explanation": "They name output columns."
+      },
+      {
+        "id": "c",
+        "text": "WHERE accepts only constants",
+        "isCorrect": false,
+        "explanation": "It accepts expressions."
+      },
+      {
+        "id": "d",
+        "text": "WHERE is logically evaluated before the select list",
+        "isCorrect": true,
+        "explanation": "The name does not exist yet."
+      }
+    ],
+    "explanation": "Order of evaluation.",
+    "difficulty": 3,
+    "tags": [
+      "alias"
+    ],
+    "estimatedSeconds": 90,
+    "sourceRefs": [
+      "src.postgres-docs-select"
+    ]
+  },
+  {
+    "id": "fnd.data.relational-model.q06",
+    "moduleId": "fnd.data.relational-model",
+    "type": "single",
+    "stem": "A cross join of 200 rows and 30 rows returns",
+    "options": [
+      {
+        "id": "a",
+        "text": "6,000 rows",
+        "isCorrect": true,
+        "explanation": "200 × 30."
+      },
+      {
+        "id": "b",
+        "text": "200 rows",
+        "isCorrect": false,
+        "explanation": "Every pair appears."
+      },
+      {
+        "id": "c",
+        "text": "230 rows",
+        "isCorrect": false,
+        "explanation": "That adds."
+      },
+      {
+        "id": "d",
+        "text": "30 rows",
+        "isCorrect": false,
+        "explanation": "The smaller table does not limit the result."
+      }
+    ],
+    "explanation": "Product of sizes.",
+    "difficulty": 2,
+    "tags": [
+      "product",
+      "calculation"
+    ],
+    "estimatedSeconds": 60,
+    "sourceRefs": [
+      "src.postgres-constraints",
+      "src.postgres-docs-select"
+    ]
+  },
+  {
+    "id": "fnd.data.relational-model.q07",
+    "moduleId": "fnd.data.relational-model",
+    "type": "multi",
+    "stem": "Which statements about relational algebra operations are correct?",
+    "options": [
+      {
+        "id": "a",
+        "text": "Selection chooses rows by a condition",
+        "isCorrect": true,
+        "explanation": "Definition."
+      },
+      {
+        "id": "b",
+        "text": "Projection chooses attributes",
+        "isCorrect": true,
+        "explanation": "Definition."
+      },
+      {
+        "id": "c",
+        "text": "A join can never be expressed through a product and selection",
+        "isCorrect": false,
+        "explanation": "It can."
+      },
+      {
+        "id": "d",
+        "text": "Projection filters rows by a condition",
+        "isCorrect": false,
+        "explanation": "That is selection."
+      }
+    ],
+    "explanation": "Rows, columns, pairs.",
+    "difficulty": 3,
+    "tags": [
+      "algebra"
+    ],
+    "estimatedSeconds": 90,
+    "sourceRefs": [
+      "src.postgres-constraints",
+      "src.postgres-docs-select"
+    ]
+  },
+  {
+    "id": "fnd.data.relational-model.q08",
+    "moduleId": "fnd.data.relational-model",
+    "type": "single",
+    "stem": "A query without ORDER BY returned rows in the same order for months and then changed. Why is this allowed?",
+    "options": [
+      {
+        "id": "a",
+        "text": "No order is promised without ORDER BY; plans and storage can change",
+        "isCorrect": true,
+        "explanation": "Never rely on it."
+      },
+      {
+        "id": "b",
+        "text": "Primary keys force order",
+        "isCorrect": false,
+        "explanation": "They do not."
+      },
+      {
+        "id": "c",
+        "text": "SELECT sorts randomly on purpose",
+        "isCorrect": false,
+        "explanation": "No intent is implied."
+      },
+      {
+        "id": "d",
+        "text": "The database is corrupted",
+        "isCorrect": false,
+        "explanation": "Behaviour is within the rules."
+      }
+    ],
+    "explanation": "Ask for the order you need.",
+    "difficulty": 4,
+    "tags": [
+      "order"
+    ],
+    "estimatedSeconds": 90,
+    "sourceRefs": [
+      "src.postgres-docs-select"
+    ]
+  }
+]

@@ -1,0 +1,157 @@
+---
+moduleId: de.pipe.etl-vs-elt
+title: ETL vs ELT
+readingMinutes: 26
+updatedAt: "2026-11-30"
+---
+
+## The same three letters, a different order
+
+Moving data usefully involves taking it out of a source, changing it and writing it somewhere. **ETL** (extract, transform,
+load) changes the data before it reaches the destination. **ELT** (extract, load, transform) writes it to the destination first,
+close to its original form, and changes it there. The steps are the same. What differs is where the computation runs, what is
+stored and what can be redone later.
+
+## ETL
+
+In ETL a separate engine reads the source, applies cleaning, joins and aggregation and writes finished results. The destination
+holds only prepared data. That has real advantages: it stores less, spends none of its capacity on preparation and never sees
+fields that were removed on the way. The cost appears when requirements change. If a rule was wrong, or a new column is wanted,
+the discarded input is no longer in the destination. It must be extracted again, and the source may have overwritten it.
+
+## ELT
+
+In ELT the pipeline loads the data with little modification and the destination's engine does the transformation, usually as
+queries kept under version control. Raw records remain, so a corrected rule can be applied to history. People who know the query
+language can maintain the logic. It depends on a destination that can scale to the work, and it shifts storage, compute cost and
+access control there.
+
+<Animation id="etl-elt-swap" />
+
+Microsoft's architecture guidance recommends ELT when the destination is a warehouse or lakehouse with elastic compute and when
+raw data should be preserved, and warns that it works well only if the destination is powerful enough for the transformations.
+Where the destination is no longer the scarce resource, preparing data inside it is practical.
+
+## Rebuilding history
+
+Raw data are an insurance policy with a measurable value. The second worked example finds that correcting 90 days of a table
+receiving half a million rows a day means recomputing 45 million rows. That is work, but it is possible. Without the raw rows
+the correction depends on whether somebody else still has them. Keeping raw data also helps audits: you can show what arrived and
+how each figure was derived from it.
+
+The policy has limits. Storage costs accumulate, retention rules may require deletion, and a deletion request about one person
+applies to raw copies as much as to reports. Decide how long raw data live and who may read them.
+
+## When transformation must come first
+
+Some changes cannot wait. A field that policy forbids in the destination must be removed or replaced by a token before loading,
+as in the first worked example. A format the destination cannot read must be converted. A volume far larger than its useful part
+may need filtering at the source, such as sensor readings reduced to those outside a normal band. A destination with fixed, small
+capacity cannot absorb the preparation work. Real systems are often mixed: a light, necessary transformation on the way in and the
+business logic afterwards.
+
+## Layers inside the destination
+
+Loading raw data and then writing queries freely produces chaos. Layers give each transformation a place.
+
+dbt's guidance describes three. **Staging** models take one source table each and make it tidy: consistent names, correct types,
+simple conversions. **Intermediate** models combine staged data into reusable pieces. **Marts** are the business-shaped tables
+that consumers query. The guidance describes a movement from the shape of the source to the shape of the business, and advises
+applying each transformation in one place so that downstream models inherit it.
+
+## Bronze, silver, gold
+
+Databricks describes a similar pattern called the **medallion architecture**. **Bronze** holds raw data as received. **Silver**
+holds validated, cleaned and deduplicated data, and the guidance recommends keeping a detailed, unaggregated representation there.
+**Gold** holds data aggregated and modeled for business use.
+
+<Animation id="medallion-layers" />
+
+The vendor presents it as a recommended practice, not a requirement. A small system may need two layers, a large one more. What
+matters is that each layer has a stated promise: what a reader can rely on about its completeness, uniqueness and meaning.
+
+## What goes wrong in the middle
+
+Layering fails in recognizable ways. Business rules creep into staging, so that the "raw-shaped" copy already reflects an opinion.
+Marts read raw tables directly and each repeats the cleaning with small differences. Layers multiply until nobody knows which table
+is authoritative. A filter silently removes rows between layers. Counting rows at each boundary, as in the third worked example,
+turns that last problem into a monitored figure: a step that usually removes 85% and suddenly removes 99% deserves a look.
+
+## Rebuild or update
+
+Within ELT each model may be recomputed from scratch or updated incrementally. Full rebuilds are simple and automatically reflect
+changed logic. Incremental updates cost less per run and need rules for keys, late data and changed logic, since old rows keep the
+old calculation until they are rebuilt. Start simple and change when the bill or the run time demands it.
+
+## Testing and review
+
+Because ELT logic lives as code, treat it that way. Review changes, test keys and accepted values, run the new logic on a copy,
+compare totals with the previous version and explain differences before publishing. A change to an upstream model alters everything
+downstream, so know what depends on it.
+
+## Cost and ownership
+
+Transformations in a warehouse are billed or consume shared capacity. A model rebuilt hourly that is read weekly wastes money.
+Record an owner for each important model, review expensive ones and remove those with no readers after confirming it. Costs hidden
+inside a flexible platform grow quietly.
+
+## Choosing
+
+Ask where the sensitive data may go, whether the destination can carry the work, whether history may need recomputation, who will
+maintain the logic and what freshness is needed. Many teams answer with ELT for most data and a small, deliberate transformation
+before loading where law, format or volume requires it. State the reason for each choice, so that it can be revisited when the facts
+change.
+
+## A migration sketch
+
+A team has an old ETL job producing a sales table. To move to ELT, first load the raw source tables into the warehouse beside the
+old output. Rewrite the logic as staged models. Run both for several periods and reconcile row counts and totals, listing each
+difference. Some differences reveal bugs in the old job, which stakeholders must hear before numbers change. Switch consumers, keep
+the old job idle for a while and then remove it.
+
+## The same rule, two places
+
+Consider the rule "net sales are payments minus refunds, in the reporting currency". Under ETL it lives in the transfer job. Changing
+it means editing that job, testing it against the source and re-extracting whatever history must change. Under ELT it lives in a model
+inside the destination that reads loaded payments, refunds and exchange rates. Changing it means editing the model, rebuilding the
+affected periods and comparing the result with the previous version. The logic is no simpler. What improves is that its inputs sit
+still while you work on it.
+
+That stillness depends on raw tables being loaded faithfully. If the loading step converts currencies on the way in, using whatever
+rate it saw that night, the original amount is gone and a later correction to the rate cannot be applied. A good test for any step
+before the destination is to ask whether something could be learned later that would make you wish you had the input. If so, keep the
+input.
+
+## Snapshots of changing sources
+
+Loading raw data does not by itself preserve history. A source that overwrites a customer's city will hand you only the new city on the
+next load. If the raw table is replaced each time, yesterday's value is lost in both styles. To keep it, store each load with its load
+time, capture changes from the source's log or maintain versioned records. Decide this when the connection is first built, because
+history that was never recorded cannot be recovered.
+
+## Privacy inside the layers
+
+Raw layers tend to hold more sensitive data than anything else and to attract the least attention. Give them narrower access than
+marts, mask or tokenize sensitive columns as early as the rules require, set retention periods and make sure a request to delete one
+person reaches raw files, staged tables, aggregates that identify them and backups according to policy. A design that cannot say where a
+person's data are is not finished.
+
+## Signs the design is working
+
+A healthy layered design is easy to question. Someone asking where a figure comes from can follow it from the mart through intermediate steps to a named source table. A changed rule touches one model, and the affected downstream tables are known before the change ships. A new colleague can tell which tables are safe to query. If answering any of these needs a long search, the layers exist in names only.
+
+## What an interviewer is listening for
+
+*"ETL or ELT?"* Where transformation runs, what raw retention allows, and the cost, privacy and skills trade-offs.
+
+*"When is ETL still right?"* Fields that must not arrive, format conversion, large reduction or limited destination capacity.
+
+*"Why layers?"* One home per rule, rebuildability and a clear promise to readers.
+
+## Summary
+
+- ETL transforms before loading; ELT loads first and transforms inside the destination.
+- Raw retention makes correction possible and brings storage and privacy duties.
+- Some transformations must still happen before arrival.
+- Staging, intermediate and mart layers, or bronze, silver and gold, give logic a place.
+- Reconcile, test and assign owners.

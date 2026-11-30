@@ -1,0 +1,166 @@
+---
+moduleId: de.pipe.pipeline-anatomy
+title: Anatomy of a Data Pipeline
+readingMinutes: 26
+updatedAt: "2026-11-30"
+---
+
+## A production line for data
+
+A **pipeline** takes data from where it is produced to where it is useful, changing it on the way. It may be a nightly script or
+hundreds of coordinated jobs. Whatever its size, it has the same organs and the same ways of getting sick. Learning them lets you
+describe, design and debug any pipeline.
+
+## The stages
+
+1. **Source**: a database, interface, file drop, event stream or device.
+2. **Extract**: read the new or changed data.
+3. **Validate**: check structure and content before trusting it.
+4. **Transform**: clean, join, aggregate and reshape.
+5. **Load**: write to the destination.
+6. **Publish and serve**: make results available, with their definitions.
+7. **Observe**: record what happened and alert when something is wrong.
+
+<Animation id="pipeline-stages" />
+
+## Sources are not yours
+
+The team that owns a source can change it: rename a field, alter a type, delete rows or take the system down. Extraction should be
+gentle, to avoid slowing an operational database, and explicit about what it assumes. Interfaces impose rate limits and pagination.
+Files arrive late, twice, partially written or in the wrong encoding. Check that a file is complete before reading it, for instance
+with a marker or an expected size.
+
+## Extraction choices
+
+A **full** extraction reads everything each time: simple, correct about deletions and expensive as data grow. An **incremental** one
+reads only what changed since last time, using a timestamp, a growing identifier or a change log. Reading the database's change log,
+as tools such as Debezium do, captures inserts, updates and deletes with low delay and little extra load, and requires careful
+operation. Later lessons treat these in detail.
+
+## Triggers
+
+Runs start on a **schedule**, on an **event** such as the arrival of data, or **manually** for repairs and backfills. Schedules are
+simple and wasteful or late when data arrive irregularly. Event triggers respond quickly and need protection against duplicated or
+missing events. Orchestrators track dependencies so that a step starts only when its inputs are ready. In Airflow, each scheduled run
+corresponds to a period or a moment, and a setting called catchup controls whether runs missed since the start date are created.
+
+## Validation
+
+Check early: schema, required values, ranges, uniqueness of keys, row counts against expectation. Decide what happens on failure.
+Stopping the run is right when bad data would poison results. Where isolated bad records are tolerable, divert them to a **dead-letter**
+location with the reason, continue, and make sure somebody looks. Silently skipping records is the worst option, because nobody learns
+that data are missing.
+
+## Transformation
+
+Keep logic in one place, under version control, with tests on small examples. Make steps **deterministic**: the same input yields the
+same output. Avoid hidden dependence on the current clock; pass the period being processed as an input, so that rerunning last Tuesday
+produces last Tuesday's result.
+
+## Loading
+
+How data are written determines whether a rerun is safe. **Appending** adds rows and duplicates them if repeated. **Overwriting** a
+partition replaces a whole period and is naturally repeatable. **Merging** on a key updates existing rows and inserts new ones. Aim for
+loads that can run twice with the same effect, the property called **idempotency**. Publish results only when complete, for instance by
+writing to a staging table and swapping.
+
+## Throughput and bottlenecks
+
+A chain moves at the speed of its **narrowest** stage. Improving any other stage changes nothing. If records arrive faster than a stage
+can process them, a queue grows. The first worked example accumulates 360,000 records in an hour from a modest shortfall of one hundred
+per second, and the second shows that clearing it needs spare capacity: half an hour after raising capacity to 700. Monitor queue length
+or lag, since it reveals trouble before deadlines are missed. **Backpressure** is the signal by which a slow stage makes earlier ones
+slow down, which is preferable to unbounded buffering.
+
+## Failures and retries
+
+Networks and services fail briefly. Retrying helps, with limits: set timeouts on every remote call, wait longer between attempts, add
+randomness so that many clients do not retry together and cap the number of attempts. Retrying at several layers multiplies load on a
+struggling service. Retry only operations that are safe to repeat. Errors caused by bad data will not be cured by trying again.
+
+Record **progress** with checkpoints, so that a restart continues from a known point without skipping or repeating data.
+
+## Observability
+
+A job that succeeds can still deliver nothing. Watch the data as well as the process: freshness of outputs, row counts, null shares,
+totals reconciled with sources and distribution changes. Log enough to trace a record. Alert on what a person should act on, and give each
+alert an owner.
+
+## Cost and scale
+
+Process only what changed, partition large tables, avoid moving data unnecessarily and review the most expensive jobs regularly. Design
+for the volume you can foresee, with a clear path to grow, instead of an imagined enormous one.
+
+## Walking through a design
+
+For a daily orders report: a trigger at one o'clock, extraction of rows changed since the last high-water mark, validation of keys and
+amounts with rejects diverted, transformation joined to customers, a merge into the orders table keyed by order identifier, a rebuilt
+daily summary for affected dates, publication by swapping tables, checks of totals against the source and an alert if the table is not
+ready by six. Say what happens when each step fails and how you would replay a day.
+
+## Documentation
+
+Describe each pipeline's purpose, owner, sources, outputs, schedule, expected duration, failure handling and how to rerun it. The person
+who needs this at three in the morning may not be you.
+
+## High-water marks and late changes
+
+An incremental run remembers how far it read, the **high-water mark**. If it asks for rows updated after the largest timestamp
+seen, it can miss a transaction that started earlier, committed later and carries an older timestamp. A common protection is to
+reread an **overlap**, such as the last hour, and let a merge on the key absorb the repeats. The overlap must cover the longest
+delay expected, and a periodic comparison with the source should catch anything beyond it. Timestamp queries also cannot see rows
+that were deleted, which calls for deletion markers, change capture or occasional full comparison.
+
+Advance the mark only **after** the data are safely written. Advancing it first and then failing loses records. Writing first and
+failing before advancing repeats them, which a keyed merge tolerates.
+
+## Delivery guarantees
+
+A transport may deliver each record **at most once**, risking loss, or **at least once**, risking duplicates. An exactly-once
+**effect** is usually achieved by combining redelivery with a destination that ignores repeats: a unique key, a merge, or a
+transaction that records both the data and the position read. Ask what the guarantee covers. A promise inside one system says
+nothing about an email sent or a payment requested outside it.
+
+## Time
+
+Distinguish **event time**, when something happened, from **processing time**, when the pipeline saw it. A phone that was offline
+can send yesterday's actions today. Grouping by processing time is easy and puts them in the wrong day. Grouping by event time is
+right for most reports and requires a rule for latecomers: reprocess recent days, or accept data up to a stated lateness and count
+what arrives afterwards. Store timestamps with an unambiguous time zone and define where a business day begins.
+
+## Backfills
+
+A **backfill** runs a pipeline over past periods, to fill a gap, apply a corrected rule or populate a new column. Plan it like a
+release. Check that the source still holds the history and that old data have the shape the new logic expects. Process in bounded
+chunks, limit parallel runs so that current work and source systems are not starved, write by replacing or merging so repeats are
+harmless, compare results with the old ones and record which periods are done. Warn consumers when published history will change.
+
+## Testing before production
+
+Keep separate environments for development and production, with credentials supplied by a secret store instead of written into
+code. Test transformations on small inputs with known answers, including duplicates, nulls, empty input and late records. Run a new
+version beside the old one on the same period and explain every difference. Plan how to return to the previous version, remembering
+that restoring code does not restore data already written.
+
+## Sizing a catch-up
+
+Suppose records arrive at 2,000 per second and the pipeline can process 2,500. After a thirty-minute outage, 3,600,000 records wait.
+Only the spare 500 per second reduces the backlog while new data keep arriving, so catching up takes 7,200 seconds, two hours.
+Doubling capacity to 5,000 gives 3,000 spare per second and clears it in twenty minutes. Capacity planning must therefore include
+recovery, and the source must retain data long enough to survive both the outage and the catch-up. Check that the destination and
+any services called along the way can absorb the faster rate.
+
+## What an interviewer is listening for
+
+*"Walk me through a pipeline."* Source, extraction, validation, transformation, loading, serving, triggers, failure handling and
+monitoring, with attention to repeatability.
+
+*"Batch or event driven?"* Match to arrival pattern and freshness need.
+
+## Summary
+
+- Pipelines extract, validate, transform, load, publish and observe.
+- The narrowest stage sets throughput; queues reveal overload.
+- Make loads repeatable and record progress.
+- Divert bad records visibly and retry with limits.
+- Monitor the data, not only the jobs.

@@ -1,0 +1,243 @@
+{
+  "moduleId": "fnd.data.oltp-olap",
+  "status": "drafted",
+  "definitions": [
+    {
+      "term": "Transactional processing",
+      "definition": "Many small reads and writes that must be correct and fast.",
+      "plain": "Running the business.",
+      "related": [
+        "OLTP"
+      ]
+    },
+    {
+      "term": "Analytical processing",
+      "definition": "Fewer, large queries that scan and summarize much data.",
+      "plain": "Studying the business.",
+      "related": [
+        "OLAP"
+      ]
+    },
+    {
+      "term": "Row store",
+      "definition": "Storage that keeps all values of a row together.",
+      "plain": "One record at a time.",
+      "related": [
+        "OLTP"
+      ]
+    },
+    {
+      "term": "Column store",
+      "definition": "Storage that keeps all values of a column together.",
+      "plain": "One field at a time.",
+      "related": [
+        "Parquet"
+      ]
+    },
+    {
+      "term": "Fact table",
+      "definition": "A table recording measurements of a business process at a declared grain.",
+      "plain": "What happened and how much.",
+      "related": [
+        "star"
+      ]
+    },
+    {
+      "term": "Dimension table",
+      "definition": "A table describing the context of facts.",
+      "plain": "Who, what, where, when.",
+      "related": [
+        "star"
+      ]
+    },
+    {
+      "term": "Star schema",
+      "definition": "A fact table joined directly to its dimension tables.",
+      "plain": "A hub with spokes.",
+      "related": [
+        "dimensional"
+      ]
+    },
+    {
+      "term": "Workload isolation",
+      "definition": "Keeping heavy analytical work away from transactional systems.",
+      "plain": "Do not slow the shop.",
+      "related": [
+        "warehouse"
+      ]
+    }
+  ],
+  "formulas": [
+    {
+      "name": "Data read by a row store",
+      "latex": "B_\\text{row} = n \\times w",
+      "symbols": [
+        {
+          "symbol": "n",
+          "meaning": "rows scanned"
+        },
+        {
+          "symbol": "w",
+          "meaning": "bytes per row"
+        }
+      ],
+      "intuition": "Every column travels with the row."
+    },
+    {
+      "name": "Data read by a column store",
+      "latex": "B_\\text{col} = n \\sum_{c \\in Q} w_c",
+      "symbols": [
+        {
+          "symbol": "Q",
+          "meaning": "columns the query uses"
+        },
+        {
+          "symbol": "w_c",
+          "meaning": "bytes per value of column c"
+        }
+      ],
+      "intuition": "Only needed columns are read, before compression."
+    }
+  ],
+  "comparisons": [
+    {
+      "title": "OLTP and OLAP",
+      "dimensions": [
+        "Operations",
+        "Data touched per query",
+        "Typical schema"
+      ],
+      "items": [
+        {
+          "name": "OLTP",
+          "values": [
+            "Inserts, updates, point reads",
+            "A few rows",
+            "Normalized"
+          ]
+        },
+        {
+          "name": "OLAP",
+          "values": [
+            "Scans and aggregates",
+            "Millions of rows, few columns",
+            "Dimensional"
+          ]
+        }
+      ],
+      "verdict": "Use systems suited to each, and move data between them."
+    },
+    {
+      "title": "Row and column storage",
+      "dimensions": [
+        "Fetch one record",
+        "Scan one column",
+        "Compression"
+      ],
+      "items": [
+        {
+          "name": "Row",
+          "values": [
+            "Cheap",
+            "Wasteful",
+            "Modest"
+          ]
+        },
+        {
+          "name": "Column",
+          "values": [
+            "Needs reassembly",
+            "Cheap",
+            "Strong"
+          ]
+        }
+      ],
+      "verdict": "Columnar storage suits analytics; row storage suits transactions."
+    }
+  ],
+  "workedExamples": [
+    {
+      "title": "Bytes scanned",
+      "problem": "100 million rows of 500 bytes; a query needs two columns of 8 bytes each. Compare data read without compression.",
+      "solution": "Row: $10^8 \\times 500 = \\mathbf{50}$ GB. Column: $10^8 \\times 16 = \\mathbf{1.6}$ GB, about **31 times** less."
+    },
+    {
+      "title": "Compression",
+      "problem": "A column with 5 distinct values over 100 million rows is stored as 1 byte codes instead of 12 byte strings. What is the saving before further compression?",
+      "solution": "From **1.2 GB** to **0.1 GB**, a twelvefold reduction, plus a tiny dictionary."
+    }
+  ],
+  "pitfalls": [
+    {
+      "title": "Running heavy reports on the production database",
+      "explanation": "They compete with customers' transactions.",
+      "interviewerSignal": "Isolation."
+    },
+    {
+      "title": "Using a column store for high-rate single-row updates",
+      "explanation": "It is not built for that.",
+      "interviewerSignal": "Fit for purpose."
+    },
+    {
+      "title": "Selecting every column in a columnar warehouse",
+      "explanation": "It throws away the main advantage.",
+      "interviewerSignal": "Query habits."
+    },
+    {
+      "title": "Copying the transactional schema into analytics unchanged",
+      "explanation": "Queries become complex and slow.",
+      "interviewerSignal": "Modeling."
+    }
+  ],
+  "animations": [
+    {
+      "id": "row-vs-column-store",
+      "title": "Two ways to lay out a table",
+      "teaches": "Reading a few columns is cheap when columns are stored together.",
+      "controls": [
+        "Choose layout",
+        "Slider: columns requested",
+        "Button: fetch one record"
+      ],
+      "frames": [
+        "A table stored row by row.",
+        "A column scan touches everything.",
+        "The same table stored by column.",
+        "The scan reads only the needed blocks, and fetching a record gathers pieces."
+      ],
+      "takeaway": "Layout favours a kind of question.",
+      "reducedMotion": "A table of blocks read for each layout and query."
+    }
+  ],
+  "furtherReading": [
+    {
+      "title": "Apache Parquet: file format",
+      "url": "https://parquet.apache.org/docs/file-format/",
+      "sourceId": "src.parquet-format"
+    },
+    {
+      "title": "PostgreSQL documentation",
+      "url": "https://www.postgresql.org/docs/current/",
+      "sourceId": "src.postgres-docs"
+    },
+    {
+      "title": "Kimball Group: grain",
+      "url": "https://www.kimballgroup.com/data-warehouse-business-intelligence-resources/kimball-techniques/dimensional-modeling-techniques/grain/",
+      "sourceId": "src.kimball-grain"
+    }
+  ],
+  "versionNotes": [],
+  "needsReview": [
+    {
+      "claim": "Workload characteristics and compression arithmetic",
+      "reason": "General database knowledge; the arithmetic is illustrative",
+      "raisedAt": "2026-11-30"
+    }
+  ],
+  "sources": [
+    "src.parquet-format",
+    "src.postgres-docs",
+    "src.kimball-grain"
+  ],
+  "lastReviewedAt": "2026-11-30"
+}

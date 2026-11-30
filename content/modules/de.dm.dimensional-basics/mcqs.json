@@ -1,0 +1,352 @@
+[
+  {
+    "id": "de.dm.dimensional-basics.q01",
+    "moduleId": "de.dm.dimensional-basics",
+    "type": "ordering",
+    "stem": "Order the four steps of dimensional design.",
+    "options": [
+      {
+        "id": "a",
+        "text": "Identify the dimensions",
+        "isCorrect": true,
+        "explanation": "Describe the context."
+      },
+      {
+        "id": "b",
+        "text": "Declare the grain",
+        "isCorrect": true,
+        "explanation": "Say what one row means."
+      },
+      {
+        "id": "c",
+        "text": "Select the business process",
+        "isCorrect": true,
+        "explanation": "Choose what to measure."
+      },
+      {
+        "id": "d",
+        "text": "Identify the facts",
+        "isCorrect": true,
+        "explanation": "Choose the measures."
+      }
+    ],
+    "correctOrder": [
+      "c",
+      "b",
+      "a",
+      "d"
+    ],
+    "explanation": "Process, grain, dimensions, facts.",
+    "difficulty": 1,
+    "tags": [
+      "steps"
+    ],
+    "estimatedSeconds": 60,
+    "sourceRefs": [
+      "src.kimball-4step",
+      "src.kimball-grain",
+      "src.kimball-star"
+    ]
+  },
+  {
+    "id": "de.dm.dimensional-basics.q02",
+    "moduleId": "de.dm.dimensional-basics",
+    "type": "single",
+    "stem": "Which is a clear statement of grain?",
+    "options": [
+      {
+        "id": "a",
+        "text": "The table has twelve columns",
+        "isCorrect": false,
+        "explanation": "Column count is not grain."
+      },
+      {
+        "id": "b",
+        "text": "One row per product line on each order",
+        "isCorrect": true,
+        "explanation": "It says exactly what a row is."
+      },
+      {
+        "id": "c",
+        "text": "Sales data",
+        "isCorrect": false,
+        "explanation": "Too vague."
+      },
+      {
+        "id": "d",
+        "text": "Revenue by region and others",
+        "isCorrect": false,
+        "explanation": "Mixed and undefined."
+      }
+    ],
+    "explanation": "One sentence per row.",
+    "difficulty": 2,
+    "tags": [
+      "grain"
+    ],
+    "estimatedSeconds": 60,
+    "sourceRefs": [
+      "src.kimball-4step",
+      "src.kimball-grain",
+      "src.kimball-star"
+    ]
+  },
+  {
+    "id": "de.dm.dimensional-basics.q03",
+    "moduleId": "de.dm.dimensional-basics",
+    "type": "single",
+    "stem": "Which is most likely a dimension attribute?",
+    "options": [
+      {
+        "id": "a",
+        "text": "Product category",
+        "isCorrect": true,
+        "explanation": "Used to group and filter."
+      },
+      {
+        "id": "b",
+        "text": "Extended price",
+        "isCorrect": false,
+        "explanation": "A computed amount recorded per line."
+      },
+      {
+        "id": "c",
+        "text": "Discount amount",
+        "isCorrect": false,
+        "explanation": "A monetary fact of the line."
+      },
+      {
+        "id": "d",
+        "text": "Quantity sold",
+        "isCorrect": false,
+        "explanation": "A number that is summed."
+      }
+    ],
+    "explanation": "Descriptions group facts.",
+    "difficulty": 1,
+    "tags": [
+      "dimension"
+    ],
+    "estimatedSeconds": 40,
+    "sourceRefs": [
+      "src.kimball-4step",
+      "src.kimball-grain",
+      "src.kimball-star"
+    ]
+  },
+  {
+    "id": "de.dm.dimensional-basics.q04",
+    "moduleId": "de.dm.dimensional-basics",
+    "type": "single",
+    "stem": "2,000 receipts a day with 5 lines each give how many line-grain rows in 30 days?",
+    "options": [
+      {
+        "id": "a",
+        "text": "150,000",
+        "isCorrect": false,
+        "explanation": "Half the correct value."
+      },
+      {
+        "id": "b",
+        "text": "10,000",
+        "isCorrect": false,
+        "explanation": "Only one day."
+      },
+      {
+        "id": "c",
+        "text": "60,000",
+        "isCorrect": false,
+        "explanation": "That is receipt grain."
+      },
+      {
+        "id": "d",
+        "text": "300,000",
+        "isCorrect": true,
+        "explanation": "2,000 × 5 × 30."
+      }
+    ],
+    "explanation": "Events × rows × days.",
+    "difficulty": 3,
+    "tags": [
+      "calculation"
+    ],
+    "estimatedSeconds": 75,
+    "sourceRefs": [
+      "src.kimball-4step",
+      "src.kimball-grain",
+      "src.kimball-star"
+    ]
+  },
+  {
+    "id": "de.dm.dimensional-basics.q05",
+    "moduleId": "de.dm.dimensional-basics",
+    "type": "single",
+    "stem": "Why give dimensions their own surrogate keys?",
+    "options": [
+      {
+        "id": "a",
+        "text": "To make facts additive",
+        "isCorrect": false,
+        "explanation": "Unrelated."
+      },
+      {
+        "id": "b",
+        "text": "Because text keys cannot be stored",
+        "isCorrect": false,
+        "explanation": "They can."
+      },
+      {
+        "id": "c",
+        "text": "To remove the need for any join",
+        "isCorrect": false,
+        "explanation": "Joins remain."
+      },
+      {
+        "id": "d",
+        "text": "Source keys can collide, be reused or repeat across historical versions",
+        "isCorrect": true,
+        "explanation": "The warehouse needs its own identity."
+      }
+    ],
+    "explanation": "Independent identity.",
+    "difficulty": 2,
+    "tags": [
+      "surrogate"
+    ],
+    "estimatedSeconds": 60,
+    "sourceRefs": [
+      "src.kimball-4step",
+      "src.kimball-grain",
+      "src.kimball-star"
+    ]
+  },
+  {
+    "id": "de.dm.dimensional-basics.q06",
+    "moduleId": "de.dm.dimensional-basics",
+    "type": "single",
+    "stem": "What is the usual trade-off of snowflaking a dimension?",
+    "options": [
+      {
+        "id": "a",
+        "text": "No change to queries",
+        "isCorrect": false,
+        "explanation": "Queries need more joins."
+      },
+      {
+        "id": "b",
+        "text": "Less repeated text, but more joins and harder navigation",
+        "isCorrect": true,
+        "explanation": "Kimball advises against it."
+      },
+      {
+        "id": "c",
+        "text": "Facts become descriptive text",
+        "isCorrect": false,
+        "explanation": "Unaffected."
+      },
+      {
+        "id": "d",
+        "text": "Fewer joins and more redundancy",
+        "isCorrect": false,
+        "explanation": "That describes flattening."
+      }
+    ],
+    "explanation": "Flat is usually better.",
+    "difficulty": 3,
+    "tags": [
+      "snowflake"
+    ],
+    "estimatedSeconds": 75,
+    "sourceRefs": [
+      "src.kimball-4step",
+      "src.kimball-grain",
+      "src.kimball-star"
+    ]
+  },
+  {
+    "id": "de.dm.dimensional-basics.q07",
+    "moduleId": "de.dm.dimensional-basics",
+    "type": "multi",
+    "stem": "Which statements about special kinds of dimension are correct?",
+    "options": [
+      {
+        "id": "a",
+        "text": "A date dimension used as order date and ship date plays two roles",
+        "isCorrect": true,
+        "explanation": "Role-playing."
+      },
+      {
+        "id": "b",
+        "text": "An order number kept only in the fact table is a degenerate dimension",
+        "isCorrect": true,
+        "explanation": "No attributes of its own."
+      },
+      {
+        "id": "c",
+        "text": "A surrogate key must equal the source key",
+        "isCorrect": false,
+        "explanation": "It is independent."
+      },
+      {
+        "id": "d",
+        "text": "A junk dimension stores corrupted rows",
+        "isCorrect": false,
+        "explanation": "It groups small flags and indicators."
+      }
+    ],
+    "explanation": "Know the special cases.",
+    "difficulty": 3,
+    "tags": [
+      "special"
+    ],
+    "estimatedSeconds": 90,
+    "sourceRefs": [
+      "src.kimball-4step",
+      "src.kimball-grain",
+      "src.kimball-star"
+    ]
+  },
+  {
+    "id": "de.dm.dimensional-basics.q08",
+    "moduleId": "de.dm.dimensional-basics",
+    "type": "single",
+    "stem": "An order-level shipping fee is copied onto each order line and summed. What is the defect?",
+    "options": [
+      {
+        "id": "a",
+        "text": "The fee is stored as a number",
+        "isCorrect": false,
+        "explanation": "That is fine."
+      },
+      {
+        "id": "b",
+        "text": "The table lacks a date",
+        "isCorrect": false,
+        "explanation": "Not the cause."
+      },
+      {
+        "id": "c",
+        "text": "Line grain can never hold amounts",
+        "isCorrect": false,
+        "explanation": "Line amounts are fine."
+      },
+      {
+        "id": "d",
+        "text": "A measure at a coarser grain is repeated, inflating the total",
+        "isCorrect": true,
+        "explanation": "Mixed grain."
+      }
+    ],
+    "explanation": "Respect the grain.",
+    "difficulty": 4,
+    "tags": [
+      "mixed"
+    ],
+    "estimatedSeconds": 90,
+    "sourceRefs": [
+      "src.kimball-4step",
+      "src.kimball-grain",
+      "src.kimball-star"
+    ]
+  }
+]

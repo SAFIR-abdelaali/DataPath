@@ -1,0 +1,104 @@
+---
+moduleId: de.dm.scd
+title: Slowly Changing Dimensions
+readingMinutes: 30
+updatedAt: "2026-11-30"
+---
+
+## Descriptions do not stand still
+
+A customer moves to another city. A product is reassigned to a new category. A salesperson changes team. Facts that happened before the change are still true, but which description should they now carry? If old orders move with the customer, last year's regional report changes today. If they stay, the report says where the customer was then. Neither answer is wrong in general. **Slowly changing dimension** techniques are named ways to implement the answer you choose.
+
+## Start with the question
+
+For each attribute ask the people who use it: when this changes, how should past activity be reported? A corrected spelling should simply be fixed everywhere. A change of sales territory may need to be remembered, because commissions were calculated under the old one. The choice belongs to the **attribute**, not the whole table, so one dimension often mixes several types.
+
+## Type 0: keep the original
+
+Under **type 0** the value is never updated. Facts always group by what was first recorded. This suits attributes that are original by definition, such as the channel through which a customer first signed up, and most attributes of a date dimension.
+
+## Type 1: overwrite
+
+Under **type 1** the old value is replaced. It is simple, adds no rows and loses history. Every past fact appears under the new value, so previously published figures can change, and any summaries stored by that attribute must be rebuilt. It is the right treatment for corrections and for attributes whose history nobody needs.
+
+## Type 2: add a row
+
+Under **type 2** a change adds a **new row** for the same entity, with a new **surrogate key**. Facts that occur afterwards point to the new key; earlier facts keep the old one. History is preserved without touching a single fact.
+
+Such a dimension needs a **durable key**, identifying the entity across versions, in addition to the surrogate key identifying each version. It also needs at least an effective date, an expiration date and an indicator of the current row.
+
+<Animation id="scd2-timeline" />
+
+The first worked example shows the contrast. Overwriting puts all 300 of revenue in Paris; versioning leaves 100 in Lyon, where the customer lived when that order was placed.
+
+## Validity ranges
+
+Define ranges so that every instant belongs to exactly one version. The usual convention includes the start and excludes the end, so one version's end equals the next one's start and nothing falls into a gap or into two rows. The second worked example shows what a boundary date does. The current row commonly carries a far-future end date, or a null handled explicitly. Test that for each durable key the ranges do not overlap, leave no unintended gaps and include exactly one current row.
+
+Choose carefully which time the dates mean. The **effective** time is when the change became true in the business. The **load** time is when the warehouse learned it. A move recorded two weeks late should normally take effect on the move date, which may mean reassigning facts already loaded.
+
+## Type 3: add a column
+
+Under **type 3** the table keeps the current value and a previous or alternative value in separate columns. It lets people group by either, which helps during a one-time reorganization when both territory maps are discussed. It does not scale to repeated changes, and is used relatively rarely.
+
+## Type 4: split off the volatile part
+
+Some attributes change often, such as an age band, a loyalty score or a usage level, on millions of rows. Versioning the main dimension would multiply it, as the third worked example's growth estimate suggests. **Type 4** moves such attributes into a **mini-dimension** holding their combinations, usually as bands. The fact table stores both the customer key and the mini-dimension key, so history is captured through facts.
+
+## Type 6 and type 7: both views
+
+Users often want both: sales by the territory **at the time** and by **today's** territory. **Type 6** keeps type 2 rows and adds a column with the current value, overwritten on every version of that entity. **Type 7** keeps one type 2 dimension and exposes two ways to join it: facts store the version key and the durable key, and one view joins on the version while another joins on the durable key restricted to the current row.
+
+## Point-in-time joins
+
+The idea behind type 2 appears wherever history matters. A **point-in-time join** attaches to each record the version of related data valid at that record's moment: the exchange rate on the payment date, the price when ordered, a customer's features before a prediction. In machine learning this prevents using information from the future. The condition is the one in the formula: start at or before the time, end after it. Joining on the entity identifier alone matches every version and multiplies rows.
+
+## Loading a type 2 dimension
+
+For each incoming record, find the current row by durable key. If none exists, insert a first version. If tracked attributes are unchanged, do nothing, or overwrite attributes that are type 1. If a tracked attribute differs, close the current row by setting its end and clearing the current flag, then insert the new version. Do both in one transaction. Make the load repeatable: running it again with the same input must not create another version. Comparing the incoming values with the current row before inserting achieves this.
+
+## Several changes between loads
+
+A nightly extract sees only the last state. If an attribute changed twice in a day, the intermediate value is lost unless changes are captured from a log or an event feed. State this limit to consumers, or capture changes continuously where it matters.
+
+## Late arrivals
+
+Facts can arrive after the dimension changed. Look up the version by the fact's **event time**, not by taking the current row. Changes can also arrive late, requiring a version to be inserted between existing ones and affected facts to be repointed, which is deliberate, logged repair work. A fact may even arrive before its dimension record; create a placeholder row and complete it later.
+
+## Costs
+
+History costs rows, more complex loading and more careful queries. Track only attributes someone needs in the past tense. Provide views that expose the current version simply, so that casual users do not join incorrectly. Document, for each attribute, its type and the reason.
+
+## A design walk-through
+
+A subscription business reports revenue by plan, country and account manager. Plan at the time of payment matters for pricing analysis: type 2. Country corrections should repair history: type 1. Managers are reassigned and leaders want performance both by who held the account then and who holds it now: type 2 with a current-manager column. A monthly engagement score for millions of accounts goes into a mini-dimension of bands.
+
+## Following one customer through the tables
+
+A customer with source identifier 4711 first appears in January with the city Lyon. The dimension receives a row with surrogate key 901, durable key 4711, city Lyon, effective from 10 January, a far-future end date and the current flag set. An order on 10 June is loaded: the lookup finds the row whose range covers that date and stores key 901 on the fact.
+
+On 1 July the customer moves. The load closes row 901 by setting its end to 1 July and clearing the flag, then inserts row 1502 with the same durable key, city Paris, effective from 1 July. An order on 5 July receives key 1502. No fact is rewritten.
+
+Now three questions have three queries. Revenue by city at the time joins facts to the dimension on the surrogate key and groups by city. Revenue by current city joins to the dimension, takes the durable key and joins again to the current row for that key. The number of customers living in Paris today filters on the current flag, since counting all rows would count versions, not people. That last mistake is common: after adopting type 2, any query that counts dimension rows or joins on the durable key without a version condition needs review.
+
+Suppose the move is reported late, on 20 July. The order of 5 July was already loaded with key 901. Correct handling closes row 901 at the true date, inserts the Paris row from 1 July and repoints that fact to it, recording that the repair happened and rebuilding affected summaries. Whether to repair or to keep what was believed at the time is a business choice that auditors may care about, so write it down.
+
+## Testing the history
+
+Automated checks protect the technique. For every durable key assert that exactly one row is current, that no two ranges overlap, that each end is later than its start and that consecutive versions meet without gaps unless gaps are intended. Assert that every fact joins to exactly one version. Watch the number of new versions per load; a sudden surge often means a source started changing a field's formatting, such as capitalization, which a naive comparison treats as a change.
+
+## What an interviewer is listening for
+
+*"A customer moves city; how do reports change?"* Ask which view is wanted, then explain type 1 restatement against type 2 history, and offer both if needed.
+
+*"Explain type 2 mechanics."* New row, new surrogate key, durable key, effective and expiry dates, current flag, point-in-time lookup.
+
+*"What can break?"* Overlapping ranges, joins on the natural key, late data and uncontrolled growth.
+
+## Summary
+
+- Choose a change type per attribute from how the past should be reported.
+- Type 1 overwrites; type 2 versions; types 3, 4, 6 and 7 address particular needs.
+- Use half-open validity ranges and test them.
+- Look up versions by event time.
+- Keep loads repeatable and history intentional.

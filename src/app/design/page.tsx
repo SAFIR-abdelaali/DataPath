@@ -1,6 +1,6 @@
 import type { Metadata } from "next";
 import { ArrowRight, BookOpen } from "lucide-react";
-import { getCurriculum } from "@/lib/content";
+import { getAnimationSpec, getCurriculum } from "@/lib/content";
 import { PageHeader } from "@/components/layout/page-header";
 import { Button } from "@/components/ui/button";
 import { Badge, LevelBadge, StateBadge } from "@/components/ui/badges";
@@ -53,6 +53,9 @@ const SECTIONS = [
   "Motion",
   "Animations",
 ];
+
+// shown live here; each storyboard sits in its module once that module is written
+const CONCEPT_PREVIEWS = ["pipeline-stages", "join-row-matcher", "shuffle-partition-diagram"];
 
 export default function DesignPage() {
   const { animations } = getCurriculum();
@@ -255,9 +258,9 @@ export default function DesignPage() {
             </tbody>
           </table>
         </div>
-        {Object.values(showcaseSpecs).map((spec) => (
-          <AnimationMount key={spec.id} spec={spec} fallback={null} />
-        ))}
+        {CONCEPT_PREVIEWS.map((id) => showcaseSpecs[id] ?? getAnimationSpec(id)).map(
+          (spec) => spec && <AnimationMount key={spec.id} spec={spec} fallback={null} />,
+        )}
       </Section>
     </>
   );

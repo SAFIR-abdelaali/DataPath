@@ -1,0 +1,112 @@
+---
+moduleId: de.dm.data-vault
+title: Data Vault
+readingMinutes: 26
+updatedAt: "2026-11-30"
+---
+
+## A model for integration and audit
+
+Some warehouses must absorb many source systems that change frequently, answer auditors about what was known and when, and add new sources without redesigning what exists. **Data Vault** is a modeling method built around those needs. It separates three things that other designs often combine: the **identity** of business concepts, the **relationships** between them and the **descriptions** that change over time.
+
+## Hubs
+
+A **hub** holds the list of unique **business keys** for one core concept, such as customer numbers, product codes or order numbers. It contains little else: the key, an identifier derived from it and metadata about when it was first loaded and from which source. A hub row is inserted when a key is first seen.
+
+Choosing hubs and business keys is the heart of the design. A good business key is one the organization recognizes across systems. If two systems identify customers differently, that must be resolved or represented explicitly; the method does not make the problem vanish.
+
+## Links
+
+A **link** records a relationship between hubs: a customer placed an order, an order contains a product. It holds the keys of the connected hubs and load metadata. Because relationships live in their own tables, a relationship that becomes many-to-many later requires no redesign.
+
+## Satellites
+
+A **satellite** holds descriptive attributes and their history, attached to a hub or a link. When a customer's address changes, a **new row** is added with its load time; the old row stays. Different sources or groups of attributes that change at different rates can have separate satellites. A satellite does not attach directly to another satellite.
+
+<Animation id="hub-link-satellite" />
+
+The first worked example arranges customers and orders into two hubs, a link and two satellites.
+
+## Traceability
+
+Every row carries a **record source** and a **load date**, so a value can be traced to where it came from and when it arrived. Data are not deleted from the vault except to undo a technical loading error, and change appears as new rows. This insert-only habit supports audits: you can reconstruct what the warehouse held at an earlier moment. It also complicates erasure obligations, which must be designed for deliberately, for instance by isolating personal attributes in separate satellites.
+
+## Hash keys
+
+Many implementations identify hub and link rows with a **hash key**: a fixed-length value computed from the business key. Because it is computed rather than assigned, any loader can derive it independently, so hubs, links and satellites can be loaded **in parallel** without first looking up a generated number.
+
+Consistency is everything. Tool documentation such as AutomateDV's casts each part to text, trims spaces, converts to upper case, treats empty strings as missing and joins multiple parts with a fixed delimiter in a fixed order before hashing. Without the same rules, one customer acquires two identities. The delimiter matters too: without it, the parts "AB" and "C" would look like "A" and "BC".
+
+## Choosing the function
+
+AutomateDV defaults to MD5 and offers stronger alternatives. Random collisions are extremely unlikely with long hashes, as the third worked example estimates, but the documentation still cautions about MD5 at very large scale and states that it should not be relied on for security. Changing the function later means recomputing every stored key, so decide early. A hash of a guessable value, such as an email address, does not anonymize it.
+
+## Hashdiff
+
+To detect changes, a **hashdiff** hashes a satellite's descriptive values. The loader compares the incoming fingerprint with the latest stored one and inserts a row only if they differ, as in the second worked example. This avoids comparing each column and handling missing values one by one. Column order in the computation must be fixed, and adding a column to a satellite needs a plan, since fingerprints change.
+
+## Raw and business vault
+
+The **raw vault** stores data from sources with minimal alteration. Business rules are applied in a further layer, often called the **business vault**, which may include **point-in-time** and **bridge** tables that pre-assemble satellite versions and relationship paths to make queries practical. Keeping rules out of the raw layer means a changed rule can be reapplied to preserved data.
+
+## Reading from a vault
+
+Querying a vault directly requires many joins: hub to link to hub, plus satellites, each with version selection. Analysts rarely should. The usual architecture publishes **dimensional marts** from the vault for reporting. The vault serves integration and history; the star serves people.
+
+## Strengths
+
+Adding a source usually means adding satellites, and perhaps hubs or links, without altering existing tables. Loading follows a few repeated patterns that can be generated. History and origin are kept by design. Teams can work on separate parts with fewer collisions.
+
+## Costs
+
+The number of tables grows quickly. Queries and testing are more complex. Staff need training. Value appears only when the integration and audit problems are real. A company with two well-behaved sources and a handful of reports would build more structure than it uses, and a simpler layered design with dimensional marts would deliver sooner.
+
+## Data Vault and Kimball
+
+They address different concerns and are often combined. Kimball's dimensional approach organizes data around business processes for understandable analysis and shares conformed dimensions across them. Data Vault organizes an integration layer around keys and relationships to absorb change and keep provenance. Asking which is better without stating the layer and the need misses the point.
+
+## Governance
+
+A vault needs conventions that everyone follows: naming, key cleaning, hash function, handling of null keys, deletion signals from sources, and who may create a hub. Test that hub keys are unique, that link keys point to existing hubs and that satellite versions are well ordered. Generated loading code helps enforce the patterns, but modeling judgment about business concepts remains manual.
+
+## Deciding
+
+Consider the number of sources and how often they change, audit requirements, team size and experience, the volume of history and how consumers will read results. Pilot one business area end to end, including the marts, and compare effort with a simpler design before committing the whole warehouse.
+
+## Following a change through the vault
+
+A company runs a web shop and later buys a firm with its own customer system. On day one the vault has a customer hub fed by the shop, a satellite with the shop's names and addresses and links to orders. Integrating the acquired system adds rows to the customer hub for keys not yet present and creates a second satellite, fed only by the new source, with its own columns and its own history. No existing table is altered and the shop's loading continues unchanged.
+
+The hard question remains outside the pattern: are customer 4711 in one system and customer A-19 in the other the same person? If a shared business key exists, both sources feed one hub row. If not, the match must be established by a rule, recorded as a relationship between keys with its source, so that it can be corrected without losing either original record. The business vault applies that rule, and marts present one customer to analysts.
+
+## What arrives, what leaves
+
+Deletions at the source need representation, since rows are not removed from the vault in normal operation. Teams record them as status information in a satellite attached to the hub or link, so that consumers can exclude inactive items while history remains. Personal data raise the opposite pressure, a duty to erase. Keeping identifying attributes in their own satellites, with restricted access and a defined erasure procedure, is far easier than searching a wide mixture later. Hubs whose business key is itself personal, such as an email address, deserve particular thought before loading starts.
+
+## Measuring whether it pays
+
+Record how long it takes to add a source, to answer an audit question and to build a new mart, before and after adoption. If those numbers do not improve while table counts and onboarding time grow, the method is not earning its cost in that setting.
+
+## Skills and tooling
+
+Teams that succeed usually generate loading code from metadata, so that hundreds of tables follow identical patterns, and invest in naming conventions and documentation early. Teams that write each load by hand tend to drift from the pattern, which removes the main benefit.
+
+## A sensible first slice
+
+Choose a concept that several sources describe, such as customer. Build its hub, the satellites from two sources, one link to a transaction concept and a mart that a real report consumes. The slice exposes the questions that diagrams hide: which key identifies the concept, how it is cleaned, how deletions arrive and how readers pick versions.
+
+## What an interviewer is listening for
+
+*"Explain hubs, links and satellites."* Keys, relationships, descriptive history, all gaining rows with source and load time.
+
+*"Why hash keys?"* Deterministic computation allows independent parallel loading, given identical cleaning rules.
+
+*"Data Vault or Kimball?"* Integration and audit layer against presentation layer; often both, and vault overhead only when justified.
+
+## Summary
+
+- Hubs hold business keys, links relationships and satellites history.
+- Rows carry source and load time and are added, not overwritten.
+- Consistent hashing supports parallel loads; hashdiffs detect change.
+- Publish marts for readers.
+- Adopt it when integration and audit needs repay the complexity.
