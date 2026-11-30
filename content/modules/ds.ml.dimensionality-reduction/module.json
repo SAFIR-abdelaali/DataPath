@@ -1,0 +1,200 @@
+{
+  "moduleId": "ds.ml.dimensionality-reduction",
+  "status": "drafted",
+  "definitions": [
+    {
+      "term": "Dimensionality reduction",
+      "definition": "Representing data with fewer variables while preserving a chosen property, such as variance, distances or neighborhoods.",
+      "plain": "Summarizing many columns with a few that keep what matters.",
+      "related": ["feature selection", "embedding", "compression"]
+    },
+    {
+      "term": "Principal component",
+      "definition": "A unit direction in feature space along which the centered data have the largest variance among all directions orthogonal to the earlier components.",
+      "plain": "The best remaining viewing direction, one after another.",
+      "related": ["eigenvector", "singular value decomposition"]
+    },
+    {
+      "term": "Loadings and scores",
+      "definition": "Loadings are the weights of the original features in a component direction; scores are the coordinates of the observations along the components.",
+      "plain": "Loadings say what a component is made of; scores say where each case falls on it.",
+      "related": ["interpretation", "biplot"]
+    },
+    {
+      "term": "Explained variance ratio",
+      "definition": "The variance along a component divided by the total variance of the data, equal to its eigenvalue over the sum of eigenvalues.",
+      "plain": "The share of the overall spread a component keeps.",
+      "related": ["scree plot"]
+    },
+    {
+      "term": "t-SNE",
+      "definition": "A nonlinear method that places points in two or three dimensions so that a distribution over neighbor pairs there matches one in the original space, using a heavy-tailed Student-t kernel in the embedding and minimizing their Kullback-Leibler divergence.",
+      "plain": "A map that tries hard to keep near neighbors near, and cares little about the rest.",
+      "related": ["perplexity", "UMAP", "visualization"]
+    },
+    {
+      "term": "Perplexity",
+      "definition": "The t-SNE setting that fixes the effective number of neighbors each point considers, by determining the width of its Gaussian kernel.",
+      "plain": "Roughly, how many neighbors each point tries to keep close.",
+      "related": ["bandwidth"]
+    },
+    {
+      "term": "UMAP",
+      "definition": "Uniform Manifold Approximation and Projection: a method that builds a weighted nearest-neighbor graph and optimizes a low-dimensional layout whose graph resembles it.",
+      "plain": "Another neighborhood-keeping map, usually faster, that can place new points.",
+      "related": ["n_neighbors", "min_dist", "t-SNE"]
+    }
+  ],
+  "formulas": [
+    {
+      "name": "First principal component",
+      "latex": "w_1 = \\arg\\max_{\\lVert w \\rVert = 1} w^\\top S\\, w, \\qquad S = \\frac{1}{n-1} X^\\top X",
+      "symbols": [
+        { "symbol": "X", "meaning": "data matrix with each column centered" },
+        { "symbol": "S", "meaning": "sample covariance matrix" },
+        { "symbol": "w_1", "meaning": "top eigenvector of S; the variance along it is the top eigenvalue" }
+      ],
+      "intuition": "Rotate until the spread along the first axis is as large as possible."
+    },
+    {
+      "name": "PCA through the singular value decomposition",
+      "latex": "X = U D V^\\top, \\qquad Z_k = X V_k, \\qquad \\lambda_j = \\frac{d_j^2}{n-1}",
+      "symbols": [
+        { "symbol": "V_k", "meaning": "first k columns of V: the component directions" },
+        { "symbol": "Z_k", "meaning": "scores of the observations on those components" },
+        { "symbol": "d_j", "meaning": "j-th singular value" }
+      ],
+      "intuition": "Numerically stable, and no need to form the covariance matrix."
+    },
+    {
+      "name": "Explained variance ratio",
+      "latex": "\\mathrm{EVR}_k = \\frac{\\lambda_k}{\\sum_{j=1}^{p} \\lambda_j}",
+      "symbols": [
+        { "symbol": "\\lambda_k", "meaning": "variance along component k" },
+        { "symbol": "p", "meaning": "number of features" }
+      ],
+      "intuition": "Cumulative values show how many components are needed to keep a chosen share."
+    },
+    {
+      "name": "t-SNE objective",
+      "latex": "\\mathrm{KL}(P \\Vert Q) = \\sum_{i \\ne j} p_{ij} \\log \\frac{p_{ij}}{q_{ij}}, \\qquad q_{ij} \\propto \\big(1 + \\lVert y_i - y_j \\rVert^2\\big)^{-1}",
+      "symbols": [
+        { "symbol": "p_{ij}", "meaning": "neighbor probability of the pair in the original space" },
+        { "symbol": "q_{ij}", "meaning": "neighbor probability of the pair in the map" },
+        { "symbol": "y_i", "meaning": "position of point i in the map" }
+      ],
+      "intuition": "Placing true neighbors far apart is expensive; placing distant points moderately close is cheap."
+    }
+  ],
+  "comparisons": [
+    {
+      "title": "PCA vs t-SNE vs UMAP",
+      "dimensions": ["Mapping", "Preserves", "Distances in the output", "New points", "Randomness", "Main settings", "Good for"],
+      "items": [
+        { "name": "PCA", "values": ["Linear", "Overall variance", "Interpretable along retained directions", "Yes, exact projection", "None in the exact solution", "Number of components", "Compression, preprocessing, first look"] },
+        { "name": "t-SNE", "values": ["Nonlinear, no explicit function", "Local neighborhoods", "Between clusters, not trustworthy", "No built-in transform", "Depends on initialization", "Perplexity, iterations", "Visual exploration"] },
+        { "name": "UMAP", "values": ["Nonlinear", "Local neighborhoods, often more of the broad layout", "Only loosely meaningful", "Approximate transform", "Stochastic", "Number of neighbors, minimum distance", "Visualization of large data; sometimes preprocessing"] }
+      ],
+      "verdict": "Use PCA when you need a reusable, explainable reduction. Use t-SNE or UMAP to look for local structure, and verify anything you see in the original space."
+    },
+    {
+      "title": "Ways to choose the number of components",
+      "dimensions": ["Rule", "Weakness"],
+      "items": [
+        { "name": "Cumulative variance threshold", "values": ["Keep enough for, say, 90%", "The threshold is arbitrary"] },
+        { "name": "Scree plot", "values": ["Stop where the curve flattens", "The bend is often unclear"] },
+        { "name": "Eigenvalue above 1 on standardized data", "values": ["Keep components carrying more than one feature's worth", "A heuristic that can keep too many or too few"] },
+        { "name": "Downstream validation", "values": ["Pick the count that gives the best held-out performance", "Costs more and ties the choice to one task"] }
+      ],
+      "verdict": "Let the purpose decide: for modeling, validate; for compression, set an acceptable reconstruction error; for plotting, two or three, stating the variance they keep."
+    }
+  ],
+  "workedExamples": [
+    {
+      "title": "PCA of two features",
+      "problem": "Two centered features have covariance matrix $\\begin{pmatrix} 4 & 2 \\\\ 2 & 3 \\end{pmatrix}$. Find the first component and the variance it explains. What changes if both features are standardized?",
+      "solution": "Eigenvalues solve $\\lambda^2 - 7\\lambda + 8 = 0$: $\\lambda = (7 \\pm \\sqrt{17})/2$, that is **5.56** and **1.44**. The first explains $5.56/7 = \\mathbf{79\\%}$.\n\nDirection: $(4 - 5.56)v_1 + 2 v_2 = 0$ gives $v_2 = 0.78\\, v_1$; normalized, $w_1 \\approx (0.79, 0.62)$. The higher-variance feature gets more weight.\n\nStandardized, the matrix becomes the correlation matrix with off-diagonal $2/\\sqrt{12} = 0.577$. Eigenvalues are $1.577$ and $0.423$, the first explains $79\\%$, and the direction is now $(0.71, 0.71)$: equal weights, as always for two standardized, positively correlated features."
+    },
+    {
+      "title": "How many components?",
+      "problem": "Eight standardized features have eigenvalues 4.2, 2.1, 0.9, 0.4, 0.2, 0.1, 0.06, 0.04. Apply a 90% rule, a 95% rule and the eigenvalue-above-1 rule.",
+      "solution": "The eigenvalues sum to 8. Cumulative shares: 52.5%, 78.75%, 90%, 95%, 97.5%, 98.75%, 99.5%, 100%.\n\n- 90% rule: **3** components.\n- 95% rule: **4**.\n- Eigenvalue above 1: **2**.\n\nThree reasonable rules give three answers, which is why the choice should follow the purpose."
+    }
+  ],
+  "pitfalls": [
+    {
+      "title": "Not scaling before PCA",
+      "explanation": "A feature in large units has large variance and captures the first component by itself. Standardize unless the features share units and their variances are meaningful.",
+      "interviewerSignal": "The standard first check."
+    },
+    {
+      "title": "Reading t-SNE cluster sizes and gaps",
+      "explanation": "The method adapts to local density, so a tight and a spread-out group can look the same size, and the distance between separated clusters may mean nothing.",
+      "interviewerSignal": "Directly answers 'can t-SNE distances be trusted?'"
+    },
+    {
+      "title": "Assuming components with little variance are useless",
+      "explanation": "PCA never sees the target. The direction that predicts it can have small variance.",
+      "interviewerSignal": "Separates variance from relevance."
+    },
+    {
+      "title": "Fitting the projection on all data",
+      "explanation": "Means, scales and components are learned parameters. Fit them on training data and apply them to the rest.",
+      "interviewerSignal": "Leakage awareness."
+    }
+  ],
+  "animations": [
+    {
+      "id": "pca-projection",
+      "title": "Rotating to the widest view",
+      "teaches": "PCA finds orthogonal directions of greatest variance, and the scale of the features changes which directions those are.",
+      "controls": ["Drag or use arrow keys to rotate the view", "Choose how many components to keep", "Slider: units of the third feature", "Toggle standardization"],
+      "frames": [
+        "A cloud of points in three features.",
+        "Arrows mark the three principal directions, longest first.",
+        "Keeping one or two components moves each point to its projection, with the lost distance shown.",
+        "Stretching the third feature's units swings the first component towards it.",
+        "Standardizing restores a balanced answer."
+      ],
+      "takeaway": "Components describe variance in the units you gave them.",
+      "reducedMotion": "Static view of the cloud with component arrows and a table of explained variance."
+    },
+    {
+      "id": "tsne-vs-pca",
+      "title": "Two maps of the same data",
+      "teaches": "t-SNE keeps neighbors together but distorts cluster sizes and gaps, while PCA keeps broad geometry and may overlap groups.",
+      "controls": ["Choose view: PCA or t-SNE", "Slider: perplexity", "Button: new random start"],
+      "frames": [
+        "Three groups in ten dimensions: two near each other, one far away, one much wider than the others.",
+        "The PCA map keeps the far group far and the wide group wide.",
+        "The t-SNE map separates the groups clearly but evens out their sizes and gaps.",
+        "Changing the perplexity or the starting positions changes the picture."
+      ],
+      "takeaway": "Trust a t-SNE map about who is near whom, not about how big or how far.",
+      "reducedMotion": "Static PCA and t-SNE maps side by side with the true group spreads and gaps listed."
+    }
+  ],
+  "furtherReading": [
+    { "title": "An Introduction to Statistical Learning, ch. 12.2: Principal Components Analysis", "url": "https://www.statlearning.com/", "sourceId": "src.islp" },
+    { "title": "Wattenberg, Viégas and Johnson: How to Use t-SNE Effectively", "url": "https://distill.pub/2016/misread-tsne/", "sourceId": "src.tsne-distill" },
+    { "title": "UMAP documentation: basic parameters", "url": "https://umap-learn.readthedocs.io/en/latest/parameters.html", "sourceId": "src.umap-docs" },
+    { "title": "scikit-learn: Manifold learning", "url": "https://scikit-learn.org/stable/modules/manifold.html", "sourceId": "src.sklearn-docs" }
+  ],
+  "sources": ["src.islp", "src.esl", "src.sklearn-docs", "src.tsne-distill", "src.umap-docs"],
+  "versionNotes": [
+    {
+      "tool": "scikit-learn",
+      "version": "1.9.1",
+      "checkedAt": "2026-11-30",
+      "note": "TSNE defaults: perplexity 30, init 'pca' (since 1.2), learning_rate 'auto', max_iter 1000 (the parameter was named n_iter before 1.5). It has no transform method for new points. PCA centers data but does not scale it."
+    },
+    {
+      "tool": "umap-learn",
+      "version": "latest documentation",
+      "checkedAt": "2026-11-30",
+      "note": "Documented defaults n_neighbors=15 and min_dist=0.1."
+    }
+  ],
+  "needsReview": [],
+  "lastReviewedAt": "2026-11-30"
+}

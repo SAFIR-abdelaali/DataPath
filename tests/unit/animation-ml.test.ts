@@ -28,6 +28,20 @@ import {
   timeSplits,
   type Scheme,
 } from "@/animations/lib/ml-eval";
+import {
+  CITY_ROWS,
+  agglomerate,
+  assign,
+  cutTree,
+  dbscan,
+  eigenSymmetric,
+  groupShape,
+  inertia,
+  recenter,
+  targetEncode,
+  threeGroups,
+  tsne,
+} from "@/animations/lib/ml-unsup";
 
 describe("generalization scenes", () => {
   it("lets training error only fall as the degree rises, while held-out error turns up", () => {
@@ -124,5 +138,53 @@ describe("evaluation scenes", () => {
     expect(empiricalAuc(fixed)).toBeCloseTo(empiricalAuc(test), 9);
     const iso = fitIsotonic(scoredSample(2000, "over", 7));
     expect(calibrationReport(test.map((d) => ({ y: d.y, score: iso(d.score) }))).ece).toBeLessThan(0.05);
+  });
+});
+
+describe("unsupervised scenes", () => {
+  const line = (...xs: number[]) => xs.map((x) => ({ x, y: 0 }));
+  it("follows the k-means worked example to its fixed point", () => {
+    const points = line(1, 2, 4, 8, 9, 10);
+    let centers = line(1, 2);
+    for (let i = 0; i < 4; i++) centers = recenter(points, assign(points, centers), centers);
+    expect(centers[0]!.x).toBeCloseTo(7 / 3, 9);
+    expect(centers[1]!.x).toBeCloseTo(9, 9);
+    expect(inertia(points, assign(points, centers), centers)).toBeCloseTo(6.667, 3);
+  });
+  it("labels the DBSCAN worked example", () => {
+    const r = dbscan(line(1.0, 1.2, 1.4, 3.0, 5.0, 5.1, 5.2, 5.3), 0.25, 3);
+    expect(r.clusters).toBe(2);
+    expect(r.kind).toEqual(["border", "core", "border", "noise", "core", "core", "core", "core"]);
+  });
+  it("shows that linkage changes the two-cluster answer", () => {
+    const points = line(0, 1, 2.2, 3.5);
+    const two = (l: "single" | "complete") => {
+      const m = agglomerate(points, l);
+      return cutTree(4, m, m[m.length - 2]!.height);
+    };
+    expect(two("single")).toEqual([0, 0, 0, 1]);
+    expect(two("complete")).toEqual([0, 0, 1, 1]);
+  });
+  it("matches the principal-component worked example", () => {
+    const parts = eigenSymmetric([
+      [4, 2],
+      [2, 3],
+    ]);
+    expect(parts[0]!.value).toBeCloseTo(5.5616, 3);
+    expect(Math.abs(parts[0]!.vector[0]!)).toBeCloseTo(0.788, 3);
+    expect(Math.abs(parts[0]!.vector[1]!)).toBeCloseTo(0.615, 3);
+  });
+  it("keeps groups apart in t-SNE while evening out their spread", () => {
+    const data = threeGroups();
+    const rows = data.map((d) => d.x);
+    const labels = data.map((d) => d.label);
+    const map = tsne(rows, 20, 1).map((p) => [p.x, p.y]);
+    expect(map.flat().every(Number.isFinite)).toBe(true);
+    expect(groupShape(map, labels).spreadRatio).toBeLessThan(groupShape(rows, labels).spreadRatio * 0.75);
+    expect(groupShape(map, labels).gapRatio).toBeLessThan(groupShape(rows, labels).gapRatio * 0.75);
+  });
+  it("leaks the label in naive target encoding and not when cross-fitted", () => {
+    expect(targetEncode(CITY_ROWS, 0, false)[6]).toBe(1);
+    expect(targetEncode(CITY_ROWS, 0, true)[6]).toBeCloseTo(3 / 7, 9);
   });
 });

@@ -1,0 +1,182 @@
+{
+  "moduleId": "ds.ml.feature-engineering",
+  "status": "drafted",
+  "definitions": [
+    {
+      "term": "Feature engineering",
+      "definition": "Constructing, transforming and selecting model inputs from raw data so that the information relevant to the target is available in a form the model can use.",
+      "plain": "Turning raw records into clues a model can read.",
+      "related": ["feature", "representation"]
+    },
+    {
+      "term": "One-hot encoding",
+      "definition": "Representing a categorical variable with $c$ levels as indicator columns, one per level (or $c - 1$ when an intercept would make them redundant).",
+      "plain": "A separate yes/no column for each category.",
+      "related": ["dummy variable", "sparse matrix"]
+    },
+    {
+      "term": "Ordinal encoding",
+      "definition": "Mapping categories to integers, which implies an order and spacing unless the model uses them only to split.",
+      "plain": "Give each category a number.",
+      "related": ["label encoding"]
+    },
+    {
+      "term": "Target encoding",
+      "definition": "Replacing a category by a smoothed average of the target among training examples of that category, computed so that a row's own target does not enter its encoding.",
+      "plain": "Describe each category by how things usually turned out for it.",
+      "related": ["mean encoding", "cross-fitting", "leakage"]
+    },
+    {
+      "term": "Feature hashing",
+      "definition": "Mapping categories or tokens to a fixed number of columns with a hash function, accepting that different values may collide.",
+      "plain": "Sort values into a fixed set of buckets without keeping a dictionary.",
+      "related": ["hashing trick", "high cardinality"]
+    },
+    {
+      "term": "Standardization and min-max scaling",
+      "definition": "Standardization subtracts the mean and divides by the standard deviation; min-max scaling maps the training minimum and maximum to 0 and 1.",
+      "plain": "Put features on comparable scales.",
+      "related": ["robust scaling", "normalization"]
+    },
+    {
+      "term": "Point-in-time correctness",
+      "definition": "The requirement that every feature value used for a training example reflect only information available at that example's prediction time.",
+      "plain": "No time travel: use only what you knew then.",
+      "related": ["target leakage", "feature store"]
+    },
+    {
+      "term": "Training-serving skew",
+      "definition": "A difference between how features are computed or distributed during training and when the model serves predictions.",
+      "plain": "The model studies one version of a clue and is asked about another.",
+      "related": ["pipelines", "monitoring"]
+    }
+  ],
+  "formulas": [
+    {
+      "name": "Smoothed target encoding",
+      "latex": "S_i = \\lambda_i \\, \\bar y_i + (1 - \\lambda_i)\\, \\bar y, \\qquad \\lambda_i = \\frac{n_i}{m + n_i}",
+      "symbols": [
+        { "symbol": "\\bar y_i", "meaning": "target mean among training rows in category i" },
+        { "symbol": "\\bar y", "meaning": "overall training target mean" },
+        { "symbol": "n_i", "meaning": "number of training rows in category i" },
+        { "symbol": "m", "meaning": "smoothing strength: how many rows it takes to trust the category half as much as itself" }
+      ],
+      "intuition": "Rare categories stay close to the overall mean; common ones get their own value."
+    },
+    {
+      "name": "Cyclical encoding",
+      "latex": "\\Big(\\sin\\frac{2\\pi t}{P},\\; \\cos\\frac{2\\pi t}{P}\\Big)",
+      "symbols": [
+        { "symbol": "t", "meaning": "position in the cycle, such as the hour" },
+        { "symbol": "P", "meaning": "period, such as 24" }
+      ],
+      "intuition": "Places the end of a cycle next to its beginning."
+    },
+    {
+      "name": "TF-IDF weight (one common form)",
+      "latex": "w_{t,d} = \\mathrm{tf}_{t,d} \\times \\log\\frac{N}{\\mathrm{df}_t}",
+      "symbols": [
+        { "symbol": "\\mathrm{tf}_{t,d}", "meaning": "count of term t in document d" },
+        { "symbol": "\\mathrm{df}_t", "meaning": "number of documents containing t" },
+        { "symbol": "N", "meaning": "number of documents" }
+      ],
+      "intuition": "Frequent in this document but rare overall means informative. Libraries use smoothed variants."
+    }
+  ],
+  "comparisons": [
+    {
+      "title": "Encodings for categorical features",
+      "dimensions": ["Columns", "Uses the target", "High cardinality", "Unseen category", "Suits"],
+      "items": [
+        { "name": "One-hot", "values": ["One per level", "No", "Very wide and sparse; group rare levels", "All zeros or an 'other' column", "Linear models, low cardinality"] },
+        { "name": "Ordinal", "values": ["One", "No", "Compact", "Needs a reserved code", "Truly ordered categories; tree models"] },
+        { "name": "Frequency or count", "values": ["One", "No", "Compact; equal counts collide", "Zero", "When popularity itself is informative"] },
+        { "name": "Target", "values": ["One per target", "Yes: must be cross-fitted", "Compact and strong", "Overall mean", "High cardinality with enough data"] },
+        { "name": "Hashing", "values": ["A chosen number", "No", "Fixed size; collisions", "Handled automatically", "Huge or streaming vocabularies"] },
+        { "name": "Learned embedding", "values": ["A chosen number", "Yes, through training", "Compact, captures similarity", "A reserved vector", "Neural networks with plenty of data"] }
+      ],
+      "verdict": "Start with one-hot for a few levels. For thousands of levels try cross-fitted target encoding or a model that handles categories natively, and compare on held-out data."
+    },
+    {
+      "title": "Which models care about scale",
+      "dimensions": ["Needs scaling?", "Why"],
+      "items": [
+        { "name": "kNN, k-means, RBF SVM", "values": ["Yes", "Distances add raw differences"] },
+        { "name": "Penalized linear and logistic models", "values": ["Yes", "The penalty depends on coefficient size, which depends on units"] },
+        { "name": "Neural networks", "values": ["Yes in practice", "Gradient training converges poorly on mismatched scales"] },
+        { "name": "PCA", "values": ["Usually", "High-variance units dominate the components"] },
+        { "name": "Unpenalized linear regression", "values": ["No for predictions", "Coefficients rescale to compensate; scaling still helps numerics"] },
+        { "name": "Decision trees, forests, boosting on trees", "values": ["No", "Splits depend only on the order of values"] }
+      ],
+      "verdict": "Scale whenever distances, penalties or gradient steps compare features with each other."
+    }
+  ],
+  "workedExamples": [
+    {
+      "title": "Smoothing a target encoding",
+      "problem": "Overall conversion is 0.10. City A has 4 rows with 3 conversions; city B has 400 rows with a conversion rate of 0.25. With $m = 20$, what are the encodings?",
+      "solution": "**A**: $\\lambda = 4/24 = 0.167$. $S = 0.167 \\times 0.75 + 0.833 \\times 0.10 = \\mathbf{0.208}$.\n\n**B**: $\\lambda = 400/420 = 0.952$. $S = 0.952 \\times 0.25 + 0.048 \\times 0.10 = \\mathbf{0.243}$.\n\nA's raw rate of 0.75 rests on four rows, so it is pulled most of the way back to the overall rate. A city never seen before gets 0.10. In training, each row's encoding must additionally be computed from **other** folds, or a city with one row would simply hand the model its label."
+    },
+    {
+      "title": "Why hours need two columns",
+      "problem": "Compare the distance between 23:00 and 00:00 using the raw hour and using the sine and cosine encoding.",
+      "solution": "Raw: $|23 - 0| = 23$, the largest gap possible, although the times are one hour apart.\n\nOn the circle the two points are separated by an angle of $2\\pi/24 = 15^\\circ$, so their straight-line distance is $2\\sin(7.5^\\circ) \\approx \\mathbf{0.26}$, the same as between any other neighboring hours. Both columns are needed: sine alone gives the same value to two different hours."
+    }
+  ],
+  "pitfalls": [
+    {
+      "title": "Fitting transformations on all the data",
+      "explanation": "Scalers, imputers, encoders and vocabularies learned from validation or test rows leak information. Fit them on training data, inside each fold.",
+      "interviewerSignal": "The first thing to check in any pipeline."
+    },
+    {
+      "title": "Naive target encoding",
+      "explanation": "Averaging the target over all rows of a category includes each row's own label. For rare categories the feature nearly equals the label, and validation looks wonderful until deployment.",
+      "interviewerSignal": "A favourite leakage question."
+    },
+    {
+      "title": "Aggregates that look into the future",
+      "explanation": "A 'total purchases' feature computed from the whole table includes events after the prediction time. Compute windows that end at the prediction moment.",
+      "interviewerSignal": "Point-in-time thinking."
+    },
+    {
+      "title": "Ordinal codes for unordered categories in linear or distance models",
+      "explanation": "The model reads category 3 as larger than category 1 and as far from it. Use indicators or another encoding.",
+      "interviewerSignal": "Understands how models read numbers."
+    }
+  ],
+  "animations": [
+    {
+      "id": "encoding-gallery",
+      "title": "One column, many encodings",
+      "teaches": "Each encoding turns categories into numbers with different information, size and leakage risk.",
+      "controls": ["Choose encoding: one-hot, ordinal, frequency, target, hashing", "Slider: smoothing strength or number of buckets", "Toggle: cross-fit the target encoding"],
+      "frames": [
+        "A small table with a city column and a yes/no outcome.",
+        "One-hot adds one column per city.",
+        "Ordinal and frequency encodings add a single column with different meanings.",
+        "Naive target encoding gives a city with one row exactly its own outcome.",
+        "Smoothing and cross-fitting pull rare cities toward the overall rate and remove the row's own label.",
+        "Hashing into few buckets makes different cities collide."
+      ],
+      "takeaway": "Ask what each encoding tells the model, and whether any row's own answer slipped in.",
+      "reducedMotion": "Static tables for each encoding of the same eight rows."
+    }
+  ],
+  "furtherReading": [
+    { "title": "scikit-learn: Preprocessing data", "url": "https://scikit-learn.org/stable/modules/preprocessing.html", "sourceId": "src.sklearn-docs" },
+    { "title": "Google: Rules of Machine Learning", "url": "https://developers.google.com/machine-learning/guides/rules-of-ml", "sourceId": "src.google-rules-of-ml" },
+    { "title": "CatBoost documentation: categorical features", "url": "https://catboost.ai/docs/en/", "sourceId": "src.catboost-docs" }
+  ],
+  "sources": ["src.sklearn-docs", "src.google-rules-of-ml", "src.catboost-docs", "src.esl"],
+  "versionNotes": [
+    {
+      "tool": "scikit-learn",
+      "version": "1.9.1",
+      "checkedAt": "2026-11-30",
+      "note": "TargetEncoder (added in 1.3) cross-fits inside fit_transform, so fit followed by transform on the training data is not equivalent and can leak."
+    }
+  ],
+  "needsReview": [],
+  "lastReviewedAt": "2026-11-30"
+}

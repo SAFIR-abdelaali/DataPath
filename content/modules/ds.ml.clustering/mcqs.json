@@ -1,0 +1,358 @@
+[
+  {
+    "id": "ds.ml.clustering.q01",
+    "moduleId": "ds.ml.clustering",
+    "type": "ordering",
+    "stem": "Put the steps of the standard **k-means** algorithm in order.",
+    "options": [
+      {
+        "id": "a",
+        "text": "Move each centroid to the mean of its assigned points",
+        "isCorrect": true,
+        "explanation": "The update uses the assignments just made."
+      },
+      {
+        "id": "b",
+        "text": "Repeat assignment and update until assignments stop changing",
+        "isCorrect": true,
+        "explanation": "The loop ends when nothing moves."
+      },
+      {
+        "id": "c",
+        "text": "Choose starting centroids",
+        "isCorrect": true,
+        "explanation": "The algorithm needs initial centers before it can assign anything."
+      },
+      {
+        "id": "d",
+        "text": "Assign every point to its nearest centroid",
+        "isCorrect": true,
+        "explanation": "Assignments are computed from the current centers."
+      }
+    ],
+    "correctOrder": [
+      "c",
+      "d",
+      "a",
+      "b"
+    ],
+    "explanation": "Initialize, assign, update, repeat.",
+    "difficulty": 1,
+    "tags": [
+      "k-means",
+      "algorithm"
+    ],
+    "estimatedSeconds": 45,
+    "sourceRefs": [
+      "src.sklearn-docs",
+      "src.islp"
+    ]
+  },
+  {
+    "id": "ds.ml.clustering.q02",
+    "moduleId": "ds.ml.clustering",
+    "type": "single",
+    "stem": "Why does k-means with k = 2 fail to separate two **concentric rings**?",
+    "options": [
+      {
+        "id": "a",
+        "text": "It requires labels for the rings",
+        "isCorrect": false,
+        "explanation": "k-means is unsupervised."
+      },
+      {
+        "id": "b",
+        "text": "Rings contain too many points",
+        "isCorrect": false,
+        "explanation": "The failure is about shape, not size."
+      },
+      {
+        "id": "c",
+        "text": "It cannot handle two-dimensional data",
+        "isCorrect": false,
+        "explanation": "Two dimensions pose no difficulty."
+      },
+      {
+        "id": "d",
+        "text": "Its clusters are the regions nearest each centroid, which are convex and cannot enclose one ring inside another",
+        "isCorrect": true,
+        "explanation": "Any two centroids split the plane by a straight line."
+      }
+    ],
+    "explanation": "The shape assumption, not the optimization, is the problem.",
+    "difficulty": 2,
+    "tags": [
+      "k-means",
+      "assumptions"
+    ],
+    "estimatedSeconds": 45,
+    "sourceRefs": [
+      "src.sklearn-docs",
+      "src.islp"
+    ]
+  },
+  {
+    "id": "ds.ml.clustering.q03",
+    "moduleId": "ds.ml.clustering",
+    "type": "single",
+    "stem": "In DBSCAN with a minimum of 5 samples, a point has only 2 points within eps (itself included) but lies within eps of a core point. What is it?",
+    "options": [
+      {
+        "id": "a",
+        "text": "A border point",
+        "isCorrect": true,
+        "explanation": "It is not dense enough to be core but is reachable from a core point."
+      },
+      {
+        "id": "b",
+        "text": "A core point",
+        "isCorrect": false,
+        "explanation": "It has fewer than the required number of neighbors."
+      },
+      {
+        "id": "c",
+        "text": "A noise point",
+        "isCorrect": false,
+        "explanation": "Noise points are not within reach of any core point."
+      },
+      {
+        "id": "d",
+        "text": "A centroid",
+        "isCorrect": false,
+        "explanation": "DBSCAN has no centroids."
+      }
+    ],
+    "explanation": "Border points join a cluster but do not extend it.",
+    "difficulty": 2,
+    "tags": [
+      "dbscan",
+      "definitions"
+    ],
+    "estimatedSeconds": 60,
+    "sourceRefs": [
+      "src.sklearn-docs",
+      "src.islp"
+    ]
+  },
+  {
+    "id": "ds.ml.clustering.q04",
+    "moduleId": "ds.ml.clustering",
+    "type": "single",
+    "stem": "A point has mean distance 4 to the other members of its cluster and mean distance 3 to the nearest other cluster. What is its silhouette, and what does it suggest?",
+    "options": [
+      {
+        "id": "a",
+        "text": "0.25: it is comfortably placed",
+        "isCorrect": false,
+        "explanation": "The sign is wrong, since the own-cluster distance is larger."
+      },
+      {
+        "id": "b",
+        "text": "−1: it is certainly noise",
+        "isCorrect": false,
+        "explanation": "Reaching −1 would require the other-cluster distance to be negligible relative to the own-cluster one."
+      },
+      {
+        "id": "c",
+        "text": "0.75: it is a core member",
+        "isCorrect": false,
+        "explanation": "This divides the distances instead of taking their difference."
+      },
+      {
+        "id": "d",
+        "text": "−0.25: it is on average closer to the other cluster, so it may be misassigned",
+        "isCorrect": true,
+        "explanation": "The value is (3 − 4) divided by 4."
+      }
+    ],
+    "explanation": "s = (b − a) / max(a, b) = −0.25.",
+    "difficulty": 3,
+    "tags": [
+      "silhouette",
+      "calculation"
+    ],
+    "estimatedSeconds": 90,
+    "sourceRefs": [
+      "src.sklearn-docs",
+      "src.islp"
+    ]
+  },
+  {
+    "id": "ds.ml.clustering.q05",
+    "moduleId": "ds.ml.clustering",
+    "type": "single",
+    "stem": "Two well separated groups are connected by a thin trail of a few points. Which method is most likely to merge them into **one** cluster?",
+    "options": [
+      {
+        "id": "a",
+        "text": "Complete-linkage agglomerative clustering",
+        "isCorrect": false,
+        "explanation": "It judges clusters by their farthest members, which resists chaining."
+      },
+      {
+        "id": "b",
+        "text": "k-means with k = 2",
+        "isCorrect": false,
+        "explanation": "With two centers it would still tend to place one in each group."
+      },
+      {
+        "id": "c",
+        "text": "Single-linkage agglomerative clustering",
+        "isCorrect": true,
+        "explanation": "The distance between clusters is the closest pair, so the trail lets merges hop across."
+      },
+      {
+        "id": "d",
+        "text": "Ward-linkage agglomerative clustering",
+        "isCorrect": false,
+        "explanation": "It penalizes the large variance a merged cluster would have."
+      }
+    ],
+    "explanation": "Single linkage is prone to chaining through bridge points.",
+    "difficulty": 3,
+    "tags": [
+      "linkage",
+      "chaining"
+    ],
+    "estimatedSeconds": 90,
+    "sourceRefs": [
+      "src.sklearn-docs",
+      "src.islp"
+    ]
+  },
+  {
+    "id": "ds.ml.clustering.q06",
+    "moduleId": "ds.ml.clustering",
+    "type": "multi",
+    "stem": "Which statements about **Gaussian mixture models** compared with k-means are correct? Select all that apply.",
+    "options": [
+      {
+        "id": "a",
+        "text": "They need no choice of the number of components",
+        "isCorrect": false,
+        "explanation": "The number of components must be specified or selected."
+      },
+      {
+        "id": "b",
+        "text": "The number of components can be compared using an information criterion such as BIC",
+        "isCorrect": true,
+        "explanation": "The model has a likelihood, so penalized likelihood criteria apply."
+      },
+      {
+        "id": "c",
+        "text": "With full covariance matrices they can fit elongated, tilted groups",
+        "isCorrect": true,
+        "explanation": "Each component has its own shape."
+      },
+      {
+        "id": "d",
+        "text": "They give each point a probability of belonging to each component",
+        "isCorrect": true,
+        "explanation": "The responsibilities are soft memberships."
+      },
+      {
+        "id": "e",
+        "text": "They are guaranteed to find the global optimum",
+        "isCorrect": false,
+        "explanation": "Expectation-maximization can stop at a local optimum."
+      }
+    ],
+    "explanation": "Mixtures generalize k-means with soft assignment and flexible covariances.",
+    "difficulty": 3,
+    "tags": [
+      "gmm",
+      "comparison"
+    ],
+    "estimatedSeconds": 90,
+    "sourceRefs": [
+      "src.sklearn-docs",
+      "src.islp"
+    ]
+  },
+  {
+    "id": "ds.ml.clustering.q07",
+    "moduleId": "ds.ml.clustering",
+    "type": "single",
+    "stem": "Data contain one very dense cluster and one much looser cluster. Whatever single eps you try, DBSCAN either marks the loose cluster as noise or merges things around the dense one. What is the best next step?",
+    "options": [
+      {
+        "id": "a",
+        "text": "Switch to a larger minimum number of samples with a tiny eps",
+        "isCorrect": false,
+        "explanation": "That raises the density requirement and discards the loose cluster even more."
+      },
+      {
+        "id": "b",
+        "text": "Remove the loose cluster before clustering",
+        "isCorrect": false,
+        "explanation": "This discards the structure you want to find."
+      },
+      {
+        "id": "c",
+        "text": "Use a method that handles varying density, such as HDBSCAN, or model the groups differently",
+        "isCorrect": true,
+        "explanation": "One radius and count define one density threshold, which cannot suit both."
+      },
+      {
+        "id": "d",
+        "text": "Increase the number of DBSCAN iterations",
+        "isCorrect": false,
+        "explanation": "DBSCAN has no iterative refinement to extend."
+      }
+    ],
+    "explanation": "A global density threshold is DBSCAN's main limitation.",
+    "difficulty": 4,
+    "tags": [
+      "dbscan",
+      "density"
+    ],
+    "estimatedSeconds": 90,
+    "sourceRefs": [
+      "src.sklearn-docs",
+      "src.islp"
+    ]
+  },
+  {
+    "id": "ds.ml.clustering.q08",
+    "moduleId": "ds.ml.clustering",
+    "type": "single",
+    "stem": "k-means gives six customer segments with a modest silhouette. When rerun on bootstrap samples, two segments are stable and the other four reshuffle every time. What should you report?",
+    "options": [
+      {
+        "id": "a",
+        "text": "All six, using the run with the lowest inertia",
+        "isCorrect": false,
+        "explanation": "A single run's inertia says nothing about whether the groups would reappear."
+      },
+      {
+        "id": "b",
+        "text": "All six, averaged across the bootstrap runs",
+        "isCorrect": false,
+        "explanation": "Averaging cluster labels that change meaning between runs is not meaningful."
+      },
+      {
+        "id": "c",
+        "text": "Two groups appear robust; the rest should not be presented as distinct segments without further evidence or features",
+        "isCorrect": true,
+        "explanation": "Stability is evidence of real structure, and instability suggests the split is imposed by k."
+      },
+      {
+        "id": "d",
+        "text": "Nothing can ever be concluded from clustering",
+        "isCorrect": false,
+        "explanation": "The stable groups are a usable finding."
+      }
+    ],
+    "explanation": "Report the structure the data supports, and say how it was checked.",
+    "difficulty": 5,
+    "tags": [
+      "judgment",
+      "validation"
+    ],
+    "estimatedSeconds": 150,
+    "sourceRefs": [
+      "src.islp",
+      "src.esl"
+    ]
+  }
+]
