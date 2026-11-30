@@ -1,0 +1,197 @@
+---
+moduleId: ds.ml.glms
+title: Generalized Linear Models
+readingMinutes: 21
+updatedAt: "2026-11-30"
+---
+
+## When a straight line gives −2 purchases
+
+You want to predict how many orders each customer will place next month. Linear regression happily
+predicts −2 for some of them. It also assumes the scatter around the prediction is the same for a
+customer expected to order once and one expected to order fifty times, which is plainly false.
+
+The data is not a straight line plus constant noise. It is a **count**: never negative, whole, and more
+variable when its average is higher. **Generalized linear models** keep the part of linear regression
+that works, a weighted sum of features, and change the rest to fit the outcome.
+
+## Three ingredients
+
+A GLM is specified by:
+
+1. **A distribution** for the outcome given the features, from an **exponential family** (Gaussian,
+   Bernoulli, binomial, Poisson, Gamma, and others).
+2. **A linear predictor** $\eta = x^\top\beta$.
+3. **A link function** $g$ joining them: $g(\mu) = \eta$, where $\mu$ is the expected outcome.
+
+Predictions come from the inverse link: $\mu = g^{-1}(x^\top\beta)$.
+
+<Animation id="link-function" />
+
+Note what the link transforms: the **mean**, not the data. A log link says that the logarithm of the
+average outcome is linear. It does not take the logarithm of individual observations, so zeros cause no
+difficulty.
+
+### Why exponential families
+
+Distributions in this family share a form
+
+$$
+f(y; \theta, \phi) = \exp\!\Big(\frac{y\theta - b(\theta)}{\phi} + c(y, \phi)\Big),
+$$
+
+where $\theta$ is the natural parameter and $\phi$ the dispersion. Two facts follow:
+$\mathbb{E}[y] = b'(\theta)$ and $\mathrm{Var}(y) = \phi\, b''(\theta)$. The variance is therefore a
+function of the mean, the **variance function** $V(\mu)$. One fitting algorithm, maximum likelihood by
+iteratively reweighted least squares (or a general optimizer), serves all of them. Observations whose
+variance is larger are automatically given less weight.
+
+The link for which $\eta = \theta$ is called **canonical** (identity for Gaussian, logit for
+Bernoulli, log for Poisson, inverse for Gamma). It has convenient mathematics, but you may choose
+another: Gamma models are very often fitted with a log link because it keeps predictions positive and
+gives multiplicative effects.
+
+## Choosing a family
+
+Ask two questions about the outcome.
+
+- **What values can it take?** Any number, zero or one, whole counts, positive amounts, or a pile of
+  zeros plus positive amounts.
+- **How does its spread grow with its mean?** Not at all, proportionally, or with the square.
+
+| Outcome | Family | Variance grows like |
+|---|---|---|
+| Measurement with stable noise | Gaussian | constant |
+| Converted or not | Bernoulli | $\mu(1-\mu)$ |
+| Number of events | Poisson | $\mu$ |
+| Skewed positive amount | Gamma | $\mu^2$ |
+| Mostly zero, otherwise positive | Tweedie, power between 1 and 2 | $\mu^p$ |
+
+<ModelCompare ids={["linear-regression", "logistic-regression", "poisson-regression", "gradient-boosting"]} />
+
+You already know two GLMs: linear regression (Gaussian, identity) and logistic regression (Bernoulli,
+logit).
+
+## Poisson regression
+
+For counts, $\log\mu = x^\top\beta$. Because effects are additive on the log scale, they **multiply**
+the expected count: raising feature $j$ by one multiplies it by $e^{\beta_j}$, called a **rate
+ratio**. A coefficient of 0.4 means about 49% more events; −0.1 means about 10% fewer.
+
+### Exposure
+
+Customers observed for 4 weeks should show about four times the count of customers observed for one.
+Add the log of exposure as an **offset**, a term whose coefficient is fixed at one:
+
+$$
+\log \mu_i = \log t_i + x_i^\top\beta
+$$
+
+Then $e^{x^\top\beta}$ is a rate per unit of time. Some libraries instead model the rate $y/t$ and use
+$t$ as a sample weight, which for the Poisson case leads to the same fit.
+
+### Assumption check: mean equals variance
+
+The Poisson distribution has a single parameter, so its variance is tied to its mean. Real counts are
+usually **overdispersed**: customers differ in ways the features do not capture, and events cluster.
+Detect it by computing the Pearson dispersion, the average squared residual measured in units of
+$V(\hat\mu)$. Values near 1 are consistent with Poisson; values of 3 or 5 are not.
+
+What it does and does not break: if the model for the mean is right, coefficient estimates remain
+sensible, but standard errors are too small, so intervals and p-values are overconfident. Options:
+
+- **Robust (sandwich) standard errors**, which do not rely on the variance assumption.
+- **Quasi-Poisson**: same coefficients, standard errors inflated by $\sqrt{\hat\phi}$.
+- **Negative binomial**: a Poisson whose rate varies from unit to unit following a Gamma distribution.
+  In the common NB2 form, $\mathrm{Var}(y) = \mu + \alpha\mu^2$. It predicts the full distribution,
+  including many more zeros and large counts.
+
+Poisson and negative binomial differ little in the predicted **mean** for many datasets. They differ a
+great deal in predicted **uncertainty** and in the probability of extreme outcomes, as the second
+worked example shows.
+
+### Excess zeros
+
+If there are more zeros than a negative binomial can explain, perhaps because some units can never
+have an event (non-smokers buying cigarettes), consider a **zero-inflated** model, which mixes a point
+mass at zero with a count distribution, or a **hurdle** model, which first predicts whether there is
+any event and then how many.
+
+## Positive, skewed amounts
+
+Claim sizes, order values and durations are positive with long right tails, and their spread grows
+roughly in proportion to their level. A **Gamma** GLM with a log link models the mean directly and
+assumes a constant coefficient of variation. Compare it with regressing $\log y$ by least squares: that
+models the mean of the log, so exponentiating its prediction underestimates the mean.
+
+When many outcomes are exactly zero and the rest are positive, such as annual claim cost per policy,
+the **Tweedie** family with power between 1 and 2 describes both in one model. The alternative is two
+models, frequency and severity, multiplied together, which is often easier to explain.
+
+## Fit and diagnostics
+
+- **Deviance** generalizes the residual sum of squares. Lower is better, and nested models can be
+  compared by the drop in deviance.
+- **Residual plots** against fitted values and features reveal a wrong link or missing terms.
+- **Grouped checks**: compare observed and predicted averages within bins of the prediction.
+- **Held-out deviance** is the right score for comparing predictive quality.
+
+Some libraries penalize GLMs by default, which changes coefficients; check before interpreting them.
+
+## A modeling walk-through
+
+Suppose a subscription business asks which factors drive the number of times users contact support.
+
+1. **Define the unit and exposure.** One row per user, with the number of contacts and the number of
+   months active. Months become the exposure.
+2. **Look at the outcome.** Perhaps 70% of users have zero contacts, the mean is 0.6 and a few users
+   have dozens. The variance far exceeds the mean even before using features.
+3. **Fit a Poisson model first**, with the log of months as an offset. It is quick and gives a baseline
+   for the mean.
+4. **Check dispersion and zeros.** If the features explain the differences between users, dispersion
+   will fall near one. More often it stays well above, so refit as negative binomial and compare the
+   predicted share of zeros, ones and large counts with what was observed.
+5. **Check the shape of effects.** Plot residuals against each numeric feature. A curved pattern calls
+   for a spline or a transformed term; a log link does not make every relationship exponential in the
+   right way.
+6. **Consider interactions.** On the log scale, no interaction means that a premium plan multiplies the
+   contact rate by the same factor for new and old users. If that factor clearly differs, add the term.
+7. **Report rate ratios with intervals**, using standard errors that reflect the dispersion, and say
+   which comparisons are descriptive and which, if any, can be read causally.
+
+One caution about interpretation: if support contacts are capped (users get blocked after a limit), or
+if only users who stayed subscribed are in the data, the counts are censored or selected, and no choice
+of family repairs that.
+
+Write down the family, link, offset and error estimator you chose, and why, so that the next analyst
+can reproduce the numbers and challenge the assumptions.
+
+## Limits, and the alternatives
+
+A GLM is linear on the link scale. Interactions and curves must be added by hand (or with splines).
+When prediction accuracy matters more than interpretation, gradient boosting with a Poisson, Gamma or
+Tweedie objective uses the same ideas about noise while learning nonlinear effects.
+
+## The interview angle
+
+*"How would you model the number of purchases per user?"* Say it is a count; propose Poisson regression
+with a log link and exposure offset; check overdispersion and zeros; move to negative binomial or a
+hurdle model if needed; evaluate on held-out deviance and calibration of grouped predictions.
+
+*"Poisson versus negative binomial?"* Poisson forces variance to equal the mean. Negative binomial adds
+a parameter for extra variance, giving wider and more honest uncertainty when units differ.
+
+Likely follow-ups:
+
+- *What does a coefficient mean?* Its exponential is a rate ratio, holding other features fixed.
+- *Why not log-transform the counts?* Zeros break it, and the back-transformed prediction is not the
+  mean.
+- *Which GLM is logistic regression?* Bernoulli with a logit link.
+
+## Summary
+
+- A GLM chooses a distribution, a linear predictor and a link between the mean and that predictor.
+- The family fixes how variance depends on the mean; the link fixes how effects combine.
+- Poisson regression models rates with multiplicative effects; offsets handle exposure.
+- Check dispersion; use robust errors, quasi-Poisson or negative binomial when it exceeds one.
+- Gamma and Tweedie handle positive and zero-heavy amounts while still estimating the mean.

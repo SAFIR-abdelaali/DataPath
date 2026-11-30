@@ -1,0 +1,184 @@
+{
+  "moduleId": "ds.ml.glms",
+  "status": "drafted",
+  "definitions": [
+    {
+      "term": "Generalized linear model (GLM)",
+      "definition": "A model in which the response follows a distribution from an exponential family with mean $\\mu$, and a link function of the mean is linear in the features: $g(\\mu) = x^\\top\\beta$.",
+      "plain": "Linear regression extended to counts, yes/no outcomes and positive amounts, by choosing the right kind of noise and the right scale.",
+      "related": ["linear regression", "logistic regression", "link function"]
+    },
+    {
+      "term": "Link function",
+      "definition": "A monotone function $g$ connecting the mean of the response to the linear predictor: $g(\\mu) = \\eta$; its inverse maps the predictor back to the mean.",
+      "plain": "The translator between the model's straight-line scale and the outcome's natural scale.",
+      "related": ["logit", "log link", "identity link"]
+    },
+    {
+      "term": "Linear predictor",
+      "definition": "The weighted sum $\\eta = x^\\top\\beta$ on which feature effects are additive.",
+      "plain": "The straight-line score before it is converted into a prediction.",
+      "related": ["coefficients", "offset"]
+    },
+    {
+      "term": "Variance function",
+      "definition": "The function $V(\\mu)$ describing how the variance of the response depends on its mean, up to a dispersion factor: $\\mathrm{Var}(y) = \\phi\\, V(\\mu)$.",
+      "plain": "The rule for how much the noise grows as the expected value grows.",
+      "related": ["dispersion", "heteroscedasticity"]
+    },
+    {
+      "term": "Deviance",
+      "definition": "Twice the difference in log-likelihood between a model that fits every observation exactly and the fitted model, scaled by the dispersion; the GLM analogue of the residual sum of squares.",
+      "plain": "How far the fitted model is from a perfect fit, measured in the right units for the outcome.",
+      "related": ["likelihood", "goodness of fit"]
+    },
+    {
+      "term": "Overdispersion",
+      "definition": "Variation in the response larger than the assumed distribution allows, for count data typically a variance clearly above the mean.",
+      "plain": "The counts jump around more than the model believes they should.",
+      "related": ["negative binomial", "quasi-Poisson"]
+    },
+    {
+      "term": "Offset",
+      "definition": "A term in the linear predictor with its coefficient fixed at one, used with a log link to model rates, as in $\\log \\mu = \\log t + x^\\top\\beta$ for exposure $t$.",
+      "plain": "A way of saying that twice the observation time should mean twice the expected count.",
+      "related": ["exposure", "rate"]
+    }
+  ],
+  "formulas": [
+    {
+      "name": "The GLM structure",
+      "latex": "g(\\mu_i) = x_i^\\top \\beta, \\qquad \\mu_i = \\mathbb{E}[y_i \\mid x_i], \\qquad \\mathrm{Var}(y_i \\mid x_i) = \\phi\\, V(\\mu_i)",
+      "symbols": [
+        { "symbol": "g", "meaning": "link function" },
+        { "symbol": "\\beta", "meaning": "coefficients, fitted by maximum likelihood" },
+        { "symbol": "\\phi", "meaning": "dispersion parameter (1 for Poisson and Bernoulli)" },
+        { "symbol": "V", "meaning": "variance function of the chosen family" }
+      ],
+      "intuition": "Choose a noise distribution, then say on which scale the features add up."
+    },
+    {
+      "name": "Poisson regression with exposure",
+      "latex": "\\log \\mu_i = \\log t_i + x_i^\\top \\beta \\quad\\Longleftrightarrow\\quad \\mu_i = t_i\\, e^{x_i^\\top \\beta}",
+      "symbols": [
+        { "symbol": "t_i", "meaning": "exposure, such as weeks observed" },
+        { "symbol": "e^{\\beta_j}", "meaning": "the factor by which the rate is multiplied when feature j rises by one" }
+      ],
+      "intuition": "Effects multiply the rate, and the rate multiplies the exposure."
+    },
+    {
+      "name": "Negative binomial variance (NB2)",
+      "latex": "\\mathrm{Var}(y) = \\mu + \\alpha \\mu^2",
+      "symbols": [
+        { "symbol": "\\alpha", "meaning": "extra-variation parameter; as it approaches 0 the model approaches Poisson" }
+      ],
+      "intuition": "Unexplained differences between units add variance that grows with the square of the mean."
+    },
+    {
+      "name": "Pearson dispersion estimate",
+      "latex": "\\hat\\phi = \\frac{1}{n - p} \\sum_{i=1}^{n} \\frac{(y_i - \\hat\\mu_i)^2}{V(\\hat\\mu_i)}",
+      "symbols": [
+        { "symbol": "n", "meaning": "number of observations" },
+        { "symbol": "p", "meaning": "number of fitted coefficients" }
+      ],
+      "intuition": "Near 1 for a well specified Poisson model; far above 1 signals overdispersion."
+    }
+  ],
+  "comparisons": [
+    {
+      "title": "Common GLM families",
+      "dimensions": ["Response", "Usual link", "Variance function", "Coefficient reading", "Example"],
+      "items": [
+        { "name": "Gaussian", "values": ["Any real number", "Identity", "Constant", "Additive change", "Temperature"] },
+        { "name": "Bernoulli / binomial", "values": ["Yes/no, or successes out of trials", "Logit", "μ(1 − μ)", "Odds ratio", "Conversion"] },
+        { "name": "Poisson", "values": ["Counts", "Log", "μ", "Rate ratio", "Purchases per week"] },
+        { "name": "Negative binomial", "values": ["Overdispersed counts", "Log", "μ + αμ²", "Rate ratio", "Visits with very different user habits"] },
+        { "name": "Gamma", "values": ["Positive, right-skewed amounts", "Log (the canonical link is the inverse)", "μ²", "Ratio of means", "Claim size"] },
+        { "name": "Tweedie (power between 1 and 2)", "values": ["Zeros plus positive amounts", "Log", "μ^p", "Ratio of means", "Insurance cost per policy"] }
+      ],
+      "verdict": "Pick the family from the nature of the outcome and how its spread grows with its mean, and the link from how effects should combine. Then check residuals and dispersion."
+    },
+    {
+      "title": "Log-link GLM vs regression on a logged target",
+      "dimensions": ["Models", "Zeros in the target", "Back-transformed prediction", "Noise assumption"],
+      "items": [
+        { "name": "GLM with log link", "values": ["The log of the mean", "Allowed for Poisson and Tweedie", "Estimates the mean", "Set by the chosen family"] },
+        { "name": "Least squares on log(y)", "values": ["The mean of the log", "Not defined; needs a workaround", "Roughly the median or geometric mean", "Constant variance on the log scale"] }
+      ],
+      "verdict": "When totals and means matter, model the mean directly with a log link. A log transform is reasonable when relative errors matter and the log-scale residuals look well behaved."
+    }
+  ],
+  "workedExamples": [
+    {
+      "title": "Reading a Poisson model",
+      "problem": "Weekly purchases are modeled as $\\log \\mu = \\log(\\text{weeks}) + 0.2 + 0.4\\,\\text{promo} + 0.05\\,\\text{tenure}$, with tenure in years. Interpret the promotion coefficient and predict the count for a customer with a promotion, 10 years of tenure, over 4 weeks.",
+      "solution": "$e^{0.4} = 1.49$: holding tenure and exposure fixed, a promotion multiplies the expected purchase **rate** by about 1.49, a 49% increase. It does not add a fixed number of purchases.\n\nWeekly rate: $\\eta = 0.2 + 0.4 + 0.05 \\times 10 = 1.1$, so $e^{1.1} = 3.00$ purchases per week. Over 4 weeks: $4 \\times 3.004 = \\mathbf{12.0}$ purchases.\n\nThe coefficient describes an association. It is the effect of the promotion only if promotions were assigned in a way that supports that reading."
+    },
+    {
+      "title": "Detecting and handling overdispersion",
+      "problem": "A Poisson fit with 250 observations and 2 coefficients has a Pearson statistic of 1,240. For a group predicted to have mean 3, the observed variance is 15. What do these suggest?",
+      "solution": "Dispersion: $\\hat\\phi = 1240 / 248 = 5.0$, far above 1. The Poisson assumption that variance equals mean is badly violated.\n\n**Quasi-Poisson** keeps the same coefficients and multiplies standard errors by $\\sqrt{5} \\approx 2.24$, so intervals more than double in width.\n\n**Negative binomial**: matching $\\mu + \\alpha\\mu^2 = 15$ at $\\mu = 3$ gives $\\alpha = 12/9 \\approx 1.33$. The two models disagree sharply about zeros: Poisson with mean 3 predicts $P(0) = e^{-3} = 0.050$, while this negative binomial predicts $(1 + 1.33 \\times 3)^{-1/1.33} = 5^{-0.75} \\approx \\mathbf{0.30}$."
+    }
+  ],
+  "pitfalls": [
+    {
+      "title": "Ignoring exposure",
+      "explanation": "Comparing raw counts from users observed for different lengths of time confounds activity with observation time. Include the log of exposure as an offset, or model it explicitly.",
+      "interviewerSignal": "A standard follow-up to any count-modeling question."
+    },
+    {
+      "title": "Trusting Poisson standard errors with overdispersed data",
+      "explanation": "The point estimates may be reasonable, but intervals are far too narrow and unimportant effects look significant.",
+      "interviewerSignal": "Shows statistical care beyond fitting."
+    },
+    {
+      "title": "Reading log-link coefficients as additive",
+      "explanation": "With a log link, a coefficient multiplies the mean by its exponential. The absolute change depends on the starting level.",
+      "interviewerSignal": "Interpretation skill."
+    },
+    {
+      "title": "Assuming many zeros require a zero-inflated model",
+      "explanation": "A small mean or overdispersion already produces many zeros. Compare the observed share of zeros with what a negative binomial predicts before adding a separate zero process.",
+      "interviewerSignal": "Avoids unnecessary complexity."
+    }
+  ],
+  "animations": [
+    {
+      "id": "link-function",
+      "title": "From straight line to prediction",
+      "teaches": "The model is linear on the link scale; the inverse link and the family determine the shape of the mean and the size of the noise.",
+      "controls": ["Choose family: Gaussian, Bernoulli, Poisson, Gamma", "Slider: intercept", "Slider: slope", "Button: new sample"],
+      "frames": [
+        "A straight line shows the linear predictor against one feature.",
+        "Below it, the inverse link turns that line into the expected outcome: unchanged, S-shaped or exponential.",
+        "A shaded band shows how the spread of outcomes changes with the mean.",
+        "Sampled points show typical data from the chosen family.",
+        "Changing the slope shows effects that add on the link scale but not on the outcome scale."
+      ],
+      "takeaway": "Choose the family for the noise and the link for how effects combine.",
+      "reducedMotion": "Static panels for the four families with the same linear predictor."
+    }
+  ],
+  "furtherReading": [
+    { "title": "An Introduction to Statistical Learning, ch. 4.6: Generalized Linear Models", "url": "https://www.statlearning.com/", "sourceId": "src.islp" },
+    { "title": "scikit-learn: Generalized Linear Models", "url": "https://scikit-learn.org/stable/modules/linear_model.html", "sourceId": "src.sklearn-docs" },
+    { "title": "statsmodels documentation", "url": "https://www.statsmodels.org/stable/index.html", "sourceId": "src.statsmodels-docs" }
+  ],
+  "sources": ["src.islp", "src.sklearn-docs", "src.statsmodels-docs"],
+  "versionNotes": [
+    {
+      "tool": "scikit-learn",
+      "version": "1.9.1",
+      "checkedAt": "2026-11-30",
+      "note": "PoissonRegressor, GammaRegressor and TweedieRegressor minimize the mean deviance plus an L2 penalty controlled by alpha. The user guide lists no negative binomial estimator."
+    },
+    {
+      "tool": "statsmodels",
+      "version": "0.15.0",
+      "checkedAt": "2026-11-30",
+      "note": "NegativeBinomial offers the nb2 (default), nb1 and geometric variance forms."
+    }
+  ],
+  "needsReview": [],
+  "lastReviewedAt": "2026-11-30"
+}

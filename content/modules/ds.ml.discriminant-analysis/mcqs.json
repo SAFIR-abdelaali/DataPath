@@ -1,0 +1,350 @@
+[
+  {
+    "id": "ds.ml.discriminant-analysis.q01",
+    "moduleId": "ds.ml.discriminant-analysis",
+    "type": "single",
+    "stem": "What does **LDA** assume about the covariance of the classes?",
+    "options": [
+      {
+        "id": "a",
+        "text": "Features are uncorrelated within each class",
+        "isCorrect": false,
+        "explanation": "That diagonal assumption belongs to Gaussian naive Bayes."
+      },
+      {
+        "id": "b",
+        "text": "Nothing, because it models only the class probabilities",
+        "isCorrect": false,
+        "explanation": "LDA models the class densities; logistic regression models only the class given the features."
+      },
+      {
+        "id": "c",
+        "text": "All classes share one covariance matrix",
+        "isCorrect": true,
+        "explanation": "The shared matrix is what separates LDA from QDA and makes its boundaries linear."
+      },
+      {
+        "id": "d",
+        "text": "Each class has its own covariance matrix",
+        "isCorrect": false,
+        "explanation": "That is the assumption of QDA."
+      }
+    ],
+    "explanation": "LDA: Gaussian classes, class-specific means, shared covariance.",
+    "difficulty": 1,
+    "tags": [
+      "lda",
+      "assumptions"
+    ],
+    "estimatedSeconds": 30,
+    "sourceRefs": [
+      "src.islp",
+      "src.esl"
+    ]
+  },
+  {
+    "id": "ds.ml.discriminant-analysis.q02",
+    "moduleId": "ds.ml.discriminant-analysis",
+    "type": "single",
+    "stem": "In a two-class LDA with equal variances, class B becomes much **rarer** while the means stay put. How does the boundary move?",
+    "options": [
+      {
+        "id": "a",
+        "text": "Toward the mean of class B, shrinking the region predicted as B",
+        "isCorrect": true,
+        "explanation": "A rarer class needs stronger evidence, so the point of equal posterior shifts toward it."
+      },
+      {
+        "id": "b",
+        "text": "It stays at the midpoint, since means decide the boundary",
+        "isCorrect": false,
+        "explanation": "The midpoint is the boundary only with equal priors."
+      },
+      {
+        "id": "c",
+        "text": "Toward the mean of class A",
+        "isCorrect": false,
+        "explanation": "That would enlarge the region assigned to the rare class."
+      },
+      {
+        "id": "d",
+        "text": "It becomes curved",
+        "isCorrect": false,
+        "explanation": "Priors add a constant to each discriminant and cannot introduce curvature."
+      }
+    ],
+    "explanation": "The priors shift the boundary by an amount proportional to the log of their ratio.",
+    "difficulty": 2,
+    "tags": [
+      "priors",
+      "boundary"
+    ],
+    "estimatedSeconds": 45,
+    "sourceRefs": [
+      "src.islp",
+      "src.esl"
+    ]
+  },
+  {
+    "id": "ds.ml.discriminant-analysis.q03",
+    "moduleId": "ds.ml.discriminant-analysis",
+    "type": "single",
+    "stem": "How many free **covariance** parameters does QDA estimate with 4 classes and 10 features?",
+    "options": [
+      {
+        "id": "a",
+        "text": "220",
+        "isCorrect": true,
+        "explanation": "Each symmetric 10 by 10 matrix has 55 free values, and there are 4 of them."
+      },
+      {
+        "id": "b",
+        "text": "400",
+        "isCorrect": false,
+        "explanation": "This counts all 100 entries per class and ignores symmetry."
+      },
+      {
+        "id": "c",
+        "text": "55",
+        "isCorrect": false,
+        "explanation": "That is a single shared matrix, as in LDA."
+      },
+      {
+        "id": "d",
+        "text": "40",
+        "isCorrect": false,
+        "explanation": "This counts only variances, as a diagonal model would."
+      }
+    ],
+    "explanation": "p(p+1)/2 per class: 55 × 4 = 220.",
+    "difficulty": 2,
+    "tags": [
+      "calculation",
+      "parameters"
+    ],
+    "estimatedSeconds": 60,
+    "sourceRefs": [
+      "src.islp",
+      "src.esl"
+    ]
+  },
+  {
+    "id": "ds.ml.discriminant-analysis.q04",
+    "moduleId": "ds.ml.discriminant-analysis",
+    "type": "single",
+    "stem": "You have 12 features, 3 classes and only 30 examples per class. A plot suggests the class spreads differ somewhat. Which choice is most sensible to start with?",
+    "options": [
+      {
+        "id": "a",
+        "text": "Unregularized QDA, because the spreads differ",
+        "isCorrect": false,
+        "explanation": "A real difference does not help if the estimates are too noisy to use."
+      },
+      {
+        "id": "b",
+        "text": "LDA or a shrunk covariance estimate, compared with QDA by cross-validation",
+        "isCorrect": true,
+        "explanation": "Thirty examples cannot estimate 78 covariance values per class reliably, so some pooling is likely to pay off."
+      },
+      {
+        "id": "c",
+        "text": "QDA, because it always has lower test error than LDA",
+        "isCorrect": false,
+        "explanation": "Its extra flexibility costs variance and often loses on small samples."
+      },
+      {
+        "id": "d",
+        "text": "Neither, because discriminant analysis needs millions of rows",
+        "isCorrect": false,
+        "explanation": "These methods are known for working with modest data."
+      }
+    ],
+    "explanation": "Pool or shrink covariances when classes are small, and let held-out error decide.",
+    "difficulty": 3,
+    "tags": [
+      "lda-vs-qda",
+      "bias-variance"
+    ],
+    "estimatedSeconds": 90,
+    "sourceRefs": [
+      "src.islp",
+      "src.esl"
+    ]
+  },
+  {
+    "id": "ds.ml.discriminant-analysis.q05",
+    "moduleId": "ds.ml.discriminant-analysis",
+    "type": "multi",
+    "stem": "Which statements comparing **LDA** and **logistic regression** are correct? Select all that apply.",
+    "options": [
+      {
+        "id": "a",
+        "text": "LDA estimates a model of the features within classes, while logistic regression conditions on the features",
+        "isCorrect": true,
+        "explanation": "This is the generative against discriminative distinction."
+      },
+      {
+        "id": "b",
+        "text": "Logistic regression requires Gaussian features but LDA does not",
+        "isCorrect": false,
+        "explanation": "It is LDA that is derived from a Gaussian assumption."
+      },
+      {
+        "id": "c",
+        "text": "Unpenalized logistic regression has no finite solution on perfectly separable data, while LDA estimates remain defined",
+        "isCorrect": true,
+        "explanation": "Separation sends logistic coefficients to infinity; means and covariances are unaffected."
+      },
+      {
+        "id": "d",
+        "text": "Both always produce identical coefficients on the same data",
+        "isCorrect": false,
+        "explanation": "Their estimation criteria differ, so the fitted coefficients usually differ."
+      },
+      {
+        "id": "e",
+        "text": "Both produce linear decision boundaries in the original features",
+        "isCorrect": true,
+        "explanation": "LDA's quadratic terms cancel, and logistic regression is linear by construction."
+      }
+    ],
+    "explanation": "Same functional form, different assumptions and fitting criteria.",
+    "difficulty": 3,
+    "tags": [
+      "lda-vs-logistic"
+    ],
+    "estimatedSeconds": 75,
+    "sourceRefs": [
+      "src.islp",
+      "src.esl"
+    ]
+  },
+  {
+    "id": "ds.ml.discriminant-analysis.q06",
+    "moduleId": "ds.ml.discriminant-analysis",
+    "type": "single",
+    "stem": "A dataset has 50 features and 4 classes. What is the largest number of discriminant directions LDA can provide?",
+    "options": [
+      {
+        "id": "a",
+        "text": "4",
+        "isCorrect": false,
+        "explanation": "There is one fewer direction than classes, because the means are centered around their overall average."
+      },
+      {
+        "id": "b",
+        "text": "1",
+        "isCorrect": false,
+        "explanation": "A single direction is the limit only with two classes."
+      },
+      {
+        "id": "c",
+        "text": "3",
+        "isCorrect": true,
+        "explanation": "Four class means span at most a three-dimensional space, which bounds the between-class directions."
+      },
+      {
+        "id": "d",
+        "text": "50",
+        "isCorrect": false,
+        "explanation": "That would be the limit for a feature-based method such as PCA, not for a between-class projection."
+      }
+    ],
+    "explanation": "At most min(p, K − 1) discriminant components.",
+    "difficulty": 3,
+    "tags": [
+      "dimensionality-reduction",
+      "fisher"
+    ],
+    "estimatedSeconds": 90,
+    "sourceRefs": [
+      "src.sklearn-docs",
+      "src.esl"
+    ]
+  },
+  {
+    "id": "ds.ml.discriminant-analysis.q07",
+    "moduleId": "ds.ml.discriminant-analysis",
+    "type": "single",
+    "stem": "Two classes differ only along a feature with **tiny** variance, while another unrelated feature varies enormously. You keep one dimension. Which statement is right?",
+    "options": [
+      {
+        "id": "a",
+        "text": "PCA must keep the separating direction because it matters more",
+        "isCorrect": false,
+        "explanation": "PCA has no information about which direction matters for the classes."
+      },
+      {
+        "id": "b",
+        "text": "Both methods are guaranteed to give the same direction",
+        "isCorrect": false,
+        "explanation": "They optimize different objectives and can disagree sharply."
+      },
+      {
+        "id": "c",
+        "text": "LDA would discard the quiet direction because its variance is small",
+        "isCorrect": false,
+        "explanation": "LDA judges separation relative to within-class spread, so a small spread helps it."
+      },
+      {
+        "id": "d",
+        "text": "PCA would likely keep the large, unrelated direction, whereas a supervised projection can keep the separating one",
+        "isCorrect": true,
+        "explanation": "PCA ranks directions by variance without looking at labels."
+      }
+    ],
+    "explanation": "Variance is not the same as relevance to the classes.",
+    "difficulty": 4,
+    "tags": [
+      "pca-vs-lda"
+    ],
+    "estimatedSeconds": 120,
+    "sourceRefs": [
+      "src.esl",
+      "src.sklearn-docs"
+    ]
+  },
+  {
+    "id": "ds.ml.discriminant-analysis.q08",
+    "moduleId": "ds.ml.discriminant-analysis",
+    "type": "single",
+    "stem": "A rare defect (1 in 500) is modeled with LDA on a training sample deliberately balanced to 50% defects. In production it flags far too many parts. What is the best fix?",
+    "options": [
+      {
+        "id": "a",
+        "text": "Set the priors to the real defect rate (or adjust the posterior accordingly), then choose the threshold from costs",
+        "isCorrect": true,
+        "explanation": "The balanced sample implied a defect is 50% likely before any measurement, which inflates every posterior."
+      },
+      {
+        "id": "b",
+        "text": "Discard most defect examples so the model sees fewer of them",
+        "isCorrect": false,
+        "explanation": "This loses information about the defect class; the priors can be corrected directly."
+      },
+      {
+        "id": "c",
+        "text": "Raise the number of discriminant components",
+        "isCorrect": false,
+        "explanation": "With two classes there is only one, and it does not set the base rate."
+      },
+      {
+        "id": "d",
+        "text": "Switch to QDA, since boundaries must be curved",
+        "isCorrect": false,
+        "explanation": "The shape of the boundary is not what causes the excess alarms."
+      }
+    ],
+    "explanation": "Class priors belong to the deployment population, not to the sampling scheme.",
+    "difficulty": 5,
+    "tags": [
+      "judgment",
+      "priors-sampling"
+    ],
+    "estimatedSeconds": 150,
+    "sourceRefs": [
+      "src.islp",
+      "src.esl"
+    ]
+  }
+]

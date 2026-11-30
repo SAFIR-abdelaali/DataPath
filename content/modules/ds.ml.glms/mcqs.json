@@ -1,0 +1,350 @@
+[
+  {
+    "id": "ds.ml.glms.q01",
+    "moduleId": "ds.ml.glms",
+    "type": "single",
+    "stem": "In a generalized linear model, what does the **link function** connect?",
+    "options": [
+      {
+        "id": "a",
+        "text": "Two features that interact",
+        "isCorrect": false,
+        "explanation": "Interactions are terms inside the linear predictor."
+      },
+      {
+        "id": "b",
+        "text": "Each observed outcome and its residual",
+        "isCorrect": false,
+        "explanation": "Residuals are computed after fitting; the link is part of the model's definition."
+      },
+      {
+        "id": "c",
+        "text": "The training set and the test set",
+        "isCorrect": false,
+        "explanation": "Data splitting has nothing to do with the link."
+      },
+      {
+        "id": "d",
+        "text": "The expected value of the outcome and the linear predictor",
+        "isCorrect": true,
+        "explanation": "The model states that g of the mean equals the weighted sum of features."
+      }
+    ],
+    "explanation": "g(μ) = xᵀβ: the link relates the mean to the linear scale.",
+    "difficulty": 1,
+    "tags": [
+      "glm",
+      "link-function"
+    ],
+    "estimatedSeconds": 30,
+    "sourceRefs": [
+      "src.islp",
+      "src.sklearn-docs"
+    ]
+  },
+  {
+    "id": "ds.ml.glms.q02",
+    "moduleId": "ds.ml.glms",
+    "type": "single",
+    "stem": "You want to model the **number of support tickets** each account opens per month. Which starting point fits the outcome?",
+    "options": [
+      {
+        "id": "a",
+        "text": "Ordinary least squares with an identity link",
+        "isCorrect": false,
+        "explanation": "It can predict negative counts and assumes the spread does not grow with the mean."
+      },
+      {
+        "id": "b",
+        "text": "Logistic regression on the raw count",
+        "isCorrect": false,
+        "explanation": "Logistic regression models a yes/no outcome or successes out of a known number of trials."
+      },
+      {
+        "id": "c",
+        "text": "A Gaussian model of the logarithm of the count",
+        "isCorrect": false,
+        "explanation": "Accounts with zero tickets have no logarithm, and the back-transform is not the mean."
+      },
+      {
+        "id": "d",
+        "text": "Poisson regression with a log link",
+        "isCorrect": true,
+        "explanation": "The outcome is a non-negative count, and the log link keeps predicted means positive."
+      }
+    ],
+    "explanation": "Counts call for Poisson (or negative binomial) regression.",
+    "difficulty": 2,
+    "tags": [
+      "family-choice",
+      "counts"
+    ],
+    "estimatedSeconds": 45,
+    "sourceRefs": [
+      "src.islp",
+      "src.sklearn-docs"
+    ]
+  },
+  {
+    "id": "ds.ml.glms.q03",
+    "moduleId": "ds.ml.glms",
+    "type": "single",
+    "stem": "A Poisson model has a coefficient of 0.30 for \"premium plan\". What does it mean?",
+    "options": [
+      {
+        "id": "a",
+        "text": "Premium accounts have 0.30 more events on average",
+        "isCorrect": false,
+        "explanation": "Effects add on the log scale, not on the count scale."
+      },
+      {
+        "id": "b",
+        "text": "Premium accounts have an expected count about 1.35 times that of comparable non-premium accounts",
+        "isCorrect": true,
+        "explanation": "The exponential of 0.30 is about 1.35, a multiplicative effect on the mean."
+      },
+      {
+        "id": "c",
+        "text": "Premium status explains 30% of the variance",
+        "isCorrect": false,
+        "explanation": "Coefficients are not shares of variance."
+      },
+      {
+        "id": "d",
+        "text": "Premium accounts have a 30% probability of an event",
+        "isCorrect": false,
+        "explanation": "The coefficient is not a probability."
+      }
+    ],
+    "explanation": "With a log link, exp(β) is a rate ratio.",
+    "difficulty": 2,
+    "tags": [
+      "interpretation",
+      "rate-ratio"
+    ],
+    "estimatedSeconds": 60,
+    "sourceRefs": [
+      "src.islp",
+      "src.sklearn-docs"
+    ]
+  },
+  {
+    "id": "ds.ml.glms.q04",
+    "moduleId": "ds.ml.glms",
+    "type": "single",
+    "stem": "Users have been observed for anywhere from 1 to 52 weeks. You want to model purchase **rates** with Poisson regression. What should you do with the number of weeks?",
+    "options": [
+      {
+        "id": "a",
+        "text": "Include its logarithm as an offset with coefficient fixed at one",
+        "isCorrect": true,
+        "explanation": "This makes the expected count proportional to the observation time."
+      },
+      {
+        "id": "b",
+        "text": "Ignore it, because the Poisson distribution handles time automatically",
+        "isCorrect": false,
+        "explanation": "The model has no information about how long each user was observed unless you provide it."
+      },
+      {
+        "id": "c",
+        "text": "Drop users observed for fewer than 52 weeks",
+        "isCorrect": false,
+        "explanation": "This discards data and biases the sample toward long-tenured users."
+      },
+      {
+        "id": "d",
+        "text": "Divide the coefficients by 52 after fitting",
+        "isCorrect": false,
+        "explanation": "Rescaling coefficients does not correct for different exposure across users."
+      }
+    ],
+    "explanation": "An offset of log(exposure) turns a count model into a rate model.",
+    "difficulty": 3,
+    "tags": [
+      "exposure",
+      "offset"
+    ],
+    "estimatedSeconds": 90,
+    "sourceRefs": [
+      "src.islp",
+      "src.sklearn-docs"
+    ]
+  },
+  {
+    "id": "ds.ml.glms.q05",
+    "moduleId": "ds.ml.glms",
+    "type": "multi",
+    "stem": "A Poisson fit has a Pearson dispersion of 4.8. Which statements are correct? Select all that apply.",
+    "options": [
+      {
+        "id": "a",
+        "text": "The reported standard errors are likely too small",
+        "isCorrect": true,
+        "explanation": "Understated variance makes estimates look more precise than they are."
+      },
+      {
+        "id": "b",
+        "text": "A negative binomial model or quasi-Poisson errors are reasonable remedies",
+        "isCorrect": true,
+        "explanation": "Both account for the extra variation."
+      },
+      {
+        "id": "c",
+        "text": "The log link must be replaced by an identity link",
+        "isCorrect": false,
+        "explanation": "Overdispersion concerns the variance, not how effects combine."
+      },
+      {
+        "id": "d",
+        "text": "Every coefficient estimate must be wrong in sign",
+        "isCorrect": false,
+        "explanation": "Point estimates can remain reasonable when the mean model is right."
+      },
+      {
+        "id": "e",
+        "text": "The data varies far more than the Poisson assumption allows",
+        "isCorrect": true,
+        "explanation": "A dispersion near 1 is expected under a Poisson model."
+      }
+    ],
+    "explanation": "Overdispersion mainly threatens uncertainty statements and distributional predictions.",
+    "difficulty": 3,
+    "tags": [
+      "overdispersion"
+    ],
+    "estimatedSeconds": 90,
+    "sourceRefs": [
+      "src.statsmodels-docs",
+      "src.islp"
+    ]
+  },
+  {
+    "id": "ds.ml.glms.q06",
+    "moduleId": "ds.ml.glms",
+    "type": "single",
+    "stem": "Under the NB2 model with mean 10 and α = 0.5, what is the variance of the outcome?",
+    "options": [
+      {
+        "id": "a",
+        "text": "15",
+        "isCorrect": false,
+        "explanation": "This uses the NB1 form, mean plus α times the mean."
+      },
+      {
+        "id": "b",
+        "text": "60",
+        "isCorrect": true,
+        "explanation": "The variance is 10 + 0.5 × 100."
+      },
+      {
+        "id": "c",
+        "text": "10",
+        "isCorrect": false,
+        "explanation": "That is the Poisson variance, with no extra variation."
+      },
+      {
+        "id": "d",
+        "text": "50",
+        "isCorrect": false,
+        "explanation": "This keeps only the squared term and drops the mean."
+      }
+    ],
+    "explanation": "NB2: Var = μ + αμ² = 60.",
+    "difficulty": 4,
+    "tags": [
+      "negative-binomial",
+      "calculation"
+    ],
+    "estimatedSeconds": 90,
+    "sourceRefs": [
+      "src.statsmodels-docs"
+    ]
+  },
+  {
+    "id": "ds.ml.glms.q07",
+    "moduleId": "ds.ml.glms",
+    "type": "single",
+    "stem": "Claim amounts are positive and right-skewed. The business needs the **expected total** payout. Which approach targets that most directly?",
+    "options": [
+      {
+        "id": "a",
+        "text": "A Gamma GLM with a log link",
+        "isCorrect": true,
+        "explanation": "It models the mean itself, with spread proportional to the level."
+      },
+      {
+        "id": "b",
+        "text": "Least squares on the logged amounts, summing exponentiated predictions",
+        "isCorrect": false,
+        "explanation": "Exponentiated log-scale predictions estimate something near the median and understate the total."
+      },
+      {
+        "id": "c",
+        "text": "A model of the median amount, multiplied by the number of claims",
+        "isCorrect": false,
+        "explanation": "For right-skewed data the median is below the mean, so totals are understated."
+      },
+      {
+        "id": "d",
+        "text": "Logistic regression on whether the amount exceeds the average",
+        "isCorrect": false,
+        "explanation": "This discards the amounts needed for the total."
+      }
+    ],
+    "explanation": "Estimate the mean when totals matter; a log link keeps it positive.",
+    "difficulty": 4,
+    "tags": [
+      "gamma",
+      "log-transform"
+    ],
+    "estimatedSeconds": 120,
+    "sourceRefs": [
+      "src.islp",
+      "src.sklearn-docs"
+    ]
+  },
+  {
+    "id": "ds.ml.glms.q08",
+    "moduleId": "ds.ml.glms",
+    "type": "single",
+    "stem": "Annual claim cost per policy is exactly zero for 93% of policies and otherwise positive and skewed. Actuaries must explain what drives **how often** and **how large** claims are. Which design is most suitable?",
+    "options": [
+      {
+        "id": "a",
+        "text": "A logistic model of whether cost is zero, and nothing else",
+        "isCorrect": false,
+        "explanation": "It says nothing about the size of claims."
+      },
+      {
+        "id": "b",
+        "text": "A single Gaussian linear regression on cost",
+        "isCorrect": false,
+        "explanation": "It ignores the spike at zero and the skew, and can predict negative cost."
+      },
+      {
+        "id": "c",
+        "text": "A frequency model for claim counts and a separate severity model for claim size, multiplied for expected cost",
+        "isCorrect": true,
+        "explanation": "It answers both questions directly and handles the zeros through the frequency part."
+      },
+      {
+        "id": "d",
+        "text": "Remove the zero-cost policies and model the rest",
+        "isCorrect": false,
+        "explanation": "This describes only claimants and cannot estimate cost per policy."
+      }
+    ],
+    "explanation": "A Tweedie model can predict cost in one step; two models are preferable when frequency and severity must be explained separately.",
+    "difficulty": 5,
+    "tags": [
+      "judgment",
+      "zero-heavy"
+    ],
+    "estimatedSeconds": 150,
+    "sourceRefs": [
+      "src.sklearn-docs",
+      "src.statsmodels-docs"
+    ]
+  }
+]

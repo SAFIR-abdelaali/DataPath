@@ -1,0 +1,191 @@
+{
+  "moduleId": "ds.ml.regularization",
+  "status": "drafted",
+  "definitions": [
+    {
+      "term": "Regularization",
+      "definition": "Any modification of a learning procedure intended to lower its error on new data by constraining or biasing the solution, most directly by adding a penalty on model complexity to the training objective.",
+      "plain": "Deliberately holding the model back so it does not chase noise.",
+      "related": ["bias-variance trade-off", "overfitting", "shrinkage"]
+    },
+    {
+      "term": "Ridge regression (L2 penalty)",
+      "definition": "Least squares with the added penalty $\\lambda \\sum_j \\beta_j^2$, which shrinks coefficients toward zero without setting them exactly to zero.",
+      "plain": "Every weight is pulled gently toward zero, large ones hardest.",
+      "related": ["weight decay", "Tikhonov regularization", "multicollinearity"]
+    },
+    {
+      "term": "Lasso (L1 penalty)",
+      "definition": "Least squares with the added penalty $\\lambda \\sum_j |\\beta_j|$, whose solutions can have coefficients exactly equal to zero.",
+      "plain": "Weights are pulled toward zero by a fixed amount, so small ones disappear.",
+      "related": ["sparsity", "feature selection", "soft thresholding"]
+    },
+    {
+      "term": "Elastic net",
+      "definition": "A penalty combining L1 and L2 terms, giving sparse solutions that treat groups of correlated features more evenly than the lasso.",
+      "plain": "A blend that can drop features while keeping related ones together.",
+      "related": ["L1 ratio", "grouping effect"]
+    },
+    {
+      "term": "Shrinkage",
+      "definition": "Moving estimates toward a reference value, usually zero, which lowers their variance at the cost of bias.",
+      "plain": "Trusting the data a bit less and a simple default a bit more.",
+      "related": ["James-Stein estimator", "partial pooling"]
+    },
+    {
+      "term": "Sparsity",
+      "definition": "The property that many of a model's coefficients are exactly zero, so only a subset of features affects predictions.",
+      "plain": "Only a few inputs actually count.",
+      "related": ["lasso", "feature selection"]
+    },
+    {
+      "term": "Regularization path",
+      "definition": "The values of the fitted coefficients as the penalty strength varies from very strong to none.",
+      "plain": "A movie of the weights as the leash is loosened.",
+      "related": ["coordinate descent", "LARS"]
+    }
+  ],
+  "formulas": [
+    {
+      "name": "Ridge objective and solution",
+      "latex": "\\hat\\beta^{\\text{ridge}} = \\arg\\min_\\beta \\; \\lVert y - X\\beta \\rVert_2^2 + \\lambda \\lVert \\beta \\rVert_2^2 = (X^\\top X + \\lambda I)^{-1} X^\\top y",
+      "symbols": [
+        { "symbol": "X", "meaning": "matrix of standardized features, one row per observation" },
+        { "symbol": "y", "meaning": "centered target vector, so no intercept is penalized" },
+        { "symbol": "\\lambda", "meaning": "penalty strength; zero gives ordinary least squares" },
+        { "symbol": "I", "meaning": "identity matrix" }
+      ],
+      "intuition": "Adding lambda to the diagonal makes the matrix invertible even with collinear features or more features than rows."
+    },
+    {
+      "name": "Lasso objective",
+      "latex": "\\hat\\beta^{\\text{lasso}} = \\arg\\min_\\beta \\; \\lVert y - X\\beta \\rVert_2^2 + \\lambda \\lVert \\beta \\rVert_1",
+      "symbols": [
+        { "symbol": "\\lVert\\beta\\rVert_1", "meaning": "sum of absolute values of the coefficients" },
+        { "symbol": "\\lambda", "meaning": "penalty strength" }
+      ],
+      "intuition": "No closed form in general; coordinate descent updates one coefficient at a time."
+    },
+    {
+      "name": "Elastic net objective",
+      "latex": "\\min_\\beta \\; \\lVert y - X\\beta \\rVert_2^2 + \\lambda_1 \\lVert \\beta \\rVert_1 + \\lambda_2 \\lVert \\beta \\rVert_2^2",
+      "symbols": [
+        { "symbol": "\\lambda_1", "meaning": "strength of the sparsity-inducing term" },
+        { "symbol": "\\lambda_2", "meaning": "strength of the ridge term" }
+      ],
+      "intuition": "Libraries often reparameterize this as one overall strength and a mixing ratio."
+    },
+    {
+      "name": "Orthonormal case: what each penalty does to a coefficient",
+      "latex": "\\text{ridge: } \\frac{b_j}{1+\\lambda} \\qquad \\text{lasso: } \\mathrm{sign}(b_j)\\,\\big(|b_j| - \\tfrac{\\lambda}{2}\\big)_+",
+      "symbols": [
+        { "symbol": "b_j", "meaning": "least-squares coefficient when the features are orthonormal" },
+        { "symbol": "(z)_+", "meaning": "z if positive, otherwise zero" }
+      ],
+      "intuition": "Ridge scales every coefficient by the same factor. Lasso subtracts the same amount and clips at zero (soft thresholding)."
+    },
+    {
+      "name": "Effective degrees of freedom of ridge",
+      "latex": "\\mathrm{df}(\\lambda) = \\sum_{j=1}^{p} \\frac{d_j^2}{d_j^2 + \\lambda}",
+      "symbols": [
+        { "symbol": "d_j", "meaning": "the j-th singular value of X" },
+        { "symbol": "p", "meaning": "number of features, assuming p is at most the number of rows" }
+      ],
+      "intuition": "Runs from p (no penalty) down to 0. Directions in which the data varies little are shrunk the most."
+    }
+  ],
+  "comparisons": [
+    {
+      "title": "Ridge vs lasso vs elastic net",
+      "dimensions": ["Penalty", "Exact zeros", "Correlated features", "More features than rows", "Solution", "Bayesian reading"],
+      "items": [
+        { "name": "Ridge", "values": ["Sum of squares", "No", "Shares weight among them", "Works; keeps all", "Closed form", "Gaussian prior, posterior mode"] },
+        { "name": "Lasso", "values": ["Sum of absolute values", "Yes", "Tends to keep one, somewhat arbitrarily", "Selects at most as many features as rows", "Iterative", "Laplace prior, posterior mode"] },
+        { "name": "Elastic net", "values": ["Both", "Yes", "Tends to keep or drop them together", "Can select more features than rows", "Iterative", "Combined prior"] }
+      ],
+      "verdict": "Use ridge when you believe many features each contribute a little or features are strongly correlated; lasso when you expect few relevant features and want a short list; elastic net when you want selection but have correlated groups. Compare them by cross-validation."
+    }
+  ],
+  "workedExamples": [
+    {
+      "title": "Three ways to shrink the same coefficients",
+      "problem": "With orthonormal features, least squares gives $b = (4.0,\\; 1.5,\\; 0.4,\\; -2.0)$. Apply ridge and lasso with $\\lambda = 2$ (objectives as above), and compare with keeping the best two features.",
+      "solution": "**Ridge** divides by $1 + \\lambda = 3$: $(1.333,\\; 0.5,\\; 0.133,\\; -0.667)$. Nothing is zero.\n\n**Lasso** subtracts $\\lambda/2 = 1$ from each magnitude and clips at zero: $(3.0,\\; 0.5,\\; 0,\\; -1.0)$. The smallest coefficient vanishes.\n\n**Best two features** keeps the largest magnitudes untouched: $(4.0,\\; 0,\\; 0,\\; -2.0)$. This hard threshold selects without shrinking, so it is far more sensitive to which sample you drew."
+    },
+    {
+      "title": "Duplicated features under ridge and lasso",
+      "problem": "A single standardized feature $x$ (with $x^\\top x = 1$) has least-squares coefficient 6. Penalty $\\lambda = 1$. What happens if the same column appears twice?",
+      "solution": "**One copy.** Ridge: $6/(1+1) = 3$. Lasso: $6 - 0.5 = 5.5$.\n\n**Two copies, ridge.** Only the sum $s = \\beta_1 + \\beta_2$ affects the fit, and the penalty is smallest when they are equal, so it equals $\\lambda s^2/2$. Minimizing $(s-6)^2 + s^2/2$ gives $s = 4$, so each gets **2**. The pair is shrunk less in total than a single copy.\n\n**Two copies, lasso.** For coefficients of the same sign the penalty is $\\lambda|s|$ however $s$ is split, so $s = 5.5$ with **any** split: (5.5, 0), (0, 5.5) and (2.75, 2.75) all give the same objective. Which one a solver returns depends on the algorithm, which is why lasso selections among correlated features are unstable."
+    }
+  ],
+  "pitfalls": [
+    {
+      "title": "Penalizing unscaled features",
+      "explanation": "The penalty acts on coefficient size, which depends on units. A feature measured in small units needs a large coefficient and is punished for it. Standardize first, fitting the scaler on training data only, and leave the intercept unpenalized.",
+      "interviewerSignal": "The most common practical mistake."
+    },
+    {
+      "title": "Reading lasso's selection as the truth",
+      "explanation": "With correlated features, the selected set can change completely between samples while predictions barely move. Check stability with resampling before telling anyone which features matter.",
+      "interviewerSignal": "Separates prediction from explanation."
+    },
+    {
+      "title": "Trusting standard errors after selection",
+      "explanation": "Refitting ordinary least squares on the selected features and reporting its p-values ignores that the same data chose them. The intervals are too narrow.",
+      "interviewerSignal": "Statistical maturity."
+    },
+    {
+      "title": "Forgetting that a library may penalize by default",
+      "explanation": "scikit-learn's LogisticRegression applies an L2 penalty with C = 1 unless told otherwise, where C is the inverse of the strength: a smaller C means more regularization.",
+      "interviewerSignal": "Shows hands-on care."
+    }
+  ],
+  "animations": [
+    {
+      "id": "l1-l2-geometry",
+      "title": "Why a corner means zero",
+      "teaches": "The solution is where the loss contours first touch the penalty region; the L1 region has corners on the axes, so coefficients land exactly on zero.",
+      "controls": ["Choose penalty: L1, L2, elastic net", "Slider: size of the allowed region", "Slider: correlation between the two features"],
+      "frames": [
+        "Elliptical contours of squared error surround the least-squares solution in a plane of two coefficients.",
+        "A circle for L2 or a diamond for L1 marks the coefficient values the penalty allows.",
+        "The best allowed point is where the smallest contour touches the region.",
+        "With the diamond, the touching point is often a corner, where one coefficient is zero.",
+        "Growing the region lets the solution move to the least-squares point."
+      ],
+      "takeaway": "Corners produce exact zeros; a smooth circle shrinks without selecting.",
+      "reducedMotion": "Static pictures of the circle and diamond solutions with the coefficient values printed."
+    },
+    {
+      "id": "coefficient-paths",
+      "title": "Coefficients as the penalty loosens",
+      "teaches": "Lasso admits features one at a time, ridge shrinks them all together, and correlated features behave differently under each.",
+      "controls": ["Choose penalty: ridge, lasso, elastic net", "Slider: marked penalty strength"],
+      "frames": [
+        "Five coefficient curves are plotted against the penalty strength, strongest on the left.",
+        "Under lasso the curves start at zero and leave it one by one.",
+        "Under ridge all curves are nonzero everywhere and grow together.",
+        "Two nearly identical features share weight under ridge and elastic net, while lasso favors one.",
+        "A marker lists the coefficients and how many are exactly zero at the chosen strength."
+      ],
+      "takeaway": "The path shows what a single fitted model hides: which choices depend on the penalty.",
+      "reducedMotion": "Static path plots for ridge and lasso with the number of nonzero coefficients labeled."
+    }
+  ],
+  "furtherReading": [
+    { "title": "An Introduction to Statistical Learning, ch. 6: Linear Model Selection and Regularization", "url": "https://www.statlearning.com/", "sourceId": "src.islp" },
+    { "title": "The Elements of Statistical Learning, ch. 3.4: Shrinkage Methods", "url": "https://hastie.su.domains/ElemStatLearn/", "sourceId": "src.esl" },
+    { "title": "scikit-learn: Linear Models", "url": "https://scikit-learn.org/stable/modules/linear_model.html", "sourceId": "src.sklearn-docs" }
+  ],
+  "sources": ["src.islp", "src.esl", "src.sklearn-docs"],
+  "versionNotes": [
+    {
+      "tool": "scikit-learn",
+      "version": "1.9.1",
+      "checkedAt": "2026-11-30",
+      "note": "Ridge minimizes the squared error plus alpha times the squared norm; Lasso and ElasticNet divide the squared error by twice the sample count, so their alpha values are not comparable with Ridge's. In LogisticRegression the penalty argument is deprecated since 1.8 in favor of l1_ratio and C."
+    }
+  ],
+  "needsReview": [],
+  "lastReviewedAt": "2026-11-30"
+}

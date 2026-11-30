@@ -1,0 +1,351 @@
+[
+  {
+    "id": "ds.ml.loss-functions.q01",
+    "moduleId": "ds.ml.loss-functions",
+    "type": "single",
+    "stem": "If you predict a single constant for a set of outcomes, which value minimizes the **squared** error?",
+    "options": [
+      {
+        "id": "a",
+        "text": "The mean",
+        "isCorrect": true,
+        "explanation": "Setting the derivative of the sum of squared deviations to zero gives the average."
+      },
+      {
+        "id": "b",
+        "text": "The mode",
+        "isCorrect": false,
+        "explanation": "The most frequent value minimizes the number of exact misses, not squared error."
+      },
+      {
+        "id": "c",
+        "text": "The median",
+        "isCorrect": false,
+        "explanation": "The median minimizes the sum of absolute deviations."
+      },
+      {
+        "id": "d",
+        "text": "The midpoint between the smallest and largest value",
+        "isCorrect": false,
+        "explanation": "That minimizes the largest single deviation, not the total squared error."
+      }
+    ],
+    "explanation": "Squared error is consistent for the mean.",
+    "difficulty": 1,
+    "tags": [
+      "squared-error",
+      "mean"
+    ],
+    "estimatedSeconds": 30,
+    "sourceRefs": [
+      "src.esl",
+      "src.sklearn-docs"
+    ]
+  },
+  {
+    "id": "ds.ml.loss-functions.q02",
+    "moduleId": "ds.ml.loss-functions",
+    "type": "single",
+    "stem": "A hospital would rather over-estimate than under-estimate the blood units needed, and shortage is judged 4 times as costly per unit as excess. Which target fits?",
+    "options": [
+      {
+        "id": "a",
+        "text": "The 0.2 quantile of demand",
+        "isCorrect": false,
+        "explanation": "This aims low, which would produce shortages most of the time."
+      },
+      {
+        "id": "b",
+        "text": "The 0.8 quantile of demand, trained with pinball loss",
+        "isCorrect": true,
+        "explanation": "The ratio 4/(4+1) = 0.8 is the quantile that balances the two costs."
+      },
+      {
+        "id": "c",
+        "text": "The median of demand",
+        "isCorrect": false,
+        "explanation": "The median is optimal only when both directions cost the same."
+      },
+      {
+        "id": "d",
+        "text": "The 0.4 quantile, since the cost ratio is 4",
+        "isCorrect": false,
+        "explanation": "The quantile is shortage cost over total cost, not the cost ratio divided by ten."
+      }
+    ],
+    "explanation": "Asymmetric linear costs are minimized by the quantile c_u/(c_u + c_o).",
+    "difficulty": 2,
+    "tags": [
+      "quantile-loss",
+      "asymmetric-costs"
+    ],
+    "estimatedSeconds": 45,
+    "sourceRefs": [
+      "src.esl",
+      "src.sklearn-docs"
+    ]
+  },
+  {
+    "id": "ds.ml.loss-functions.q03",
+    "moduleId": "ds.ml.loss-functions",
+    "type": "single",
+    "stem": "Why does log loss penalize a confident wrong prediction so heavily?",
+    "options": [
+      {
+        "id": "a",
+        "text": "It squares the difference between the probability and the outcome",
+        "isCorrect": false,
+        "explanation": "That is the Brier score, which is bounded by 1."
+      },
+      {
+        "id": "b",
+        "text": "It adds a fixed penalty to every prediction above 0.5",
+        "isCorrect": false,
+        "explanation": "There is no fixed penalty or threshold in the formula."
+      },
+      {
+        "id": "c",
+        "text": "It counts the number of wrong labels and multiplies by the confidence",
+        "isCorrect": false,
+        "explanation": "Log loss does not use hard labels at all."
+      },
+      {
+        "id": "d",
+        "text": "It is the negative log of the probability given to what happened, which grows without bound as that probability approaches zero",
+        "isCorrect": true,
+        "explanation": "Declaring an observed event nearly impossible makes the data nearly impossible under the model."
+      }
+    ],
+    "explanation": "The logarithm turns a near-zero probability into a very large cost.",
+    "difficulty": 2,
+    "tags": [
+      "log-loss"
+    ],
+    "estimatedSeconds": 45,
+    "sourceRefs": [
+      "src.esl",
+      "src.sklearn-docs"
+    ]
+  },
+  {
+    "id": "ds.ml.loss-functions.q04",
+    "moduleId": "ds.ml.loss-functions",
+    "type": "multi",
+    "stem": "Which statements about robust regression losses are correct? Select all that apply.",
+    "options": [
+      {
+        "id": "a",
+        "text": "Squared error is more robust than absolute error because it is smooth",
+        "isCorrect": false,
+        "explanation": "Smoothness helps optimization but squared error gives outliers far more influence."
+      },
+      {
+        "id": "b",
+        "text": "Huber loss behaves like squared error for small residuals and like absolute error for large ones",
+        "isCorrect": true,
+        "explanation": "That is its construction, with the switch at the threshold."
+      },
+      {
+        "id": "c",
+        "text": "Absolute error limits the influence of an outlying target because its gradient has constant size",
+        "isCorrect": true,
+        "explanation": "Moving a far point farther does not change how hard it pulls."
+      },
+      {
+        "id": "d",
+        "text": "Huber's threshold is unitless and the same value suits every problem",
+        "isCorrect": false,
+        "explanation": "The threshold is measured in the units of the target and depends on the typical residual size."
+      },
+      {
+        "id": "e",
+        "text": "A robust loss estimates something different from the mean when the data is skewed",
+        "isCorrect": true,
+        "explanation": "Reducing the pull of the long tail moves the estimate away from the mean."
+      }
+    ],
+    "explanation": "Robustness comes from capping the gradient, and it changes the estimated quantity.",
+    "difficulty": 3,
+    "tags": [
+      "robustness",
+      "huber"
+    ],
+    "estimatedSeconds": 90,
+    "sourceRefs": [
+      "src.esl",
+      "src.sklearn-docs"
+    ]
+  },
+  {
+    "id": "ds.ml.loss-functions.q05",
+    "moduleId": "ds.ml.loss-functions",
+    "type": "single",
+    "stem": "Under hinge loss, what is the cost of an example with label +1 and score 2.3, and what does that imply?",
+    "options": [
+      {
+        "id": "a",
+        "text": "About 0.1, as under log loss",
+        "isCorrect": false,
+        "explanation": "Hinge loss is not a logarithm and is exactly zero beyond the margin."
+      },
+      {
+        "id": "b",
+        "text": "1.3, because the score exceeds the margin by that amount",
+        "isCorrect": false,
+        "explanation": "Hinge loss never penalizes being more confidently correct."
+      },
+      {
+        "id": "c",
+        "text": "Zero, so small changes in its score do not affect the solution",
+        "isCorrect": true,
+        "explanation": "It is correct with margin above 1, outside the region where the loss is active."
+      },
+      {
+        "id": "d",
+        "text": "−1.3, which rewards the model",
+        "isCorrect": false,
+        "explanation": "The loss is clipped at zero and cannot be negative."
+      }
+    ],
+    "explanation": "max(0, 1 − 2.3) = 0. Only examples on or inside the margin, or misclassified, shape an SVM.",
+    "difficulty": 3,
+    "tags": [
+      "hinge-loss",
+      "margin"
+    ],
+    "estimatedSeconds": 75,
+    "sourceRefs": [
+      "src.esl",
+      "src.sklearn-docs"
+    ]
+  },
+  {
+    "id": "ds.ml.loss-functions.q06",
+    "moduleId": "ds.ml.loss-functions",
+    "type": "single",
+    "stem": "A detector is trained with focal loss (γ = 2). On held-out data, its scores for a group of inputs average 0.30 although only about 10% of them are positive. What is the best explanation?",
+    "options": [
+      {
+        "id": "a",
+        "text": "Focal loss always inflates scores by a factor of three",
+        "isCorrect": false,
+        "explanation": "The distortion depends on the true probability and on γ."
+      },
+      {
+        "id": "b",
+        "text": "Focal loss is not a proper scoring rule, so its minimizer differs from the true probability; the scores need recalibration",
+        "isCorrect": true,
+        "explanation": "Down-weighting easy examples moves the optimal prediction toward the middle."
+      },
+      {
+        "id": "c",
+        "text": "The model must have a software bug, since all losses minimize to the true probability",
+        "isCorrect": false,
+        "explanation": "Only proper scoring rules have that property."
+      },
+      {
+        "id": "d",
+        "text": "The test set must contain label errors",
+        "isCorrect": false,
+        "explanation": "The behaviour follows from the loss itself, without any label problem."
+      }
+    ],
+    "explanation": "Under focal loss the best prediction for a 10% event is about 0.31.",
+    "difficulty": 4,
+    "tags": [
+      "focal-loss",
+      "calibration"
+    ],
+    "estimatedSeconds": 90,
+    "sourceRefs": [
+      "src.focal-loss-paper",
+      "src.sklearn-docs"
+    ]
+  },
+  {
+    "id": "ds.ml.loss-functions.q07",
+    "moduleId": "ds.ml.loss-functions",
+    "type": "single",
+    "stem": "A model is trained with squared error on log(sales) and its predictions are exponentiated. Finance sums them and finds the total consistently **below** actual sales. Why?",
+    "options": [
+      {
+        "id": "a",
+        "text": "Taking logs removes the largest sales from the training data",
+        "isCorrect": false,
+        "explanation": "No rows are removed by a log transform of positive values."
+      },
+      {
+        "id": "b",
+        "text": "Exponentiating the mean of the logs gives something like a geometric mean, which is below the arithmetic mean for skewed data",
+        "isCorrect": true,
+        "explanation": "The transformation changes which quantity is estimated, and totals need the arithmetic mean."
+      },
+      {
+        "id": "c",
+        "text": "Squared error always under-predicts",
+        "isCorrect": false,
+        "explanation": "On the original scale, squared error targets the mean and does not under-predict on average."
+      },
+      {
+        "id": "d",
+        "text": "The sum of predictions can never match the sum of outcomes for any model",
+        "isCorrect": false,
+        "explanation": "A model estimating the mean can match totals closely."
+      }
+    ],
+    "explanation": "Predict the mean directly, for example with a log-link model, or correct the back-transformation.",
+    "difficulty": 4,
+    "tags": [
+      "log-transform",
+      "mean"
+    ],
+    "estimatedSeconds": 90,
+    "sourceRefs": [
+      "src.esl",
+      "src.gneiting-paper"
+    ]
+  },
+  {
+    "id": "ds.ml.loss-functions.q08",
+    "moduleId": "ds.ml.loss-functions",
+    "type": "single",
+    "stem": "A lender's cost of a bad loan versus a lost good customer changes every few months with funding rates. The team debates encoding today's costs as class weights in the training loss. Which approach is soundest?",
+    "options": [
+      {
+        "id": "a",
+        "text": "Optimize accuracy, which is independent of costs",
+        "isCorrect": false,
+        "explanation": "Accuracy implicitly assumes both errors cost the same."
+      },
+      {
+        "id": "b",
+        "text": "Train for well calibrated default probabilities with a proper loss, and apply the current costs as a decision threshold",
+        "isCorrect": true,
+        "explanation": "Costs can then change without retraining, and probabilities remain usable for pricing and reporting."
+      },
+      {
+        "id": "c",
+        "text": "Encode the costs as weights and retrain whenever funding rates move",
+        "isCorrect": false,
+        "explanation": "This couples every cost change to a new model and distorts the probabilities."
+      },
+      {
+        "id": "d",
+        "text": "Use hinge loss so that no probabilities are involved",
+        "isCorrect": false,
+        "explanation": "Without probabilities there is no principled way to move the decision when costs change."
+      }
+    ],
+    "explanation": "Separate estimating probabilities from deciding what to do with them.",
+    "difficulty": 5,
+    "tags": [
+      "judgment",
+      "loss-vs-decision"
+    ],
+    "estimatedSeconds": 150,
+    "sourceRefs": [
+      "src.esl",
+      "src.sklearn-docs"
+    ]
+  }
+]
