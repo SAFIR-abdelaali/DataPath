@@ -18,7 +18,6 @@ const PAGES = [
   "/roadmap",
   "/search",
   "/about",
-  "/login",
   "/design",
 ];
 

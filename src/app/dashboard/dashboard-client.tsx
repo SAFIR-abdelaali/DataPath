@@ -115,7 +115,7 @@ export function DashboardClient({
           </span>{" "}
           of <span className="text-ink font-mono">{published.size}</span> published modules
         </span>
-        <span className="text-ink-muted text-sm">Saved in this browser. Sign in to sync across devices.</span>
+        <span className="text-ink-muted text-sm">Saved in this browser only. There are no accounts.</span>
       </Reveal>
 
       {due > 0 && (

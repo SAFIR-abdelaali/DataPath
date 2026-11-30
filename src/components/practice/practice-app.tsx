@@ -7,7 +7,7 @@ import { passedModuleQuiz, startSession, type SessionState } from "@/lib/practic
 import type { PracticeModule } from "@/lib/content/practice";
 import { usePractice } from "@/lib/progress/use-practice";
 import { markPassed, readHistory, saveAttempt } from "@/lib/progress/practice-store";
-import { localProgressStore, syncedProgressStore } from "@/lib/progress/store";
+import { localProgressStore } from "@/lib/progress/store";
 import { completedIds, completesLevel, type ModuleNode } from "@/lib/progress/derive";
 import { PageHeader } from "@/components/layout/page-header";
 import { Results, type ModuleOutcome } from "./results";
@@ -145,7 +145,7 @@ export function PracticeApp({
           if (node && completesLevel(nodes, moduleId, completedIds(progress))) {
             outcome.levelUp = { level: node.level, trackTitle: trackTitles[node.track]! };
           }
-          await syncedProgressStore.setModule({ moduleId, status: "completed", progressPct: 100 });
+          await localProgressStore.setModule({ moduleId, status: "completed", progressPct: 100 });
         }
       }
     }

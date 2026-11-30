@@ -175,7 +175,7 @@ test("shortcut help, switching shortcuts off, and flagging", async ({ page }) =>
   await expect(page.getByRole("dialog")).toHaveCount(0);
   await page.getByRole("button", { name: "Flag this question" }).click();
   await page.getByRole("radio", { name: "Typo or formatting problem" }).check();
-  await page.getByRole("button", { name: "Send flag" }).click();
+  await page.getByRole("button", { name: "Save flag" }).click();
   await expect(page.getByText("Question flagged")).toBeVisible();
   const flags = await page.evaluate(() => localStorage.getItem("datapath:v1:flags"));
   expect(flags).toContain('"reason":"typo"');

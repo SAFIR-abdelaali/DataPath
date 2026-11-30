@@ -9,7 +9,7 @@ phase has its own plan file with tasks, file paths and acceptance criteria. The 
 | [03-design-and-animation.md](03-design-and-animation.md)         | Prompt 3: design system, components, pages, motion, the 12 animation engines |
 | [04-practice-engine.md](04-practice-engine.md)                   | Prompt 4: MCQ engine, scoring, SRS, case-study engine, question bank         |
 | [05-content-scale.md](05-content-scale.md)                       | Prompt 5: authoring the remaining 161 modules in 10 batches, review passes   |
-| [06-launch.md](06-launch.md)                                     | SEO, audits, error reporting, Vercel and Supabase go-live checklist          |
+| [06-launch.md](06-launch.md)                                     | SEO, audits, error reporting, open-source go-live checklist                  |
 | [07-completion-plan.md](07-completion-plan.md)                   | Audit after batch 3 and the phased plan for everything still missing         |
 | [generated/content-batches.md](generated/content-batches.md)     | Every module by batch, with prerequisites and animations                     |
 | [generated/animation-catalog.md](generated/animation-catalog.md) | Every animation by engine                                                    |
@@ -72,28 +72,26 @@ Rules:
 
 ## Decision log
 
-| Date       | Decision                                                                         | Why                                                               |
-| ---------- | -------------------------------------------------------------------------------- | ----------------------------------------------------------------- |
-| 2026-11-29 | Concepts only: no coding exercises, no code execution, no behavioral content     | Owner direction                                                   |
-| 2026-11-29 | Deep dive on DS models and statistics first                                      | Owner direction                                                   |
-| 2026-11-29 | Supabase for auth and data, with guest mode when unconfigured                    | One vendor, native RLS (ARCHITECTURE.md §3)                       |
-| 2026-11-29 | MCQ types: single, multi, ordering; case steps: written, choice, numeric, design | Follows the concepts-only scope                                   |
-| 2026-11-29 | 243 animations built from 12 reusable engines                                    | Turns 243 bespoke builds into 12 engines plus small scene configs |
-| 2026-11-29 | Content authored in 10 batches, DS models and stats first                        | Owner priority; prerequisite order inside each batch              |
-| 2026-11-30 | No AI feedback on case answers; the planned route is dropped                     | Owner direction                                                   |
+| Date       | Decision                                                                         | Why                                                                        |
+| ---------- | -------------------------------------------------------------------------------- | -------------------------------------------------------------------------- |
+| 2026-11-29 | Concepts only: no coding exercises, no code execution, no behavioral content     | Owner direction                                                            |
+| 2026-11-29 | Deep dive on DS models and statistics first                                      | Owner direction                                                            |
+| 2026-11-29 | Supabase for optional accounts (superseded 2026-11-30)                           | One vendor, native RLS                                                     |
+| 2026-11-29 | MCQ types: single, multi, ordering; case steps: written, choice, numeric, design | Follows the concepts-only scope                                            |
+| 2026-11-29 | 243 animations built from 12 reusable engines                                    | Turns 243 bespoke builds into 12 engines plus small scene configs          |
+| 2026-11-29 | Content authored in 10 batches, DS models and stats first                        | Owner priority; prerequisite order inside each batch                       |
+| $1         | 2026-11-30                                                                       | Open source and free, no login, no server-side user data; Supabase removed | Owner direction: one structured place for the knowledge |
 
 ## Risk register
 
-| Risk                                           | Impact                        | Mitigation                                                                                             |
-| ---------------------------------------------- | ----------------------------- | ------------------------------------------------------------------------------------------------------ |
-| Animation scope (243) balloons                 | P3 and P5 slip                | Engines first; scenes are configuration; storyboard-only fallback stays valid until a scene ships      |
-| Content accuracy at scale                      | Credibility                   | 2-source rule, versionNotes, a skeptical-interviewer review pass per track, a "report an error" button |
-| Bundle size from charts and motion             | Lighthouse below 90           | Per-engine dynamic import, no heavy 3-D library (pseudo-3-D in SVG), d3 sub-packages only              |
-| Supabase free project pauses after 7 days idle | Sign-in fails before launch   | Guest mode keeps everything working; documented in 06-launch                                           |
-| Vercel Hobby is non-commercial                 | Must move to Pro if monetized | Owner decision, flagged in 06-launch                                                                   |
+| Risk                               | Impact              | Mitigation                                                                                             |
+| ---------------------------------- | ------------------- | ------------------------------------------------------------------------------------------------------ |
+| Animation scope (243) balloons     | P3 and P5 slip      | Engines first; scenes are configuration; storyboard-only fallback stays valid until a scene ships      |
+| Content accuracy at scale          | Credibility         | 2-source rule, versionNotes, a skeptical-interviewer review pass per track, a "report an error" button |
+| Bundle size from charts and motion | Lighthouse below 90 | Per-engine dynamic import, no heavy 3-D library (pseudo-3-D in SVG), d3 sub-packages only              |
 
 ## Owner actions (cannot be done by Claude)
 
-1. Create the Supabase project and run `supabase/migrations/0001_init.sql`.
-2. Push to GitHub and import into Vercel. Set `NEXT_PUBLIC_SITE_URL`.
+1. Choose licenses for the code and the content.
+2. Import the repository into Vercel. Set `NEXT_PUBLIC_SITE_URL`.
 3. Choose a domain, if wanted (paid).

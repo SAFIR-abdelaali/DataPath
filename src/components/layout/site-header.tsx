@@ -48,12 +48,6 @@ export function SiteHeader() {
         <div className="ml-auto flex items-center gap-2">
           <CommandPalette />
           <ThemeToggle />
-          <Link
-            href="/login"
-            className="text-ink-secondary hover:bg-surface-3 hover:text-ink hidden h-9 items-center rounded-md px-3 text-sm whitespace-nowrap no-underline sm:inline-flex"
-          >
-            Sign in
-          </Link>
         </div>
       </div>
       <NavLinks className="flex overflow-x-auto [mask-image:linear-gradient(to_right,black_88%,transparent)] pb-2 pl-4 lg:hidden [&>ul]:pr-14" />

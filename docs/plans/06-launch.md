@@ -6,9 +6,9 @@ Runs at the end of Prompt 5. Some items (the error button, SEO basics) can land 
 
 | Item                                           | Details                                                                                                                                                                                                                                       | Where                                    |
 | ---------------------------------------------- | --------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- | ---------------------------------------- |
-| "Report an error" on every question and module | Uses the `flagContent` action (signed in) or a local queue that syncs on sign-in. Reasons: wrong answer, unclear, typo, outdated, other. Optional note, max 2,000 characters.                                                                 | MCQ feedback, module footer, case review |
+| "Report an error" on every question and module | A local flag plus a link to a prefilled GitHub issue (no accounts). Reasons: wrong answer, unclear, typo, outdated, other. Done for questions.                                                                                                | MCQ feedback, module footer, case review |
 | SEO                                            | Per-page `generateMetadata` (done for modules); per-module OG images from `opengraph-image.tsx`; JSON-LD `Course` and `LearningResource` on track and module pages; canonical URLs; sitemap with `lastModified` from `lastReviewedAt`; robots | `src/app/**`                             |
-| Privacy                                        | Privacy page covering accounts (email for magic links), analytics (Vercel Analytics, no cookies), localStorage use, data deletion on request; link in the footer                                                                              | `/privacy`                               |
+| Privacy                                        | Short page: no accounts, no cookies, what localStorage holds and how to clear it, cookie-less Vercel Analytics on production                                                                                                                  | `/privacy`                               |
 | Error monitoring                               | Default: Vercel's built-in function logs and runtime errors. Optional Sentry (free developer tier) is an **owner decision** because it adds an account and a third-party data processor.                                                      | `instrumentation.ts` if adopted          |
 
 ## Audits
@@ -20,17 +20,13 @@ Runs at the end of Prompt 5. Some items (the error button, SEO basics) can land 
 
 ## Go-live checklist (owner steps are marked)
 
-- [ ] **Owner**: create the Supabase project (free) and run `supabase/migrations/0001_init.sql`.
-- [ ] **Owner**: in Supabase Auth, enable email magic links and add redirect URLs `https://<domain>/auth/callback` and `https://*-<team>.vercel.app/auth/callback`.
-- [ ] **Owner**: push to GitHub and import into Vercel (Next.js preset, build command `npm run build`).
-- [ ] Set environment variables in Vercel:
-  - `NEXT_PUBLIC_SITE_URL`
-  - `NEXT_PUBLIC_SUPABASE_URL` and `NEXT_PUBLIC_SUPABASE_ANON_KEY` (or use the Supabase Marketplace integration)
+- [ ] **Owner**: choose open-source licenses for the code and for the content, and add them to the repository.
+- [ ] **Owner**: import the GitHub repository into Vercel (Next.js preset, build command `npm run build`).
+- [ ] Set `NEXT_PUBLIC_SITE_URL` in Vercel.
 - [ ] **Owner (paid, optional)**: buy and attach a domain.
-- [ ] Enable Vercel Analytics in the project settings.
-- [ ] Check that a preview deployment works in guest mode and that production sign-in works end to end.
-- [ ] Smoke-test production: sign in, open a module, finish a quiz, resume a case, and see progress on another device.
-- [ ] **Owner awareness**: Vercel Hobby is for non-commercial use, so monetization requires Pro. Supabase free projects pause after 7 days idle.
+- [ ] Optional: enable Vercel Analytics (cookie-less) in the project settings.
+- [ ] Smoke-test production: open a module, finish a quiz, resume a case, check the dashboard.
+- [ ] Add a README and CONTRIBUTING guide so others can propose corrections and content.
 
 ## Done when
 

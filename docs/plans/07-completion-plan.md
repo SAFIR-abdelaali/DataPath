@@ -30,8 +30,8 @@ still missing, and orders the remaining work into phases with acceptance criteri
   points, Elo mastery, SM-2 spaced repetition, readiness, results with topic breakdown, share card and
   image, keyboard shortcuts, flagging, question bank with eight URL filters, case-study engine with
   locked steps, hints, auto and self grading, saved work and debrief.
-- **Accounts**: optional Supabase sign-in with guest mode, local-first stores and server-action sync,
-  RLS migration. Never run against a real project.
+- **No accounts** (owner decision, 2026-11-30): progress, practice history and case work stay in the
+  browser. Supabase sign-in, server sync and the database migration were removed.
 - **Quality**: strict TypeScript, ESLint, Prettier, 97+ unit tests, about 134 Playwright tests
   (desktop and phone) including axe checks in both themes, `scripts/scene-check.mjs` for every scene,
   GitHub Actions CI.
@@ -82,8 +82,6 @@ Notes:
 | Glossary page built from definitions                                                                                            | Missing; search covers definitions                              | CONTENT_SPEC §4           |
 | A page per model profile and a full model atlas                                                                                 | Profiles appear only inside lessons; search links to the module | CONTENT_SPEC §4           |
 | Flashcards and their review mode                                                                                                | Schema only                                                     | CONTENT_SPEC §2           |
-| "Seen or unseen" from remote attempts in the bank                                                                               | Local only                                                      | Plan 04                   |
-| Guest flags reaching the server                                                                                                 | Stay in the browser until sign-in                               | Plan 04                   |
 | Topic breakdowns with coarser tags                                                                                              | Tags too fine; charts thin                                      | Plan 04                   |
 
 ### D. Engineering and quality bars not met
@@ -95,20 +93,16 @@ Notes:
 5. **Frame rate** of scenes never measured.
 6. **`scripts/check-contrast.mjs`** never written (axe covers contrast in tests).
 7. **Dependency audit**: 5 production advisories (1 high) involving `katex` and `zod`.
-8. **Server sync** (attempts, review cards, mastery, flags, case work) never exercised against Supabase.
+8. **Open-source basics**: no LICENSE, README or CONTRIBUTING file yet.
 9. **Scene check in CI**: `scripts/scene-check.mjs` runs only by hand.
 10. **Validator** does not yet enforce the 1,500-word lesson minimum or the question difficulty mix.
 
 ### E. Launch (owner steps marked)
 
-- **Owner**: create the Supabase project, run `supabase/migrations/0001_init.sql`, enable magic links,
-  add redirect URLs.
-- **Owner**: import the GitHub repository into Vercel; set `NEXT_PUBLIC_SITE_URL` and the Supabase
-  variables.
+- **Owner**: choose licenses for the code and the content.
+- **Owner**: import the GitHub repository into Vercel and set `NEXT_PUBLIC_SITE_URL`.
 - **Owner, paid and optional**: a domain.
-- **Owner decision**: error monitoring beyond Vercel logs (Sentry adds an account and a data processor).
-- Production smoke test on two devices; Vercel Hobby is non-commercial; free Supabase projects pause
-  after 7 idle days.
+- Production smoke test.
 
 ## 3. Phased plan
 
@@ -188,11 +182,11 @@ Done when: each item has an e2e test and passes axe in both themes.
 
 ### Phase L: launch (plan 06)
 
-1. Owner creates Supabase and Vercel projects (see section 2E).
-2. Run the sync paths against the real project: attempts, review cards, mastery, flags, case drafts,
-   guest-to-account merge, RLS (one user cannot read another's rows).
+1. Add the chosen licenses, a README describing the project and a CONTRIBUTING guide for corrections
+   and new content.
+2. Owner imports the repository into Vercel.
 3. Manual screen-reader and keyboard walkthrough; forced-colors check.
-4. Production smoke test on two devices; record Lighthouse scores in DESIGN.md.
+4. Production smoke test; record Lighthouse scores in DESIGN.md.
 
 ## 4. Suggested order
 
@@ -206,9 +200,8 @@ Done when: each item has an e2e test and passes axe in both themes.
 
 ## 5. Owner decisions needed
 
-- When to create the Supabase and Vercel projects (free tiers).
-- Whether to buy a domain.
-- Whether to add Sentry or stay with Vercel logs.
+- Licenses for the code and for the content.
+- When to create the Vercel project, and whether to buy a domain.
+- Whether to keep cookie-less Vercel Analytics on production.
 - Whether flashcards are wanted.
-- Whether to launch publicly with only the Data Scientist and foundations content, before the Data
-  Engineer track exists.
+- Whether to launch before the Data Engineer track exists.

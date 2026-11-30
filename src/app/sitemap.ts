@@ -1,6 +1,6 @@
 import type { MetadataRoute } from "next";
 import { getAllCases, getAllModules, moduleHref } from "@/lib/content";
-import { siteUrl } from "@/lib/supabase/env";
+import { siteUrl } from "@/lib/site";
 
 const STATIC_PATHS = [
   "/",

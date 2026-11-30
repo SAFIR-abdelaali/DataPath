@@ -8,7 +8,8 @@ Version 1.0 (2026-11-29). Read with [CONTENT_SPEC.md](CONTENT_SPEC.md) and [CLAU
 - **Scope decision (2026-11-29)**: concepts, definitions, formulas and interactive animations only. There is **no in-browser code execution** (Pyodide, DuckDB-WASM and PGlite were considered in the original brief and dropped). Systems that cannot run in a browser anyway (Spark shuffles, Kafka partitions, Raft) are taught through animation components. This keeps the client bundle small and makes Lighthouse targets easy.
 - **Hosting**: Vercel, designed to fit the **Hobby plan**.
 - **Content**: lives in the repo, is validated by Zod, and is rendered statically.
-- **Users**: guests can use everything, with progress kept in localStorage. Signed-in users get it synced to Postgres.
+- **Users**: there are no accounts. Everyone uses everything, and progress is kept in the browser's localStorage.
+- **Open source, free, no accounts** (owner decision, 2026-11-30): no pricing, no sign-in, no server-side user data. Progress stays in the learner's browser.
 
 ### Vercel Hobby limits we design for (checked 2026-11-29, vercel.com/docs/limits and /docs/plans/hobby)
 
@@ -23,36 +24,36 @@ Version 1.0 (2026-11-29). Read with [CONTENT_SPEC.md](CONTENT_SPEC.md) and [CLAU
 | Image transformations | 5,000 / month       | Prefer SVG and static images; `next/image` is used sparingly          |
 | Build duration        | 45 min              | The build is about 200 static pages plus validation                   |
 
-Hobby is for **non-commercial** use. If DataPath is monetized it must move to Pro. That is a paid decision for the owner.
+Hobby is for **non-commercial** use, which fits a free, open-source project. The site is fully static apart from the share-card routes, so any static host would also work.
 
 ## 2. Key decisions
 
 | Decision      | Choice                                                                                      | Why                                                                                    |
 | ------------- | ------------------------------------------------------------------------------------------- | -------------------------------------------------------------------------------------- |
-| Framework     | Next.js 16 (App Router), React 19, TypeScript strict                                        | Static generation for content, server actions for progress, first-class on Vercel      |
+| Framework     | Next.js 16 (App Router), React 19, TypeScript strict                                        | Static generation for content, first-class on Vercel                                   |
 | Styling       | Tailwind CSS 4 + shadcn/ui (copied components)                                              | Design tokens arrive in Prompt 3; no runtime CSS-in-JS                                 |
 | Content       | JSON + MDX in `content/`, Zod schemas in `content/schema.ts`                                | Content is reviewed like code and validated in CI                                      |
 | MDX rendering | `next-mdx-remote/rsc` + remark-gfm + remark-math + rehype-katex                             | Compiles at build time in server components; KaTeX for formulas; no client MDX runtime |
-| Auth and data | **Supabase** (Postgres + Auth + RLS)                                                        | See section 3                                                                          |
+| User data     | None on the server; localStorage in the browser                                             | No accounts (section 3)                                                                |
 | Search        | Orama, with the index built statically at build time and searched in the browser            | No server cost, instant results                                                        |
 | Analytics     | `@vercel/analytics` (PostHog optional later)                                                | Zero configuration on Vercel                                                           |
 | State         | Server components for content; React state plus a `ProgressStore` abstraction on the client | No global state library needed                                                         |
 | Tests         | Vitest (unit), Playwright (smoke and end-to-end)                                            | Fast unit tests plus real-browser checks                                               |
 
-## 3. Auth and database: Supabase vs Clerk + Neon
+## 3. No accounts, no server data
 
-| Criterion          | Supabase                                                                                        | Clerk + Neon                                                                                               |
-| ------------------ | ----------------------------------------------------------------------------------------------- | ---------------------------------------------------------------------------------------------------------- |
-| Free tier          | 500 MB Postgres, 50k monthly active users, auth included; **paused after 1 week of inactivity** | Clerk free tier for auth plus Neon free Postgres (scale-to-zero); two accounts to manage                   |
-| Row-level security | Native: `auth.uid()` is available inside Postgres policies                                      | Possible, but the Clerk JWT must be wired into Neon (extra setup), or you rely on application-level checks |
-| Vercel integration | Marketplace integration that injects environment variables                                      | Both have Marketplace integrations                                                                         |
-| Next.js SSR        | `@supabase/ssr` with cookie-based sessions                                                      | Clerk has an excellent Next.js SDK and prebuilt UI                                                         |
-| Moving parts       | One vendor                                                                                      | Two vendors, two dashboards, two bills later                                                               |
-| Local development  | Supabase CLI runs the whole stack in Docker                                                     | Neon branches; Clerk dev instance                                                                          |
+DataPath is an open-source, free reference. The owner decided on 2026-11-30 that it has no sign-in and
+stores nothing about learners on a server. An earlier design used Supabase for optional accounts and
+sync; that code, its migration and its dependencies were removed the same day.
 
-**Choice: Supabase.** It gives one vendor, real RLS policies tied to the authenticated user, and auth and database on one free tier. The inactivity pause is acceptable before launch. After launch, real traffic keeps the project active, or Pro removes the pause. Clerk would be the pick if we needed polished organization or teams UI out of the box. We don't.
+Consequences:
 
-**The app works with no Supabase configured.** If `NEXT_PUBLIC_SUPABASE_URL` is missing, auth UI is hidden and all progress goes to localStorage. This lets CI, previews and local development run without secrets.
+- Progress, practice history, case work and flags live in localStorage and stay on one browser.
+- There is no database, no secrets and no personal data to protect, so previews, CI and forks run with
+  no configuration.
+- Corrections go through GitHub issues: the flag dialog links to a prefilled issue.
+- If cross-device continuity is ever wanted, the preferred route is export and import of the local
+  data as a file, not accounts.
 
 ## 4. System overview
 
@@ -73,12 +74,8 @@ flowchart LR
     SSG --> UI[React UI + animations]
     IDX --> ORAMA[Orama search]
     UI --> PS{ProgressStore}
-    PS -->|guest| LS[(localStorage)]
-    PS -->|signed in| SA[Server actions]
+    PS --> LS[(localStorage)]
   end
-  SA --> SB[(Supabase Postgres + RLS)]
-  UI --> AUTH[Supabase Auth]
-  AUTH --> SB
   UI --> VA[Vercel Analytics]
 ```
 
@@ -87,11 +84,8 @@ flowchart LR
 ```
 content/                    # all learning content (see CONTENT_SPEC.md)
 scripts/                    # build-curriculum, validate-content, build-sources-md
-supabase/migrations/        # SQL schema + RLS policies
 src/
   app/                      # Next.js App Router routes (section 6)
-    actions/                # server actions (progress, attempts, flags)
-    auth/callback/route.ts  # Supabase OAuth/magic-link callback
     search-index.json/      # statically generated search index
   components/
     content/                # MDX components: Animation, ModelCompare, Callout
@@ -100,8 +94,8 @@ src/
   lib/
     content/                # typed loaders over content/ (server-only)
     practice/               # engine interfaces, scoring, SRS (Prompt 4 plugs in here)
-    progress/               # ProgressStore: local + supabase implementations
-    supabase/               # browser/server clients, env detection
+    progress/               # ProgressStore over localStorage
+    site.ts                 # site and repository URLs
     utils.ts
 tests/
   unit/                     # Vitest
@@ -125,9 +119,7 @@ tests/
 | `/practice/cases` and `/practice/cases/[case]`    | Case studies                                                         | SSG shell; the step-by-step workspace is a client component, saved as the learner types                        |
 | `/dashboard`                                      | Personal progress                                                    | Static shell, client-rendered from the ProgressStore                                                           |
 | `/search`                                         | Search                                                               | SSG shell + Orama in the browser                                                                               |
-| `/login`                                          | Sign in (magic link or OAuth)                                        | Static, client form                                                                                            |
 | `/about`                                          | About, sources, licenses                                             | SSG                                                                                                            |
-| `/auth/callback`                                  | Supabase auth code exchange                                          | Route handler (dynamic)                                                                                        |
 | `/search-index.json`                              | Search index                                                         | Static route handler (`force-static`)                                                                          |
 
 URL scheme: `[track]` is the track id (`foundations`, `data-scientist`, `data-engineer`), `[level]` is `level-0` to `level-4`, and `[module]` is the module id without the track prefix (`ds.ml.knn` becomes `ml.knn`). Module pages are statically generated, so content updates ship with each deploy. Incremental regeneration (ISR) is not needed because content changes only through git.
@@ -142,37 +134,15 @@ URL scheme: `[track]` is the track id (`foundations`, `data-scientist`, `data-en
 
 ## 8. Data model
 
-```mermaid
-erDiagram
-  auth_users ||--|| profiles : has
-  profiles ||--o{ module_progress : tracks
-  profiles ||--o{ quiz_attempts : takes
-  quiz_attempts ||--o{ question_responses : contains
-  profiles ||--o{ case_submissions : writes
-  profiles ||--o{ srs_cards : schedules
-  profiles ||--o{ topic_mastery : has
-  profiles ||--o{ bookmarks : saves
-  profiles ||--|| streaks : keeps
-  profiles ||--o{ content_flags : reports
-  module_progress { uuid user_id PK text module_id PK text status int progress_pct timestamptz updated_at }
-  quiz_attempts { uuid id PK uuid user_id text mode text track int score int max_score timestamptz started_at timestamptz finished_at }
-  question_responses { uuid id PK uuid attempt_id FK uuid user_id text question_id jsonb selected bool correct int time_ms int points }
-  case_submissions { uuid id PK uuid user_id text case_id jsonb answers jsonb self_scores text status }
-  srs_cards { uuid user_id PK text item_id PK real ease int interval_days int repetitions timestamptz due_at }
-  topic_mastery { uuid user_id PK text tag PK real rating int attempts }
-  streaks { uuid user_id PK int current int longest date last_active }
-  content_flags { uuid id PK uuid user_id text item_id text reason text note }
-```
-
-Content ids (`module_id`, `question_id`, `case_id`) are text references to repo content, not foreign keys, because content is not stored in the database. The validator guarantees ids are stable and never reused.
-
-**RLS**: every user table has RLS enabled, with policies `user_id = auth.uid()` for select, insert, update and delete. `content_flags` allows inserts by any signed-in user and selects only of their own rows. Moderation happens through the Supabase dashboard (service role). The migration lives in `supabase/migrations/0001_init.sql`.
+There is no database. Learner state is a handful of versioned localStorage keys (`datapath:v1:*`):
+module progress, the daily activity log, practice history (review cards, topic mastery, per-question
+tallies, passed module quizzes), the last 100 attempts, flags and case work. Content ids are the
+stable ids the validator guarantees.
 
 ## 9. Progress and scoring model
 
 - **Local first**: module progress and activity go through `src/lib/progress/store.ts`; practice history (mastery, review cards, tallies), attempts and flags through `src/lib/progress/practice-store.ts`. localStorage is always written first.
-- **Case studies** (`src/lib/practice/case-session.ts`): steps unlock in order. Choice and numeric steps are auto-graded; written and design steps are self-assessed against the rubric. Each hint costs 10% of its step. Work is saved locally on every change (`case-store.ts`) and mirrored to `case_submissions`.
-- **Sync**: when signed in, local and account data are merged, newest wins per item, and whatever the account has not seen is uploaded. The first account to sign in adopts the guest data; data left by a different account is removed from the browser before merging. This path has not yet run against a real Supabase project.
+- **Case studies** (`src/lib/practice/case-session.ts`): steps unlock in order. Choice and numeric steps are auto-graded; written and design steps are self-assessed against the rubric. Each hint costs 10% of its step. Work is saved locally on every change (`case-store.ts`).
 - **Module progress**: `not_started`, then `in_progress` (lesson opened), then `completed` (lesson opened and module quiz at 70% or more). A quiz passed before the lesson was opened completes the module on the first visit. A learner can reopen a completed module.
 - **Skill-tree state** is derived, never stored (`src/lib/progress/derive.ts`): a module is `locked` only by prerequisites that are themselves published, and every lesson stays openable.
 - **Activity log**: the local store records which modules were touched each day. Streaks and the dashboard heatmap are derived from it.
@@ -221,17 +191,15 @@ The renderers (UI) register against these types. Grading is pure and unit-tested
 
 - A content error fails the build (the validator), never production.
 - Route-level `error.tsx` and `not-found.tsx` are in place. Planned modules get a friendly "coming soon" page, not a 404.
-- Server actions return `{ ok: true, data } | { ok: false, reason }` and never throw to the client. If the remote store fails, the client keeps working locally and retries later.
+- Every localStorage read and write is wrapped so that blocked or full storage degrades to an unsaved session, never an error.
 
 ## 14. Environment variables
 
-| Variable                        | Where           | Required                   | Purpose                                               |
-| ------------------------------- | --------------- | -------------------------- | ----------------------------------------------------- |
-| `NEXT_PUBLIC_SUPABASE_URL`      | client + server | no (guest mode without it) | Supabase project URL                                  |
-| `NEXT_PUBLIC_SUPABASE_ANON_KEY` | client + server | no                         | Supabase anon key (safe to expose; RLS protects data) |
-| `NEXT_PUBLIC_SITE_URL`          | server          | recommended                | Canonical URLs, auth redirects, sitemap               |
+| Variable               | Where  | Required    | Purpose                                         |
+| ---------------------- | ------ | ----------- | ----------------------------------------------- |
+| `NEXT_PUBLIC_SITE_URL` | server | recommended | Canonical URLs, sitemap, robots and share cards |
 
-`.env.example` documents these. Real values never go into git.
+`.env.example` documents it. Nothing secret is needed.
 
 ## 15. CI
 
@@ -240,9 +208,8 @@ GitHub Actions (`.github/workflows/ci.yml`) runs on every push and pull request:
 ## 16. Deployment (Vercel)
 
 1. Import the GitHub repo into Vercel (framework preset Next.js). The build command is `npm run build`, which runs content validation via `prebuild`.
-2. Set `NEXT_PUBLIC_SITE_URL`. Optionally add the Supabase Marketplace integration, which injects the Supabase variables.
-3. In Supabase, run `supabase/migrations/0001_init.sql` (SQL editor or `supabase db push`), and add `https://<domain>/auth/callback` to Auth's redirect URLs.
-4. Every pull request gets a preview deployment. Previews work without Supabase (guest mode).
-5. Custom domain: add it in Vercel, then add the matching redirect URL in Supabase.
+2. Set `NEXT_PUBLIC_SITE_URL`.
+3. Every pull request gets a preview deployment.
+4. Custom domain, if wanted: add it in Vercel.
 
-Creating the Vercel and Supabase projects and buying a domain are the owner's actions. Nothing here requires a paid plan.
+Creating the Vercel project and buying a domain are the owner's actions. Nothing here requires a paid plan.

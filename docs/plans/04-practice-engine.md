@@ -36,11 +36,10 @@ Open items:
    reorders an ordering question. The helper was then changed and **not re-run**; the owner chose to skip
    tests.
 2. No Lighthouse run and no screenshots for the case pages or the new bank page.
-3. Server sync (attempts, review cards, mastery, flags, case work) is untested: no Supabase project
-   exists yet.
+3. Accounts and server sync were removed on 2026-11-30 (owner decision: no login). Progress is local only.
 4. Data Engineer questions (25) and cases (2) wait for batch 8.
 5. The new content needs the review listed in CONTENT_STATUS.md.
-6. Flags from guests stay in their browser until they sign in.
+6. Flags stay in the browser; the dialog links to a prefilled GitHub issue.
 7. Question tags are fine-grained, so topic breakdowns are thin until the bank grows.
 8. No manual screen-reader pass.
 

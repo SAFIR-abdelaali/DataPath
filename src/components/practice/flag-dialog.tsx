@@ -4,6 +4,7 @@ import { toast } from "sonner";
 import { Dialog, DialogContent } from "@/components/ui/primitives";
 import { Button } from "@/components/ui/button";
 import { flagQuestion, type FlagReason } from "@/lib/progress/practice-store";
+import { repoUrl } from "@/lib/site";
 
 const REASONS: [FlagReason, string][] = [
   ["wrong-answer", "The marked answer seems wrong"],
@@ -28,7 +29,7 @@ export function FlagDialog({
     <Dialog open={open} onOpenChange={onOpenChange}>
       <DialogContent
         title="Flag this question"
-        description="Flags are kept in this browser, and sent for review once you are signed in."
+        description="Your flag is kept in this browser. To get it fixed, open an issue on GitHub as well."
         className="max-w-md"
       >
         <form
@@ -67,11 +68,19 @@ export function FlagDialog({
               className="border-line bg-surface-1 text-ink rounded-md border p-2"
             />
           </label>
+          <a
+            href={`${repoUrl}/issues/new?title=${encodeURIComponent(`Question ${questionId}: ${REASONS.find(([v]) => v === reason)![1]}`)}&body=${encodeURIComponent(note.trim())}`}
+            target="_blank"
+            rel="noopener noreferrer"
+            className="text-sm"
+          >
+            Open an issue on GitHub (opens in a new tab)
+          </a>
           <div className="flex justify-end gap-2">
             <Button type="button" variant="ghost" onClick={() => onOpenChange(false)}>
               Cancel
             </Button>
-            <Button type="submit">Send flag</Button>
+            <Button type="submit">Save flag</Button>
           </div>
         </form>
       </DialogContent>
