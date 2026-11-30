@@ -1,0 +1,340 @@
+[
+  {
+    "id": "fnd.math.linear-algebra-ml.q01",
+    "moduleId": "fnd.math.linear-algebra-ml",
+    "type": "single",
+    "stem": "Which equation defines an eigenvector $v$ of a square matrix $A$ with eigenvalue $\\lambda$?",
+    "options": [
+      {
+        "id": "a",
+        "text": "$Av = 0$ for every $v$",
+        "isCorrect": false,
+        "explanation": "That would describe the zero matrix."
+      },
+      {
+        "id": "b",
+        "text": "$A = \\lambda v$",
+        "isCorrect": false,
+        "explanation": "A matrix cannot equal a scaled vector; the shapes differ."
+      },
+      {
+        "id": "c",
+        "text": "$Av = \\lambda v$ with $v \\neq 0$",
+        "isCorrect": true,
+        "explanation": "The matrix only rescales that direction."
+      },
+      {
+        "id": "d",
+        "text": "$A^\\top A v = v$ for every $\\lambda$",
+        "isCorrect": false,
+        "explanation": "This does not involve the eigenvalue of A at all."
+      }
+    ],
+    "explanation": "$Av = \\lambda v$ with $v \\neq 0$.",
+    "difficulty": 1,
+    "tags": [
+      "eigen"
+    ],
+    "estimatedSeconds": 25,
+    "sourceRefs": [
+      "src.d2l",
+      "src.mml-book"
+    ]
+  },
+  {
+    "id": "fnd.math.linear-algebra-ml.q02",
+    "moduleId": "fnd.math.linear-algebra-ml",
+    "type": "single",
+    "stem": "What does the rank of a matrix count?",
+    "options": [
+      {
+        "id": "a",
+        "text": "The number of linearly independent columns",
+        "isCorrect": true,
+        "explanation": "It is the dimension of the space the columns span."
+      },
+      {
+        "id": "b",
+        "text": "The largest entry",
+        "isCorrect": false,
+        "explanation": "Entry size is unrelated to rank."
+      },
+      {
+        "id": "c",
+        "text": "The number of non-zero entries",
+        "isCorrect": false,
+        "explanation": "A matrix full of non-zero entries can have rank one."
+      },
+      {
+        "id": "d",
+        "text": "The number of rows plus columns",
+        "isCorrect": false,
+        "explanation": "Shape only bounds the rank from above."
+      }
+    ],
+    "explanation": "The number of linearly independent columns, equal to that of rows.",
+    "difficulty": 1,
+    "tags": [
+      "rank"
+    ],
+    "estimatedSeconds": 25,
+    "sourceRefs": [
+      "src.d2l",
+      "src.mml-book"
+    ]
+  },
+  {
+    "id": "fnd.math.linear-algebra-ml.q03",
+    "moduleId": "fnd.math.linear-algebra-ml",
+    "type": "single",
+    "stem": "$A = \\begin{pmatrix} 4 & 0 \\\\ 0 & -3 \\end{pmatrix}$. What are its singular values?",
+    "options": [
+      {
+        "id": "a",
+        "text": "$16$ and $9$",
+        "isCorrect": false,
+        "explanation": "Those are the eigenvalues of AᵀA, before taking square roots."
+      },
+      {
+        "id": "b",
+        "text": "$4$ and $-3$",
+        "isCorrect": false,
+        "explanation": "Those are the eigenvalues; singular values are never negative."
+      },
+      {
+        "id": "c",
+        "text": "$4$ and $3$",
+        "isCorrect": true,
+        "explanation": "Square roots of 16 and 9."
+      },
+      {
+        "id": "d",
+        "text": "$7$ and $1$",
+        "isCorrect": false,
+        "explanation": "Sums and differences of the entries are not singular values."
+      }
+    ],
+    "explanation": "Singular values are non-negative: the square roots of the eigenvalues of AᵀA, here 16 and 9.",
+    "difficulty": 2,
+    "tags": [
+      "svd"
+    ],
+    "estimatedSeconds": 45,
+    "sourceRefs": [
+      "src.d2l",
+      "src.mml-book"
+    ]
+  },
+  {
+    "id": "fnd.math.linear-algebra-ml.q04",
+    "moduleId": "fnd.math.linear-algebra-ml",
+    "type": "single",
+    "stem": "A 1,000 by 500 ratings matrix is well approximated with rank 20. What does that mean?",
+    "options": [
+      {
+        "id": "a",
+        "text": "Each rating takes one of 20 values",
+        "isCorrect": false,
+        "explanation": "Rank concerns linear structure, not the set of values."
+      },
+      {
+        "id": "b",
+        "text": "Only 20 entries of the matrix are non-zero",
+        "isCorrect": false,
+        "explanation": "That is sparsity, a different property."
+      },
+      {
+        "id": "c",
+        "text": "Each row is approximately a combination of 20 shared patterns",
+        "isCorrect": true,
+        "explanation": "Storing factors needs about 30,000 numbers in place of 500,000."
+      },
+      {
+        "id": "d",
+        "text": "Only 20 rows of the matrix matter and the rest can be deleted",
+        "isCorrect": false,
+        "explanation": "The patterns are combinations across rows, not a selection of rows."
+      }
+    ],
+    "explanation": "Every row is close to a mix of 20 shared patterns, so far fewer numbers describe the matrix.",
+    "difficulty": 2,
+    "tags": [
+      "low-rank"
+    ],
+    "estimatedSeconds": 60,
+    "sourceRefs": [
+      "src.d2l",
+      "src.mml-book"
+    ]
+  },
+  {
+    "id": "fnd.math.linear-algebra-ml.q05",
+    "moduleId": "fnd.math.linear-algebra-ml",
+    "type": "single",
+    "stem": "A covariance matrix has eigenvalues 6, 3 and 1. What share of total variance do the first two principal components explain?",
+    "options": [
+      {
+        "id": "a",
+        "text": "$75\\%$",
+        "isCorrect": false,
+        "explanation": "The total is 10, not 12."
+      },
+      {
+        "id": "b",
+        "text": "$60\\%$",
+        "isCorrect": false,
+        "explanation": "That is the first component alone."
+      },
+      {
+        "id": "c",
+        "text": "$90\\%$",
+        "isCorrect": true,
+        "explanation": "The eigenvalues are the variances along the components and sum to the total."
+      },
+      {
+        "id": "d",
+        "text": "$67\\%$",
+        "isCorrect": false,
+        "explanation": "This compares the second eigenvalue sum with the first only, not with the total."
+      }
+    ],
+    "explanation": "$(6+3)/10 = 90\\%$.",
+    "difficulty": 2,
+    "tags": [
+      "pca"
+    ],
+    "estimatedSeconds": 45,
+    "sourceRefs": [
+      "src.d2l",
+      "src.mml-book"
+    ]
+  },
+  {
+    "id": "fnd.math.linear-algebra-ml.q06",
+    "moduleId": "fnd.math.linear-algebra-ml",
+    "type": "multi",
+    "stem": "Which statements about the singular value decomposition are correct?",
+    "options": [
+      {
+        "id": "a",
+        "text": "Singular values can be negative when the matrix flips orientation",
+        "isCorrect": false,
+        "explanation": "Signs are absorbed into the singular vectors."
+      },
+      {
+        "id": "b",
+        "text": "The right singular vectors are eigenvectors of AᵀA",
+        "isCorrect": true,
+        "explanation": "AᵀA = VΣᵀΣVᵀ."
+      },
+      {
+        "id": "c",
+        "text": "Truncating to the k largest singular values gives the closest rank-k matrix in Frobenius norm",
+        "isCorrect": true,
+        "explanation": "This is the Eckart–Young result."
+      },
+      {
+        "id": "d",
+        "text": "Every real matrix has one, whatever its shape",
+        "isCorrect": true,
+        "explanation": "Unlike eigendecomposition, no squareness or diagonalizability is needed."
+      }
+    ],
+    "explanation": "The SVD exists for every matrix, with orthogonal factors and non-negative singular values.",
+    "difficulty": 3,
+    "tags": [
+      "svd"
+    ],
+    "estimatedSeconds": 75,
+    "sourceRefs": [
+      "src.d2l",
+      "src.mml-book"
+    ]
+  },
+  {
+    "id": "fnd.math.linear-algebra-ml.q07",
+    "moduleId": "fnd.math.linear-algebra-ml",
+    "type": "single",
+    "stem": "Two feature columns are exact copies. What happens to ordinary least squares?",
+    "options": [
+      {
+        "id": "a",
+        "text": "The coefficients are unique and each is half as large",
+        "isCorrect": false,
+        "explanation": "Splitting equally is one choice among infinitely many, which a ridge penalty would select."
+      },
+      {
+        "id": "b",
+        "text": "The fitted values are determined, but infinitely many coefficient pairs produce them",
+        "isCorrect": true,
+        "explanation": "Only the sum of the two coefficients matters."
+      },
+      {
+        "id": "c",
+        "text": "The residuals are no longer orthogonal to the columns",
+        "isCorrect": false,
+        "explanation": "Orthogonality of the residual is exactly what defines the projection."
+      },
+      {
+        "id": "d",
+        "text": "No fitted values exist",
+        "isCorrect": false,
+        "explanation": "A projection onto the column space always exists."
+      }
+    ],
+    "explanation": "The fitted values are still the projection of y, but the coefficients are not unique.",
+    "difficulty": 3,
+    "tags": [
+      "collinearity",
+      "projection"
+    ],
+    "estimatedSeconds": 60,
+    "sourceRefs": [
+      "src.d2l",
+      "src.mml-book"
+    ]
+  },
+  {
+    "id": "fnd.math.linear-algebra-ml.q08",
+    "moduleId": "fnd.math.linear-algebra-ml",
+    "type": "single",
+    "stem": "A team keeps the top principal components covering 95% of variance before training a classifier, and accuracy drops sharply. What is the most plausible explanation?",
+    "options": [
+      {
+        "id": "a",
+        "text": "95% of variance guarantees 95% accuracy at best, so the drop is expected",
+        "isCorrect": false,
+        "explanation": "There is no such link between explained variance and accuracy."
+      },
+      {
+        "id": "b",
+        "text": "The SVD failed because the data matrix is not square",
+        "isCorrect": false,
+        "explanation": "The SVD works for any shape."
+      },
+      {
+        "id": "c",
+        "text": "A direction with little variance carried much of the class signal and was discarded",
+        "isCorrect": true,
+        "explanation": "PCA ignores the labels when ranking directions."
+      },
+      {
+        "id": "d",
+        "text": "Principal components are always correlated, which confuses classifiers",
+        "isCorrect": false,
+        "explanation": "Component scores are uncorrelated by construction."
+      }
+    ],
+    "explanation": "Variance is not the same as relevance: a discarded low-variance direction may separate the classes.",
+    "difficulty": 4,
+    "tags": [
+      "pca",
+      "supervised"
+    ],
+    "estimatedSeconds": 90,
+    "sourceRefs": [
+      "src.d2l",
+      "src.mml-book"
+    ]
+  }
+]

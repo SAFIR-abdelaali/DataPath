@@ -1,0 +1,234 @@
+---
+moduleId: fnd.stats.random-variables
+title: Random Variables, Expectation and Variance
+readingMinutes: 24
+updatedAt: "2026-11-30"
+---
+
+## How many rolls until a six?
+
+Most people say "six" and are right, but few can say why, or how far the actual number usually strays
+from it. The answer to the first takes one line of algebra. The answer to the second, a standard
+deviation of about 5.5, explains why the game feels so erratic.
+
+To reason this way, we need to turn outcomes into **numbers**.
+
+## Random variables
+
+A **random variable** is a rule that attaches a number to each outcome. Toss three coins: the outcome
+is a string such as HTH, and "number of heads" turns it into 2. The randomness lives in the experiment;
+the variable is just the measurement.
+
+Capital letters such as $X$ name the variable and small letters such as $x$ its values. So $P(X = 2)$
+reads "the probability that the number of heads equals 2".
+
+Two kinds matter here:
+
+- **Discrete**: values can be listed (0, 1, 2, …). Counts, yes/no results.
+- **Continuous**: values fill intervals. Durations, weights, temperatures (as idealizations).
+
+## Describing a distribution
+
+### Probability mass function
+
+For a discrete variable, $p(x) = P(X = x)$. For three fair coins: $p(0) = 1/8$, $p(1) = 3/8$,
+$p(2) = 3/8$, $p(3) = 1/8$. The masses are non-negative and total 1.
+
+### Probability density function
+
+For a continuous variable, the chance of hitting any exact value is zero, so masses are useless.
+Instead a **density** $f$ gives probabilities as areas:
+
+$$
+P(a \le X \le b) = \int_a^b f(x)\,dx, \qquad \int_{-\infty}^{\infty} f(x)\,dx = 1.
+$$
+
+A density value is probability **per unit of x**. A uniform variable on $[0, 0.5]$ has $f = 2$, which
+is perfectly fine: the area is still 1.
+
+### Cumulative distribution function
+
+The CDF works for every random variable:
+
+$$
+F(x) = P(X \le x).
+$$
+
+It rises from 0 to 1 and never falls. For a discrete variable it climbs in steps, each of height
+$p(x)$. For a continuous one it is smooth where the density is, with slope $f(x)$. Interval
+probabilities are differences: $P(a < X \le b) = F(b) - F(a)$.
+
+<Animation id="pdf-cdf-link" />
+
+Reading the CDF backwards gives **quantiles**: the median is where $F$ crosses one half.
+
+## Expected value
+
+The **expectation** is the probability-weighted average:
+
+$$
+\mathbb{E}[X] = \sum_x x\, p(x) \qquad \text{or} \qquad \int x\, f(x)\,dx.
+$$
+
+Two pictures help. It is the **balance point** of the probability weights, and it is the **long-run
+average** over many independent repetitions (the law of large numbers makes that precise later).
+
+It need not be possible or typical. The mean of a die is 3.5. A lottery paying 100 with probability
+0.02 and 5 with probability 0.10 has mean 2.5, although the usual outcome is nothing.
+
+<Animation id="expectation-balance" />
+
+### Linearity
+
+$$
+\mathbb{E}[aX + bY + c] = a\,\mathbb{E}[X] + b\,\mathbb{E}[Y] + c
+$$
+
+This holds **whether or not** $X$ and $Y$ are related. It is the most useful single fact in
+probability. To count something complicated, write it as a sum of **indicators**, variables equal to 1
+when an event happens and 0 otherwise, since $\mathbb{E}[1_A] = P(A)$.
+
+*Hats returned at random to n people: how many get their own?* Each person succeeds with probability
+$1/n$, so the expected total is $n \cdot 1/n = 1$, even though the events are dependent.
+
+### Functions of a variable
+
+$\mathbb{E}[g(X)] = \sum g(x)\,p(x)$: transform the values, keep the probabilities. In general
+$\mathbb{E}[g(X)] \ne g(\mathbb{E}[X])$. For convex $g$, such as the square,
+$\mathbb{E}[g(X)] \ge g(\mathbb{E}[X])$ (Jensen's inequality). Metric definitions feel this: the
+average of per-user ratios differs from the ratio of totals.
+
+## Variance
+
+$$
+\mathrm{Var}(X) = \mathbb{E}\big[(X - \mu)^2\big] = \mathbb{E}[X^2] - \mu^2
+$$
+
+with $\mu = \mathbb{E}[X]$. Its square root is the **standard deviation**, in the units of $X$.
+
+For the lottery: $\mathbb{E}[X^2] = 202.5$ and the variance is $202.5 - 6.25 = 196.25$, a standard
+deviation near 14, several times the mean.
+
+### Rules
+
+- $\mathrm{Var}(X + c) = \mathrm{Var}(X)$: shifting changes no distances.
+- $\mathrm{Var}(aX) = a^2 \mathrm{Var}(X)$.
+- $\mathrm{Var}(X + Y) = \mathrm{Var}(X) + \mathrm{Var}(Y) + 2\,\mathrm{Cov}(X, Y)$.
+
+The **covariance** $\mathrm{Cov}(X,Y) = \mathbb{E}[(X - \mu_X)(Y - \mu_Y)]$ measures whether the two
+stray in the same direction. Independent variables have zero covariance, so their variances add:
+
+$$
+\mathrm{Var}(X + Y) = \mathrm{Var}(X) + \mathrm{Var}(Y) \quad \text{(independent)}.
+$$
+
+Standard deviations do **not** add: errors of 3 and 4 combine to 5.
+
+With variances 4 and 9 and correlation 0.5, the covariance is 3. The sum has variance 19 and the
+difference 7. Positive dependence makes totals wilder and differences calmer. That second fact is why
+measuring the same users before and after, or testing two options on matched units, can be far more
+precise than comparing separate groups.
+
+## Averages
+
+Take $n$ independent copies with mean $\mu$ and variance $\sigma^2$. The average $\bar X_n$ has
+
+$$
+\mathbb{E}[\bar X_n] = \mu, \qquad \mathrm{Var}(\bar X_n) = \frac{\sigma^2}{n}.
+$$
+
+The mean stays put and the spread shrinks like $\sigma/\sqrt n$. Quadrupling the data halves the noise.
+This is the engine behind confidence intervals and experiment sizing.
+
+If the terms are correlated, say every pair with correlation $\rho > 0$, then the variance is
+$\sigma^2\left(\rho + \frac{1-\rho}{n}\right)$, which never drops below $\rho\sigma^2$. Thirty days of
+one user's behaviour are not thirty independent observations.
+
+## A classic: waiting for success
+
+Let $X$ be the number of trials until the first success, each succeeding with probability $p$ and
+independent. The first trial succeeds with probability $p$; otherwise one trial is gone and we are back
+where we started:
+
+$$
+\mathbb{E}[X] = 1 + (1-p)\,\mathbb{E}[X] \;\Rightarrow\; \mathbb{E}[X] = \frac1p.
+$$
+
+For a six, $p = 1/6$ gives 6. The variance is $(1-p)/p^2 = 30$. This **conditioning on the first
+step** solves a large family of puzzles.
+
+A related one: how many rolls to see all six faces? After $k$ distinct faces, a new one appears with
+probability $(6-k)/6$, so the wait is $6/(6-k)$ on average. Add by linearity:
+$6\left(1 + \tfrac12 + \dots + \tfrac16\right) = 14.7$.
+
+## Averaging in stages
+
+Sometimes the easiest way to an expectation is to condition on something else first. The **law of total
+expectation** says
+
+$$
+\mathbb{E}[X] = \mathbb{E}\big[\mathbb{E}[X \mid Y]\big].
+$$
+
+In words: find the average within each case, then average those averages **using the probabilities of
+the cases**. Suppose 80% of visitors are new and buy 0.1 items on average, and 20% are returning and
+buy 0.6. The overall mean is $0.8 \times 0.1 + 0.2 \times 0.6 = 0.2$ items.
+
+Variance splits in a matching way:
+
+$$
+\mathrm{Var}(X) = \mathbb{E}\big[\mathrm{Var}(X \mid Y)\big] + \mathrm{Var}\big(\mathbb{E}[X \mid Y]\big),
+$$
+
+the average spread **within** groups plus the spread **between** group means. This identity explains why
+accounting for a variable that predicts the outcome, such as returning status, reduces noise: the
+between-group part is removed from the comparison. Stratified sampling and several experiment
+techniques rest on it.
+
+## Bounds from moments alone
+
+Even without knowing the distribution, moments limit how often extremes can occur.
+
+- **Markov's inequality**: for $X \ge 0$ and $a > 0$, $P(X \ge a) \le \mathbb{E}[X]/a$. If the mean
+  wait is 5 minutes, at most a quarter of waits can reach 20 minutes.
+- **Chebyshev's inequality**: $P(|X - \mu| \ge k\sigma) \le 1/k^2$. At most a quarter of the
+  probability lies two or more standard deviations from the mean, and at most a ninth lies three or
+  more away, whatever the shape.
+
+These bounds are loose compared with what a normal distribution would give (about 5% beyond two
+standard deviations), and that gap is the price of assuming nothing. They are also the standard route
+to proving that sample averages converge.
+
+## When moments do not exist
+
+An expectation requires the sum or integral to converge absolutely. The **Cauchy** distribution has a
+symmetric bell-like shape with tails so heavy that neither mean nor variance exists. Its sample average
+does not settle as data accumulate. Real heavy-tailed quantities rarely go this far, but some have a
+finite mean with an unstable variance, which makes averages converge painfully slowly.
+
+Before relying on an average, ask whether the quantity could plausibly have such a tail, and look at how
+the running mean behaves as data arrive: sudden jumps late in the sequence are a warning.
+
+## The interview angle
+
+*"Expected rolls to see a six?"* State the model, condition on the first roll, get $1/p$. Offer the
+spread too.
+
+*"Variance of X + Y when correlated?"* Write the full formula with twice the covariance, express the
+covariance as $\rho\,\sigma_X \sigma_Y$, and note what happens at $\rho = 1$ (standard deviations add)
+and $\rho = -1$ (they subtract).
+
+Likely follow-ups:
+
+- *Is the density a probability?* No; area is.
+- *Does linearity need independence?* No.
+- *Why divide the variance by n for a mean?* Independence removes covariance terms, leaving
+  $n\sigma^2/n^2$.
+
+## Summary
+
+- A random variable turns outcomes into numbers; masses, densities and CDFs describe it.
+- Expectation is the weighted average and is always linear.
+- Variance measures spread; it ignores shifts and squares scale factors.
+- Covariance decides how variances of sums behave.
+- Averages of independent data have variance $\sigma^2/n$; dependence slows that decline.

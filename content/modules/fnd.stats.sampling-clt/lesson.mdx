@@ -1,0 +1,199 @@
+---
+moduleId: fnd.stats.sampling-clt
+title: Sampling, the LLN and the CLT
+readingMinutes: 25
+updatedAt: "2026-11-30"
+---
+
+## You only get one sample
+
+You survey 400 users and find that 24% would pay for a new feature. Run the same survey tomorrow with a
+different 400 and you might see 21%, or 26%. Which is the truth?
+
+Neither. Each is one draw from a distribution of answers you **could** have obtained. Statistics is
+possible because that distribution is predictable. Its width and shape follow from a few theorems, even
+though you see only one point of it.
+
+## Population, sample, statistic
+
+- The **population** is what you want to know about: all users, or the process that produces them.
+- A **parameter** is a fixed, unknown number describing it, such as the true share $p$.
+- A **sample** is the data you collect.
+- A **statistic** is computed from the sample, such as the observed share $\hat p$.
+
+Because the sample is random, the statistic is a **random variable**. Its distribution over hypothetical
+repeated sampling is the **sampling distribution**. This is the central object of classical inference,
+and it is distinct from both the population distribution and the histogram of your data.
+
+| Distribution | Of what | Seen in practice? |
+|---|---|---|
+| Population | Individual values in the population | No |
+| Sample (empirical) | The values you collected | Yes |
+| Sampling | A statistic across possible samples | Only by theory or simulation |
+
+## How the sample is drawn
+
+The clean model is **i.i.d.**: observations independent, with the same distribution. Simple random
+sampling from a large population approximates it well.
+
+Two failures matter more than any formula.
+
+**Bias.** If the selection process favours some kinds of units (only people who answer a pop-up, only
+customers who stayed), the statistic centres on the wrong value. **More data does not fix bias**; it
+yields a precise estimate of the wrong thing.
+
+**Dependence.** Repeated events from one user, students within one class, or days within one series are
+correlated. Then there is less information than the row count suggests.
+
+### Designs beyond simple random sampling
+
+- **Stratified sampling** splits the population into groups, such as regions, and samples within each.
+  When groups differ in the outcome, this removes the between-group part of the noise and guarantees that
+  small groups are represented. If groups are sampled at unequal rates, weight them back to their
+  population shares.
+- **Cluster sampling** picks whole groups, such as schools or stores, and measures units inside them. It
+  is cheaper to run, but similar units within a cluster add less information, so standard errors are
+  larger than the row count suggests.
+- **Convenience samples** take whoever is easy to reach. They can be useful for exploration and give no
+  basis for a standard error about the wider population.
+
+Ask of any dataset: *which units could never have appeared in it?* Churned customers missing from a
+satisfaction survey, or failed funds missing from a performance table (**survivorship bias**), change
+conclusions in ways no variance formula can detect.
+
+## The standard error
+
+For i.i.d. data with mean $\mu$ and standard deviation $\sigma$,
+
+$$
+\mathbb{E}[\bar X_n] = \mu, \qquad \mathrm{SE}(\bar X_n) = \frac{\sigma}{\sqrt n}.
+$$
+
+The **standard error** is the standard deviation of the sampling distribution. Do not confuse it with the
+standard deviation of the data:
+
+- the **standard deviation** says how much individuals differ, and does not shrink as data accumulate;
+- the **standard error** says how uncertain the average is, and shrinks like $1/\sqrt n$.
+
+With spend that varies by 12 between users, samples of 36 and 144 give standard errors of 2 and 1. Four
+times the data buys twice the precision. This square-root law governs the cost of experiments: detecting
+an effect half as large needs about four times as many users.
+
+For a proportion, each observation is 0 or 1 with variance $p(1-p)$, so $\mathrm{SE} = \sqrt{p(1-p)/n}$.
+It is largest at $p = 0.5$.
+
+When sampling without replacement a large fraction of a finite population of size $N$, multiply by
+$\sqrt{(N-n)/(N-1)}$. Measure everyone and the sampling error is zero.
+
+## The law of large numbers
+
+For i.i.d. variables with finite mean $\mu$:
+
+$$
+P\big(|\bar X_n - \mu| < \varepsilon\big) \to 1 \quad \text{for every } \varepsilon > 0.
+$$
+
+The average settles on the true mean. The same holds for proportions, so long-run frequencies approach
+probabilities, and for density histograms, which approach the underlying density.
+
+<Animation id="lln-convergence" />
+
+What it does **not** say:
+
+- It promises nothing about a particular short run.
+- It does not "balance" past results. After many heads, future tosses are still fair; the early excess is
+  **diluted**, not repaid. The absolute difference between heads and tails typically grows, while the
+  proportion converges.
+- It needs a finite mean. Running averages of Cauchy draws keep jumping.
+
+## The central limit theorem
+
+The law of large numbers says the error $\bar X_n - \mu$ goes to zero. The **central limit theorem** says
+how it is distributed on the way. For i.i.d. variables with finite variance $\sigma^2 > 0$,
+
+$$
+\frac{\bar X_n - \mu}{\sigma/\sqrt n} \;\xrightarrow{d}\; N(0, 1),
+$$
+
+so for large $n$, $\bar X_n$ is approximately $N(\mu, \sigma^2/n)$, and the sum is approximately
+$N(n\mu, n\sigma^2)$. The original distribution can be flat, lumpy or skewed.
+
+<Animation id="clt-sampler" />
+
+Why a bell? Each average combines many small independent deviations. Extreme averages need nearly all of
+them to line up, which is rare, while there are very many ways to be near the middle.
+
+### Using it
+
+A fair die has mean 3.5 and variance $35/12$. The total of 100 rolls is approximately normal with mean 350
+and standard deviation 17.1. For $P(\text{total} > 380)$, use the **continuity correction** because the
+total takes whole values: $z = (380.5 - 350)/17.08 \approx 1.79$, probability about 0.037.
+
+A conversion rate of 0.20 measured on 400 users has standard error 0.02, so observing 0.24 or more is a
+two-standard-error event, about 2%.
+
+### When it is slow or fails
+
+"$n \ge 30$" is folklore, not a theorem. The speed depends on the shape:
+
+- For symmetric, light-tailed data, a handful of observations may suffice.
+- For skewed data the skewness of the mean decays only like $1/\sqrt n$. Exponential data at $n = 30$
+  still look visibly skewed.
+- For **rare events**, such as a 0.5% purchase rate, 30 users usually contain no buyer at all. A useful
+  check for proportions is that both expected successes and expected failures are reasonably large.
+- For **heavy tails** with infinite variance, the classical theorem does not apply. With finite but huge
+  variance, it applies only at enormous sample sizes.
+- With strong **dependence**, the variance formula is wrong and the limit may change.
+
+When in doubt, simulate: resample your data many times and look at the histogram of the statistic. That is
+the idea of the **bootstrap**, covered in the inference modules.
+
+### What it does not say
+
+- It does **not** say the data become normal.
+- It does not remove bias.
+- It concerns sums and averages, and many smooth functions of them, not maxima, which follow other laws.
+
+## Why this unlocks inference
+
+If $\bar X_n$ is roughly $N(\mu, \sigma^2/n)$, then about 95% of samples give a mean within 1.96 standard
+errors of $\mu$. Turn that around and you have a **confidence interval**. Compare an observed result with
+the distribution expected under some assumption and you have a **hypothesis test**. Both modules follow.
+
+In practice $\sigma$ is unknown and replaced by the sample standard deviation, giving an estimated
+standard error. For small samples that extra uncertainty is handled with Student's t distribution.
+
+## Other statistics have sampling distributions too
+
+The mean is special only in that its standard error has a simple formula. Medians, percentiles, ratios,
+correlations and model accuracies all vary from sample to sample. A model's accuracy of 0.86 on 500 test
+cases is itself a proportion, with standard error about $\sqrt{0.86 \times 0.14 / 500} \approx 0.015$, so a
+rival scoring 0.87 on a similar set has not clearly won. Extreme statistics are the noisiest: the 99th
+percentile of a few hundred observations rests on a handful of points.
+
+For statistics without a convenient formula, two routes exist. One derives large-sample approximations by
+linearizing the statistic (the **delta method**, used for ratio metrics). The other **resamples** the data
+and watches the statistic vary. Both assume the sample represents the population and that the resampled or
+linearized units are the independent ones.
+
+## The interview angle
+
+*"Explain the CLT to a non-specialist."* "If you average many independent measurements, the average varies
+from sample to sample in a bell-shaped way around the true value, even when individual measurements are far
+from bell-shaped, and the bell narrows as you collect more." Then name the conditions.
+
+*"Standard deviation or standard error?"* Individuals versus estimates; one stays put, the other shrinks.
+
+Likely follow-ups:
+
+- *When does the CLT fail?* Infinite variance, strong dependence, or simply too little data for the skew.
+- *Does a large sample fix bias?* No.
+
+## Summary
+
+- Statistics vary from sample to sample; their distribution is the sampling distribution.
+- The standard error of a mean is $\sigma/\sqrt n$.
+- The law of large numbers gives convergence; the central limit theorem gives the normal shape of the
+  error.
+- Both need conditions, and neither repairs bias or dependence.
+- Required sample size depends strongly on skew and rarity.

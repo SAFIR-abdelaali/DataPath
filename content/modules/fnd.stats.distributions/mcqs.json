@@ -1,0 +1,340 @@
+[
+  {
+    "id": "fnd.stats.distributions.q01",
+    "moduleId": "fnd.stats.distributions",
+    "type": "single",
+    "stem": "Which distribution describes the number of successes in a fixed number of independent trials with the same success probability?",
+    "options": [
+      {
+        "id": "a",
+        "text": "Exponential",
+        "isCorrect": false,
+        "explanation": "The exponential describes a continuous waiting time."
+      },
+      {
+        "id": "b",
+        "text": "Poisson",
+        "isCorrect": false,
+        "explanation": "The Poisson counts events with no fixed number of trials."
+      },
+      {
+        "id": "c",
+        "text": "Binomial",
+        "isCorrect": true,
+        "explanation": "Fixed n, independent trials, constant p, counting successes."
+      },
+      {
+        "id": "d",
+        "text": "Geometric",
+        "isCorrect": false,
+        "explanation": "The geometric counts trials up to the first success."
+      }
+    ],
+    "explanation": "That is the definition of the binomial.",
+    "difficulty": 1,
+    "tags": [
+      "binomial"
+    ],
+    "estimatedSeconds": 25,
+    "sourceRefs": [
+      "src.scipy-stats-docs",
+      "src.mit-ocw-18-05"
+    ]
+  },
+  {
+    "id": "fnd.stats.distributions.q02",
+    "moduleId": "fnd.stats.distributions",
+    "type": "single",
+    "stem": "For a Poisson random variable, how are the mean and variance related?",
+    "options": [
+      {
+        "id": "a",
+        "text": "The variance is the square of the mean",
+        "isCorrect": false,
+        "explanation": "That relation holds for an exponential variable."
+      },
+      {
+        "id": "b",
+        "text": "There is no relation between them",
+        "isCorrect": false,
+        "explanation": "The family has one parameter, which fixes both."
+      },
+      {
+        "id": "c",
+        "text": "The variance is always smaller than the mean",
+        "isCorrect": false,
+        "explanation": "That is typical of a binomial, not a Poisson."
+      },
+      {
+        "id": "d",
+        "text": "They are equal",
+        "isCorrect": true,
+        "explanation": "A single parameter sets both."
+      }
+    ],
+    "explanation": "Both equal the rate parameter.",
+    "difficulty": 1,
+    "tags": [
+      "poisson"
+    ],
+    "estimatedSeconds": 20,
+    "sourceRefs": [
+      "src.scipy-stats-docs",
+      "src.mit-ocw-18-05"
+    ]
+  },
+  {
+    "id": "fnd.stats.distributions.q03",
+    "moduleId": "fnd.stats.distributions",
+    "type": "single",
+    "stem": "You keep testing items until you find the first defective one; each is defective independently with probability 0.05. What is the expected number of items tested?",
+    "options": [
+      {
+        "id": "a",
+        "text": "$20$",
+        "isCorrect": true,
+        "explanation": "1 / 0.05, counting the defective item."
+      },
+      {
+        "id": "b",
+        "text": "$5$",
+        "isCorrect": false,
+        "explanation": "5 is the percentage, not the expected number of trials."
+      },
+      {
+        "id": "c",
+        "text": "$19$",
+        "isCorrect": false,
+        "explanation": "That is the expected number of good items before the first defective one."
+      },
+      {
+        "id": "d",
+        "text": "$100$",
+        "isCorrect": false,
+        "explanation": "100 trials would give 5 defectives on average."
+      }
+    ],
+    "explanation": "Trials to first success are geometric with mean $1/p = 20$.",
+    "difficulty": 2,
+    "tags": [
+      "geometric"
+    ],
+    "estimatedSeconds": 45,
+    "sourceRefs": [
+      "src.scipy-stats-docs",
+      "src.mit-ocw-18-05"
+    ]
+  },
+  {
+    "id": "fnd.stats.distributions.q04",
+    "moduleId": "fnd.stats.distributions",
+    "type": "single",
+    "stem": "Support tickets arrive independently at a steady average of 6 per hour. Which distribution models the time until the next ticket, and what is its mean?",
+    "options": [
+      {
+        "id": "a",
+        "text": "Uniform between 0 and 10 minutes",
+        "isCorrect": false,
+        "explanation": "Waiting times in a Poisson process are not uniform."
+      },
+      {
+        "id": "b",
+        "text": "Exponential with mean 10 minutes",
+        "isCorrect": true,
+        "explanation": "Rate 6 per hour gives a mean wait of one sixth of an hour."
+      },
+      {
+        "id": "c",
+        "text": "Exponential with mean 6 hours",
+        "isCorrect": false,
+        "explanation": "The mean is the reciprocal of the rate, not the rate itself."
+      },
+      {
+        "id": "d",
+        "text": "Poisson with mean 6 minutes",
+        "isCorrect": false,
+        "explanation": "The Poisson counts events in a window; it is not a waiting time."
+      }
+    ],
+    "explanation": "In a Poisson process waiting times are exponential with mean one over the rate.",
+    "difficulty": 2,
+    "tags": [
+      "exponential",
+      "poisson-process"
+    ],
+    "estimatedSeconds": 45,
+    "sourceRefs": [
+      "src.scipy-stats-docs",
+      "src.mit-ocw-18-05"
+    ]
+  },
+  {
+    "id": "fnd.stats.distributions.q05",
+    "moduleId": "fnd.stats.distributions",
+    "type": "single",
+    "stem": "In which situation is the Poisson a good approximation to Binomial(n, p)?",
+    "options": [
+      {
+        "id": "a",
+        "text": "n large and p small",
+        "isCorrect": true,
+        "explanation": "Then the variance np(1−p) is close to the mean np, as a Poisson requires."
+      },
+      {
+        "id": "b",
+        "text": "Any n and p, provided np is an integer",
+        "isCorrect": false,
+        "explanation": "Integrality has nothing to do with the quality of the approximation."
+      },
+      {
+        "id": "c",
+        "text": "n small and p close to one half",
+        "isCorrect": false,
+        "explanation": "Here the binomial variance is far below its mean."
+      },
+      {
+        "id": "d",
+        "text": "p close to 1 and n small",
+        "isCorrect": false,
+        "explanation": "Count the failures instead; a Poisson for successes would be poor."
+      }
+    ],
+    "explanation": "The approximation holds for many trials with a small success probability, with mean np.",
+    "difficulty": 2,
+    "tags": [
+      "approximation"
+    ],
+    "estimatedSeconds": 45,
+    "sourceRefs": [
+      "src.scipy-stats-docs",
+      "src.mit-ocw-18-05"
+    ]
+  },
+  {
+    "id": "fnd.stats.distributions.q06",
+    "moduleId": "fnd.stats.distributions",
+    "type": "multi",
+    "stem": "Which statements about relationships between distributions are correct?",
+    "options": [
+      {
+        "id": "a",
+        "text": "The exponential is a gamma distribution with shape 1",
+        "isCorrect": true,
+        "explanation": "Setting the shape to 1 removes the power term."
+      },
+      {
+        "id": "b",
+        "text": "A chi-square with k degrees of freedom is a gamma distribution with shape k/2 and scale 2",
+        "isCorrect": true,
+        "explanation": "This is the standard identity."
+      },
+      {
+        "id": "c",
+        "text": "Student's t becomes more heavy-tailed as the degrees of freedom increase",
+        "isCorrect": false,
+        "explanation": "It becomes closer to the normal, with lighter tails."
+      },
+      {
+        "id": "d",
+        "text": "Beta(1, 1) is the uniform distribution on (0, 1)",
+        "isCorrect": true,
+        "explanation": "Both exponents vanish, leaving a constant density."
+      }
+    ],
+    "explanation": "Chi-square and exponential are special gamma cases; a Beta(1,1) is uniform; the t approaches the normal.",
+    "difficulty": 3,
+    "tags": [
+      "relationships"
+    ],
+    "estimatedSeconds": 75,
+    "sourceRefs": [
+      "src.scipy-stats-docs",
+      "src.mit-ocw-18-05"
+    ]
+  },
+  {
+    "id": "fnd.stats.distributions.q07",
+    "moduleId": "fnd.stats.distributions",
+    "type": "single",
+    "stem": "A reliability engineer models pump lifetimes as exponential. Pumps visibly wear out, and old ones fail more often. What is the consequence of the model?",
+    "options": [
+      {
+        "id": "a",
+        "text": "It will overstate the risk for old pumps",
+        "isCorrect": false,
+        "explanation": "With wear-out the true risk for old pumps is higher than the constant-rate model says."
+      },
+      {
+        "id": "b",
+        "text": "It will claim an old pump has the same chance of surviving another month as a new one, understating the risk for old pumps",
+        "isCorrect": true,
+        "explanation": "Memorylessness contradicts wear-out."
+      },
+      {
+        "id": "c",
+        "text": "It affects only the mean lifetime, not conditional survival",
+        "isCorrect": false,
+        "explanation": "Conditional survival is exactly where the memoryless assumption bites."
+      },
+      {
+        "id": "d",
+        "text": "Nothing, because the exponential can represent any positive lifetime",
+        "isCorrect": false,
+        "explanation": "It has a single rate and one fixed shape."
+      }
+    ],
+    "explanation": "An exponential lifetime has a constant hazard, so it cannot represent ageing.",
+    "difficulty": 4,
+    "tags": [
+      "memoryless",
+      "assumption"
+    ],
+    "estimatedSeconds": 75,
+    "sourceRefs": [
+      "src.scipy-stats-docs",
+      "src.mit-ocw-18-05"
+    ]
+  },
+  {
+    "id": "fnd.stats.distributions.q08",
+    "moduleId": "fnd.stats.distributions",
+    "type": "single",
+    "stem": "Daily counts of fraud alerts have mean 4 and variance 40. Which modelling step is most justified?",
+    "options": [
+      {
+        "id": "a",
+        "text": "Use a binomial with n = 4",
+        "isCorrect": false,
+        "explanation": "A binomial has variance below its mean."
+      },
+      {
+        "id": "b",
+        "text": "Use a count distribution with extra dispersion, such as the negative binomial, and look for clustering or changing rates",
+        "isCorrect": true,
+        "explanation": "It matches the mean and the larger variance, and the cause may be modelled."
+      },
+      {
+        "id": "c",
+        "text": "Use a Poisson with mean 4, since the data are counts",
+        "isCorrect": false,
+        "explanation": "A Poisson would force the variance to be 4 and badly understate extreme days."
+      },
+      {
+        "id": "d",
+        "text": "Use a normal distribution, because any count with a large variance is normal",
+        "isCorrect": false,
+        "explanation": "A normal with that variance would put substantial probability on negative counts."
+      }
+    ],
+    "explanation": "Variance far above the mean rules out a plain Poisson; a negative binomial adds dispersion, and the cause of clustering deserves investigation.",
+    "difficulty": 4,
+    "tags": [
+      "overdispersion"
+    ],
+    "estimatedSeconds": 90,
+    "sourceRefs": [
+      "src.scipy-stats-docs",
+      "src.mit-ocw-18-05"
+    ]
+  }
+]

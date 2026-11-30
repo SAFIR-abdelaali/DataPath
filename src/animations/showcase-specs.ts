@@ -24,29 +24,6 @@ export const showcaseSpecs: Record<string, AnimationSpec> = {
     reducedMotion:
       "A static diagram of the five stages with the current queue length, throughput and dead-letter count printed under each.",
   },
-  "gradient-descent-landscape": {
-    id: "gradient-descent-landscape",
-    title: "Walking downhill on a loss surface",
-    teaches:
-      "Gradient descent steps against the gradient; the learning rate and the surface's shape decide whether it converges.",
-    controls: [
-      "Click the surface to choose a start",
-      "Slider: learning rate",
-      "Choose surface: bowl, ravine, two valleys",
-      "Toggle momentum",
-      "Step or run",
-    ],
-    frames: [
-      "A contour map shows the loss; bands closer to the background color are lower.",
-      "From the start point an arrow shows the negative gradient, perpendicular to the contour line.",
-      "Each step moves by the learning rate times the gradient and leaves a trail.",
-      "In the ravine, a large rate zig-zags across the steep direction while crawling along the shallow one.",
-      "With two valleys, different starting points end in different minima.",
-    ],
-    takeaway: "Too small is slow, too large diverges, and on non-convex surfaces the start matters.",
-    reducedMotion:
-      "The full path for the chosen settings is drawn at once, with the final loss and step count.",
-  },
   "join-row-matcher": {
     id: "join-row-matcher",
     title: "Which rows survive a join?",

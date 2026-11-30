@@ -1,0 +1,342 @@
+[
+  {
+    "id": "fnd.stats.conditional-bayes.q01",
+    "moduleId": "fnd.stats.conditional-bayes",
+    "type": "single",
+    "stem": "What is $P(A \\mid B)$ when $P(B) > 0$?",
+    "options": [
+      {
+        "id": "a",
+        "text": "$P(A \\cap B) / P(A)$",
+        "isCorrect": false,
+        "explanation": "That is the probability of B given A, the other direction."
+      },
+      {
+        "id": "b",
+        "text": "$P(A) / P(B)$",
+        "isCorrect": false,
+        "explanation": "The overlap of the events is missing."
+      },
+      {
+        "id": "c",
+        "text": "$P(A)\\,P(B)$",
+        "isCorrect": false,
+        "explanation": "That equals the joint probability only under independence."
+      },
+      {
+        "id": "d",
+        "text": "$P(A \\cap B) / P(B)$",
+        "isCorrect": true,
+        "explanation": "Restrict to outcomes in B and take the share that also lies in A."
+      }
+    ],
+    "explanation": "$P(A \\mid B) = P(A \\cap B)/P(B)$.",
+    "difficulty": 1,
+    "tags": [
+      "definition"
+    ],
+    "estimatedSeconds": 25,
+    "sourceRefs": [
+      "src.mit-ocw-18-05",
+      "src.openintro-stats"
+    ]
+  },
+  {
+    "id": "fnd.stats.conditional-bayes.q02",
+    "moduleId": "fnd.stats.conditional-bayes",
+    "type": "single",
+    "stem": "A test's sensitivity is which probability?",
+    "options": [
+      {
+        "id": "a",
+        "text": "Negative result given the condition is absent",
+        "isCorrect": false,
+        "explanation": "That is the specificity."
+      },
+      {
+        "id": "b",
+        "text": "Positive result given the condition is present",
+        "isCorrect": true,
+        "explanation": "It measures how many real cases the test catches."
+      },
+      {
+        "id": "c",
+        "text": "Condition present given a positive result",
+        "isCorrect": false,
+        "explanation": "That is the positive predictive value."
+      },
+      {
+        "id": "d",
+        "text": "Positive result in the whole population",
+        "isCorrect": false,
+        "explanation": "That is the overall positive rate, which mixes both groups."
+      }
+    ],
+    "explanation": "Sensitivity is the chance of a positive result among those who have the condition.",
+    "difficulty": 1,
+    "tags": [
+      "sensitivity"
+    ],
+    "estimatedSeconds": 25,
+    "sourceRefs": [
+      "src.mit-ocw-18-05",
+      "src.openintro-stats"
+    ]
+  },
+  {
+    "id": "fnd.stats.conditional-bayes.q03",
+    "moduleId": "fnd.stats.conditional-bayes",
+    "type": "single",
+    "stem": "Prevalence 1%, sensitivity 90%, false positive rate 5%. What is the probability of disease after one positive test?",
+    "options": [
+      {
+        "id": "a",
+        "text": "About $95\\%$",
+        "isCorrect": false,
+        "explanation": "One minus the false positive rate is the specificity, not the posterior."
+      },
+      {
+        "id": "b",
+        "text": "About $15\\%$",
+        "isCorrect": true,
+        "explanation": "Of 10,000 people, 90 true positives against 495 false ones."
+      },
+      {
+        "id": "c",
+        "text": "About $1\\%$",
+        "isCorrect": false,
+        "explanation": "That is the prior; a positive result raises it substantially."
+      },
+      {
+        "id": "d",
+        "text": "About $90\\%$",
+        "isCorrect": false,
+        "explanation": "That is the sensitivity, the reverse conditional."
+      }
+    ],
+    "explanation": "$0.009 / (0.009 + 0.0495) \\approx 0.154$.",
+    "difficulty": 2,
+    "tags": [
+      "bayes"
+    ],
+    "estimatedSeconds": 60,
+    "sourceRefs": [
+      "src.mit-ocw-18-05",
+      "src.openintro-stats"
+    ]
+  },
+  {
+    "id": "fnd.stats.conditional-bayes.q04",
+    "moduleId": "fnd.stats.conditional-bayes",
+    "type": "single",
+    "stem": "30% of emails are spam. A word appears in 40% of spam and 5% of other mail. An email contains the word. What is the probability it is spam?",
+    "options": [
+      {
+        "id": "a",
+        "text": "About $89\\%$",
+        "isCorrect": false,
+        "explanation": "This compares 0.40 with 0.05 as if spam and other mail were equally common."
+      },
+      {
+        "id": "b",
+        "text": "$12\\%$",
+        "isCorrect": false,
+        "explanation": "12% is the joint probability of spam and the word, before dividing by the chance of the word."
+      },
+      {
+        "id": "c",
+        "text": "About $77\\%$",
+        "isCorrect": true,
+        "explanation": "0.3·0.4 = 0.12 against 0.7·0.05 = 0.035."
+      },
+      {
+        "id": "d",
+        "text": "$40\\%$",
+        "isCorrect": false,
+        "explanation": "That is the chance of the word given spam."
+      }
+    ],
+    "explanation": "$0.12 / (0.12 + 0.035) \\approx 0.774$.",
+    "difficulty": 2,
+    "tags": [
+      "bayes",
+      "total-probability"
+    ],
+    "estimatedSeconds": 60,
+    "sourceRefs": [
+      "src.mit-ocw-18-05",
+      "src.openintro-stats"
+    ]
+  },
+  {
+    "id": "fnd.stats.conditional-bayes.q05",
+    "moduleId": "fnd.stats.conditional-bayes",
+    "type": "single",
+    "stem": "Prior odds of a hypothesis are 1 to 4. Evidence is 8 times more likely if it is true than if false. What are the posterior odds and probability?",
+    "options": [
+      {
+        "id": "a",
+        "text": "Odds 8 to 1, probability $8/9$",
+        "isCorrect": false,
+        "explanation": "This ignores the prior odds."
+      },
+      {
+        "id": "b",
+        "text": "Odds 33 to 4, probability $0.89$",
+        "isCorrect": false,
+        "explanation": "The likelihood ratio multiplies the odds; it is not added to them."
+      },
+      {
+        "id": "c",
+        "text": "Odds 2 to 1, probability $2/3$",
+        "isCorrect": true,
+        "explanation": "Multiply prior odds by the likelihood ratio and convert."
+      },
+      {
+        "id": "d",
+        "text": "Odds 2 to 1, probability $1/2$",
+        "isCorrect": false,
+        "explanation": "Odds of 2 correspond to 2 out of 3, not one half."
+      }
+    ],
+    "explanation": "Odds $= \\tfrac14 \\cdot 8 = 2$, probability $2/3$.",
+    "difficulty": 3,
+    "tags": [
+      "odds",
+      "likelihood-ratio"
+    ],
+    "estimatedSeconds": 60,
+    "sourceRefs": [
+      "src.mit-ocw-18-05",
+      "src.openintro-stats"
+    ]
+  },
+  {
+    "id": "fnd.stats.conditional-bayes.q06",
+    "moduleId": "fnd.stats.conditional-bayes",
+    "type": "multi",
+    "stem": "Which statements about conditional independence are correct?",
+    "options": [
+      {
+        "id": "a",
+        "text": "Naive Bayes assumes features are independent given the class",
+        "isCorrect": true,
+        "explanation": "That is the assumption that lets it multiply per-feature likelihoods."
+      },
+      {
+        "id": "b",
+        "text": "Independence of two variables implies they are independent given any third variable",
+        "isCorrect": false,
+        "explanation": "Conditioning on a common effect can create dependence between independent causes."
+      },
+      {
+        "id": "c",
+        "text": "Two variables can be dependent overall yet independent once a third is known",
+        "isCorrect": true,
+        "explanation": "A shared cause creates dependence that disappears when it is fixed."
+      },
+      {
+        "id": "d",
+        "text": "Conditional independence given the class implies the features are uncorrelated in the full dataset",
+        "isCorrect": false,
+        "explanation": "Differences between classes can make the pooled features strongly correlated."
+      }
+    ],
+    "explanation": "Independence and conditional independence are separate properties.",
+    "difficulty": 3,
+    "tags": [
+      "conditional-independence"
+    ],
+    "estimatedSeconds": 75,
+    "sourceRefs": [
+      "src.mit-ocw-18-05",
+      "src.openintro-stats"
+    ]
+  },
+  {
+    "id": "fnd.stats.conditional-bayes.q07",
+    "moduleId": "fnd.stats.conditional-bayes",
+    "type": "single",
+    "stem": "A positive result is confirmed by running the **same** assay on the **same** sample again. Why is multiplying the two likelihood ratios questionable?",
+    "options": [
+      {
+        "id": "a",
+        "text": "The two results are likely to share the same sources of error, so they are not conditionally independent",
+        "isCorrect": true,
+        "explanation": "A cross-reacting substance would fool the assay both times."
+      },
+      {
+        "id": "b",
+        "text": "The prior must be reset to 50% before the second result",
+        "isCorrect": false,
+        "explanation": "The posterior after the first result is the correct starting point."
+      },
+      {
+        "id": "c",
+        "text": "Likelihood ratios may only ever be applied once",
+        "isCorrect": false,
+        "explanation": "Sequential updating is valid when each factor conditions on the earlier evidence."
+      },
+      {
+        "id": "d",
+        "text": "Bayes' rule does not apply to repeated measurements",
+        "isCorrect": false,
+        "explanation": "It applies; what fails is the independence assumption used to simplify it."
+      }
+    ],
+    "explanation": "Errors caused by the sample or assay repeat, so the results are not independent given true status.",
+    "difficulty": 4,
+    "tags": [
+      "dependence",
+      "updating"
+    ],
+    "estimatedSeconds": 75,
+    "sourceRefs": [
+      "src.mit-ocw-18-05",
+      "src.openintro-stats"
+    ]
+  },
+  {
+    "id": "fnd.stats.conditional-bayes.q08",
+    "moduleId": "fnd.stats.conditional-bayes",
+    "type": "single",
+    "stem": "A model flags transactions as fraud with 99% recall and a 1% false positive rate. Fraud is 0.1% of transactions. A manager wants to block every flagged payment automatically. What is the best response?",
+    "options": [
+      {
+        "id": "a",
+        "text": "Point out that roughly 9 in 10 flags would be honest customers, and weigh costs, for instance by adding verification or a higher threshold",
+        "isCorrect": true,
+        "explanation": "$0.00099 / (0.00099 + 0.00999) \\approx 0.09$."
+      },
+      {
+        "id": "b",
+        "text": "Raise recall to 100%, which removes the false positives",
+        "isCorrect": false,
+        "explanation": "Raising recall typically adds false positives."
+      },
+      {
+        "id": "c",
+        "text": "Approve, since a 99% accurate model is wrong only 1% of the time",
+        "isCorrect": false,
+        "explanation": "The error rate among flagged payments is about 91% because fraud is so rare."
+      },
+      {
+        "id": "d",
+        "text": "Reject the model, because a model with mostly false alarms is useless",
+        "isCorrect": false,
+        "explanation": "It concentrates fraud about ninety-fold, which is valuable with a suitable action."
+      }
+    ],
+    "explanation": "Only about 9% of flags are fraud, so blocking all of them mostly harms honest customers; the decision should weigh the costs and may route flags to checks.",
+    "difficulty": 5,
+    "tags": [
+      "base-rate",
+      "decision"
+    ],
+    "estimatedSeconds": 90,
+    "sourceRefs": [
+      "src.mit-ocw-18-05",
+      "src.openintro-stats"
+    ]
+  }
+]

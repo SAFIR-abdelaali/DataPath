@@ -1,0 +1,356 @@
+{
+  "moduleId": "fnd.math.optimization",
+  "status": "drafted",
+  "definitions": [
+    {
+      "term": "Objective function",
+      "definition": "The function to be minimized or maximized over some variables; in model training it is usually the average loss plus any penalty.",
+      "plain": "The score you are trying to make as good as possible.",
+      "related": [
+        "loss",
+        "constraint"
+      ]
+    },
+    {
+      "term": "Convex set",
+      "definition": "A set $C$ where for all $x, y \\in C$ and $t \\in [0,1]$, the point $tx + (1-t)y$ is also in $C$.",
+      "plain": "A shape with no dents: any two points can be joined by a segment that stays inside.",
+      "related": [
+        "convex function"
+      ]
+    },
+    {
+      "term": "Convex function",
+      "definition": "A function with $f(tx + (1-t)y) \\le t f(x) + (1-t) f(y)$ for all $x, y$ in its convex domain and $t \\in [0,1]$.",
+      "plain": "A bowl-shaped function: the straight line between two points on the graph never passes below it.",
+      "related": [
+        "Jensen's inequality"
+      ]
+    },
+    {
+      "term": "Local and global minimum",
+      "definition": "$x^*$ is a global minimum if $f(x^*) \\le f(x)$ for all feasible $x$, and a local minimum if this holds in some neighbourhood of $x^*$.",
+      "plain": "Lowest everywhere, versus lowest nearby.",
+      "related": [
+        "convexity"
+      ]
+    },
+    {
+      "term": "Saddle point",
+      "definition": "A critical point that is lower than its neighbours in some directions and higher in others.",
+      "plain": "A mountain pass: down one way, up another.",
+      "related": [
+        "critical point"
+      ]
+    },
+    {
+      "term": "Gradient descent",
+      "definition": "The iteration $x_{t+1} = x_t - \\eta \\nabla f(x_t)$ with step size $\\eta > 0$.",
+      "plain": "Repeatedly take a step downhill.",
+      "related": [
+        "learning rate",
+        "stochastic gradient descent"
+      ]
+    },
+    {
+      "term": "Stochastic gradient descent",
+      "definition": "Gradient descent that estimates the gradient from a random subset (mini-batch) of the data at each step.",
+      "plain": "Take cheaper, noisier steps, many more of them.",
+      "related": [
+        "mini-batch",
+        "epoch"
+      ]
+    },
+    {
+      "term": "Momentum",
+      "definition": "A modification that adds a decaying accumulation of past gradients to each step.",
+      "plain": "A rolling ball that keeps some of its speed.",
+      "related": [
+        "Adam"
+      ]
+    },
+    {
+      "term": "Lagrange multiplier",
+      "definition": "A variable $\\lambda$ introduced so that at a constrained optimum, under regularity conditions, $\\nabla f = \\lambda \\nabla g$ for the constraint $g(x) = c$.",
+      "plain": "The price of the constraint: how much the optimum would improve if it were loosened a little.",
+      "related": [
+        "constrained optimization",
+        "regularization"
+      ]
+    }
+  ],
+  "formulas": [
+    {
+      "name": "Gradient descent update",
+      "latex": "x_{t+1} = x_t - \\eta\\, \\nabla f(x_t)",
+      "symbols": [
+        {
+          "symbol": "x_t",
+          "meaning": "current parameters"
+        },
+        {
+          "symbol": "\\eta",
+          "meaning": "learning rate"
+        },
+        {
+          "symbol": "\\nabla f",
+          "meaning": "gradient of the objective"
+        }
+      ],
+      "intuition": "Move against the gradient, by an amount set by the learning rate."
+    },
+    {
+      "name": "Stability on a quadratic",
+      "latex": "0 < \\eta < \\frac{2}{\\lambda_{\\max}}",
+      "symbols": [
+        {
+          "symbol": "\\lambda_{\\max}",
+          "meaning": "largest curvature (eigenvalue of the Hessian)"
+        }
+      ],
+      "intuition": "Too large a step overshoots the steepest direction by more than it started with."
+    },
+    {
+      "name": "Best fixed rate and condition number",
+      "latex": "\\eta^{*} = \\frac{2}{\\lambda_{\\min} + \\lambda_{\\max}}, \\qquad \\text{error factor per step} = \\frac{\\kappa - 1}{\\kappa + 1}, \\quad \\kappa = \\frac{\\lambda_{\\max}}{\\lambda_{\\min}}",
+      "symbols": [
+        {
+          "symbol": "\\kappa",
+          "meaning": "condition number"
+        },
+        {
+          "symbol": "\\lambda_{\\min}",
+          "meaning": "smallest curvature"
+        }
+      ],
+      "intuition": "Stretched bowls are slow: the factor approaches 1 as κ grows."
+    },
+    {
+      "name": "Momentum update",
+      "latex": "v_{t+1} = \\beta v_t - \\eta \\nabla f(x_t), \\qquad x_{t+1} = x_t + v_{t+1}",
+      "symbols": [
+        {
+          "symbol": "\\beta",
+          "meaning": "share of the previous step that is kept"
+        },
+        {
+          "symbol": "v_t",
+          "meaning": "velocity"
+        }
+      ],
+      "intuition": "Consistent directions build speed; alternating ones cancel."
+    },
+    {
+      "name": "Lagrange condition",
+      "latex": "\\nabla f(x^*) = \\lambda \\nabla g(x^*), \\qquad g(x^*) = c",
+      "symbols": [
+        {
+          "symbol": "f",
+          "meaning": "objective"
+        },
+        {
+          "symbol": "g",
+          "meaning": "constraint function"
+        },
+        {
+          "symbol": "\\lambda",
+          "meaning": "multiplier"
+        }
+      ],
+      "intuition": "At the best feasible point, the contour of f touches the constraint curve."
+    }
+  ],
+  "comparisons": [
+    {
+      "title": "Convex vs non-convex problems",
+      "dimensions": [
+        "Local minima",
+        "Role of the starting point",
+        "Guarantees",
+        "Examples"
+      ],
+      "items": [
+        {
+          "name": "Convex",
+          "values": [
+            "Every local minimum is global",
+            "Affects speed, not the answer's quality",
+            "Strong, with suitable step sizes",
+            "Least squares, logistic regression, linear SVM"
+          ]
+        },
+        {
+          "name": "Non-convex",
+          "values": [
+            "May be many, plus saddle points",
+            "Can change which solution is reached",
+            "Few in general",
+            "Neural networks, mixture models, k-means"
+          ]
+        }
+      ],
+      "verdict": "Convexity is about the shape of the objective, and buys the certainty that a point which looks optimal locally is optimal."
+    },
+    {
+      "title": "Batch vs mini-batch vs stochastic gradient descent",
+      "dimensions": [
+        "Data per step",
+        "Gradient noise",
+        "Cost per step",
+        "Note"
+      ],
+      "items": [
+        {
+          "name": "Full batch",
+          "values": [
+            "All examples",
+            "None",
+            "High",
+            "Smooth path"
+          ]
+        },
+        {
+          "name": "Mini-batch",
+          "values": [
+            "A small random subset",
+            "Moderate, falls with batch size",
+            "Low",
+            "The usual choice on parallel hardware"
+          ]
+        },
+        {
+          "name": "Single example",
+          "values": [
+            "One example",
+            "High",
+            "Lowest",
+            "Noisy; rarely efficient on modern hardware"
+          ]
+        }
+      ],
+      "verdict": "Mini-batches trade exactness for many cheap updates."
+    }
+  ],
+  "workedExamples": [
+    {
+      "title": "Four learning rates on one parabola",
+      "problem": "Minimize $f(w) = (w-3)^2$ from $w = 0$ with $\\eta = 0.1,\\ 0.6,\\ 1.0,\\ 1.1$.",
+      "solution": "The gradient is $2(w - 3)$, so the error $e = w - 3$ is multiplied by $1 - 2\\eta$ each step.\n\n- $\\eta = 0.1$: factor $0.8$. $w = 0.6, 1.08, 1.464, \\dots$, steady approach.\n- $\\eta = 0.6$: factor $-0.2$. Jumps across the minimum but converges quickly.\n- $\\eta = 1.0$: factor $-1$. Bounces between 0 and 6 forever.\n- $\\eta = 1.1$: factor $-1.2$. Each step ends farther away: divergence."
+    },
+    {
+      "title": "A stretched bowl",
+      "problem": "Minimize $f(x,y) = \\tfrac12(x^2 + 10y^2)$. Which rates converge, and how do they compare from $(10, 1)$?",
+      "solution": "Curvatures are 1 and 10, so $\\kappa = 10$. Stability needs $\\eta < 2/10 = 0.2$, and the best fixed rate is $2/11 \\approx 0.182$.\n\nSteps needed to bring the loss from 55 below 0.001: about 268 at $\\eta = 0.02$, 52 at $0.1$, 28 at $0.182$, 41 at $0.19$. At $0.21$ the loss grows without bound.\n\nThe steep direction limits the rate; the flat direction then crawls."
+    },
+    {
+      "title": "A constrained optimum",
+      "problem": "Minimize $x^2 + y^2$ subject to $x + y = 1$.",
+      "solution": "Gradients: $\\nabla f = (2x, 2y)$ and $\\nabla g = (1,1)$. Setting $\\nabla f = \\lambda \\nabla g$ gives $x = y = \\lambda/2$. The constraint then gives $x = y = 0.5$ and $\\lambda = 1$.\n\nThe minimum value is $0.5$. Loosening the constraint to $x + y = 1.01$ changes it to $1.01^2/2 \\approx 0.510$, a change of about $\\lambda \\times 0.01$."
+    }
+  ],
+  "pitfalls": [
+    {
+      "title": "Blaming divergence on the model",
+      "explanation": "A loss that grows or becomes enormous very often means the learning rate is too large for the curvature, or inputs are badly scaled.",
+      "interviewerSignal": "A routine debugging question."
+    },
+    {
+      "title": "Expecting convexity to guarantee speed",
+      "explanation": "A convex problem can still be very slow when it is badly conditioned.",
+      "interviewerSignal": "Shows understanding beyond the buzzword."
+    },
+    {
+      "title": "Assuming a convex loss makes the whole problem convex",
+      "explanation": "A convex loss composed with a non-linear model, such as a neural network, is generally non-convex in the parameters.",
+      "interviewerSignal": "Frequent confusion."
+    },
+    {
+      "title": "Forgetting feature scaling",
+      "explanation": "Features on very different scales stretch the loss surface, forcing a tiny learning rate.",
+      "interviewerSignal": "Connects optimization to data preparation."
+    },
+    {
+      "title": "Reading a flat loss curve as convergence to the optimum",
+      "explanation": "Plateaus and saddle points can stall progress while the objective can still be lowered.",
+      "interviewerSignal": "Careful diagnosis."
+    }
+  ],
+  "animations": [
+    {
+      "id": "gradient-descent-landscape",
+      "title": "Walking downhill on a loss surface",
+      "teaches": "Gradient descent steps against the gradient; the learning rate and the surface's shape decide whether it converges.",
+      "controls": [
+        "Click the surface to choose a start",
+        "Slider: learning rate",
+        "Choose surface: bowl, ravine, two valleys",
+        "Toggle momentum",
+        "Step or run"
+      ],
+      "frames": [
+        "A contour map shows the loss; bands closer to the background color are lower.",
+        "From the start point an arrow shows the negative gradient, perpendicular to the contour line.",
+        "Each step moves by the learning rate times the gradient and leaves a trail.",
+        "In the ravine, a large rate zig-zags across the steep direction while crawling along the shallow one.",
+        "With two valleys, different starting points end in different minima."
+      ],
+      "takeaway": "Too small is slow, too large diverges, and on non-convex surfaces the start matters.",
+      "reducedMotion": "The full path for the chosen settings is drawn at once, with the final loss and step count."
+    },
+    {
+      "id": "learning-rate-race",
+      "title": "Three learning rates, one bowl",
+      "teaches": "On a quadratic the steepest direction sets the largest stable rate, and the condition number sets how slow even the best rate is.",
+      "controls": [
+        "Slider: how stretched the bowl is",
+        "Sliders: three learning rates",
+        "Step or run"
+      ],
+      "frames": [
+        "Three descents start from the same point on a stretched bowl.",
+        "The cautious rate follows a smooth but slow path.",
+        "A rate near the best fixed value arrives first.",
+        "A rate just past the stability limit swings wider on every step.",
+        "A chart below tracks the loss of each run on a logarithmic scale."
+      ],
+      "takeaway": "The safe step is set by the steepest direction and the pace by the flattest.",
+      "reducedMotion": "Static paths and loss curves for the three rates with the stability limit printed."
+    }
+  ],
+  "furtherReading": [
+    {
+      "title": "Dive into Deep Learning: Convexity",
+      "url": "https://d2l.ai/chapter_optimization/convexity.html",
+      "sourceId": "src.d2l"
+    },
+    {
+      "title": "Dive into Deep Learning: Gradient Descent",
+      "url": "https://d2l.ai/chapter_optimization/gd.html",
+      "sourceId": "src.d2l"
+    },
+    {
+      "title": "Boyd and Vandenberghe: Convex Optimization",
+      "url": "https://web.stanford.edu/~boyd/cvxbook/",
+      "sourceId": "src.boyd-cvx"
+    },
+    {
+      "title": "Mathematics for Machine Learning, chapter 7: Continuous Optimization",
+      "url": "https://mml-book.github.io/",
+      "sourceId": "src.mml-book"
+    }
+  ],
+  "sources": [
+    "src.d2l",
+    "src.boyd-cvx",
+    "src.mml-book"
+  ],
+  "versionNotes": [],
+  "needsReview": [
+    {
+      "claim": "Lagrange multipliers and their sensitivity interpretation, momentum, and the behaviour of mini-batch methods",
+      "reason": "Only the D2L convexity and gradient descent pages were read; the Boyd and Mathematics for ML books were not opened",
+      "raisedAt": "2026-11-30"
+    }
+  ],
+  "lastReviewedAt": "2026-11-30"
+}

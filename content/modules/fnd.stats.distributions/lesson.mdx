@@ -1,0 +1,237 @@
+---
+moduleId: fnd.stats.distributions
+title: The Distribution Zoo
+readingMinutes: 27
+updatedAt: "2026-11-30"
+---
+
+## Which curve is this?
+
+A help desk logs 3 calls an hour. A factory checks 20 items for defects. A subscription service tracks
+how long until a customer cancels. A marketing team is unsure whether a conversion rate is 3% or 5%.
+Each question has a distribution that fits it, and the reason it fits is the **process** that generates
+the numbers.
+
+Memorizing formulas is the weak way to learn distributions. For each one, ask four things: what
+process produces it, what values it can take, what its mean and variance are, and how it relates to the
+others.
+
+## Discrete distributions
+
+### Bernoulli
+
+One trial with success probability $p$. Values 0 or 1, mean $p$, variance $p(1-p)$, largest at
+$p = 0.5$. It is the atom from which others are built.
+
+### Binomial
+
+The number of successes in $n$ **independent** trials with the **same** $p$:
+
+$$
+P(X = k) = \binom{n}{k} p^k (1-p)^{n-k}, \qquad k = 0, \dots, n.
+$$
+
+Mean $np$, variance $np(1-p)$. It is a sum of $n$ Bernoulli variables, which gives both moments at once.
+
+### Geometric
+
+Trials until the first success:
+
+$$
+P(X = k) = (1-p)^{k-1} p, \qquad k = 1, 2, \dots
+$$
+
+Mean $1/p$, variance $(1-p)/p^2$. A second convention counts the **failures** before the first success,
+starting at 0 with mean $(1-p)/p$. MIT's course uses that one, SciPy's `geom` uses the first. Always
+say which you mean.
+
+The **negative binomial** generalizes it to waiting for the $r$-th success; SciPy's version counts
+failures before it. It is also a popular model for counts that vary more than a Poisson.
+
+### Poisson
+
+The number of events in a window when they happen independently at a constant average rate:
+
+$$
+P(X = k) = \frac{\mu^k e^{-\mu}}{k!}, \qquad k = 0, 1, 2, \dots
+$$
+
+Mean and variance both equal $\mu$. If the rate is $\lambda$ per hour, a window of $t$ hours has
+$\mu = \lambda t$.
+
+**From binomial to Poisson.** Slice an hour into many tiny moments, each with a tiny chance of an
+event. The count is binomial with large $n$ and small $p$, and it approaches Poisson with $\mu = np$.
+With $n = 1000$ and $p = 0.002$, the chance of zero is 0.1351 under the binomial and 0.1353 under the
+Poisson.
+
+The equal mean and variance is a strong claim. Real counts often cluster, giving **overdispersion**.
+
+## Continuous distributions
+
+### Uniform
+
+Every value in $[a, b]$ equally likely in density. Mean $(a+b)/2$, variance $(b-a)^2/12$. Besides
+modelling "no value preferred", it underlies random number generation: apply an inverse CDF to a
+uniform and you get a draw from that distribution.
+
+### Exponential
+
+The waiting time to the next event of a Poisson process with rate $\lambda$:
+
+$$
+P(T > t) = e^{-\lambda t}, \qquad \mathbb{E}[T] = \frac1\lambda, \qquad \mathrm{Var}(T) = \frac1{\lambda^2}.
+$$
+
+SciPy parameterizes it by **scale** $= 1/\lambda$. Passing a rate where a scale is expected silently
+inverts your model.
+
+Its signature property is **memorylessness**:
+
+$$
+P(T > s + t \mid T > s) = P(T > t).
+$$
+
+Why? "Waited more than $s+t$" implies "waited more than $s$", so the conditional probability is
+$e^{-\lambda(s+t)}/e^{-\lambda s} = e^{-\lambda t}$. A radioactive atom behaves this way. A car tyre
+does not: wear makes old tyres likelier to fail. The geometric is the discrete memoryless counterpart.
+
+### Gamma
+
+The total of $k$ independent exponential waits with rate $\lambda$ follows a gamma distribution with
+shape $k$ (for whole $k$ also called Erlang), mean $k/\lambda$. With non-integer shapes it is a
+flexible model for positive, right-skewed amounts. Shape 1 gives back the exponential.
+
+### Normal
+
+$$
+f(x) = \frac{1}{\sigma \sqrt{2\pi}} e^{-(x-\mu)^2 / (2\sigma^2)}
+$$
+
+Symmetric, defined by mean and standard deviation. About 68% of probability lies within one standard
+deviation of the mean, 95% within two (precisely 1.96 for 95%) and 99.7% within three. Standardize with
+$z = (x - \mu)/\sigma$ to compare across scales.
+
+It appears because sums and averages of many small independent effects tend toward it, which is the
+central limit theorem. That does **not** make raw data normal.
+
+A related shape: if $\log X$ is normal, $X$ is **log-normal**, positive and right-skewed, common for
+quantities built from multiplied effects.
+
+### Beta
+
+A distribution on $[0, 1]$ with shapes $a, b > 0$; mean $a/(a+b)$. Beta(1,1) is uniform; larger
+$a + b$ concentrates it. It is the usual way to express uncertainty about a proportion in Bayesian
+analysis, because after observing $s$ successes and $f$ failures a Beta$(a,b)$ prior becomes
+Beta$(a+s, b+f)$.
+
+### Chi-square
+
+The sum of squares of $k$ independent standard normals. Positive, right-skewed, mean $k$, variance
+$2k$. It is the gamma with shape $k/2$ and scale 2, and it governs sample variances of normal data and
+many goodness-of-fit statistics.
+
+### Student's t
+
+$$
+T = \frac{Z}{\sqrt{V/k}}
+$$
+
+with $Z$ standard normal and $V$ chi-square with $k$ degrees of freedom, independent. It looks normal
+with **heavier tails**, reflecting uncertainty about the spread. As $k$ grows it approaches the normal.
+For $k = 1$ it is the Cauchy distribution, with no mean.
+
+<Animation id="distribution-explorer" />
+
+## The family map
+
+<Animation id="distribution-family-map" />
+
+A compact way to hold it all:
+
+- Bernoulli $\to$ **sum** $\to$ binomial $\to$ **large n** $\to$ roughly normal.
+- Bernoulli $\to$ **wait** $\to$ geometric $\to$ **continuous time** $\to$ exponential.
+- Binomial $\to$ **rare events** $\to$ Poisson.
+- Exponential $\to$ **sum of k waits** $\to$ gamma.
+- Normal $\to$ **squares summed** $\to$ chi-square $\to$ combined with a normal $\to$ t.
+
+## Choosing a distribution
+
+| Question about the data | Candidate |
+|---|---|
+| One yes/no result | Bernoulli |
+| Yeses out of a fixed number | Binomial |
+| Trials until the first yes | Geometric |
+| Events per time window | Poisson (or negative binomial if overdispersed) |
+| Time until the next event | Exponential |
+| Positive skewed amounts | Gamma or log-normal |
+| Unknown proportion | Beta |
+| Average of many effects | Normal |
+
+Then **check**. Compare the observed histogram or quantiles with the fitted model, compare variance
+with mean for counts, and ask whether the independence and constant-rate assumptions are believable.
+
+A distribution is a model. It earns trust by matching the process and surviving comparison with data,
+not by having a familiar name.
+
+## When the textbook family is not enough
+
+**Sampling without replacement.** Drawing 10 items from a lot of 50 that contains 5 defectives, the
+number of defectives drawn is **hypergeometric**. Each draw changes what remains, so the binomial's
+independence fails. When the lot is far larger than the sample the two nearly coincide.
+
+**Mixtures.** If a population is a blend of groups, such as casual and heavy users, the overall
+distribution is a weighted mixture of the group distributions. Mixtures create two humps, extra
+variance and heavy tails. A Poisson whose rate itself varies between users according to a gamma
+distribution produces the negative binomial, which is one way to understand overdispersion.
+
+**Extra zeros.** Many measurements are zero for most units and positive for a few, such as spend per
+visitor. No single family above fits; model the chance of being non-zero and the size of the non-zero
+amount separately, or use a family built for it.
+
+**Heavy tails.** In log-normal data and still more in power-law-like data, a handful of observations
+can carry most of the total. Sample means and variances then change sharply when one new large value
+arrives. Report quantiles, and be careful with methods that assume approximate normality at modest
+sample sizes.
+
+## Fitting and checking
+
+To fit a family, choose parameters that agree with the data. The **method of moments** matches sample
+moments to formulas: for a gamma with shape $k$ and scale $s$, mean $ks$ and variance $ks^2$ give
+$s = \text{variance}/\text{mean}$ and $k = \text{mean}/s$. **Maximum likelihood**, covered in the
+inference modules, chooses parameters that make the observed data most probable.
+
+To check the fit, overlay the fitted curve on a histogram, compare quantiles in a **Q-Q plot** (points
+near a straight line indicate agreement), and look at the tails separately, because that is where models
+most often fail and where decisions are most sensitive.
+
+## Worked numbers
+
+Twenty items, each defective with probability 0.1: the count is Binomial(20, 0.1) with mean 2 and
+variance 1.8. The chance of none is $0.9^{20} \approx 0.122$, and of five or more about 0.043.
+
+Calls at 3 per hour: no call in 20 minutes has probability $e^{-1} \approx 0.368$.
+
+A waiting time that is exponential with mean 10 minutes: after 5 minutes of waiting, the chance of
+needing more than 10 additional minutes is still $e^{-1}$.
+
+## The interview angle
+
+*"Binomial vs Poisson?"* The binomial counts successes among a fixed number of independent trials and
+is bounded by it; the Poisson counts events with no fixed number of opportunities, with variance equal
+to the mean, and approximates the binomial when trials are many and success rare.
+
+*"Why is the exponential memoryless?"* Show the one-line ratio, then say what it means: a constant
+hazard rate, so no ageing. Name a case where it is wrong.
+
+Likely follow-ups:
+
+- *How would you check a Poisson assumption?* Compare variance to mean and observed to expected counts.
+- *Why t instead of normal?* The standard deviation is estimated, adding uncertainty in small samples.
+
+## Summary
+
+- Learn each distribution by process, support, mean, variance and relatives.
+- Binomial and Poisson count; geometric and exponential wait; gamma adds waits.
+- Normal arises from sums, chi-square from squared normals, t from a normal with estimated spread.
+- Beta models proportions.
+- Mind library parameterizations, and test the assumptions against data.

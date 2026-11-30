@@ -1,0 +1,205 @@
+---
+moduleId: fnd.math.optimization
+title: Optimization
+readingMinutes: 25
+updatedAt: "2026-11-30"
+---
+
+## The loss went up
+
+You start training. The loss falls for a few steps, then climbs, then prints an enormous number. Nothing
+is wrong with the data pipeline. One setting is a little too large.
+
+Training a model means **minimizing a function**. To fix problems like this you need to know what shape
+the function has, how the algorithm walks over it, and what limits the size of a step.
+
+## The problem
+
+$$
+\min_{\theta \in C} f(\theta)
+$$
+
+- $f$ is the **objective**: for a model, typically the average loss on training data plus a penalty.
+- $\theta$ are the variables.
+- $C$ is the set of allowed values, possibly everything.
+
+A **global minimum** is best over all of $C$. A **local minimum** is best nearby. Algorithms based on
+local information can find the second; certifying the first needs more knowledge about $f$.
+
+## Convexity
+
+A set is **convex** if the segment between any two of its points stays inside it. A function is
+**convex** if the segment between any two points on its graph lies on or above the graph:
+
+$$
+f(tx + (1-t)y) \le t f(x) + (1-t) f(y), \qquad t \in [0,1].
+$$
+
+Think of a bowl. Equivalent tests for smooth functions: the graph lies above every tangent plane; the
+matrix of second derivatives (the Hessian) is positive semidefinite everywhere.
+
+The payoff: **every local minimum of a convex function on a convex set is global**. If you cannot improve
+nearby, you cannot improve at all. Two refinements: a convex function may have a flat floor with many
+minimizers (**strict** convexity gives at most one), and it may have none at all, like $e^x$.
+
+| Convex in the parameters | Generally not convex |
+|---|---|
+| Linear regression with squared error | Neural networks with hidden layers |
+| Ridge and lasso | k-means objective |
+| Logistic regression | Gaussian mixture likelihood |
+| Linear support vector machine | Decision tree construction (discrete) |
+
+Convexity is preserved by non-negative sums, by maximum, and by composing a convex function with a
+linear-plus-constant map. That is why "convex loss of $w^\top x$" is convex in $w$, while the same loss
+applied to a deep network is not.
+
+## Shapes without convexity
+
+Non-convex surfaces have:
+
+- several **local minima** of different quality;
+- **saddle points**, up in some directions and down in others;
+- **plateaus**, nearly flat regions where gradients are tiny.
+
+In high dimensions, a critical point must curve upward in every direction to be a minimum, so many flat
+spots have escape directions. Noise in stochastic methods helps to leave them. Which solution you reach
+depends on the starting point and the randomness.
+
+## Gradient descent
+
+$$
+\theta_{t+1} = \theta_t - \eta\, \nabla f(\theta_t)
+$$
+
+The gradient gives the steepest uphill direction; step the opposite way with **learning rate** $\eta$.
+For a small enough step on a smooth function, a non-zero gradient guarantees improvement. The art is the
+size of the step.
+
+<Animation id="gradient-descent-landscape" />
+
+### One dimension tells most of the story
+
+On $f(w) = (w-3)^2$ the update multiplies the error $w - 3$ by $1 - 2\eta$:
+
+| $\eta$ | factor | behaviour |
+|---|---|---|
+| 0.1 | 0.8 | steady approach |
+| 0.5 | 0 | lands in one step |
+| 0.6 | −0.2 | overshoots, still converges |
+| 1.0 | −1 | oscillates forever |
+| 1.1 | −1.2 | diverges |
+
+In general, for a quadratic with curvature $L$, the method converges when $0 < \eta < 2/L$. Curvature
+sets the speed limit.
+
+## Many directions, one learning rate
+
+Now take $f(x,y) = \frac12(x^2 + 10y^2)$. The curvature is 1 along $x$ and 10 along $y$. The error
+factors are $1 - \eta$ and $1 - 10\eta$. Stability requires $\eta < 0.2$ because of the steep direction.
+But at such a rate the flat direction shrinks by only about 0.8 per step.
+
+The **condition number** $\kappa = \lambda_{\max}/\lambda_{\min}$ summarizes the stretch. The best fixed
+rate is $2/(\lambda_{\min} + \lambda_{\max})$, giving an error factor $(\kappa - 1)/(\kappa + 1)$ per
+step: 0.82 for $\kappa = 10$, 0.998 for $\kappa = 1000$.
+
+From the start $(10, 1)$, reaching a loss below 0.001 takes about 268 steps at $\eta = 0.02$, 52 at 0.1,
+28 at 0.182 and 41 at 0.19. At 0.21 it diverges.
+
+<Animation id="learning-rate-race" />
+
+### What helps ill-conditioning
+
+- **Standardize features**, which often shrinks $\kappa$ dramatically for linear models.
+- **Momentum**: keep a fraction $\beta$ of the previous step,
+  $v_{t+1} = \beta v_t - \eta \nabla f(\theta_t)$. Along the flat valley, consistent gradients accumulate;
+  across it, alternating ones cancel.
+- **Per-parameter step sizes**, as in AdaGrad, RMSProp and Adam, which divide by a running measure of
+  gradient size.
+- **Second-order methods** such as Newton's method, which use curvature directly: powerful and expensive
+  when there are many parameters.
+- **Learning-rate schedules**: larger early, smaller later.
+
+## Stochastic and mini-batch methods
+
+The training loss averages over all examples. Computing the exact gradient costs a full pass. A random
+**mini-batch** gives an unbiased estimate at a tiny fraction of the cost.
+
+- The noise has variance that falls roughly like one over the batch size.
+- Many cheap, rough steps usually progress faster than few exact ones.
+- With a constant rate, the iterates keep jittering near a minimum; decaying the rate lets them settle.
+- An **epoch** is one pass through the data.
+
+## When to stop
+
+Watch the gradient norm, the improvement per step and, for prediction, the loss on held-out data.
+**Early stopping** halts when validation loss stops improving, which also acts as regularization. A flat
+training curve alone does not prove optimality: it can be a plateau or a rate that has become too small.
+
+## Constraints
+
+Sometimes the answer must satisfy conditions: weights summing to one, a budget, a norm limit.
+
+For an equality constraint $g(x) = c$, picture the contours of $f$ and the constraint curve. While the
+curve crosses contours, you can slide along it to improve. At the best point it only **touches** a
+contour, so the two gradients are parallel:
+
+$$
+\nabla f(x^*) = \lambda\, \nabla g(x^*).
+$$
+
+$\lambda$ is a **Lagrange multiplier**. Minimizing $x^2 + y^2$ subject to $x + y = 1$ gives
+$x = y = 0.5$, with $\lambda = 1$: raise the required sum slightly and the minimum rises by about
+$\lambda$ times that amount. The multiplier is the **price** of the constraint.
+
+For inequality constraints, either the constraint is inactive (multiplier zero) or the solution sits on
+the boundary. These **KKT conditions** underlie support vector machines.
+
+**Penalized and constrained forms** are two views of one problem. Ridge regression with penalty
+$\lambda \|w\|^2$ corresponds to minimizing the error subject to $\|w\|^2 \le t$ for a matching $t$.
+Geometrically, the solution is where an error contour first touches the allowed region, and the corners of
+the $L_1$ region explain why lasso produces exact zeros.
+
+Other approaches include **projected gradient descent** (step, then return to the nearest allowed point)
+and reparameterizing, for example a softmax to keep weights positive and summing to one.
+
+## Optimizing is not the same as learning
+
+The objective that training minimizes is a stand-in. What matters is performance on data the model has
+not seen, measured by a metric that may differ from the loss. Two consequences follow.
+
+First, a **perfectly** optimized training objective can generalize worse than a roughly optimized one.
+Regularization changes the objective on purpose, and early stopping halts before the optimum.
+
+Second, many objectives you care about cannot be optimized with gradients. Accuracy, ranking positions and
+business counts are flat or jumpy in the parameters. We optimize a smooth **surrogate**, such as log loss,
+and then check the real metric, tuning thresholds afterwards if needed.
+
+Choosing hyperparameters is itself an optimization, over an objective (validation performance) that is
+noisy, expensive and has no gradient. Grid search, random search and model-based search treat it as a
+black box.
+
+## Diagnosing training
+
+| Symptom | Likely cause | Try |
+|---|---|---|
+| Loss grows or becomes invalid | Rate too high, bad scaling | Lower rate, normalize inputs |
+| Loss falls very slowly | Rate too low, ill-conditioning | Raise rate, momentum, scaling |
+| Loss oscillates | Rate near the stability limit, small batches | Lower or decay rate |
+| Training falls, validation rises | Overfitting, not an optimizer failure | Regularize, stop early |
+
+## The interview angle
+
+*"Why might gradient descent diverge?"* The step exceeds twice the inverse of the largest curvature, so
+each update overshoots by more than the last; poor scaling raises that curvature.
+
+*"Why is a convex loss convenient?"* No spurious local minima: results are reproducible regardless of
+start, and convergence theory applies. It does not guarantee speed.
+
+## Summary
+
+- Convex problems have no non-global local minima; many useful models are convex, deep ones are not.
+- Gradient descent steps against the gradient; curvature limits the step.
+- The condition number sets how slow the best fixed rate is.
+- Momentum, scaling and adaptive rates address stretched surfaces.
+- Mini-batches trade exact gradients for cheap, noisy ones.
+- Lagrange multipliers price constraints, linking constrained and penalized problems.

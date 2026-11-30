@@ -1,0 +1,215 @@
+---
+moduleId: fnd.math.linear-algebra-ml
+title: Linear Algebra for Machine Learning
+readingMinutes: 26
+updatedAt: "2026-11-30"
+---
+
+## Why does a recommendation system only need twenty numbers per user?
+
+A table of ratings might have a million users and a hundred thousand films. Yet a model that describes
+each user and each film with a few dozen numbers predicts the blanks surprisingly well. The table is
+huge, but its **structure** is small: a limited number of tastes, mixed in different proportions.
+
+This lesson gives that idea precise form. Rank says how many independent patterns a matrix contains,
+eigenvectors find the directions a matrix treats specially, and the singular value decomposition
+orders patterns from most to least important. These tools underlie principal component analysis,
+least squares, embeddings and much of the behaviour of optimization.
+
+## Independence, span and rank
+
+Vectors are **linearly independent** if none can be built from the others: the only way to combine them
+into zero is with all coefficients zero. The **span** is everything their combinations reach. A
+**basis** is an independent set that spans the space, and its size is the **dimension**.
+
+The **rank** of a matrix is the number of independent columns. A remarkable fact is that it equals the
+number of independent rows. A $1000 \times 500$ matrix has rank at most 500.
+
+Rank answers practical questions:
+
+- Is one feature an exact combination of others? Then the feature matrix is **rank deficient**, and
+  regression coefficients are not unique.
+- Could each row be described by a few underlying patterns? Then the matrix is close to **low rank**.
+
+A matrix of rank $r$ can be written as a product of an $m \times r$ and an $r \times n$ matrix. For
+rank 20 this stores about $20 \times (1000 + 500) = 30{,}000$ numbers instead of 500,000. Low rank is
+not the same as sparsity: all entries may be non-zero while the patterns are few.
+
+## Orthogonality and projection
+
+An **orthonormal** set consists of mutually perpendicular unit vectors. If they form the columns of $Q$,
+then $Q^\top Q = I$, and a square $Q$ is a rotation, possibly with a reflection. It preserves lengths
+and angles, and its inverse is simply its transpose, which makes computation stable.
+
+Projection onto a line was $\frac{x^\top y}{y^\top y} y$. Onto a subspace with an orthonormal basis, you
+add the projections onto each basis vector: $\hat y = QQ^\top y$.
+
+### Least squares is a projection
+
+Regression asks for coefficients $\beta$ making $X\beta$ as close as possible to $y$. The set of all
+possible $X\beta$ is the span of the columns of $X$, so the answer is the **projection of $y$ onto the
+column space**. The error must be orthogonal to every column:
+
+$$
+X^\top (y - X\hat\beta) = 0 \quad\Longrightarrow\quad X^\top X \hat\beta = X^\top y.
+$$
+
+These are the **normal equations**. With $x = (1,2,3)$ and $y = (1,2,2)$ plus an intercept column,
+they give $\hat\beta = (2/3, 1/2)$ and residuals $(-1/6, 1/3, -1/6)$, which sum to zero and are
+orthogonal to $x$.
+
+If columns are dependent, $\hat y$ is still unique, since a closest point always exists, but many
+coefficient vectors reach it. A **ridge** penalty picks a small one and makes the problem well behaved.
+In practice software avoids inverting $X^\top X$ and uses QR or SVD factorizations, which lose less
+precision.
+
+## Eigenvectors and eigenvalues
+
+Most vectors change direction when a matrix acts on them. A special few do not:
+
+$$
+Av = \lambda v, \qquad v \neq 0.
+$$
+
+$v$ is an **eigenvector** and $\lambda$ its **eigenvalue**. Along that line the whole matrix behaves like
+multiplication by one number: stretching if $|\lambda| > 1$, shrinking if below 1, flipping if
+negative, erasing if zero.
+
+To find them, solve $\det(A - \lambda I) = 0$. For $\begin{pmatrix}2 & 1\\1 & 2\end{pmatrix}$:
+$(2-\lambda)^2 - 1 = 0$, so $\lambda = 3$ with $v = (1,1)$ and $\lambda = 1$ with $v = (1,-1)$.
+
+<Animation id="eigen-stretch" />
+
+Not every matrix has enough real eigenvectors. A quarter-turn rotation moves every direction, so its
+eigenvalues are complex. A shear has only one eigen-direction.
+
+### Symmetric matrices behave perfectly
+
+A real symmetric matrix always has real eigenvalues and an orthonormal basis of eigenvectors (the
+**spectral theorem**):
+
+$$
+A = Q \Lambda Q^\top.
+$$
+
+Rotate into the eigenbasis, stretch each axis, rotate back. Covariance matrices, Gram matrices and
+Hessians of smooth functions are symmetric, so this covers most cases that matter in machine learning.
+
+A symmetric matrix is **positive semidefinite** when $x^\top A x \ge 0$ always, equivalently when no
+eigenvalue is negative. Covariance matrices are, because $x^\top \Sigma x$ is the variance of the data
+projected on $x$, and variance cannot be negative. A positive definite Hessian means a bowl-shaped,
+locally convex surface.
+
+## The covariance matrix and principal components
+
+Centre the data so each column has mean zero. The sample covariance is
+
+$$
+S = \frac{1}{n-1} X^\top X.
+$$
+
+The variance of the data projected onto a unit direction $u$ is $u^\top S u$. The direction maximizing
+it is the eigenvector with the largest eigenvalue; the next best direction orthogonal to it is the
+second eigenvector, and so on. These are the **principal components**, and each eigenvalue is the
+variance along its component.
+
+For $S = \begin{pmatrix}4 & 2\\2 & 3\end{pmatrix}$ the eigenvalues are about 5.56 and 1.44. The first
+component carries $5.56/7 \approx 79\%$.
+
+Centring is essential. Without it the leading direction tends to point from the origin toward the mean of
+the data, which says nothing about its spread. Scaling matters too: a feature with large units dominates.
+
+## The singular value decomposition
+
+Eigendecomposition needs a square matrix and may fail. The **SVD** works for **every** matrix:
+
+$$
+A = U \Sigma V^\top.
+$$
+
+- $V$ has orthonormal columns $v_i$ in the input space.
+- $\Sigma$ is diagonal with **singular values** $\sigma_1 \ge \sigma_2 \ge \dots \ge 0$.
+- $U$ has orthonormal columns $u_i$ in the output space.
+
+Read right to left: **rotate** ($V^\top$), **stretch** along axes ($\Sigma$), **rotate** ($U$). The unit
+circle becomes an ellipse whose half-axes are $\sigma_i u_i$. In short, $A v_i = \sigma_i u_i$.
+
+<Animation id="svd-decomposition" />
+
+Relation to eigenvalues: $A^\top A = V \Sigma^\top \Sigma V^\top$, so the right singular vectors are
+eigenvectors of $A^\top A$ and $\sigma_i = \sqrt{\lambda_i(A^\top A)}$. Singular values are generally
+**not** the eigenvalues of $A$: for $\begin{pmatrix}3 & 0\\4 & 5\end{pmatrix}$ the eigenvalues are 3 and
+5, while the singular values are $\sqrt{45}$ and $\sqrt5$.
+
+The rank equals the number of non-zero singular values.
+
+## Low-rank approximation
+
+Write $A$ as a sum of rank-one pieces, $A = \sum_i \sigma_i u_i v_i^\top$, largest first. Keeping the
+first $k$ gives $A_k$, and the **Eckart–Young theorem** says no matrix of rank $k$ is closer in the
+spectral or Frobenius norm. The squared Frobenius error is exactly $\sum_{i>k} \sigma_i^2$.
+
+For the matrix above, rank 1 gives $\begin{pmatrix}1.5 & 1.5\\4.5 & 4.5\end{pmatrix}$ with error
+$\sqrt5$.
+
+Applications: compressing images, denoising, **latent semantic analysis** of documents, matrix
+factorization for recommendations (with the twist that missing entries require fitting only the observed
+ones, so a plain SVD does not apply directly), and computing PCA: the right singular vectors of the
+centred data are the principal directions, with variances $\sigma_i^2/(n-1)$.
+
+## Conditioning
+
+The **condition number** $\sigma_{\max}/\sigma_{\min}$ measures how unevenly a matrix stretches. A large
+value means some input directions barely affect the output, so recovering inputs from outputs magnifies
+noise. In regression this is **multicollinearity**: coefficients swing wildly between samples although
+predictions are stable. In optimization the same ratio, applied to curvature, controls how slowly
+gradient descent progresses.
+
+## Variance is not usefulness
+
+PCA ranks directions by how much the inputs vary, without looking at any target. A direction with small
+variance may be the one that separates classes. Treat dimensionality reduction as a modelling choice to
+be validated on held-out performance, not as free compression.
+
+## Reading a model through these tools
+
+A few translations come up repeatedly.
+
+**Embeddings.** Factorizing a user-by-item table into two thin matrices gives every user and every item a
+short vector, and the predicted rating is their dot product. The number of columns is the rank of the
+approximation: too small and different tastes are merged, too large and the model memorizes noise.
+
+**Whitening.** Rotating data into the covariance eigenbasis and dividing each coordinate by the square
+root of its eigenvalue yields uncorrelated features with unit variance. Distances computed afterwards
+account for correlation and scale, which is what the Mahalanobis distance does directly. Directions with
+eigenvalues near zero are dangerous here, because dividing by them magnifies noise.
+
+**Pseudo-inverse.** When a matrix is not invertible, the SVD still gives the best available inverse:
+invert the non-zero singular values and swap the two rotations. Applied to least squares, it returns the
+solution with the smallest norm among all solutions.
+
+**Repeated multiplication.** Applying a matrix many times magnifies the eigen-directions with
+$|\lambda| > 1$ and extinguishes those below 1. The long-run behaviour of a Markov chain and the vanishing
+or exploding signals of deep and recurrent networks both come from this.
+
+## The interview angle
+
+*"What is the intuition behind PCA?"* Find orthogonal directions of greatest variance in centred data;
+these are eigenvectors of the covariance matrix (or right singular vectors of the data matrix); keep a
+few to compress. Mention scaling and that variance is not relevance.
+
+*"What does low rank mean?"* Rows or columns are combinations of a few shared patterns, so the matrix
+factorizes into two thin matrices.
+
+Likely follow-ups:
+
+- *Why prefer SVD to forming the covariance?* Numerical stability.
+- *What if features are collinear?* Rank deficiency; use regularization or drop columns.
+
+## Summary
+
+- Rank counts independent directions; low rank means shared structure.
+- Least squares projects the target onto the column space, leaving an orthogonal residual.
+- Eigenvectors keep their direction; symmetric matrices have orthonormal ones.
+- SVD is rotate, stretch, rotate for any matrix.
+- Truncating the SVD gives the best low-rank approximation, and PCA is that idea applied to centred data.

@@ -1,0 +1,339 @@
+[
+  {
+    "id": "fnd.math.optimization.q01",
+    "moduleId": "fnd.math.optimization",
+    "type": "single",
+    "stem": "What makes a convex objective convenient to minimize?",
+    "options": [
+      {
+        "id": "a",
+        "text": "It always has exactly one minimizer",
+        "isCorrect": false,
+        "explanation": "A convex function can have a whole set of minimizers, or none."
+      },
+      {
+        "id": "b",
+        "text": "Gradient descent converges for every learning rate",
+        "isCorrect": false,
+        "explanation": "Large rates diverge even on a convex bowl."
+      },
+      {
+        "id": "c",
+        "text": "Any local minimum is a global minimum",
+        "isCorrect": true,
+        "explanation": "A method that finds a locally optimal point has found the best value."
+      },
+      {
+        "id": "d",
+        "text": "Its gradient is constant",
+        "isCorrect": false,
+        "explanation": "A constant gradient describes a linear function only."
+      }
+    ],
+    "explanation": "Every local minimum is also a global one.",
+    "difficulty": 1,
+    "tags": [
+      "convexity"
+    ],
+    "estimatedSeconds": 30,
+    "sourceRefs": [
+      "src.d2l",
+      "src.boyd-cvx"
+    ]
+  },
+  {
+    "id": "fnd.math.optimization.q02",
+    "moduleId": "fnd.math.optimization",
+    "type": "single",
+    "stem": "In gradient descent, what does the learning rate control?",
+    "options": [
+      {
+        "id": "a",
+        "text": "The size of the training set",
+        "isCorrect": false,
+        "explanation": "Data size is unrelated to this setting."
+      },
+      {
+        "id": "b",
+        "text": "The number of parameters",
+        "isCorrect": false,
+        "explanation": "That is a property of the model."
+      },
+      {
+        "id": "c",
+        "text": "The size of each step",
+        "isCorrect": true,
+        "explanation": "The update is the gradient multiplied by this factor."
+      },
+      {
+        "id": "d",
+        "text": "The direction of each step",
+        "isCorrect": false,
+        "explanation": "The direction comes from the gradient."
+      }
+    ],
+    "explanation": "The size of each step along the negative gradient.",
+    "difficulty": 1,
+    "tags": [
+      "learning-rate"
+    ],
+    "estimatedSeconds": 20,
+    "sourceRefs": [
+      "src.d2l",
+      "src.boyd-cvx"
+    ]
+  },
+  {
+    "id": "fnd.math.optimization.q03",
+    "moduleId": "fnd.math.optimization",
+    "type": "single",
+    "stem": "Gradient descent on $f(w) = w^2$ starts at $w = 5$ with learning rate $0.25$. What is $w$ after one step?",
+    "options": [
+      {
+        "id": "a",
+        "text": "$7.5$",
+        "isCorrect": false,
+        "explanation": "The step goes against the gradient, not along it."
+      },
+      {
+        "id": "b",
+        "text": "$3.75$",
+        "isCorrect": false,
+        "explanation": "The derivative of w² is 2w, not w."
+      },
+      {
+        "id": "c",
+        "text": "$2.5$",
+        "isCorrect": true,
+        "explanation": "The gradient at 5 is 10, and a quarter of it is 2.5."
+      },
+      {
+        "id": "d",
+        "text": "$4.75$",
+        "isCorrect": false,
+        "explanation": "This subtracts only the learning rate."
+      }
+    ],
+    "explanation": "$w - 0.25 \\cdot 2w = 5 - 2.5 = 2.5$.",
+    "difficulty": 2,
+    "tags": [
+      "update"
+    ],
+    "estimatedSeconds": 45,
+    "sourceRefs": [
+      "src.d2l",
+      "src.boyd-cvx"
+    ]
+  },
+  {
+    "id": "fnd.math.optimization.q04",
+    "moduleId": "fnd.math.optimization",
+    "type": "single",
+    "stem": "For $f(w) = 2w^2$ (curvature 4), which learning rates make gradient descent converge from any start?",
+    "options": [
+      {
+        "id": "a",
+        "text": "$0 < \\eta < 0.5$",
+        "isCorrect": true,
+        "explanation": "The error is multiplied by 1 − 4η, whose size is below 1 exactly in this range."
+      },
+      {
+        "id": "b",
+        "text": "Any positive $\\eta$, since the function is convex",
+        "isCorrect": false,
+        "explanation": "Convexity does not prevent overshooting."
+      },
+      {
+        "id": "c",
+        "text": "$0 < \\eta < 4$",
+        "isCorrect": false,
+        "explanation": "A larger curvature lowers the safe rate."
+      },
+      {
+        "id": "d",
+        "text": "$0 < \\eta < 2$",
+        "isCorrect": false,
+        "explanation": "The limit is 2 divided by the curvature."
+      }
+    ],
+    "explanation": "Stability requires $0 < \\eta < 2/4 = 0.5$.",
+    "difficulty": 3,
+    "tags": [
+      "stability"
+    ],
+    "estimatedSeconds": 60,
+    "sourceRefs": [
+      "src.d2l",
+      "src.boyd-cvx"
+    ]
+  },
+  {
+    "id": "fnd.math.optimization.q05",
+    "moduleId": "fnd.math.optimization",
+    "type": "single",
+    "stem": "A training loss increases every iteration and soon becomes astronomically large. What should you try first?",
+    "options": [
+      {
+        "id": "a",
+        "text": "Train for more iterations",
+        "isCorrect": false,
+        "explanation": "A diverging process gets worse with more steps."
+      },
+      {
+        "id": "b",
+        "text": "Increase the learning rate to escape faster",
+        "isCorrect": false,
+        "explanation": "Larger steps overshoot even more."
+      },
+      {
+        "id": "c",
+        "text": "Add more training data",
+        "isCorrect": false,
+        "explanation": "More data does not fix an unstable update."
+      },
+      {
+        "id": "d",
+        "text": "Reduce the learning rate and check the scale of the inputs",
+        "isCorrect": true,
+        "explanation": "Both change the step relative to the curvature."
+      }
+    ],
+    "explanation": "Divergence typically means steps are too large; lower the learning rate and check feature scales.",
+    "difficulty": 2,
+    "tags": [
+      "debugging"
+    ],
+    "estimatedSeconds": 45,
+    "sourceRefs": [
+      "src.d2l",
+      "src.boyd-cvx"
+    ]
+  },
+  {
+    "id": "fnd.math.optimization.q06",
+    "moduleId": "fnd.math.optimization",
+    "type": "multi",
+    "stem": "Which of these objectives are convex in the parameters?",
+    "options": [
+      {
+        "id": "a",
+        "text": "Log loss of logistic regression",
+        "isCorrect": true,
+        "explanation": "The negative log-likelihood of this model is convex in the weights."
+      },
+      {
+        "id": "b",
+        "text": "The k-means within-cluster sum of squares over centres and assignments",
+        "isCorrect": false,
+        "explanation": "Different initial centres can end in different local solutions."
+      },
+      {
+        "id": "c",
+        "text": "Squared error of a linear regression",
+        "isCorrect": true,
+        "explanation": "A sum of squares of affine functions is convex."
+      },
+      {
+        "id": "d",
+        "text": "Squared error of a network with a hidden layer",
+        "isCorrect": false,
+        "explanation": "Composing weights across layers breaks convexity; swapping hidden units already gives several equivalent minima."
+      }
+    ],
+    "explanation": "Least squares and logistic regression losses are convex; deep networks and k-means are not.",
+    "difficulty": 3,
+    "tags": [
+      "convexity"
+    ],
+    "estimatedSeconds": 75,
+    "sourceRefs": [
+      "src.d2l",
+      "src.boyd-cvx"
+    ]
+  },
+  {
+    "id": "fnd.math.optimization.q07",
+    "moduleId": "fnd.math.optimization",
+    "type": "single",
+    "stem": "At a critical point the curvature is positive along some directions and negative along others. What is it?",
+    "options": [
+      {
+        "id": "a",
+        "text": "A global maximum",
+        "isCorrect": false,
+        "explanation": "The function rises along some directions from here."
+      },
+      {
+        "id": "b",
+        "text": "A local minimum",
+        "isCorrect": false,
+        "explanation": "A minimum cannot have a direction of descent."
+      },
+      {
+        "id": "c",
+        "text": "A saddle point",
+        "isCorrect": true,
+        "explanation": "The function rises one way and falls another, so it is no minimum or maximum."
+      },
+      {
+        "id": "d",
+        "text": "Proof that the function is convex",
+        "isCorrect": false,
+        "explanation": "A convex function has no direction of negative curvature."
+      }
+    ],
+    "explanation": "Mixed curvature defines a saddle point.",
+    "difficulty": 3,
+    "tags": [
+      "saddle"
+    ],
+    "estimatedSeconds": 45,
+    "sourceRefs": [
+      "src.d2l",
+      "src.boyd-cvx"
+    ]
+  },
+  {
+    "id": "fnd.math.optimization.q08",
+    "moduleId": "fnd.math.optimization",
+    "type": "single",
+    "stem": "Two features are measured in very different units, and gradient descent crawls. The best explanation and remedy are which?",
+    "options": [
+      {
+        "id": "a",
+        "text": "Gradient descent cannot work when units differ",
+        "isCorrect": false,
+        "explanation": "It works, only slowly."
+      },
+      {
+        "id": "b",
+        "text": "The problem became non-convex; switch to random search",
+        "isCorrect": false,
+        "explanation": "Rescaling an input does not remove convexity of a linear model's loss."
+      },
+      {
+        "id": "c",
+        "text": "The learning rate must be raised until the slow direction moves quickly",
+        "isCorrect": false,
+        "explanation": "The steep direction would then diverge."
+      },
+      {
+        "id": "d",
+        "text": "The surface is badly conditioned; standardize the features or use a method that adapts step sizes per direction",
+        "isCorrect": true,
+        "explanation": "It lowers the ratio of curvatures, or compensates for it."
+      }
+    ],
+    "explanation": "The loss surface is stretched (high condition number); the steep direction caps the rate and the flat one crawls. Standardizing reshapes it.",
+    "difficulty": 4,
+    "tags": [
+      "conditioning",
+      "scaling"
+    ],
+    "estimatedSeconds": 90,
+    "sourceRefs": [
+      "src.d2l",
+      "src.boyd-cvx"
+    ]
+  }
+]
