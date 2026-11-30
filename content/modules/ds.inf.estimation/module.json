@@ -1,0 +1,240 @@
+{
+  "moduleId": "ds.inf.estimation",
+  "status": "drafted",
+  "definitions": [
+    {
+      "term": "Estimand",
+      "definition": "The fixed, unknown quantity of the population or process that one wants to learn, such as a mean, proportion or slope.",
+      "plain": "The true number you are after.",
+      "related": [
+        "parameter",
+        "target"
+      ]
+    },
+    {
+      "term": "Estimator",
+      "definition": "A rule that computes a guess for the estimand from a sample; because the sample is random, the estimator is a random variable.",
+      "plain": "A recipe that turns data into a guess.",
+      "related": [
+        "estimate",
+        "sampling distribution"
+      ]
+    },
+    {
+      "term": "Bias",
+      "definition": "$\\mathrm{Bias}(\\hat\\theta) = \\mathbb{E}[\\hat\\theta] - \\theta$, the difference between the average of the estimator over repeated samples and the truth.",
+      "plain": "Whether the recipe is off on average.",
+      "related": [
+        "unbiased estimator"
+      ]
+    },
+    {
+      "term": "Standard error",
+      "definition": "The standard deviation of an estimator's sampling distribution, or an estimate of it.",
+      "plain": "How much the guess would wobble from sample to sample.",
+      "related": [
+        "sampling variability"
+      ]
+    },
+    {
+      "term": "Mean squared error",
+      "definition": "$\\mathbb{E}[(\\hat\\theta - \\theta)^2]$, the average squared distance between estimator and truth, equal to variance plus squared bias.",
+      "plain": "The overall typical miss, counting both being off and being jumpy.",
+      "related": [
+        "bias-variance decomposition"
+      ]
+    },
+    {
+      "term": "Consistency",
+      "definition": "An estimator is consistent if it converges in probability to the estimand as the sample size grows without limit.",
+      "plain": "With enough data it homes in on the truth.",
+      "related": [
+        "law of large numbers"
+      ]
+    },
+    {
+      "term": "Efficiency",
+      "definition": "Among estimators of the same quantity, usually unbiased ones, the more efficient has the smaller variance for the same sample size.",
+      "plain": "Squeezes more precision out of the same data.",
+      "related": [
+        "relative efficiency",
+        "Cramer-Rao bound"
+      ]
+    }
+  ],
+  "formulas": [
+    {
+      "name": "Mean squared error decomposition",
+      "latex": "\\mathrm{MSE}(\\hat\\theta) = \\mathrm{Var}(\\hat\\theta) + \\mathrm{Bias}(\\hat\\theta)^2",
+      "symbols": [
+        {
+          "symbol": "\\hat\\theta",
+          "meaning": "the estimator"
+        },
+        {
+          "symbol": "\\mathrm{Var}",
+          "meaning": "variance over repeated samples"
+        }
+      ],
+      "intuition": "Accepting a little bias can lower the total error if it removes more variance."
+    },
+    {
+      "name": "Sample variance with Bessel's correction",
+      "latex": "s^2 = \\frac{1}{n-1}\\sum_{i=1}^{n}(x_i - \\bar x)^2",
+      "symbols": [
+        {
+          "symbol": "\\bar x",
+          "meaning": "sample mean"
+        },
+        {
+          "symbol": "n",
+          "meaning": "sample size"
+        }
+      ],
+      "intuition": "Deviations are measured from the sample mean, which sits closer to the data than the true mean does, so dividing by n would underestimate the spread."
+    },
+    {
+      "name": "Standard error of the mean",
+      "latex": "\\mathrm{SE}(\\bar X) = \\frac{\\sigma}{\\sqrt{n}}",
+      "symbols": [
+        {
+          "symbol": "\\sigma",
+          "meaning": "population standard deviation"
+        },
+        {
+          "symbol": "n",
+          "meaning": "number of independent observations"
+        }
+      ],
+      "intuition": "Precision improves with the square root of the sample size."
+    }
+  ],
+  "comparisons": [
+    {
+      "title": "Ways to judge an estimator",
+      "dimensions": [
+        "Question it answers",
+        "What it describes"
+      ],
+      "items": [
+        {
+          "name": "Bias",
+          "values": [
+            "Is it right on average?",
+            "Behaviour at a fixed sample size"
+          ]
+        },
+        {
+          "name": "Variance",
+          "values": [
+            "How much does it jump between samples?",
+            "Behaviour at a fixed sample size"
+          ]
+        },
+        {
+          "name": "MSE",
+          "values": [
+            "How large is the typical squared miss?",
+            "Behaviour at a fixed sample size"
+          ]
+        },
+        {
+          "name": "Consistency",
+          "values": [
+            "Does it reach the truth with unlimited data?",
+            "Behaviour as the sample size grows"
+          ]
+        }
+      ],
+      "verdict": "Compare estimators by MSE at the sample sizes you will actually have, and require consistency as a minimum. Unbiasedness alone is neither necessary nor sufficient."
+    }
+  ],
+  "workedExamples": [
+    {
+      "title": "Dividing by n or by n minus 1",
+      "problem": "For the sample 2, 4, 4, 4, 5, 5, 7, 9, compute both variance estimates. For normally distributed data, compare their mean squared errors with dividing by n + 1.",
+      "solution": "The mean is 5 and the squared deviations are 9, 1, 1, 1, 0, 0, 4, 16, which sum to 32.\n\n- Divide by $n = 8$: **4.00**\n- Divide by $n - 1 = 7$: **4.57**\n\nFor normal data the sum of squares $SS$ satisfies $SS/\\sigma^2 \\sim \\chi^2_{n-1}$. For the estimator $c \\cdot SS$, $\\mathrm{MSE}/\\sigma^4 = 2(n-1)c^2 + \\big(c(n-1) - 1\\big)^2$:\n\n| Divisor | Bias | MSE / σ⁴ |\n|---|---|---|\n| n − 1 = 7 | none | 0.286 |\n| n = 8 | downward | 0.234 |\n| n + 1 = 9 | more downward | 0.222 |\n\nThe unbiased version has the **largest** error of the three. Which to use depends on whether unbiasedness (for example when averaging many variance estimates) or small error matters."
+    },
+    {
+      "title": "A biased estimator that wins",
+      "problem": "Observations have true mean 2 and variance 16. With n = 4, compare the sample mean with half the sample mean by MSE.",
+      "solution": "$\\mathrm{Var}(\\bar X) = 16/4 = 4$, and $\\bar X$ is unbiased, so its MSE is **4**.\n\nFor $c\\bar X$: $\\mathrm{MSE} = c^2 \\cdot 4 + (c - 1)^2 \\cdot 2^2$. At $c = 0.5$: $1 + 1 = $ **2**, half the error.\n\nThe best multiplier here is $\\mu^2/(\\mu^2 + \\sigma^2/n) = 4/8 = 0.5$, but it depends on the unknown mean. Practical shrinkage estimators (ridge, hierarchical models) learn how much to shrink from the data."
+    }
+  ],
+  "pitfalls": [
+    {
+      "title": "Saying one estimate is biased",
+      "explanation": "Bias is a property of the estimator over repeated samples, not of the single number you computed. One estimate has an unknown error.",
+      "interviewerSignal": "Precision of language about randomness."
+    },
+    {
+      "title": "Believing unbiased means accurate",
+      "explanation": "An unbiased estimator can have enormous variance and miss badly on every sample.",
+      "interviewerSignal": "Knows the MSE decomposition."
+    },
+    {
+      "title": "Thinking a large sample fixes bias from how data was collected",
+      "explanation": "A convenience sample gets more precise about the wrong population as it grows.",
+      "interviewerSignal": "Separates sampling error from systematic error."
+    },
+    {
+      "title": "Using the standard error formula on dependent observations",
+      "explanation": "Repeated rows from one user carry less information than independent ones, so the usual formula understates uncertainty.",
+      "interviewerSignal": "Thinks about the unit of observation."
+    }
+  ],
+  "animations": [
+    {
+      "id": "estimator-darts",
+      "title": "Darts at a hidden target",
+      "teaches": "An estimator has a spread of outcomes; bias shifts the cloud, variance widens it, and their squares add to the mean squared error.",
+      "controls": [
+        "Slider: bias",
+        "Slider: spread",
+        "Slider: sample size",
+        "Button: throw another set of estimates"
+      ],
+      "frames": [
+        "A target marks the true value; each dot is the estimate from one new sample.",
+        "Adding bias moves the whole cloud off center.",
+        "Adding spread scatters it.",
+        "Increasing the sample size tightens the cloud but leaves the bias where it is.",
+        "A readout splits the mean squared error into variance and squared bias."
+      ],
+      "takeaway": "Total error is spread squared plus offset squared.",
+      "reducedMotion": "Four targets showing low and high bias crossed with low and high variance, each with its MSE."
+    }
+  ],
+  "furtherReading": [
+    {
+      "title": "MIT 18.05: point estimation and confidence intervals",
+      "url": "https://ocw.mit.edu/courses/18-05-introduction-to-probability-and-statistics-spring-2022/",
+      "sourceId": "src.mit-ocw-18-05"
+    },
+    {
+      "title": "OpenIntro Statistics, ch. 5: Foundations for inference",
+      "url": "https://www.openintro.org/book/os/",
+      "sourceId": "src.openintro-stats"
+    },
+    {
+      "title": "The Elements of Statistical Learning, ch. 7.3: bias and variance",
+      "url": "https://hastie.su.domains/ElemStatLearn/",
+      "sourceId": "src.esl"
+    }
+  ],
+  "versionNotes": [],
+  "needsReview": [
+    {
+      "claim": "Efficiency, the Cramer-Rao bound remarks and the normal-theory MSE of variance estimators",
+      "reason": "Derived or from established knowledge; the cited chapters were not re-read for this batch",
+      "raisedAt": "2026-11-30"
+    }
+  ],
+  "sources": [
+    "src.mit-ocw-18-05",
+    "src.openintro-stats",
+    "src.nist-handbook",
+    "src.esl"
+  ],
+  "lastReviewedAt": "2026-11-30"
+}

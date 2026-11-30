@@ -1,0 +1,189 @@
+---
+moduleId: ds.inf.estimation
+title: "Estimators: Bias, Variance and Consistency"
+readingMinutes: 18
+updatedAt: "2026-11-30"
+---
+
+## Why divide by n minus 1?
+
+Ask a spreadsheet for the variance of some numbers and it offers two answers. One divides by the
+number of values, the other by one less. Interviewers love the question because a good answer needs the
+idea underneath all of statistics: your number came from **a random sample**, so the recipe that
+produced it has behavior of its own.
+
+This module gives you the vocabulary for judging recipes: **bias**, **variance**, **mean squared
+error**, **consistency** and **efficiency**.
+
+## Estimand, estimator, estimate
+
+Three words keep the thinking straight.
+
+- The **estimand** is the fixed unknown you care about: the average order value of all customers, the
+  true conversion rate of a page.
+- The **estimator** is the rule you apply to data: take the sample mean, the median, a trimmed mean.
+- The **estimate** is the number the rule produced this time.
+
+Because the sample is random, the estimator is a random variable. Imagine repeating the whole data
+collection many times. Each repetition yields an estimate, and the collection of estimates forms the
+**sampling distribution**. Every property below is a statement about that distribution. You usually see
+only one draw from it, which is why the properties of the recipe are all you have to judge the number by.
+
+<Animation id="estimator-darts" />
+
+## Bias: right on average?
+
+$$
+\mathrm{Bias}(\hat\theta) = \mathbb{E}[\hat\theta] - \theta
+$$
+
+An estimator is **unbiased** if this is zero. The sample mean of independent draws is unbiased for the
+population mean: some samples land high, some low, and the average over all of them is the truth.
+
+Two kinds of bias deserve separate names. **Mathematical bias** comes from the formula, such as the
+variance divided by $n$. It usually shrinks as the sample grows. **Selection or measurement bias** comes
+from how the data was gathered: surveying only users who still have the app installed, or a sensor that
+reads two degrees high. No amount of extra data from the same process removes it. A million biased
+responses give a very precise wrong answer.
+
+## Variance and standard error: how jumpy?
+
+The **variance** of an estimator measures how much the estimate would change from one sample to the
+next. Its square root is the **standard error**. For the mean of $n$ independent observations with
+standard deviation $\sigma$,
+
+$$
+\mathrm{SE}(\bar X) = \frac{\sigma}{\sqrt{n}} .
+$$
+
+The square root matters in practice: to halve the uncertainty you need four times the data. It also
+rests on **independence**. If 1,000 rows come from 20 users who each behave consistently, the effective
+information is much closer to 20 users than to 1,000 rows, and the formula flatters you.
+
+Do not confuse the two spreads. The standard deviation $\sigma$ describes how individuals differ and does
+not shrink with more data. The standard error describes how uncertain the summary is, and it does.
+
+## Mean squared error: the whole miss
+
+Neither property alone says how close you are likely to be. **Mean squared error** does:
+
+$$
+\mathrm{MSE}(\hat\theta) = \mathbb{E}\big[(\hat\theta - \theta)^2\big] = \mathrm{Var}(\hat\theta) + \mathrm{Bias}(\hat\theta)^2 .
+$$
+
+To see why, add and subtract $\mathbb{E}[\hat\theta]$ inside the square and expand. The cross term
+averages to zero, leaving the spread around the estimator's own mean plus the squared distance from that
+mean to the truth. This is the same decomposition that governs model error in machine learning.
+
+### Is an unbiased estimator always better?
+
+No. Suppose the true mean is 2, observations have variance 16 and you have 4 of them. The sample mean is
+unbiased with MSE 4. Reporting **half** the sample mean is biased toward zero, yet its MSE is 2. The
+squared bias costs 1 and the variance falls from 4 to 1.
+
+The catch is that the best amount of shrinking depends on the unknown truth. Good shrinkage methods
+estimate it from data, often by borrowing strength across many related quantities. Ridge regression,
+smoothed target encodings and hierarchical Bayesian models are all versions of this idea. When you
+estimate conversion rates for 500 small stores, pulling each toward the overall rate usually beats
+taking each store's raw rate.
+
+Unbiasedness still has its place. If you will add many estimates together, for example daily figures
+summed into a yearly one, biases accumulate in one direction while random errors partly cancel. A small
+bias that is harmless in one estimate can dominate the total.
+
+## Bessel's correction
+
+The population variance is the average squared distance from the **true** mean. You do not know that
+mean, so you measure distances from the **sample** mean. But the sample mean is, by construction, the
+point that makes the sum of squared distances to the data as small as possible. Distances to it are
+systematically smaller than distances to the truth, and dividing their sum by $n$ underestimates the
+variance.
+
+The exact shortfall has a clean form:
+
+$$
+\mathbb{E}\Big[\sum (x_i - \bar x)^2\Big] = (n-1)\,\sigma^2 .
+$$
+
+So dividing by $n-1$ gives an unbiased estimator of the variance. One way to remember the count: after
+fixing the sample mean, only $n-1$ deviations can vary freely, because all $n$ must sum to zero. They are
+the **degrees of freedom**.
+
+Three cautions turn this from a recited fact into understanding.
+
+1. Unbiased for the variance does **not** mean its square root is unbiased for the standard deviation.
+   Taking a square root bends the average downward.
+2. For normal data, dividing by $n$ or even $n+1$ gives a **smaller MSE** than dividing by $n-1$, as the
+   first worked example computes. Unbiasedness is a choice, not a law.
+3. For large $n$ the difference is negligible. It matters in small samples and when you pool many small
+   groups.
+
+## Consistency and efficiency
+
+An estimator is **consistent** if it gets arbitrarily close to the truth, with probability approaching
+one, as the sample grows. If both bias and variance go to zero, consistency follows. Consistency is a
+minimum requirement: an estimator that stays wrong with unlimited data is estimating something else.
+
+Unbiasedness and consistency are different. Using only the first observation to estimate the mean is
+unbiased and never improves, so it is inconsistent. The variance divided by $n$ is biased and
+consistent.
+
+**Efficiency** compares precision. For normal data the sample mean has a smaller variance than the
+sample median; the median needs roughly one and a half times as many observations to match it. For
+heavy-tailed data the ranking can reverse dramatically, because a few extreme values destabilize the
+mean. Under regularity conditions there is a floor on the variance of any unbiased estimator, the
+Cramér-Rao bound, and maximum likelihood estimators approach it in large samples.
+
+## Choosing an estimator in practice
+
+Ask these in order.
+
+1. **What exactly is the estimand?** Mean, median or a trimmed mean answer different questions for
+   skewed data. Finance may need the mean because totals matter; "the typical user" suggests the median.
+2. **How was the data produced?** Check coverage, non-response, logging gaps and dependence first. These
+   problems dwarf formula-level subtleties.
+3. **How much data per quantity?** With little data per group, consider shrinkage.
+4. **How heavy are the tails?** Robust estimators trade a little efficiency for a lot of stability.
+5. **Can you quantify uncertainty?** Report a standard error or interval, using resampling if no formula
+   exists.
+
+## A worked way of thinking
+
+Suppose a team wants the average delivery time for a new city and has twelve completed orders, two of
+them extremely late because of a road closure. A good answer works through the list rather than reaching
+for a formula. The estimand might be the mean under normal conditions, in which case the closure days
+need a written rule. The twelve orders come from the first week, so they may not represent later demand.
+Twelve observations give a wide standard error, so an estimate borrowed partly from similar cities could
+be better than the raw average. Finally, the report should state the number, its uncertainty and the
+assumptions, so that the next person knows what would change it.
+
+<Callout type="tip" title="A quick sanity tool">
+When you are unsure how an estimator behaves, simulate: draw many samples from a plausible population,
+apply the rule to each and look at the center and spread of the results.
+</Callout>
+
+Writing those choices down takes five minutes and prevents most later arguments about whose number is
+right.
+
+## The interview angle
+
+*"Why divide by n − 1?"* Deviations are taken from the sample mean, which is closer to the data than the
+true mean, so the sum of squares is too small on average by a factor of $(n-1)/n$. Dividing by $n-1$
+removes the bias. Add that the standard deviation is still slightly biased and that MSE can prefer a
+different divisor.
+
+*"Is an unbiased estimator always better?"* Give the MSE decomposition and a shrinkage example.
+
+Likely follow-ups:
+
+- *Unbiased but inconsistent?* Use only one observation.
+- *What does a larger sample fix?* Variance, not selection bias.
+- *Mean or median?* It depends on the estimand and the tails.
+
+## Summary
+
+- An estimator is random; judge it by its sampling distribution.
+- Bias is the average error, variance the instability, MSE their combination.
+- Bessel's correction compensates for measuring spread around the sample mean.
+- Consistency means converging to the truth; efficiency means doing so with less data.
+- Biased estimators can be better, and design bias cannot be cured by size.

@@ -1,0 +1,180 @@
+---
+moduleId: ds.inf.tests-catalog
+title: Choosing a Statistical Test
+readingMinutes: 22
+updatedAt: "2026-11-30"
+---
+
+## The question comes first
+
+"Which test should I use?" is usually asked too late, after the data has been collected and someone
+wants a p-value. A good answer starts earlier: **what exactly is being compared, how were the units
+assigned, and which summary of the outcome matters?** Answer those and the test is nearly determined.
+
+This module is a map of the common tests, what each assumes and what to report alongside it.
+
+## Four questions that choose the test
+
+1. **What type is the outcome?** Numeric, ordinal, binary or categorical, or a count.
+2. **How many groups?** One compared with a reference value, two, or more.
+3. **Are the observations paired?** The same unit measured twice, or matched pairs, versus separate units.
+4. **How much data, and how strange is it?** Small samples, heavy tails, ties and rare categories narrow
+   the choice.
+
+<Animation id="test-chooser-tree" />
+
+## Comparing means
+
+### One sample
+
+Compare a sample mean with a reference value using a one-sample **t-test**. The **z-test** applies when
+the population standard deviation is known, which is rare; with large samples the two are practically
+identical.
+
+### Two independent groups
+
+**Student's t-test** assumes both groups have the same variance and pools it. **Welch's t-test** does not
+assume this: it estimates each variance separately and adjusts the degrees of freedom downward. When
+variances and group sizes both differ, Student's test can be badly miscalibrated, while Welch loses very
+little when variances happen to be equal. That makes Welch a good default. Check your library: SciPy's
+`ttest_ind` assumes equal variances unless you set otherwise.
+
+The t-test does not require normal data in large samples, because the central limit theorem makes the
+mean approximately normal. It does require **independent observations**, and with severe skew or rare
+huge values the approximation can need very large samples.
+
+### Paired data
+
+When each unit gives two measurements, analyze the **differences** with a one-sample t-test. This removes
+variation between units, which is often most of the noise.
+
+<Animation id="paired-vs-unpaired" />
+
+The third worked example shows a statistic of 4.8 when paired and 1.2 when the same numbers are treated
+as separate groups. Pairing helps when the two measurements are positively correlated; if they are not,
+you lose degrees of freedom for little gain. The decision must follow the design, not the result.
+
+### Three or more groups
+
+**One-way ANOVA** tests whether all group means are equal by comparing variation between group means with
+variation within groups. A significant result says that *some* means differ, not which. Follow up with
+comparisons that control the number of tests, such as Tukey's method for all pairs or Bonferroni for a
+short list chosen in advance. Running many ordinary t-tests instead inflates false positives. Welch's
+version of ANOVA handles unequal variances. Factorial ANOVA, or equivalently a regression with
+interaction terms, handles two or more factors.
+
+## Comparing proportions and categories
+
+For a binary outcome in two groups, the **two-proportion z-test** and the **chi-square test** of the 2×2
+table are the same test: the chi-square statistic equals $z^2$ when no continuity correction is applied.
+Some software applies Yates' correction by default for one degree of freedom, which makes p-values a
+little larger.
+
+The chi-square approximation needs adequate expected counts; a common guide is at least 5 per cell. With
+small counts use **Fisher's exact test**, which computes probabilities from the table's margins, or a
+permutation test. For larger tables, chi-square tests independence between two categorical variables. For
+paired binary data, such as the same users answering yes or no before and after, use **McNemar's test**,
+which looks only at the people who changed.
+
+"Which test for conversion rates?" Two-proportion z or chi-square when counts are large; Fisher when
+they are tiny; and always report the absolute and relative difference with an interval.
+
+## Rank-based tests
+
+When the outcome is ordinal, heavily skewed with small samples, or full of outliers, tests on ranks help.
+
+- **Mann-Whitney U** compares two independent groups. Its null hypothesis is that the two distributions
+  are the same. It is sensitive to one group tending to give larger values. It is **not** a test of
+  medians unless you additionally assume the distributions differ only by a shift.
+- **Wilcoxon signed-rank** is the paired counterpart, working on the ranks of the differences and
+  assuming they are roughly symmetric.
+- **Kruskal-Wallis** extends the idea to several groups.
+
+Ranks change the question. If the business cares about total revenue, a rank test that ignores how large
+the large values are may answer the wrong thing; consider a bootstrap interval for the mean instead.
+
+## Comparing whole distributions
+
+The **Kolmogorov-Smirnov** statistic is the largest gap between two cumulative distribution functions
+(or between a sample and a reference). It applies to continuous distributions, is more sensitive in the
+middle than in the tails, and its one-sample version needs the reference to be fully specified in
+advance: if you estimate its parameters from the same data, the standard critical values no longer apply.
+
+## Permutation tests
+
+If units were randomly assigned, shuffling the group labels shows what differences chance alone would
+produce. The test works for almost any statistic, including medians and ratios, and needs only that the
+labels are exchangeable under the null. Shuffle at the level of the randomization unit, and flip signs or
+swap within pairs for paired designs.
+
+## Effect sizes and intervals
+
+A p-value mixes the size of an effect with the amount of data. Always report:
+
+| Comparison | Effect size |
+|---|---|
+| Two means | Difference in units; Cohen's d when units are unfamiliar |
+| Two proportions | Absolute difference, relative lift, risk or odds ratio |
+| Several means | Share of variance explained, plus the largest differences |
+| Association between categories | Cramér's V, or the table of differences |
+| Rank tests | Probability that a value from one group exceeds one from the other |
+
+Give a confidence interval for the effect. "No significant difference" with a wide interval means the
+data cannot tell, not that there is no difference.
+
+## Assumption checks that matter
+
+In order of damage when violated: **independence** (cluster-correct or aggregate to the randomization
+unit), **correct pairing**, **sensible variance handling**, and only then distributional shape. Testing for
+normality first and then choosing a test based on the result changes the error rates and is rarely
+worthwhile; choose from the design and the shape you expect, and use resampling if in doubt.
+
+## A worked decision
+
+A product manager asks whether a new onboarding flow changes how many days pass before a user's first
+purchase. Walk through the questions aloud.
+
+The outcome is numeric, but many users never purchase, so "days to purchase" is undefined for them. That
+matters more than the choice of test. Options include comparing the share who purchase within fourteen
+days (a proportion), or using a time-to-event method that handles those who have not purchased yet.
+Comparing mean days among purchasers only would be misleading, because the new flow may change who
+purchases at all.
+
+Users were randomly assigned, so the groups are independent and the unit of analysis is the user. With
+thousands of users per group and a binary outcome, a two-proportion test is appropriate. The report
+states both rates, the absolute difference with a confidence interval, and the decision rule agreed
+beforehand. If the team also wants a secondary view of speed, that analysis is labeled secondary and
+interpreted with the extra number of comparisons in mind.
+
+## Planning before testing
+
+The test is only as good as the design behind it. Before data arrives, write down the primary outcome,
+the comparison, the test, the direction (two-sided unless there is a strong reason), the significance
+level and the sample size needed to detect the smallest effect worth acting on. This record protects
+against the most common abuse of testing, which is trying several outcomes, subsets and methods and
+reporting whichever crosses the line.
+
+## Reporting a result
+
+A complete sentence reads like this: "Completion rose from 40.0% to 41.3%, a difference of 1.3 points
+(95% interval 0.7 to 1.9), two-proportion z-test, p below 0.001, 48,000 users per group." It carries the
+estimate, its uncertainty, the method and the sample size. A reader can judge whether 0.7 points, the
+low end, would still be worth having. A bare "p below 0.05" answers none of that.
+
+State the assumptions you relied on and any you checked. If independence is doubtful, say so and show
+the clustered analysis next to the naive one. If a result is surprising, replicate it before building a
+roadmap on it.
+
+## The interview angle
+
+State the four questions, name the test, mention one assumption and the effect size. For "Welch versus
+Student": different variance assumptions, Welch as default. For "paired versus unpaired": follows the
+design; pairing removes between-unit noise.
+
+## Summary
+
+- Outcome type, number of groups, pairing and sample size choose the test.
+- Welch handles unequal variances; paired data are analyzed through differences.
+- Chi-square and two-proportion z are equivalent for 2×2 tables; Fisher handles small counts.
+- Rank tests answer a question about distributions, not necessarily medians or means.
+- Report effect sizes with intervals, and protect independence above all.

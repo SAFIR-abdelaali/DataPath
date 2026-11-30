@@ -1,0 +1,351 @@
+[
+  {
+    "id": "ds.inf.likelihood-mle-map.q01",
+    "moduleId": "ds.inf.likelihood-mle-map",
+    "type": "single",
+    "stem": "What is a **likelihood function**?",
+    "options": [
+      {
+        "id": "a",
+        "text": "The probability of future data given the past",
+        "isCorrect": false,
+        "explanation": "That is a predictive distribution."
+      },
+      {
+        "id": "b",
+        "text": "The probability of the observed data viewed as a function of the parameter",
+        "isCorrect": true,
+        "explanation": "The data are held fixed while candidate parameter values are compared."
+      },
+      {
+        "id": "c",
+        "text": "The share of times an estimator is correct",
+        "isCorrect": false,
+        "explanation": "Likelihood is not a success rate."
+      },
+      {
+        "id": "d",
+        "text": "The probability that each parameter value is true",
+        "isCorrect": false,
+        "explanation": "That requires a prior and is the posterior."
+      }
+    ],
+    "explanation": "L(θ) = p(data | θ), read as a function of θ.",
+    "difficulty": 1,
+    "tags": [
+      "likelihood",
+      "definitions"
+    ],
+    "estimatedSeconds": 30,
+    "sourceRefs": [
+      "src.mit-ocw-18-05",
+      "src.d2l"
+    ]
+  },
+  {
+    "id": "ds.inf.likelihood-mle-map.q02",
+    "moduleId": "ds.inf.likelihood-mle-map",
+    "type": "single",
+    "stem": "A coin shows 18 heads in 24 tosses. What is the maximum likelihood estimate of the probability of heads?",
+    "options": [
+      {
+        "id": "a",
+        "text": "0.73",
+        "isCorrect": false,
+        "explanation": "This adds one pseudo-head and one pseudo-tail, which is a smoothed estimate rather than the maximum likelihood one."
+      },
+      {
+        "id": "b",
+        "text": "3.00",
+        "isCorrect": false,
+        "explanation": "This is the ratio of heads to tails, not a probability."
+      },
+      {
+        "id": "c",
+        "text": "0.50",
+        "isCorrect": false,
+        "explanation": "Fairness is a prior belief, which maximum likelihood does not use."
+      },
+      {
+        "id": "d",
+        "text": "0.75",
+        "isCorrect": true,
+        "explanation": "The likelihood p^18 (1−p)^6 peaks at the observed share, 18/24."
+      }
+    ],
+    "explanation": "The MLE of a Bernoulli probability is the sample proportion.",
+    "difficulty": 2,
+    "tags": [
+      "mle",
+      "coin"
+    ],
+    "estimatedSeconds": 45,
+    "sourceRefs": [
+      "src.mit-ocw-18-05",
+      "src.d2l"
+    ]
+  },
+  {
+    "id": "ds.inf.likelihood-mle-map.q03",
+    "moduleId": "ds.inf.likelihood-mle-map",
+    "type": "single",
+    "stem": "With a Beta(3, 3) prior and 4 heads in 4 tosses, what is the MAP estimate?",
+    "options": [
+      {
+        "id": "a",
+        "text": "0.70",
+        "isCorrect": false,
+        "explanation": "This is the posterior mean, 7/10, rather than the mode."
+      },
+      {
+        "id": "b",
+        "text": "1.00",
+        "isCorrect": false,
+        "explanation": "That is the maximum likelihood estimate, ignoring the prior."
+      },
+      {
+        "id": "c",
+        "text": "0.50",
+        "isCorrect": false,
+        "explanation": "The data move the estimate well away from the prior center."
+      },
+      {
+        "id": "d",
+        "text": "0.75",
+        "isCorrect": true,
+        "explanation": "(4 + 3 − 1) / (4 + 3 + 3 − 2) equals 6/8."
+      }
+    ],
+    "explanation": "MAP = (h + a − 1) / (n + a + b − 2).",
+    "difficulty": 2,
+    "tags": [
+      "map",
+      "beta-prior"
+    ],
+    "estimatedSeconds": 60,
+    "sourceRefs": [
+      "src.mit-ocw-18-05",
+      "src.d2l"
+    ]
+  },
+  {
+    "id": "ds.inf.likelihood-mle-map.q04",
+    "moduleId": "ds.inf.likelihood-mle-map",
+    "type": "single",
+    "stem": "Why does least squares coincide with maximum likelihood under a common regression assumption?",
+    "options": [
+      {
+        "id": "a",
+        "text": "Least squares assumes the features are Gaussian",
+        "isCorrect": false,
+        "explanation": "The assumption concerns the noise around the prediction, not the features."
+      },
+      {
+        "id": "b",
+        "text": "With independent Gaussian noise of constant variance, the negative log-likelihood is the sum of squared errors up to constants",
+        "isCorrect": true,
+        "explanation": "Only the squared-error term depends on the predictions."
+      },
+      {
+        "id": "c",
+        "text": "The two coincide only when the sample is infinite",
+        "isCorrect": false,
+        "explanation": "The equivalence holds for any sample size under the assumption."
+      },
+      {
+        "id": "d",
+        "text": "Squared error is the likelihood for any noise distribution",
+        "isCorrect": false,
+        "explanation": "Other noise models give other losses, for example absolute error under Laplace noise."
+      }
+    ],
+    "explanation": "A loss function often encodes a noise model.",
+    "difficulty": 3,
+    "tags": [
+      "loss",
+      "gaussian"
+    ],
+    "estimatedSeconds": 75,
+    "sourceRefs": [
+      "src.mit-ocw-18-05",
+      "src.d2l"
+    ]
+  },
+  {
+    "id": "ds.inf.likelihood-mle-map.q05",
+    "moduleId": "ds.inf.likelihood-mle-map",
+    "type": "multi",
+    "stem": "Which statements linking priors and penalties are correct? Select all that apply.",
+    "options": [
+      {
+        "id": "a",
+        "text": "With a flat prior, the MAP estimate equals the maximum likelihood estimate where the prior is constant",
+        "isCorrect": true,
+        "explanation": "Adding a constant does not move the maximum."
+      },
+      {
+        "id": "b",
+        "text": "A zero-centered Gaussian prior on coefficients leads to a squared (ridge) penalty",
+        "isCorrect": true,
+        "explanation": "The log of a Gaussian density is a negative sum of squares."
+      },
+      {
+        "id": "c",
+        "text": "MAP always gives the posterior mean",
+        "isCorrect": false,
+        "explanation": "MAP is the mode, which differs from the mean for skewed posteriors."
+      },
+      {
+        "id": "d",
+        "text": "A Laplace prior leads to an absolute-value (lasso) penalty",
+        "isCorrect": true,
+        "explanation": "Its log density is proportional to minus the absolute value."
+      },
+      {
+        "id": "e",
+        "text": "A wider prior corresponds to a stronger penalty",
+        "isCorrect": false,
+        "explanation": "A wider prior expresses less commitment to small values, so the penalty is weaker."
+      }
+    ],
+    "explanation": "Regularization can be read as a prior on parameters.",
+    "difficulty": 3,
+    "tags": [
+      "map",
+      "regularization"
+    ],
+    "estimatedSeconds": 90,
+    "sourceRefs": [
+      "src.esl",
+      "src.d2l"
+    ]
+  },
+  {
+    "id": "ds.inf.likelihood-mle-map.q06",
+    "moduleId": "ds.inf.likelihood-mle-map",
+    "type": "single",
+    "stem": "Why is the **log**-likelihood normally maximized instead of the likelihood?",
+    "options": [
+      {
+        "id": "a",
+        "text": "Likelihoods can be negative and logs fix that",
+        "isCorrect": false,
+        "explanation": "Likelihoods are never negative."
+      },
+      {
+        "id": "b",
+        "text": "The log makes the model linear",
+        "isCorrect": false,
+        "explanation": "The model is unchanged; only the objective is rescaled."
+      },
+      {
+        "id": "c",
+        "text": "It has the same maximizer, turns products into sums and avoids numerical underflow",
+        "isCorrect": true,
+        "explanation": "The logarithm is increasing, so the location of the peak does not move."
+      },
+      {
+        "id": "d",
+        "text": "It changes the estimate to a better one",
+        "isCorrect": false,
+        "explanation": "A monotone transformation cannot change the maximizer."
+      }
+    ],
+    "explanation": "Logs are a computational and analytical convenience.",
+    "difficulty": 3,
+    "tags": [
+      "log-likelihood"
+    ],
+    "estimatedSeconds": 90,
+    "sourceRefs": [
+      "src.mit-ocw-18-05",
+      "src.d2l"
+    ]
+  },
+  {
+    "id": "ds.inf.likelihood-mle-map.q07",
+    "moduleId": "ds.inf.likelihood-mle-map",
+    "type": "single",
+    "stem": "A new ad has 0 clicks in 12 impressions and the pipeline estimates its click rate by maximum likelihood, then ranks ads by expected revenue. What is the problem and a sound fix?",
+    "options": [
+      {
+        "id": "a",
+        "text": "Remove all new ads from ranking forever",
+        "isCorrect": false,
+        "explanation": "This guarantees nothing is ever learned about them."
+      },
+      {
+        "id": "b",
+        "text": "The estimate is exactly zero, which treats the ad as impossible to click; use a prior or smoothing informed by similar ads",
+        "isCorrect": true,
+        "explanation": "A weak prior keeps the estimate positive and lets data move it."
+      },
+      {
+        "id": "c",
+        "text": "Maximum likelihood is undefined for zero clicks",
+        "isCorrect": false,
+        "explanation": "It is defined; it equals zero, which is the difficulty."
+      },
+      {
+        "id": "d",
+        "text": "The estimate is too high and should be halved",
+        "isCorrect": false,
+        "explanation": "Zero cannot be too high."
+      }
+    ],
+    "explanation": "Boundary estimates from sparse data call for regularization.",
+    "difficulty": 4,
+    "tags": [
+      "small-sample",
+      "boundary"
+    ],
+    "estimatedSeconds": 90,
+    "sourceRefs": [
+      "src.mit-ocw-18-05",
+      "src.d2l"
+    ]
+  },
+  {
+    "id": "ds.inf.likelihood-mle-map.q08",
+    "moduleId": "ds.inf.likelihood-mle-map",
+    "type": "single",
+    "stem": "A demand model fitted by Gaussian maximum likelihood is dominated by a few days of extreme demand. Which is the most principled response?",
+    "options": [
+      {
+        "id": "a",
+        "text": "Reconsider the noise model, for example heavier tails or a count distribution, check what the extreme days represent, and compare fits on held-out data",
+        "isCorrect": true,
+        "explanation": "The loss follows from the noise assumption, so the assumption is what to examine."
+      },
+      {
+        "id": "b",
+        "text": "Add a very strong prior on all coefficients",
+        "isCorrect": false,
+        "explanation": "Shrinkage does not address a mismatched error distribution."
+      },
+      {
+        "id": "c",
+        "text": "Keep the model because maximum likelihood is always optimal",
+        "isCorrect": false,
+        "explanation": "Its optimality assumes a correctly specified model."
+      },
+      {
+        "id": "d",
+        "text": "Delete days until the residuals look Gaussian",
+        "isCorrect": false,
+        "explanation": "Removing real events fits the data to the model."
+      }
+    ],
+    "explanation": "Maximum likelihood is only as good as the probability model.",
+    "difficulty": 5,
+    "tags": [
+      "judgment",
+      "model-misspecification"
+    ],
+    "estimatedSeconds": 150,
+    "sourceRefs": [
+      "src.d2l",
+      "src.islp"
+    ]
+  }
+]

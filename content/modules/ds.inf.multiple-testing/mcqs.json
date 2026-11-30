@@ -1,0 +1,349 @@
+[
+  {
+    "id": "ds.inf.multiple-testing.q01",
+    "moduleId": "ds.inf.multiple-testing",
+    "type": "single",
+    "stem": "What is the **family-wise error rate**?",
+    "options": [
+      {
+        "id": "a",
+        "text": "The average share of rejections that are false",
+        "isCorrect": false,
+        "explanation": "That is the false discovery rate."
+      },
+      {
+        "id": "b",
+        "text": "The probability that one particular test rejects a true null",
+        "isCorrect": false,
+        "explanation": "That is the per-test significance level."
+      },
+      {
+        "id": "c",
+        "text": "The probability of at least one false rejection among the tests in the family",
+        "isCorrect": true,
+        "explanation": "It concerns any false positive at all."
+      },
+      {
+        "id": "d",
+        "text": "The share of hypotheses that are true",
+        "isCorrect": false,
+        "explanation": "This describes the world, not the procedure's error."
+      }
+    ],
+    "explanation": "FWER = P(at least one false positive).",
+    "difficulty": 1,
+    "tags": [
+      "fwer",
+      "definitions"
+    ],
+    "estimatedSeconds": 30,
+    "sourceRefs": [
+      "src.r-p-adjust",
+      "src.statsmodels-docs"
+    ]
+  },
+  {
+    "id": "ds.inf.multiple-testing.q02",
+    "moduleId": "ds.inf.multiple-testing",
+    "type": "single",
+    "stem": "With 25 tests and a family-wise level of 0.05, what per-test threshold does Bonferroni use?",
+    "options": [
+      {
+        "id": "a",
+        "text": "1.25",
+        "isCorrect": false,
+        "explanation": "Multiplying gives a number that is not a probability threshold."
+      },
+      {
+        "id": "b",
+        "text": "0.01",
+        "isCorrect": false,
+        "explanation": "This divides by 5, not by the number of tests."
+      },
+      {
+        "id": "c",
+        "text": "0.05",
+        "isCorrect": false,
+        "explanation": "That ignores the correction."
+      },
+      {
+        "id": "d",
+        "text": "0.002",
+        "isCorrect": true,
+        "explanation": "0.05 divided by 25."
+      }
+    ],
+    "explanation": "Bonferroni threshold = α / m.",
+    "difficulty": 2,
+    "tags": [
+      "bonferroni",
+      "calculation"
+    ],
+    "estimatedSeconds": 45,
+    "sourceRefs": [
+      "src.r-p-adjust",
+      "src.statsmodels-docs"
+    ]
+  },
+  {
+    "id": "ds.inf.multiple-testing.q03",
+    "moduleId": "ds.inf.multiple-testing",
+    "type": "single",
+    "stem": "Ten independent tests are run on true null hypotheses at 0.05. About what is the chance of at least one significant result?",
+    "options": [
+      {
+        "id": "a",
+        "text": "95%",
+        "isCorrect": false,
+        "explanation": "This is closer to the chance with sixty tests."
+      },
+      {
+        "id": "b",
+        "text": "50%",
+        "isCorrect": false,
+        "explanation": "This simply multiplies 10 by 5%, which overstates the probability."
+      },
+      {
+        "id": "c",
+        "text": "5%",
+        "isCorrect": false,
+        "explanation": "That is the chance for a single test."
+      },
+      {
+        "id": "d",
+        "text": "40%",
+        "isCorrect": true,
+        "explanation": "One minus 0.95 to the tenth power is about 0.40."
+      }
+    ],
+    "explanation": "1 − 0.95¹⁰ ≈ 0.40.",
+    "difficulty": 2,
+    "tags": [
+      "multiplicity",
+      "calculation"
+    ],
+    "estimatedSeconds": 60,
+    "sourceRefs": [
+      "src.r-p-adjust",
+      "src.statsmodels-docs"
+    ]
+  },
+  {
+    "id": "ds.inf.multiple-testing.q04",
+    "moduleId": "ds.inf.multiple-testing",
+    "type": "single",
+    "stem": "Three p-values are 0.010, 0.020 and 0.030, tested at a family-wise level of 0.05 with **Holm**. How many are rejected?",
+    "options": [
+      {
+        "id": "a",
+        "text": "All three",
+        "isCorrect": true,
+        "explanation": "0.010 ≤ 0.0167, then 0.020 ≤ 0.025, then 0.030 ≤ 0.05."
+      },
+      {
+        "id": "b",
+        "text": "One",
+        "isCorrect": false,
+        "explanation": "Only the first would pass under Bonferroni, which uses 0.0167 for all."
+      },
+      {
+        "id": "c",
+        "text": "Two",
+        "isCorrect": false,
+        "explanation": "The third is compared with 0.05 and passes."
+      },
+      {
+        "id": "d",
+        "text": "None",
+        "isCorrect": false,
+        "explanation": "The smallest already passes its threshold."
+      }
+    ],
+    "explanation": "Holm compares with α/3, α/2 and α/1 in turn.",
+    "difficulty": 3,
+    "tags": [
+      "holm"
+    ],
+    "estimatedSeconds": 90,
+    "sourceRefs": [
+      "src.r-p-adjust",
+      "src.statsmodels-docs"
+    ]
+  },
+  {
+    "id": "ds.inf.multiple-testing.q05",
+    "moduleId": "ds.inf.multiple-testing",
+    "type": "single",
+    "stem": "Four p-values are 0.015, 0.020, 0.036 and 0.60. At q = 0.05, how many does **Benjamini-Hochberg** reject?",
+    "options": [
+      {
+        "id": "a",
+        "text": "Four",
+        "isCorrect": false,
+        "explanation": "The last value is far above 0.05."
+      },
+      {
+        "id": "b",
+        "text": "Zero",
+        "isCorrect": false,
+        "explanation": "The first value exceeds its threshold, but a later rank passes, which rescues it."
+      },
+      {
+        "id": "c",
+        "text": "Three",
+        "isCorrect": true,
+        "explanation": "Thresholds are 0.0125, 0.025, 0.0375 and 0.05; the largest passing rank is 3, so the first three are rejected."
+      },
+      {
+        "id": "d",
+        "text": "Two",
+        "isCorrect": false,
+        "explanation": "The third value, 0.036, is under 0.0375."
+      }
+    ],
+    "explanation": "Reject up to the largest k with p(k) ≤ kq/m.",
+    "difficulty": 3,
+    "tags": [
+      "benjamini-hochberg"
+    ],
+    "estimatedSeconds": 90,
+    "sourceRefs": [
+      "src.r-p-adjust",
+      "src.statsmodels-docs"
+    ]
+  },
+  {
+    "id": "ds.inf.multiple-testing.q06",
+    "moduleId": "ds.inf.multiple-testing",
+    "type": "multi",
+    "stem": "Which statements are correct about controlling the FDR at 10%? Select all that apply.",
+    "options": [
+      {
+        "id": "a",
+        "text": "It usually rejects more hypotheses than family-wise control at 10%",
+        "isCorrect": true,
+        "explanation": "It is a weaker, and therefore more powerful, requirement."
+      },
+      {
+        "id": "b",
+        "text": "It guarantees that no false positive occurs",
+        "isCorrect": false,
+        "explanation": "That would be far stricter than any of these procedures."
+      },
+      {
+        "id": "c",
+        "text": "Each individual rejected hypothesis has exactly a 10% chance of being false",
+        "isCorrect": false,
+        "explanation": "The rate is an average over rejections, not a probability for each one."
+      },
+      {
+        "id": "d",
+        "text": "On average, at most about one in ten rejections is expected to be false",
+        "isCorrect": true,
+        "explanation": "That is the target of the procedure under its conditions."
+      },
+      {
+        "id": "e",
+        "text": "The realized share of false discoveries in one study can be higher or lower than 10%",
+        "isCorrect": true,
+        "explanation": "The guarantee concerns the expectation."
+      }
+    ],
+    "explanation": "FDR is an expected proportion.",
+    "difficulty": 3,
+    "tags": [
+      "fdr",
+      "interpretation"
+    ],
+    "estimatedSeconds": 90,
+    "sourceRefs": [
+      "src.r-p-adjust",
+      "src.statsmodels-docs"
+    ]
+  },
+  {
+    "id": "ds.inf.multiple-testing.q07",
+    "moduleId": "ds.inf.multiple-testing",
+    "type": "single",
+    "stem": "An analyst tries several outlier rules, date ranges and user filters, then reports the single combination with p = 0.02 and applies no correction, saying \"only one test was reported\". What is the problem?",
+    "options": [
+      {
+        "id": "a",
+        "text": "Outlier rules cannot affect p-values",
+        "isCorrect": false,
+        "explanation": "They change the data entering the test."
+      },
+      {
+        "id": "b",
+        "text": "There is no problem, since one p-value was published",
+        "isCorrect": false,
+        "explanation": "The number of attempts, not the number published, drives the error rate."
+      },
+      {
+        "id": "c",
+        "text": "The tried combinations are all comparisons, so the reported p-value understates the chance of a false positive",
+        "isCorrect": true,
+        "explanation": "Selecting the best of many attempts is multiple testing even if the others are hidden."
+      },
+      {
+        "id": "d",
+        "text": "The p-value should simply be doubled for a two-sided test",
+        "isCorrect": false,
+        "explanation": "Direction is not the issue."
+      }
+    ],
+    "explanation": "Researcher degrees of freedom inflate false positives; fix choices in advance or correct for them.",
+    "difficulty": 4,
+    "tags": [
+      "forking-paths"
+    ],
+    "estimatedSeconds": 90,
+    "sourceRefs": [
+      "src.nist-handbook",
+      "src.r-p-adjust"
+    ]
+  },
+  {
+    "id": "ds.inf.multiple-testing.q08",
+    "moduleId": "ds.inf.multiple-testing",
+    "type": "single",
+    "stem": "A launch decision depends on one revenue metric, while 40 other metrics are monitored for interest and a few for harm. Which plan is best?",
+    "options": [
+      {
+        "id": "a",
+        "text": "Drop the guardrails so that fewer corrections are needed",
+        "isCorrect": false,
+        "explanation": "Ignoring possible harm to save power is the wrong trade."
+      },
+      {
+        "id": "b",
+        "text": "Apply Bonferroni across all 41 metrics, including the primary one",
+        "isCorrect": false,
+        "explanation": "The decisive metric would lose much of its power because of metrics that do not drive the decision."
+      },
+      {
+        "id": "c",
+        "text": "Pre-declare revenue as the primary test without correction, set explicit harm limits for the guardrails, and report the rest with false discovery rate adjustment as exploratory",
+        "isCorrect": true,
+        "explanation": "It protects the decision's power, watches for damage deliberately and labels exploration honestly."
+      },
+      {
+        "id": "d",
+        "text": "Apply no correction anywhere and ship if any metric is significant",
+        "isCorrect": false,
+        "explanation": "With 41 chances, some significance is nearly certain."
+      }
+    ],
+    "explanation": "Design the family around decisions; correct where claims are made.",
+    "difficulty": 5,
+    "tags": [
+      "judgment",
+      "design"
+    ],
+    "estimatedSeconds": 150,
+    "sourceRefs": [
+      "src.statsmodels-docs",
+      "src.nist-handbook"
+    ]
+  }
+]
