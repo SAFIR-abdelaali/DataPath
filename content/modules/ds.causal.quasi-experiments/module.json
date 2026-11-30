@@ -1,0 +1,309 @@
+{
+  "moduleId": "ds.causal.quasi-experiments",
+  "status": "drafted",
+  "definitions": [
+    {
+      "term": "Quasi-experiment",
+      "definition": "A study that exploits a source of near-random or structured variation to estimate an effect without controlled randomization.",
+      "plain": "Nature or policy runs the test.",
+      "related": [
+        "identification"
+      ]
+    },
+    {
+      "term": "Difference-in-differences",
+      "definition": "Comparing the change over time in a treated group with the change in a comparison group.",
+      "plain": "Change minus change.",
+      "related": [
+        "parallel trends"
+      ]
+    },
+    {
+      "term": "Parallel trends",
+      "definition": "The assumption that, without treatment, the groups' outcomes would have changed by the same amount.",
+      "plain": "They would have moved together.",
+      "related": [
+        "pre-trends"
+      ]
+    },
+    {
+      "term": "Regression discontinuity",
+      "definition": "Estimating an effect by comparing units just above and below a threshold that determines treatment.",
+      "plain": "Neighbours on either side of a line.",
+      "related": [
+        "cutoff"
+      ]
+    },
+    {
+      "term": "Instrumental variable",
+      "definition": "A variable that shifts treatment, is unrelated to confounders and affects the outcome only through treatment.",
+      "plain": "A nudge that works only through the treatment.",
+      "related": [
+        "exclusion"
+      ]
+    },
+    {
+      "term": "Local average treatment effect",
+      "definition": "The effect among units whose treatment is changed by the instrument.",
+      "plain": "The effect for those the nudge moves.",
+      "related": [
+        "compliers"
+      ]
+    },
+    {
+      "term": "Synthetic control",
+      "definition": "A weighted combination of untreated units that tracks a treated unit before treatment and serves as its counterfactual.",
+      "plain": "Build a stand-in from others.",
+      "related": [
+        "donor pool"
+      ]
+    }
+  ],
+  "formulas": [
+    {
+      "name": "Two-by-two difference-in-differences",
+      "latex": "\\hat\\delta = (\\bar Y_{T,\\text{post}} - \\bar Y_{T,\\text{pre}}) - (\\bar Y_{C,\\text{post}} - \\bar Y_{C,\\text{pre}})",
+      "symbols": [
+        {
+          "symbol": "T, C",
+          "meaning": "treated and comparison groups"
+        }
+      ],
+      "intuition": "Subtract the change that would have happened anyway."
+    },
+    {
+      "name": "Regression discontinuity model",
+      "latex": "Y_i = \\alpha + \\delta D_i + \\beta_1 \\tilde X_i + \\beta_2 D_i \\tilde X_i + \\varepsilon_i, \\quad \\tilde X_i = X_i - c_0",
+      "symbols": [
+        {
+          "symbol": "D_i",
+          "meaning": "1 if the running variable is at or above the cutoff"
+        },
+        {
+          "symbol": "c_0",
+          "meaning": "cutoff"
+        }
+      ],
+      "intuition": "The jump at the cutoff is the effect there."
+    },
+    {
+      "name": "Wald estimator",
+      "latex": "\\hat\\delta = \\frac{\\mathrm{Cov}(Y, Z)}{\\mathrm{Cov}(D, Z)}",
+      "symbols": [
+        {
+          "symbol": "Z",
+          "meaning": "instrument"
+        },
+        {
+          "symbol": "D",
+          "meaning": "treatment received"
+        }
+      ],
+      "intuition": "Effect on the outcome divided by effect on treatment."
+    }
+  ],
+  "comparisons": [
+    {
+      "title": "Designs",
+      "dimensions": [
+        "Variation used",
+        "Key assumption",
+        "Estimates"
+      ],
+      "items": [
+        {
+          "name": "Difference-in-differences",
+          "values": [
+            "Timing across groups",
+            "Parallel trends",
+            "Effect on treated"
+          ]
+        },
+        {
+          "name": "Regression discontinuity",
+          "values": [
+            "A threshold rule",
+            "No manipulation; smooth otherwise",
+            "Effect at the cutoff"
+          ]
+        },
+        {
+          "name": "Instrumental variable",
+          "values": [
+            "An external nudge",
+            "Relevance, independence, exclusion",
+            "Effect on compliers"
+          ]
+        },
+        {
+          "name": "Synthetic control",
+          "values": [
+            "Many untreated units",
+            "A weighted mix reproduces the counterfactual",
+            "Effect on one treated unit"
+          ]
+        }
+      ],
+      "verdict": "Pick the design whose assumption you can defend with evidence."
+    },
+    {
+      "title": "Credibility checks",
+      "dimensions": [
+        "What to inspect",
+        "What failure looks like"
+      ],
+      "items": [
+        {
+          "name": "Difference-in-differences",
+          "values": [
+            "Pre-treatment trends and placebo dates",
+            "Groups already diverging"
+          ]
+        },
+        {
+          "name": "Regression discontinuity",
+          "values": [
+            "Density and other variables at the cutoff",
+            "Bunching or jumps elsewhere"
+          ]
+        },
+        {
+          "name": "Instrumental variable",
+          "values": [
+            "First stage strength and the exclusion argument",
+            "A weak or direct effect"
+          ]
+        },
+        {
+          "name": "Synthetic control",
+          "values": [
+            "Pre-period fit and placebo units",
+            "Poor fit or common placebo gaps"
+          ]
+        }
+      ],
+      "verdict": "Every design needs attempts to break it."
+    }
+  ],
+  "workedExamples": [
+    {
+      "title": "A city rollout",
+      "problem": "Weekly orders in treated cities rise from 100 to 130, and in comparison cities from 80 to 92. Estimate the effect.",
+      "solution": "$(130 - 100) - (92 - 80) = 30 - 12 = \\mathbf{18}$ orders per week. A simple before-after comparison would claim 30."
+    },
+    {
+      "title": "Instrument",
+      "problem": "A random encouragement raises feature use from 20% to 50% and average purchases from 2.0 to 2.3. Estimate the effect of use.",
+      "solution": "$(2.3 - 2.0)/(0.5 - 0.2) = 0.3/0.3 = \\mathbf{1.0}$ purchase, for users whose use was changed by the encouragement."
+    },
+    {
+      "title": "A discontinuity",
+      "problem": "Accounts with spend of at least 100 receive support. Fitted retention just below the threshold is 62% and just above 70%. What is the estimate?",
+      "solution": "**8 points**, valid for accounts near the threshold, if customers cannot precisely manipulate their spend around it."
+    }
+  ],
+  "pitfalls": [
+    {
+      "title": "Claiming parallel trends without looking",
+      "explanation": "The assumption carries the conclusion.",
+      "interviewerSignal": "Diagnostic habit."
+    },
+    {
+      "title": "Using a weak instrument",
+      "explanation": "Estimates become noisy and biased.",
+      "interviewerSignal": "Checks the first stage."
+    },
+    {
+      "title": "Generalizing a cutoff effect to everyone",
+      "explanation": "It applies near the threshold.",
+      "interviewerSignal": "Scope awareness."
+    },
+    {
+      "title": "Ignoring other changes at the same time",
+      "explanation": "Something else may explain the jump.",
+      "interviewerSignal": "Rival explanations."
+    }
+  ],
+  "animations": [
+    {
+      "id": "did-parallel-trends",
+      "title": "The counterfactual line",
+      "teaches": "The comparison group's change shows what would have happened without treatment.",
+      "controls": [
+        "Slider: true effect",
+        "Slider: difference in pre-trends",
+        "Toggle: show the counterfactual"
+      ],
+      "frames": [
+        "Two series before treatment.",
+        "Treatment begins for one group.",
+        "The counterfactual follows the comparison's change.",
+        "Diverging pre-trends bias the estimate."
+      ],
+      "takeaway": "The estimate is only as good as the parallel path.",
+      "reducedMotion": "A table of the four averages and the estimate."
+    },
+    {
+      "id": "rdd-cutoff",
+      "title": "A jump at the line",
+      "teaches": "Units just either side of a threshold are alike except for treatment.",
+      "controls": [
+        "Slider: effect size",
+        "Slider: bandwidth",
+        "Toggle: allow manipulation"
+      ],
+      "frames": [
+        "Outcome plotted against the running variable.",
+        "Lines fitted on each side near the cutoff.",
+        "The gap at the cutoff is read.",
+        "Bunching just above the line breaks the design."
+      ],
+      "takeaway": "Local comparison, local conclusion.",
+      "reducedMotion": "A table of estimates for several bandwidths."
+    },
+    {
+      "id": "iv-pathway",
+      "title": "Only through the treatment",
+      "teaches": "An instrument moves treatment and reveals its effect if it affects nothing else.",
+      "controls": [
+        "Slider: instrument strength",
+        "Toggle: direct effect on outcome",
+        "Slider: confounding"
+      ],
+      "frames": [
+        "A graph with instrument, treatment, outcome and a hidden cause.",
+        "The instrument shifts treatment.",
+        "The ratio recovers the effect.",
+        "A direct path or weak strength breaks it."
+      ],
+      "takeaway": "The exclusion assumption is everything.",
+      "reducedMotion": "A table of estimates under each setting."
+    }
+  ],
+  "furtherReading": [
+    {
+      "title": "The Mixtape: difference-in-differences, regression discontinuity and instrumental variables",
+      "url": "https://mixtape.scunning.com/",
+      "sourceId": "src.causal-mixtape"
+    },
+    {
+      "title": "Hernan and Robins: Causal Inference, What If",
+      "url": "https://miguelhernan.org/whatifbook",
+      "sourceId": "src.hernan-robins"
+    }
+  ],
+  "versionNotes": [],
+  "needsReview": [
+    {
+      "claim": "Synthetic control description and staggered adoption cautions",
+      "reason": "The synthetic control chapter did not load; staggered designs were not covered by an opened page",
+      "raisedAt": "2026-11-30"
+    }
+  ],
+  "sources": [
+    "src.causal-mixtape",
+    "src.hernan-robins",
+    "src.switchback-paper"
+  ],
+  "lastReviewedAt": "2026-11-30"
+}

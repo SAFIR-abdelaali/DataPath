@@ -1,0 +1,345 @@
+[
+  {
+    "id": "ds.eda.eda-concepts.q01",
+    "moduleId": "ds.eda.eda-concepts",
+    "type": "single",
+    "stem": "What is the main purpose of **exploratory** analysis?",
+    "options": [
+      {
+        "id": "a",
+        "text": "To prove a hypothesis conclusively",
+        "isCorrect": false,
+        "explanation": "That is confirmatory work."
+      },
+      {
+        "id": "b",
+        "text": "To deploy a model",
+        "isCorrect": false,
+        "explanation": "A later stage."
+      },
+      {
+        "id": "c",
+        "text": "To compress files",
+        "isCorrect": false,
+        "explanation": "Unrelated."
+      },
+      {
+        "id": "d",
+        "text": "To understand the data, find problems and suggest hypotheses",
+        "isCorrect": true,
+        "explanation": "It precedes formal testing."
+      }
+    ],
+    "explanation": "Discover.",
+    "difficulty": 1,
+    "tags": [
+      "purpose"
+    ],
+    "estimatedSeconds": 40,
+    "sourceRefs": [
+      "src.nist-handbook",
+      "src.datasaurus"
+    ]
+  },
+  {
+    "id": "ds.eda.eda-concepts.q02",
+    "moduleId": "ds.eda.eda-concepts",
+    "type": "single",
+    "stem": "What do datasets with identical means, variances and correlation but very different scatter plots show?",
+    "options": [
+      {
+        "id": "a",
+        "text": "Summary statistics do not determine the shape of data",
+        "isCorrect": true,
+        "explanation": "Plot before concluding."
+      },
+      {
+        "id": "b",
+        "text": "The statistics were computed wrongly",
+        "isCorrect": false,
+        "explanation": "They are correct."
+      },
+      {
+        "id": "c",
+        "text": "Plots are unreliable",
+        "isCorrect": false,
+        "explanation": "Plots reveal the difference."
+      },
+      {
+        "id": "d",
+        "text": "Correlation always means a linear trend",
+        "isCorrect": false,
+        "explanation": "One example is curved."
+      }
+    ],
+    "explanation": "Look at the data.",
+    "difficulty": 2,
+    "tags": [
+      "anscombe"
+    ],
+    "estimatedSeconds": 60,
+    "sourceRefs": [
+      "src.nist-handbook",
+      "src.datasaurus"
+    ]
+  },
+  {
+    "id": "ds.eda.eda-concepts.q03",
+    "moduleId": "ds.eda.eda-concepts",
+    "type": "single",
+    "stem": "With Q1 = 10 and Q3 = 18, what is the upper flag limit under the 1.5 IQR rule?",
+    "options": [
+      {
+        "id": "a",
+        "text": "33",
+        "isCorrect": false,
+        "explanation": "This adds 1.5 × 10."
+      },
+      {
+        "id": "b",
+        "text": "30",
+        "isCorrect": true,
+        "explanation": "18 + 1.5 × 8."
+      },
+      {
+        "id": "c",
+        "text": "18",
+        "isCorrect": false,
+        "explanation": "That is the third quartile."
+      },
+      {
+        "id": "d",
+        "text": "26",
+        "isCorrect": false,
+        "explanation": "That uses a factor of 1."
+      }
+    ],
+    "explanation": "Q3 + 1.5·IQR.",
+    "difficulty": 2,
+    "tags": [
+      "outliers",
+      "calculation"
+    ],
+    "estimatedSeconds": 60,
+    "sourceRefs": [
+      "src.nist-handbook",
+      "src.datasaurus"
+    ]
+  },
+  {
+    "id": "ds.eda.eda-concepts.q04",
+    "moduleId": "ds.eda.eda-concepts",
+    "type": "single",
+    "stem": "A correlation near **zero** is found. What can you safely conclude?",
+    "options": [
+      {
+        "id": "a",
+        "text": "A cause is ruled out",
+        "isCorrect": false,
+        "explanation": "Causes can act nonlinearly."
+      },
+      {
+        "id": "b",
+        "text": "The data are random noise",
+        "isCorrect": false,
+        "explanation": "Not necessarily."
+      },
+      {
+        "id": "c",
+        "text": "The variables are independent",
+        "isCorrect": false,
+        "explanation": "Not implied."
+      },
+      {
+        "id": "d",
+        "text": "There is little linear association; a curved relationship may still exist",
+        "isCorrect": true,
+        "explanation": "Correlation measures straight-line association."
+      }
+    ],
+    "explanation": "Zero correlation is not independence.",
+    "difficulty": 3,
+    "tags": [
+      "correlation"
+    ],
+    "estimatedSeconds": 75,
+    "sourceRefs": [
+      "src.nist-handbook",
+      "src.datasaurus"
+    ]
+  },
+  {
+    "id": "ds.eda.eda-concepts.q05",
+    "moduleId": "ds.eda.eda-concepts",
+    "type": "single",
+    "stem": "You notice a pattern while exploring and test it on the **same** data. What is the problem?",
+    "options": [
+      {
+        "id": "a",
+        "text": "The test is biased because the hypothesis was chosen to fit these data",
+        "isCorrect": true,
+        "explanation": "Confirm on fresh data."
+      },
+      {
+        "id": "b",
+        "text": "The pattern disappears automatically",
+        "isCorrect": false,
+        "explanation": "It remains in these data."
+      },
+      {
+        "id": "c",
+        "text": "The sample becomes smaller",
+        "isCorrect": false,
+        "explanation": "Size is unchanged."
+      },
+      {
+        "id": "d",
+        "text": "Tests cannot be run on explored data technically",
+        "isCorrect": false,
+        "explanation": "They can be run; interpretation fails."
+      }
+    ],
+    "explanation": "Hold out for confirmation.",
+    "difficulty": 3,
+    "tags": [
+      "confirm"
+    ],
+    "estimatedSeconds": 75,
+    "sourceRefs": [
+      "src.nist-handbook",
+      "src.datasaurus"
+    ]
+  },
+  {
+    "id": "ds.eda.eda-concepts.q06",
+    "moduleId": "ds.eda.eda-concepts",
+    "type": "ordering",
+    "stem": "Order a sensible first pass through a new dataset.",
+    "options": [
+      {
+        "id": "a",
+        "text": "Plot single variables",
+        "isCorrect": true,
+        "explanation": "Learn their shapes."
+      },
+      {
+        "id": "b",
+        "text": "Examine relationships between variables",
+        "isCorrect": true,
+        "explanation": "Then look for structure."
+      },
+      {
+        "id": "c",
+        "text": "Check what each row and column means and how it was collected",
+        "isCorrect": true,
+        "explanation": "Context first."
+      },
+      {
+        "id": "d",
+        "text": "Inspect types, ranges and missing values",
+        "isCorrect": true,
+        "explanation": "Find obvious problems."
+      }
+    ],
+    "correctOrder": [
+      "c",
+      "d",
+      "a",
+      "b"
+    ],
+    "explanation": "Meaning, validity, one, many.",
+    "difficulty": 2,
+    "tags": [
+      "order"
+    ],
+    "estimatedSeconds": 60,
+    "sourceRefs": [
+      "src.nist-handbook",
+      "src.datasaurus"
+    ]
+  },
+  {
+    "id": "ds.eda.eda-concepts.q07",
+    "moduleId": "ds.eda.eda-concepts",
+    "type": "multi",
+    "stem": "Which would exploration reasonably **reveal**?",
+    "options": [
+      {
+        "id": "a",
+        "text": "A spike at a placeholder value such as -999",
+        "isCorrect": true,
+        "explanation": "Visible in a histogram."
+      },
+      {
+        "id": "b",
+        "text": "A column that is constant",
+        "isCorrect": true,
+        "explanation": "Visible in summaries."
+      },
+      {
+        "id": "c",
+        "text": "Two groups mixed in one distribution",
+        "isCorrect": true,
+        "explanation": "Visible as two peaks."
+      },
+      {
+        "id": "d",
+        "text": "The causal effect of a change",
+        "isCorrect": false,
+        "explanation": "Requires a design, not just looking."
+      }
+    ],
+    "explanation": "Quality and structure.",
+    "difficulty": 3,
+    "tags": [
+      "checks"
+    ],
+    "estimatedSeconds": 90,
+    "sourceRefs": [
+      "src.nist-handbook",
+      "src.datasaurus"
+    ]
+  },
+  {
+    "id": "ds.eda.eda-concepts.q08",
+    "moduleId": "ds.eda.eda-concepts",
+    "type": "single",
+    "stem": "An extreme value is found in transaction amounts. What is the best next step?",
+    "options": [
+      {
+        "id": "a",
+        "text": "Trace it to its source to decide whether it is an error or a real event",
+        "isCorrect": true,
+        "explanation": "The decision depends on cause."
+      },
+      {
+        "id": "b",
+        "text": "Delete it immediately",
+        "isCorrect": false,
+        "explanation": "It might be real and important."
+      },
+      {
+        "id": "c",
+        "text": "Replace it with the mean",
+        "isCorrect": false,
+        "explanation": "That hides information."
+      },
+      {
+        "id": "d",
+        "text": "Ignore all large values",
+        "isCorrect": false,
+        "explanation": "Biases the analysis."
+      }
+    ],
+    "explanation": "Investigate.",
+    "difficulty": 4,
+    "tags": [
+      "judgment"
+    ],
+    "estimatedSeconds": 90,
+    "sourceRefs": [
+      "src.nist-handbook",
+      "src.datasaurus"
+    ]
+  }
+]

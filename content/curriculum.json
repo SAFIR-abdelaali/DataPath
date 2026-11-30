@@ -911,7 +911,7 @@
       ],
       "models": [],
       "batch": 7,
-      "status": "planned"
+      "status": "drafted"
     },
     {
       "id": "ds.eda.eda-concepts",
@@ -939,7 +939,7 @@
       ],
       "models": [],
       "batch": 7,
-      "status": "planned"
+      "status": "drafted"
     },
     {
       "id": "ds.eda.data-quality-missingness",
@@ -969,7 +969,7 @@
       ],
       "models": [],
       "batch": 7,
-      "status": "planned"
+      "status": "drafted"
     },
     {
       "id": "ds.eda.visualization-principles",
@@ -997,7 +997,7 @@
       ],
       "models": [],
       "batch": 7,
-      "status": "planned"
+      "status": "drafted"
     },
     {
       "id": "ds.eda.bias-leakage",
@@ -1027,7 +1027,7 @@
       ],
       "models": [],
       "batch": 7,
-      "status": "planned"
+      "status": "drafted"
     },
     {
       "id": "ds.inf.estimation",
@@ -1579,7 +1579,7 @@
       ],
       "models": [],
       "batch": 7,
-      "status": "planned"
+      "status": "drafted"
     },
     {
       "id": "ds.causal.quasi-experiments",
@@ -1609,7 +1609,7 @@
       ],
       "models": [],
       "batch": 7,
-      "status": "planned"
+      "status": "drafted"
     },
     {
       "id": "ds.causal.matching-weighting",
@@ -1637,7 +1637,7 @@
       ],
       "models": [],
       "batch": 7,
-      "status": "planned"
+      "status": "drafted"
     },
     {
       "id": "ds.causal.hte-uplift",

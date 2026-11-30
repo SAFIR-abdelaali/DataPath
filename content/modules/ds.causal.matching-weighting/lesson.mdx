@@ -1,0 +1,173 @@
+---
+moduleId: ds.causal.matching-weighting
+title: Matching and Propensity Scores
+readingMinutes: 28
+updatedAt: "2026-11-30"
+---
+
+## Comparing like with like
+
+Members of a loyalty programme spend more than non-members. They also joined because they already bought more. To learn
+what the programme **adds**, compare members with non-members who looked the same **before** joining. Matching and
+weighting are ways of constructing that comparison from observational data.
+
+## The assumption doing the work
+
+These methods rely on **unconfoundedness**: once you account for the measured pre-treatment variables, who received the
+treatment is unrelated to the potential outcomes. Nothing here creates information about unmeasured causes. If motivation
+drives both joining and spending and you did not measure it, the answer remains biased. Say this plainly.
+
+## Choose covariates first
+
+Include variables that influence **both** treatment and outcome, and useful predictors of the outcome. Measure them
+**before** treatment. Never include anything the treatment could have changed, such as spending after joining, or
+variables that create collider paths. A causal graph helps make these choices explicit.
+
+## Exact matching and its limit
+
+The cleanest idea is to find, for each treated unit, an untreated one with identical characteristics. With a few
+categorical variables this works. With many, exact twins hardly exist. A single summary is needed.
+
+## The propensity score
+
+The **propensity score** is the probability of treatment given the covariates, $e(x)=P(T=1\mid X=x)$. A classical result
+says that if adjusting for all of $X$ removes confounding, adjusting for this one number does too. Estimate it with a
+logistic regression or a flexible classifier.
+
+The goal of this model is **balance**, not accuracy. A model that predicts treatment perfectly means the groups never
+overlap, which is a problem, not a success.
+
+<Animation id="propensity-overlap" />
+
+## Overlap
+
+Plot the distribution of scores for treated and untreated units. Where only one group exists, no comparison is possible.
+Options are to **trim** those regions and report the effect for the population that remains, or to accept extrapolation
+and say so. Trimming changes the question: the estimate now describes units that could plausibly have gone either way,
+often the ones a decision can actually influence.
+
+## Matching
+
+For each treated unit, find the untreated unit with the closest score, or several. Choices include matching with or
+without replacement, a maximum allowed distance (**caliper**) and whether to also match exactly on a few key variables.
+Matching treated units to controls estimates the **effect on the treated**. It is easy to explain, with paired examples
+anyone can inspect. It discards unmatched units and results can depend on the choices, so fix them before looking at
+outcomes.
+
+## Weighting
+
+**Inverse probability weighting** keeps everyone. A treated unit gets weight $1/e(x)$ and an untreated one
+$1/(1-e(x))$. An unlikely treated unit then represents many similar units who were not treated. In the first worked
+example one unit counts as ten. The weighted sample behaves like a population in which treatment was unrelated to the
+covariates:
+
+$$
+\hat\tau = \frac1n\sum_i\left(\frac{T_iY_i}{e(X_i)} - \frac{(1-T_i)Y_i}{1-e(X_i)}\right)
+$$
+
+Other weights target other populations, such as the treated or the region of overlap. Extreme weights make estimates
+unstable: normalize them, truncate them with care or use overlap weights, and report how much a few units matter.
+
+## Stratification
+
+Cut the score into bands, compare treated and untreated within each and average by band size, as in the third worked
+example. It is simple and transparent, and with a few bands some imbalance remains.
+
+## Check balance
+
+After matching or weighting, compare the covariates again. The **standardized mean difference**,
+
+$$
+d = \frac{\bar x_T-\bar x_C}{\sqrt{(s_T^2+s_C^2)/2}}
+$$
+
+is a common measure; values under about 0.1 are often considered acceptable, a convention rather than a law. Check each
+variable, important interactions and the spread. The second worked example finds 0.6, a large imbalance. If balance is
+poor, revise the model and repeat. Do this **without looking at the outcome**, which keeps the design honest.
+
+## Outcome models and double robustness
+
+Regression of the outcome on treatment and covariates is another route, simple and efficient but prone to silent
+extrapolation where groups do not overlap. A **doubly robust** estimator combines both: predict outcomes under each
+treatment, then correct the prediction errors using propensity weights. It remains consistent if **either** model is
+right. With flexible machine learning models for both, **cross-fitting**, training on one part and estimating on another,
+prevents overfitting from biasing the result, the idea behind double machine learning studied by Chernozhukov and
+colleagues.
+
+## Uncertainty
+
+Standard errors must account for estimating the score and, for matching, for reusing units. A bootstrap of the whole
+procedure is often used for weighting; ordinary bootstrap is not valid for some matching estimators, which have their own
+formulas. Cluster when units are grouped.
+
+## Sensitivity to hidden causes
+
+Ask how strong an unmeasured confounder would need to be to remove the effect, and compare that with the strength of
+measured ones. If a hidden factor half as influential as prior spending would erase the finding, say so. Test a negative
+control: apply the method to spending **before** the programme existed, where any "effect" signals remaining bias.
+
+## A worked analysis
+
+For the loyalty programme, covariates are twelve months of spend, visits, tenure, channel and region before joining.
+Initial imbalance on spend is large. A flexible propensity model reveals that the heaviest buyers almost always join, so
+they have no comparisons and are trimmed, with that fact reported. After weighting, all differences fall below 0.1. The
+doubly robust estimate is an increase of 4% in spend, with an interval that excludes zero. A placebo on the earlier
+period shows nearly nothing. The report says the estimate covers customers who could have joined or not, depends on
+having measured what drove joining and recommends a randomized invitation to confirm.
+
+## Walking through the weights
+
+Consider a small population of two kinds of customer. Among frequent buyers, four in five join the programme; among
+occasional buyers, one in five. If we simply compare members with non-members, the members are mostly frequent buyers
+and the non-members mostly occasional ones, so the gap reflects who they are. Give each member a weight of one over the
+chance of joining for their kind, and each non-member one over the chance of not joining. A frequent member gets 1.25
+and a rare frequent non-member gets 5; an occasional member gets 5 and a common occasional non-member 1.25. In the
+weighted data, each treatment group now contains the two kinds in the same proportion as the whole population, and the
+comparison is between like and like. The price is visible too: the few unusual cases carry large weights, so the result
+depends heavily on them. A useful summary is the **effective sample size**, the square of the sum of the weights divided
+by the sum of their squares, which falls far below the head count when weights are uneven.
+
+## Choosing the estimand
+
+Decide which effect the decision needs. If the question is whether to continue the programme for current members, the
+effect on the treated is relevant. If it is whether to enroll everyone, the average effect over all customers matters,
+and requires that even unlikely joiners have comparable members. If it is whom to invite next, effects among those on
+the margin are most useful, which is roughly what overlap weighting emphasizes. Different methods quietly answer
+different questions, so name the target before choosing weights.
+
+## Time and the design
+
+Define a start date for everyone. For members it is the joining date; for non-members choose a comparable date, for
+example by matching each joiner with a customer active at that time who had not joined. Measure covariates before that
+date and outcomes after it. Handle people who join later according to a rule fixed in advance. Many biased results in
+this area come from mixing before and after, such as counting spending that led to eligibility as an outcome of joining.
+
+## Presenting the result
+
+Show a balance table or plot before and after adjustment, the overlap plot, the number of units trimmed, the estimate
+with its interval, the placebo check and the sensitivity statement. Put the assumption in the summary, not in a
+footnote.
+
+## When to give up on adjustment
+
+Sometimes the diagnostics say the data cannot answer the question: treated units have no counterparts, balance cannot
+be achieved without discarding most of them, or the placebo check shows a large "effect" where none is possible. That is
+a useful result. Report it, explain what is missing and propose the design that would work, such as randomizing an
+invitation, collecting the variable that drives selection or exploiting a rule that assigns the treatment. A confident
+estimate from data that cannot support it does more harm than an honest statement that the question remains open.
+
+## What an interviewer is listening for
+
+*"Effect of a loyalty programme?"* Pre-treatment covariates, propensity, overlap, balance, an estimator, sensitivity and
+a path to randomization.
+
+*"Matching, weighting or doubly robust?"* Transparency, efficiency and protection against model error, all under the same
+assumption.
+
+## Summary
+
+- Adjustment compares units alike before treatment.
+- The propensity score summarizes selection; judge it by balance.
+- Without overlap there is nothing to compare.
+- Matching, weighting and doubly robust estimators use the data differently.
+- Unmeasured confounding remains the main threat.

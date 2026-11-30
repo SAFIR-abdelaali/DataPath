@@ -1,0 +1,297 @@
+{
+  "moduleId": "ds.eda.data-quality-missingness",
+  "status": "drafted",
+  "definitions": [
+    {
+      "term": "Missing completely at random",
+      "definition": "Missingness unrelated to any data, observed or not.",
+      "plain": "Pure chance.",
+      "related": [
+        "MCAR"
+      ]
+    },
+    {
+      "term": "Missing at random",
+      "definition": "Missingness that depends only on observed data.",
+      "plain": "Explained by what we can see.",
+      "related": [
+        "MAR"
+      ]
+    },
+    {
+      "term": "Missing not at random",
+      "definition": "Missingness that depends on the unobserved values themselves or on unrecorded causes.",
+      "plain": "The gap hides its own reason.",
+      "related": [
+        "MNAR"
+      ]
+    },
+    {
+      "term": "Imputation",
+      "definition": "Filling missing values with estimates.",
+      "plain": "Fill in the blanks.",
+      "related": [
+        "mean",
+        "model-based"
+      ]
+    },
+    {
+      "term": "Multiple imputation",
+      "definition": "Creating several filled datasets, analyzing each and combining results to reflect uncertainty.",
+      "plain": "Fill many ways and pool.",
+      "related": [
+        "MICE"
+      ]
+    },
+    {
+      "term": "Missing indicator",
+      "definition": "A binary feature recording that a value was absent.",
+      "plain": "Remember it was blank.",
+      "related": [
+        "informative missingness"
+      ]
+    },
+    {
+      "term": "Data quality dimensions",
+      "definition": "Properties such as completeness, validity, accuracy, consistency, uniqueness and timeliness.",
+      "plain": "Ways data can be wrong.",
+      "related": [
+        "checks"
+      ]
+    },
+    {
+      "term": "Outlier",
+      "definition": "An observation far from the bulk, which may be an error or a real extreme.",
+      "plain": "Unusual, for good or bad reasons.",
+      "related": [
+        "robustness"
+      ]
+    }
+  ],
+  "formulas": [
+    {
+      "name": "Variance after mean imputation",
+      "latex": "s^2_\\text{imputed} = s^2_\\text{observed} \\cdot \\frac{n_\\text{obs} - 1}{n - 1}",
+      "symbols": [
+        {
+          "symbol": "n_\\text{obs}",
+          "meaning": "number of observed values"
+        },
+        {
+          "symbol": "n",
+          "meaning": "total rows after filling with the observed mean"
+        }
+      ],
+      "intuition": "Filling with the mean adds no spread, so variance shrinks."
+    },
+    {
+      "name": "Total variance in multiple imputation",
+      "latex": "T = \\bar W + \\big(1 + \\tfrac1m\\big) B",
+      "symbols": [
+        {
+          "symbol": "\\bar W",
+          "meaning": "average within-imputation variance"
+        },
+        {
+          "symbol": "B",
+          "meaning": "variance of the estimates between imputations"
+        },
+        {
+          "symbol": "m",
+          "meaning": "number of imputed datasets"
+        }
+      ],
+      "intuition": "Uncertainty from the gaps is added to ordinary sampling uncertainty."
+    }
+  ],
+  "comparisons": [
+    {
+      "title": "Missingness mechanisms",
+      "dimensions": [
+        "Depends on",
+        "Complete cases",
+        "Handling"
+      ],
+      "items": [
+        {
+          "name": "MCAR",
+          "values": [
+            "Nothing",
+            "Unbiased but wasteful",
+            "Deletion tolerable"
+          ]
+        },
+        {
+          "name": "MAR",
+          "values": [
+            "Observed variables",
+            "Often biased",
+            "Imputation or weighting using those variables"
+          ]
+        },
+        {
+          "name": "MNAR",
+          "values": [
+            "Unobserved values",
+            "Biased",
+            "Model the mechanism, collect more, run sensitivity analysis"
+          ]
+        }
+      ],
+      "verdict": "The data alone cannot prove which mechanism holds, especially between MAR and MNAR."
+    },
+    {
+      "title": "Handling options",
+      "dimensions": [
+        "Keeps rows",
+        "Reflects uncertainty",
+        "Risk"
+      ],
+      "items": [
+        {
+          "name": "Drop rows",
+          "values": [
+            "No",
+            "No",
+            "Bias and lost power"
+          ]
+        },
+        {
+          "name": "Single value imputation",
+          "values": [
+            "Yes",
+            "No",
+            "Distorted spread and relationships"
+          ]
+        },
+        {
+          "name": "Multiple imputation",
+          "values": [
+            "Yes",
+            "Yes",
+            "Depends on the imputation model"
+          ]
+        },
+        {
+          "name": "Native handling by the model",
+          "values": [
+            "Yes",
+            "No",
+            "Patterns may not generalize"
+          ]
+        }
+      ],
+      "verdict": "Choose by mechanism and purpose, and fit any imputer on training data only."
+    }
+  ],
+  "workedExamples": [
+    {
+      "title": "Shrunken variance",
+      "problem": "Of 100 values, 60 are observed with sample variance 25. The rest are filled with the observed mean. What is the new variance?",
+      "solution": "$25 \\times 59/99 = \\mathbf{14.9}$. The spread appears about 40% smaller than observed."
+    },
+    {
+      "title": "Pooling imputations",
+      "problem": "Five imputations give average within variance 4.0 and between variance 1.5. Find the total variance and standard error.",
+      "solution": "$T = 4.0 + 1.2 \\times 1.5 = \\mathbf{5.8}$; standard error $\\sqrt{5.8} = \\mathbf{2.41}$, larger than $\\sqrt{4.0} = 2.0$ from a single filled dataset."
+    }
+  ],
+  "pitfalls": [
+    {
+      "title": "Filling with zero by habit",
+      "explanation": "Zero is a real value with a meaning.",
+      "interviewerSignal": "Careful encoding."
+    },
+    {
+      "title": "Fitting the imputer on all data",
+      "explanation": "Test information leaks into training.",
+      "interviewerSignal": "Pipeline discipline."
+    },
+    {
+      "title": "Dropping all incomplete rows without checking",
+      "explanation": "The remaining sample may be unrepresentative.",
+      "interviewerSignal": "Bias awareness."
+    },
+    {
+      "title": "Removing outliers to improve a score",
+      "explanation": "Real extremes will occur again.",
+      "interviewerSignal": "Integrity."
+    }
+  ],
+  "animations": [
+    {
+      "id": "missingness-mechanisms",
+      "title": "Why values vanish",
+      "teaches": "Different mechanisms change which values disappear and what the remainder suggests.",
+      "controls": [
+        "Choose mechanism",
+        "Slider: share missing",
+        "Toggle: show true values"
+      ],
+      "frames": [
+        "A complete scatter of two variables.",
+        "Values disappear according to the mechanism.",
+        "The observed mean shifts or stays.",
+        "Revealing the truth shows the bias."
+      ],
+      "takeaway": "How data go missing decides what the rest can tell you.",
+      "reducedMotion": "A table of true and observed means for each mechanism."
+    },
+    {
+      "id": "imputation-distortion",
+      "title": "What filling does",
+      "teaches": "Single-value filling narrows the distribution and weakens relationships.",
+      "controls": [
+        "Choose method: mean, regression or random draw",
+        "Slider: share missing",
+        "Toggle: show original"
+      ],
+      "frames": [
+        "A distribution with gaps.",
+        "Filling with the mean piles values at one point.",
+        "Regression filling tightens the relationship too much.",
+        "Adding noise restores the spread."
+      ],
+      "takeaway": "Imputation is a model and it changes the data.",
+      "reducedMotion": "A table of spread and correlation under each method."
+    }
+  ],
+  "furtherReading": [
+    {
+      "title": "scikit-learn: imputation of missing values",
+      "url": "https://scikit-learn.org/stable/user_guide.html",
+      "sourceId": "src.sklearn-docs"
+    },
+    {
+      "title": "statsmodels: multiple imputation",
+      "url": "https://www.statsmodels.org/stable/index.html",
+      "sourceId": "src.statsmodels-docs"
+    },
+    {
+      "title": "An Introduction to Statistical Learning",
+      "url": "https://www.statlearning.com/",
+      "sourceId": "src.islp"
+    }
+  ],
+  "versionNotes": [
+    {
+      "tool": "scikit-learn",
+      "version": "1.9",
+      "checkedAt": "2026-11-30",
+      "note": "IterativeImputer is experimental; HistGradientBoosting, random forests and decision trees accept missing values"
+    }
+  ],
+  "needsReview": [
+    {
+      "claim": "Mechanism definitions, pooling formula and quality dimensions",
+      "reason": "Standard statistics; only the library imputation page was opened",
+      "raisedAt": "2026-11-30"
+    }
+  ],
+  "sources": [
+    "src.sklearn-docs",
+    "src.statsmodels-docs",
+    "src.islp"
+  ],
+  "lastReviewedAt": "2026-11-30"
+}

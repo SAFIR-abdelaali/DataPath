@@ -1,0 +1,267 @@
+{
+  "moduleId": "ds.causal.matching-weighting",
+  "status": "drafted",
+  "definitions": [
+    {
+      "term": "Propensity score",
+      "definition": "The probability of receiving treatment given observed covariates.",
+      "plain": "How likely this unit was to be treated.",
+      "related": [
+        "balance"
+      ]
+    },
+    {
+      "term": "Matching",
+      "definition": "Pairing treated units with similar untreated units and comparing them.",
+      "plain": "Find the twin.",
+      "related": [
+        "nearest neighbour"
+      ]
+    },
+    {
+      "term": "Inverse probability weighting",
+      "definition": "Weighting each unit by the inverse probability of the treatment it received.",
+      "plain": "Count the rare cases more.",
+      "related": [
+        "pseudo-population"
+      ]
+    },
+    {
+      "term": "Covariate balance",
+      "definition": "Similarity of covariate distributions between treatment groups after adjustment.",
+      "plain": "Do the groups now look alike?",
+      "related": [
+        "standardized difference"
+      ]
+    },
+    {
+      "term": "Overlap",
+      "definition": "The requirement that every kind of unit has some chance of each treatment.",
+      "plain": "Comparable cases exist on both sides.",
+      "related": [
+        "positivity"
+      ]
+    },
+    {
+      "term": "Doubly robust estimator",
+      "definition": "An estimator that remains consistent if either the outcome model or the treatment model is correct.",
+      "plain": "Two chances to be right.",
+      "related": [
+        "AIPW"
+      ]
+    },
+    {
+      "term": "Unconfoundedness",
+      "definition": "The assumption that, given the covariates, treatment is independent of potential outcomes.",
+      "plain": "Nothing hidden drives both.",
+      "related": [
+        "ignorability"
+      ]
+    }
+  ],
+  "formulas": [
+    {
+      "name": "Propensity score",
+      "latex": "e(x) = P(T = 1 \\mid X = x)",
+      "symbols": [
+        {
+          "symbol": "X",
+          "meaning": "covariates"
+        }
+      ],
+      "intuition": "One number summarizing how treatment depended on them."
+    },
+    {
+      "name": "Inverse probability weighted effect",
+      "latex": "\\hat\\tau = \\frac1n \\sum_i \\left( \\frac{T_i Y_i}{e(X_i)} - \\frac{(1 - T_i) Y_i}{1 - e(X_i)} \\right)",
+      "symbols": [
+        {
+          "symbol": "T_i, Y_i",
+          "meaning": "treatment and outcome"
+        }
+      ],
+      "intuition": "Reconstruct what everyone would have done under each treatment."
+    },
+    {
+      "name": "Standardized mean difference",
+      "latex": "d = \\frac{\\bar x_T - \\bar x_C}{\\sqrt{(s_T^2 + s_C^2)/2}}",
+      "symbols": [
+        {
+          "symbol": "\\bar x, s^2",
+          "meaning": "group means and variances"
+        }
+      ],
+      "intuition": "A scale-free check of balance."
+    },
+    {
+      "name": "Doubly robust estimator",
+      "latex": "\\hat\\tau = \\frac1n \\sum_i \\left( \\hat\\mu_1(X_i) - \\hat\\mu_0(X_i) + \\frac{T_i (Y_i - \\hat\\mu_1(X_i))}{e(X_i)} - \\frac{(1 - T_i)(Y_i - \\hat\\mu_0(X_i))}{1 - e(X_i)} \\right)",
+      "symbols": [
+        {
+          "symbol": "\\hat\\mu_t",
+          "meaning": "predicted outcome under treatment t"
+        }
+      ],
+      "intuition": "Predict, then correct the prediction errors with weights."
+    }
+  ],
+  "comparisons": [
+    {
+      "title": "Adjustment methods",
+      "dimensions": [
+        "Models",
+        "Strength",
+        "Weakness"
+      ],
+      "items": [
+        {
+          "name": "Regression",
+          "values": [
+            "Outcome",
+            "Simple and precise",
+            "Extrapolates silently"
+          ]
+        },
+        {
+          "name": "Matching",
+          "values": [
+            "Similarity",
+            "Transparent comparisons",
+            "Discards units; choices matter"
+          ]
+        },
+        {
+          "name": "Weighting",
+          "values": [
+            "Treatment",
+            "Uses all units",
+            "Unstable with extreme weights"
+          ]
+        },
+        {
+          "name": "Doubly robust",
+          "values": [
+            "Both",
+            "Protection against one wrong model",
+            "More moving parts"
+          ]
+        }
+      ],
+      "verdict": "Check balance and overlap whatever the method."
+    },
+    {
+      "title": "What adjustment can and cannot do",
+      "dimensions": [
+        "Handled",
+        "What to do"
+      ],
+      "items": [
+        {
+          "name": "Measured confounders",
+          "values": [
+            "Yes, if modeled well",
+            "Check balance and overlap"
+          ]
+        },
+        {
+          "name": "Unmeasured confounders",
+          "values": [
+            "No",
+            "Sensitivity analysis or a different design"
+          ]
+        }
+      ],
+      "verdict": "Use sensitivity analysis to ask how strong a hidden cause would need to be."
+    }
+  ],
+  "workedExamples": [
+    {
+      "title": "Weights",
+      "problem": "A treated unit has propensity 0.8 and another 0.1. What weights do they receive?",
+      "solution": "$1/0.8 = \\mathbf{1.25}$ and $1/0.1 = \\mathbf{10}$. The unlikely treated unit stands for ten similar units."
+    },
+    {
+      "title": "Balance",
+      "problem": "Mean prior spend is 52 for treated and 40 for untreated, with variances 400 each. Compute the standardized difference.",
+      "solution": "$(52 - 40)/\\sqrt{400} = 12/20 = \\mathbf{0.6}$, far above the common guide of 0.1."
+    },
+    {
+      "title": "A stratified estimate",
+      "problem": "In two propensity strata of equal size, treated minus untreated outcomes are 3 and 7. Estimate the average effect.",
+      "solution": "$0.5 \\times 3 + 0.5 \\times 7 = \\mathbf{5}$."
+    }
+  ],
+  "pitfalls": [
+    {
+      "title": "Judging the propensity model by accuracy",
+      "explanation": "Its job is balance, not prediction.",
+      "interviewerSignal": "Right criterion."
+    },
+    {
+      "title": "Ignoring units with no counterpart",
+      "explanation": "Estimates there are extrapolation.",
+      "interviewerSignal": "Overlap check."
+    },
+    {
+      "title": "Including variables measured after treatment",
+      "explanation": "It biases the effect.",
+      "interviewerSignal": "Timing discipline."
+    },
+    {
+      "title": "Claiming causality as if randomized",
+      "explanation": "Hidden confounding may remain.",
+      "interviewerSignal": "Humility."
+    }
+  ],
+  "animations": [
+    {
+      "id": "propensity-overlap",
+      "title": "Who can be compared?",
+      "teaches": "Treated and untreated units must share a range of propensities.",
+      "controls": [
+        "Slider: strength of selection",
+        "Toggle: apply weighting",
+        "Slider: trimming threshold"
+      ],
+      "frames": [
+        "Propensity distributions for two groups.",
+        "Strong selection pulls them apart.",
+        "Weighting reshapes them toward each other.",
+        "Trimming removes regions without overlap."
+      ],
+      "takeaway": "No overlap, no honest comparison.",
+      "reducedMotion": "A table of balance before and after weighting."
+    }
+  ],
+  "furtherReading": [
+    {
+      "title": "Hernan and Robins: Causal Inference, What If",
+      "url": "https://miguelhernan.org/whatifbook",
+      "sourceId": "src.hernan-robins"
+    },
+    {
+      "title": "The Mixtape: matching and weighting",
+      "url": "https://mixtape.scunning.com/",
+      "sourceId": "src.causal-mixtape"
+    },
+    {
+      "title": "Chernozhukov et al.: Double/Debiased Machine Learning",
+      "url": "https://arxiv.org/abs/1608.00060",
+      "sourceId": "src.double-ml-paper"
+    }
+  ],
+  "versionNotes": [],
+  "needsReview": [
+    {
+      "claim": "Estimator formulas, balance thresholds and sensitivity analysis",
+      "reason": "Standard methods; the matching chapter did not load and only the abstract of the double machine learning paper was read",
+      "raisedAt": "2026-11-30"
+    }
+  ],
+  "sources": [
+    "src.hernan-robins",
+    "src.causal-mixtape",
+    "src.double-ml-paper"
+  ],
+  "lastReviewedAt": "2026-11-30"
+}

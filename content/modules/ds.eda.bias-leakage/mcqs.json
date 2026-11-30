@@ -1,0 +1,338 @@
+[
+  {
+    "id": "ds.eda.bias-leakage.q01",
+    "moduleId": "ds.eda.bias-leakage",
+    "type": "single",
+    "stem": "A study of successful companies finds they all took big risks. Why is concluding that risk causes success unsound?",
+    "options": [
+      {
+        "id": "a",
+        "text": "The sample is too large",
+        "isCorrect": false,
+        "explanation": "Size is not the problem."
+      },
+      {
+        "id": "b",
+        "text": "Risk cannot be measured",
+        "isCorrect": false,
+        "explanation": "It can, roughly."
+      },
+      {
+        "id": "c",
+        "text": "Success cannot be defined",
+        "isCorrect": false,
+        "explanation": "Not the flaw."
+      },
+      {
+        "id": "d",
+        "text": "Companies that took big risks and failed are missing from the study",
+        "isCorrect": true,
+        "explanation": "Only survivors were examined."
+      }
+    ],
+    "explanation": "Survivorship bias.",
+    "difficulty": 2,
+    "tags": [
+      "survivorship"
+    ],
+    "estimatedSeconds": 60,
+    "sourceRefs": [
+      "src.hernan-robins",
+      "src.sklearn-docs"
+    ]
+  },
+  {
+    "id": "ds.eda.bias-leakage.q02",
+    "moduleId": "ds.eda.bias-leakage",
+    "type": "single",
+    "stem": "What happens to **selection bias** as a biased sample grows?",
+    "options": [
+      {
+        "id": "a",
+        "text": "It stays, while random error shrinks",
+        "isCorrect": true,
+        "explanation": "More of the same sample does not fix it."
+      },
+      {
+        "id": "b",
+        "text": "It becomes random error",
+        "isCorrect": false,
+        "explanation": "Its nature is unchanged."
+      },
+      {
+        "id": "c",
+        "text": "It disappears",
+        "isCorrect": false,
+        "explanation": "It does not average out."
+      },
+      {
+        "id": "d",
+        "text": "It reverses",
+        "isCorrect": false,
+        "explanation": "No reason to."
+      }
+    ],
+    "explanation": "Size does not cure bias.",
+    "difficulty": 2,
+    "tags": [
+      "bias-variance"
+    ],
+    "estimatedSeconds": 60,
+    "sourceRefs": [
+      "src.hernan-robins",
+      "src.sklearn-docs"
+    ]
+  },
+  {
+    "id": "ds.eda.bias-leakage.q03",
+    "moduleId": "ds.eda.bias-leakage",
+    "type": "single",
+    "stem": "Responders (30% of people) average 50; non-responders average 30. What is the bias of the responder mean?",
+    "options": [
+      {
+        "id": "a",
+        "text": "14",
+        "isCorrect": true,
+        "explanation": "(1 − 0.3) × (50 − 30)."
+      },
+      {
+        "id": "b",
+        "text": "20",
+        "isCorrect": false,
+        "explanation": "That is the gap between groups."
+      },
+      {
+        "id": "c",
+        "text": "6",
+        "isCorrect": false,
+        "explanation": "That uses the response rate instead."
+      },
+      {
+        "id": "d",
+        "text": "0",
+        "isCorrect": false,
+        "explanation": "The groups differ."
+      }
+    ],
+    "explanation": "(1 − r) × gap.",
+    "difficulty": 3,
+    "tags": [
+      "calculation"
+    ],
+    "estimatedSeconds": 90,
+    "sourceRefs": [
+      "src.hernan-robins",
+      "src.sklearn-docs"
+    ]
+  },
+  {
+    "id": "ds.eda.bias-leakage.q04",
+    "moduleId": "ds.eda.bias-leakage",
+    "type": "single",
+    "stem": "A model predicting loan default uses \"number of collection calls received\". What is wrong?",
+    "options": [
+      {
+        "id": "a",
+        "text": "The calls happen because of default, so the feature reveals the outcome",
+        "isCorrect": true,
+        "explanation": "It is unavailable before the event."
+      },
+      {
+        "id": "b",
+        "text": "The feature is numeric",
+        "isCorrect": false,
+        "explanation": "That is fine."
+      },
+      {
+        "id": "c",
+        "text": "Calls are irrelevant",
+        "isCorrect": false,
+        "explanation": "They are too relevant."
+      },
+      {
+        "id": "d",
+        "text": "Nothing",
+        "isCorrect": false,
+        "explanation": "It is leakage."
+      }
+    ],
+    "explanation": "Target leakage.",
+    "difficulty": 3,
+    "tags": [
+      "target-leakage"
+    ],
+    "estimatedSeconds": 75,
+    "sourceRefs": [
+      "src.hernan-robins",
+      "src.sklearn-docs"
+    ]
+  },
+  {
+    "id": "ds.eda.bias-leakage.q05",
+    "moduleId": "ds.eda.bias-leakage",
+    "type": "single",
+    "stem": "A scaler is fitted on the whole dataset before splitting. What is this?",
+    "options": [
+      {
+        "id": "a",
+        "text": "Preprocessing leakage",
+        "isCorrect": true,
+        "explanation": "Test statistics influence training."
+      },
+      {
+        "id": "b",
+        "text": "Correct practice",
+        "isCorrect": false,
+        "explanation": "Fit on training data only."
+      },
+      {
+        "id": "c",
+        "text": "Cross-validation",
+        "isCorrect": false,
+        "explanation": "It breaks it."
+      },
+      {
+        "id": "d",
+        "text": "Target encoding",
+        "isCorrect": false,
+        "explanation": "Not that."
+      }
+    ],
+    "explanation": "Fit inside the training fold.",
+    "difficulty": 2,
+    "tags": [
+      "preprocessing"
+    ],
+    "estimatedSeconds": 60,
+    "sourceRefs": [
+      "src.hernan-robins",
+      "src.sklearn-docs"
+    ]
+  },
+  {
+    "id": "ds.eda.bias-leakage.q06",
+    "moduleId": "ds.eda.bias-leakage",
+    "type": "multi",
+    "stem": "Which are warning signs of **leakage**?",
+    "options": [
+      {
+        "id": "a",
+        "text": "One feature dominates and is recorded after the event",
+        "isCorrect": true,
+        "explanation": "Timing problem."
+      },
+      {
+        "id": "b",
+        "text": "A large drop from offline to live performance",
+        "isCorrect": true,
+        "explanation": "Information vanished in production."
+      },
+      {
+        "id": "c",
+        "text": "A slightly better score after adding relevant data",
+        "isCorrect": false,
+        "explanation": "Ordinary improvement."
+      },
+      {
+        "id": "d",
+        "text": "Performance far better than experts or earlier work",
+        "isCorrect": true,
+        "explanation": "Implausibility."
+      }
+    ],
+    "explanation": "Be suspicious.",
+    "difficulty": 3,
+    "tags": [
+      "detection"
+    ],
+    "estimatedSeconds": 90,
+    "sourceRefs": [
+      "src.hernan-robins",
+      "src.sklearn-docs"
+    ]
+  },
+  {
+    "id": "ds.eda.bias-leakage.q07",
+    "moduleId": "ds.eda.bias-leakage",
+    "type": "single",
+    "stem": "Several scans per patient are split at random into train and test. What is the risk?",
+    "options": [
+      {
+        "id": "a",
+        "text": "The model recognizes patients, inflating test performance",
+        "isCorrect": true,
+        "explanation": "Split by patient."
+      },
+      {
+        "id": "b",
+        "text": "Scans cannot be split",
+        "isCorrect": false,
+        "explanation": "They can, by patient."
+      },
+      {
+        "id": "c",
+        "text": "Too few test scans",
+        "isCorrect": false,
+        "explanation": "Not the issue."
+      },
+      {
+        "id": "d",
+        "text": "Labels are lost",
+        "isCorrect": false,
+        "explanation": "They remain."
+      }
+    ],
+    "explanation": "Group leakage.",
+    "difficulty": 3,
+    "tags": [
+      "group"
+    ],
+    "estimatedSeconds": 75,
+    "sourceRefs": [
+      "src.hernan-robins",
+      "src.sklearn-docs"
+    ]
+  },
+  {
+    "id": "ds.eda.bias-leakage.q08",
+    "moduleId": "ds.eda.bias-leakage",
+    "type": "single",
+    "stem": "A lender trains on repayment outcomes of approved applicants only. What limits the model?",
+    "options": [
+      {
+        "id": "a",
+        "text": "Models cannot predict repayment",
+        "isCorrect": false,
+        "explanation": "They can, within the observed population."
+      },
+      {
+        "id": "b",
+        "text": "Approved applicants never default",
+        "isCorrect": false,
+        "explanation": "Some do."
+      },
+      {
+        "id": "c",
+        "text": "The data are too clean",
+        "isCorrect": false,
+        "explanation": "Not the limit."
+      },
+      {
+        "id": "d",
+        "text": "Outcomes of rejected applicants are unknown, so the training population differs from all applicants",
+        "isCorrect": true,
+        "explanation": "The old policy selected the data."
+      }
+    ],
+    "explanation": "Selection by the previous decision.",
+    "difficulty": 4,
+    "tags": [
+      "policy"
+    ],
+    "estimatedSeconds": 90,
+    "sourceRefs": [
+      "src.hernan-robins",
+      "src.sklearn-docs"
+    ]
+  }
+]

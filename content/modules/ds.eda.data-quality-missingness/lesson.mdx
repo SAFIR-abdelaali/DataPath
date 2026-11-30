@@ -1,0 +1,173 @@
+---
+moduleId: ds.eda.data-quality-missingness
+title: Data Quality, Outliers and Missingness
+readingMinutes: 28
+updatedAt: "2026-11-30"
+---
+
+## Data are a record, not the truth
+
+Every dataset was produced by people, forms, sensors and programs, each of which can fail. Values go missing, get
+duplicated, arrive late or mean something different from what the column name suggests. A model or analysis inherits
+every such flaw. Handling them well begins with understanding **why** they happened.
+
+## Dimensions of quality
+
+It helps to check several properties separately. **Completeness**: are expected values and rows present?
+**Validity**: do values follow the allowed format and range? **Accuracy**: do they match reality? **Consistency**:
+do related sources agree? **Uniqueness**: is each entity recorded once? **Timeliness**: are the data fresh enough?
+Automated checks can test most of these; accuracy often needs a comparison with an independent source.
+
+## Why values go missing
+
+The reason determines what can be done. Statisticians distinguish three mechanisms.
+
+- **Missing completely at random**: the chance of being missing is unrelated to anything, such as a random
+  transmission failure. The complete rows are an unbiased, smaller sample.
+- **Missing at random**: the chance depends only on things you **observed**. Older users may skip an optional
+  field more often, and age is recorded. Methods that use age can correct for it.
+- **Missing not at random**: the chance depends on the **missing value itself** or on unrecorded causes. People with
+  very high incomes may decline to report income. Observed data cannot fully correct this.
+
+<Animation id="missingness-mechanisms" />
+
+The names are confusing: "at random" does not mean haphazard; it means random once you account for what you see.
+
+You cannot prove from the data alone whether the mechanism is at random or not, because the difference lies in
+values you do not have. Use knowledge of the collection process, compare rows with and without gaps on other
+variables and test how conclusions change under different assumptions.
+
+## Dropping rows
+
+Deleting incomplete rows is simple. If data are missing completely at random it costs only precision. Otherwise the
+remaining rows are an unrepresentative sample: analyzing only customers who answered a survey describes customers
+who answer surveys. With many columns, each slightly incomplete, requiring all of them can discard most of the data.
+Dropping a column that is mostly empty may be reasonable, unless the emptiness itself matters.
+
+## Single imputation
+
+**Imputation** fills gaps with estimates. Filling with the **mean** or median keeps every row and distorts the data:
+the filled values add no spread, so variance shrinks, and relationships with other variables weaken. The first
+worked example shows a variance falling from 25 to under 15. Filling from a **regression** on other columns
+preserves relationships better but places filled values exactly on the fitted line, overstating the strength of the
+relationship. Adding random noise to the prediction restores spread. Nearest-neighbour filling borrows values from
+similar rows.
+
+<Animation id="imputation-distortion" />
+
+Whatever the method, a single filled dataset treats guesses as measurements, so later uncertainty estimates are too
+small.
+
+## Multiple imputation
+
+**Multiple imputation** creates several filled datasets, each drawing plausible values with randomness, analyzes
+each and **pools** the results. The total variance combines the average uncertainty within datasets with the
+disagreement between them:
+
+$$
+T = \bar W + \Big(1+\tfrac1m\Big)B
+$$
+
+The second worked example shows how this widens the standard error. A common procedure, chained equations, models
+each incomplete variable from the others in turn. It assumes, usually, that data are missing at random, and its
+quality depends on the models used.
+
+## In predictive modeling
+
+The goal is accurate prediction, which changes priorities. **Fit imputers on the training data only** and apply the
+same values to validation, test and production; learning them from all data leaks information. Add a **missing
+indicator** so the model knows a value was absent, which often carries signal. Some algorithms, including several
+tree implementations in scikit-learn, accept missing values directly and learn where to send them. Beware: if the
+reason for missingness changes between training and production, a model that relied on it will mislead.
+
+## Encoding traps
+
+Zero, an empty string, "unknown" and a true absence are different things. A column where zero means both "none" and
+"not measured" cannot be repaired later. Preserve the distinction at the source and document it.
+
+## Outliers and errors
+
+An **error** is a wrong value; an **outlier** is an unusual one. Some errors are not unusual at all, such as a
+plausible but mistyped age. Some outliers are correct and important, such as a very large fraudulent transaction.
+Investigate their origin. Correct errors when the truth is known, mark them missing when it is not and keep genuine
+extremes, using transformations, robust statistics or capped values where they would dominate a method. State any
+removal and show results with and without it.
+
+## Duplicates and joins
+
+Repeated rows inflate counts and can place copies of one record in both training and test sets. Joining tables with a
+key that is not unique multiplies rows silently. After each join, check row counts and totals against the source.
+
+## Prevention
+
+Cleaning downstream repeats forever. Better to validate at the point of entry, set constraints and tests in the
+pipeline, monitor the share of missing and invalid values, alert when it changes and tell the owners of the source.
+A sudden rise in missing values usually means a broken system, not changed behaviour.
+
+## A worked case
+
+A model predicting loan repayment finds "months at current job" missing for 12% of applicants. Dropping them removes
+many self-employed people, who skip the field, so the model would be trained on a different population. Investigation
+shows the form does not require it for self-employment. The team adds an indicator and an "employment type" feature,
+fills the number with a training median, checks that performance holds for the self-employed group and asks for the
+form to record the reason explicitly. Production monitoring tracks the missing share by employment type.
+
+## Sensitivity analysis
+
+When you cannot know the mechanism, ask how much it would have to matter to change the conclusion. Fill the missing
+values under a pessimistic assumption, for instance that non-respondents are ten per cent worse than similar
+respondents, then twenty, and watch the estimate. If the decision survives any plausible assumption, proceed with
+confidence. If it flips under a mild one, say so and invest in finding out: follow up a random sample of the missing
+cases, link to another source or change collection. This approach is more honest than choosing one method and
+presenting its output as fact.
+
+## Weighting as an alternative
+
+Instead of filling values, one can **reweight** complete cases so that they resemble the whole population. If people
+in some group respond half as often, each of their responses counts twice. The weights come from a model of who
+responds, using variables known for everyone. The approach rests on the same assumption as imputation, that response
+depends on observed variables, and very large weights make estimates unstable. It is common in surveys.
+
+## Time series gaps
+
+Gaps in ordered data need care. Carrying the last value forward invents stability. Interpolating uses the future,
+which is acceptable for describing history and wrong for building a forecasting feature. Treating a gap as zero
+turns a broken sensor into a shutdown. Record which periods were missing and check that evaluation does not reward a
+model for predicting the filled values it was effectively given.
+
+## Automating checks
+
+A handful of rules catches most incidents: row counts within an expected range, no duplicate keys, required columns
+present, values within bounds, categories from a known list, referential integrity between tables and the share of
+missing values close to its usual level. Run them before data are used, decide in advance whether a failure blocks
+the pipeline or only warns and make sure somebody receives the alert. Review the thresholds, since checks that fire
+daily are soon ignored.
+
+## Communicating gaps
+
+Readers of a result need to know what was missing. Report the share of missing values for the key variables, how
+rows with gaps differ from complete rows, which method you used and what happens to the conclusion under another
+reasonable method. Say plainly when a group is poorly represented, since a confident number about a group that mostly
+did not answer is worse than an admitted unknown. Where the fix belongs in collection, name the owner and the change,
+so that next quarter's analysis does not begin with the same problem.
+
+Keep a short log of known quality problems beside the data, with the date each was found and its current status.
+
+Review it whenever a result depends heavily on a field that appears there.
+
+## What an interviewer is listening for
+
+*"How do you handle missing values?"* Ask why they are missing, then choose deletion, imputation, an indicator or
+native handling according to mechanism and purpose, fitting on training data only.
+
+*"When is dropping rows biased?"* Whenever missingness is related to the outcome or to the quantities estimated.
+
+*"Outlier or error?"* Trace the origin before deciding.
+
+## Summary
+
+- Check completeness, validity, accuracy, consistency, uniqueness and timeliness.
+- Mechanisms of missingness decide what methods can work.
+- Single imputation distorts spread and relationships; multiple imputation carries uncertainty.
+- In models, fit imputers on training data and keep indicators.
+- Investigate outliers and prevent errors at the source.

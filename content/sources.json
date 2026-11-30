@@ -1758,5 +1758,203 @@
     "accessedAt": "2026-11-30",
     "trust": "Standard technical report by the method's author.",
     "usage": "facts"
+  },
+  {
+    "id": "src.shap-paper",
+    "title": "Lundberg & Lee: A Unified Approach to Interpreting Model Predictions",
+    "url": "https://arxiv.org/abs/1705.07874",
+    "publisher": "arXiv",
+    "type": "paper",
+    "license": "arXiv license (facts only; nothing copied)",
+    "accessedAt": "2026-11-30",
+    "trust": "Primary paper for the method it introduces or studies.",
+    "usage": "facts"
+  },
+  {
+    "id": "src.lime-paper",
+    "title": "Ribeiro et al.: Explaining the Predictions of Any Classifier (LIME)",
+    "url": "https://arxiv.org/abs/1602.04938",
+    "publisher": "arXiv",
+    "type": "paper",
+    "license": "arXiv license (facts only; nothing copied)",
+    "accessedAt": "2026-11-30",
+    "trust": "Primary paper for the method it introduces or studies.",
+    "usage": "facts"
+  },
+  {
+    "id": "src.meta-learners-paper",
+    "title": "Kunzel et al.: Metalearners for Estimating Heterogeneous Treatment Effects",
+    "url": "https://arxiv.org/abs/1706.03461",
+    "publisher": "arXiv",
+    "type": "paper",
+    "license": "arXiv license (facts only; nothing copied)",
+    "accessedAt": "2026-11-30",
+    "trust": "Primary paper for the method it introduces or studies.",
+    "usage": "facts"
+  },
+  {
+    "id": "src.causal-forest-paper",
+    "title": "Wager & Athey: Causal Forests",
+    "url": "https://arxiv.org/abs/1510.04342",
+    "publisher": "arXiv",
+    "type": "paper",
+    "license": "arXiv license (facts only; nothing copied)",
+    "accessedAt": "2026-11-30",
+    "trust": "Primary paper for the method it introduces or studies.",
+    "usage": "facts"
+  },
+  {
+    "id": "src.double-ml-paper",
+    "title": "Chernozhukov et al.: Double/Debiased Machine Learning",
+    "url": "https://arxiv.org/abs/1608.00060",
+    "publisher": "arXiv",
+    "type": "paper",
+    "license": "arXiv license (facts only; nothing copied)",
+    "accessedAt": "2026-11-30",
+    "trust": "Primary paper for the method it introduces or studies.",
+    "usage": "facts"
+  },
+  {
+    "id": "src.double-descent-paper",
+    "title": "Belkin et al.: Reconciling Modern Machine Learning and the Bias-Variance Trade-off",
+    "url": "https://arxiv.org/abs/1812.11118",
+    "publisher": "arXiv",
+    "type": "paper",
+    "license": "arXiv license (facts only; nothing copied)",
+    "accessedAt": "2026-11-30",
+    "trust": "Primary paper for the method it introduces or studies.",
+    "usage": "facts"
+  },
+  {
+    "id": "src.deep-double-descent-paper",
+    "title": "Nakkiran et al.: Deep Double Descent",
+    "url": "https://arxiv.org/abs/1912.02292",
+    "publisher": "arXiv",
+    "type": "paper",
+    "license": "arXiv license (facts only; nothing copied)",
+    "accessedAt": "2026-11-30",
+    "trust": "Primary paper for the method it introduces or studies.",
+    "usage": "facts"
+  },
+  {
+    "id": "src.interpretable-ml-book",
+    "title": "Molnar: Interpretable Machine Learning",
+    "url": "https://christophm.github.io/interpretable-ml-book/shap.html",
+    "publisher": "Christoph Molnar",
+    "type": "open-textbook",
+    "license": "No licence shown on the page (facts only)",
+    "accessedAt": "2026-11-30",
+    "trust": "Widely used open book on interpretability.",
+    "usage": "facts"
+  },
+  {
+    "id": "src.dataviz-wilke",
+    "title": "Wilke: Fundamentals of Data Visualization",
+    "url": "https://clauswilke.com/dataviz/",
+    "publisher": "Claus O. Wilke",
+    "type": "open-textbook",
+    "license": "No licence shown on the page (facts only)",
+    "accessedAt": "2026-11-30",
+    "trust": "Standard open book on statistical graphics.",
+    "usage": "facts"
+  },
+  {
+    "id": "src.datasaurus",
+    "title": "Matejka & Fitzmaurice: Same Stats, Different Graphs",
+    "url": "https://www.research.autodesk.com/publications/same-stats-different-graphs/",
+    "publisher": "Autodesk Research",
+    "type": "paper",
+    "license": "No licence shown on the page (facts only)",
+    "accessedAt": "2026-11-30",
+    "trust": "Peer-reviewed conference paper by the authors of the method.",
+    "usage": "facts"
+  },
+  {
+    "id": "src.gpml",
+    "title": "Rasmussen & Williams: Gaussian Processes for Machine Learning",
+    "url": "https://gaussianprocess.org/gpml/",
+    "publisher": "MIT Press",
+    "type": "open-textbook",
+    "license": "No licence shown on the page (facts only)",
+    "accessedAt": "2026-11-30",
+    "trust": "The standard reference on Gaussian processes.",
+    "usage": "facts"
+  },
+  {
+    "id": "src.google-mlops",
+    "title": "MLOps: Continuous delivery and automation pipelines in machine learning",
+    "url": "https://docs.cloud.google.com/architecture/mlops-continuous-delivery-and-automation-pipelines-in-machine-learning",
+    "publisher": "Google Cloud",
+    "type": "official-docs",
+    "license": "No licence shown on the page (facts only)",
+    "accessedAt": "2026-11-30",
+    "trust": "Architecture guidance from a large provider.",
+    "usage": "facts"
+  },
+  {
+    "id": "src.ml-test-score",
+    "title": "Breck et al.: The ML Test Score",
+    "url": "https://research.google/pubs/the-ml-test-score-a-rubric-for-ml-production-readiness-and-technical-debt-reduction/",
+    "publisher": "Google Research",
+    "type": "paper",
+    "license": "No licence shown on the page (facts only)",
+    "accessedAt": "2026-11-30",
+    "trust": "Production readiness rubric from practitioners.",
+    "usage": "facts"
+  },
+  {
+    "id": "src.ml-tech-debt",
+    "title": "Sculley et al.: Hidden Technical Debt in Machine Learning Systems",
+    "url": "https://papers.nips.cc/paper_files/paper/2015/hash/86df7dcfd896fcaf2674f757a2463eba-Abstract.html",
+    "publisher": "NeurIPS",
+    "type": "paper",
+    "license": "No licence shown on the page (facts only)",
+    "accessedAt": "2026-11-30",
+    "trust": "Widely cited account of ML maintenance risks.",
+    "usage": "facts"
+  },
+  {
+    "id": "src.ad-click-paper",
+    "title": "McMahan et al.: Ad Click Prediction, a View from the Trenches",
+    "url": "https://research.google/pubs/ad-click-prediction-a-view-from-the-trenches/",
+    "publisher": "Google Research",
+    "type": "paper",
+    "license": "No licence shown on the page (facts only)",
+    "accessedAt": "2026-11-30",
+    "trust": "Case study of a deployed system.",
+    "usage": "facts"
+  },
+  {
+    "id": "src.heart-paper",
+    "title": "Rodden et al.: Measuring the User Experience on a Large Scale",
+    "url": "https://research.google/pubs/measuring-the-user-experience-on-a-large-scale-user-centered-metrics-for-web-applications/",
+    "publisher": "Google Research",
+    "type": "paper",
+    "license": "No licence shown on the page (facts only)",
+    "accessedAt": "2026-11-30",
+    "trust": "Source of the HEART metric framework.",
+    "usage": "facts"
+  },
+  {
+    "id": "src.mlflow-docs",
+    "title": "MLflow documentation: Model Registry",
+    "url": "https://mlflow.org/docs/latest/ml/model-registry/",
+    "publisher": "MLflow Project",
+    "type": "official-docs",
+    "license": "No licence shown on the page (facts only)",
+    "accessedAt": "2026-11-30",
+    "trust": "Primary documentation.",
+    "usage": "facts"
+  },
+  {
+    "id": "src.feast-docs",
+    "title": "Feast: open-source feature store",
+    "url": "https://feast.dev/",
+    "publisher": "Feast project",
+    "type": "official-docs",
+    "license": "No licence shown on the page (facts only)",
+    "accessedAt": "2026-11-30",
+    "trust": "Primary project page.",
+    "usage": "facts"
   }
 ]

@@ -1,0 +1,266 @@
+{
+  "moduleId": "ds.eda.bias-leakage",
+  "status": "drafted",
+  "definitions": [
+    {
+      "term": "Selection bias",
+      "definition": "Distortion arising because the units analyzed were chosen in a way related to what is studied.",
+      "plain": "The sample is not the population you think.",
+      "related": [
+        "sampling frame"
+      ]
+    },
+    {
+      "term": "Survivorship bias",
+      "definition": "Analyzing only the cases that passed some filter, such as those still active.",
+      "plain": "Only the survivors speak.",
+      "related": [
+        "churn"
+      ]
+    },
+    {
+      "term": "Non-response bias",
+      "definition": "Distortion because those who respond differ from those who do not.",
+      "plain": "Silence is not random.",
+      "related": [
+        "surveys"
+      ]
+    },
+    {
+      "term": "Measurement bias",
+      "definition": "Systematic error in how a quantity is recorded.",
+      "plain": "A crooked ruler.",
+      "related": [
+        "instrumentation"
+      ]
+    },
+    {
+      "term": "Data leakage",
+      "definition": "Use in training or evaluation of information that will not be available at prediction time.",
+      "plain": "The model peeks.",
+      "related": [
+        "validation"
+      ]
+    },
+    {
+      "term": "Target leakage",
+      "definition": "A feature that is a consequence or a disguise of the outcome.",
+      "plain": "The answer hidden among the inputs.",
+      "related": [
+        "features"
+      ]
+    },
+    {
+      "term": "Temporal leakage",
+      "definition": "Using information from after the moment of prediction.",
+      "plain": "Knowledge from the future.",
+      "related": [
+        "time split"
+      ]
+    },
+    {
+      "term": "Group leakage",
+      "definition": "Related records appearing on both sides of a split.",
+      "plain": "The same person in both.",
+      "related": [
+        "group split"
+      ]
+    }
+  ],
+  "formulas": [
+    {
+      "name": "Bias of a non-random sample mean",
+      "latex": "\\bar y_\\text{resp} - \\bar y_\\text{all} = (1 - r)\\,(\\bar y_\\text{resp} - \\bar y_\\text{non})",
+      "symbols": [
+        {
+          "symbol": "r",
+          "meaning": "response rate"
+        },
+        {
+          "symbol": "\\bar y_\\text{resp}, \\bar y_\\text{non}",
+          "meaning": "means of respondents and non-respondents"
+        }
+      ],
+      "intuition": "Bias grows with the share missing and with how different they are."
+    },
+    {
+      "name": "Inverse probability weighted mean",
+      "latex": "\\hat\\mu = \\frac{\\sum_i y_i / p_i}{\\sum_i 1 / p_i}",
+      "symbols": [
+        {
+          "symbol": "p_i",
+          "meaning": "probability that unit i was included"
+        }
+      ],
+      "intuition": "Count under-sampled units more heavily."
+    }
+  ],
+  "comparisons": [
+    {
+      "title": "Bias and noise",
+      "dimensions": [
+        "Shrinks with more data",
+        "Remedy"
+      ],
+      "items": [
+        {
+          "name": "Random error",
+          "values": [
+            "Yes",
+            "Larger sample"
+          ]
+        },
+        {
+          "name": "Bias",
+          "values": [
+            "No",
+            "Better sampling, measurement or design"
+          ]
+        }
+      ],
+      "verdict": "A huge biased sample is precisely wrong."
+    },
+    {
+      "title": "Kinds of leakage",
+      "dimensions": [
+        "Source",
+        "Detection"
+      ],
+      "items": [
+        {
+          "name": "Target",
+          "values": [
+            "Feature created by or after the outcome",
+            "Suspiciously strong feature"
+          ]
+        },
+        {
+          "name": "Temporal",
+          "values": [
+            "Future values",
+            "Check timestamps of every feature"
+          ]
+        },
+        {
+          "name": "Group",
+          "values": [
+            "Same entity in train and test",
+            "Split by entity"
+          ]
+        },
+        {
+          "name": "Preprocessing",
+          "values": [
+            "Statistics from all data",
+            "Fit transforms inside the training fold"
+          ]
+        }
+      ],
+      "verdict": "Ask of every feature: would I know this, with this value, at the moment of prediction?"
+    }
+  ],
+  "workedExamples": [
+    {
+      "title": "A survey of survivors",
+      "problem": "Of 1,000 customers, 600 are still active with average satisfaction 8. The 400 who left would have averaged 4. What does surveying current customers report, and what is the truth?",
+      "solution": "The survey reports **8.0**. The full average is $0.6 \\times 8 + 0.4 \\times 4 = \\mathbf{6.4}$. The bias is $0.4 \\times (8 - 4) = 1.6$."
+    },
+    {
+      "title": "Reweighting",
+      "problem": "A sample over-represents group A: 80 of A with mean 10 and 20 of B with mean 20, while the population is half and half. Estimate the population mean.",
+      "solution": "Raw mean $= (800 + 400)/100 = 12$. Weighted by population shares: $0.5 \\times 10 + 0.5 \\times 20 = \\mathbf{15}$."
+    }
+  ],
+  "pitfalls": [
+    {
+      "title": "Adding data to cure bias",
+      "explanation": "More of the same sample keeps the same error.",
+      "interviewerSignal": "Distinguishes bias from variance."
+    },
+    {
+      "title": "Scaling or selecting features before splitting",
+      "explanation": "Test information shapes the model.",
+      "interviewerSignal": "Pipeline discipline."
+    },
+    {
+      "title": "Celebrating an extraordinary score",
+      "explanation": "Leakage is the usual cause.",
+      "interviewerSignal": "Healthy suspicion."
+    },
+    {
+      "title": "Evaluating only on the population the old policy approved",
+      "explanation": "Rejected cases never reveal outcomes.",
+      "interviewerSignal": "Selection awareness."
+    }
+  ],
+  "animations": [
+    {
+      "id": "survivorship-bias",
+      "title": "Where the armour should go",
+      "teaches": "Looking only at survivors shows the wrong places to protect.",
+      "controls": [
+        "Slider: lethality of each area",
+        "Toggle: show the ones that did not return",
+        "Button: new sample"
+      ],
+      "frames": [
+        "Many planes with hits scattered evenly.",
+        "Those hit in vital areas do not return.",
+        "Survivors show few hits exactly there.",
+        "Revealing the lost planes completes the picture."
+      ],
+      "takeaway": "Missing cases carry the message.",
+      "reducedMotion": "A table of hits by area for all and for survivors."
+    },
+    {
+      "id": "leakage-timeline",
+      "title": "What was known when",
+      "teaches": "Features computed after the prediction moment leak the outcome.",
+      "controls": [
+        "Slider: prediction time",
+        "Toggle: allow features from after that time",
+        "Choose a feature"
+      ],
+      "frames": [
+        "A timeline of events for one customer.",
+        "The prediction moment is marked.",
+        "Features using later events are flagged.",
+        "Allowing them inflates the offline score."
+      ],
+      "takeaway": "Only the past of the prediction moment is allowed.",
+      "reducedMotion": "A table of features with whether each is available in time."
+    }
+  ],
+  "furtherReading": [
+    {
+      "title": "Hernan and Robins: Causal Inference, What If (selection bias)",
+      "url": "https://miguelhernan.org/whatifbook",
+      "sourceId": "src.hernan-robins"
+    },
+    {
+      "title": "Causal Inference: The Mixtape",
+      "url": "https://mixtape.scunning.com/",
+      "sourceId": "src.causal-mixtape"
+    },
+    {
+      "title": "scikit-learn: common pitfalls and data leakage",
+      "url": "https://scikit-learn.org/stable/user_guide.html",
+      "sourceId": "src.sklearn-docs"
+    }
+  ],
+  "versionNotes": [],
+  "needsReview": [
+    {
+      "claim": "Bias taxonomy, the formulas and leakage guidance",
+      "reason": "Established knowledge; the book chapters named here were not opened for this batch",
+      "raisedAt": "2026-11-30"
+    }
+  ],
+  "sources": [
+    "src.hernan-robins",
+    "src.causal-mixtape",
+    "src.sklearn-docs",
+    "src.ml-test-score"
+  ],
+  "lastReviewedAt": "2026-11-30"
+}

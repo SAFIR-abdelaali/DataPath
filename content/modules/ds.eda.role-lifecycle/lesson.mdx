@@ -1,0 +1,176 @@
+---
+moduleId: ds.eda.role-lifecycle
+title: What a Data Scientist Does
+readingMinutes: 24
+updatedAt: "2026-11-30"
+---
+
+## One title, many jobs
+
+Ask five companies what a data scientist does and you may hear five answers. One person builds dashboards and
+explains why sales moved. Another trains the model that ranks search results. A third reads research papers and
+develops methods for a problem nobody has solved. All three can carry the same job title. Before preparing for a
+role, or doing one, it helps to know which kind of work you are looking at.
+
+## Three broad flavors
+
+**Analytics** work describes and explains. It answers what happened, why and what to do about it. Typical outputs
+are analyses, experiment readouts, dashboards and recommendations. Success means better decisions. The skills lean
+toward statistics, querying data, clear writing and a close understanding of the product.
+
+**Machine learning** work builds systems that predict or decide, such as ranking, fraud detection or demand
+forecasting. Outputs run in production and must keep working. The skills add modeling depth, software engineering
+and attention to latency, monitoring and failure.
+
+**Research** work creates or adapts methods where existing ones fall short. Outputs may be prototypes, internal
+reports or publications. It rewards mathematical depth, patience with uncertainty and careful experimentation.
+
+Many jobs mix these, and the mix changes as a company grows. In a small team one person does everything, including
+the data plumbing. In a large one the work splits among specialists.
+
+## Neighbouring roles
+
+**Data engineers** build and operate the pipelines and storage that make data available and trustworthy. **ML
+engineers** specialize in deploying, serving and maintaining models. **Analysts** often overlap with analytics
+flavored scientists. **Product managers** own what gets built and rely on data work to decide. Knowing where your
+responsibility ends and who comes next prevents work falling between chairs.
+
+## The lifecycle
+
+Projects tend to pass through stages, drawn below as a loop.
+
+<Animation id="ds-lifecycle-loop" />
+
+1. **Frame** the problem: the decision, who makes it, what success looks like and what constraints apply.
+2. **Obtain and understand data**: where it comes from, what it measures, what is missing and what is biased.
+3. **Explore**: look, summarize, find problems and form hypotheses.
+4. **Analyze or model**: choose the simplest method that can answer the question.
+5. **Evaluate**: is the answer right, robust and useful enough to act on?
+6. **Communicate and deploy**: put the result where it changes a decision.
+7. **Measure the effect** and feed what was learned into the next round.
+
+The loop matters. Exploration often shows that the question needs rewording. Evaluation may send the team back for
+better data. Measurement after launch reveals what offline work could not.
+
+## Framing: the stage that decides the outcome
+
+A request such as "can you do something about churn?" is a topic, not a question. The second worked example turns
+it into one with a **population**, a **horizon**, an **action**, a **capacity** and **evidence of success**. Useful
+framing questions include:
+
+- What decision will this change, and who takes it?
+- What would you do if the answer were yes, or no?
+- How is it done today, and how well does that work?
+- What would make the result unusable: too late, too costly, not explainable?
+- How will we know afterwards that it helped?
+
+If no answer would change anything, say so. Declining useless work is part of the job.
+
+## From prediction to value
+
+A prediction creates value only through an action. The first worked example computes the **expected value** of a
+retention offer: with an 8% chance of keeping a customer worth 40 at a cost of 2, each offer is worth about 1.2;
+aimed at a broader group with a 3% chance, it loses money. The same model can be profitable or harmful depending on
+the threshold, the cost of the action and whether the action changes behaviour at all. The last point matters:
+predicting who will leave is different from predicting who can be **persuaded** to stay.
+
+## Start simple
+
+Guidance on machine learning practice from Google advises launching with a simple heuristic or model, getting the
+data pipeline and measurement right and adding complexity only when evidence supports it. A rule can often ship in
+days, shows whether anyone will act on the output and sets the bar any model must clear. Many projects discover
+that the rule is enough.
+
+## Evidence that something worked
+
+Showing that a model is accurate is not showing that it helped. Where possible, compare people or units who received
+the new treatment with a randomly chosen group who did not. Where randomization is impossible, use careful
+observational designs and say how much confidence they deserve. Agree on the primary measure and its guardrails
+before the launch, so that success cannot be redefined afterwards.
+
+## Communication
+
+Lead with the answer, then the evidence, then the caveats. State uncertainty in terms the listener can use: "the
+gain is probably between one and three per cent" is better than a p-value. Say what you do not know. Recommend an
+action. A correct analysis that nobody understands has the same effect as no analysis.
+
+## After launch
+
+A model in use needs an owner. Data sources change, behaviour drifts and pipelines break. Decide how performance
+will be monitored, who is alerted, when the model is retrained and how it can be switched off. Documentation,
+versioned data and code, and a record of decisions allow the next person to continue.
+
+## A worked project
+
+A support team asks for a model to "prioritize tickets". Framing reveals that the real pain is urgent outages waiting
+behind routine requests. The measure becomes time to first response for urgent tickets, with a guardrail on total
+backlog. Exploration shows that urgency labels are inconsistent, so two reviewers relabel a sample. A keyword rule
+ships first and cuts urgent response time noticeably. A classifier later replaces it, compared on a random split of
+queues. The result is reported as hours saved on urgent cases, with the share of urgent tickets still missed and how
+agents can correct them.
+
+## Ethics and limits
+
+Data work affects people. Ask whose data are used and whether they would expect it, who could be harmed by errors,
+whether performance differs between groups and whether a person can challenge a decision. Some questions should not
+be answered with the data available, and some systems should not be built. Raising this early is far cheaper than
+withdrawing a product.
+
+## How to prepare for interviews
+
+Read the job description for verbs. "Analyze, experiment, advise" signals analytics; "deploy, scale, serve" signals
+machine learning engineering; "investigate, publish, invent" signals research. Prepare examples that show framing,
+judgment about data, a sensible method and the effect of your work, and expect to explain what you would do
+differently.
+
+## A week in three versions
+
+It helps to picture ordinary work. In an **analytics** week, a product manager asks why sign-ups dipped. The
+scientist checks whether the logging changed, splits the figure by platform and country, finds the dip concentrated
+in one acquisition channel, confirms with the marketing team that a campaign ended and writes two paragraphs with
+one chart and a recommendation. Later in the week they review the design of an experiment and point out that it is
+too small to detect the effect the team hopes for.
+
+In a **machine learning** week, a ranking model's online performance has slipped. The scientist compares feature
+values between training and serving, finds one computed differently after a pipeline change, works with an engineer
+to fix it, adds a monitoring check and then returns to testing a new feature offline. Much of the effort is making
+sure the system behaves, with a smaller part inventing improvements.
+
+In a **research** week, the team is trying to forecast demand for products with almost no history. The scientist
+reads recent work, implements two ideas on historical data, discovers that both beat the baseline only on one
+category and writes up why. A negative result, clearly documented, prevents others from repeating the effort.
+
+None of these is more "real" than the others. People thrive in different ones, and knowing which you enjoy is a
+better guide to a career than the title on an advertisement.
+
+## Skills that transfer
+
+Across all three flavors, some abilities matter more than any particular tool. **Asking precise questions** saves
+more time than fast computation. **Statistical judgment**, knowing when a difference could be chance and when a
+comparison is biased, prevents expensive mistakes. **Data skepticism**, checking how numbers were produced,
+catches problems that no model will. **Programming and data querying** make the work possible and repeatable.
+**Writing** turns results into decisions. And **domain knowledge**, learned from the people who do the work being
+studied, turns a technically sound analysis into a useful one.
+
+## Working with others
+
+Most failures in data projects are failures of coordination. Agree early on who provides the data, who decides, who
+builds the product change and who maintains it afterwards. Share intermediate results before they are polished, so
+that a wrong assumption is corrected in days instead of months. Write down decisions and the evidence behind them.
+When you disagree with a conclusion others prefer, show the specific data and the specific risk, and propose the
+test that would settle it.
+
+## What an interviewer is listening for
+
+*"Which kind of data science job is this?"* Identify the flavor from duties and ask clarifying questions.
+
+*"How would you approach this business problem?"* Decision, success measure, data, baseline, evaluation, deployment
+and follow-up, in that order.
+
+## Summary
+
+- The role spans analytics, machine learning and research.
+- Neighbouring roles share the path from data to decision.
+- Projects loop through framing, data, analysis, action and measurement.
+- Framing a decision and success measure comes first.
+- Start simple, prove impact and own what you ship.

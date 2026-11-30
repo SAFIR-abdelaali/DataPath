@@ -1,0 +1,228 @@
+{
+  "moduleId": "ds.eda.role-lifecycle",
+  "status": "drafted",
+  "definitions": [
+    {
+      "term": "Analytics",
+      "definition": "Describing and explaining what happened, to inform decisions.",
+      "plain": "Understand the business with data.",
+      "related": [
+        "reporting"
+      ]
+    },
+    {
+      "term": "Machine learning work",
+      "definition": "Building models that make predictions or decisions inside a product or process.",
+      "plain": "Systems that act on data.",
+      "related": [
+        "modeling"
+      ]
+    },
+    {
+      "term": "Research work",
+      "definition": "Developing or adapting methods to problems without established solutions.",
+      "plain": "Push what is possible.",
+      "related": [
+        "experiments"
+      ]
+    },
+    {
+      "term": "Problem framing",
+      "definition": "Turning a business need into a question that data can answer, with a decision and a measure of success.",
+      "plain": "Decide what is really being asked.",
+      "related": [
+        "objective"
+      ]
+    },
+    {
+      "term": "Success metric",
+      "definition": "The quantity that shows whether the work achieved its purpose.",
+      "plain": "How we know it helped.",
+      "related": [
+        "guardrail"
+      ]
+    },
+    {
+      "term": "Stakeholder",
+      "definition": "A person who needs, funds, uses or is affected by the result.",
+      "plain": "Who cares and why.",
+      "related": [
+        "communication"
+      ]
+    },
+    {
+      "term": "Iteration",
+      "definition": "Repeating the cycle with what was learned.",
+      "plain": "Improve in rounds.",
+      "related": [
+        "lifecycle"
+      ]
+    }
+  ],
+  "formulas": [
+    {
+      "name": "Expected value of a decision rule",
+      "latex": "\\mathbb{E}[V] = p \\cdot G - (1 - p) \\cdot L",
+      "symbols": [
+        {
+          "symbol": "p",
+          "meaning": "probability that the action succeeds"
+        },
+        {
+          "symbol": "G, L",
+          "meaning": "gain on success and loss on failure"
+        }
+      ],
+      "intuition": "A prediction matters through the decision it changes."
+    }
+  ],
+  "comparisons": [
+    {
+      "title": "Flavors of the role",
+      "dimensions": [
+        "Main output",
+        "Typical question"
+      ],
+      "items": [
+        {
+          "name": "Analytics",
+          "values": [
+            "Analyses, dashboards, recommendations",
+            "What happened and why?"
+          ]
+        },
+        {
+          "name": "Machine learning",
+          "values": [
+            "Models in production",
+            "What will happen, and what should the system do?"
+          ]
+        },
+        {
+          "name": "Research",
+          "values": [
+            "New or adapted methods",
+            "Can this be solved at all, or better?"
+          ]
+        }
+      ],
+      "verdict": "Titles vary between employers; read the duties, not the name."
+    },
+    {
+      "title": "Related data roles",
+      "dimensions": [
+        "Focus",
+        "Hands off to"
+      ],
+      "items": [
+        {
+          "name": "Data engineer",
+          "values": [
+            "Reliable data pipelines and storage",
+            "Analysts and scientists"
+          ]
+        },
+        {
+          "name": "Data scientist",
+          "values": [
+            "Questions, models and experiments",
+            "Product and engineering"
+          ]
+        },
+        {
+          "name": "ML engineer",
+          "values": [
+            "Serving and operating models",
+            "Users of the product"
+          ]
+        }
+      ],
+      "verdict": "The boundaries overlap and depend on company size."
+    }
+  ],
+  "workedExamples": [
+    {
+      "title": "Is a model worth building?",
+      "problem": "A retention offer costs 2 per customer and keeps a customer worth 40 with probability 0.08 when targeted at likely leavers. What is the expected value per offer?",
+      "solution": "$0.08 \\times 40 - 2 = 3.2 - 2 = \\mathbf{1.2}$ per offer. If the success probability among a broader group were 0.03, the value would be $1.2 - 2 = \\mathbf{-0.8}$: targeting changes the decision."
+    },
+    {
+      "title": "From request to question",
+      "problem": "A manager asks, \"Can you do something with churn?\" Turn it into an answerable question.",
+      "solution": "For example: \"Among monthly subscribers, which are likely to cancel in the next 30 days, so that the support team can contact up to 500 a week, and does contacting them reduce cancellations compared with a random holdout?\" It names population, horizon, action, capacity and **evidence of success**."
+    }
+  ],
+  "pitfalls": [
+    {
+      "title": "Starting with a model before a decision",
+      "explanation": "Accurate predictions that change nothing have no value.",
+      "interviewerSignal": "Business sense."
+    },
+    {
+      "title": "Accepting the question as first phrased",
+      "explanation": "The stated request often differs from the need.",
+      "interviewerSignal": "Clarifying habit."
+    },
+    {
+      "title": "Treating delivery of a notebook as the end",
+      "explanation": "Value arrives when someone acts on it.",
+      "interviewerSignal": "Ownership."
+    },
+    {
+      "title": "Ignoring how success will be measured",
+      "explanation": "Impact cannot be shown afterwards.",
+      "interviewerSignal": "Planning."
+    }
+  ],
+  "animations": [
+    {
+      "id": "ds-lifecycle-loop",
+      "title": "A cycle, not a line",
+      "teaches": "Projects loop from question to data to analysis or model to decision and back.",
+      "controls": [
+        "Button: advance a stage",
+        "Choose project flavor",
+        "Toggle: show where projects loop back"
+      ],
+      "frames": [
+        "A business question enters.",
+        "Data are gathered and checked.",
+        "An analysis or model is built and evaluated.",
+        "A decision is taken and its outcome measured, which raises the next question."
+      ],
+      "takeaway": "Learning at any stage can send the work back.",
+      "reducedMotion": "A list of stages with their questions and outputs."
+    }
+  ],
+  "furtherReading": [
+    {
+      "title": "Rules of Machine Learning",
+      "url": "https://developers.google.com/machine-learning/guides/rules-of-ml",
+      "sourceId": "src.google-rules-of-ml"
+    },
+    {
+      "title": "MLOps: continuous delivery and automation pipelines",
+      "url": "https://docs.cloud.google.com/architecture/mlops-continuous-delivery-and-automation-pipelines-in-machine-learning",
+      "sourceId": "src.google-mlops"
+    },
+    {
+      "title": "Trustworthy Online Controlled Experiments (companion site)",
+      "url": "https://experimentguide.com/",
+      "sourceId": "src.kohavi-trustworthy"
+    }
+  ],
+  "versionNotes": [],
+  "needsReview": [
+    {
+      "claim": "Descriptions of roles and of the project lifecycle",
+      "reason": "General professional knowledge; job definitions vary and no survey was consulted",
+      "raisedAt": "2026-11-30"
+    }
+  ],
+  "sources": [
+    "src.google-rules-of-ml",
+    "src.google-mlops",
+    "src.kohavi-trustworthy"
+  ],
+  "lastReviewedAt": "2026-11-30"
+}

@@ -1,0 +1,175 @@
+---
+moduleId: ds.eda.eda-concepts
+title: Exploratory Data Analysis
+readingMinutes: 26
+updatedAt: "2026-11-30"
+---
+
+## Look before you compute
+
+The fastest way to be badly wrong is to compute statistics on data you have never looked at. **Exploratory data
+analysis** is the disciplined habit of getting to know a dataset: what it contains, how it was made, what is broken
+and what it suggests. It is where problems are cheapest to find and where good questions come from.
+
+## Four sets, one summary
+
+In 1973 Anscombe published four small datasets that share their summary statistics: eleven points each, the same
+means, the same fitted line and a correlation of 0.816. Plotted, they have nothing in common. One is a noisy
+straight line. One is a smooth curve. One is a tight line spoiled by a single outlier. In the fourth, every point
+but one has the same horizontal value, and that lone point creates the whole relationship.
+
+<Animation id="anscombe-quartet" />
+
+Matejka and Fitzmaurice pushed the idea further, nudging points while keeping means, standard deviations and
+correlation nearly fixed, to produce pictures including a dinosaur, stars and lines: the "Datasaurus Dozen".
+
+<Animation id="datasaurus-morph" />
+
+The lesson is not that statistics are useless. It is that a few numbers compress away the shape, and the shape may
+be the story.
+
+## Start with context
+
+Before any plot, ask: what does one row represent? When and how was it collected? Who or what is excluded? What
+does each column mean and in which units? Could definitions have changed over time? A column called "revenue" may
+include tax in one source and not another. No technique recovers meaning that nobody wrote down.
+
+## Check the basics
+
+Confirm the number of rows and columns against expectations. Check types, such as dates stored as text. Look at
+ranges for impossible values. Count missing entries and see whether they cluster in certain periods or groups. Find
+duplicates. Identify constant columns and identifiers masquerading as numbers. Placeholder values such as -999 or
+1 January 1900 appear as suspicious spikes.
+
+## One variable at a time
+
+For a numeric column, view a **histogram** or density plot and a summary of center and spread. Notice skew, multiple
+peaks, gaps, truncation at limits and piling at round numbers. Long right tails are common in money and counts and
+often become easier to see on a logarithmic scale. Compare the mean with the median: a large gap signals skew or
+extreme values. For a categorical column, count categories, look for rare ones and for variants of the same value
+spelled differently.
+
+## Two variables
+
+Scatter plots show relationships between numbers: their direction, form, strength and unusual points. When points
+pile up, use transparency or binning. For a number against a category, compare distributions with box plots, violin
+plots or small histograms. For two categories, tabulate counts and proportions.
+
+**Correlation** measures only straight-line association:
+
+$$
+r = \frac{\sum_i (x_i-\bar x)(y_i-\bar y)}{\sqrt{\sum_i (x_i-\bar x)^2\sum_i (y_i-\bar y)^2}}
+$$
+
+A perfect U shape can have a correlation of zero. One extreme point can create or destroy a high value. Rank based
+correlations resist outliers and capture monotone curves, but they too are summaries.
+
+## Three and more
+
+Relationships often depend on a third variable. Colour or split the plot by group. A trend that appears in the whole
+dataset can vanish or reverse within every group, the Simpson's paradox met earlier. Small multiples, a grid of
+similar plots, show such dependence clearly. Correlation matrices give an overview of many numeric columns; follow
+up anything interesting with a plot.
+
+## Outliers
+
+An **outlier** is simply a value far from the rest. A common rule flags points more than one and a half
+interquartile ranges beyond the quartiles; the second worked example applies it. The rule says where to look. It
+does not say the value is wrong. Trace it: a sensor fault, a unit mix-up, a test account and a genuine
+record-breaking order call for different treatment. Decide and document, and consider methods that are robust to
+extremes in place of deletion.
+
+## Time and order
+
+If data have timestamps, plot key quantities over time. Look for jumps, gaps, seasonality and changes in the share
+of missing values. A feature that changed definition last spring will mislead any model trained across the change.
+
+## Forming hypotheses without fooling yourself
+
+Exploration is for discovery. But if you search long enough you will find patterns that arose by chance, and testing
+them on the same data confirms them automatically. Keep the two modes apart: **explore** on one portion or period,
+write down the hypotheses and **confirm** on data that played no part in suggesting them. In predictive work, set
+the test set aside before exploring, so that decisions about features and cleaning are not informed by it.
+
+## A working routine
+
+1. State what the data are and what you hope to learn.
+2. Check structure, types, ranges, duplicates and missingness.
+3. Plot each variable.
+4. Plot the target against candidate explanations.
+5. Look across groups and time.
+6. Note problems, questions and hypotheses, and take them to someone who knows the domain.
+
+Keep the exploration in a form that can be rerun, so that new data can be checked the same way.
+
+## A worked exploration
+
+Average order value fell last month. A histogram shows a new spike at very small amounts. Splitting by channel
+places the spike entirely in the mobile application. Splitting by day shows it begins on the date of a release.
+Inspecting a few rows reveals orders with a delivery fee only, created when users abandoned a new payment screen.
+The "fall in order value" was a logging defect. Ten minutes of looking saved a week of explanations about customer
+behaviour.
+
+## What to report
+
+Summarize the data, the quality problems found, the decisions made about them and the questions that remain. State
+which findings are exploratory. Include the plots that support each claim.
+
+## Transformations that reveal
+
+Sometimes structure is invisible on the original scale. Incomes, durations and counts often span several orders of
+magnitude, so a few large values squash everything else into one corner. A logarithm spreads the small values and
+pulls in the large ones, turning multiplicative relationships into straight lines. A square root does something
+milder for counts. Ratios and differences can matter more than raw values: spend per visit may explain behaviour
+that total spend hides. Treat a transformation as a way of looking, record it and translate findings back into the
+original units for readers.
+
+Binning continuous values into groups makes patterns easy to read and can also manufacture them, since results may
+depend on where the cuts fall. Try several widths. In histograms, too few bins hide separate peaks and too many
+turn noise into apparent structure.
+
+## Comparing groups fairly
+
+When one group is much larger than another, compare **proportions or densities**, not counts. When groups differ in
+composition, an overall comparison may mislead, so look within comparable subgroups. When a group is small, its
+extreme average may be luck: show the number of observations beside every average, and be especially wary of the
+largest and smallest values in a long ranking, which tend to belong to the smallest groups.
+
+## Questions that organize the work
+
+An exploration without questions drifts. Useful ones are simple. What is typical and what is unusual? How much do
+values vary, and between which groups does most of the variation lie? What changes over time? Which variables move
+with the outcome, and which move with each other? Where do my expectations fail? That last question is the most
+productive: write down what you expect before looking, and treat each surprise as something to explain, either an
+error in the data or an error in your understanding. Both are worth finding.
+
+## Sharing the exploration
+
+Produce a short document that another person could act on: the dataset and its source, the checks run, the problems
+found and their treatment, a few key plots with one sentence each and a list of open questions with who can answer
+them. Mark clearly which statements are established and which are hunches. Keep the code that produced it so that
+the same checks can run on next month's data, where a difference from this month is itself informative.
+
+## Knowing when to stop
+
+Exploration can expand forever. Stop when you can describe the data and their limits, when the main quality problems
+are handled or documented and when you have a short list of questions worth testing. Further browsing without a
+question mostly accumulates coincidences. Return to exploration whenever a model behaves oddly, since the cause is
+often something in the data that the first pass missed.
+
+A dated note of what was checked and what was assumed turns today's exploration into a baseline for the next one.
+
+## What an interviewer is listening for
+
+*"You receive a new dataset. What would you look at first?"* The meaning and collection of each row, then validity
+and missingness, distributions, relationships with the outcome, and variation by group and time.
+
+*"Why plot if you have summary statistics?"* Very different datasets share summaries.
+
+## Summary
+
+- Understand how data were produced before analyzing them.
+- Check validity, missingness and duplicates.
+- Plot single variables, pairs and groups; correlation is not enough.
+- Investigate outliers instead of deleting them.
+- Separate exploring from confirming.

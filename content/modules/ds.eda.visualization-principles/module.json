@@ -1,0 +1,257 @@
+{
+  "moduleId": "ds.eda.visualization-principles",
+  "status": "drafted",
+  "definitions": [
+    {
+      "term": "Visual encoding",
+      "definition": "The mapping of a data variable to a visual property such as position, length, colour or shape.",
+      "plain": "How numbers become marks.",
+      "related": [
+        "aesthetics"
+      ]
+    },
+    {
+      "term": "Scale",
+      "definition": "The rule that maps data values to visual values.",
+      "plain": "The translation table.",
+      "related": [
+        "axis"
+      ]
+    },
+    {
+      "term": "Proportional ink",
+      "definition": "The principle that shaded areas should be proportional to the values they represent.",
+      "plain": "Size must match amount.",
+      "related": [
+        "zero baseline"
+      ]
+    },
+    {
+      "term": "Chart junk",
+      "definition": "Decoration that adds no information and distracts.",
+      "plain": "Ornament that gets in the way.",
+      "related": [
+        "clarity"
+      ]
+    },
+    {
+      "term": "Small multiples",
+      "definition": "A grid of similar charts for subsets of the data.",
+      "plain": "The same picture repeated per group.",
+      "related": [
+        "faceting"
+      ]
+    },
+    {
+      "term": "Overplotting",
+      "definition": "Points hiding one another in a dense plot.",
+      "plain": "A blob instead of data.",
+      "related": [
+        "transparency"
+      ]
+    },
+    {
+      "term": "Colour scale",
+      "definition": "A sequence of colours for ordered, diverging or categorical data.",
+      "plain": "Colour chosen to fit the data type.",
+      "related": [
+        "accessibility"
+      ]
+    }
+  ],
+  "formulas": [
+    {
+      "name": "Lie factor",
+      "latex": "\\text{lie factor} = \\frac{\\text{relative change shown in the graphic}}{\\text{relative change in the data}}",
+      "symbols": [
+        {
+          "symbol": "relative change",
+          "meaning": "change divided by the starting size"
+        }
+      ],
+      "intuition": "One is honest; far from one exaggerates or hides."
+    }
+  ],
+  "comparisons": [
+    {
+      "title": "Common questions and charts",
+      "dimensions": [
+        "Question",
+        "Usual choice"
+      ],
+      "items": [
+        {
+          "name": "Amounts across categories",
+          "values": [
+            "Compare sizes",
+            "Bars or dots"
+          ]
+        },
+        {
+          "name": "Distribution",
+          "values": [
+            "Shape of one variable",
+            "Histogram, density or cumulative curve"
+          ]
+        },
+        {
+          "name": "Relationship",
+          "values": [
+            "Two numbers together",
+            "Scatter plot"
+          ]
+        },
+        {
+          "name": "Change over time",
+          "values": [
+            "Trend",
+            "Line"
+          ]
+        },
+        {
+          "name": "Parts of a whole",
+          "values": [
+            "Shares",
+            "Stacked bar, or a pie for very few parts"
+          ]
+        }
+      ],
+      "verdict": "Start from the question, then pick the chart."
+    },
+    {
+      "title": "Encodings",
+      "dimensions": [
+        "Typical accuracy",
+        "Suits"
+      ],
+      "items": [
+        {
+          "name": "Position on a common scale",
+          "values": [
+            "Highest",
+            "The most important comparison"
+          ]
+        },
+        {
+          "name": "Length",
+          "values": [
+            "High",
+            "Amounts with a zero baseline"
+          ]
+        },
+        {
+          "name": "Angle and area",
+          "values": [
+            "Lower",
+            "Rough shares"
+          ]
+        },
+        {
+          "name": "Colour intensity",
+          "values": [
+            "Lowest",
+            "Overview, such as heat maps"
+          ]
+        }
+      ],
+      "verdict": "Give the key comparison the most accurate encoding."
+    }
+  ],
+  "workedExamples": [
+    {
+      "title": "A truncated axis",
+      "problem": "Values 100 and 105 are drawn as bars on an axis starting at 95. What is the lie factor?",
+      "solution": "Data change: $5/100 = 5\\%$. Bar heights are 5 and 10 units: shown change $100\\%$. Lie factor $= 100/5 = \\mathbf{20}$."
+    },
+    {
+      "title": "Areas",
+      "problem": "A value doubles and a designer doubles both the width and height of an icon. By what factor does the area grow?",
+      "solution": "$2 \\times 2 = \\mathbf{4}$ for a value that grew by 2. To be honest, scale each side by $\\sqrt 2 \\approx 1.41$."
+    }
+  ],
+  "pitfalls": [
+    {
+      "title": "Starting bar axes above zero",
+      "explanation": "Bar length stops matching value.",
+      "interviewerSignal": "Honest graphics."
+    },
+    {
+      "title": "Two vertical axes on one chart",
+      "explanation": "Their alignment can suggest any relationship.",
+      "interviewerSignal": "Spotting manipulation."
+    },
+    {
+      "title": "Encoding categories by colour alone",
+      "explanation": "Many readers cannot distinguish them.",
+      "interviewerSignal": "Accessibility."
+    },
+    {
+      "title": "Showing only averages",
+      "explanation": "Spread and outliers disappear.",
+      "interviewerSignal": "Show the data."
+    }
+  ],
+  "animations": [
+    {
+      "id": "chart-chooser",
+      "title": "Question first",
+      "teaches": "The kind of data and the question point to a chart form.",
+      "controls": [
+        "Choose question",
+        "Choose number of variables",
+        "Slider: number of categories"
+      ],
+      "frames": [
+        "A question is selected.",
+        "Suitable chart forms appear.",
+        "An unsuitable choice is shown for contrast.",
+        "The recommendation is explained."
+      ],
+      "takeaway": "Form follows the question.",
+      "reducedMotion": "A table of questions and recommended charts."
+    },
+    {
+      "id": "misleading-axis",
+      "title": "The same data, three stories",
+      "teaches": "Axis choices can exaggerate or hide a difference.",
+      "controls": [
+        "Slider: axis starting value",
+        "Toggle: bars or points",
+        "Toggle: show the lie factor"
+      ],
+      "frames": [
+        "Two values with an axis from zero.",
+        "The start rises and the gap grows visually.",
+        "The lie factor climbs.",
+        "Points with a labelled axis make the zoom explicit."
+      ],
+      "takeaway": "Bars need zero; other forms need clear labels.",
+      "reducedMotion": "A table of lie factors for several axis starts."
+    }
+  ],
+  "furtherReading": [
+    {
+      "title": "Wilke: Fundamentals of Data Visualization",
+      "url": "https://clauswilke.com/dataviz/",
+      "sourceId": "src.dataviz-wilke"
+    },
+    {
+      "title": "NIST handbook: graphical techniques",
+      "url": "https://www.itl.nist.gov/div898/handbook/",
+      "sourceId": "src.nist-handbook"
+    }
+  ],
+  "versionNotes": [],
+  "needsReview": [
+    {
+      "claim": "Encoding accuracy ranking and the lie factor",
+      "reason": "Attributed in the literature to perception studies and design writers that were not opened",
+      "raisedAt": "2026-11-30"
+    }
+  ],
+  "sources": [
+    "src.dataviz-wilke",
+    "src.nist-handbook"
+  ],
+  "lastReviewedAt": "2026-11-30"
+}

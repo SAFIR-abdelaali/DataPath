@@ -1,0 +1,175 @@
+---
+moduleId: ds.eda.visualization-principles
+title: Visualization Principles
+readingMinutes: 26
+updatedAt: "2026-11-30"
+---
+
+## Charts are arguments
+
+A chart takes numbers that nobody can absorb as a table and turns them into shapes the eye reads at once. That
+power cuts both ways. A good chart makes a true pattern obvious. A careless or dishonest one creates a pattern that
+is not there. This module covers how to choose a form, how to map data to marks and how to recognize a misleading
+picture.
+
+## Start with the question
+
+Decide what the reader should learn: compare amounts, see a distribution, relate two quantities, follow change over
+time or understand parts of a whole. The question selects the chart. "Show all the data we have" selects nothing.
+Sometimes the best answer is a single number with context, or a small table when exact values matter.
+
+<Animation id="chart-chooser" />
+
+- **Amounts across categories**: bars, or dots when the baseline is not meaningful. Order categories by value.
+- **Distribution of one variable**: histogram, density or cumulative distribution. Compare groups with box plots,
+  violins or strips of points.
+- **Two numeric variables**: a scatter plot.
+- **Change over time**: lines.
+- **Parts of a whole**: stacked bars, or a pie when there are two or three parts and rough shares suffice.
+- **Many groups**: small multiples that share scales.
+
+## Marks and encodings
+
+A visualization maps variables to visual properties: **position**, **length**, **shape**, **size**, **colour**,
+**line width** and **line type**. The mapping is a **scale** and must be one to one, or the picture is ambiguous.
+Position and colour intensity can represent continuous values; shapes and line types suit a few categories.
+
+Not all properties are read equally well. People compare **positions on a common scale** most accurately, then
+lengths, then angles and areas, and colour intensity least precisely. Give your most important comparison to the
+most accurate encoding. A heat map is good for spotting regions and poor for reading values.
+
+## Proportional ink
+
+Wilke's principle of **proportional ink** says that where a shaded area represents a number, the area must be
+proportional to it. For bars this means the axis starts at **zero**. Cut the base and a 5% difference can look like a
+doubling: the first worked example computes a distortion factor of twenty. Points and lines encode position, not
+area, so a zoomed axis can be legitimate for them if clearly labelled. On a logarithmic scale bars represent ratios
+and start at one.
+
+<Animation id="misleading-axis" />
+
+The same principle warns against scaling both width and height of an icon to show a value: area grows with the
+square, as the second worked example shows.
+
+## Common ways to mislead
+
+- Truncated bar axes.
+- Two vertical axes arranged so that two series appear to track each other.
+- A hand-picked time window that starts at a low point.
+- Cumulative totals that can only rise, presented as growth.
+- Unequal intervals drawn at equal spacing.
+- Averages that hide very different groups.
+- Raw counts compared between groups of different size where rates are needed.
+- Three-dimensional effects that distort length and angle.
+- Omitting uncertainty so that noise looks like change.
+
+Ask of any chart: what is the baseline, what is the denominator, what was left out and what would the picture look
+like with a different reasonable choice?
+
+## Colour
+
+Use colour for a purpose. **Categorical** palettes distinguish groups and work only for a handful. **Sequential**
+palettes, one hue from light to dark, show magnitude. **Diverging** palettes show departure from a meaningful
+midpoint with two hues and a neutral center. Rainbow scales create false boundaries. Many readers have difficulty
+distinguishing some colours, especially red and green, so add a second cue such as shape, line style or direct
+labels, and check contrast against the background.
+
+## Clutter
+
+Remove what does not carry information: heavy gridlines, borders, backgrounds, redundant legends and decorative
+effects. Label lines directly when possible. Write a title that states the finding, name axes with units and note the
+source and date. Annotate the event that explains a jump.
+
+## Overplotting and large data
+
+Thousands of points hide one another. Use transparency, smaller marks, binning into hexagons or contours, or sample
+while saying so. For long time series, aggregate with care, because averaging removes spikes that may matter; show a
+range as well.
+
+## Uncertainty
+
+Estimates deserve intervals, shown as error bars or bands, with a note on what they represent: spread of data,
+standard error or a confidence interval are very different. Showing many possible outcomes, for instance several
+forecast paths, often communicates uncertainty better than a single shaded band.
+
+## Interaction and dashboards
+
+Interactive charts let readers explore, but the main message should be visible without clicking. On dashboards, put
+the most important figure first, keep scales consistent across related panels and show comparisons, since a number
+without a reference point tells little.
+
+## A worked critique
+
+A slide shows two bars, last year 96 and this year 99, on an axis from 95, titled "Satisfaction soars". The bar
+heights differ fourfold for a 3% change. There is no sample size or interval, and the survey method changed in
+between. A fair version starts bars at zero or uses points with a clearly labelled zoomed axis, shows intervals,
+notes the method change and gives a title that matches the evidence: "Satisfaction roughly flat; method changed this
+year".
+
+## Accessibility
+
+Provide text alternatives or a table, ensure keyboard access for interactive parts and respect settings that reduce
+motion. A chart that some readers cannot perceive has not communicated.
+
+## Choosing between similar charts
+
+Several forms often work, and the details decide. **Histograms** depend on bin width; **density curves** look smooth
+and can suggest values that cannot exist, such as negative durations. A **cumulative distribution** needs no
+binning, shows every observation and makes quantiles easy to read, at the cost of being less familiar. **Box plots**
+compare many groups compactly and hide multiple peaks; violins and strips of points reveal them. With few points,
+show them all.
+
+For several series over time, many coloured lines tangle quickly. Highlight the one that matters and grey the rest,
+or use small multiples. **Stacked** areas show a total well and make all but the bottom layer hard to judge. For
+before-and-after comparisons across many items, a pair of dots joined by a line shows both level and change.
+
+## Ratios, rates and denominators
+
+Maps and bar charts of raw counts usually show where people are, not where something is unusual. Divide by the right
+denominator, and when groups are small remember that their rates swing wildly, so show sample sizes or smooth toward
+the average. Percent change on a tiny base produces impressive numbers with no meaning. When you display relative
+change, give the absolute values nearby.
+
+## Telling the story
+
+Order matters. Put the conclusion in the title, the key comparison at the visual center and the supporting detail
+around it. Use one highlight colour for the thing under discussion. Remove panels that do not support the point, and
+resist adding every segment because it is available; place them in an appendix. Test the chart on someone who has
+not seen the data: ask what it says. If their answer differs from yours, change the chart, since the explanation you
+would add aloud will be absent when the figure travels without you.
+
+## Reproducibility
+
+Generate charts from code with the data source and filters recorded, so that a figure can be regenerated and checked.
+Manual edits to a chart make it impossible to verify and easy to misrepresent. Keep consistent styles across a
+report so that a colour or axis means the same thing on every page.
+
+## Charts for decisions
+
+A chart used to make a decision should show the comparison that the decision depends on. If the question is whether a
+change beat a target, draw the target. If it is whether a difference exceeds noise, draw the interval. If it is
+whether a pattern holds everywhere, show the groups separately. If the cost of error differs on each side, mark the
+threshold at which the choice changes. Elements that do not help with that choice compete for attention with those
+that do.
+
+Check the chart at the size and on the device where it will be seen. Labels that read well on a large monitor vanish
+on a phone or a projected slide. Reduce the number of categories, enlarge text and rotate a chart with long category
+names so that they can be read horizontally. A final test is to print it in grey: if the message survives without
+colour, the encoding is robust.
+
+When time allows, keep the rejected alternatives too, since they show what the data can and cannot support.
+
+## What an interviewer is listening for
+
+*"Critique this chart."* Name the question it tries to answer, check baseline, scales, denominators, selection and
+uncertainty, then propose a better form.
+
+*"Why not a pie chart here?"* Angles and areas are compared less accurately than positions and lengths.
+
+## Summary
+
+- Let the question choose the chart.
+- Map the key comparison to position.
+- Keep ink proportional and bars at zero.
+- Use colour with purpose and a second cue.
+- Show uncertainty, label clearly and remove clutter.
