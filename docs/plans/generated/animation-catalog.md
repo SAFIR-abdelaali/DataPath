@@ -43,14 +43,14 @@
 | `boosting-residuals` | `ds.ml.gradient-boosting` | 1 | built (storyboard written) |
 | `isolation-forest-cuts` | `ds.ml.anomaly-detection` | 7 | planned |
 | `imputation-distortion` | `ds.eda.data-quality-missingness` | 7 | planned |
-| `omitted-variable-bias` | `ds.inf.regression-inference` | 4 | planned |
-| `multicollinearity-wobble` | `ds.inf.regression-inference` | 4 | planned |
-| `simpsons-paradox` | `ds.inf.paradoxes` | 4 | planned |
-| `regression-to-mean` | `ds.inf.paradoxes` | 4 | planned |
+| `omitted-variable-bias` | `ds.inf.regression-inference` | 4 | built (storyboard written) |
+| `multicollinearity-wobble` | `ds.inf.regression-inference` | 4 | built (storyboard written) |
+| `simpsons-paradox` | `ds.inf.paradoxes` | 4 | built (storyboard written) |
+| `regression-to-mean` | `ds.inf.paradoxes` | 4 | built (storyboard written) |
 | `propensity-overlap` | `ds.causal.matching-weighting` | 7 | planned |
 | `rdd-cutoff` | `ds.causal.quasi-experiments` | 7 | planned |
 | `uplift-segments` | `ds.causal.hte-uplift` | 7 | planned |
-| `estimator-darts` | `ds.inf.estimation` | 4 | planned |
+| `estimator-darts` | `ds.inf.estimation` | 4 | built (storyboard written) |
 | `universal-approx` | `ds.dl.perceptron-mlp` | 5 | planned |
 | `gp-posterior` | `ds.ml.gaussian-processes` | 7 | planned |
 | `tsne-vs-pca` | `ds.ml.dimensionality-reduction` | 2 | built (storyboard written) |
@@ -68,8 +68,8 @@
 |---|---|---|---|
 | `tangent-slope` | `fnd.math.calculus-intuition` | 3 | built (storyboard written) |
 | `pdf-cdf-link` | `fnd.stats.random-variables` | 3 | built (storyboard written) |
-| `power-curve` | `ds.exp.power-sample-size` | 4 | planned |
-| `mde-sample-size` | `ds.exp.power-sample-size` | 4 | planned |
+| `power-curve` | `ds.exp.power-sample-size` | 4 | built (storyboard written) |
+| `mde-sample-size` | `ds.exp.power-sample-size` | 4 | built (storyboard written) |
 | `loss-shapes` | `ds.ml.loss-functions` | 2 | built (storyboard written) |
 | `activation-gallery` | `ds.dl.activations-init` | 5 | planned |
 | `vanishing-gradients` | `ds.dl.activations-init` | 5 | planned |
@@ -79,15 +79,15 @@
 | `scaling-laws` | `ds.dl.llms` | 6 | planned |
 | `link-function` | `ds.ml.glms` | 2 | built (storyboard written) |
 | `retention-curve` | `ds.prod.metrics-basics` | 7 | planned |
-| `regret-curves` | `ds.exp.bandits` | 4 | planned |
+| `regret-curves` | `ds.exp.bandits` | 4 | built (storyboard written) |
 | `lr-schedules` | `ds.dl.optimizers` | 5 | planned |
 | `shrinkage-steps` | `ds.ml.gradient-boosting` | 1 | built (storyboard written) |
 | `calibration-reliability` | `ds.ml.imbalance-calibration` | 2 | built (storyboard written) |
 | `pdp-curve` | `ds.ml.interpretability` | 7 | planned |
 | `coefficient-paths` | `ds.ml.regularization` | 2 | built (storyboard written) |
 | `type1-type2-tradeoff` | `fnd.stats.hypothesis-testing` | 3 | built (storyboard written) |
-| `credible-vs-confidence` | `ds.inf.bayesian` | 4 | planned |
-| `prior-pull` | `ds.inf.likelihood-mle-map` | 4 | planned |
+| `credible-vs-confidence` | `ds.inf.bayesian` | 4 | built (storyboard written) |
+| `prior-pull` | `ds.inf.likelihood-mle-map` | 4 | built (storyboard written) |
 | `loss-curve-doctor` | `ds.dl.training-diagnostics` | 5 | planned |
 | `residual-metrics` | `ds.ml.eval-regression` | 2 | built (storyboard written) |
 | `goodhart` | `ds.prod.metric-design` | 7 | planned |
@@ -105,17 +105,17 @@
 | `bivariate-normal` | `fnd.stats.joint-multivariate` | 3 | built (storyboard written) |
 | `null-distribution-pvalue` | `fnd.stats.hypothesis-testing` | 3 | built (storyboard written) |
 | `ci-coverage-rain` | `fnd.stats.confidence-intervals` | 3 | built (storyboard written) |
-| `bootstrap-resample` | `ds.inf.resampling` | 4 | planned |
-| `permutation-shuffle` | `ds.inf.resampling` | 4 | planned |
-| `jelly-bean-tests` | `ds.inf.multiple-testing` | 4 | planned |
-| `peeking-false-positive` | `ds.exp.analysis-pitfalls` | 4 | planned |
-| `beta-binomial-update` | `ds.inf.bayesian` | 4 | planned |
-| `partial-pooling-shrink` | `ds.inf.bayesian-computation` | 4 | planned |
-| `mcmc-random-walk` | `ds.inf.bayesian-computation` | 4 | planned |
-| `thompson-sampling` | `ds.exp.bandits` | 4 | planned |
-| `randomization-split` | `ds.exp.ab-fundamentals` | 4 | planned |
-| `paired-vs-unpaired` | `ds.inf.tests-catalog` | 4 | planned |
-| `cuped-shrink` | `ds.exp.variance-reduction` | 4 | planned |
+| `bootstrap-resample` | `ds.inf.resampling` | 4 | built (storyboard written) |
+| `permutation-shuffle` | `ds.inf.resampling` | 4 | built (storyboard written) |
+| `jelly-bean-tests` | `ds.inf.multiple-testing` | 4 | built (storyboard written) |
+| `peeking-false-positive` | `ds.exp.analysis-pitfalls` | 4 | built (storyboard written) |
+| `beta-binomial-update` | `ds.inf.bayesian` | 4 | built (storyboard written) |
+| `partial-pooling-shrink` | `ds.inf.bayesian-computation` | 4 | built (storyboard written) |
+| `mcmc-random-walk` | `ds.inf.bayesian-computation` | 4 | built (storyboard written) |
+| `thompson-sampling` | `ds.exp.bandits` | 4 | built (storyboard written) |
+| `randomization-split` | `ds.exp.ab-fundamentals` | 4 | built (storyboard written) |
+| `paired-vs-unpaired` | `ds.inf.tests-catalog` | 4 | built (storyboard written) |
+| `cuped-shrink` | `ds.exp.variance-reduction` | 4 | built (storyboard written) |
 | `next-token-sampling` | `ds.dl.llms` | 6 | planned |
 | `noise-denoise` | `ds.dl.diffusion` | 6 | planned |
 | `missingness-mechanisms` | `ds.eda.data-quality-missingness` | 7 | planned |
@@ -128,7 +128,7 @@
 | `gradient-descent-landscape` | `fnd.math.optimization` | 3 | built (storyboard written) |
 | `learning-rate-race` | `fnd.math.optimization` | 3 | built (storyboard written) |
 | `optimizer-race` | `ds.dl.optimizers` | 5 | planned |
-| `likelihood-surface` | `ds.inf.likelihood-mle-map` | 4 | planned |
+| `likelihood-surface` | `ds.inf.likelihood-mle-map` | 4 | built (storyboard written) |
 | `l1-l2-geometry` | `ds.ml.regularization` | 2 | built (storyboard written) |
 
 ## linalg
@@ -150,7 +150,7 @@
 |---|---|---|---|
 | `probability-tree` | `fnd.stats.probability-basics` | 3 | built (storyboard written) |
 | `distribution-family-map` | `fnd.stats.distributions` | 3 | built (storyboard written) |
-| `test-chooser-tree` | `ds.inf.tests-catalog` | 4 | planned |
+| `test-chooser-tree` | `ds.inf.tests-catalog` | 4 | built (storyboard written) |
 | `chart-chooser` | `ds.eda.visualization-principles` | 7 | planned |
 | `paradigm-map` | `ds.ml.learning-paradigms` | 2 | built (storyboard written) |
 | `model-decision-tree` | `ds.ml.choosing-a-model` | 1 | built (storyboard written) |
@@ -211,8 +211,8 @@
 | `distillation-teacher-student` | `ds.dl.efficiency` | 6 | planned |
 | `gan-duel` | `ds.dl.gans` | 6 | planned |
 | `freeze-unfreeze` | `ds.dl.transfer-learning` | 6 | planned |
-| `layered-experiments` | `ds.exp.platform-at-scale` | 4 | planned |
-| `marketplace-spillover` | `ds.exp.interference` | 4 | planned |
+| `layered-experiments` | `ds.exp.platform-at-scale` | 4 | built (storyboard written) |
+| `marketplace-spillover` | `ds.exp.interference` | 4 | built (storyboard written) |
 
 ## table
 
@@ -240,7 +240,7 @@
 | `schema-compat` | `de.pipe.serialization-schemas` | 8 | planned |
 | `masking-rls` | `de.gov.security-privacy` | 10 | planned |
 | `tfidf-weights` | `ds.app.nlp` | 6 | planned |
-| `guardrail-dashboard` | `ds.exp.metrics-guardrails` | 4 | planned |
+| `guardrail-dashboard` | `ds.exp.metrics-guardrails` | 4 | built (storyboard written) |
 
 ## timeline
 
@@ -252,8 +252,8 @@
 | `window-types` | `de.stream.processing` | 10 | planned |
 | `backfill-partitions` | `de.pipe.idempotency-backfills` | 8 | planned |
 | `airflow-catchup` | `de.orch.airflow` | 10 | planned |
-| `switchback-schedule` | `ds.exp.interference` | 4 | planned |
-| `alpha-spending` | `ds.exp.sequential-testing` | 4 | planned |
+| `switchback-schedule` | `ds.exp.interference` | 4 | built (storyboard written) |
+| `alpha-spending` | `ds.exp.sequential-testing` | 4 | built (storyboard written) |
 | `did-parallel-trends` | `ds.causal.quasi-experiments` | 7 | planned |
 | `seasonal-decompose` | `ds.app.time-series` | 6 | planned |
 | `forecast-fan` | `ds.app.forecasting-models` | 6 | planned |
@@ -261,7 +261,7 @@
 | `timeseries-cv` | `ds.ml.validation-tuning` | 2 | built (storyboard written) |
 | `kfold-rotation` | `ds.ml.validation-tuning` | 2 | built (storyboard written) |
 | `rnn-unroll` | `ds.dl.rnn-lstm-gru` | 5 | planned |
-| `srm-detector` | `ds.exp.analysis-pitfalls` | 4 | planned |
+| `srm-detector` | `ds.exp.analysis-pitfalls` | 4 | built (storyboard written) |
 | `delivery-guarantees` | `de.stream.delivery-semantics` | 10 | planned |
 | `slim-ci-state` | `de.dbt.at-scale` | 10 | planned |
 | `platform-roadmap` | `de.gov.de-strategy` | 10 | planned |
@@ -287,7 +287,7 @@
 | `row-vs-columnar-file` | `de.pipe.file-formats` | 8 | planned |
 | `gridworld-q` | `ds.dl.reinforcement-learning` | 6 | planned |
 | `bbox-iou` | `ds.dl.vision-tasks` | 6 | planned |
-| `fdr-vs-fwer` | `ds.inf.multiple-testing` | 4 | planned |
+| `fdr-vs-fwer` | `ds.inf.multiple-testing` | 4 | built (storyboard written) |
 | `ranking-metrics` | `ds.app.search-ranking` | 6 | planned |
 | `quality-dimensions` | `de.dq.basics` | 10 | planned |
 

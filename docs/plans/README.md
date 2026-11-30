@@ -8,7 +8,7 @@ phase has its own plan file with tasks, file paths and acceptance criteria. The 
 | ---------------------------------------------------------------- | ---------------------------------------------------------------------------- |
 | [03-design-and-animation.md](03-design-and-animation.md)         | Prompt 3: design system, components, pages, motion, the 12 animation engines |
 | [04-practice-engine.md](04-practice-engine.md)                   | Prompt 4: MCQ engine, scoring, SRS, case-study engine, question bank         |
-| [05-content-scale.md](05-content-scale.md)                       | Prompt 5: authoring the remaining 161 modules in 10 batches, review passes   |
+| [05-content-scale.md](05-content-scale.md)                       | Prompt 5: authoring all modules in 10 batches, with review passes            |
 | [06-launch.md](06-launch.md)                                     | SEO, audits, error reporting, open-source go-live checklist                  |
 | [07-completion-plan.md](07-completion-plan.md)                   | Audit after batch 3 and the phased plan for everything still missing         |
 | [generated/content-batches.md](generated/content-batches.md)     | Every module by batch, with prerequisites and animations                     |
@@ -16,15 +16,15 @@ phase has its own plan file with tasks, file paths and acceptance criteria. The 
 
 ## Where we are
 
-| Phase                                                                    | Status                                |
-| ------------------------------------------------------------------------ | ------------------------------------- |
-| P1 Content strategy, schema, curriculum, validator                       | Done                                  |
-| P1b Content batch 1 (9 classical ML modules, 30 model profiles, 2 cases) | Done                                  |
-| P2 Architecture, scaffold, loader, DB schema, progress API, CI           | Done                                  |
-| P3 Design system and animations                                          | Done, with open items (see plan 03)   |
-| P4 Practice engine                                                       | Built; DE content and checks open     |
-| P5 Content batches 2–10                                                  | Batches 2 and 3 drafted; 4–10 planned |
-| P6 Launch                                                                | Planned                               |
+| Phase                                                                    | Status                              |
+| ------------------------------------------------------------------------ | ----------------------------------- |
+| P1 Content strategy, schema, curriculum, validator                       | Done                                |
+| P1b Content batch 1 (9 classical ML modules, 30 model profiles, 2 cases) | Done                                |
+| P2 Architecture, scaffold, loader, DB schema, progress API, CI           | Done                                |
+| P3 Design system and animations                                          | Done, with open items (see plan 03) |
+| P4 Practice engine                                                       | Built; DE content and checks open   |
+| P5 Content batches 2–10                                                  | Batches 2–4 drafted; 5–10 planned   |
+| P6 Launch                                                                | Planned                             |
 
 ## Sequencing and dependencies
 

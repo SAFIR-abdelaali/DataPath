@@ -233,6 +233,6 @@ builds one contact sheet per page, and reports console errors and horizontal ove
 | P3-A tokens, fonts, motion, theme toggle | Done                                                 |
 | P3-B components and `/design` showcase   | Done                                                 |
 | P3-C animation runtime and engines       | 9 engines done; 2 move to the content batches        |
-| P3-D scenes for authored modules         | Done (63), plus 3 concept previews                   |
+| P3-D scenes for authored modules         | Done (93), plus 3 concept previews                   |
 | P3-E key pages, P3-F charts              | Done                                                 |
 | P3-G QA                                  | Done, with the open items above (JS budget, SR pass) |

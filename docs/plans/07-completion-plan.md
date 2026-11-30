@@ -8,14 +8,14 @@ still missing, and orders the remaining work into phases with acceptance criteri
 
 | Area              | Done                               | Total       | Notes                                                                                 |
 | ----------------- | ---------------------------------- | ----------- | ------------------------------------------------------------------------------------- |
-| Modules written   | 37                                 | 170         | Batches 1–3. All `drafted`; none `in-review` or `published`                           |
-| Questions         | 327                                | about 1,390 | At least 8 per module; 133 modules still have none                                    |
-| Case studies      | 9                                  | about 25    | All Data Scientist; no Data Engineer case                                             |
+| Modules written   | 55                                 | 170         | Batches 1–4. All `drafted`; none `in-review` or `published`                           |
+| Questions         | 471                                | about 1,390 | At least 8 per module; 115 modules still have none                                    |
+| Case studies      | 14                                 | about 28    | All Data Scientist; no Data Engineer case                                             |
 | Model profiles    | 30                                 | 50          | The 20 deep learning, time-series, text, recommender and ranking profiles are missing |
-| Animation scenes  | 66                                 | 243         | 4 of them are previews for planned modules                                            |
+| Animation scenes  | 96                                 | 243         | 3 of them are previews for planned modules                                            |
 | Animation engines | 9                                  | 12          | `timeline` and `cluster` are not separate engines; `curve` reuses `plot2d`            |
 | Sources           | registry in `content/sources.json` |             | About a dozen older sources are unreachable or refuse the link checker                |
-| Review passes     | 0                                  | 4           | R1–R4 in plan 05 have not started; 39 `needsReview` entries across modules            |
+| Review passes     | 0                                  | 4           | R1–R4 in plan 05 have not started; 57 `needsReview` entries across modules            |
 
 ### Built and working
 
@@ -23,7 +23,7 @@ still missing, and orders the remaining work into phases with acceptance criteri
   validator with cross-file rules, link checker, plan appendices.
 - **Site**: landing, three track pages and a roadmap, module pages with lessons, KaTeX, comparison
   tables, model comparison matrices and lazy-loaded animations, "coming soon" pages with previews for
-  planned modules, search over modules, definitions and models, dashboard, about, login, `/design`.
+  planned modules, search over modules, definitions and models, dashboard, about, `/design`.
 - **Design**: dark-first token system with a selected light theme, theme toggle, motion tokens with
   reduced-motion fallbacks, keyboard-scrollable overflow regions.
 - **Practice**: six quiz modes, single, multi and ordering questions, corrections for every option,
@@ -32,7 +32,7 @@ still missing, and orders the remaining work into phases with acceptance criteri
   locked steps, hints, auto and self grading, saved work and debrief.
 - **No accounts** (owner decision, 2026-11-30): progress, practice history and case work stay in the
   browser. Supabase sign-in, server sync and the database migration were removed.
-- **Quality**: strict TypeScript, ESLint, Prettier, 97+ unit tests, about 134 Playwright tests
+- **Quality**: strict TypeScript, ESLint, Prettier, 165 unit tests, about 134 Playwright tests
   (desktop and phone) including axe checks in both themes, `scripts/scene-check.mjs` for every scene,
   GitHub Actions CI.
 
@@ -40,15 +40,15 @@ still missing, and orders the remaining work into phases with acceptance criteri
 
 ### A. Content (the largest gap)
 
-| Batch                                                        | Modules | Scenes | Cases planned                                              | Profiles to write                             |
-| ------------------------------------------------------------ | ------- | ------ | ---------------------------------------------------------- | --------------------------------------------- |
-| 4 Inference and experimentation                              | 18      | 30     | checkout A/B test, marketplace pricing test, daily peeking | none                                          |
-| 5 Deep learning core                                         | 12      | 20     | training debugging, image model choice                     | mlp, cnn, resnet, rnn, lstm, gru, transformer |
-| 6 Advanced DL and applied domains                            | 17      | 21     | RAG evaluation, demand forecast, recsys cold start         | 13 (autoencoder to lambdamart)                |
-| 7 Advanced ML, causal, EDA, product, ML systems              | 24      | 34     | DAU drop, loyalty programme effect, fraud system design    | none                                          |
-| 8 Data concepts, pipelines, modeling                         | 22      | 29     | orders star schema, backfill plan, CDC replication         | none                                          |
-| 9 Warehouses, query engines, Spark, distributed              | 15      | 20     | slow Spark job, lakehouse migration                        | none                                          |
-| 10 Orchestration, dbt, streaming, quality, cloud, governance | 25      | 26     | late events, data quality incident, platform design        | none                                          |
+| Batch                                                        | Modules | Scenes | Cases planned                                           | Profiles to write                             |
+| ------------------------------------------------------------ | ------- | ------ | ------------------------------------------------------- | --------------------------------------------- |
+| 4 Inference and experimentation (done 2026-11-30)            | 18      | 30     | drafted with 5 new cases                                | none                                          |
+| 5 Deep learning core                                         | 12      | 20     | training debugging, image model choice                  | mlp, cnn, resnet, rnn, lstm, gru, transformer |
+| 6 Advanced DL and applied domains                            | 17      | 21     | RAG evaluation, demand forecast, recsys cold start      | 13 (autoencoder to lambdamart)                |
+| 7 Advanced ML, causal, EDA, product, ML systems              | 24      | 34     | DAU drop, loyalty programme effect, fraud system design | none                                          |
+| 8 Data concepts, pipelines, modeling                         | 22      | 29     | orders star schema, backfill plan, CDC replication      | none                                          |
+| 9 Warehouses, query engines, Spark, distributed              | 15      | 20     | slow Spark job, lakehouse migration                     | none                                          |
+| 10 Orchestration, dbt, streaming, quality, cloud, governance | 25      | 26     | late events, data quality incident, platform design     | none                                          |
 
 Notes:
 
@@ -133,8 +133,7 @@ Done when: no `needsReview` entries remain in batches 1–3 and those 37 modules
 
 ### Phase C1: batch 4, inference and experimentation (then review pass R1)
 
-18 modules, 30 scenes, cases (adopt `checkout-experiment`, add marketplace pricing and daily peeking).
-Then R1 over batches 1–4.
+Drafted on 2026-11-30: 18 modules, 30 scenes and the cases. R1 over batches 1–4 is still to do.
 
 ### Phase C2: batch 5, deep learning core
 

@@ -8,11 +8,11 @@ this file is the human view of what is done, pending and under review.
 |                       | Count                                                                                                                 |
 | --------------------- | --------------------------------------------------------------------------------------------------------------------- |
 | Modules in curriculum | 170                                                                                                                   |
-| Modules drafted       | 37                                                                                                                    |
-| MCQs                  | 327                                                                                                                   |
+| Modules drafted       | 55                                                                                                                    |
+| MCQs                  | 471                                                                                                                   |
 | Model profiles        | 30 of 50 referenced (all classical ML done; the 20 deep learning and applied profiles are written with their modules) |
-| Case studies          | 9                                                                                                                     |
-| Sources               | 78                                                                                                                    |
+| Case studies          | 14                                                                                                                    |
+| Sources               | 91                                                                                                                    |
 
 ## Batch 1: Classical ML models (complete)
 
@@ -75,31 +75,63 @@ isolation-forest, local-outlier-factor, one-class-svm.
 No batch 3 module has model profiles. Worked numbers that a scene also computes are reproduced in
 `tests/unit/animation-math.test.ts` and `animation-stats.test.ts`.
 
+## Batch 4: Inference and experimentation (drafted 2026-11-30)
+
+| Module                        | Status  | MCQs | Sources (ids without `src.`)                                                       |
+| ----------------------------- | ------- | ---- | ---------------------------------------------------------------------------------- |
+| `ds.inf.estimation`           | drafted | 8    | mit-ocw-18-05, openintro-stats, nist-handbook, esl                                 |
+| `ds.inf.likelihood-mle-map`   | drafted | 8    | mit-ocw-18-05, d2l, esl, islp                                                      |
+| `ds.inf.tests-catalog`        | drafted | 8    | scipy-stats-docs, nist-handbook, openintro-stats, statsmodels-docs                 |
+| `ds.inf.multiple-testing`     | drafted | 8    | r-p-adjust, statsmodels-docs, nist-handbook                                        |
+| `ds.inf.resampling`           | drafted | 8    | scipy-stats-docs, islp, openintro-stats, esl                                       |
+| `ds.inf.regression-inference` | drafted | 8    | islp, openintro-stats, statsmodels-docs, causal-mixtape                            |
+| `ds.inf.paradoxes`            | drafted | 8    | causal-mixtape, openintro-stats, mit-ocw-18-05, hernan-robins                      |
+| `ds.inf.bayesian`             | drafted | 8    | mit-ocw-18-05, thompson-tutorial, d2l, openintro-stats                             |
+| `ds.inf.bayesian-computation` | drafted | 8    | stan-docs, hmc-paper, vi-review, rhat-paper                                        |
+| `ds.exp.ab-fundamentals`      | drafted | 8    | kohavi-trustworthy, openintro-stats, ms-srm-article, google-rules-of-ml            |
+| `ds.exp.power-sample-size`    | drafted | 8    | openintro-stats, nist-handbook, kohavi-trustworthy, statsmodels-docs               |
+| `ds.exp.analysis-pitfalls`    | drafted | 8    | ms-srm-article, spotify-srm, srm-paper, always-valid-paper                         |
+| `ds.exp.metrics-guardrails`   | drafted | 8    | deng-cuped, google-rules-of-ml, kohavi-trustworthy, ms-srm-article                 |
+| `ds.exp.variance-reduction`   | drafted | 8    | deng-cuped, openintro-stats, kohavi-trustworthy, statsmodels-docs                  |
+| `ds.exp.sequential-testing`   | drafted | 8    | always-valid-paper, nist-handbook, kohavi-trustworthy, statsmodels-docs            |
+| `ds.exp.interference`         | drafted | 8    | switchback-paper, hernan-robins, kohavi-trustworthy, openintro-stats               |
+| `ds.exp.bandits`              | drafted | 8    | slivkins-bandits, thompson-tutorial, kohavi-trustworthy, d2l                       |
+| `ds.exp.platform-at-scale`    | drafted | 8    | overlapping-experiments, surrogate-index-paper, ms-srm-article, kohavi-trustworthy |
+
+No batch 4 module has model profiles. Worked numbers, including the five-look false positive rate
+and the constant boundary of 2.41, are reproduced in `tests/unit/animation-inference.test.ts`.
+
 ## Case studies
 
-| Case                             | Level | Covers                                                                                   |
-| -------------------------------- | ----- | ---------------------------------------------------------------------------------------- |
-| `case.ds.churn-model-choice`     | 2     | choosing-a-model, gradient-boosting, random-forests, decision-trees, logistic-regression |
-| `case.ds.ticket-router`          | 2     | naive-bayes, svm, choosing-a-model, knn                                                  |
-| `case.ds.checkout-experiment`    | 2     | A/B testing, sample size, sample ratio mismatch, guardrails (lessons not yet written)    |
-| `case.ds.dau-drop`               | 2     | root-cause analysis, metric design, data quality (lessons not yet written)               |
-| `case.ds.fraud-model-evaluation` | 2     | classification metrics, imbalance and calibration, loss functions, validation            |
-| `case.ds.leaky-validation`       | 2     | validation and tuning, feature engineering, bias-variance, regularization                |
-| `case.ds.delivery-promises`      | 2     | regression metrics, loss functions, GLMs                                                 |
-| `case.ds.customer-segments`      | 2     | clustering, dimensionality reduction, discriminant analysis                              |
-| `case.ds.screening-test-results` | 2     | Bayes' rule, confidence intervals, hypothesis testing, correlation, information theory   |
+| Case                               | Level | Covers                                                                                   |
+| ---------------------------------- | ----- | ---------------------------------------------------------------------------------------- |
+| `case.ds.churn-model-choice`       | 2     | choosing-a-model, gradient-boosting, random-forests, decision-trees, logistic-regression |
+| `case.ds.ticket-router`            | 2     | naive-bayes, svm, choosing-a-model, knn                                                  |
+| `case.ds.checkout-experiment`      | 2     | A/B fundamentals, sample size, sample ratio mismatch, guardrails                         |
+| `case.ds.dau-drop`                 | 2     | root-cause analysis, metric design, data quality (lessons not yet written)               |
+| `case.ds.fraud-model-evaluation`   | 2     | classification metrics, imbalance and calibration, loss functions, validation            |
+| `case.ds.leaky-validation`         | 2     | validation and tuning, feature engineering, bias-variance, regularization                |
+| `case.ds.delivery-promises`        | 2     | regression metrics, loss functions, GLMs                                                 |
+| `case.ds.customer-segments`        | 2     | clustering, dimensionality reduction, discriminant analysis                              |
+| `case.ds.screening-test-results`   | 2     | Bayes' rule, confidence intervals, hypothesis testing, correlation, information theory   |
+| `case.ds.marketplace-pricing-test` | 3     | interference, variance reduction                                                         |
+| `case.ds.daily-peeking`            | 3     | sequential testing, multiple testing, bandits, experiment platforms                      |
+| `case.ds.discount-analysis`        | 2     | regression inference, paradoxes, resampling                                              |
+| `case.ds.store-ranking`            | 3     | likelihood and MAP, Bayesian methods, Bayesian computation                               |
+| `case.ds.support-handle-time`      | 2     | choosing a test, resampling                                                              |
 
 ## Animations
 
-66 scenes built: 15 for batch 1, 21 for batch 2, 27 for batch 3 (one of them an earlier preview,
-gradient descent) and 3 previews of concept animations whose modules are planned (pipeline stages,
-join types, shuffle partitions). Preview storyboards live in `src/animations/showcase-specs.ts` until
-their modules are written, then move into `module.json`.
+96 scenes built: 15 for batch 1, 21 for batch 2, 27 for batch 3 (one of them an earlier preview,
+gradient descent), 30 for batch 4 and 3 previews of concept animations whose modules are planned
+(pipeline stages, join types, shuffle partitions). Preview storyboards live in
+`src/animations/showcase-specs.ts` until their modules are written, then move into `module.json`.
 
 `node scripts/scene-check.mjs` drives every control of every scene on written modules. On 2026-11-30
-after batch 3 it covered 63 scenes on 37 modules at desktop and phone widths with no errors,
-sideways overflow or serious accessibility violations. The batch 3 contact sheets were also read by
-eye; unround or overlapping axis labels found there were fixed.
+after batch 4 it covered 93 scenes on 55 modules at desktop and phone widths with no errors, sideways
+overflow or serious accessibility violations. The
+batch 4 contact sheets were also read by eye; weak default views and a table that hid its result
+column on phones were fixed.
 
 ## Fixed
 
@@ -108,6 +140,12 @@ eye; unround or overlapping axis labels found there were fixed.
 
 ## Open review items
 
+- Batch 4 (18 modules, 144 questions, 5 new cases) has not had a second reviewer. Each module's
+  `needsReview` lists what was not checked against an opened page. For several sources only an abstract
+  or part of the text was read: the always-valid inference, switchback, surrogate index and overlapping
+  experiment papers, the bandit book and the Thompson sampling tutorial. The experimentation book by
+  Kohavi, Tang and Xu was not opened.
+- The five batch 4 cases use invented scenarios, and their claims are marked `needsReview`.
 - Batch 3 (14 modules, 116 questions, 1 case) has not had a second reviewer. Sources opened on
   2026-11-30: NIST handbook pages, MIT 18.05 readings (extracted to text and searched, not read
   through), SciPy 1.18.0, NumPy 2.5 and statsmodels 0.15.0 pages, Dive into Deep Learning pages
@@ -141,6 +179,5 @@ eye; unround or overlapping axis labels found there were fixed.
 
 ## Next content batches
 
-1. Batch 4: inference and experimentation (18 modules, 30 animations, 3 cases), followed by review
-   pass R1 over batches 1–4.
+1. Review pass R1 over batches 1–4.
 2. Batch 5: deep learning core (12 modules, 7 model profiles).

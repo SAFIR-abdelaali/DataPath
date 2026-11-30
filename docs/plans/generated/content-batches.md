@@ -64,28 +64,28 @@ Order of authoring for all 170 modules. Status comes from each module's `module.
 
 ## Batch 4: Statistical inference and experimentation
 
-18 modules (0 authored) · 144+ MCQs · 30 animations · 16 modules at level 2+ (need case coverage)
+18 modules (18 authored) · 144+ MCQs · 30 animations · 16 modules at level 2+ (need case coverage)
 
 | Module | Level | Status | Prerequisites | Animations |
 |---|---|---|---|---|
-| `ds.inf.estimation` Estimators: Bias, Variance and Consistency | 1 | planned | `fnd.stats.sampling-clt` | estimator-darts |
-| `ds.inf.likelihood-mle-map` Likelihood, MLE and MAP | 2 | planned | `ds.inf.estimation`, `fnd.stats.conditional-bayes` | likelihood-surface, prior-pull |
-| `ds.inf.tests-catalog` Choosing a Statistical Test | 2 | planned | `fnd.stats.hypothesis-testing`, `ds.inf.estimation` | test-chooser-tree, paired-vs-unpaired |
-| `ds.inf.multiple-testing` Multiple Testing | 2 | planned | `fnd.stats.hypothesis-testing` | fdr-vs-fwer, jelly-bean-tests |
-| `ds.inf.resampling` Bootstrap and Permutation Methods | 2 | planned | `fnd.stats.confidence-intervals` | bootstrap-resample, permutation-shuffle |
-| `ds.inf.regression-inference` Regression for Inference | 2 | planned | `ds.inf.tests-catalog`, `ds.ml.linear-regression` | omitted-variable-bias, multicollinearity-wobble |
-| `ds.inf.paradoxes` Statistical Paradoxes and Traps | 2 | planned | `fnd.stats.conditional-bayes`, `fnd.stats.joint-multivariate` | simpsons-paradox, regression-to-mean |
-| `ds.inf.bayesian` Bayesian Inference | 3 | planned | `ds.inf.likelihood-mle-map`, `ds.inf.tests-catalog` | beta-binomial-update, credible-vs-confidence |
-| `ds.inf.bayesian-computation` Hierarchical Models and Bayesian Computation | 4 | planned | `ds.inf.bayesian` | partial-pooling-shrink, mcmc-random-walk |
-| `ds.exp.ab-fundamentals` A/B Testing Fundamentals | 1 | planned | `fnd.stats.sampling-clt` | randomization-split |
-| `ds.exp.power-sample-size` Power, MDE and Sample Size | 2 | planned | `ds.exp.ab-fundamentals`, `fnd.stats.hypothesis-testing` | power-curve, mde-sample-size |
-| `ds.exp.analysis-pitfalls` Experiment Pitfalls | 2 | planned | `ds.exp.power-sample-size` | peeking-false-positive, srm-detector |
-| `ds.exp.metrics-guardrails` Experiment Metrics and Guardrails | 2 | planned | `ds.exp.ab-fundamentals`, `ds.prod.metrics-basics` | guardrail-dashboard |
-| `ds.exp.variance-reduction` Variance Reduction: CUPED and Stratification | 3 | planned | `ds.exp.analysis-pitfalls`, `ds.inf.regression-inference` | cuped-shrink |
-| `ds.exp.sequential-testing` Sequential Testing | 3 | planned | `ds.exp.analysis-pitfalls` | alpha-spending |
-| `ds.exp.interference` Interference and Network Effects | 3 | planned | `ds.exp.analysis-pitfalls` | marketplace-spillover, switchback-schedule |
-| `ds.exp.bandits` Multi-Armed Bandits | 3 | planned | `ds.exp.ab-fundamentals`, `ds.inf.bayesian` | thompson-sampling, regret-curves |
-| `ds.exp.platform-at-scale` Experimentation at Scale | 4 | planned | `ds.exp.variance-reduction`, `ds.exp.sequential-testing`, `ds.exp.interference` | layered-experiments |
+| `ds.inf.estimation` Estimators: Bias, Variance and Consistency | 1 | drafted | `fnd.stats.sampling-clt` | estimator-darts |
+| `ds.inf.likelihood-mle-map` Likelihood, MLE and MAP | 2 | drafted | `ds.inf.estimation`, `fnd.stats.conditional-bayes` | likelihood-surface, prior-pull |
+| `ds.inf.tests-catalog` Choosing a Statistical Test | 2 | drafted | `fnd.stats.hypothesis-testing`, `ds.inf.estimation` | test-chooser-tree, paired-vs-unpaired |
+| `ds.inf.multiple-testing` Multiple Testing | 2 | drafted | `fnd.stats.hypothesis-testing` | fdr-vs-fwer, jelly-bean-tests |
+| `ds.inf.resampling` Bootstrap and Permutation Methods | 2 | drafted | `fnd.stats.confidence-intervals` | bootstrap-resample, permutation-shuffle |
+| `ds.inf.regression-inference` Regression for Inference | 2 | drafted | `ds.inf.tests-catalog`, `ds.ml.linear-regression` | omitted-variable-bias, multicollinearity-wobble |
+| `ds.inf.paradoxes` Statistical Paradoxes and Traps | 2 | drafted | `fnd.stats.conditional-bayes`, `fnd.stats.joint-multivariate` | simpsons-paradox, regression-to-mean |
+| `ds.inf.bayesian` Bayesian Inference | 3 | drafted | `ds.inf.likelihood-mle-map`, `ds.inf.tests-catalog` | beta-binomial-update, credible-vs-confidence |
+| `ds.inf.bayesian-computation` Hierarchical Models and Bayesian Computation | 4 | drafted | `ds.inf.bayesian` | partial-pooling-shrink, mcmc-random-walk |
+| `ds.exp.ab-fundamentals` A/B Testing Fundamentals | 1 | drafted | `fnd.stats.sampling-clt` | randomization-split |
+| `ds.exp.power-sample-size` Power, MDE and Sample Size | 2 | drafted | `ds.exp.ab-fundamentals`, `fnd.stats.hypothesis-testing` | power-curve, mde-sample-size |
+| `ds.exp.analysis-pitfalls` Experiment Pitfalls | 2 | drafted | `ds.exp.power-sample-size` | peeking-false-positive, srm-detector |
+| `ds.exp.metrics-guardrails` Experiment Metrics and Guardrails | 2 | drafted | `ds.exp.ab-fundamentals`, `ds.prod.metrics-basics` | guardrail-dashboard |
+| `ds.exp.variance-reduction` Variance Reduction: CUPED and Stratification | 3 | drafted | `ds.exp.analysis-pitfalls`, `ds.inf.regression-inference` | cuped-shrink |
+| `ds.exp.sequential-testing` Sequential Testing | 3 | drafted | `ds.exp.analysis-pitfalls` | alpha-spending |
+| `ds.exp.interference` Interference and Network Effects | 3 | drafted | `ds.exp.analysis-pitfalls` | marketplace-spillover, switchback-schedule |
+| `ds.exp.bandits` Multi-Armed Bandits | 3 | drafted | `ds.exp.ab-fundamentals`, `ds.inf.bayesian` | thompson-sampling, regret-curves |
+| `ds.exp.platform-at-scale` Experimentation at Scale | 4 | drafted | `ds.exp.variance-reduction`, `ds.exp.sequential-testing`, `ds.exp.interference` | layered-experiments |
 
 ## Batch 5: Deep learning core
 
@@ -251,7 +251,7 @@ Order of authoring for all 170 modules. Status comes from each module's `module.
 | 1 | Classical ML models | 9 | 9 | 15 |
 | 2 | ML foundations and the rest of classical ML | 14 | 14 | 21 |
 | 3 | Math and statistics foundations | 14 | 14 | 27 |
-| 4 | Statistical inference and experimentation | 18 | 0 | 30 |
+| 4 | Statistical inference and experimentation | 18 | 18 | 30 |
 | 5 | Deep learning core | 12 | 0 | 20 |
 | 6 | Advanced deep learning and applied domains | 17 | 0 | 21 |
 | 7 | Advanced ML, causal inference, EDA, product and ML systems | 24 | 0 | 34 |

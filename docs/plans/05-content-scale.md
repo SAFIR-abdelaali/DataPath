@@ -11,7 +11,7 @@ prerequisites and animations). Batches are defined in `scripts/build-curriculum.
 | 1   | Classical ML models                                               | 9 (done)  | 15         | 2 (done)                                                                                    | none                                                                                                                                           |
 | 2   | ML foundations and the rest of classical ML                       | 14 (done) | 21         | 4 (done)                                                                                    | none (written ahead)                                                                                                                           |
 | 3   | Math and statistics foundations                                   | 14 (done) | 27         | `case.ds.screening-test-results` (done)                                                     | none                                                                                                                                           |
-| 4   | Inference and experimentation                                     | 18        | 30         | `case.ds.checkout-ab-test`, `case.ds.marketplace-pricing-test`, `case.ds.daily-peeking`     | none                                                                                                                                           |
+| 4   | Inference and experimentation                                     | 18 (done) | 30         | `case.ds.checkout-ab-test`, `case.ds.marketplace-pricing-test`, `case.ds.daily-peeking`     | none                                                                                                                                           |
 | 5   | Deep learning core                                                | 12        | 20         | `case.ds.training-debugging`, `case.ds.image-model-choice`                                  | mlp, cnn, resnet, rnn, lstm, gru, transformer                                                                                                  |
 | 6   | Advanced DL and applied domains                                   | 17        | 21         | `case.ds.rag-evaluation`, `case.ds.demand-forecast`, `case.ds.recsys-cold-start`            | autoencoder, vae, gan, vit, llm, diffusion-model, gnn, arima, exponential-smoothing, tf-idf, lda-topic-model, matrix-factorization, lambdamart |
 | 7   | Advanced ML, causal, EDA, product, ML systems                     | 24        | 34         | `case.ds.dau-drop`, `case.ds.loyalty-program-effect`, `case.ds.fraud-system-design`         | none                                                                                                                                           |
@@ -28,7 +28,8 @@ The counts in this table come from the generated appendix. Re-run `npm run plans
 | 1     | 2026-11-29 | Drafted                                                                                               |
 | 2     | 2026-11-30 | Drafted: 14 modules, 112 questions, 21 scenes, 4 cases. Second review pending (see CONTENT_STATUS.md) |
 | 3     | 2026-11-30 | Drafted: 14 modules, 116 questions, 26 new scenes, 1 case. Second review pending                      |
-| 4–10  |            | Not started                                                                                           |
+| 4     | 2026-11-30 | Drafted: 18 modules, 144 questions, 30 scenes, 5 new cases. Review pass R1 pending                    |
+| 5–10  |            | Not started                                                                                           |
 
 Batch 2 has four cases instead of the two planned, so that every level 2 module is covered. Their ids
 differ from the earlier list: `case.ds.delivery-promises` and `case.ds.customer-segments` are new.
@@ -36,6 +37,11 @@ differ from the earlier list: `case.ds.delivery-promises` and `case.ds.customer-
 Batch 3's case was planned as `case.fnd.screening-test-results`. CONTENT_SPEC.md allows only `case.ds`
 and `case.de` ids, so it is `case.ds.screening-test-results` on the Data Scientist track. It covers
 all four level 2 modules of the batch and Bayes' rule.
+
+Batch 4 keeps the existing `case.ds.checkout-experiment` in place of the planned
+`case.ds.checkout-ab-test`, and adds `marketplace-pricing-test` and `daily-peeking` as planned plus
+`discount-analysis`, `store-ranking` and `support-handle-time`, so that every level 2+ module is
+covered.
 
 ## Per-module protocol (from CONTENT_PIPELINE.md, condensed)
 
