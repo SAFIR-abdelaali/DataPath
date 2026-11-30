@@ -144,6 +144,7 @@ purpose, so "closest to the background" always means "lowest" in both themes.
 | Reading  | Table of contents (sticky and collapsible), reading progress bar, formula block with symbol legend       |
 | Data     | Activity heatmap, weak-topic radar and bars, score-by-topic bars with a table view                       |
 | Practice | Mode cards, option rows, ordering list, verdict banner, correction list, timer, results, shortcuts help  |
+| Cases    | Split scenario and workspace, step cards, hints, self-assessment, debrief, exhibit line chart            |
 | Motion   | CountUp, Reveal (staggered), Lift (hover physics)                                                        |
 
 The brief asked for code blocks with run buttons. They were dropped under the concepts-only scope
@@ -161,6 +162,8 @@ makes it a named, focusable region only while it actually overflows.
 | Module    | Reading layout, table of contents, reading progress, inline animations, module quiz, next module         |
 | Dashboard | Readiness per track, streak, coverage by level, continue, up next, 26-week activity heatmap, weak topics |
 | Practice  | Six session modes, corrections for every option, results with topic breakdown, share card                |
+| Cases     | Locked steps, hints, auto and self grading, saved work, debrief; scenario and work switch on phones      |
+| Bank      | Eight filters kept in the URL, 20 questions at a time, corrections on request                            |
 
 ## Animations
 

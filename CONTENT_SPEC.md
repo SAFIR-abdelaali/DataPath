@@ -113,7 +113,7 @@ Difficulty: 1 = recall a definition, 2 = apply one concept, 3 = combine concepts
 `scenario`, `exhibits[]` (tables, charts, schemas, described in data; small), multi-step `steps[]` of type
 `written | choice | numeric | design`, each with progressive `hints`, a `modelAnswer` and a `rubric`.
 Then the overall `modelAnswer`, `strongAnswerStructure[]`, `commonMistakes[]`, `interviewerFollowUps[]`.
-Written and design steps are self-assessed against the rubric (with optional AI feedback later). Numeric
+Written and design steps are self-assessed against the rubric. Numeric
 steps auto-grade within `tolerance`.
 
 ## 5. Cross-file rules (validator)

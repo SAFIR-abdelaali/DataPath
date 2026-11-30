@@ -9,6 +9,7 @@ for optional accounts.
 - **Concepts only**: definitions, intuition, formulas, comparisons and interactive animations.
 - **No coding content**: no code playgrounds, no in-browser Python or SQL execution, no "spot the bug" or "predict the output" questions.
 - **No behavioral interview content.**
+- **No AI feedback** on answers, and no calls to a model API (decided 2026-11-30).
 - Go deep on data science models (every ML/DL model, how they differ, when to use each) and on statistics. Data engineering is covered at the concept level.
 
 ## Commands
@@ -30,7 +31,7 @@ for optional accounts.
 - **Content** (`content/`): JSON and MDX validated by Zod schemas in `content/schema.ts` (authoritative). Rules are in `CONTENT_SPEC.md`, the workflow and QA checklist in `CONTENT_PIPELINE.md`, and progress in `CONTENT_STATUS.md`.
 - **Loader** (`src/lib/content`, server-only): reads and validates content at build time. URL helpers live in `paths.ts` (`/data-scientist/level-2/ml.gradient-boosting` maps to module `ds.ml.gradient-boosting`).
 - **Pages** (`src/app`): everything is statically generated except `/auth/callback` and the two `/practice/share` routes. Module pages render MDX through `next-mdx-remote/rsc` with KaTeX. MDX may only use `Animation`, `ModelCompare` and `Callout`.
-- **Practice engine** (`src/lib/practice`): pure grading plug-ins, points, Elo mastery, SM-2 scheduling, readiness, question selection and the session state machine. No React, unit-tested. The UI is in `src/components/practice`; question text is rendered to HTML at build time (`src/lib/content/practice.ts`), so the browser ships no Markdown library.
+- **Practice engine** (`src/lib/practice`): pure grading plug-ins, points, Elo mastery, SM-2 scheduling, readiness, question selection, the quiz session state machine and case-study progress. No React, unit-tested. The UI is in `src/components/practice` and `src/components/cases`; question text is rendered to HTML at build time (`src/lib/content/practice.ts`), so the browser ships no Markdown library.
 - **Progress** (`src/lib/progress`): local-first stores. localStorage always; synced to Supabase through server actions (`src/app/actions/progress.ts`) when signed in.
 - **Database** (`supabase/migrations`): user state only, with RLS (`user_id = auth.uid()`) on every table. Content ids are text references, not foreign keys.
 - Full details: `ARCHITECTURE.md`.
@@ -51,7 +52,7 @@ for optional accounts.
 ## Rules for future sessions
 
 1. Read `docs/plans/README.md` (the master plan and phase gates), `ARCHITECTURE.md`, `CONTENT_SPEC.md` and this file before changing structure. Follow the phase plan files in `docs/plans/`.
-2. Ask the owner before any paid or irreversible step: creating cloud projects, buying domains, upgrading plans, deleting user data, or enabling the AI feedback flag in production.
+2. Ask the owner before any paid or irreversible step: creating cloud projects, buying domains, upgrading plans, or deleting user data.
 3. Keep `npm run typecheck && npm run lint && npm test && npm run build && npm run test:e2e` green before committing app changes.
 4. Do not change `content/schema.ts` casually. A schema change means updating `CONTENT_SPEC.md`, the validator and existing content in the same change.
 5. Follow `DESIGN.md` for tokens, components and charts. Animations are lazy-loaded scenes in `src/animations/scenes/<id>.tsx`, listed in the generated `src/animations/registry.ts` (run `npm run build:curriculum` after adding one). Storyboards are in each `module.json > animations`; `src/animations/showcase-specs.ts` holds them for built scenes whose modules are not written yet. An id without a scene shows its static storyboard.

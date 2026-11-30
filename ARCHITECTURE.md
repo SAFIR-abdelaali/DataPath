@@ -12,16 +12,16 @@ Version 1.0 (2026-11-29). Read with [CONTENT_SPEC.md](CONTENT_SPEC.md) and [CLAU
 
 ### Vercel Hobby limits we design for (checked 2026-11-29, vercel.com/docs/limits and /docs/plans/hobby)
 
-| Resource              | Hobby allowance     | Our usage                                                                                       |
-| --------------------- | ------------------- | ----------------------------------------------------------------------------------------------- |
-| Function max duration | 300 s               | Server actions finish in under 1 s; the AI feedback route (later, behind a flag) has a 30 s cap |
-| Fast Data Transfer    | 100 GB / month      | Static HTML and JS, about 150 KB per page, so roughly 600k page views                           |
-| Fast Origin Transfer  | 10 GB / month       | Mostly static, served from the CDN cache                                                        |
-| CDN requests          | 1M / month          | Static assets have immutable hashes                                                             |
-| Function invocations  | 1M / month          | Only for auth callbacks, server actions and OG images                                           |
-| Active CPU            | 4 CPU-hours / month | OG images are cached; there is no SSR on content pages                                          |
-| Image transformations | 5,000 / month       | Prefer SVG and static images; `next/image` is used sparingly                                    |
-| Build duration        | 45 min              | The build is about 200 static pages plus validation                                             |
+| Resource              | Hobby allowance     | Our usage                                                             |
+| --------------------- | ------------------- | --------------------------------------------------------------------- |
+| Function max duration | 300 s               | Server actions finish in under 1 s                                    |
+| Fast Data Transfer    | 100 GB / month      | Static HTML and JS, about 150 KB per page, so roughly 600k page views |
+| Fast Origin Transfer  | 10 GB / month       | Mostly static, served from the CDN cache                              |
+| CDN requests          | 1M / month          | Static assets have immutable hashes                                   |
+| Function invocations  | 1M / month          | Only for auth callbacks, server actions and OG images                 |
+| Active CPU            | 4 CPU-hours / month | OG images are cached; there is no SSR on content pages                |
+| Image transformations | 5,000 / month       | Prefer SVG and static images; `next/image` is used sparingly          |
+| Build duration        | 45 min              | The build is about 200 static pages plus validation                   |
 
 Hobby is for **non-commercial** use. If DataPath is monetized it must move to Pro. That is a paid decision for the owner.
 
@@ -120,9 +120,9 @@ tests/
 | `/practice`                                       | Practice hub                                                         | SSG shell + client state                                                                                       |
 | `/practice/mcq`                                   | MCQ sessions                                                         | SSG shell with question metadata; client engine                                                                |
 | `/practice/data/[module]`                         | One module's questions, pre-rendered to HTML                         | Static route handler, fetched when a session starts                                                            |
-| `/practice/mcq/bank`                              | Every question with its explanations, for reading                    | SSG                                                                                                            |
+| `/practice/mcq/bank`                              | Question bank with filters                                           | SSG; filters live in the query string; options and corrections are fetched per module                          |
 | `/practice/share` and `/practice/share/card`      | A shared result and its social preview image                         | Dynamic: the result travels in the query string and is not verified                                            |
-| `/practice/cases` and `/practice/cases/[case]`    | Case studies                                                         | SSG                                                                                                            |
+| `/practice/cases` and `/practice/cases/[case]`    | Case studies                                                         | SSG shell; the step-by-step workspace is a client component, saved as the learner types                        |
 | `/dashboard`                                      | Personal progress                                                    | Static shell, client-rendered from the ProgressStore                                                           |
 | `/search`                                         | Search                                                               | SSG shell + Orama in the browser                                                                               |
 | `/login`                                          | Sign in (magic link or OAuth)                                        | Static, client form                                                                                            |
@@ -171,6 +171,7 @@ Content ids (`module_id`, `question_id`, `case_id`) are text references to repo 
 ## 9. Progress and scoring model
 
 - **Local first**: module progress and activity go through `src/lib/progress/store.ts`; practice history (mastery, review cards, tallies), attempts and flags through `src/lib/progress/practice-store.ts`. localStorage is always written first.
+- **Case studies** (`src/lib/practice/case-session.ts`): steps unlock in order. Choice and numeric steps are auto-graded; written and design steps are self-assessed against the rubric. Each hint costs 10% of its step. Work is saved locally on every change (`case-store.ts`) and mirrored to `case_submissions`.
 - **Sync**: when signed in, local and account data are merged, newest wins per item, and whatever the account has not seen is uploaded. The first account to sign in adopts the guest data; data left by a different account is removed from the browser before merging. This path has not yet run against a real Supabase project.
 - **Module progress**: `not_started`, then `in_progress` (lesson opened), then `completed` (lesson opened and module quiz at 70% or more). A quiz passed before the lesson was opened completes the module on the first visit. A learner can reopen a completed module.
 - **Skill-tree state** is derived, never stored (`src/lib/progress/derive.ts`): a module is `locked` only by prerequisites that are themselves published, and every lesson stays openable.
@@ -224,13 +225,11 @@ The renderers (UI) register against these types. Grading is pure and unit-tested
 
 ## 14. Environment variables
 
-| Variable                        | Where           | Required                   | Purpose                                                 |
-| ------------------------------- | --------------- | -------------------------- | ------------------------------------------------------- |
-| `NEXT_PUBLIC_SUPABASE_URL`      | client + server | no (guest mode without it) | Supabase project URL                                    |
-| `NEXT_PUBLIC_SUPABASE_ANON_KEY` | client + server | no                         | Supabase anon key (safe to expose; RLS protects data)   |
-| `NEXT_PUBLIC_SITE_URL`          | server          | recommended                | Canonical URLs, auth redirects, sitemap                 |
-| `ANTHROPIC_API_KEY`             | server only     | no (feature flag)          | Optional AI rubric feedback for case studies (Prompt 4) |
-| `FEATURE_AI_FEEDBACK`           | server          | no                         | `"true"` enables the AI feedback route                  |
+| Variable                        | Where           | Required                   | Purpose                                               |
+| ------------------------------- | --------------- | -------------------------- | ----------------------------------------------------- |
+| `NEXT_PUBLIC_SUPABASE_URL`      | client + server | no (guest mode without it) | Supabase project URL                                  |
+| `NEXT_PUBLIC_SUPABASE_ANON_KEY` | client + server | no                         | Supabase anon key (safe to expose; RLS protects data) |
+| `NEXT_PUBLIC_SITE_URL`          | server          | recommended                | Canonical URLs, auth redirects, sitemap               |
 
 `.env.example` documents these. Real values never go into git.
 

@@ -26,12 +26,10 @@ Runs at the end of Prompt 5. Some items (the error button, SEO basics) can land 
 - [ ] Set environment variables in Vercel:
   - `NEXT_PUBLIC_SITE_URL`
   - `NEXT_PUBLIC_SUPABASE_URL` and `NEXT_PUBLIC_SUPABASE_ANON_KEY` (or use the Supabase Marketplace integration)
-  - `FEATURE_AI_FEEDBACK=false`
 - [ ] **Owner (paid, optional)**: buy and attach a domain.
 - [ ] Enable Vercel Analytics in the project settings.
 - [ ] Check that a preview deployment works in guest mode and that production sign-in works end to end.
 - [ ] Smoke-test production: sign in, open a module, finish a quiz, resume a case, and see progress on another device.
-- [ ] **Owner decision**: AI feedback in production. Needs `ANTHROPIC_API_KEY` (paid usage) and `FEATURE_AI_FEEDBACK=true`. Rate limits are already in the plan.
 - [ ] **Owner awareness**: Vercel Hobby is for non-commercial use, so monetization requires Pro. Supabase free projects pause after 7 days idle.
 
 ## Done when

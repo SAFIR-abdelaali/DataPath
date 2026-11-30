@@ -11,28 +11,38 @@ Inputs: ARCHITECTURE.md §9–10, CONTENT_SPEC.md, DESIGN.md (from P3). It build
 | SQL and Python case steps run in the browser  | Dropped. Case steps are **written, choice, numeric, design**. Numeric steps auto-grade within a tolerance.                                     |
 | 25 MCQs and 2 cases per track                 | DS: written during P4 against batch 2 modules. DE: written when batch 8 (DE pipelines and modeling) lands, because DE modules don't exist yet. |
 
-## Status (2026-11-29)
+## Status (2026-11-30)
 
-P4-A is built and **waiting for the owner's review** before P4-B starts. Screenshots come from
-`node scripts/mcq-flow.mjs` (saved under `screenshots/`, which git ignores).
+P4-A was approved by the owner. P4-B and P4-C are built, except the Data Engineer content.
 
 Choices made while building:
 
-- Questions are rendered to HTML at build time and fetched per module, instead of being embedded.
-- The old question list moved to `/practice/mcq/bank`; filters arrive with P4-C.
+- Questions and case text are rendered to HTML at build time, so the browser ships no Markdown library.
 - A sixth mode, "Module quiz", asks every question of a module and completes it at 70%.
-- Options are shuffled each time. A correct early review does not move a card's due date.
+- Options are shuffled in sessions. A correct early review does not move a card's due date.
 - The lesson link goes to the module's lesson, not to a section: questions carry no section anchor.
-- Timed mode offers 1.5 and 2 times the standard allowance (adjustable timing, WCAG 2.2.1).
-- Single-key shortcuts can be switched off (WCAG 2.1.4).
+- Timed mode offers 1.5 and 2 times the standard allowance (WCAG 2.2.1); single-key shortcuts can be
+  switched off (WCAG 2.1.4).
+- Case answers are plain text. Markdown is not previewed.
+- AI feedback was removed on the owner's instruction.
+- The question bank shows 20 questions at a time with a "show more" button instead of a virtualized
+  list, which is simpler and reads better with assistive technology.
+- The 27 new questions went into the nine published modules, because the batch 2 modules are not written.
+  The two new cases cover experiment analysis and metric investigation.
 
 Open items:
 
-1. Server sync (attempts, review cards, mastery, flags) is untested: no Supabase project exists yet.
-2. Flags from guests stay in their browser until they sign in.
-3. Question tags are fine-grained (107 for 72 questions), so topic breakdowns are thin until the bank grows.
-4. The bank page scores about 72 on Lighthouse mobile performance; P4-C's filtered list replaces it.
-5. No manual screen-reader pass.
+1. The last full browser run on 2026-11-30 had 131 passing and 2 failing, both in the test helper that
+   reorders an ordering question. The helper was then changed and **not re-run**; the owner chose to skip
+   tests.
+2. No Lighthouse run and no screenshots for the case pages or the new bank page.
+3. Server sync (attempts, review cards, mastery, flags, case work) is untested: no Supabase project
+   exists yet.
+4. Data Engineer questions (25) and cases (2) wait for batch 8.
+5. The new content needs the review listed in CONTENT_STATUS.md.
+6. Flags from guests stay in their browser until they sign in.
+7. Question tags are fine-grained, so topic breakdowns are thin until the bank grows.
+8. No manual screen-reader pass.
 
 ## Phase P4-A: MCQ engine (ship first, then pause for review)
 
@@ -69,12 +79,7 @@ Files: `src/lib/practice/case-session.ts`, `src/components/cases/*`, `src/app/pr
    - written and design: a free-text editor (markdown, autosaved), then a **self-assessment** against the rubric checklist after the model answer is revealed
 3. **After submitting**: the model answer, rubric, common mistakes, "how a strong candidate structures this answer" and the interviewer follow-ups.
 4. **Mid-case save and resume**: `case_submissions` (status `draft` or `submitted`) plus a localStorage mirror.
-5. **AI feedback (feature flag, off by default)**: `POST /api/case-feedback` scores a written answer against the rubric.
-   - The route checks `FEATURE_AI_FEEDBACK === "true"` and that the user is signed in.
-   - Rate limits: 10 per user per day and 1 every 15 s.
-   - It caps input at 4,000 characters and returns a structured rubric score with a short critique.
-   - Before writing the call, load the `claude-api` skill and use its current model id and SDK guidance. No model id is hard-coded in this plan.
-   - The 30 s route timeout fits the Hobby limit of 300 s. The key stays server-only.
+5. ~~AI feedback~~: removed by owner decision on 2026-11-30. Answers are self-assessed only.
 
 ## Phase P4-C: question bank, tests and content
 
