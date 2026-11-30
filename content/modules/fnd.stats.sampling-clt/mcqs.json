@@ -1,0 +1,341 @@
+[
+  {
+    "id": "fnd.stats.sampling-clt.q01",
+    "moduleId": "fnd.stats.sampling-clt",
+    "type": "single",
+    "stem": "What is a sampling distribution?",
+    "options": [
+      {
+        "id": "a",
+        "text": "The distribution of a statistic over repeated samples",
+        "isCorrect": true,
+        "explanation": "It describes how the estimate would vary from sample to sample."
+      },
+      {
+        "id": "b",
+        "text": "The list of units selected for a study",
+        "isCorrect": false,
+        "explanation": "That is the sample itself."
+      },
+      {
+        "id": "c",
+        "text": "The distribution of the values within one sample",
+        "isCorrect": false,
+        "explanation": "That is the empirical distribution of the data."
+      },
+      {
+        "id": "d",
+        "text": "The distribution of the whole population",
+        "isCorrect": false,
+        "explanation": "That is the population distribution."
+      }
+    ],
+    "explanation": "It is the distribution of a statistic across repeated samples.",
+    "difficulty": 1,
+    "tags": [
+      "definition"
+    ],
+    "estimatedSeconds": 25,
+    "sourceRefs": [
+      "src.mit-ocw-18-05",
+      "src.openintro-stats"
+    ]
+  },
+  {
+    "id": "fnd.stats.sampling-clt.q02",
+    "moduleId": "fnd.stats.sampling-clt",
+    "type": "single",
+    "stem": "Observations are i.i.d. with standard deviation 20. What is the standard error of the mean of 100 of them?",
+    "options": [
+      {
+        "id": "a",
+        "text": "$20$",
+        "isCorrect": false,
+        "explanation": "That is the spread of single observations."
+      },
+      {
+        "id": "b",
+        "text": "$0.2$",
+        "isCorrect": false,
+        "explanation": "This divides by n instead of by its square root."
+      },
+      {
+        "id": "c",
+        "text": "$4$",
+        "isCorrect": false,
+        "explanation": "4 is the variance of the mean, not its standard error."
+      },
+      {
+        "id": "d",
+        "text": "$2$",
+        "isCorrect": true,
+        "explanation": "Divide the standard deviation by the square root of n."
+      }
+    ],
+    "explanation": "$20/\\sqrt{100} = 2$.",
+    "difficulty": 2,
+    "tags": [
+      "standard-error"
+    ],
+    "estimatedSeconds": 30,
+    "sourceRefs": [
+      "src.mit-ocw-18-05",
+      "src.openintro-stats"
+    ]
+  },
+  {
+    "id": "fnd.stats.sampling-clt.q03",
+    "moduleId": "fnd.stats.sampling-clt",
+    "type": "single",
+    "stem": "To make the standard error of a mean three times smaller, how must the sample size change?",
+    "options": [
+      {
+        "id": "a",
+        "text": "Multiply it by 3",
+        "isCorrect": false,
+        "explanation": "That reduces the error only by the square root of 3."
+      },
+      {
+        "id": "b",
+        "text": "Multiply it by 27",
+        "isCorrect": false,
+        "explanation": "The relationship is quadratic, not cubic."
+      },
+      {
+        "id": "c",
+        "text": "Add 3 times the standard deviation to it",
+        "isCorrect": false,
+        "explanation": "Sample size scales with the square of the precision factor."
+      },
+      {
+        "id": "d",
+        "text": "Multiply it by 9",
+        "isCorrect": true,
+        "explanation": "The square root of 9 is 3."
+      }
+    ],
+    "explanation": "The error scales as $1/\\sqrt n$, so $n$ must grow ninefold.",
+    "difficulty": 2,
+    "tags": [
+      "root-n"
+    ],
+    "estimatedSeconds": 30,
+    "sourceRefs": [
+      "src.mit-ocw-18-05",
+      "src.openintro-stats"
+    ]
+  },
+  {
+    "id": "fnd.stats.sampling-clt.q04",
+    "moduleId": "fnd.stats.sampling-clt",
+    "type": "single",
+    "stem": "Incomes are strongly right-skewed. You draw a very large random sample. Which becomes approximately normal?",
+    "options": [
+      {
+        "id": "a",
+        "text": "The sampling distribution of the sample mean",
+        "isCorrect": true,
+        "explanation": "That is what the central limit theorem describes, given finite variance."
+      },
+      {
+        "id": "b",
+        "text": "The incomes in the sample",
+        "isCorrect": false,
+        "explanation": "A larger sample reproduces the population shape more faithfully, skew included."
+      },
+      {
+        "id": "c",
+        "text": "The population of incomes",
+        "isCorrect": false,
+        "explanation": "Sampling does not change the population."
+      },
+      {
+        "id": "d",
+        "text": "The largest observed income across samples",
+        "isCorrect": false,
+        "explanation": "Maxima follow different limit laws."
+      }
+    ],
+    "explanation": "The sampling distribution of the mean approaches normality; the raw data keep their skew.",
+    "difficulty": 2,
+    "tags": [
+      "clt"
+    ],
+    "estimatedSeconds": 45,
+    "sourceRefs": [
+      "src.mit-ocw-18-05",
+      "src.openintro-stats"
+    ]
+  },
+  {
+    "id": "fnd.stats.sampling-clt.q05",
+    "moduleId": "fnd.stats.sampling-clt",
+    "type": "multi",
+    "stem": "Which conditions are used by the classical central limit theorem for a sample mean?",
+    "options": [
+      {
+        "id": "a",
+        "text": "The variance is finite",
+        "isCorrect": true,
+        "explanation": "Without it the scaled mean need not become normal."
+      },
+      {
+        "id": "b",
+        "text": "The observations are independent",
+        "isCorrect": true,
+        "explanation": "The classical statement assumes independence."
+      },
+      {
+        "id": "c",
+        "text": "The population is normally distributed",
+        "isCorrect": false,
+        "explanation": "No normality is required; that is the point of the theorem."
+      },
+      {
+        "id": "d",
+        "text": "The observations share the same distribution",
+        "isCorrect": true,
+        "explanation": "The classical version assumes identical distribution."
+      }
+    ],
+    "explanation": "Independent, identically distributed variables with finite variance.",
+    "difficulty": 3,
+    "tags": [
+      "conditions"
+    ],
+    "estimatedSeconds": 60,
+    "sourceRefs": [
+      "src.mit-ocw-18-05",
+      "src.openintro-stats"
+    ]
+  },
+  {
+    "id": "fnd.stats.sampling-clt.q06",
+    "moduleId": "fnd.stats.sampling-clt",
+    "type": "single",
+    "stem": "A team computes a standard error from 50,000 page views produced by 200 users, treating each view as independent. What is the likely effect?",
+    "options": [
+      {
+        "id": "a",
+        "text": "The mean becomes biased by a factor of 250",
+        "isCorrect": false,
+        "explanation": "Dependence mainly affects the uncertainty, not the point estimate by that factor."
+      },
+      {
+        "id": "b",
+        "text": "The standard error is too small, because views within a user are correlated",
+        "isCorrect": true,
+        "explanation": "The information is closer to that of 200 users than of 50,000 observations."
+      },
+      {
+        "id": "c",
+        "text": "No effect, since 50,000 is large enough for the central limit theorem",
+        "isCorrect": false,
+        "explanation": "A large count does not repair a false independence assumption."
+      },
+      {
+        "id": "d",
+        "text": "The standard error is too large, because users add variation",
+        "isCorrect": false,
+        "explanation": "Ignoring positive correlation makes the estimate look more precise than it is."
+      }
+    ],
+    "explanation": "Views from one user are correlated, so the effective sample is much smaller and the error is understated.",
+    "difficulty": 4,
+    "tags": [
+      "dependence",
+      "clustering"
+    ],
+    "estimatedSeconds": 75,
+    "sourceRefs": [
+      "src.mit-ocw-18-05",
+      "src.openintro-stats"
+    ]
+  },
+  {
+    "id": "fnd.stats.sampling-clt.q07",
+    "moduleId": "fnd.stats.sampling-clt",
+    "type": "single",
+    "stem": "Revenue per user is zero for 99.5% of users and occasionally enormous. A colleague says n = 30 guarantees a normal sampling distribution. What is the best answer?",
+    "options": [
+      {
+        "id": "a",
+        "text": "No: with so much skew, thousands of users or more may be needed, and the shape of the mean's distribution should be checked",
+        "isCorrect": true,
+        "explanation": "With n = 30 most samples have mean zero, nothing like a bell curve."
+      },
+      {
+        "id": "b",
+        "text": "No, because the theorem never applies to money",
+        "isCorrect": false,
+        "explanation": "It applies when the variance is finite; the question is how large n must be."
+      },
+      {
+        "id": "c",
+        "text": "Yes: 30 is the threshold stated by the theorem",
+        "isCorrect": false,
+        "explanation": "The theorem is a limit statement and names no sample size."
+      },
+      {
+        "id": "d",
+        "text": "Yes, provided the sample is random",
+        "isCorrect": false,
+        "explanation": "Randomness removes selection bias but does not speed convergence."
+      }
+    ],
+    "explanation": "With such skew, 30 users will usually contain no purchaser at all; far larger samples are needed and should be checked, for example by resampling.",
+    "difficulty": 4,
+    "tags": [
+      "skew",
+      "rule-of-thumb"
+    ],
+    "estimatedSeconds": 75,
+    "sourceRefs": [
+      "src.mit-ocw-18-05",
+      "src.openintro-stats"
+    ]
+  },
+  {
+    "id": "fnd.stats.sampling-clt.q08",
+    "moduleId": "fnd.stats.sampling-clt",
+    "type": "single",
+    "stem": "An online poll receives two million voluntary responses. A random phone sample has 1,500. Which estimate of a population proportion would you trust more, and why?",
+    "options": [
+      {
+        "id": "a",
+        "text": "Both equally, since each exceeds 30 responses",
+        "isCorrect": false,
+        "explanation": "Sample size thresholds say nothing about selection."
+      },
+      {
+        "id": "b",
+        "text": "The voluntary poll, because its standard error is far smaller",
+        "isCorrect": false,
+        "explanation": "The standard error describes random variation only, not who chose to answer."
+      },
+      {
+        "id": "c",
+        "text": "Neither can be used, because only a census is valid",
+        "isCorrect": false,
+        "explanation": "A well-designed random sample supports inference with quantified error."
+      },
+      {
+        "id": "d",
+        "text": "The random sample, because the huge voluntary sample can be badly biased and more responses do not reduce that bias",
+        "isCorrect": true,
+        "explanation": "Precision around a biased value is not accuracy."
+      }
+    ],
+    "explanation": "Voluntary response can be heavily biased, and size shrinks only random error. The random sample has a known, small error, subject to its own non-response.",
+    "difficulty": 5,
+    "tags": [
+      "bias",
+      "sampling"
+    ],
+    "estimatedSeconds": 90,
+    "sourceRefs": [
+      "src.mit-ocw-18-05",
+      "src.openintro-stats"
+    ]
+  }
+]

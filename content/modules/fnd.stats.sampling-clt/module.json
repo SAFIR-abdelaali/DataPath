@@ -1,0 +1,313 @@
+{
+  "moduleId": "fnd.stats.sampling-clt",
+  "status": "drafted",
+  "definitions": [
+    {
+      "term": "Population",
+      "definition": "The full set of units, or the underlying process, about which a conclusion is wanted.",
+      "plain": "Everyone or everything you care about.",
+      "related": [
+        "sample",
+        "parameter"
+      ]
+    },
+    {
+      "term": "Random sample",
+      "definition": "Observations drawn so that, in the simplest model, $X_1, \\dots, X_n$ are independent with the same distribution (i.i.d.).",
+      "plain": "A set of measurements each drawn fairly from the same source.",
+      "related": [
+        "i.i.d.",
+        "sampling bias"
+      ]
+    },
+    {
+      "term": "Statistic",
+      "definition": "A function of the sample, such as the sample mean $\\bar X_n$; it is itself a random variable.",
+      "plain": "A number computed from the data, which would change with a different sample.",
+      "related": [
+        "estimator"
+      ]
+    },
+    {
+      "term": "Sampling distribution",
+      "definition": "The distribution of a statistic over the repeated samples that could have been drawn.",
+      "plain": "How the answer would vary if you ran the study again and again.",
+      "related": [
+        "standard error"
+      ]
+    },
+    {
+      "term": "Standard error",
+      "definition": "The standard deviation of a statistic's sampling distribution; for a mean of i.i.d. data, $\\sigma/\\sqrt n$.",
+      "plain": "How much the estimate typically wobbles from sample to sample.",
+      "related": [
+        "standard deviation"
+      ]
+    },
+    {
+      "term": "Law of large numbers",
+      "definition": "For i.i.d. variables with finite mean $\\mu$, the sample mean converges to $\\mu$ as $n$ grows.",
+      "plain": "With enough data the average settles near the true mean.",
+      "related": [
+        "consistency"
+      ]
+    },
+    {
+      "term": "Central limit theorem",
+      "definition": "For i.i.d. variables with mean $\\mu$ and finite variance $\\sigma^2 > 0$, the standardized mean $(\\bar X_n - \\mu)/(\\sigma/\\sqrt n)$ converges in distribution to a standard normal.",
+      "plain": "Averages of many independent values look bell-shaped, whatever the original shape, if the spread is finite.",
+      "related": [
+        "normal approximation"
+      ]
+    },
+    {
+      "term": "Sampling bias",
+      "definition": "A systematic difference between the sample and the population caused by how units were selected.",
+      "plain": "Asking the wrong people, which more data does not fix.",
+      "related": [
+        "selection bias"
+      ]
+    }
+  ],
+  "formulas": [
+    {
+      "name": "Mean and standard error of the sample mean",
+      "latex": "\\mathbb{E}[\\bar X_n] = \\mu, \\qquad \\mathrm{SE}(\\bar X_n) = \\frac{\\sigma}{\\sqrt n}",
+      "symbols": [
+        {
+          "symbol": "\\mu, \\sigma",
+          "meaning": "population mean and standard deviation"
+        },
+        {
+          "symbol": "n",
+          "meaning": "sample size"
+        }
+      ],
+      "intuition": "Halving the standard error takes four times the data."
+    },
+    {
+      "name": "Law of large numbers",
+      "latex": "\\lim_{n \\to \\infty} P\\big(\\,\\lvert \\bar X_n - \\mu \\rvert < \\varepsilon\\,\\big) = 1 \\quad \\text{for every } \\varepsilon > 0",
+      "symbols": [
+        {
+          "symbol": "\\varepsilon",
+          "meaning": "any tolerance, however small"
+        }
+      ],
+      "intuition": "The chance of missing the mean by more than a fixed amount vanishes."
+    },
+    {
+      "name": "Central limit approximation",
+      "latex": "\\bar X_n \\approx N\\!\\left(\\mu,\\; \\frac{\\sigma^2}{n}\\right)",
+      "symbols": [
+        {
+          "symbol": "N",
+          "meaning": "normal distribution with the given mean and variance"
+        }
+      ],
+      "intuition": "For large n, probabilities about the average can be read from a normal curve."
+    },
+    {
+      "name": "Standard error of a proportion",
+      "latex": "\\mathrm{SE}(\\hat p) = \\sqrt{\\frac{p(1-p)}{n}}",
+      "symbols": [
+        {
+          "symbol": "\\hat p",
+          "meaning": "sample proportion"
+        },
+        {
+          "symbol": "p",
+          "meaning": "population proportion"
+        }
+      ],
+      "intuition": "A proportion is the mean of zeros and ones, whose variance is p(1 − p)."
+    },
+    {
+      "name": "Finite population correction",
+      "latex": "\\mathrm{SE} = \\frac{\\sigma}{\\sqrt n}\\sqrt{\\frac{N - n}{N - 1}}",
+      "symbols": [
+        {
+          "symbol": "N",
+          "meaning": "population size"
+        },
+        {
+          "symbol": "n",
+          "meaning": "sample size drawn without replacement"
+        }
+      ],
+      "intuition": "Sampling a large share of a finite population leaves less to be uncertain about."
+    }
+  ],
+  "comparisons": [
+    {
+      "title": "Standard deviation vs standard error",
+      "dimensions": [
+        "Describes",
+        "As n grows",
+        "Used for"
+      ],
+      "items": [
+        {
+          "name": "Standard deviation",
+          "values": [
+            "Spread of individual values",
+            "Settles at the population value",
+            "Describing variation between units"
+          ]
+        },
+        {
+          "name": "Standard error",
+          "values": [
+            "Uncertainty of an estimate",
+            "Shrinks toward zero like 1 over root n",
+            "Intervals and tests about a parameter"
+          ]
+        }
+      ],
+      "verdict": "Report the standard deviation to say how different people are, the standard error to say how well you know an average."
+    },
+    {
+      "title": "Law of large numbers vs central limit theorem",
+      "dimensions": [
+        "Says",
+        "Needs",
+        "Gives"
+      ],
+      "items": [
+        {
+          "name": "Law of large numbers",
+          "values": [
+            "The mean converges to μ",
+            "Finite mean, independence",
+            "Where the average ends up"
+          ]
+        },
+        {
+          "name": "Central limit theorem",
+          "values": [
+            "The scaled error becomes normal",
+            "Also finite variance",
+            "The size and shape of the error at finite n"
+          ]
+        }
+      ],
+      "verdict": "The first says the error goes to zero; the second says how fast and with what distribution."
+    }
+  ],
+  "workedExamples": [
+    {
+      "title": "Four times the data",
+      "problem": "Individual spend has standard deviation 12. Compare the standard error of the mean for samples of 36 and 144.",
+      "solution": "$12/\\sqrt{36} = 2.0$ and $12/\\sqrt{144} = 1.0$. Four times the data halves the standard error. The spread of individual spend is still 12."
+    },
+    {
+      "title": "A sum of dice",
+      "problem": "A fair die is rolled 100 times. Approximate the probability that the total exceeds 380.",
+      "solution": "One roll has mean 3.5 and variance $35/12$. The total has mean 350 and variance $291.7$, standard deviation $17.08$.\n\nWith a continuity correction, $P(S > 380) = P(S \\ge 381) \\approx P\\big(Z > (380.5 - 350)/17.08\\big) = P(Z > 1.79) \\approx 0.037$."
+    },
+    {
+      "title": "A proportion",
+      "problem": "A true conversion rate is 0.20. What is the chance that a sample of 400 users shows more than 0.24?",
+      "solution": "$\\mathrm{SE} = \\sqrt{0.2 \\cdot 0.8 / 400} = 0.02$. Then $z = (0.24 - 0.20)/0.02 = 2$, and $P(Z > 2) \\approx 0.023$."
+    },
+    {
+      "title": "Skewed data",
+      "problem": "Waiting times are exponential with mean 1 and standard deviation 1. Describe the mean of 30 waits.",
+      "solution": "Mean 1, standard error $1/\\sqrt{30} \\approx 0.183$. The distribution of the average is roughly normal but still visibly right-skewed at $n = 30$: individual waits are very skewed, and the skewness of the mean falls only like $1/\\sqrt n$ (here from 2 to about 0.37)."
+    }
+  ],
+  "pitfalls": [
+    {
+      "title": "Saying the CLT makes data normal",
+      "explanation": "It is about the distribution of an average or sum, not about the raw observations, which keep their shape however many you collect.",
+      "interviewerSignal": "The most common error on this topic."
+    },
+    {
+      "title": "Trusting n = 30 everywhere",
+      "explanation": "How large n must be depends on skew and tails. A rare binary outcome or heavy-tailed spend can need many thousands.",
+      "interviewerSignal": "Separates rules of thumb from understanding."
+    },
+    {
+      "title": "Ignoring finite variance",
+      "explanation": "For distributions without a finite variance the classical theorem does not apply; Cauchy averages are as spread out as single values.",
+      "interviewerSignal": "Knowledge of the conditions."
+    },
+    {
+      "title": "Counting dependent rows as independent",
+      "explanation": "Ten thousand events from fifty users carry far less information than ten thousand users. Standard errors computed per event are too small.",
+      "interviewerSignal": "Crucial in experiment analysis."
+    },
+    {
+      "title": "Believing size cures bias",
+      "explanation": "A larger biased sample gives a more precise wrong answer.",
+      "interviewerSignal": "Practical judgment about data collection."
+    }
+  ],
+  "animations": [
+    {
+      "id": "clt-sampler",
+      "title": "Averages of almost anything",
+      "teaches": "The distribution of sample means tightens and becomes bell-shaped as the sample size grows, if the variance is finite.",
+      "controls": [
+        "Choose the population: uniform, skewed, two-humped, heavy-tailed",
+        "Slider: sample size",
+        "Button: draw more samples",
+        "Toggle: show the normal approximation"
+      ],
+      "frames": [
+        "The population distribution is shown at the top.",
+        "One sample is drawn and its mean drops into a lower histogram.",
+        "Many means accumulate into the sampling distribution.",
+        "Larger samples make that histogram narrower and more symmetric.",
+        "With the heavy-tailed Cauchy population the histogram of means never narrows."
+      ],
+      "takeaway": "The theorem is about means, needs finite variance, and converges slower for skewed data.",
+      "reducedMotion": "A static population plot and histogram of sample means with the predicted normal curve."
+    },
+    {
+      "id": "lln-convergence",
+      "title": "Watching an average settle",
+      "teaches": "A running average drifts toward the true mean, with typical error shrinking like one over the square root of n.",
+      "controls": [
+        "Choose the source: coin, die, heavy-tailed",
+        "Slider: number of observations",
+        "Button: new sequences",
+        "Toggle: show the two-standard-error band"
+      ],
+      "frames": [
+        "The running average of one sequence jumps widely at first.",
+        "Several sequences are drawn together and all wander toward the mean.",
+        "A funnel marks two standard errors either side of it.",
+        "For the heavy-tailed source, sudden jumps keep appearing at any sample size."
+      ],
+      "takeaway": "Convergence is a long-run tendency, not a correction of past luck.",
+      "reducedMotion": "Static running-average paths with the band and final values listed."
+    }
+  ],
+  "furtherReading": [
+    {
+      "title": "MIT 18.05: Central Limit Theorem and the Law of Large Numbers",
+      "url": "https://ocw.mit.edu/courses/18-05-introduction-to-probability-and-statistics-spring-2022/pages/classes-reading-and-in-class-materials/",
+      "sourceId": "src.mit-ocw-18-05"
+    },
+    {
+      "title": "OpenIntro Statistics",
+      "url": "https://www.openintro.org/book/os/",
+      "sourceId": "src.openintro-stats"
+    }
+  ],
+  "sources": [
+    "src.mit-ocw-18-05",
+    "src.openintro-stats",
+    "src.nist-handbook"
+  ],
+  "versionNotes": [],
+  "needsReview": [
+    {
+      "claim": "Finite population correction, the skewness of a sample mean falling like 1 over root n, and the Cauchy average having the same distribution as one observation",
+      "reason": "Standard results not seen in the opened readings",
+      "raisedAt": "2026-11-30"
+    }
+  ],
+  "lastReviewedAt": "2026-11-30"
+}

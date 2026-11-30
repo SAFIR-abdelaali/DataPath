@@ -1,0 +1,212 @@
+---
+moduleId: fnd.stats.conditional-bayes
+title: Conditional Probability and Bayes' Rule
+readingMinutes: 25
+updatedAt: "2026-11-30"
+---
+
+## A positive test
+
+A screening test catches 95% of people who have a condition and correctly clears 90% of those who do
+not. Two in a hundred people have it. Your result is positive. How worried should you be?
+
+A common guess is "about 90%". The answer is about **16%**. Nothing is wrong with the test. The guess
+answers a different question: how likely a positive result is **if** you have the condition. You wanted
+how likely the condition is **given** the result. Getting from one to the other is what Bayes' rule
+does.
+
+## Conditioning
+
+The **conditional probability** of $A$ given $B$ is
+
+$$
+P(A \mid B) = \frac{P(A \cap B)}{P(B)}.
+$$
+
+Learning that $B$ happened throws away every outcome outside $B$. Among what remains, ask what share is
+also in $A$. Rearranged, it gives the multiplication rule $P(A \cap B) = P(A \mid B)\,P(B)$.
+
+Direction matters. $P(\text{wet grass} \mid \text{rain})$ is high; $P(\text{rain} \mid \text{wet grass})$
+depends on how often it rains and how often sprinklers run.
+
+## Total probability
+
+Suppose cases $B_1, \dots, B_k$ cannot overlap and cover everything. Then
+
+$$
+P(A) = \sum_i P(A \mid B_i)\, P(B_i).
+$$
+
+Three machines make 50%, 30% and 20% of parts with defect rates 1%, 2% and 5%. The overall defect rate
+is $0.005 + 0.006 + 0.010 = 0.021$. A weighted average, with weights equal to the shares.
+
+## Bayes' rule
+
+Write the joint probability both ways, $P(H \cap E) = P(H \mid E)P(E) = P(E \mid H)P(H)$, and solve:
+
+$$
+P(H \mid E) = \frac{P(E \mid H)\, P(H)}{P(E)}.
+$$
+
+Each part has a name.
+
+- **Prior** $P(H)$: belief before the evidence.
+- **Likelihood** $P(E \mid H)$: how well the hypothesis predicts the evidence.
+- **Evidence** $P(E)$: the overall chance of seeing it, from total probability.
+- **Posterior** $P(H \mid E)$: the updated belief.
+
+For the machines, a defective part came from C with probability $0.010/0.021 \approx 0.48$, although C
+makes only a fifth of the parts.
+
+## The screening test, counted
+
+Take 1,000 people.
+
+| | Positive | Negative | Total |
+|---|---|---|---|
+| Has the condition | 19 | 1 | 20 |
+| Does not | 98 | 882 | 980 |
+| Total | 117 | 883 | 1,000 |
+
+Among the 117 positives, 19 have the condition: $19/117 \approx 16\%$. Among the 883 negatives, only 1
+does, about 0.1%. The test is informative, since it multiplies the risk eightfold for positives, and
+still most positives are false.
+
+<Animation id="base-rate-population" />
+
+Counting people ("natural frequencies") avoids most errors. When you are stuck, pick a round population
+and fill in the table.
+
+### Vocabulary of test quality
+
+| Term | Meaning | Machine learning name |
+|---|---|---|
+| Sensitivity | $P(+ \mid D)$ | Recall, true positive rate |
+| Specificity | $P(- \mid \neg D)$ | True negative rate |
+| False positive rate | $P(+ \mid \neg D)$ | $1 -$ specificity |
+| Positive predictive value | $P(D \mid +)$ | Precision |
+| Negative predictive value | $P(\neg D \mid -)$ | |
+
+Sensitivity and specificity describe the test's behaviour within each group. The predictive values also
+depend on the **base rate**. Move the same test from a high-risk clinic (base rate 30%) to a general
+population (0.5%) and precision collapses, although nothing about the test changed.
+
+## Areas
+
+The same calculation has a picture. Cut a unit square into vertical strips with widths equal to the
+priors. Within each strip, shade a height equal to the likelihood of the evidence. The posterior is one
+shaded area divided by all shaded area.
+
+<Animation id="bayes-grid" />
+
+## The odds form
+
+Divide Bayes' rule for $H$ by the same rule for "not $H$". The evidence term cancels:
+
+$$
+\underbrace{\frac{P(H \mid E)}{P(\neg H \mid E)}}_{\text{posterior odds}}
+= \underbrace{\frac{P(H)}{P(\neg H)}}_{\text{prior odds}}
+\times \underbrace{\frac{P(E \mid H)}{P(E \mid \neg H)}}_{\text{likelihood ratio}}.
+$$
+
+The **likelihood ratio** is the strength of the evidence, independent of the prior. Our positive test has
+ratio $0.95/0.10 = 9.5$. Prior odds of $20{:}980 \approx 0.0204$ become $0.194$, a probability of 0.162.
+Strong evidence moves odds a lot, yet cannot rescue a tiny prior in one step. Taking logs turns
+multiplication into addition, which is how logistic regression and naive Bayes accumulate evidence.
+
+## Updating again
+
+A posterior can serve as the next prior. A second positive with ratio 9.5 gives odds
+$0.194 \times 9.5 \approx 1.84$, a probability of about 65%.
+
+This step assumes the two results are **conditionally independent** given the true status: once you know
+whether the person has the condition, one result tells you nothing more about the other. If both tests
+react to the same harmless molecule, their errors repeat, and the second positive is worth much less.
+
+## Conditional independence
+
+$$
+P(A \cap B \mid C) = P(A \mid C)\, P(B \mid C)
+$$
+
+It is neither implied by nor implies ordinary independence.
+
+- **Dependent overall, independent given C.** Pick a fair or a two-headed coin at random and toss it
+  twice. Marginally, a first head raises the chance of a second (0.625 against $0.5625$ for the joint if
+  independent). Once the coin is known, the tosses are independent.
+- **Independent overall, dependent given C.** Two unrelated causes can each trigger an alarm. Knowing the
+  alarm rang, finding one cause present makes the other less likely. This is "explaining away", and it is
+  why selecting on a common effect creates spurious relationships.
+
+**Naive Bayes** classifiers assume features are conditionally independent given the class, which lets
+them multiply one likelihood per feature. The assumption is usually false and the rankings are often
+still useful; the probabilities tend to be overconfident.
+
+## A puzzle that tests the method
+
+Three doors, one prize. You choose door 1. The host, who knows the prize's location, opens another door
+without it, picking at random if two qualify, and offers a switch.
+
+If the prize is behind door 1, the host opens door 3 with probability 1/2. If behind door 2, the host
+must open 3: probability 1. If behind 3: probability 0. With equal priors, the posterior for doors 1, 2,
+3 is proportional to $1/2, 1, 0$, which normalizes to $1/3, 2/3, 0$. **Switch.**
+
+The answer depends on how the information was produced. A host who opens a random other door, which
+merely happens to be empty, leaves 1/2 and 1/2. In real analysis too: always model **how the data came to
+you**.
+
+## Several hypotheses, and which base rate
+
+Bayes' rule does not require two options. With hypotheses $H_1, \dots, H_k$, multiply each prior by its
+likelihood and divide by the total:
+
+$$
+P(H_j \mid E) = \frac{P(E \mid H_j)\,P(H_j)}{\sum_i P(E \mid H_i)\,P(H_i)}.
+$$
+
+The denominator is the same for every hypothesis, so for ranking them you can compare the numerators
+alone and normalize at the end. A classifier that picks the class with the largest
+$\text{prior} \times \text{likelihood}$ is doing exactly this.
+
+The hard part in practice is rarely the arithmetic. It is choosing the **base rate**. "How common is
+this?" has different answers among everyone, among people with symptoms, among people referred by a
+specialist, or among last week's flagged transactions from one country. The prior should describe the
+group the case was actually drawn from, **before** the evidence you are about to use. If symptoms are the
+reason a person was tested, either put them in the prior (use the rate among people with those symptoms)
+or count them as evidence, but not both.
+
+Base rates also drift. A fraud model calibrated when fraud was 0.1% of payments will report misleading
+probabilities if an attack raises the rate to 1%. The likelihood ratios may still hold while the
+posterior odds need rescaling by the change in prior odds. This correction, sometimes called prior
+adjustment, is also how probabilities are repaired after a model was trained on artificially rebalanced
+data.
+
+## Fallacies to name
+
+- **Base-rate neglect**: ignoring the prior.
+- **Prosecutor's fallacy**: reading "the chance of this evidence if innocent is one in a million" as "the
+  chance of innocence is one in a million". Among millions of possible people, several innocents may
+  match.
+- **Defence fallacy**: dismissing strong evidence because several people could match, ignoring the other
+  information that narrows the field.
+
+## The interview angle
+
+For the rare-disease question: define events, draw the two-by-two table for a round population, state the
+answer, then explain **why** it is low and what would raise it (testing a higher-risk group, a more
+specific test, an independent confirmation).
+
+Likely follow-ups:
+
+- *Which matters more for precision when the condition is rare?* Specificity, since false positives come
+  from the large unaffected group.
+- *How does this relate to precision and recall?* Precision is the posterior; it changes with class
+  balance while recall does not.
+
+## Summary
+
+- Conditioning restricts the world to what you know happened.
+- Total probability averages over cases; Bayes' rule inverts the direction of conditioning.
+- Posterior odds equal prior odds times the likelihood ratio.
+- With rare conditions, most positives can be false.
+- Sequential updating needs conditional independence, which differs from independence.

@@ -1,0 +1,334 @@
+{
+  "moduleId": "fnd.stats.conditional-bayes",
+  "status": "drafted",
+  "definitions": [
+    {
+      "term": "Conditional probability",
+      "definition": "$P(A \\mid B) = P(A \\cap B)/P(B)$ for $P(B) > 0$: the probability of $A$ within the outcomes where $B$ occurred.",
+      "plain": "The chance of A once you know B happened.",
+      "related": [
+        "multiplication rule"
+      ]
+    },
+    {
+      "term": "Law of total probability",
+      "definition": "If $B_1, \\dots, B_k$ are mutually exclusive and cover the sample space, $P(A) = \\sum_i P(A \\mid B_i)\\,P(B_i)$.",
+      "plain": "Split into cases, solve each, and average by how likely each case is.",
+      "related": [
+        "partition"
+      ]
+    },
+    {
+      "term": "Prior probability",
+      "definition": "The probability assigned to a hypothesis before seeing the current evidence.",
+      "plain": "What you believed going in, ideally from base rates.",
+      "related": [
+        "posterior",
+        "base rate"
+      ]
+    },
+    {
+      "term": "Likelihood",
+      "definition": "$P(\\text{data} \\mid \\text{hypothesis})$: how probable the observed evidence is if the hypothesis holds.",
+      "plain": "How well a hypothesis predicts what you saw.",
+      "related": [
+        "likelihood ratio"
+      ]
+    },
+    {
+      "term": "Posterior probability",
+      "definition": "The probability of a hypothesis after conditioning on the evidence, obtained from the prior and the likelihood by Bayes' rule.",
+      "plain": "The updated belief.",
+      "related": [
+        "prior"
+      ]
+    },
+    {
+      "term": "Sensitivity and specificity",
+      "definition": "Sensitivity is $P(\\text{positive} \\mid \\text{condition})$; specificity is $P(\\text{negative} \\mid \\text{no condition})$.",
+      "plain": "How often a test catches real cases, and how often it clears healthy ones.",
+      "related": [
+        "false positive rate",
+        "recall"
+      ]
+    },
+    {
+      "term": "Positive predictive value",
+      "definition": "$P(\\text{condition} \\mid \\text{positive})$; it depends on the base rate as well as on the test.",
+      "plain": "Of the positive results, the share that are real.",
+      "related": [
+        "precision",
+        "base rate"
+      ]
+    },
+    {
+      "term": "Conditional independence",
+      "definition": "$A$ and $B$ are conditionally independent given $C$ if $P(A \\cap B \\mid C) = P(A \\mid C)\\,P(B \\mid C)$.",
+      "plain": "Once C is known, A tells nothing further about B.",
+      "related": [
+        "independence",
+        "naive Bayes"
+      ]
+    },
+    {
+      "term": "Base-rate neglect",
+      "definition": "Judging the probability of a hypothesis from how well the evidence fits it while ignoring how common the hypothesis is.",
+      "plain": "Forgetting how rare the thing was to begin with.",
+      "related": [
+        "posterior"
+      ]
+    }
+  ],
+  "formulas": [
+    {
+      "name": "Bayes' rule",
+      "latex": "P(H \\mid E) = \\frac{P(E \\mid H)\\, P(H)}{P(E)}",
+      "symbols": [
+        {
+          "symbol": "H",
+          "meaning": "hypothesis"
+        },
+        {
+          "symbol": "E",
+          "meaning": "evidence"
+        },
+        {
+          "symbol": "P(H)",
+          "meaning": "prior"
+        },
+        {
+          "symbol": "P(E \\mid H)",
+          "meaning": "likelihood"
+        },
+        {
+          "symbol": "P(E)",
+          "meaning": "overall probability of the evidence"
+        }
+      ],
+      "intuition": "Reweight the prior by how much better the hypothesis predicted the evidence than average."
+    },
+    {
+      "name": "Bayes' rule for a binary test",
+      "latex": "P(D \\mid +) = \\frac{s\\,\\pi}{s\\,\\pi + (1 - c)(1 - \\pi)}",
+      "symbols": [
+        {
+          "symbol": "\\pi",
+          "meaning": "base rate of the condition"
+        },
+        {
+          "symbol": "s",
+          "meaning": "sensitivity"
+        },
+        {
+          "symbol": "c",
+          "meaning": "specificity"
+        }
+      ],
+      "intuition": "True positives divided by all positives."
+    },
+    {
+      "name": "Odds form",
+      "latex": "\\frac{P(H \\mid E)}{P(\\neg H \\mid E)} = \\frac{P(H)}{P(\\neg H)} \\times \\frac{P(E \\mid H)}{P(E \\mid \\neg H)}",
+      "symbols": [
+        {
+          "symbol": "\\neg H",
+          "meaning": "H is false"
+        },
+        {
+          "symbol": "P(E \\mid H)/P(E \\mid \\neg H)",
+          "meaning": "likelihood ratio, the strength of the evidence"
+        }
+      ],
+      "intuition": "Posterior odds are prior odds multiplied by the likelihood ratio."
+    },
+    {
+      "name": "Law of total probability",
+      "latex": "P(E) = \\sum_{i} P(E \\mid B_i)\\, P(B_i)",
+      "symbols": [
+        {
+          "symbol": "B_i",
+          "meaning": "exclusive cases covering all possibilities"
+        }
+      ],
+      "intuition": "The denominator of Bayes' rule: every route to the evidence."
+    }
+  ],
+  "comparisons": [
+    {
+      "title": "Independence vs conditional independence",
+      "dimensions": [
+        "Statement",
+        "Implies the other?",
+        "Example"
+      ],
+      "items": [
+        {
+          "name": "Independence",
+          "values": [
+            "Knowing B tells nothing about A",
+            "No",
+            "Two separate coin tosses"
+          ]
+        },
+        {
+          "name": "Conditional independence given C",
+          "values": [
+            "Knowing B tells nothing about A once C is known",
+            "No",
+            "Two test results given true health status, if the tests err for unrelated reasons"
+          ]
+        }
+      ],
+      "verdict": "Neither implies the other. Variables can be dependent overall and independent within each value of a third, or the reverse."
+    },
+    {
+      "title": "P(positive given disease) vs P(disease given positive)",
+      "dimensions": [
+        "Known as",
+        "Depends on base rate",
+        "Who needs it"
+      ],
+      "items": [
+        {
+          "name": "P(positive given disease)",
+          "values": [
+            "Sensitivity",
+            "No",
+            "Someone evaluating the test"
+          ]
+        },
+        {
+          "name": "P(disease given positive)",
+          "values": [
+            "Positive predictive value",
+            "Yes, strongly",
+            "The person who tested positive"
+          ]
+        }
+      ],
+      "verdict": "Swapping the two is the most common error in conditional reasoning."
+    }
+  ],
+  "workedExamples": [
+    {
+      "title": "A screening test",
+      "problem": "A condition affects 2% of a population. A test has sensitivity 95% and specificity 90%. What is the chance of the condition after a positive result?",
+      "solution": "Imagine 1,000 people: 20 have it and 980 do not.\n\n- True positives: $0.95 \\times 20 = 19$.\n- False positives: $0.10 \\times 980 = 98$.\n\nSo $P(D \\mid +) = 19 / (19 + 98) = 19/117 \\approx 0.162$. About five of six positives are false, although the test is right 90 to 95% of the time in each group."
+    },
+    {
+      "title": "A second positive test",
+      "problem": "The same person takes a second test with the same accuracy, whose errors are independent of the first given true status. It is positive too.",
+      "solution": "Prior odds are $0.02/0.98 = 0.0204$. Each positive has likelihood ratio $0.95/0.10 = 9.5$.\n\nAfter one: odds $0.194$, probability $0.162$. After two: odds $0.0204 \\times 9.5^2 \\approx 1.84$, probability $1.84/2.84 \\approx 0.648$.\n\nThe second step needs conditional independence. If both tests react to the same harmless substance, the second adds far less."
+    },
+    {
+      "title": "Which machine made it?",
+      "problem": "Machines A, B and C make 50%, 30% and 20% of parts, with defect rates 1%, 2% and 5%. A part is defective. Which machine is likely?",
+      "solution": "Total probability: $P(\\text{def}) = 0.5(0.01) + 0.3(0.02) + 0.2(0.05) = 0.005 + 0.006 + 0.010 = 0.021$.\n\nPosteriors: A $= 0.005/0.021 \\approx 0.24$, B $\\approx 0.29$, C $= 0.010/0.021 \\approx 0.48$.\n\nThe smallest producer is the most likely source of a defect."
+    },
+    {
+      "title": "Dependent overall, independent given the coin",
+      "problem": "A bag holds a fair coin and a two-headed coin. One is picked at random and tossed twice. Are the two tosses independent?",
+      "solution": "$P(H_1) = 0.5(0.5) + 0.5(1) = 0.75$, the same for $H_2$. $P(H_1 H_2) = 0.5(0.25) + 0.5(1) = 0.625$, while $0.75^2 = 0.5625$. So the tosses are **dependent**: a head makes the two-headed coin more likely.\n\nGiven which coin was picked, the tosses are independent."
+    },
+    {
+      "title": "Three doors",
+      "problem": "A prize is behind one of three doors. You pick one. The host, who knows where it is, always opens a different door without the prize, choosing at random if two qualify, and offers a switch. Should you?",
+      "solution": "Say you pick door 1 and the host opens door 3. Prior 1/3 each. Likelihood of \"opens 3\": if the prize is at 1, probability 1/2; at 2, probability 1; at 3, probability 0.\n\nPosterior is proportional to $(1/6, 1/3, 0)$, so door 2 has probability $2/3$. Switching doubles the chance. The result depends on the host's rule: a host who opened a random door that happened to be empty would give 1/2 each."
+    }
+  ],
+  "pitfalls": [
+    {
+      "title": "Confusing the direction of conditioning",
+      "explanation": "The probability of evidence given innocence is not the probability of innocence given evidence. This is the prosecutor's fallacy.",
+      "interviewerSignal": "The core thing the topic tests."
+    },
+    {
+      "title": "Ignoring the base rate",
+      "explanation": "With a rare condition, even an accurate test produces mostly false positives.",
+      "interviewerSignal": "Asked in almost every Bayes question."
+    },
+    {
+      "title": "Multiplying likelihood ratios for dependent evidence",
+      "explanation": "Repeating the same kind of measurement can repeat the same error. Treating the results as independent produces false certainty.",
+      "interviewerSignal": "Shows the assumption behind sequential updating is understood."
+    },
+    {
+      "title": "Using the wrong reference population",
+      "explanation": "The base rate among people with symptoms differs from that in mass screening. The same positive result means different things in each.",
+      "interviewerSignal": "Practical judgment."
+    },
+    {
+      "title": "Treating conditional independence as independence",
+      "explanation": "Features independent within each class are usually correlated across the whole dataset, and the reverse can also happen.",
+      "interviewerSignal": "Needed to explain naive Bayes."
+    }
+  ],
+  "animations": [
+    {
+      "id": "bayes-grid",
+      "title": "Bayes' rule as areas",
+      "teaches": "The posterior is the share of the positive area that belongs to the hypothesis.",
+      "controls": [
+        "Slider: prior",
+        "Slider: sensitivity",
+        "Slider: false positive rate",
+        "Choose the observed result: positive or negative"
+      ],
+      "frames": [
+        "A unit square is split vertically in proportion to the prior.",
+        "Each strip is split horizontally by the chance of a positive result within it.",
+        "Observing a positive result keeps only the positive areas.",
+        "The posterior is the hypothesis area divided by all the kept area.",
+        "Shrinking the prior shrinks the true-positive strip while the false positives remain."
+      ],
+      "takeaway": "Prior sets the widths, the test sets the heights, and the evidence selects the areas.",
+      "reducedMotion": "A static square with the four areas labelled and the posterior computed."
+    },
+    {
+      "id": "base-rate-population",
+      "title": "A thousand people and one test",
+      "teaches": "Counting people instead of multiplying probabilities shows why most positives can be false when the condition is rare.",
+      "controls": [
+        "Slider: base rate",
+        "Slider: sensitivity",
+        "Slider: specificity",
+        "Toggle: show only positive results",
+        "Toggle: require a second positive"
+      ],
+      "frames": [
+        "One thousand marks stand for one thousand people, those with the condition marked differently.",
+        "The test flags most of the affected and a few percent of everyone else.",
+        "Filtering to positives shows how the two groups mix.",
+        "Lowering the base rate leaves few true positives among many false ones.",
+        "A second, independent positive removes most false alarms."
+      ],
+      "takeaway": "Positive predictive value depends on who is being tested.",
+      "reducedMotion": "A static grid of one thousand marks with counts of true and false positives and negatives."
+    }
+  ],
+  "furtherReading": [
+    {
+      "title": "MIT 18.05: Conditional Probability, Independence and Bayes' Theorem",
+      "url": "https://ocw.mit.edu/courses/18-05-introduction-to-probability-and-statistics-spring-2022/pages/classes-reading-and-in-class-materials/",
+      "sourceId": "src.mit-ocw-18-05"
+    },
+    {
+      "title": "OpenIntro Statistics",
+      "url": "https://www.openintro.org/book/os/",
+      "sourceId": "src.openintro-stats"
+    }
+  ],
+  "sources": [
+    "src.mit-ocw-18-05",
+    "src.openintro-stats"
+  ],
+  "versionNotes": [],
+  "needsReview": [
+    {
+      "claim": "The three-door problem analysis and the two-coin conditional dependence example",
+      "reason": "Recomputed here; not checked against an opened source",
+      "raisedAt": "2026-11-30"
+    }
+  ],
+  "lastReviewedAt": "2026-11-30"
+}

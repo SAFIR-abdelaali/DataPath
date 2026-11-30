@@ -1,0 +1,341 @@
+[
+  {
+    "id": "fnd.stats.random-variables.q01",
+    "moduleId": "fnd.stats.random-variables",
+    "type": "single",
+    "stem": "Which statement about the density f of a continuous random variable is correct?",
+    "options": [
+      {
+        "id": "a",
+        "text": "Probabilities are areas under f, and f itself can be larger than 1",
+        "isCorrect": true,
+        "explanation": "Only the total area is limited to 1."
+      },
+      {
+        "id": "b",
+        "text": "f is always non-decreasing",
+        "isCorrect": false,
+        "explanation": "That describes the cumulative distribution function."
+      },
+      {
+        "id": "c",
+        "text": "f(x) can never exceed 1",
+        "isCorrect": false,
+        "explanation": "A narrow distribution needs a tall density to have area 1."
+      },
+      {
+        "id": "d",
+        "text": "f(x) is the probability that the variable equals x",
+        "isCorrect": false,
+        "explanation": "Single points have probability zero for continuous variables."
+      }
+    ],
+    "explanation": "Probabilities are areas under the density.",
+    "difficulty": 1,
+    "tags": [
+      "pdf"
+    ],
+    "estimatedSeconds": 30,
+    "sourceRefs": [
+      "src.mit-ocw-18-05",
+      "src.openintro-stats"
+    ]
+  },
+  {
+    "id": "fnd.stats.random-variables.q02",
+    "moduleId": "fnd.stats.random-variables",
+    "type": "single",
+    "stem": "What is the cumulative distribution function F(x)?",
+    "options": [
+      {
+        "id": "a",
+        "text": "The expected value of $X$ below $x$",
+        "isCorrect": false,
+        "explanation": "F is a probability, not an average of values."
+      },
+      {
+        "id": "b",
+        "text": "The probability that $X$ is exactly $x$",
+        "isCorrect": false,
+        "explanation": "That is the mass function for discrete variables."
+      },
+      {
+        "id": "c",
+        "text": "The probability that $X$ is at most $x$",
+        "isCorrect": true,
+        "explanation": "It accumulates probability from the left."
+      },
+      {
+        "id": "d",
+        "text": "The slope of the density at $x$",
+        "isCorrect": false,
+        "explanation": "Where it exists, the derivative of F is the density, not the other way round."
+      }
+    ],
+    "explanation": "$F(x) = P(X \\le x)$.",
+    "difficulty": 1,
+    "tags": [
+      "cdf"
+    ],
+    "estimatedSeconds": 20,
+    "sourceRefs": [
+      "src.mit-ocw-18-05",
+      "src.openintro-stats"
+    ]
+  },
+  {
+    "id": "fnd.stats.random-variables.q03",
+    "moduleId": "fnd.stats.random-variables",
+    "type": "single",
+    "stem": "$\\mathbb{E}[X] = 4$ and $\\mathrm{Var}(X) = 9$. What are the mean and variance of $Y = 2X - 3$?",
+    "options": [
+      {
+        "id": "a",
+        "text": "Mean $5$, variance $18$",
+        "isCorrect": false,
+        "explanation": "The factor 2 must be squared."
+      },
+      {
+        "id": "b",
+        "text": "Mean $8$, variance $36$",
+        "isCorrect": false,
+        "explanation": "The shift of −3 is missing from the mean."
+      },
+      {
+        "id": "c",
+        "text": "Mean $5$, variance $36$",
+        "isCorrect": true,
+        "explanation": "The shift affects only the mean; the factor is squared in the variance."
+      },
+      {
+        "id": "d",
+        "text": "Mean $5$, variance $15$",
+        "isCorrect": false,
+        "explanation": "Subtracting 3 does not change spread, and the scale factor is squared."
+      }
+    ],
+    "explanation": "Mean $2\\cdot4 - 3 = 5$; variance $2^2 \\cdot 9 = 36$.",
+    "difficulty": 2,
+    "tags": [
+      "linear-transform"
+    ],
+    "estimatedSeconds": 45,
+    "sourceRefs": [
+      "src.mit-ocw-18-05",
+      "src.openintro-stats"
+    ]
+  },
+  {
+    "id": "fnd.stats.random-variables.q04",
+    "moduleId": "fnd.stats.random-variables",
+    "type": "single",
+    "stem": "Ten fair dice are rolled. What is the expected value of their sum?",
+    "options": [
+      {
+        "id": "a",
+        "text": "$35$",
+        "isCorrect": true,
+        "explanation": "10 × 3.5."
+      },
+      {
+        "id": "b",
+        "text": "$3.5$",
+        "isCorrect": false,
+        "explanation": "That is the mean of a single die, or of the average of the dice."
+      },
+      {
+        "id": "c",
+        "text": "$60$",
+        "isCorrect": false,
+        "explanation": "60 is the largest possible sum."
+      },
+      {
+        "id": "d",
+        "text": "$30$",
+        "isCorrect": false,
+        "explanation": "The mean of one die is 3.5, not 3."
+      }
+    ],
+    "explanation": "Each die has mean 3.5 and expectations add.",
+    "difficulty": 2,
+    "tags": [
+      "linearity"
+    ],
+    "estimatedSeconds": 30,
+    "sourceRefs": [
+      "src.mit-ocw-18-05",
+      "src.openintro-stats"
+    ]
+  },
+  {
+    "id": "fnd.stats.random-variables.q05",
+    "moduleId": "fnd.stats.random-variables",
+    "type": "single",
+    "stem": "Independent measurement errors have standard deviations 3 and 4. What is the standard deviation of their sum?",
+    "options": [
+      {
+        "id": "a",
+        "text": "$5$",
+        "isCorrect": true,
+        "explanation": "Variances 9 and 16 add to 25."
+      },
+      {
+        "id": "b",
+        "text": "$25$",
+        "isCorrect": false,
+        "explanation": "25 is the variance of the sum."
+      },
+      {
+        "id": "c",
+        "text": "$7$",
+        "isCorrect": false,
+        "explanation": "Standard deviations do not add for independent variables."
+      },
+      {
+        "id": "d",
+        "text": "$1$",
+        "isCorrect": false,
+        "explanation": "Differences of standard deviations have no role here."
+      }
+    ],
+    "explanation": "$\\sqrt{9 + 16} = 5$.",
+    "difficulty": 2,
+    "tags": [
+      "variance-sum"
+    ],
+    "estimatedSeconds": 45,
+    "sourceRefs": [
+      "src.mit-ocw-18-05",
+      "src.openintro-stats"
+    ]
+  },
+  {
+    "id": "fnd.stats.random-variables.q06",
+    "moduleId": "fnd.stats.random-variables",
+    "type": "multi",
+    "stem": "$X$ and $Y$ are random variables with finite variances. Which hold **whatever their dependence**?",
+    "options": [
+      {
+        "id": "a",
+        "text": "$\\mathbb{E}[X+Y] = \\mathbb{E}[X] + \\mathbb{E}[Y]$",
+        "isCorrect": true,
+        "explanation": "Linearity needs no independence."
+      },
+      {
+        "id": "b",
+        "text": "$\\mathrm{Var}(5X) = 25\\,\\mathrm{Var}(X)$",
+        "isCorrect": true,
+        "explanation": "Scaling one variable involves no other variable."
+      },
+      {
+        "id": "c",
+        "text": "$\\mathbb{E}[XY] = \\mathbb{E}[X]\\,\\mathbb{E}[Y]$",
+        "isCorrect": false,
+        "explanation": "The difference between the two sides is the covariance."
+      },
+      {
+        "id": "d",
+        "text": "$\\mathrm{Var}(X+Y) = \\mathrm{Var}(X) + \\mathrm{Var}(Y)$",
+        "isCorrect": false,
+        "explanation": "This needs zero covariance."
+      }
+    ],
+    "explanation": "Expectation is linear without conditions; variance of sums involves the covariance.",
+    "difficulty": 3,
+    "tags": [
+      "linearity",
+      "dependence"
+    ],
+    "estimatedSeconds": 60,
+    "sourceRefs": [
+      "src.mit-ocw-18-05",
+      "src.openintro-stats"
+    ]
+  },
+  {
+    "id": "fnd.stats.random-variables.q07",
+    "moduleId": "fnd.stats.random-variables",
+    "type": "single",
+    "stem": "Each user's daily value has variance σ². An analyst averages 30 days from ONE user and reports a variance of σ²/30. The daily values are positively correlated. What is wrong?",
+    "options": [
+      {
+        "id": "a",
+        "text": "Nothing, since averaging always divides variance by the number of terms",
+        "isCorrect": false,
+        "explanation": "That holds only for uncorrelated terms."
+      },
+      {
+        "id": "b",
+        "text": "The true variance of the average is larger, because the covariances between days are positive and were left out",
+        "isCorrect": true,
+        "explanation": "The formula σ²/n assumes uncorrelated terms."
+      },
+      {
+        "id": "c",
+        "text": "The true variance is smaller, because correlated days carry the same information",
+        "isCorrect": false,
+        "explanation": "Repeated information means less cancellation of noise, which raises the variance."
+      },
+      {
+        "id": "d",
+        "text": "The analyst should divide by 29 instead of 30",
+        "isCorrect": false,
+        "explanation": "The degrees-of-freedom correction concerns estimating σ², not the dependence."
+      }
+    ],
+    "explanation": "Positive correlation adds covariance terms, so the average is noisier than the independent formula says.",
+    "difficulty": 4,
+    "tags": [
+      "correlation",
+      "effective-sample"
+    ],
+    "estimatedSeconds": 75,
+    "sourceRefs": [
+      "src.mit-ocw-18-05",
+      "src.openintro-stats"
+    ]
+  },
+  {
+    "id": "fnd.stats.random-variables.q08",
+    "moduleId": "fnd.stats.random-variables",
+    "type": "single",
+    "stem": "A game costs 2 to play and pays 1,000,000 with probability one in a million, otherwise 0. A player cares only about expected profit per play. Which analysis is most complete?",
+    "options": [
+      {
+        "id": "a",
+        "text": "Expected profit is 0, since the game is fair on average",
+        "isCorrect": false,
+        "explanation": "The expected prize is 1 while the price is 2."
+      },
+      {
+        "id": "b",
+        "text": "Expected profit is +999,998, because the prize dominates",
+        "isCorrect": false,
+        "explanation": "The prize must be weighted by its tiny probability."
+      },
+      {
+        "id": "c",
+        "text": "Expected profit cannot be computed for such rare events",
+        "isCorrect": false,
+        "explanation": "The definition applies directly: a finite sum of value times probability."
+      },
+      {
+        "id": "d",
+        "text": "Expected profit is −1 per play; the variance is enormous, so short-run results will almost always be a loss of exactly 2",
+        "isCorrect": true,
+        "explanation": "The mean prize is 1, and the typical experience differs sharply from the mean."
+      }
+    ],
+    "explanation": "Expected profit is 1 − 2 = −1, and the huge spread means averages over feasible numbers of plays will not resemble that expectation.",
+    "difficulty": 5,
+    "tags": [
+      "expectation",
+      "risk"
+    ],
+    "estimatedSeconds": 90,
+    "sourceRefs": [
+      "src.mit-ocw-18-05",
+      "src.openintro-stats"
+    ]
+  }
+]

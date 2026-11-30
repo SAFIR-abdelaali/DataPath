@@ -1,0 +1,391 @@
+{
+  "moduleId": "fnd.stats.distributions",
+  "status": "drafted",
+  "definitions": [
+    {
+      "term": "Probability distribution",
+      "definition": "The full description of which values a random variable can take and with what probabilities.",
+      "plain": "The pattern of chance for a quantity.",
+      "related": [
+        "PMF",
+        "PDF"
+      ]
+    },
+    {
+      "term": "Parameter",
+      "definition": "A number that selects one member of a distribution family, such as the rate of a Poisson or the mean of a normal.",
+      "plain": "A dial that sets the shape, centre or spread.",
+      "related": [
+        "family"
+      ]
+    },
+    {
+      "term": "Bernoulli trial",
+      "definition": "An experiment with two outcomes, success with probability $p$ and failure with probability $1-p$.",
+      "plain": "One yes-or-no attempt.",
+      "related": [
+        "binomial",
+        "geometric"
+      ]
+    },
+    {
+      "term": "Binomial distribution",
+      "definition": "The number of successes in $n$ independent Bernoulli trials with the same $p$.",
+      "plain": "How many yeses in a fixed number of independent tries.",
+      "related": [
+        "Bernoulli",
+        "Poisson"
+      ]
+    },
+    {
+      "term": "Poisson process",
+      "definition": "Events occurring independently in continuous time at a constant average rate $\\lambda$; the count in an interval of length $t$ is Poisson with mean $\\lambda t$.",
+      "plain": "Random arrivals at a steady average pace, each unaffected by the others.",
+      "related": [
+        "exponential",
+        "Poisson distribution"
+      ]
+    },
+    {
+      "term": "Memorylessness",
+      "definition": "The property $P(T > s + t \\mid T > s) = P(T > t)$, held by the exponential (continuous) and geometric (discrete) distributions.",
+      "plain": "Having already waited does not change how much longer you should expect to wait.",
+      "related": [
+        "hazard"
+      ]
+    },
+    {
+      "term": "Support",
+      "definition": "The set of values a distribution can produce.",
+      "plain": "Where the variable can live: whole numbers, positive reals, a bounded interval or the whole line.",
+      "related": [
+        "family"
+      ]
+    },
+    {
+      "term": "Standard normal",
+      "definition": "The normal distribution with mean 0 and variance 1; any normal $X$ standardizes to it by $Z = (X-\\mu)/\\sigma$.",
+      "plain": "The reference bell curve.",
+      "related": [
+        "z-score"
+      ]
+    }
+  ],
+  "formulas": [
+    {
+      "name": "Binomial",
+      "latex": "P(X = k) = \\binom{n}{k} p^k (1-p)^{n-k}",
+      "symbols": [
+        {
+          "symbol": "n",
+          "meaning": "number of trials"
+        },
+        {
+          "symbol": "p",
+          "meaning": "success probability"
+        },
+        {
+          "symbol": "k",
+          "meaning": "number of successes, 0 to n"
+        }
+      ],
+      "intuition": "Choose which trials succeed, then multiply their probabilities. Mean np, variance np(1−p)."
+    },
+    {
+      "name": "Poisson",
+      "latex": "P(X = k) = \\frac{\\mu^k e^{-\\mu}}{k!}",
+      "symbols": [
+        {
+          "symbol": "\\mu",
+          "meaning": "expected count"
+        },
+        {
+          "symbol": "k",
+          "meaning": "0, 1, 2, …"
+        }
+      ],
+      "intuition": "Counts of rare independent events; mean and variance both equal μ."
+    },
+    {
+      "name": "Geometric (trials until the first success)",
+      "latex": "P(X = k) = (1-p)^{k-1} p, \\qquad k = 1, 2, \\dots",
+      "symbols": [
+        {
+          "symbol": "p",
+          "meaning": "success probability per trial"
+        },
+        {
+          "symbol": "k",
+          "meaning": "trial on which the first success occurs"
+        }
+      ],
+      "intuition": "k − 1 failures and then a success. Mean 1/p."
+    },
+    {
+      "name": "Exponential",
+      "latex": "f(t) = \\lambda e^{-\\lambda t}, \\qquad P(T > t) = e^{-\\lambda t}, \\quad t \\ge 0",
+      "symbols": [
+        {
+          "symbol": "\\lambda",
+          "meaning": "rate: events per unit time"
+        }
+      ],
+      "intuition": "Waiting time in a Poisson process. Mean 1/λ, variance 1/λ²."
+    },
+    {
+      "name": "Normal",
+      "latex": "f(x) = \\frac{1}{\\sigma\\sqrt{2\\pi}} \\exp\\!\\left(-\\frac{(x-\\mu)^2}{2\\sigma^2}\\right)",
+      "symbols": [
+        {
+          "symbol": "\\mu",
+          "meaning": "mean"
+        },
+        {
+          "symbol": "\\sigma",
+          "meaning": "standard deviation"
+        }
+      ],
+      "intuition": "Sums of many small independent effects tend toward this shape."
+    },
+    {
+      "name": "Beta",
+      "latex": "f(x) = \\frac{\\Gamma(a+b)}{\\Gamma(a)\\Gamma(b)} x^{a-1} (1-x)^{b-1}, \\qquad 0 \\le x \\le 1",
+      "symbols": [
+        {
+          "symbol": "a, b",
+          "meaning": "positive shape parameters"
+        },
+        {
+          "symbol": "\\Gamma",
+          "meaning": "gamma function, extending the factorial"
+        }
+      ],
+      "intuition": "A flexible distribution for an unknown proportion. Mean a/(a+b)."
+    }
+  ],
+  "comparisons": [
+    {
+      "title": "Binomial vs Poisson",
+      "dimensions": [
+        "What is counted",
+        "Upper limit",
+        "Parameters",
+        "Mean and variance"
+      ],
+      "items": [
+        {
+          "name": "Binomial",
+          "values": [
+            "Successes in a fixed number of trials",
+            "n",
+            "n and p",
+            "np and np(1−p)"
+          ]
+        },
+        {
+          "name": "Poisson",
+          "values": [
+            "Events in a stretch of time or space",
+            "None",
+            "One mean",
+            "Both equal μ"
+          ]
+        }
+      ],
+      "verdict": "With many trials and a small success probability, Binomial(n, p) is close to Poisson(np). Use the binomial when the number of opportunities is known and not huge relative to the count."
+    },
+    {
+      "title": "Geometric vs exponential",
+      "dimensions": [
+        "Time axis",
+        "Models",
+        "Memoryless",
+        "Mean"
+      ],
+      "items": [
+        {
+          "name": "Geometric",
+          "values": [
+            "Discrete trials",
+            "Trials until the first success",
+            "Yes",
+            "1/p"
+          ]
+        },
+        {
+          "name": "Exponential",
+          "values": [
+            "Continuous",
+            "Waiting time to the next event at a constant rate",
+            "Yes",
+            "1/λ"
+          ]
+        }
+      ],
+      "verdict": "The exponential is the continuous counterpart of the geometric."
+    },
+    {
+      "title": "Normal vs Student's t",
+      "dimensions": [
+        "Tails",
+        "Parameters",
+        "Typical use"
+      ],
+      "items": [
+        {
+          "name": "Normal",
+          "values": [
+            "Light",
+            "Mean and standard deviation",
+            "Averages with known spread, large samples"
+          ]
+        },
+        {
+          "name": "Student's t",
+          "values": [
+            "Heavier, more so with few degrees of freedom",
+            "Degrees of freedom (plus location and scale)",
+            "Means when the spread is estimated from a small sample"
+          ]
+        }
+      ],
+      "verdict": "As the degrees of freedom grow, the t distribution approaches the normal."
+    }
+  ],
+  "workedExamples": [
+    {
+      "title": "Defects in a batch",
+      "problem": "Each of 20 items is defective independently with probability 0.1. Find the expected number, the chance of none and the chance of five or more.",
+      "solution": "$X \\sim \\text{Binomial}(20, 0.1)$: mean $np = 2$, variance $np(1-p) = 1.8$.\n\n$P(X = 0) = 0.9^{20} \\approx 0.122$.\n\n$P(X \\ge 5) = 1 - \\sum_{k=0}^{4} P(X = k) \\approx 0.043$."
+    },
+    {
+      "title": "Rare events: binomial or Poisson",
+      "problem": "A server handles 1,000 requests; each fails independently with probability 0.002. What is the chance of no failures?",
+      "solution": "Binomial: $0.998^{1000} \\approx 0.1351$.\n\nPoisson with $\\mu = np = 2$: $e^{-2} \\approx 0.1353$.\n\nThe two agree to three decimals because $n$ is large and $p$ small."
+    },
+    {
+      "title": "Calls to a help line",
+      "problem": "Calls arrive as a Poisson process at 3 per hour. Find the probability of no call in 20 minutes and of at least two calls in an hour.",
+      "solution": "In 20 minutes $\\mu = 3 \\times \\tfrac13 = 1$, so $P(0) = e^{-1} \\approx 0.368$.\n\nIn an hour $\\mu = 3$: $P(X \\ge 2) = 1 - e^{-3}(1 + 3) \\approx 0.801$.\n\nThe first answer is also the exponential tail $P(T > 1/3) = e^{-3/3}$."
+    },
+    {
+      "title": "A memoryless wait",
+      "problem": "Waiting time is exponential with mean 10 minutes. You have already waited 5. What is the chance of waiting more than 10 further minutes?",
+      "solution": "The rate is $\\lambda = 0.1$ per minute. By memorylessness,\n\n$P(T > 15 \\mid T > 5) = P(T > 10) = e^{-1} \\approx 0.368$.\n\nDirectly: $e^{-1.5}/e^{-0.5} = e^{-1}$."
+    },
+    {
+      "title": "A normal tail",
+      "problem": "Heights are modelled as normal with mean 170 and standard deviation 10. What share exceeds 190?",
+      "solution": "$z = (190 - 170)/10 = 2$, and $P(Z > 2) \\approx 0.0228$, a little over 2%."
+    }
+  ],
+  "pitfalls": [
+    {
+      "title": "Ignoring parameterization conventions",
+      "explanation": "SciPy's exponential uses scale $= 1/\\lambda$; its geometric counts trials starting at 1, while MIT's course counts failures starting at 0. Check which one a formula or library means.",
+      "interviewerSignal": "Catches silent factor-of-λ mistakes."
+    },
+    {
+      "title": "Using a binomial when trials are not independent",
+      "explanation": "Drawing without replacement from a small population, or events that cluster, breaks the assumption. The hypergeometric or an overdispersed model is then appropriate.",
+      "interviewerSignal": "Tests whether assumptions are checked."
+    },
+    {
+      "title": "Using a Poisson for overdispersed counts",
+      "explanation": "If the variance far exceeds the mean, the single-parameter Poisson understates uncertainty.",
+      "interviewerSignal": "Links to count regression."
+    },
+    {
+      "title": "Assuming data are normal by default",
+      "explanation": "Money, durations and counts are often skewed or heavy-tailed. Look at the data, and remember that the central limit theorem concerns averages, not raw values.",
+      "interviewerSignal": "A frequent misunderstanding."
+    },
+    {
+      "title": "Applying memorylessness to wear-out",
+      "explanation": "A component that ages is more likely to fail the longer it has run, so an exponential lifetime is wrong for it.",
+      "interviewerSignal": "Shows the process behind the formula is understood."
+    }
+  ],
+  "animations": [
+    {
+      "id": "distribution-explorer",
+      "title": "Turn the dials of a distribution",
+      "teaches": "Parameters move and reshape a distribution in predictable ways tied to the process it describes.",
+      "controls": [
+        "Choose a family",
+        "Sliders for that family's parameters",
+        "Toggle: overlay a simulated sample",
+        "Button: new sample"
+      ],
+      "frames": [
+        "The mass or density function of the chosen family is drawn.",
+        "Moving a parameter shifts, widens or skews the shape.",
+        "The mean and variance update beside the plot.",
+        "A simulated sample piles up in a histogram that follows the curve.",
+        "Extreme settings show limiting shapes, such as a binomial looking like a bell."
+      ],
+      "takeaway": "Learn each family by its process, support, mean and variance.",
+      "reducedMotion": "A static plot of the chosen family and parameters with mean and variance."
+    },
+    {
+      "id": "distribution-family-map",
+      "title": "How the distributions are related",
+      "teaches": "Most named distributions arise from a few others by summing, taking limits or special parameter values.",
+      "controls": [
+        "Choose a relationship to highlight"
+      ],
+      "frames": [
+        "A map shows families as boxes, starting from the Bernoulli trial.",
+        "Adding independent trials gives the binomial; waiting for the first success gives the geometric.",
+        "Many trials with a small success chance lead to the Poisson, whose waiting times are exponential.",
+        "Adding exponential waits gives the gamma, which includes the chi-square.",
+        "A normal divided by the root of an independent scaled chi-square gives Student's t."
+      ],
+      "takeaway": "Relationships are shortcuts for remembering means, variances and when each family applies.",
+      "reducedMotion": "A static map with the chosen relationship highlighted and described in text."
+    }
+  ],
+  "furtherReading": [
+    {
+      "title": "SciPy: statistical distributions (scipy.stats)",
+      "url": "https://docs.scipy.org/doc/scipy/reference/stats.html",
+      "sourceId": "src.scipy-stats-docs"
+    },
+    {
+      "title": "NIST e-Handbook: Gallery of Distributions",
+      "url": "https://www.itl.nist.gov/div898/handbook/eda/section3/eda366.htm",
+      "sourceId": "src.nist-handbook"
+    },
+    {
+      "title": "MIT 18.05: readings on discrete and continuous distributions",
+      "url": "https://ocw.mit.edu/courses/18-05-introduction-to-probability-and-statistics-spring-2022/pages/classes-reading-and-in-class-materials/",
+      "sourceId": "src.mit-ocw-18-05"
+    }
+  ],
+  "sources": [
+    "src.scipy-stats-docs",
+    "src.mit-ocw-18-05",
+    "src.nist-handbook"
+  ],
+  "versionNotes": [
+    {
+      "tool": "SciPy",
+      "version": "1.18.0",
+      "checkedAt": "2026-11-30",
+      "note": "expon uses scale = 1/rate; geom has support starting at 1; nbinom counts failures before the n-th success; gamma uses shape a and scale."
+    }
+  ],
+  "needsReview": [
+    {
+      "claim": "Relationships in the family map: Poisson limit, sums of exponentials as gamma, t as a normal over a root chi-square, beta from gamma variables",
+      "reason": "Only some (exponential as a gamma case, chi-square as a gamma case, geometric and exponential memorylessness) were seen on opened SciPy and MIT pages; the others are standard textbook facts",
+      "raisedAt": "2026-11-30"
+    },
+    {
+      "claim": "Means and variances of the gamma, beta, chi-square and t families",
+      "reason": "SciPy pages list the densities; the moments were not read from an opened source",
+      "raisedAt": "2026-11-30"
+    }
+  ],
+  "lastReviewedAt": "2026-11-30"
+}

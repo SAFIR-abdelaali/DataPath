@@ -1,0 +1,360 @@
+{
+  "moduleId": "fnd.math.linear-algebra-ml",
+  "status": "drafted",
+  "definitions": [
+    {
+      "term": "Linear independence",
+      "definition": "Vectors $v_1, \\dots, v_k$ are linearly independent if $\\sum_i c_i v_i = 0$ only when every $c_i = 0$.",
+      "plain": "None of them can be built from the others.",
+      "related": [
+        "rank",
+        "basis"
+      ]
+    },
+    {
+      "term": "Rank",
+      "definition": "The number of linearly independent columns of a matrix, which equals the number of linearly independent rows.",
+      "plain": "How many genuinely different directions the data or transformation has.",
+      "related": [
+        "span",
+        "low rank"
+      ]
+    },
+    {
+      "term": "Basis",
+      "definition": "A set of linearly independent vectors that spans a space; every vector in the space has exactly one set of coordinates in it.",
+      "plain": "A minimal set of directions from which everything can be built, each point in one way.",
+      "related": [
+        "dimension",
+        "orthonormal"
+      ]
+    },
+    {
+      "term": "Orthonormal basis",
+      "definition": "A basis whose vectors have length one and are mutually orthogonal; for the matrix $Q$ with these as columns, $Q^\\top Q = I$.",
+      "plain": "Perpendicular unit rulers.",
+      "related": [
+        "orthogonal matrix",
+        "rotation"
+      ]
+    },
+    {
+      "term": "Eigenvector and eigenvalue",
+      "definition": "A non-zero vector $v$ and scalar $\\lambda$ with $Av = \\lambda v$.",
+      "plain": "A direction the transformation only stretches, shrinks or flips, and the factor by which it does so.",
+      "related": [
+        "spectral decomposition",
+        "PCA"
+      ]
+    },
+    {
+      "term": "Positive semidefinite matrix",
+      "definition": "A symmetric matrix with $x^\\top A x \\ge 0$ for every $x$; equivalently all its eigenvalues are non-negative.",
+      "plain": "A matrix that never reports negative energy; covariance matrices are of this kind.",
+      "related": [
+        "covariance",
+        "convexity"
+      ]
+    },
+    {
+      "term": "Singular value decomposition",
+      "definition": "A factorization $A = U \\Sigma V^\\top$ of any real matrix, with $U$ and $V$ orthogonal and $\\Sigma$ diagonal with non-negative singular values $\\sigma_1 \\ge \\sigma_2 \\ge \\dots \\ge 0$.",
+      "plain": "Every matrix is a rotation, then a stretch along axes, then another rotation.",
+      "related": [
+        "low-rank approximation",
+        "PCA"
+      ]
+    },
+    {
+      "term": "Low-rank approximation",
+      "definition": "A matrix of rank $k$ close to $A$; keeping the $k$ largest singular values and vectors gives the closest one in the spectral and Frobenius norms.",
+      "plain": "A compressed version that keeps the strongest patterns.",
+      "related": [
+        "Eckart-Young",
+        "compression"
+      ]
+    },
+    {
+      "term": "Condition number",
+      "definition": "For an invertible matrix, $\\sigma_{\\max}/\\sigma_{\\min}$; large values mean small input changes can cause large output changes in solving linear systems.",
+      "plain": "How touchy the calculation is.",
+      "related": [
+        "multicollinearity",
+        "ill-conditioned"
+      ]
+    }
+  ],
+  "formulas": [
+    {
+      "name": "Eigenvalue equation",
+      "latex": "A v = \\lambda v, \\qquad \\det(A - \\lambda I) = 0",
+      "symbols": [
+        {
+          "symbol": "v",
+          "meaning": "eigenvector, non-zero"
+        },
+        {
+          "symbol": "\\lambda",
+          "meaning": "eigenvalue"
+        },
+        {
+          "symbol": "I",
+          "meaning": "identity matrix"
+        }
+      ],
+      "intuition": "Solve the determinant equation for the factors, then find the directions that go with them."
+    },
+    {
+      "name": "Spectral decomposition of a symmetric matrix",
+      "latex": "A = Q \\Lambda Q^\\top = \\sum_{i} \\lambda_i\\, q_i q_i^\\top",
+      "symbols": [
+        {
+          "symbol": "Q",
+          "meaning": "orthogonal matrix of eigenvectors q_i"
+        },
+        {
+          "symbol": "\\Lambda",
+          "meaning": "diagonal matrix of real eigenvalues"
+        }
+      ],
+      "intuition": "A symmetric matrix just stretches along perpendicular axes."
+    },
+    {
+      "name": "Singular value decomposition",
+      "latex": "A = U \\Sigma V^\\top = \\sum_{i=1}^{r} \\sigma_i\\, u_i v_i^\\top, \\qquad A v_i = \\sigma_i u_i",
+      "symbols": [
+        {
+          "symbol": "v_i",
+          "meaning": "right singular vectors, eigenvectors of AᵀA"
+        },
+        {
+          "symbol": "u_i",
+          "meaning": "left singular vectors, eigenvectors of AAᵀ"
+        },
+        {
+          "symbol": "\\sigma_i",
+          "meaning": "singular values, square roots of the eigenvalues of AᵀA"
+        },
+        {
+          "symbol": "r",
+          "meaning": "rank of A"
+        }
+      ],
+      "intuition": "Input directions v map to output directions u, scaled by σ."
+    },
+    {
+      "name": "Best rank-k approximation error",
+      "latex": "\\min_{\\operatorname{rank}(B) \\le k} \\|A - B\\|_F^2 = \\sum_{i > k} \\sigma_i^2",
+      "symbols": [
+        {
+          "symbol": "\\|\\cdot\\|_F",
+          "meaning": "Frobenius norm: root of the sum of squared entries"
+        }
+      ],
+      "intuition": "What you lose is exactly the singular values you drop."
+    },
+    {
+      "name": "Least squares as projection",
+      "latex": "X^\\top X \\hat\\beta = X^\\top y, \\qquad \\hat y = X\\hat\\beta, \\qquad X^\\top (y - \\hat y) = 0",
+      "symbols": [
+        {
+          "symbol": "X",
+          "meaning": "data matrix with one column per feature"
+        },
+        {
+          "symbol": "y",
+          "meaning": "target vector"
+        },
+        {
+          "symbol": "\\hat\\beta",
+          "meaning": "coefficients"
+        }
+      ],
+      "intuition": "The fitted values are the shadow of y on the column space; the residual is orthogonal to every column."
+    }
+  ],
+  "comparisons": [
+    {
+      "title": "Eigendecomposition vs SVD",
+      "dimensions": [
+        "Applies to",
+        "Directions",
+        "Values",
+        "Typical use"
+      ],
+      "items": [
+        {
+          "name": "Eigendecomposition",
+          "values": [
+            "Square matrices; not all can be diagonalized",
+            "One set, not necessarily orthogonal",
+            "Real or complex, possibly negative",
+            "Covariance matrices, dynamics, graph analysis"
+          ]
+        },
+        {
+          "name": "SVD",
+          "values": [
+            "Every matrix, any shape",
+            "Two orthonormal sets",
+            "Real and non-negative",
+            "Compression, PCA on data, pseudo-inverse"
+          ]
+        }
+      ],
+      "verdict": "For a symmetric positive semidefinite matrix they coincide. Otherwise reach for the SVD when you have a rectangular data matrix."
+    },
+    {
+      "title": "Full-rank vs rank-deficient feature matrix",
+      "dimensions": [
+        "Columns",
+        "Least squares solution",
+        "Remedy"
+      ],
+      "items": [
+        {
+          "name": "Full column rank",
+          "values": [
+            "Independent",
+            "Unique",
+            "None needed"
+          ]
+        },
+        {
+          "name": "Rank-deficient",
+          "values": [
+            "Some are combinations of others",
+            "Infinitely many give the same fitted values",
+            "Drop redundant columns or add a ridge penalty"
+          ]
+        }
+      ],
+      "verdict": "The fit is determined even when the coefficients are not."
+    }
+  ],
+  "workedExamples": [
+    {
+      "title": "Eigenvalues of a symmetric matrix",
+      "problem": "Find the eigenvalues and eigenvectors of $A = \\begin{pmatrix} 2 & 1 \\\\ 1 & 2 \\end{pmatrix}$.",
+      "solution": "$\\det(A - \\lambda I) = (2-\\lambda)^2 - 1 = 0$ gives $\\lambda = 3$ and $\\lambda = 1$.\n\n$A(1,1) = (3,3)$, so $(1,1)$ goes with 3. $A(1,-1) = (1,-1)$, so $(1,-1)$ goes with 1. The two directions are orthogonal, as the spectral theorem promises for symmetric matrices."
+    },
+    {
+      "title": "Principal direction of a covariance matrix",
+      "problem": "Two standardized-scale measurements have covariance matrix $\\begin{pmatrix} 4 & 2 \\\\ 2 & 3 \\end{pmatrix}$. What share of variance does the first principal component carry?",
+      "solution": "The trace is 7 and the determinant $12 - 4 = 8$, so $\\lambda = (7 \\pm \\sqrt{49 - 32})/2$, giving $5.56$ and $1.44$.\n\nThe first component carries $5.56/7 \\approx 79\\%$ of the total variance."
+    },
+    {
+      "title": "An SVD by hand",
+      "problem": "Decompose $A = \\begin{pmatrix} 3 & 0 \\\\ 4 & 5 \\end{pmatrix}$ and give its best rank-1 approximation.",
+      "solution": "$A^\\top A = \\begin{pmatrix} 25 & 20 \\\\ 20 & 25 \\end{pmatrix}$ has eigenvalues 45 and 5 with eigenvectors $(1,1)/\\sqrt2$ and $(1,-1)/\\sqrt2$. So $\\sigma_1 = \\sqrt{45} \\approx 6.71$ and $\\sigma_2 = \\sqrt5 \\approx 2.24$.\n\n$u_i = A v_i / \\sigma_i$: $u_1 = (1,3)/\\sqrt{10}$ and $u_2 = (3,-1)/\\sqrt{10}$.\n\nRank 1: $\\sigma_1 u_1 v_1^\\top = \\begin{pmatrix} 1.5 & 1.5 \\\\ 4.5 & 4.5 \\end{pmatrix}$. The error in Frobenius norm is $\\sigma_2 \\approx 2.24$.\n\nNote that $A$'s own eigenvalues are 3 and 5, not the singular values."
+    },
+    {
+      "title": "Least squares as a projection",
+      "problem": "Fit $y = \\beta_0 + \\beta_1 x$ to $x = (1,2,3)$, $y = (1,2,2)$.",
+      "solution": "$X^\\top X = \\begin{pmatrix} 3 & 6 \\\\ 6 & 14 \\end{pmatrix}$ and $X^\\top y = (5, 11)$. Solving gives $\\beta_0 = 2/3$, $\\beta_1 = 1/2$.\n\nFitted values $(1.167, 1.667, 2.167)$; residuals $(-0.167, 0.333, -0.167)$. They sum to zero and have dot product zero with $x$: orthogonal to both columns."
+    }
+  ],
+  "pitfalls": [
+    {
+      "title": "Confusing singular values with eigenvalues",
+      "explanation": "They agree for symmetric positive semidefinite matrices. In general singular values are the square roots of the eigenvalues of AᵀA.",
+      "interviewerSignal": "A precise-knowledge check."
+    },
+    {
+      "title": "Skipping centring before principal component analysis",
+      "explanation": "Without subtracting the mean, the first direction tends to point at the mean of the data instead of along its spread.",
+      "interviewerSignal": "Practical knowledge of PCA."
+    },
+    {
+      "title": "Reading the top component as the most useful feature",
+      "explanation": "Components maximize variance, not predictive power. A low-variance direction can carry the signal.",
+      "interviewerSignal": "Separates unsupervised structure from supervised relevance."
+    },
+    {
+      "title": "Solving least squares by inverting XᵀX naively",
+      "explanation": "Forming and inverting that matrix squares the condition number. Software uses more stable factorizations.",
+      "interviewerSignal": "Shows numerical awareness."
+    },
+    {
+      "title": "Thinking low rank means many zeros",
+      "explanation": "Low rank means rows are combinations of a few patterns; every entry may still be non-zero. Sparsity is a different property.",
+      "interviewerSignal": "Distinguishes two kinds of structure."
+    }
+  ],
+  "animations": [
+    {
+      "id": "eigen-stretch",
+      "title": "Directions that only stretch",
+      "teaches": "Eigenvectors are the input directions whose image stays on the same line.",
+      "controls": [
+        "Choose a matrix: symmetric, diagonal, shear, rotation, projection",
+        "Slider: angle of the input vector",
+        "Toggle: show eigen-directions"
+      ],
+      "frames": [
+        "A unit circle of input directions and its image under the matrix.",
+        "Rotating the input vector, the output usually points elsewhere.",
+        "At special angles input and output line up; the length ratio is the eigenvalue.",
+        "A rotation has no such real direction, and a shear has only one.",
+        "A projection has eigenvalues one and zero: one direction kept, one erased."
+      ],
+      "takeaway": "Along eigen-directions a matrix acts like a single number.",
+      "reducedMotion": "A static circle and its image with eigen-directions and eigenvalues listed."
+    },
+    {
+      "id": "svd-decomposition",
+      "title": "Rotate, stretch, rotate",
+      "teaches": "Any matrix is an input rotation, an axis stretch by the singular values, and an output rotation.",
+      "controls": [
+        "Choose a stage: input, rotate, stretch, rotate again",
+        "Choose a matrix",
+        "Toggle: keep only the largest singular value"
+      ],
+      "frames": [
+        "A unit circle with two perpendicular input directions.",
+        "The first rotation aligns those directions with the axes.",
+        "Each axis is stretched by its singular value, turning the circle into an ellipse.",
+        "The second rotation places the ellipse in its final orientation.",
+        "Dropping the smaller singular value flattens the ellipse onto its long axis: the best rank-one approximation."
+      ],
+      "takeaway": "Singular values are the half-lengths of the ellipse's axes.",
+      "reducedMotion": "Static panels of the four stages with the singular values printed."
+    }
+  ],
+  "furtherReading": [
+    {
+      "title": "Dive into Deep Learning: Singular Value Decomposition and Low-Rank Approximation",
+      "url": "https://d2l.ai/chapter_mdl-linear-algebra/mdl-svd-low-rank.html",
+      "sourceId": "src.d2l"
+    },
+    {
+      "title": "Dive into Deep Learning: Eigendecompositions",
+      "url": "https://d2l.ai/chapter_appendix-mathematics-for-deep-learning/eigendecomposition.html",
+      "sourceId": "src.d2l"
+    },
+    {
+      "title": "Mathematics for Machine Learning, chapters 4 and 10",
+      "url": "https://mml-book.github.io/",
+      "sourceId": "src.mml-book"
+    }
+  ],
+  "sources": [
+    "src.d2l",
+    "src.mml-book",
+    "src.boyd-vmls"
+  ],
+  "versionNotes": [],
+  "needsReview": [
+    {
+      "claim": "Rank facts, the condition number, positive semidefiniteness and least-squares geometry",
+      "reason": "The D2L eigendecomposition and SVD pages were read in summary form; the Mathematics for ML and VMLS PDFs were not opened",
+      "raisedAt": "2026-11-30"
+    },
+    {
+      "claim": "Effect of skipping centring in principal component analysis",
+      "reason": "Standard practice, not checked against an opened source",
+      "raisedAt": "2026-11-30"
+    }
+  ],
+  "lastReviewedAt": "2026-11-30"
+}

@@ -1,0 +1,332 @@
+{
+  "moduleId": "fnd.stats.random-variables",
+  "status": "drafted",
+  "definitions": [
+    {
+      "term": "Random variable",
+      "definition": "A function $X: \\Omega \\to \\mathbb{R}$ that assigns a number to every outcome of a random experiment.",
+      "plain": "A number whose value depends on chance, such as the count of heads or a waiting time.",
+      "related": [
+        "distribution",
+        "sample space"
+      ]
+    },
+    {
+      "term": "Probability mass function",
+      "definition": "For a discrete random variable, $p(x) = P(X = x)$; the values are non-negative and sum to 1.",
+      "plain": "A list of the possible values with the probability of each.",
+      "related": [
+        "discrete",
+        "CDF"
+      ]
+    },
+    {
+      "term": "Probability density function",
+      "definition": "For a continuous random variable, a function $f \\ge 0$ with $P(a \\le X \\le b) = \\int_a^b f(x)\\,dx$ and total area 1. A density value is not a probability and can exceed 1.",
+      "plain": "A curve whose area over an interval is the chance of landing there.",
+      "related": [
+        "continuous",
+        "CDF"
+      ]
+    },
+    {
+      "term": "Cumulative distribution function",
+      "definition": "$F(x) = P(X \\le x)$; it is non-decreasing, tends to 0 on the far left and to 1 on the far right, and for a density $F' = f$ where $f$ is continuous.",
+      "plain": "The running total of probability up to x.",
+      "related": [
+        "quantile function",
+        "PDF"
+      ]
+    },
+    {
+      "term": "Expected value",
+      "definition": "$\\mathbb{E}[X] = \\sum_x x\\,p(x)$ or $\\int x f(x)\\,dx$, when the sum or integral converges absolutely.",
+      "plain": "The probability-weighted average: where the distribution balances.",
+      "related": [
+        "mean",
+        "linearity"
+      ]
+    },
+    {
+      "term": "Variance",
+      "definition": "$\\mathrm{Var}(X) = \\mathbb{E}[(X - \\mu)^2] = \\mathbb{E}[X^2] - \\mu^2$, where $\\mu = \\mathbb{E}[X]$.",
+      "plain": "The average squared distance from the mean.",
+      "related": [
+        "standard deviation"
+      ]
+    },
+    {
+      "term": "Independent random variables",
+      "definition": "$X$ and $Y$ are independent if $P(X \\in A, Y \\in B) = P(X \\in A)\\,P(Y \\in B)$ for all sets $A, B$.",
+      "plain": "Learning one value tells you nothing about the other.",
+      "related": [
+        "covariance"
+      ]
+    },
+    {
+      "term": "Indicator variable",
+      "definition": "$1_A$, equal to 1 when event $A$ occurs and 0 otherwise, so that $\\mathbb{E}[1_A] = P(A)$.",
+      "plain": "A yes/no variable whose average is the probability of yes.",
+      "related": [
+        "Bernoulli",
+        "linearity"
+      ]
+    }
+  ],
+  "formulas": [
+    {
+      "name": "Expected value",
+      "latex": "\\mathbb{E}[X] = \\sum_x x\\, p(x) \\quad\\text{or}\\quad \\int_{-\\infty}^{\\infty} x\\, f(x)\\, dx",
+      "symbols": [
+        {
+          "symbol": "p(x)",
+          "meaning": "probability mass at x"
+        },
+        {
+          "symbol": "f(x)",
+          "meaning": "density at x"
+        }
+      ],
+      "intuition": "Each value is weighted by how likely it is."
+    },
+    {
+      "name": "Linearity of expectation",
+      "latex": "\\mathbb{E}[aX + bY + c] = a\\,\\mathbb{E}[X] + b\\,\\mathbb{E}[Y] + c",
+      "symbols": [
+        {
+          "symbol": "a, b, c",
+          "meaning": "constants"
+        }
+      ],
+      "intuition": "Holds for any random variables, dependent or not."
+    },
+    {
+      "name": "Variance of a linear function",
+      "latex": "\\mathrm{Var}(aX + c) = a^2\\, \\mathrm{Var}(X)",
+      "symbols": [
+        {
+          "symbol": "a",
+          "meaning": "scale factor"
+        },
+        {
+          "symbol": "c",
+          "meaning": "shift, which has no effect on spread"
+        }
+      ],
+      "intuition": "Shifting moves the distribution; scaling stretches distances, and variance uses squared distances."
+    },
+    {
+      "name": "Variance of a sum",
+      "latex": "\\mathrm{Var}(X + Y) = \\mathrm{Var}(X) + \\mathrm{Var}(Y) + 2\\,\\mathrm{Cov}(X, Y)",
+      "symbols": [
+        {
+          "symbol": "\\mathrm{Cov}(X,Y)",
+          "meaning": "E[(X − E X)(Y − E Y)], zero for independent variables"
+        }
+      ],
+      "intuition": "Variances add only when the cross term vanishes."
+    },
+    {
+      "name": "Variance of a mean of independent copies",
+      "latex": "\\mathrm{Var}(\\bar X_n) = \\frac{\\sigma^2}{n}",
+      "symbols": [
+        {
+          "symbol": "\\bar X_n",
+          "meaning": "average of n independent variables with the same distribution"
+        },
+        {
+          "symbol": "\\sigma^2",
+          "meaning": "variance of each one"
+        }
+      ],
+      "intuition": "Averaging cancels noise: the standard deviation falls with the square root of n."
+    }
+  ],
+  "comparisons": [
+    {
+      "title": "PMF vs PDF vs CDF",
+      "dimensions": [
+        "Applies to",
+        "Value at a point means",
+        "Gets a probability by",
+        "Range"
+      ],
+      "items": [
+        {
+          "name": "PMF",
+          "values": [
+            "Discrete variables",
+            "The probability of exactly that value",
+            "Summing over values",
+            "0 to 1"
+          ]
+        },
+        {
+          "name": "PDF",
+          "values": [
+            "Continuous variables",
+            "Probability per unit length, not a probability",
+            "Integrating over an interval",
+            "0 upwards, may exceed 1"
+          ]
+        },
+        {
+          "name": "CDF",
+          "values": [
+            "Every random variable",
+            "Probability of at most that value",
+            "Subtracting two values",
+            "0 to 1, non-decreasing"
+          ]
+        }
+      ],
+      "verdict": "The CDF is the one description that works for all random variables, which makes it the safe way to compute interval probabilities."
+    },
+    {
+      "title": "Expectation vs variance under dependence",
+      "dimensions": [
+        "Rule",
+        "Needs independence?"
+      ],
+      "items": [
+        {
+          "name": "Expectation of a sum",
+          "values": [
+            "Add the expectations",
+            "No"
+          ]
+        },
+        {
+          "name": "Variance of a sum",
+          "values": [
+            "Add the variances plus twice the covariance",
+            "Only to drop the covariance term"
+          ]
+        },
+        {
+          "name": "Expectation of a product",
+          "values": [
+            "Product of expectations",
+            "Yes, or at least zero covariance"
+          ]
+        }
+      ],
+      "verdict": "Linearity of expectation is unconditional; almost every other shortcut assumes independence or uncorrelatedness."
+    }
+  ],
+  "workedExamples": [
+    {
+      "title": "A lottery ticket",
+      "problem": "A ticket wins 100 with probability 0.02, wins 5 with probability 0.10, and otherwise wins nothing. Find the expected prize and its standard deviation.",
+      "solution": "$\\mathbb{E}[X] = 100(0.02) + 5(0.10) = 2.5$.\n\n$\\mathbb{E}[X^2] = 10000(0.02) + 25(0.10) = 202.5$, so $\\mathrm{Var}(X) = 202.5 - 2.5^2 = 196.25$ and the standard deviation is about $14.0$.\n\nThe most likely prize is 0 although the mean is 2.5: an expected value need not be a typical or even possible outcome."
+    },
+    {
+      "title": "Rolls until a six",
+      "problem": "A fair die is rolled until the first six. What are the expected number of rolls and its variance?",
+      "solution": "Let $X$ count the rolls, including the successful one. Condition on the first roll: with probability $1/6$ we stop after 1; otherwise we have used one roll and start again.\n\n$\\mathbb{E}[X] = 1 + \\tfrac56 \\mathbb{E}[X]$, so $\\mathbb{E}[X] = 6$.\n\nFor this geometric variable $\\mathrm{Var}(X) = (1-p)/p^2 = (5/6) \\cdot 36 = 30$, a standard deviation of about 5.5."
+    },
+    {
+      "title": "Sum and difference of correlated variables",
+      "problem": "$\\mathrm{Var}(X) = 4$, $\\mathrm{Var}(Y) = 9$ and the correlation is $0.5$. Find $\\mathrm{Var}(X+Y)$ and $\\mathrm{Var}(X-Y)$.",
+      "solution": "Covariance $= 0.5 \\cdot 2 \\cdot 3 = 3$.\n\n$\\mathrm{Var}(X+Y) = 4 + 9 + 2(3) = 19$ and $\\mathrm{Var}(X-Y) = 4 + 9 - 2(3) = 7$. Under independence both would be 13.\n\nPositive correlation makes sums noisier and differences quieter, which is why paired comparisons can be so precise."
+    },
+    {
+      "title": "Expected fixed points by indicators",
+      "problem": "$n$ people each receive one of $n$ hats at random, all assignments equally likely. How many receive their own, on average?",
+      "solution": "Let $I_i = 1$ if person $i$ gets their own hat. $\\mathbb{E}[I_i] = 1/n$. By linearity,\n\n$\\mathbb{E}\\left[\\sum_i I_i\\right] = n \\cdot \\tfrac1n = 1$.\n\nThe indicators are dependent, and it does not matter."
+    }
+  ],
+  "pitfalls": [
+    {
+      "title": "Reading a density value as a probability",
+      "explanation": "A uniform density on $[0, 0.5]$ equals 2 everywhere. Probabilities come from areas; for a continuous variable $P(X = x) = 0$.",
+      "interviewerSignal": "Checks whether continuous variables are understood."
+    },
+    {
+      "title": "Adding standard deviations",
+      "explanation": "Variances add for independent variables; standard deviations do not. Two independent errors of 3 and 4 combine to 5, not 7.",
+      "interviewerSignal": "Appears in error budgets and experiment design."
+    },
+    {
+      "title": "Applying the independent-sum formula to correlated data",
+      "explanation": "Repeated measurements on the same user are usually positively correlated, so the variance of their average is larger than σ²/n.",
+      "interviewerSignal": "A major source of overconfident analyses."
+    },
+    {
+      "title": "Assuming E[g(X)] equals g(E[X])",
+      "explanation": "This holds for linear g only. The average of ratios is not the ratio of averages, and the average of 1/X is at least 1 over the average of X for positive X.",
+      "interviewerSignal": "Relevant to metric definitions."
+    },
+    {
+      "title": "Believing every distribution has a mean",
+      "explanation": "The Cauchy distribution has no finite mean or variance; sample averages do not settle down.",
+      "interviewerSignal": "Shows awareness of heavy tails."
+    }
+  ],
+  "animations": [
+    {
+      "id": "pdf-cdf-link",
+      "title": "Area under the density, height of the CDF",
+      "teaches": "The CDF at x is the probability accumulated up to x, so interval probabilities are differences of CDF values.",
+      "controls": [
+        "Choose a distribution: normal, exponential, uniform, die",
+        "Slider: lower end a",
+        "Slider: upper end b"
+      ],
+      "frames": [
+        "The density (or mass) function is drawn on top.",
+        "The area up to the lower end and up to the upper end is shaded.",
+        "Below, the CDF shows the same two areas as two heights.",
+        "The interval probability is the shaded area between the ends and the difference of the heights.",
+        "For a die the CDF rises in steps, each as tall as a probability mass."
+      ],
+      "takeaway": "Density gives areas; the CDF stores them as running totals.",
+      "reducedMotion": "Static density and CDF panels with both ends marked and the interval probability printed."
+    },
+    {
+      "id": "expectation-balance",
+      "title": "The mean as a balance point",
+      "teaches": "The expected value is the point where the probability weights balance; rare large values pull it far.",
+      "controls": [
+        "Choose a distribution: die, lottery, skewed",
+        "Slider: position of the pivot",
+        "Slider: value of the largest outcome"
+      ],
+      "frames": [
+        "Bars of probability stand on a number line resting on a pivot.",
+        "With the pivot away from the mean, the beam tips toward the heavier side.",
+        "At the mean the beam is level.",
+        "Moving a rare outcome further right drags the mean with it.",
+        "The spread around the pivot, measured by squared distance, is smallest at the mean."
+      ],
+      "takeaway": "Expectation weighs distance as well as probability.",
+      "reducedMotion": "A static bar chart on a beam with the mean, variance and standard deviation printed."
+    }
+  ],
+  "furtherReading": [
+    {
+      "title": "MIT 18.05: readings on random variables, expectation and variance",
+      "url": "https://ocw.mit.edu/courses/18-05-introduction-to-probability-and-statistics-spring-2022/pages/classes-reading-and-in-class-materials/",
+      "sourceId": "src.mit-ocw-18-05"
+    },
+    {
+      "title": "OpenIntro Statistics",
+      "url": "https://www.openintro.org/book/os/",
+      "sourceId": "src.openintro-stats"
+    }
+  ],
+  "sources": [
+    "src.mit-ocw-18-05",
+    "src.openintro-stats",
+    "src.scipy-stats-docs"
+  ],
+  "versionNotes": [],
+  "needsReview": [
+    {
+      "claim": "The Cauchy distribution lacking a mean, and the inequality for the expectation of 1/X",
+      "reason": "Cauchy was confirmed on a NIST page about that distribution; the Jensen-type inequality was not checked against an opened source in this module",
+      "raisedAt": "2026-11-30"
+    }
+  ],
+  "lastReviewedAt": "2026-11-30"
+}

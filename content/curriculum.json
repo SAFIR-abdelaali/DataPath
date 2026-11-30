@@ -375,7 +375,7 @@
       ],
       "models": [],
       "batch": 3,
-      "status": "planned"
+      "status": "drafted"
     },
     {
       "id": "fnd.math.optimization",
@@ -404,7 +404,7 @@
       ],
       "models": [],
       "batch": 3,
-      "status": "planned"
+      "status": "drafted"
     },
     {
       "id": "fnd.math.information-theory",
@@ -517,7 +517,7 @@
       ],
       "models": [],
       "batch": 3,
-      "status": "planned"
+      "status": "drafted"
     },
     {
       "id": "fnd.stats.distributions",
@@ -546,7 +546,7 @@
       ],
       "models": [],
       "batch": 3,
-      "status": "planned"
+      "status": "drafted"
     },
     {
       "id": "fnd.stats.conditional-bayes",
@@ -575,7 +575,7 @@
       ],
       "models": [],
       "batch": 3,
-      "status": "planned"
+      "status": "drafted"
     },
     {
       "id": "fnd.stats.sampling-clt",
@@ -604,7 +604,7 @@
       ],
       "models": [],
       "batch": 3,
-      "status": "planned"
+      "status": "drafted"
     },
     {
       "id": "fnd.stats.joint-multivariate",
