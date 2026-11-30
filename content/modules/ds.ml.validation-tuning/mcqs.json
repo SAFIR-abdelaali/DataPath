@@ -1,0 +1,364 @@
+[
+  {
+    "id": "ds.ml.validation-tuning.q01",
+    "moduleId": "ds.ml.validation-tuning",
+    "type": "single",
+    "stem": "In 10-fold cross-validation, how many times is each row used for **validation**?",
+    "options": [
+      {
+        "id": "a",
+        "text": "Once",
+        "isCorrect": true,
+        "explanation": "The folds partition the data, and each fold takes one turn as the validation set."
+      },
+      {
+        "id": "b",
+        "text": "Nine times",
+        "isCorrect": false,
+        "explanation": "That is how many times each row is used for training."
+      },
+      {
+        "id": "c",
+        "text": "A random number of times",
+        "isCorrect": false,
+        "explanation": "The assignment to folds is a partition, so the count is fixed."
+      },
+      {
+        "id": "d",
+        "text": "Ten times",
+        "isCorrect": false,
+        "explanation": "A row is never validated by a model that trained on it."
+      }
+    ],
+    "explanation": "Each row is validated once and trained on k − 1 times.",
+    "difficulty": 1,
+    "tags": [
+      "cross-validation",
+      "definitions"
+    ],
+    "estimatedSeconds": 30,
+    "sourceRefs": [
+      "src.sklearn-docs",
+      "src.islp"
+    ]
+  },
+  {
+    "id": "ds.ml.validation-tuning.q02",
+    "moduleId": "ds.ml.validation-tuning",
+    "type": "ordering",
+    "stem": "Put these steps in order for **one fold** of cross-validation with imputation and scaling.",
+    "options": [
+      {
+        "id": "a",
+        "text": "Transform the validation fold with the already fitted imputer and scaler",
+        "isCorrect": true,
+        "explanation": "Validation rows are processed with training statistics, as new data would be."
+      },
+      {
+        "id": "b",
+        "text": "Fit the imputer and scaler on the training folds",
+        "isCorrect": true,
+        "explanation": "Their statistics may use training rows only."
+      },
+      {
+        "id": "c",
+        "text": "Score the model's predictions on the validation fold",
+        "isCorrect": true,
+        "explanation": "Evaluation is last, on data that influenced nothing."
+      },
+      {
+        "id": "d",
+        "text": "Transform the training folds and fit the model on them",
+        "isCorrect": true,
+        "explanation": "The model learns from the transformed training data."
+      },
+      {
+        "id": "e",
+        "text": "Split the data into the training folds and the validation fold",
+        "isCorrect": true,
+        "explanation": "The split must come before anything is learned from the data."
+      }
+    ],
+    "correctOrder": [
+      "e",
+      "b",
+      "d",
+      "a",
+      "c"
+    ],
+    "explanation": "Split, fit preprocessing on training data, fit the model, apply the same transforms to validation data, score.",
+    "difficulty": 2,
+    "tags": [
+      "pipelines",
+      "leakage"
+    ],
+    "estimatedSeconds": 90,
+    "sourceRefs": [
+      "src.sklearn-docs",
+      "src.islp"
+    ]
+  },
+  {
+    "id": "ds.ml.validation-tuning.q03",
+    "moduleId": "ds.ml.validation-tuning",
+    "type": "single",
+    "stem": "You forecast next week's demand from two years of daily data. Which validation scheme fits?",
+    "options": [
+      {
+        "id": "a",
+        "text": "Shuffled 10-fold cross-validation",
+        "isCorrect": false,
+        "explanation": "Models would train on days after the ones they predict."
+      },
+      {
+        "id": "b",
+        "text": "Stratified cross-validation by demand level",
+        "isCorrect": false,
+        "explanation": "Stratification ignores time order entirely."
+      },
+      {
+        "id": "c",
+        "text": "Repeatedly train on data up to a date and evaluate on the following week, moving the date forward",
+        "isCorrect": true,
+        "explanation": "Training always precedes validation, as in real use."
+      },
+      {
+        "id": "d",
+        "text": "Leave-one-day-out with all other days used for training",
+        "isCorrect": false,
+        "explanation": "Most of the training data for an early day would come from its future."
+      }
+    ],
+    "explanation": "Use rolling-origin evaluation with a horizon that matches production.",
+    "difficulty": 2,
+    "tags": [
+      "time-series",
+      "scheme"
+    ],
+    "estimatedSeconds": 45,
+    "sourceRefs": [
+      "src.fpp3",
+      "src.sklearn-docs"
+    ]
+  },
+  {
+    "id": "ds.ml.validation-tuning.q04",
+    "moduleId": "ds.ml.validation-tuning",
+    "type": "single",
+    "stem": "Only one of your four hyperparameters matters much, and you do not know which. You can afford 81 runs. Why is random search likely to beat a 3×3×3×3 grid?",
+    "options": [
+      {
+        "id": "a",
+        "text": "It removes the need for validation data",
+        "isCorrect": false,
+        "explanation": "Every configuration still has to be evaluated."
+      },
+      {
+        "id": "b",
+        "text": "It tries many more distinct values of the important hyperparameter",
+        "isCorrect": true,
+        "explanation": "The grid tests only three values of each setting, however the others vary."
+      },
+      {
+        "id": "c",
+        "text": "It runs each configuration faster",
+        "isCorrect": false,
+        "explanation": "The cost of one training run does not depend on how the setting was chosen."
+      },
+      {
+        "id": "d",
+        "text": "It guarantees finding the global optimum",
+        "isCorrect": false,
+        "explanation": "Random sampling offers a probability, not a guarantee."
+      }
+    ],
+    "explanation": "When importance is uneven, covering each dimension densely pays off.",
+    "difficulty": 3,
+    "tags": [
+      "random-search",
+      "grid"
+    ],
+    "estimatedSeconds": 90,
+    "sourceRefs": [
+      "src.random-search-paper"
+    ]
+  },
+  {
+    "id": "ds.ml.validation-tuning.q05",
+    "moduleId": "ds.ml.validation-tuning",
+    "type": "single",
+    "stem": "You tried 300 configurations with 5-fold cross-validation and the best scored 0.91. What should you expect on genuinely new data?",
+    "options": [
+      {
+        "id": "a",
+        "text": "Exactly 0.91, since cross-validation is unbiased",
+        "isCorrect": false,
+        "explanation": "A single configuration's estimate may be nearly unbiased, but the best of many is not."
+      },
+      {
+        "id": "b",
+        "text": "Nothing can be said without retraining all 300",
+        "isCorrect": false,
+        "explanation": "The direction of the selection bias is known without retraining."
+      },
+      {
+        "id": "c",
+        "text": "More than 0.91, because the final model uses all the data",
+        "isCorrect": false,
+        "explanation": "A small gain from extra data does not generally offset selection optimism, and neither can be assumed."
+      },
+      {
+        "id": "d",
+        "text": "Probably somewhat less than 0.91, because the maximum of many noisy estimates is optimistic",
+        "isCorrect": true,
+        "explanation": "Selection picks up favorable noise; an untouched test set or nested cross-validation measures the real level."
+      }
+    ],
+    "explanation": "Winners of a search look better than they are.",
+    "difficulty": 3,
+    "tags": [
+      "nested-cv",
+      "selection-bias"
+    ],
+    "estimatedSeconds": 90,
+    "sourceRefs": [
+      "src.sklearn-docs",
+      "src.islp"
+    ]
+  },
+  {
+    "id": "ds.ml.validation-tuning.q06",
+    "moduleId": "ds.ml.validation-tuning",
+    "type": "multi",
+    "stem": "Which of these must be done **inside** each training fold? Select all that apply.",
+    "options": [
+      {
+        "id": "a",
+        "text": "Computing target-based encodings of categories",
+        "isCorrect": true,
+        "explanation": "These use the target directly."
+      },
+      {
+        "id": "b",
+        "text": "Oversampling the minority class",
+        "isCorrect": true,
+        "explanation": "Synthetic or duplicated rows built from validation data would contaminate training."
+      },
+      {
+        "id": "c",
+        "text": "Fitting a principal component projection",
+        "isCorrect": true,
+        "explanation": "The projection is learned from data, so validation rows must not shape it."
+      },
+      {
+        "id": "d",
+        "text": "Selecting features by their relationship with the target",
+        "isCorrect": true,
+        "explanation": "It uses labels and would leak validation information if done on all rows."
+      },
+      {
+        "id": "e",
+        "text": "Writing down which metric will be reported",
+        "isCorrect": false,
+        "explanation": "Choosing the metric in advance learns nothing from the folds."
+      }
+    ],
+    "explanation": "Anything fitted to data belongs inside the fold.",
+    "difficulty": 3,
+    "tags": [
+      "leakage",
+      "resampling"
+    ],
+    "estimatedSeconds": 90,
+    "sourceRefs": [
+      "src.sklearn-docs",
+      "src.islp"
+    ]
+  },
+  {
+    "id": "ds.ml.validation-tuning.q07",
+    "moduleId": "ds.ml.validation-tuning",
+    "type": "single",
+    "stem": "A model predicts whether a user will click, from many sessions per user. In production it scores **returning** users it has already seen, on future sessions. Which validation matches best?",
+    "options": [
+      {
+        "id": "a",
+        "text": "Validate on the training sessions",
+        "isCorrect": false,
+        "explanation": "This cannot estimate performance on future data."
+      },
+      {
+        "id": "b",
+        "text": "Split by user so that no user appears on both sides",
+        "isCorrect": false,
+        "explanation": "That measures performance on new users, which is not the production situation here."
+      },
+      {
+        "id": "c",
+        "text": "Shuffle all sessions into random folds",
+        "isCorrect": false,
+        "explanation": "Later sessions would inform predictions about earlier ones."
+      },
+      {
+        "id": "d",
+        "text": "Split by time, training on earlier sessions and validating on later ones, with known users on both sides",
+        "isCorrect": true,
+        "explanation": "Deployment involves the same users in the future, so time order is what must be respected."
+      }
+    ],
+    "explanation": "Grouped splits are right for new entities; the scheme follows the deployment question.",
+    "difficulty": 4,
+    "tags": [
+      "grouped-cv",
+      "deployment"
+    ],
+    "estimatedSeconds": 120,
+    "sourceRefs": [
+      "src.sklearn-docs",
+      "src.fpp3"
+    ]
+  },
+  {
+    "id": "ds.ml.validation-tuning.q08",
+    "moduleId": "ds.ml.validation-tuning",
+    "type": "single",
+    "stem": "Each training run of a model takes 6 hours and you have budget for 40 runs, 8 at a time. Five hyperparameters are tunable, and early training curves are known to be misleading. What is a sensible plan?",
+    "options": [
+      {
+        "id": "a",
+        "text": "Spend all 40 runs repeating the default settings with different seeds",
+        "isCorrect": false,
+        "explanation": "This measures noise and explores nothing."
+      },
+      {
+        "id": "b",
+        "text": "Aggressive successive halving on the first few epochs",
+        "isCorrect": false,
+        "explanation": "Misleading early curves would discard good configurations."
+      },
+      {
+        "id": "c",
+        "text": "A full grid with five values per hyperparameter",
+        "isCorrect": false,
+        "explanation": "That needs 3,125 runs, far beyond the budget."
+      },
+      {
+        "id": "d",
+        "text": "Run an initial batch of random configurations on log-scaled ranges, then use a model-guided method in parallel batches for the rest",
+        "isCorrect": true,
+        "explanation": "Random points map the space, guidance spends later runs where they are promising, and nothing relies on early stopping."
+      }
+    ],
+    "explanation": "Match the search method to the cost per run, the parallelism and whether partial results are informative.",
+    "difficulty": 5,
+    "tags": [
+      "judgment",
+      "tuning-budget"
+    ],
+    "estimatedSeconds": 150,
+    "sourceRefs": [
+      "src.random-search-paper",
+      "src.sklearn-docs"
+    ]
+  }
+]

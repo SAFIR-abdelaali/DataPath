@@ -1,0 +1,204 @@
+---
+moduleId: ds.ml.eval-classification
+title: Evaluating Classifiers
+readingMinutes: 24
+updatedAt: "2026-11-30"
+---
+
+## The 99% model that does nothing
+
+A team reports a fraud detector with 99% accuracy. Fraud is 1% of transactions. A program that returns
+"not fraud" every single time also scores 99%.
+
+Evaluation is the art of asking a question the model cannot answer trivially. For classifiers that means
+separating three things that accuracy blurs together: **how well the scores rank** cases, **how honest
+the probabilities are**, and **how good the decisions are** at the threshold you will actually use.
+
+## The four outcomes
+
+Choose a threshold, and every example falls into one cell:
+
+| | Predicted positive | Predicted negative |
+|---|---|---|
+| Actually positive | True positive (TP) | False negative (FN) |
+| Actually negative | False positive (FP) | True negative (TN) |
+
+Everything threshold-based is a ratio of these counts.
+
+- **Accuracy** $= (TP+TN)/\text{all}$. Fine when classes are balanced and errors cost the same.
+- **Precision** $= TP/(TP+FP)$. How often a flag is right.
+- **Recall** (sensitivity, true positive rate) $= TP/(TP+FN)$. How many positives you catch.
+- **Specificity** $= TN/(TN+FP)$. How many negatives you leave alone. Its complement is the **false
+  positive rate**.
+
+A way to keep the first two apart: precision reads **down** the column of predictions; recall reads
+**along** the row of actual positives.
+
+<Animation id="confusion-threshold" />
+
+Move the threshold up in the animation. False positives drop and false negatives rise. Recall can only
+fall. Precision usually rises, though not at every step, since removing one true positive from a small
+flagged set can lower it.
+
+## Combining precision and recall
+
+The **F1 score** is the harmonic mean of precision and recall. Unlike the ordinary average, it is low
+whenever either one is low: precision 1.0 with recall 0.01 averages 0.5 but has F1 of about 0.02.
+
+$F_\beta$ shifts the balance: $F_2$ weighs recall more heavily, $F_{0.5}$ precision. Note what F-scores
+ignore: **true negatives**. That is often what you want with a rare positive class, but it also means
+the score changes if you swap which class you call positive.
+
+Two measures use all four cells:
+
+- **Balanced accuracy**, the average of recall and specificity. A constant prediction scores 0.5.
+- **Matthews correlation coefficient**, a correlation between predicted and actual labels, from −1 to
+  1, with 0 for chance.
+
+For more than two classes, compute per-class scores and average them. **Macro** averaging treats every
+class equally, so rare classes count as much as common ones. **Weighted** averaging weighs by class
+frequency. **Micro** averaging pools the counts; for single-label problems micro precision, recall and
+F1 all equal accuracy. Always look at the full confusion matrix too, to see which classes are confused.
+
+## Choosing the threshold
+
+A classifier produces a score. Turning it into an action is a separate decision.
+
+If the score is a **calibrated probability** $p$, acting on a case that is negative costs $c_{FP}$ and
+ignoring one that is positive costs $c_{FN}$, then acting is cheaper when
+$(1-p)\,c_{FP} < p\,c_{FN}$, that is when
+
+$$
+p > \frac{c_{FP}}{c_{FP} + c_{FN}} .
+$$
+
+If a miss costs forty times a false alarm, act above a probability of about 2.4%. The familiar 0.5 is
+the special case of equal costs.
+
+Other rules fit other constraints:
+
+- **A capacity limit**: reviewers can check 500 cases a day, so flag the 500 highest scores and report
+  precision at 500.
+- **A service requirement**: the highest recall subject to precision of at least 80%.
+- **Utility that varies by case**: a large transaction justifies a lower threshold than a small one.
+
+Whatever the rule, pick the threshold on **validation** data and report its performance on separate
+data. It is a fitted parameter.
+
+## Looking across all thresholds
+
+### The ROC curve
+
+Sweep the threshold from high to low and plot the true positive rate against the false positive rate.
+A random score traces the diagonal; a perfect one goes straight up and then across.
+
+The area under the curve, **ROC-AUC**, has a clean meaning: the probability that a randomly chosen
+positive gets a higher score than a randomly chosen negative. It depends only on the **ordering** of
+scores. Multiply every score by ten, or apply any increasing function, and AUC does not move, which
+also means it cannot tell you whether probabilities are accurate.
+
+### The precision-recall curve
+
+Plot precision against recall over the same sweep. **Average precision** summarizes it: the precision
+at each point, weighted by the gain in recall.
+
+<Animation id="roc-pr-curves" />
+
+The two curves differ in one decisive way. True and false positive rates are each computed **within** an
+actual class, so changing how common positives are leaves the ROC curve alone. Precision mixes the two
+classes, so it falls as positives become rarer. A random score has precision equal to the prevalence at
+every recall, so the baseline of a precision-recall curve is a horizontal line at that height.
+
+### AUC with 1% positives
+
+"Our AUC is 0.95 with 1% positives. Good?" It says positives usually rank above negatives. It does not
+say the flagged list is useful. With 99 negatives per positive, a false positive rate of just 5% means
+about five false alarms for every positive even if recall were perfect. Check precision at the recall
+or capacity you care about. Neither curve is wrong; the precision-recall view simply makes the cost of
+false positives visible. Two models can also swap order between the two summaries, because average
+precision gives more weight to the top of the ranking.
+
+## Judging probabilities
+
+When the number itself is used (expected loss, pricing, combining with other information), score the
+probabilities:
+
+- **Log loss** punishes confident mistakes severely.
+- **Brier score**, the mean squared difference between probability and outcome, is bounded.
+
+Both reward calibration **and** discrimination together, so a lower value does not by itself show
+better calibration. Compare with the score of always predicting the base rate. Calibration itself is
+examined with reliability diagrams, covered in the module on imbalance and calibration.
+
+## Uncertainty and slices
+
+- A test set with 40 positives gives a recall estimate with a standard error of about 7 points at 0.7.
+  Report intervals, for example by bootstrap.
+- Compare two models on the **same** examples.
+- Break results down by segment: region, device, new against returning customers. An excellent overall
+  number can hide a segment where the model fails.
+- Check that offline metrics predict the online outcome you care about.
+
+## An evaluation you can defend
+
+Here is the shape of a report that survives questions. A team builds a model to flag accounts likely to
+be taken over.
+
+1. **The decision.** Flagged accounts get an extra verification step. Support can absorb about 300
+   challenged customers a day.
+2. **The data.** Train on March to August, tune on September, report on October. Labels need 30 days to
+   settle, so November is excluded.
+3. **The prevalence.** Takeovers are 0.2% of accounts in the evaluation month, and the report says so
+   next to every precision figure.
+4. **The headline.** Precision and recall among the top 300 scores per day, with a bootstrap interval,
+   beside the same numbers for the current rule.
+5. **Context.** The precision-recall curve for other capacities, ROC-AUC for comparison with earlier
+   work, and a reliability check if the score is shown to anyone as a probability.
+6. **Slices.** New against established accounts, by country and device. One poorly served segment is
+   named, with what will be done about it.
+7. **Caveats.** Takeovers that nobody reported are counted as negatives, so recall is measured against
+   known cases only.
+
+Each item answers a question a sceptical reader would ask, in the order they would ask it.
+
+The last point deserves attention. Evaluation inherits every flaw of the labels. When the model changes
+which cases are investigated, it also changes which positives are ever discovered, so a small random
+sample of unflagged cases should keep being reviewed.
+
+## Which metric, when
+
+| Situation | Primary measure |
+|---|---|
+| Balanced classes, equal costs | Accuracy |
+| Rare positives, a review queue | Precision at capacity, recall, average precision |
+| Missing a case is very costly | Recall at a minimum precision |
+| Scores rank candidates | ROC-AUC or average precision |
+| Probabilities feed a calculation | Log loss or Brier, plus a calibration check |
+| Money is attached to each outcome | Expected cost or profit at the threshold |
+
+<ModelCompare ids={["logistic-regression", "naive-bayes", "random-forest", "gradient-boosting", "svm"]} />
+
+## The interview angle
+
+*"Precision or recall for fraud?"* Neither by reflex. Ask what a missed fraud costs and what a false
+alarm costs (a blocked customer, a reviewer's time), then fix one at a requirement and maximize the
+other, or minimize expected cost.
+
+*"AUC with 1% positives?"* Explain the ranking meaning, why it is unaffected by prevalence, why
+precision can still be poor, and what you would report instead.
+
+Likely follow-ups:
+
+- *Can accuracy go up while the model gets worse?* Yes, if it predicts the majority class more often.
+- *Does resampling the training data change AUC?* It may change the fitted model, but evaluation must
+  use data at the natural prevalence.
+- *How do you set the threshold after deployment?* Monitor precision and prevalence and re-derive it
+  from current costs.
+
+## Summary
+
+- The confusion matrix underlies precision, recall, specificity and F-scores.
+- Pick the threshold from costs or capacity, on validation data.
+- ROC-AUC measures ranking and ignores prevalence; precision-recall performance depends on it.
+- Log loss and Brier judge probabilities; ranking metrics cannot.
+- Compare with trivial baselines, report uncertainty and look at slices.

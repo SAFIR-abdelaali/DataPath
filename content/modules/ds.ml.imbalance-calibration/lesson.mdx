@@ -1,0 +1,205 @@
+---
+moduleId: ds.ml.imbalance-calibration
+title: Imbalanced Data and Calibration
+readingMinutes: 22
+updatedAt: "2026-11-30"
+---
+
+## One in a thousand
+
+You have a million transactions and a thousand frauds. A first model predicts "legitimate" for nearly
+everything. Someone suggests oversampling the frauds until the classes are even. Recall at the default
+threshold jumps. Everyone is pleased, until finance notices that the model now says typical
+transactions have a 30% chance of being fraud.
+
+Two questions got tangled: **how to learn well** when one class is rare, and **what the model's numbers
+mean**. This module separates them.
+
+## Is imbalance actually a problem?
+
+A rare class causes trouble in some specific ways:
+
+- **Few positive examples.** This is the real difficulty: there is little information about what
+  positives look like. Resampling does not add any.
+- **Misleading metrics.** Accuracy is high for useless models. Fix the metric, not the data.
+- **A poorly placed threshold.** With a rare class, few cases exceed 0.5, so a default threshold flags
+  almost nothing. Move the threshold.
+- **Learners that ignore the minority**, such as shallow trees or mini-batches containing no positives
+  at all. Weighting or sampling can help optimization here.
+
+A model trained with a proper loss such as log loss on the natural mix is trying to estimate the true
+probability, which is small for most cases. Small probabilities are the correct answer, not a bug.
+
+## The tools
+
+### Move the threshold
+
+Keep the model; act at a threshold set by costs or capacity. If a miss costs 100 times a false alarm and
+probabilities are calibrated, act above about 1%. This changes nothing about training.
+
+### Class weights
+
+Weight the loss of each class. A common "balanced" setting makes each class contribute equally in total
+by weighting inversely to its frequency. For many models this has an effect similar to repeating
+minority rows, without enlarging the data.
+
+### Undersampling
+
+Drop majority examples. Training becomes much cheaper, and with hundreds of millions of negatives little
+is lost by keeping a random few percent. With small data, it throws information away. Ensembles that
+train each member on a different balanced subsample recover some of it.
+
+### Oversampling and SMOTE
+
+Random oversampling repeats minority rows, which invites flexible models to memorize them. **SMOTE**
+instead creates synthetic points between a minority example and one of its nearest minority neighbors:
+
+$$
+x_{\text{new}} = x_i + \lambda (x_{zi} - x_i), \quad \lambda \in [0, 1]
+$$
+
+The idea is intuitive in a low-dimensional numeric space where the minority forms connected regions. It
+is questionable when classes overlap (synthetic points land among negatives), with categorical features
+(interpolation is meaningless without variants designed for mixed data), and in high dimensions where
+"neighbors" are far apart.
+
+### What the evidence says
+
+Resampling can change which errors a model makes at a fixed threshold, but often not how well it ranks.
+A study of logistic regression found that undersampling, oversampling and SMOTE all produced poorly
+calibrated models that strongly overestimated minority risk, did not improve ROC-AUC, and that the gains
+in sensitivity and specificity could be obtained by shifting the threshold instead. That result is about
+those models and settings, not a theorem for every learner. The practical rule: **compare any
+resampling against the untouched baseline with its threshold tuned**, on data with the natural mix.
+
+### The one firm rule
+
+Resample **only the training data**, inside each cross-validation fold. Resampling before splitting leaks
+information between the parts and evaluates on a class mix that will never occur.
+
+## What calibration means
+
+A model is **calibrated** if, among cases it scores at 0.3, about 30% turn out positive. Calibration is
+not accuracy. A model that gives everyone the base rate is perfectly calibrated and useless. A model that
+ranks perfectly may be badly calibrated. You want both: **calibration** and **discrimination** (sometimes
+called sharpness).
+
+<Animation id="calibration-reliability" />
+
+### The reliability diagram
+
+Bin cases by predicted probability; for each bin plot the mean prediction against the observed rate.
+
+- Points on the diagonal: calibrated.
+- Below the diagonal: probabilities too high.
+- An S shape, flatter than the diagonal at the ends: the model avoids extreme values (underconfident).
+- Steeper at the ends: predictions too extreme (overconfident).
+
+Show how many cases fall in each bin: a wild point in a bin with eight cases means little. With rare
+events, use bins by quantiles so the low-probability range is visible.
+
+### Numbers
+
+**Expected calibration error** averages the gap across bins, weighted by bin size; it depends on the
+binning and can hide offsetting errors within a bin. The **Brier score** and **log loss** mix
+calibration with discrimination, so a lower value does not by itself show better calibration. Check also
+that the average prediction matches the overall rate, overall and within important segments.
+
+## Which models are calibrated?
+
+Tendencies, to be verified on your data:
+
+- **Logistic regression** is usually reasonably calibrated, because it directly optimizes log loss,
+  provided the model form is adequate and regularization is not extreme.
+- **Naive Bayes** pushes probabilities toward 0 and 1, because it counts correlated evidence repeatedly.
+- **Random forests** tend to pull probabilities away from the extremes: averaging many trees makes it
+  hard to output values near 0 or 1, so the reliability curve is sigmoid-shaped.
+- **Margin classifiers** such as linear SVMs produce scores, not probabilities, with a similar
+  sigmoid-shaped distortion.
+- **Boosted trees and neural networks** vary with training; check them.
+
+<ModelCompare ids={["logistic-regression", "naive-bayes", "random-forest", "svm", "gradient-boosting"]} />
+
+So, "are random forest probabilities calibrated?" Usually not closely, especially near 0 and 1.
+Measure, and recalibrate if the numbers matter.
+
+## Recalibration
+
+Learn a function from the model's score to a probability, using data **not used to fit the model**
+(a separate calibration set, or predictions collected across cross-validation folds).
+
+- **Platt scaling**: a two-parameter sigmoid. Stable with little data, limited in shape.
+- **Isotonic regression**: any non-decreasing step function. Flexible, but needs more data (the
+  scikit-learn guide suggests more than about a thousand samples) and creates ties.
+- **Temperature scaling**: divide a model's logits by one number. Popular for multiclass neural
+  networks, and it never changes the predicted class.
+
+Strictly increasing corrections leave ROC-AUC unchanged. Recalibration fixes the meaning of the
+numbers, not the ability to separate classes.
+
+### Correcting for a changed base rate
+
+If you undersampled negatives, keeping a fraction $\beta$, the model's odds are inflated by $1/\beta$.
+Convert back with
+
+$$
+p = \frac{\beta p_s}{\beta p_s + 1 - p_s}.
+$$
+
+The worked example turns an apparent 50% into about 1%. The same logic applies when prevalence changes
+in production, as long as the way each class looks stays the same. If that assumption fails, refit.
+
+Calibration also **drifts**. Monitor predicted against observed rates over time.
+
+## Why calibration is worth the effort
+
+It is tempting to say that only the ranking matters, since a threshold can be tuned on any score.
+Several situations need the numbers themselves.
+
+- **Expected value.** Whether to review a 40 dollar transaction and a 4,000 dollar one depends on
+  probability times amount. An inflated probability misallocates every decision.
+- **Combining models.** A fraud score and a chargeback cost model can be multiplied only if both speak
+  in real probabilities.
+- **Stable thresholds.** If each retrained model has a different score scale, a fixed threshold changes
+  meaning with every release. Calibration keeps "above 5%" meaning the same thing.
+- **Communication.** People act on "30% risk". If the real rate is 3%, trust disappears quickly.
+- **Capacity planning.** The sum of calibrated probabilities forecasts how many positives to expect in a
+  queue.
+
+Calibration should be assessed on data that resembles current use, because a model calibrated on last
+year's mix can be badly off after a campaign or a policy change. Segment checks matter too: a model can
+be calibrated overall while overestimating one group and underestimating another, with the errors
+cancelling in the pooled diagram. Where fairness or regulation is involved, report calibration for each
+group that decisions affect.
+
+Treat the calibration map as part of the model: version it, test it and retrain it together.
+
+## A recipe for a 1:1000 problem
+
+1. Choose metrics tied to use: precision at review capacity, recall at a precision floor, expected cost,
+   plus log loss for probabilities.
+2. Split by time (and by entity if needed), keeping the natural mix in validation and test.
+3. Train a baseline with a proper loss. Tune the threshold.
+4. If training is too slow, undersample negatives and correct the probabilities.
+5. Try class weights or resampling **as experiments**, judged at the natural mix.
+6. Check calibration; recalibrate on held-out data.
+7. Invest in what actually adds information: more labeled positives and better features.
+8. Consider anomaly detection when positives are nearly absent or constantly changing.
+
+## The interview angle
+
+*"How do you handle 1:1000 fraud data?"* Resist leading with SMOTE. Talk about metrics and thresholds,
+leakage-safe splits, information (positives and features), then weighting or sampling with its effect on
+calibration.
+
+*"Platt or isotonic?"* Sigmoid for small calibration sets or sigmoid-shaped curves; isotonic with plenty
+of data; both fitted on held-out predictions.
+
+## Summary
+
+- The core difficulty of rare classes is scarce information, not the ratio itself.
+- Threshold choice and proper metrics solve many problems without touching the data.
+- Resampling and weights distort probabilities; apply them only to training data and correct afterwards.
+- Calibration means predicted probabilities match observed frequencies; check it with reliability
+  diagrams.
+- Platt scaling and isotonic regression recalibrate on held-out data without improving ranking.

@@ -2160,7 +2160,7 @@
       ],
       "models": [],
       "batch": 2,
-      "status": "planned"
+      "status": "drafted"
     },
     {
       "id": "ds.ml.eval-regression",
@@ -2187,7 +2187,7 @@
       ],
       "models": [],
       "batch": 2,
-      "status": "planned"
+      "status": "drafted"
     },
     {
       "id": "ds.ml.validation-tuning",
@@ -2217,7 +2217,7 @@
       ],
       "models": [],
       "batch": 2,
-      "status": "planned"
+      "status": "drafted"
     },
     {
       "id": "ds.ml.imbalance-calibration",
@@ -2245,7 +2245,7 @@
       ],
       "models": [],
       "batch": 2,
-      "status": "planned"
+      "status": "drafted"
     },
     {
       "id": "ds.ml.feature-engineering",
@@ -6096,37 +6096,37 @@
       "id": "confusion-threshold",
       "moduleId": "ds.ml.eval-classification",
       "engine": "table",
-      "status": "planned"
+      "status": "built"
     },
     {
       "id": "roc-pr-curves",
       "moduleId": "ds.ml.eval-classification",
       "engine": "curve",
-      "status": "planned"
+      "status": "built"
     },
     {
       "id": "residual-metrics",
       "moduleId": "ds.ml.eval-regression",
       "engine": "curve",
-      "status": "planned"
+      "status": "built"
     },
     {
       "id": "kfold-rotation",
       "moduleId": "ds.ml.validation-tuning",
       "engine": "timeline",
-      "status": "planned"
+      "status": "built"
     },
     {
       "id": "timeseries-cv",
       "moduleId": "ds.ml.validation-tuning",
       "engine": "timeline",
-      "status": "planned"
+      "status": "built"
     },
     {
       "id": "calibration-reliability",
       "moduleId": "ds.ml.imbalance-calibration",
       "engine": "curve",
-      "status": "planned"
+      "status": "built"
     },
     {
       "id": "encoding-gallery",

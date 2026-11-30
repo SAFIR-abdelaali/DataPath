@@ -1,0 +1,349 @@
+[
+  {
+    "id": "ds.ml.imbalance-calibration.q01",
+    "moduleId": "ds.ml.imbalance-calibration",
+    "type": "single",
+    "stem": "What does it mean for a model to be **well calibrated**?",
+    "options": [
+      {
+        "id": "a",
+        "text": "It classifies nearly every case correctly",
+        "isCorrect": false,
+        "explanation": "That is accuracy; a calibrated model can be quite uninformative."
+      },
+      {
+        "id": "b",
+        "text": "Its coefficients have small standard errors",
+        "isCorrect": false,
+        "explanation": "Coefficient uncertainty is a different property."
+      },
+      {
+        "id": "c",
+        "text": "It ranks every positive above every negative",
+        "isCorrect": false,
+        "explanation": "Perfect ranking is discrimination, which can coexist with poor calibration."
+      },
+      {
+        "id": "d",
+        "text": "Among cases given probability p, the event happens in about a share p of them",
+        "isCorrect": true,
+        "explanation": "Calibration compares predicted probabilities with observed frequencies."
+      }
+    ],
+    "explanation": "Calibrated means that predicted probabilities match observed rates.",
+    "difficulty": 1,
+    "tags": [
+      "calibration",
+      "definitions"
+    ],
+    "estimatedSeconds": 30,
+    "sourceRefs": [
+      "src.sklearn-docs",
+      "src.imblearn-docs"
+    ]
+  },
+  {
+    "id": "ds.ml.imbalance-calibration.q02",
+    "moduleId": "ds.ml.imbalance-calibration",
+    "type": "single",
+    "stem": "How does **SMOTE** create a new minority example?",
+    "options": [
+      {
+        "id": "a",
+        "text": "By picking a point on the segment between a minority example and one of its nearest minority neighbors",
+        "isCorrect": true,
+        "explanation": "It interpolates between real minority points."
+      },
+      {
+        "id": "b",
+        "text": "By removing majority examples near the boundary",
+        "isCorrect": false,
+        "explanation": "That is a form of undersampling, which creates nothing."
+      },
+      {
+        "id": "c",
+        "text": "By flipping the labels of some majority examples",
+        "isCorrect": false,
+        "explanation": "Relabeling would add false positives to the training data."
+      },
+      {
+        "id": "d",
+        "text": "By copying a randomly chosen minority example exactly",
+        "isCorrect": false,
+        "explanation": "That is random oversampling."
+      }
+    ],
+    "explanation": "New points are random interpolations between neighboring minority cases.",
+    "difficulty": 2,
+    "tags": [
+      "smote",
+      "mechanism"
+    ],
+    "estimatedSeconds": 45,
+    "sourceRefs": [
+      "src.smote-paper",
+      "src.imblearn-docs"
+    ]
+  },
+  {
+    "id": "ds.ml.imbalance-calibration.q03",
+    "moduleId": "ds.ml.imbalance-calibration",
+    "type": "single",
+    "stem": "A pipeline oversamples the minority class on the **whole dataset** and then splits it into training and test sets. Test scores look superb. Why are they untrustworthy?",
+    "options": [
+      {
+        "id": "a",
+        "text": "Oversampling changes the features of the original rows",
+        "isCorrect": false,
+        "explanation": "Original rows are unchanged; the trouble is where the new rows came from."
+      },
+      {
+        "id": "b",
+        "text": "Oversampling always lowers scores, so they should look poor",
+        "isCorrect": false,
+        "explanation": "Leaked duplicates typically raise them."
+      },
+      {
+        "id": "c",
+        "text": "The training set is now too large to evaluate",
+        "isCorrect": false,
+        "explanation": "Size is not the problem."
+      },
+      {
+        "id": "d",
+        "text": "Copies or interpolations of test cases are in training, and the test set no longer has the real class mix",
+        "isCorrect": true,
+        "explanation": "Both problems make the evaluation unlike production."
+      }
+    ],
+    "explanation": "Resample inside the training data only.",
+    "difficulty": 2,
+    "tags": [
+      "leakage",
+      "resampling"
+    ],
+    "estimatedSeconds": 60,
+    "sourceRefs": [
+      "src.sklearn-docs",
+      "src.imblearn-docs"
+    ]
+  },
+  {
+    "id": "ds.ml.imbalance-calibration.q04",
+    "moduleId": "ds.ml.imbalance-calibration",
+    "type": "single",
+    "stem": "A random forest's reliability curve is S-shaped: predictions near 0 and 1 are rare, and observed rates are more extreme than predicted at both ends. Which explanation fits?",
+    "options": [
+      {
+        "id": "a",
+        "text": "An S shape means the model is perfectly calibrated",
+        "isCorrect": false,
+        "explanation": "Calibration would follow the diagonal."
+      },
+      {
+        "id": "b",
+        "text": "Averaging many trees pulls predictions away from 0 and 1",
+        "isCorrect": true,
+        "explanation": "An average is extreme only when nearly all trees agree, so probabilities are compressed toward the middle."
+      },
+      {
+        "id": "c",
+        "text": "The forest must be overfitting every case",
+        "isCorrect": false,
+        "explanation": "The described pattern is underconfidence at the ends, not memorization."
+      },
+      {
+        "id": "d",
+        "text": "Forests multiply correlated evidence and push probabilities to the extremes",
+        "isCorrect": false,
+        "explanation": "That describes naive Bayes, and the distortion goes the other way."
+      }
+    ],
+    "explanation": "Bagged ensembles tend to be underconfident near the extremes; recalibration can correct it.",
+    "difficulty": 3,
+    "tags": [
+      "calibration-models"
+    ],
+    "estimatedSeconds": 90,
+    "sourceRefs": [
+      "src.sklearn-docs"
+    ]
+  },
+  {
+    "id": "ds.ml.imbalance-calibration.q05",
+    "moduleId": "ds.ml.imbalance-calibration",
+    "type": "single",
+    "stem": "A model is trained after keeping 10% of negatives and all positives. It predicts 0.50. What is the corrected probability?",
+    "options": [
+      {
+        "id": "a",
+        "text": "About 0.09",
+        "isCorrect": true,
+        "explanation": "0.1 × 0.5 divided by (0.1 × 0.5 + 0.5) equals 1/11."
+      },
+      {
+        "id": "b",
+        "text": "0.05",
+        "isCorrect": false,
+        "explanation": "Multiplying the probability itself by 0.1 is wrong; the correction applies to the odds."
+      },
+      {
+        "id": "c",
+        "text": "About 0.91",
+        "isCorrect": false,
+        "explanation": "This applies the correction in the wrong direction."
+      },
+      {
+        "id": "d",
+        "text": "0.50",
+        "isCorrect": false,
+        "explanation": "The training data's class mix was changed, so the raw output is inflated."
+      }
+    ],
+    "explanation": "p = βp_s / (βp_s + 1 − p_s).",
+    "difficulty": 3,
+    "tags": [
+      "undersampling",
+      "calculation"
+    ],
+    "estimatedSeconds": 90,
+    "sourceRefs": [
+      "src.imbalance-harm-paper",
+      "src.sklearn-docs"
+    ]
+  },
+  {
+    "id": "ds.ml.imbalance-calibration.q06",
+    "moduleId": "ds.ml.imbalance-calibration",
+    "type": "multi",
+    "stem": "Which statements about **recalibration** are correct? Select all that apply.",
+    "options": [
+      {
+        "id": "a",
+        "text": "Platt scaling can correct any shape of distortion",
+        "isCorrect": false,
+        "explanation": "A two-parameter sigmoid handles only a limited family of shapes."
+      },
+      {
+        "id": "b",
+        "text": "A strictly increasing correction leaves ROC-AUC unchanged",
+        "isCorrect": true,
+        "explanation": "The order of cases is preserved."
+      },
+      {
+        "id": "c",
+        "text": "It should be fitted on predictions for data the model did not train on",
+        "isCorrect": true,
+        "explanation": "Training predictions are unrepresentative of how the model behaves on new cases."
+      },
+      {
+        "id": "d",
+        "text": "It improves the model's ability to separate the classes",
+        "isCorrect": false,
+        "explanation": "A monotone map cannot add information about which case is which."
+      },
+      {
+        "id": "e",
+        "text": "Isotonic regression generally needs more calibration data than a sigmoid fit",
+        "isCorrect": true,
+        "explanation": "It is far more flexible, so it overfits small samples."
+      }
+    ],
+    "explanation": "Recalibration fixes probability meaning, not discrimination.",
+    "difficulty": 4,
+    "tags": [
+      "recalibration"
+    ],
+    "estimatedSeconds": 90,
+    "sourceRefs": [
+      "src.sklearn-docs",
+      "src.imblearn-docs"
+    ]
+  },
+  {
+    "id": "ds.ml.imbalance-calibration.q07",
+    "moduleId": "ds.ml.imbalance-calibration",
+    "type": "single",
+    "stem": "A logistic regression on natural data has good ROC-AUC, but at threshold 0.5 it flags almost nothing in a 0.5% positive problem. A colleague proposes SMOTE. What should you try **first**?",
+    "options": [
+      {
+        "id": "a",
+        "text": "Apply SMOTE until the classes are balanced and keep the 0.5 threshold",
+        "isCorrect": false,
+        "explanation": "This mainly shifts probabilities upward, which a threshold change achieves without distorting them."
+      },
+      {
+        "id": "b",
+        "text": "Replace log loss with accuracy as the training objective",
+        "isCorrect": false,
+        "explanation": "Accuracy is not usable for gradient training and favors the majority class."
+      },
+      {
+        "id": "c",
+        "text": "Remove all but 500 negatives",
+        "isCorrect": false,
+        "explanation": "That discards most information about the majority class for no need."
+      },
+      {
+        "id": "d",
+        "text": "Choose a threshold from costs or capacity on validation data, keeping the model and its probabilities",
+        "isCorrect": true,
+        "explanation": "The ranking is already good; only the decision point is unsuitable."
+      }
+    ],
+    "explanation": "Moving the threshold is the simplest remedy and preserves calibration.",
+    "difficulty": 4,
+    "tags": [
+      "imbalance",
+      "threshold"
+    ],
+    "estimatedSeconds": 120,
+    "sourceRefs": [
+      "src.imbalance-harm-paper",
+      "src.sklearn-docs"
+    ]
+  },
+  {
+    "id": "ds.ml.imbalance-calibration.q08",
+    "moduleId": "ds.ml.imbalance-calibration",
+    "type": "single",
+    "stem": "A defect detector has 40 labeled defects among 400,000 parts. The team debates SMOTE, class weights and a deeper model. Which investment is most likely to matter?",
+    "options": [
+      {
+        "id": "a",
+        "text": "Collecting and labeling more defects and adding informative measurements, while keeping evaluation at the natural mix",
+        "isCorrect": true,
+        "explanation": "Forty examples carry very little information, and no reweighting creates more."
+      },
+      {
+        "id": "b",
+        "text": "Generating a million synthetic defects from the 40",
+        "isCorrect": false,
+        "explanation": "Interpolations repeat what those 40 already say and can invent unrealistic parts."
+      },
+      {
+        "id": "c",
+        "text": "A much deeper network to find subtle patterns",
+        "isCorrect": false,
+        "explanation": "More capacity with 40 positives invites memorization."
+      },
+      {
+        "id": "d",
+        "text": "Reporting accuracy to show the model works",
+        "isCorrect": false,
+        "explanation": "Predicting \"no defect\" for every part would score above 99.9%."
+      }
+    ],
+    "explanation": "Scarce positives are an information problem; acquire information.",
+    "difficulty": 5,
+    "tags": [
+      "judgment",
+      "scarce-positives"
+    ],
+    "estimatedSeconds": 150,
+    "sourceRefs": [
+      "src.imblearn-docs",
+      "src.sklearn-docs"
+    ]
+  }
+]

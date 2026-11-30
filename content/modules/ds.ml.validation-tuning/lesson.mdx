@@ -1,0 +1,195 @@
+---
+moduleId: ds.ml.validation-tuning
+title: Cross-Validation and Hyperparameter Tuning
+readingMinutes: 23
+updatedAt: "2026-11-30"
+---
+
+## One split is one opinion
+
+You hold out 20% of 800 rows and measure 84% accuracy. A colleague re-splits with a different random
+seed and gets 77%. Neither of you made a mistake. A single small validation set is a noisy judge, and
+if you tune hyperparameters against it, you will mostly learn its quirks.
+
+**Cross-validation** asks for several opinions and averages them. **Hyperparameter search** uses those
+opinions to choose settings. Done carelessly, the pair produces confident numbers that do not survive
+contact with new data.
+
+## k-fold cross-validation
+
+Split the data into $k$ folds. For each fold: train on the other $k-1$, score on this one. Average the
+$k$ scores. Every row is used for validation exactly once and for training $k-1$ times.
+
+<Animation id="kfold-rotation" />
+
+How many folds? Five or ten are common.
+
+- **Larger k** trains on more data each time, so the estimate is less pessimistic, but costs more runs.
+- **Smaller k** is cheaper, and each model sees noticeably less data than the final one will.
+- **Leave-one-out** ($k = n$) is nearly unbiased but expensive, and because its training sets are almost
+  identical, its average can be surprisingly variable.
+
+Two points of interpretation. Cross-validation estimates the performance of a **procedure** ("this
+preprocessing plus this algorithm on about this much data"), not of one fitted model. After choosing,
+you refit on all the training data. And the spread of fold scores understates the true uncertainty,
+since the folds share most of their training rows. Repeating cross-validation with different shuffles
+reduces noise from the split but does not create new data.
+
+## Choosing the scheme
+
+The folds are a rehearsal of deployment. Ask what will be new when the model is used.
+
+### Stratified
+
+With a rare class, random folds can contain very different shares of it, sometimes none. **Stratified**
+folds keep class proportions about equal. For regression, a similar effect comes from stratifying on
+bins of the target.
+
+### Grouped
+
+If rows cluster (several visits per patient, many frames per video, repeated orders per customer) and
+the model will meet **new** clusters, keep each group entirely in one fold. Otherwise it can score well
+by recognizing the group. Stratified grouped splitters try to satisfy both goals when possible.
+
+### Time-ordered
+
+For forecasting or any prediction about the future, every validation block must come **after** its
+training data.
+
+<Animation id="timeseries-cv" />
+
+Roll the origin forward: train up to time $t$, predict the next block, move on. An **expanding** window
+uses all history; a **sliding** window of fixed length adapts faster when behavior drifts. Leave a
+**gap** when labels or features arrive late. If a label takes 30 days to be observed, training data from
+the last 30 days before the validation period would not have been available. Match the evaluation
+horizon to the real one: forecasting four weeks ahead is harder than one.
+
+### Combined structure
+
+Customer data over time may need both rules: train on earlier periods **and** hold out some customers.
+Choose according to the question production will ask.
+
+## Keep everything inside the fold
+
+Every step that learns from data belongs **inside** the loop, fitted on the training folds only:
+imputation, scaling, encoding categories, selecting features, resampling classes, fitting a projection.
+Do any of these on all rows first and the validation fold has influenced the model.
+
+The cleanest way is to build a **pipeline** object containing the steps and the model, and to
+cross-validate the pipeline.
+
+## Hyperparameter search
+
+### Grid search
+
+List values for each hyperparameter and try every combination. Simple and exhaustive, but the count
+multiplies: five values for each of four settings is 625 configurations, and each setting still only
+gets five distinct values.
+
+### Random search
+
+Sample each configuration from distributions. Bergstra and Bengio showed that random search usually
+matches or beats grid search with a fraction of the computation, because for a given problem only a few
+hyperparameters matter much, and which ones differs between problems. A grid wastes runs repeating the
+same values of the important settings; random search tries a new value of every setting on every run.
+
+A handy calculation: if a fraction $q$ of the space is good, $n$ random trials find at least one with
+probability $1-(1-q)^n$. Sixty trials give about 95% for the best 5%. It is not a promise about how
+good that region is.
+
+Sample on the **right scale**: learning rates and penalty strengths on a logarithmic scale, integers as
+integers, and conditional settings only where they apply.
+
+### Bayesian optimization
+
+Fit a cheap **surrogate model** of "score as a function of settings" to the trials so far, and choose
+the next trial by balancing **exploitation** (near the best seen) and **exploration** (where the
+surrogate is uncertain). It tends to need fewer trials than random search when each run is expensive.
+It is sequential by nature, adds its own machinery, and can be misled by noisy scores.
+
+### Spending budget wisely
+
+**Successive halving** trains many configurations briefly, keeps the best fraction, and gives the
+survivors more data or more iterations; Hyperband runs this with several starting budgets. It works
+when early performance predicts late performance, and can discard slow starters such as small learning
+rates. **Early stopping** applies the same idea within one run.
+
+## The optimism of the winner
+
+Try 200 configurations and report the best cross-validation score: that number is biased upward. The
+winner is partly good and partly lucky, and the more you try, the luckier it gets. This is the same
+effect as choosing a model on the test set, which is why **tuning on the test set lies**: the test score
+stops estimating performance on new data and starts measuring how hard you searched.
+
+Two honest options:
+
+1. **Holdout**: tune with cross-validation on the training portion, then evaluate the final choice once
+   on an untouched test set.
+2. **Nested cross-validation**: an outer loop splits off test folds; an inner loop does all the tuning
+   within each outer training set. The outer scores estimate the performance of the whole procedure,
+   search included. Different outer folds may select different settings, which is fine, and itself
+   informative. The final model comes from running the search once on all the data.
+
+Nested cross-validation costs many fits, so it matters most when data is small, the search is large or
+the number will be quoted to others.
+
+<ModelCompare ids={["ridge-regression", "knn", "svm", "random-forest", "gradient-boosting"]} />
+
+## Reading the search results
+
+The output of a search is a table, and the table is more informative than its top row.
+
+- **Spread among the leaders.** If the best twenty configurations differ by less than the fold-to-fold
+  variation, the problem is insensitive there. Pick the cheapest or most constrained of them.
+- **Which settings matter.** Plot the score against each hyperparameter. A flat cloud means the setting
+  hardly matters in that range; a clear trend shows where to look next.
+- **Edges.** A winner at the boundary of a range says the range was wrong.
+- **Interactions.** Some settings trade off against each other, such as learning rate and number of
+  boosting rounds. Tune them jointly, or fix one by early stopping.
+- **Cost.** Record training and prediction time next to the score. A tiny gain that triples latency is
+  rarely worth it.
+- **Variance across folds.** A configuration with a slightly lower mean and much steadier folds may be
+  the safer one, particularly when folds are time periods and one of them represents a hard season.
+
+Early stopping needs its own care. The data that decides when to stop is influencing the model, so it
+must come from the training portion of each fold, not from the fold used to report the score. Otherwise
+every fold's estimate is a little optimistic.
+
+Finally, compare the tuned model with the untuned baseline on the held-out data. Tuning often buys much
+less than a new informative feature or cleaner labels, and knowing that helps decide where the next week
+of work should go.
+
+## Practical routine
+
+1. Fix the metric and the splitting scheme **first**, from how the model will be used.
+2. Establish a baseline with default settings.
+3. Random search over wide, log-scaled ranges; check whether winners sit at an edge.
+4. Narrow the ranges or switch to guided search if runs are expensive.
+5. Look at the whole result table: many settings are usually tied.
+6. Refit on all training data and confirm on held-out data once.
+7. Record the seed, folds and search space.
+
+## The interview angle
+
+*"How do you cross-validate a time series?"* Rolling origin with training strictly before validation, a
+horizon matching production, a gap for delayed information, and expanding or sliding windows depending
+on drift.
+
+*"Grid, random or Bayesian?"* Random as the default for several settings; Bayesian when trials are
+expensive; grid for one or two. Explain why random beats grid when importance is uneven.
+
+Likely follow-ups:
+
+- *What is nested CV for?* An estimate of performance that includes the tuning.
+- *Do you ship one of the fold models?* Usually refit on all data; averaging fold models is a separate
+  ensemble choice that should be evaluated.
+- *Your CV score is far above the test score. Why?* Leakage, the wrong splitting scheme, selection from
+  many trials, or a changed distribution.
+
+## Summary
+
+- Cross-validation averages several train and validate splits to stabilize an estimate.
+- Stratify, group or order the folds to mimic deployment.
+- Fit all preprocessing inside the training folds.
+- Random search is a strong default; Bayesian and halving methods save budget.
+- The best searched score is optimistic: use a test set or nested cross-validation to report.
