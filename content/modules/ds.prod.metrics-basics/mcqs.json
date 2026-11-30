@@ -1,0 +1,340 @@
+[
+  {
+    "id": "ds.prod.metrics-basics.q01",
+    "moduleId": "ds.prod.metrics-basics",
+    "type": "single",
+    "stem": "What must a definition of **active user** specify?",
+    "options": [
+      {
+        "id": "a",
+        "text": "The programming language",
+        "isCorrect": false,
+        "explanation": "Not part of the definition."
+      },
+      {
+        "id": "b",
+        "text": "The company's revenue",
+        "isCorrect": false,
+        "explanation": "Separate."
+      },
+      {
+        "id": "c",
+        "text": "Which action counts, over what period and how users are deduplicated",
+        "isCorrect": true,
+        "explanation": "Otherwise the number is ambiguous."
+      },
+      {
+        "id": "d",
+        "text": "Only the colour of the chart",
+        "isCorrect": false,
+        "explanation": "Irrelevant."
+      }
+    ],
+    "explanation": "Action, window, identity.",
+    "difficulty": 1,
+    "tags": [
+      "dau"
+    ],
+    "estimatedSeconds": 40,
+    "sourceRefs": [
+      "src.heart-paper",
+      "src.kohavi-trustworthy"
+    ]
+  },
+  {
+    "id": "ds.prod.metrics-basics.q02",
+    "moduleId": "ds.prod.metrics-basics",
+    "type": "single",
+    "stem": "DAU is 30,000 and MAU 120,000. What is stickiness?",
+    "options": [
+      {
+        "id": "a",
+        "text": "0.30",
+        "isCorrect": false,
+        "explanation": "Not the quotient."
+      },
+      {
+        "id": "b",
+        "text": "90,000",
+        "isCorrect": false,
+        "explanation": "That is a difference."
+      },
+      {
+        "id": "c",
+        "text": "4",
+        "isCorrect": false,
+        "explanation": "The ratio is inverted."
+      },
+      {
+        "id": "d",
+        "text": "0.25",
+        "isCorrect": true,
+        "explanation": "30 / 120."
+      }
+    ],
+    "explanation": "DAU/MAU.",
+    "difficulty": 2,
+    "tags": [
+      "stickiness",
+      "calculation"
+    ],
+    "estimatedSeconds": 60,
+    "sourceRefs": [
+      "src.heart-paper",
+      "src.kohavi-trustworthy"
+    ]
+  },
+  {
+    "id": "ds.prod.metrics-basics.q03",
+    "moduleId": "ds.prod.metrics-basics",
+    "type": "single",
+    "stem": "Steps convert at 50%, 40% and 10%. What share completes all three?",
+    "options": [
+      {
+        "id": "a",
+        "text": "100%",
+        "isCorrect": false,
+        "explanation": "They do not add."
+      },
+      {
+        "id": "b",
+        "text": "10%",
+        "isCorrect": false,
+        "explanation": "Only the last step."
+      },
+      {
+        "id": "c",
+        "text": "33%",
+        "isCorrect": false,
+        "explanation": "Not an average."
+      },
+      {
+        "id": "d",
+        "text": "2%",
+        "isCorrect": true,
+        "explanation": "0.5 × 0.4 × 0.1."
+      }
+    ],
+    "explanation": "Multiply.",
+    "difficulty": 2,
+    "tags": [
+      "funnel",
+      "calculation"
+    ],
+    "estimatedSeconds": 60,
+    "sourceRefs": [
+      "src.heart-paper",
+      "src.kohavi-trustworthy"
+    ]
+  },
+  {
+    "id": "ds.prod.metrics-basics.q04",
+    "moduleId": "ds.prod.metrics-basics",
+    "type": "single",
+    "stem": "Why compare retention by **cohort**?",
+    "options": [
+      {
+        "id": "a",
+        "text": "It increases retention",
+        "isCorrect": false,
+        "explanation": "Measurement does not."
+      },
+      {
+        "id": "b",
+        "text": "Cohorts remove the need for definitions",
+        "isCorrect": false,
+        "explanation": "Definitions still matter."
+      },
+      {
+        "id": "c",
+        "text": "It counts more users",
+        "isCorrect": false,
+        "explanation": "Not the aim."
+      },
+      {
+        "id": "d",
+        "text": "Users who joined at different times are observed for different lengths and may differ",
+        "isCorrect": true,
+        "explanation": "Cohorts compare like with like."
+      }
+    ],
+    "explanation": "Same start, same age.",
+    "difficulty": 3,
+    "tags": [
+      "retention"
+    ],
+    "estimatedSeconds": 75,
+    "sourceRefs": [
+      "src.heart-paper",
+      "src.kohavi-trustworthy"
+    ]
+  },
+  {
+    "id": "ds.prod.metrics-basics.q05",
+    "moduleId": "ds.prod.metrics-basics",
+    "type": "single",
+    "stem": "Which is an **input** metric for a marketplace aiming to grow completed orders?",
+    "options": [
+      {
+        "id": "a",
+        "text": "Cumulative registrations",
+        "isCorrect": false,
+        "explanation": "Always rises and drives little."
+      },
+      {
+        "id": "b",
+        "text": "Share of searches returning an available item",
+        "isCorrect": true,
+        "explanation": "A team can influence it and it plausibly drives orders."
+      },
+      {
+        "id": "c",
+        "text": "Total annual revenue",
+        "isCorrect": false,
+        "explanation": "A distant output."
+      },
+      {
+        "id": "d",
+        "text": "The stock price",
+        "isCorrect": false,
+        "explanation": "Not controllable by the team."
+      }
+    ],
+    "explanation": "A lever.",
+    "difficulty": 2,
+    "tags": [
+      "input"
+    ],
+    "estimatedSeconds": 60,
+    "sourceRefs": [
+      "src.heart-paper",
+      "src.kohavi-trustworthy"
+    ]
+  },
+  {
+    "id": "ds.prod.metrics-basics.q06",
+    "moduleId": "ds.prod.metrics-basics",
+    "type": "multi",
+    "stem": "Which numbers are poor measures of current health?",
+    "options": [
+      {
+        "id": "a",
+        "text": "Weekly retention of new cohorts",
+        "isCorrect": false,
+        "explanation": "Informative."
+      },
+      {
+        "id": "b",
+        "text": "Cumulative downloads",
+        "isCorrect": true,
+        "explanation": "It cannot fall."
+      },
+      {
+        "id": "c",
+        "text": "Conversion rate by step",
+        "isCorrect": false,
+        "explanation": "It shows where people are lost now."
+      },
+      {
+        "id": "d",
+        "text": "Total accounts ever created",
+        "isCorrect": true,
+        "explanation": "Ignores activity."
+      }
+    ],
+    "explanation": "Prefer rates and recency.",
+    "difficulty": 3,
+    "tags": [
+      "vanity"
+    ],
+    "estimatedSeconds": 90,
+    "sourceRefs": [
+      "src.heart-paper",
+      "src.kohavi-trustworthy"
+    ]
+  },
+  {
+    "id": "ds.prod.metrics-basics.q07",
+    "moduleId": "ds.prod.metrics-basics",
+    "type": "single",
+    "stem": "Day-7 retention is 20% and \"active in days 1 to 7\" is 55% for the same cohort. Why differ?",
+    "options": [
+      {
+        "id": "a",
+        "text": "Retention cannot be measured",
+        "isCorrect": false,
+        "explanation": "It was, two ways."
+      },
+      {
+        "id": "b",
+        "text": "One must be wrong",
+        "isCorrect": false,
+        "explanation": "Both can be right."
+      },
+      {
+        "id": "c",
+        "text": "The cohort changed",
+        "isCorrect": false,
+        "explanation": "Same cohort."
+      },
+      {
+        "id": "d",
+        "text": "The first counts activity on one day, the second any day in a window",
+        "isCorrect": true,
+        "explanation": "Different definitions."
+      }
+    ],
+    "explanation": "State the definition.",
+    "difficulty": 3,
+    "tags": [
+      "definitions"
+    ],
+    "estimatedSeconds": 75,
+    "sourceRefs": [
+      "src.heart-paper",
+      "src.kohavi-trustworthy"
+    ]
+  },
+  {
+    "id": "ds.prod.metrics-basics.q08",
+    "moduleId": "ds.prod.metrics-basics",
+    "type": "single",
+    "stem": "DAU rises after adding a daily notification, while sessions per active user and 30-day retention fall. What is the best reading?",
+    "options": [
+      {
+        "id": "a",
+        "text": "Clear success",
+        "isCorrect": false,
+        "explanation": "Other measures deteriorated."
+      },
+      {
+        "id": "b",
+        "text": "Retention is irrelevant",
+        "isCorrect": false,
+        "explanation": "It is central."
+      },
+      {
+        "id": "c",
+        "text": "Clear failure with certainty",
+        "isCorrect": false,
+        "explanation": "More investigation is needed."
+      },
+      {
+        "id": "d",
+        "text": "More users are pulled in briefly but the experience may be worse; check value and long-term retention",
+        "isCorrect": true,
+        "explanation": "The headline alone misleads."
+      }
+    ],
+    "explanation": "Look at the whole picture.",
+    "difficulty": 4,
+    "tags": [
+      "judgment"
+    ],
+    "estimatedSeconds": 90,
+    "sourceRefs": [
+      "src.heart-paper",
+      "src.kohavi-trustworthy"
+    ]
+  }
+]

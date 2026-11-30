@@ -1,0 +1,344 @@
+[
+  {
+    "id": "ds.mlsd.lifecycle.q01",
+    "moduleId": "ds.mlsd.lifecycle",
+    "type": "single",
+    "stem": "To reproduce a model, which must be recorded besides the code?",
+    "options": [
+      {
+        "id": "a",
+        "text": "The accuracy alone",
+        "isCorrect": false,
+        "explanation": "A result, not an ingredient."
+      },
+      {
+        "id": "b",
+        "text": "The author's laptop colour",
+        "isCorrect": false,
+        "explanation": "Irrelevant."
+      },
+      {
+        "id": "c",
+        "text": "Only the file name of the model",
+        "isCorrect": false,
+        "explanation": "It does not recreate it."
+      },
+      {
+        "id": "d",
+        "text": "The data version, configuration, environment and seeds",
+        "isCorrect": true,
+        "explanation": "Each can change the result."
+      }
+    ],
+    "explanation": "Record all inputs.",
+    "difficulty": 1,
+    "tags": [
+      "versioning"
+    ],
+    "estimatedSeconds": 40,
+    "sourceRefs": [
+      "src.google-mlops",
+      "src.mlflow-docs"
+    ]
+  },
+  {
+    "id": "ds.mlsd.lifecycle.q02",
+    "moduleId": "ds.mlsd.lifecycle",
+    "type": "single",
+    "stem": "What problem does a **feature store** mainly address?",
+    "options": [
+      {
+        "id": "a",
+        "text": "Replacing version control",
+        "isCorrect": false,
+        "explanation": "It complements it."
+      },
+      {
+        "id": "b",
+        "text": "Labelling data by hand",
+        "isCorrect": false,
+        "explanation": "Different task."
+      },
+      {
+        "id": "c",
+        "text": "Choosing the loss function",
+        "isCorrect": false,
+        "explanation": "Not its role."
+      },
+      {
+        "id": "d",
+        "text": "Using the same feature definitions for training and prediction",
+        "isCorrect": true,
+        "explanation": "Reduces skew."
+      }
+    ],
+    "explanation": "Consistent features.",
+    "difficulty": 2,
+    "tags": [
+      "feature-store"
+    ],
+    "estimatedSeconds": 60,
+    "sourceRefs": [
+      "src.feast-docs",
+      "src.google-mlops"
+    ]
+  },
+  {
+    "id": "ds.mlsd.lifecycle.q03",
+    "moduleId": "ds.mlsd.lifecycle",
+    "type": "single",
+    "stem": "What does a **model registry** provide?",
+    "options": [
+      {
+        "id": "a",
+        "text": "Automatic labels",
+        "isCorrect": false,
+        "explanation": "Not its function."
+      },
+      {
+        "id": "b",
+        "text": "A faster GPU",
+        "isCorrect": false,
+        "explanation": "Hardware is separate."
+      },
+      {
+        "id": "c",
+        "text": "A database of users",
+        "isCorrect": false,
+        "explanation": "Not its purpose."
+      },
+      {
+        "id": "d",
+        "text": "Versioned models with lineage and stage information",
+        "isCorrect": true,
+        "explanation": "A record of what can be deployed."
+      }
+    ],
+    "explanation": "Catalogue of models.",
+    "difficulty": 2,
+    "tags": [
+      "registry"
+    ],
+    "estimatedSeconds": 60,
+    "sourceRefs": [
+      "src.google-mlops",
+      "src.mlflow-docs"
+    ]
+  },
+  {
+    "id": "ds.mlsd.lifecycle.q04",
+    "moduleId": "ds.mlsd.lifecycle",
+    "type": "single",
+    "stem": "What distinguishes the first level of automation above manual work, as Google describes it?",
+    "options": [
+      {
+        "id": "a",
+        "text": "An automated training pipeline that supports continuous training",
+        "isCorrect": true,
+        "explanation": "Models are retrained by the pipeline."
+      },
+      {
+        "id": "b",
+        "text": "Models are never retrained",
+        "isCorrect": false,
+        "explanation": "The opposite."
+      },
+      {
+        "id": "c",
+        "text": "No monitoring is needed",
+        "isCorrect": false,
+        "explanation": "It still is."
+      },
+      {
+        "id": "d",
+        "text": "Code is not versioned",
+        "isCorrect": false,
+        "explanation": "It is."
+      }
+    ],
+    "explanation": "Automate the training pipeline.",
+    "difficulty": 3,
+    "tags": [
+      "levels"
+    ],
+    "estimatedSeconds": 75,
+    "sourceRefs": [
+      "src.google-mlops"
+    ]
+  },
+  {
+    "id": "ds.mlsd.lifecycle.q05",
+    "moduleId": "ds.mlsd.lifecycle",
+    "type": "multi",
+    "stem": "Which should be tested in a machine learning system beyond code?",
+    "options": [
+      {
+        "id": "a",
+        "text": "Model quality against the current version",
+        "isCorrect": true,
+        "explanation": "Gate releases."
+      },
+      {
+        "id": "b",
+        "text": "The weather",
+        "isCorrect": false,
+        "explanation": "Not a system test."
+      },
+      {
+        "id": "c",
+        "text": "Data schemas and values",
+        "isCorrect": true,
+        "explanation": "Data can break the system."
+      },
+      {
+        "id": "d",
+        "text": "The serving path",
+        "isCorrect": true,
+        "explanation": "Behaviour in production."
+      }
+    ],
+    "explanation": "Data, model, serving.",
+    "difficulty": 3,
+    "tags": [
+      "testing"
+    ],
+    "estimatedSeconds": 90,
+    "sourceRefs": [
+      "src.google-mlops",
+      "src.mlflow-docs"
+    ]
+  },
+  {
+    "id": "ds.mlsd.lifecycle.q06",
+    "moduleId": "ds.mlsd.lifecycle",
+    "type": "single",
+    "stem": "Automation costs 12 days and saves 2 days monthly. Payback time?",
+    "options": [
+      {
+        "id": "a",
+        "text": "2 months",
+        "isCorrect": false,
+        "explanation": "Not the quotient."
+      },
+      {
+        "id": "b",
+        "text": "10 months",
+        "isCorrect": false,
+        "explanation": "This subtracts the saving from the cost."
+      },
+      {
+        "id": "c",
+        "text": "6 months",
+        "isCorrect": true,
+        "explanation": "12 / 2."
+      },
+      {
+        "id": "d",
+        "text": "24 months",
+        "isCorrect": false,
+        "explanation": "Multiplied instead."
+      }
+    ],
+    "explanation": "Cost over saving.",
+    "difficulty": 3,
+    "tags": [
+      "payback",
+      "calculation"
+    ],
+    "estimatedSeconds": 90,
+    "sourceRefs": [
+      "src.google-mlops",
+      "src.mlflow-docs"
+    ]
+  },
+  {
+    "id": "ds.mlsd.lifecycle.q07",
+    "moduleId": "ds.mlsd.lifecycle",
+    "type": "ordering",
+    "stem": "Order a gated retraining run.",
+    "options": [
+      {
+        "id": "a",
+        "text": "Validate the new data",
+        "isCorrect": true,
+        "explanation": "Stop bad inputs early."
+      },
+      {
+        "id": "b",
+        "text": "Compare it with the current model on key segments",
+        "isCorrect": true,
+        "explanation": "Gate."
+      },
+      {
+        "id": "c",
+        "text": "Register and release gradually with monitoring",
+        "isCorrect": true,
+        "explanation": "Deploy safely."
+      },
+      {
+        "id": "d",
+        "text": "Train the candidate",
+        "isCorrect": true,
+        "explanation": "Produce a model."
+      }
+    ],
+    "correctOrder": [
+      "a",
+      "d",
+      "b",
+      "c"
+    ],
+    "explanation": "Validate, train, compare, release.",
+    "difficulty": 2,
+    "tags": [
+      "pipeline"
+    ],
+    "estimatedSeconds": 60,
+    "sourceRefs": [
+      "src.google-mlops",
+      "src.mlflow-docs"
+    ]
+  },
+  {
+    "id": "ds.mlsd.lifecycle.q08",
+    "moduleId": "ds.mlsd.lifecycle",
+    "type": "single",
+    "stem": "A small team has one model updated quarterly. What is a proportionate approach?",
+    "options": [
+      {
+        "id": "a",
+        "text": "Build a full platform first",
+        "isCorrect": false,
+        "explanation": "Out of proportion."
+      },
+      {
+        "id": "b",
+        "text": "Never retrain",
+        "isCorrect": false,
+        "explanation": "Staleness risk."
+      },
+      {
+        "id": "c",
+        "text": "Version data and code, script the training and monitor the model, adding automation only as needs grow",
+        "isCorrect": true,
+        "explanation": "Match effort to need."
+      },
+      {
+        "id": "d",
+        "text": "Keep everything in a personal notebook with no records",
+        "isCorrect": false,
+        "explanation": "Not reproducible."
+      }
+    ],
+    "explanation": "Start with essentials.",
+    "difficulty": 4,
+    "tags": [
+      "judgment"
+    ],
+    "estimatedSeconds": 90,
+    "sourceRefs": [
+      "src.google-mlops",
+      "src.mlflow-docs"
+    ]
+  }
+]

@@ -1,0 +1,174 @@
+---
+moduleId: ds.ml.model-failure-modes
+title: Leakage, Drift and Failure Modes
+readingMinutes: 30
+updatedAt: "2026-11-30"
+---
+
+## The model that was fine yesterday
+
+Software with a bug usually crashes or throws an error. A model with a problem keeps answering, politely and
+confidently, while its answers get worse. Understanding **how** models fail in use is what separates building a model from
+running one.
+
+## Why live differs from the lab
+
+Offline evaluation assumes that new data resemble the data you tested on and that the pipeline feeding the model in
+production matches the one used in development. Both assumptions break routinely. A gap between offline promise and
+online results is one of the most common problems in applied machine learning, and it deserves a systematic search.
+
+## Dataset shift
+
+Write the joint distribution of inputs $x$ and target $y$ two ways:
+
+$$
+p(x,y) = p(y\mid x)\,p(x) = p(x\mid y)\,p(y)
+$$
+
+Which factor changes gives each kind of shift its name.
+
+<Animation id="drift-shift" />
+
+**Covariate shift**: $p(x)$ changes while $p(y\mid x)$ stays. A new marketing campaign brings younger users who behave
+as young users always did. A well specified model may remain accurate, but errors rise in regions that were rare in
+training. Weighting training examples by $p_\text{new}(x)/p_\text{train}(x)$ can help when the two overlap.
+
+**Label shift**: the class mix $p(y)$ changes while the inputs given a class stay. A disease becomes more common during
+an outbreak. Ranking may hold, but probabilities and thresholds need adjustment; the second worked example turns a 0.20
+into 0.49 when the base rate triples.
+
+**Concept drift**: the relationship $p(y\mid x)$ itself changes. Fraudsters adopt new tactics, prices change what a click
+means, a policy alters behaviour. No reweighting fixes this; the model needs recent labelled data and perhaps new
+features.
+
+Changes may be sudden, gradual or seasonal. Seasonal ones recur and can often be modeled.
+
+## Training-serving skew
+
+Sometimes the world is fine and the **plumbing** is not. A feature is computed with different code in training and in the
+live service, uses a different time window, is rounded differently, arrives late or defaults to zero when a source fails.
+The model receives inputs unlike anything it learned from. Prevention is architectural: share feature definitions, log
+the exact inputs used at prediction time and train from those logs where possible. Detection compares the two for the
+same entities.
+
+## Leakage, again
+
+Offline excellence that vanishes online is the signature of leakage: information present in the historical table that did
+not exist at prediction time. Revisit the audit from the bias module before blaming drift.
+
+## Feedback loops
+
+A deployed model changes the data it will later learn from. A recommender sees clicks only on what it showed. A fraud
+system never observes outcomes of blocked transactions. A policing or credit model directs attention, which produces more
+records where it looked. Over time the model can confirm its own assumptions. Keep a small randomized slice where safe,
+record why each outcome was observed and be cautious about training only on data the model itself selected.
+
+## Technical debt
+
+Sculley and colleagues described how machine learning systems accumulate maintenance costs that ordinary software does not.
+Among the risks they name are **entanglement**, where changing one input changes everything; **hidden feedback loops**;
+**undeclared consumers** who rely on a model's output without anyone knowing; unstable **data dependencies**; tangled
+configuration; and changes in the external world. The practical lesson is to keep track of inputs, consumers and
+versions, and to remove features that no longer earn their place.
+
+## Testing and readiness
+
+Breck and colleagues proposed a rubric of tests for production readiness, covering data, model development,
+infrastructure and monitoring. Examples of the kind: validate input schemas and ranges, check that training is
+reproducible, compare a new model with the current one on important segments before release, test the serving path with
+real examples and monitor for staleness.
+
+## What to monitor
+
+Monitoring works in layers, from fast and indirect to slow and direct.
+
+1. **Service health**: errors, latency, traffic.
+2. **Inputs**: missing values, ranges, new categories, distribution distance from a reference.
+3. **Outputs**: score distribution, share of positive decisions, per segment.
+4. **Performance**: accuracy and calibration once labels arrive.
+5. **Outcomes**: the business measure the model exists to move.
+
+A common summary of input movement is the **population stability index**,
+$\sum_b (a_b - e_b)\ln(a_b/e_b)$ over bins; the first worked example obtains 0.17. Rules of thumb for what counts as
+large vary, and a large value does not prove accuracy fell, while some harmful changes barely move any single feature.
+Use drift measures as a prompt to investigate.
+
+## When labels are late
+
+Loan defaults take months. Meanwhile, watch inputs and outputs, use early proxy outcomes known to relate to the final
+one, label a random sample quickly by hand when possible and evaluate each cohort once it matures. Be explicit that
+recent performance is unknown.
+
+## Responding
+
+When something is wrong, **diagnose before retraining**. Check the pipeline, then inputs, then shift, then the metric
+itself. Fix data faults at the source. If the relationship changed, retrain on recent data and validate against both
+recent and older cases. Automatic retraining needs gates: data validation, comparison with the current model, a minimum
+performance on key segments and rollback. A model retrained on corrupted data is worse than a stale one.
+
+## Fallbacks
+
+Decide in advance what happens when the model cannot be trusted: a simpler model, a rule, the previous version or a human.
+Practise switching.
+
+## A worked incident
+
+A delivery time model's error rises one Monday. Service health is normal. The input monitor shows the "distance" feature
+averaging half its usual value. Comparing logged serving features with the training pipeline shows a mapping provider
+change that returned miles instead of kilometres. The team reverts to the previous provider response format, replays the
+affected period to measure impact, adds a range check that would have blocked the release and records the incident.
+Retraining would have hidden the bug and made the next change worse.
+
+## Telling the shifts apart
+
+In practice the symptoms overlap, so a few checks help. Compare the distribution of each input between a reference period
+and now; large movement points toward covariate shift or a pipeline fault. Compare the share of positive outcomes in mature
+data; a change suggests label shift. Then, with fresh labels, ask whether the model's error has changed **for the same kind
+of inputs**: evaluate within narrow slices of the important features. If error within slices is unchanged and only the mix
+of slices moved, the relationship is intact. If error rose within slices, the relationship or the meaning of a feature has
+changed.
+
+Another practical tool is a classifier trained to separate old rows from new ones. If it cannot, the inputs look alike. If it
+separates them easily, its most important features show what moved. A single column that perfectly identifies the new period,
+such as a date or a version number, should be excluded from that diagnostic and from the model.
+
+## The cost of delay
+
+How quickly a problem is found often matters more than how it is fixed. Estimate what an hour or a week of bad predictions
+costs for each system, and let that decide how much to spend on monitoring and how fast alerts must reach a person. A model
+that sets prices needs checks within minutes; one that produces a monthly segmentation can be reviewed at leisure.
+
+## Learning from incidents
+
+After an incident, write a short account without blaming individuals: what happened, how it was noticed, how long it lasted,
+what was affected and which check would have caught it earlier. Then add that check. A library of past incidents is the best
+guide to which tests deserve effort, and it teaches new team members how this particular system fails. Include near misses,
+since they reveal weaknesses before they become costly.
+
+## Organizational causes
+
+Many failures begin outside the model: an upstream team changes a field without knowing who uses it, a vendor alters a feed,
+or a product redesign changes what a click means. Declare the inputs a model depends on, agree on notice for changes with
+their owners and test contracts on data automatically. These agreements prevent more incidents than any clever drift
+statistic.
+
+## Naming an owner
+
+Every monitored signal needs a person or team who receives the alert and has the authority to act. Write down what they should
+do first, how to switch to the fallback and whom to inform. An alert that goes to a shared channel and to nobody in particular
+is routinely ignored. Review ownership whenever people move, because systems outlive the teams that built them, and an
+unowned model is one of the most dependable ways for a silent failure to run for months before anyone notices the damage.
+
+## What an interviewer is listening for
+
+*"Great offline AUC, bad online."* Leakage, skew, shift, metric mismatch, feedback, in an ordered investigation.
+
+*"How do you monitor drift?"* Inputs, outputs and delayed performance, with thresholds, owners and a response plan.
+
+## Summary
+
+- Models fail quietly, so look for failure deliberately.
+- Name the shift: inputs, class mix or relationship.
+- Check pipelines and leakage before blaming the world.
+- Watch for feedback loops and hidden dependencies.
+- Monitor in layers, retrain behind gates and keep a fallback.

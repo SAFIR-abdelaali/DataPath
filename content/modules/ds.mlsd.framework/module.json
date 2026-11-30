@@ -1,0 +1,253 @@
+{
+  "moduleId": "ds.mlsd.framework",
+  "status": "drafted",
+  "definitions": [
+    {
+      "term": "Problem framing",
+      "definition": "Stating the decision, objective, constraints and success measure before design.",
+      "plain": "What are we really solving?",
+      "related": [
+        "requirements"
+      ]
+    },
+    {
+      "term": "Label",
+      "definition": "The outcome the model learns to predict, as observed and defined.",
+      "plain": "The answer used for teaching.",
+      "related": [
+        "target"
+      ]
+    },
+    {
+      "term": "Offline metric",
+      "definition": "A measure computed on historical data.",
+      "plain": "The lab score.",
+      "related": [
+        "AUC"
+      ]
+    },
+    {
+      "term": "Online metric",
+      "definition": "A measure from live behaviour.",
+      "plain": "The real-world score.",
+      "related": [
+        "A/B test"
+      ]
+    },
+    {
+      "term": "Baseline",
+      "definition": "The simplest credible solution used for comparison.",
+      "plain": "The bar.",
+      "related": [
+        "heuristic"
+      ]
+    },
+    {
+      "term": "Candidate generation",
+      "definition": "A first stage that narrows many options to few.",
+      "plain": "Shortlisting.",
+      "related": [
+        "ranking"
+      ]
+    },
+    {
+      "term": "Iteration plan",
+      "definition": "The order in which improvements will be tried and judged.",
+      "plain": "What comes next.",
+      "related": [
+        "roadmap"
+      ]
+    }
+  ],
+  "formulas": [
+    {
+      "name": "Expected cost threshold",
+      "latex": "p^* = \\frac{C_{FP}}{C_{FP} + C_{FN}}",
+      "symbols": [
+        {
+          "symbol": "C_{FP}, C_{FN}",
+          "meaning": "costs of a false positive and a false negative"
+        }
+      ],
+      "intuition": "Act when the predicted probability exceeds this value, if probabilities are calibrated."
+    },
+    {
+      "name": "Review capacity constraint",
+      "latex": "\\text{flagged per day} = n \\times r \\le \\text{capacity}",
+      "symbols": [
+        {
+          "symbol": "n",
+          "meaning": "items per day"
+        },
+        {
+          "symbol": "r",
+          "meaning": "share flagged"
+        }
+      ],
+      "intuition": "The threshold must respect what people can handle."
+    }
+  ],
+  "comparisons": [
+    {
+      "title": "Design stages",
+      "dimensions": [
+        "Key question",
+        "Common mistake"
+      ],
+      "items": [
+        {
+          "name": "Framing",
+          "values": [
+            "What decision and what does success mean?",
+            "Starting from a model"
+          ]
+        },
+        {
+          "name": "Data and labels",
+          "values": [
+            "What can be observed, when and how reliably?",
+            "Assuming clean instant labels"
+          ]
+        },
+        {
+          "name": "Features",
+          "values": [
+            "What is known at prediction time?",
+            "Using information from the future"
+          ]
+        },
+        {
+          "name": "Model",
+          "values": [
+            "What is the simplest adequate method?",
+            "Skipping the baseline"
+          ]
+        },
+        {
+          "name": "Evaluation",
+          "values": [
+            "What offline and online evidence will convince?",
+            "A metric unrelated to the goal"
+          ]
+        },
+        {
+          "name": "Serving and monitoring",
+          "values": [
+            "How does it run and fail?",
+            "No fallback or alerting"
+          ]
+        }
+      ],
+      "verdict": "Spend most time on framing, data and evaluation."
+    },
+    {
+      "title": "Offline and online evaluation",
+      "dimensions": [
+        "Speed",
+        "Fidelity"
+      ],
+      "items": [
+        {
+          "name": "Offline",
+          "values": [
+            "Fast and cheap",
+            "Limited by history and selection"
+          ]
+        },
+        {
+          "name": "Online",
+          "values": [
+            "Slow and costly",
+            "Measures real effect"
+          ]
+        }
+      ],
+      "verdict": "Use offline results to filter and online tests to decide."
+    }
+  ],
+  "workedExamples": [
+    {
+      "title": "A threshold from costs",
+      "problem": "Reviewing a flagged transaction costs 2; a missed fraud costs 98. At what probability should one flag?",
+      "solution": "$2/(2 + 98) = \\mathbf{0.02}$."
+    },
+    {
+      "title": "Fitting capacity",
+      "problem": "500,000 transactions a day and a team that can review 1,000. What share can be flagged?",
+      "solution": "$1{,}000/500{,}000 = \\mathbf{0.2\\%}$. If more than that exceed the cost threshold, review the highest expected loss first or automate part of the action."
+    }
+  ],
+  "pitfalls": [
+    {
+      "title": "Starting with the model",
+      "explanation": "Requirements and labels decide the design.",
+      "interviewerSignal": "Structured thinking."
+    },
+    {
+      "title": "Ignoring label delay and bias",
+      "explanation": "The system learns the wrong thing.",
+      "interviewerSignal": "Data realism."
+    },
+    {
+      "title": "Offline metrics unrelated to the goal",
+      "explanation": "Improvements do not matter.",
+      "interviewerSignal": "Metric alignment."
+    },
+    {
+      "title": "Describing only the happy path",
+      "explanation": "Failures define real systems.",
+      "interviewerSignal": "Operational maturity."
+    }
+  ],
+  "animations": [
+    {
+      "id": "mlsd-canvas",
+      "title": "Seven boxes to fill",
+      "teaches": "A design is built by answering framing, data, model, evaluation and serving questions in order.",
+      "controls": [
+        "Choose a problem",
+        "Button: fill the next box",
+        "Toggle: show risks"
+      ],
+      "frames": [
+        "An empty design canvas.",
+        "The goal and metric are filled first.",
+        "Data and features follow.",
+        "Model, evaluation, serving and monitoring complete it, with risks marked."
+      ],
+      "takeaway": "A good design is a chain of justified choices.",
+      "reducedMotion": "A completed canvas for the chosen problem."
+    }
+  ],
+  "furtherReading": [
+    {
+      "title": "Rules of Machine Learning",
+      "url": "https://developers.google.com/machine-learning/guides/rules-of-ml",
+      "sourceId": "src.google-rules-of-ml"
+    },
+    {
+      "title": "MLOps guide",
+      "url": "https://docs.cloud.google.com/architecture/mlops-continuous-delivery-and-automation-pipelines-in-machine-learning",
+      "sourceId": "src.google-mlops"
+    },
+    {
+      "title": "The ML Test Score",
+      "url": "https://research.google/pubs/the-ml-test-score-a-rubric-for-ml-production-readiness-and-technical-debt-reduction/",
+      "sourceId": "src.ml-test-score"
+    }
+  ],
+  "versionNotes": [],
+  "needsReview": [
+    {
+      "claim": "The design framework and cost threshold",
+      "reason": "Standard practice and decision theory; no page presenting this framework was opened",
+      "raisedAt": "2026-11-30"
+    }
+  ],
+  "sources": [
+    "src.google-rules-of-ml",
+    "src.google-mlops",
+    "src.ml-test-score"
+  ],
+  "lastReviewedAt": "2026-11-30"
+}

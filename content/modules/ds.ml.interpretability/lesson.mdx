@@ -1,0 +1,181 @@
+---
+moduleId: ds.ml.interpretability
+title: Interpretability
+readingMinutes: 30
+updatedAt: "2026-11-30"
+---
+
+## "Why?"
+
+A loan is refused, a patient is flagged, a model's accuracy drops after a release. Each time someone asks why the model
+did what it did. **Interpretability** is the set of ways to answer. The answers serve different people: developers
+debugging, experts checking plausibility, regulators auditing and people affected by a decision. No single method
+serves them all, and every method can mislead when read carelessly.
+
+## Two routes
+
+An **intrinsically interpretable** model can be read directly: a linear model with a handful of meaningful features, a
+short decision tree, a scoring card, an additive model that shows each feature's curve. A **post-hoc** method describes
+a model after training, treating it more or less as a black box.
+
+Prefer the first when decisions must be justified and the accuracy gap is small. An explanation of a simple model is the
+model; an explanation of a complex one is an approximation that can be wrong. Many tabular problems have little gap, so
+try the readable model before assuming you need the opaque one.
+
+## Global and local
+
+**Global** explanations describe overall behaviour: which features matter, and how predictions change with them.
+**Local** explanations account for one prediction. A feature can matter greatly on average and not at all for a given
+case, so choose according to the question.
+
+## Reading simple models honestly
+
+Even coefficients need care. Their size depends on units, so compare standardized ones. With correlated features,
+individual coefficients are unstable and each describes a change **holding the others fixed**, which may never happen.
+A tree's top split can change with a small change in data.
+
+## Feature importance
+
+Tree libraries report **impurity** importance: how much each feature's splits reduced impurity. It is computed on
+training data and favours features with many distinct values, such as identifiers, even when they only help memorize.
+
+**Permutation importance** asks a more useful question: how much does performance on **held-out** data fall when one
+feature's values are shuffled?
+
+$$
+i_j = s - \frac1K\sum_{k=1}^{K}s_{k,j}
+$$
+
+The second worked example finds a drop of 0.06. Repeat the shuffle several times and show the spread. Two cautions: a
+poor model's importances mean little, and **correlated** features share information, so shuffling one leaves the other
+to compensate and both look unimportant. Group correlated features and shuffle them together. Shuffling also creates
+combinations that never occur, which the model must extrapolate to.
+
+## Partial dependence and individual curves
+
+**Partial dependence** shows the average prediction as one feature varies:
+
+$$
+pd_S(x_S) = \frac1n\sum_{i=1}^n f\big(x_S, x_C^{(i)}\big)
+$$
+
+For each value, set the feature to it in every row, predict and average. **Individual conditional expectation** plots
+draw one line per row instead of the average.
+
+<Animation id="pdp-curve" />
+
+Averaging can hide opposite effects: if a feature raises predictions for half the rows and lowers them for the other
+half, the average is flat. Individual curves reveal this. Both assume the varied feature could take any value
+independently of the others; with correlated features, many evaluated points are impossible. Alternatives that average
+over locally plausible values reduce that problem.
+
+## Shapley values
+
+How should one prediction's difference from the average be divided among features? Borrow an idea from cooperative game
+theory: a feature's **Shapley value** is its average marginal contribution over all orders in which features could be
+added. Contributions then **add up** to the difference:
+
+$$
+f(x) = \phi_0 + \sum_j \phi_j
+$$
+
+The first worked example has two features: A contributes 4 or 8 depending on whether B is already known, so its share is
+6.
+
+<Animation id="shap-waterfall" />
+
+Lundberg and Lee's **SHAP** framework showed that several earlier explanation methods are cases of one additive family,
+within which these values are the unique choice with certain desirable properties. Exact computation grows exponentially
+with the number of features; fast algorithms exist for tree models, and sampling approximations for others. The values
+depend on how a "missing" feature is represented, typically by averaging over background data, and different choices
+give different answers when features are correlated. State the baseline. Averaging absolute values across rows gives a
+global importance, and plotting a feature's value against its contribution shows its shape.
+
+## LIME
+
+**LIME**, from Ribeiro and colleagues, explains one prediction by sampling points around it, asking the model for their
+predictions and fitting a simple model, weighted toward nearby points. It works with any model, including on text and
+images. Its results depend on how "nearby" is defined and on random sampling, so they can change between runs. Check
+stability.
+
+## Counterfactual explanations
+
+"If your income had been this much higher, the application would have passed." A **counterfactual** describes the
+smallest change that would alter the decision. It is useful to affected people, provided the suggested change is possible
+and plausible: do not advise someone to become younger. There are usually many such changes, and choosing among them is a
+judgement.
+
+## Explanations are about the model
+
+All of these describe what the **model** uses. They do not show what causes the outcome. A model may rely on a proxy,
+such as a postcode standing in for income or ethnicity. Acting on an explanation as if it were a lever requires causal
+reasoning. Explanations can also be manipulated, and a plausible story can conceal an unfair rule.
+
+## Using explanations well
+
+For **debugging**, look for features that should not matter, such as identifiers or timestamps, which often reveal
+leakage. For **validation**, ask experts whether the shapes make sense and where they do not. For **decisions about
+people**, give specific, accurate reasons they can act on or challenge, check that reasons are consistent for similar
+cases and keep records. Test the explanation itself: remove or change the features it names and see whether predictions
+respond as claimed.
+
+## A worked investigation
+
+A churn model's top feature by impurity importance is a customer identifier fragment. Permutation importance on held-out
+data ranks it near zero: the model memorized it in training. Removing it leaves performance unchanged. Contribution plots
+then show risk rising sharply after the second support contact and, oddly, falling for very long tenure with zero usage.
+Inspection shows dormant accounts that cannot cancel online. The finding leads to a process fix and a corrected label,
+neither of which an accuracy score would have revealed.
+
+## Fairness and limits
+
+Interpretability does not make a model fair, and fairness cannot be read from importances alone: a removed sensitive
+attribute can be reconstructed from others. Measure outcomes by group directly. Some systems should not be deployed if
+nobody can explain or contest their decisions.
+
+## Checking an explanation
+
+Treat every explanation as a claim to be tested. If a method says that a feature drove a prediction upward, change that
+feature within a realistic range and see whether the prediction moves as described. Run the explanation twice with
+different random seeds or background samples and compare. Apply it to a model trained on shuffled labels: if the
+pictures look much the same as for the real model, the method is describing the inputs more than the model. Explain a
+simple model whose true behaviour you know and verify that the method recovers it. These checks take little time and
+protect against presenting an artifact as insight.
+
+Watch for explanations that merely restate the obvious or flatter expectations. A heat map over an image that outlines
+the object looks reassuring even when an edge detector would produce the same picture. A list of reasons that matches a
+domain expert's intuition is welcome and is not proof that the model reasons that way.
+
+## Choosing what to show
+
+Different audiences need different detail. A developer wants distributions of contributions across many cases and the
+interactions between features. A domain expert wants curves showing how risk changes with each important quantity, with
+the data density marked so that sparse regions are not over-read. A person affected by a decision wants a short, truthful
+statement of the main factors, what could change the outcome and how to challenge it. Producing one chart for all three
+usually serves none. Decide who will act on the explanation and what they will do with it, then choose the method.
+
+## Monitoring explanations
+
+Contributions can be tracked over time. If a feature's typical contribution shifts sharply after a release or a change in
+the data, something has moved even if overall accuracy has not yet fallen. Such monitoring complements checks on inputs and
+outputs and often points to the cause faster. Store the explanation method's version and background data with the values,
+since changing either changes the numbers.
+
+Keep these records with the model so that reviewers can repeat the checks.
+
+## What an interviewer is listening for
+
+*"Why did the model reject this loan?"* A local explanation with a stated baseline, checked for stability, translated
+into accurate reasons without implying causation.
+
+*"Gain importance or permutation importance?"* Training splits with a bias toward many-valued features, against held-out
+performance drop with a correlation caveat.
+
+## Summary
+
+- Prefer readable models when they perform nearly as well.
+- Match global or local methods to the question.
+- Permutation importance beats impurity importance for judging use on new data.
+- Partial dependence averages; look at individual curves.
+- Shapley values split a prediction additively under stated choices.
+- Explanations describe models, not causes, and need testing.

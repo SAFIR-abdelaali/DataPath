@@ -1,0 +1,170 @@
+---
+moduleId: ds.mlsd.deploy-monitor
+title: Deployment and Monitoring
+readingMinutes: 28
+updatedAt: "2026-11-30"
+---
+
+## Getting predictions to where decisions happen
+
+A model creates value only when its output reaches a decision in time. **Deployment** is the engineering of that path, and
+**monitoring** is how you know it still works. Both are design choices driven by requirements: how fresh must a prediction
+be, how fast, how many and what happens when it fails.
+
+## Three serving modes
+
+**Batch** inference scores many items on a schedule and stores the results; the application looks them up. It is simple,
+cheap per prediction and easy to check before use. Predictions are as old as the last run, and effort may be wasted on items
+never requested.
+
+**Online** inference computes a prediction when asked, using the current inputs. It handles the unpredictable and the fresh,
+at the price of strict latency, capacity planning and more ways to fail.
+
+**Streaming** inference reacts to events as they flow, updating predictions within seconds, which needs a continuously
+running processing system.
+
+<Animation id="batch-vs-online-serving" />
+
+Choose the least demanding mode that meets the need. Many products combine them: precompute heavy parts in batch, then make a
+light online adjustment with request features.
+
+## Latency
+
+Measure **percentiles**, not averages. A p99 of 400 milliseconds means one request in a hundred is at least that slow, and a
+page that makes many calls feels the tail often. Budget time across feature retrieval, model computation and post-processing,
+and set timeouts with a fallback.
+
+## Capacity
+
+A rough sizing: busy servers equal requests per second times seconds per request; divide by the utilization you are willing to
+run. The first worked example needs ten servers for 200 requests a second at 30 milliseconds and 60% utilization, plus spares
+for failures and peaks. Batching requests raises throughput on parallel hardware and adds waiting time.
+
+## Dependencies
+
+When a prediction needs several services, their availabilities multiply. The second worked example combines three highly
+available components into about 99.3%, roughly five hours of outage a month. Remove unnecessary dependencies, cache what can
+be cached and define behaviour when one is missing: a default, a simpler model or a refusal.
+
+## Packaging
+
+Ship the model with the exact preprocessing it expects, its library versions and a clear input and output schema. Validate
+requests against the schema. Differences between the training and serving environments, even small ones in numeric libraries
+or tokenizers, can change results, so test the packaged model against stored examples with known outputs.
+
+## Rolling out
+
+Several strategies reduce risk, each testing something different.
+
+- **Shadow**: send live requests to the new model without using its output. Check errors, latency and how scores differ.
+- **Canary**: route a small share of real traffic to it, watch guardrails and expand gradually.
+- **A/B test**: randomize users between old and new to measure the effect on outcomes.
+- **Blue-green**: run two complete environments and switch traffic, which makes reversal immediate.
+
+A shadow run says nothing about user behaviour, since nobody saw the output. A canary detects serious harm quickly but is too
+small and brief to measure subtle benefits. Use them in sequence.
+
+## Rollback
+
+Keep the previous model, its features and configuration ready. Automate switching back when serious guardrails break, and
+practise it. Remember that data produced while a bad model ran may contaminate training; mark that period.
+
+## What to monitor
+
+- **Operational**: request rate, errors, latency percentiles, resource use.
+- **Data**: schema violations, missing values, unfamiliar categories, distribution changes.
+- **Predictions**: score distribution, rate of positive decisions, by segment.
+- **Quality**: accuracy and calibration as labels arrive.
+- **Outcomes**: the business measure and guardrails.
+
+Set thresholds from normal variation, give each alert an owner and a first action, and remove alerts nobody acts on.
+
+## Logging
+
+Record for each prediction an identifier, time, model version, input features and output, with attention to privacy and cost.
+This supports debugging, audits, evaluation once labels arrive and unbiased retraining data. Without it, many questions cannot
+be answered afterwards.
+
+## Retraining
+
+**Scheduled** retraining is simple. **Triggered** retraining reacts to drift or falling performance. **Continuous** updating
+suits rapidly changing problems and demands strong safeguards. In all cases validate data, compare with the current model on
+recent and older cases, release gradually and keep versions. Check whether labels are mature: retraining on cohorts whose
+outcomes are incomplete teaches the model that recent cases are good.
+
+## Cost
+
+Compare the cost of serving with the value of the decisions. Cheaper hardware, smaller or distilled models, caching and
+batching often reduce cost greatly with little loss. Measure before and after.
+
+## An incident, walked through
+
+After a release, the share of declined transactions doubles. Operational metrics are normal. Prediction monitoring shows the
+score distribution shifted upward at the moment of the release. The team rolls back first, which restores the old rate within
+minutes, then investigates calmly: a feature was normalized with statistics from the new training run in code, while the serving
+path still used the old ones. A packaged test with stored examples would have caught the mismatch, and is added.
+
+## Precompute or compute: a worked comparison
+
+Suppose a recommender serves two million users, of whom three hundred thousand visit on a given day. Scoring all users nightly computes two
+million results to use three hundred thousand, wasting most of the work, but each lookup then takes a millisecond. Scoring on demand computes
+only what is needed and uses the freshest behaviour, while each visit now waits for the model and the team must provision for the busiest hour
+rather than spreading work through the night. A middle design precomputes for frequent visitors and computes on demand for the rest, or
+precomputes a candidate set nightly and ranks it live. The right choice depends on the share of users who visit, how quickly their interests
+change and what delay the page tolerates. Write the numbers down before arguing for a mode.
+
+## Interpreting monitoring signals
+
+A change in the **input** distribution with stable predictions may be harmless. Stable inputs with a sudden change in **predictions** point to
+the model or its preprocessing, as in the incident below. Stable predictions with falling **accuracy** suggest that the relationship has changed.
+Rising **latency** without more traffic suggests a slow dependency or a resource limit. Keeping the layers on one dashboard, with releases and
+data loads marked on the time axis, lets a reader connect cause and effect in minutes.
+
+## Service objectives
+
+State targets such as "99.9% of requests answered within 200 milliseconds over thirty days" and "feature data no older than ten minutes".
+The allowed shortfall is an **error budget**: while it remains, teams can release freely; when it is spent, reliability work comes first. Model
+quality can have similar targets on mature labels, with an agreed response when they are missed. These targets turn arguments about caution and
+speed into a shared rule.
+
+## Security and privacy
+
+Prediction services receive sensitive inputs and expose behaviour that can be probed. Authenticate callers, limit rates, avoid logging more
+personal data than needed, protect model files and be wary of loading artifacts from untrusted sources, since some formats can run code when
+loaded. Consider whether someone could learn about training data or game the model by querying it repeatedly.
+
+## Testing in production safely
+
+Besides release strategies, replay recorded requests against a new version and compare outputs before any user is involved. Inject faults, such
+as a missing feature or a slow dependency, to verify that fallbacks work. Run these drills regularly so that the first rollback of the year is
+not performed during an emergency by someone who has never done it.
+
+## Keeping the two paths honest
+
+Batch and online paths often compute the same quantity with different code, one in a data warehouse and one inside a service. Their results
+drift apart through rounding, time zones, handling of missing values and late arriving records. Compare them continuously on a sample of
+identical requests and alert when they differ beyond a small tolerance. Where possible, generate both from one definition.
+
+## Handling failure gracefully
+
+Decide in advance what the product shows when no prediction arrives in time. For a recommendation, popular items are a reasonable substitute.
+For a fraud decision, a conservative rule may be safer than approval. For a displayed estimate, showing nothing can be better than showing a
+stale number. Count how often fallbacks are used, because a system that quietly serves its fallback half the time is failing even though no
+error appears on any chart. Make the fallback itself part of testing, so that it is known to work on the day it is needed.
+
+Record each fallback with its reason, so that patterns, such as one dependency failing every evening, become visible and can be fixed.
+
+## What an interviewer is listening for
+
+*"The model degraded after launch."* Mitigate, check pipelines and skew, compare inputs and predictions, evaluate on mature
+labels, then fix and prevent.
+
+*"Batch or real time?"* Freshness, latency, volume, cost and failure handling.
+
+## Summary
+
+- Choose batch, online or streaming by freshness and latency needs.
+- Size capacity and count dependencies.
+- Release through shadow, canary and experiment, with rollback.
+- Monitor operations, data, predictions, quality and outcomes.
+- Retrain behind gates using mature labels.

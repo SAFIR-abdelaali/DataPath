@@ -1,0 +1,252 @@
+{
+  "moduleId": "ds.mlsd.case-systems",
+  "status": "drafted",
+  "definitions": [
+    {
+      "term": "Click-through rate prediction",
+      "definition": "Estimating the probability that a shown item is clicked.",
+      "plain": "Will they click?",
+      "related": [
+        "calibration"
+      ]
+    },
+    {
+      "term": "Calibration",
+      "definition": "Agreement between predicted probabilities and observed frequencies.",
+      "plain": "Stated odds match reality.",
+      "related": [
+        "auctions"
+      ]
+    },
+    {
+      "term": "Online learning",
+      "definition": "Updating a model continuously as new examples arrive.",
+      "plain": "Learn as you go.",
+      "related": [
+        "FTRL"
+      ]
+    },
+    {
+      "term": "Estimated time of arrival",
+      "definition": "A prediction of when something will arrive.",
+      "plain": "How long until it gets here.",
+      "related": [
+        "regression"
+      ]
+    },
+    {
+      "term": "Delayed feedback",
+      "definition": "Labels that arrive long after the prediction.",
+      "plain": "The answer comes late.",
+      "related": [
+        "attribution"
+      ]
+    },
+    {
+      "term": "Platform",
+      "definition": "Shared infrastructure and standards used by many teams to build models.",
+      "plain": "Common roads for many vehicles.",
+      "related": [
+        "feature store"
+      ]
+    },
+    {
+      "term": "Error budget",
+      "definition": "The amount of failure a service is allowed in a period.",
+      "plain": "Permitted unreliability.",
+      "related": [
+        "reliability"
+      ]
+    }
+  ],
+  "formulas": [
+    {
+      "name": "Expected value of an ad slot",
+      "latex": "\\mathrm{eCPM} = 1000 \\times \\mathrm{bid} \\times \\hat p_\\text{click}",
+      "symbols": [
+        {
+          "symbol": "bid",
+          "meaning": "amount paid per click"
+        },
+        {
+          "symbol": "\\hat p",
+          "meaning": "predicted click probability"
+        }
+      ],
+      "intuition": "Ranking by value requires calibrated probabilities."
+    },
+    {
+      "name": "Recalibration after downsampling negatives",
+      "latex": "p = \\frac{p_s}{p_s + (1 - p_s)/w}",
+      "symbols": [
+        {
+          "symbol": "p_s",
+          "meaning": "probability from the model trained on sampled data"
+        },
+        {
+          "symbol": "w",
+          "meaning": "fraction of negatives kept"
+        }
+      ],
+      "intuition": "Undo the shift that sampling introduced."
+    },
+    {
+      "name": "Pinball loss",
+      "latex": "L_q(y, \\hat y) = \\max\\big(q(y - \\hat y), (q - 1)(y - \\hat y)\\big)",
+      "symbols": [
+        {
+          "symbol": "q",
+          "meaning": "target quantile"
+        }
+      ],
+      "intuition": "Penalizes over and under prediction unequally to estimate a quantile."
+    }
+  ],
+  "comparisons": [
+    {
+      "title": "Three large systems",
+      "dimensions": [
+        "Output",
+        "Hard part",
+        "Failure to watch"
+      ],
+      "items": [
+        {
+          "name": "Ad click prediction",
+          "values": [
+            "Calibrated probability",
+            "Scale, freshness and calibration",
+            "Drift in calibration"
+          ]
+        },
+        {
+          "name": "Search ranking",
+          "values": [
+            "Order",
+            "Labels and position bias",
+            "Feedback loops"
+          ]
+        },
+        {
+          "name": "Arrival time",
+          "values": [
+            "Quantiles of duration",
+            "Changing conditions",
+            "Bias by region or hour"
+          ]
+        }
+      ],
+      "verdict": "The same framework applies; the binding constraint differs."
+    },
+    {
+      "title": "Central platform and team-owned pipelines",
+      "dimensions": [
+        "Speed to first model",
+        "Consistency"
+      ],
+      "items": [
+        {
+          "name": "Platform",
+          "values": [
+            "Fast once built",
+            "High"
+          ]
+        },
+        {
+          "name": "Own pipelines",
+          "values": [
+            "Fast at first",
+            "Low, duplicated work"
+          ]
+        }
+      ],
+      "verdict": "Build shared parts when several teams need them and can say what they need."
+    }
+  ],
+  "workedExamples": [
+    {
+      "title": "Ranking ads by value",
+      "problem": "Ad A bids 0.50 with predicted click rate 0.04; B bids 2.00 with rate 0.008. Which ranks higher?",
+      "solution": "eCPM A $= 1000 \\times 0.5 \\times 0.04 = \\mathbf{20}$; B $= 1000 \\times 2 \\times 0.008 = 16$. A ranks higher, if the probabilities are calibrated."
+    },
+    {
+      "title": "Undoing negative sampling",
+      "problem": "Negatives were kept at 10%. The model predicts 0.20. What is the calibrated probability?",
+      "solution": "$0.2/(0.2 + 0.8/0.1) = 0.2/8.2 = \\mathbf{0.024}$."
+    }
+  ],
+  "pitfalls": [
+    {
+      "title": "Ranking by uncalibrated scores",
+      "explanation": "Money and decisions are wrong.",
+      "interviewerSignal": "Calibration awareness."
+    },
+    {
+      "title": "Assuming labels are immediate",
+      "explanation": "Late conversions are counted as negatives.",
+      "interviewerSignal": "Delay handling."
+    },
+    {
+      "title": "Designing without capacity estimates",
+      "explanation": "The design cannot run.",
+      "interviewerSignal": "Quantitative sense."
+    },
+    {
+      "title": "Ignoring who maintains the platform",
+      "explanation": "Shared systems decay.",
+      "interviewerSignal": "Organizational view."
+    }
+  ],
+  "animations": [
+    {
+      "id": "ads-ctr-architecture",
+      "title": "A click prediction system",
+      "teaches": "Requests flow through retrieval, prediction, auction and logging, which feeds training.",
+      "controls": [
+        "Button: send a request",
+        "Slider: request rate",
+        "Toggle: break the logging join"
+      ],
+      "frames": [
+        "A request arrives.",
+        "Candidates are retrieved and scored.",
+        "An auction ranks by value.",
+        "Logs join with clicks and return to training."
+      ],
+      "takeaway": "The training loop is part of the system.",
+      "reducedMotion": "A list of components with latency and failure effects."
+    }
+  ],
+  "furtherReading": [
+    {
+      "title": "McMahan et al.: Ad Click Prediction, a View from the Trenches",
+      "url": "https://research.google/pubs/ad-click-prediction-a-view-from-the-trenches/",
+      "sourceId": "src.ad-click-paper"
+    },
+    {
+      "title": "Covington et al.: YouTube recommendations",
+      "url": "https://research.google/pubs/deep-neural-networks-for-youtube-recommendations/",
+      "sourceId": "src.youtube-recsys-paper"
+    },
+    {
+      "title": "Sculley et al.: Hidden Technical Debt",
+      "url": "https://papers.nips.cc/paper_files/paper/2015/hash/86df7dcfd896fcaf2674f757a2463eba-Abstract.html",
+      "sourceId": "src.ml-tech-debt"
+    }
+  ],
+  "versionNotes": [],
+  "needsReview": [
+    {
+      "claim": "System designs, the recalibration formula and platform advice",
+      "reason": "Only abstracts of the cited papers were read; formulas are standard results",
+      "raisedAt": "2026-11-30"
+    }
+  ],
+  "sources": [
+    "src.ad-click-paper",
+    "src.youtube-recsys-paper",
+    "src.ml-tech-debt",
+    "src.google-mlops"
+  ],
+  "lastReviewedAt": "2026-11-30"
+}

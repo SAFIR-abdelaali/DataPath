@@ -1,0 +1,170 @@
+---
+moduleId: ds.prod.metrics-basics
+title: Product Metrics Basics
+readingMinutes: 28
+updatedAt: "2026-11-30"
+---
+
+## Measuring whether a product works
+
+A team cannot improve what it cannot see. Product metrics turn the question "is this useful to people?" into numbers that
+can be tracked, compared and acted upon. The numbers are only as good as their definitions, and most disagreements about
+data turn out to be disagreements about definitions. This module builds the basic vocabulary and the habits that keep it
+honest.
+
+## Start from value
+
+Ask what a user gets from the product when it works: a delivered meal, a finished lesson, an answered question. A good
+metric counts that value, not mere presence. A **north star** metric is a single measure chosen to reflect it, such as
+weekly completed orders, used to align a team. It is a summary, not a complete description, and needs companions.
+
+## Output and input metrics
+
+**Output** metrics, such as revenue or retention, show results and move slowly, under many influences. **Input** metrics are
+things a team can change that are believed to drive outputs: the share of new users who finish setup, delivery time, search
+success. Teams work on inputs and judge themselves by outputs. The link between them is a hypothesis; check it with
+experiments, because inputs that look obviously helpful sometimes do nothing.
+
+## A framework for user experience
+
+Rodden, Hutchinson and Fu proposed the **HEART** framework, covering happiness, engagement, adoption, retention and task
+success, with a process of moving from goals to signals to metrics. Its value lies in forcing the question of what you are
+trying to achieve before choosing numbers, and in reminding teams that engagement alone is not the experience. Not every
+product needs all five.
+
+## Active users
+
+**Daily**, **weekly** and **monthly active users** count distinct people who did something in the period. Every word needs a
+decision: which action counts, how a person is identified across devices, which time zone ends the day and how automated
+traffic is removed. A definition that counts a background sync as activity produces a large, meaningless number. Write it
+down and change it only deliberately, noting the break in the series.
+
+**Stickiness**, the ratio of daily to monthly actives, indicates how often the monthly audience returns; the second worked
+example's 0.20 means the average monthly user shows up about six days a month. What counts as good depends on the product: a
+messaging service expects daily use, a tax tool does not.
+
+## Funnels
+
+A **funnel** lists the steps toward a goal and the share of users passing each. Overall conversion is the **product** of the
+step conversions, so several modest losses compound.
+
+<Animation id="funnel-flow" />
+
+The first worked example takes 10,000 visitors through three steps to 600 purchases and compares equal five point
+improvements: the one on the weakest step in relative terms helps most. Funnels can mislead if steps need not happen in
+order, if users take days between steps or if the same user is counted many times. Define the entry, the time allowed and
+the unit.
+
+## Retention
+
+**Retention** follows a **cohort**, users who started in the same period, and asks what share remains active later.
+
+<Animation id="retention-curve" />
+
+Plot the share against time since start. Curves typically fall steeply at first and then flatten. The **level of the
+plateau** indicates how many people found lasting value; a curve that keeps falling toward zero means the product is
+refilling a leaking bucket. Comparing cohorts shows whether recent changes help new users. Define activity precisely: on
+exactly day seven, any time on or after day seven, or at least once in the first week give very different figures.
+
+## Churn
+
+For subscriptions, **churn** is the share of customers lost in a period, measured against those at its start. Monthly churn
+compounds: losing 5% a month leaves about 54% after a year. Separate cancellations by choice from failed payments, and
+count revenue churn too, since losing a large account differs from losing a small one.
+
+## Growth accounting
+
+Change in actives can be split into **new** users, **returning** ones who had lapsed, **retained** ones and those **lost**.
+A flat total may hide many arrivals replacing many departures, which calls for a very different response from a calm,
+stable base.
+
+## Money
+
+Revenue per user, average order value, lifetime value and acquisition cost link behaviour to economics. Estimates of
+lifetime value extrapolate retention far ahead and deserve ranges and stated assumptions.
+
+## Traps
+
+Cumulative totals only rise. Averages hide that a few users produce most activity, so look at distributions and segments.
+Ratios can move through either part. Holidays and weekdays create patterns, so compare like periods. Changes in the mix of
+users can move a metric although nobody behaves differently. And a metric tied to rewards will be pushed in ways nobody
+intended, the subject of the next module.
+
+## Choosing a small set
+
+For a given team, name one primary outcome, a few inputs it controls and guardrails such as complaints, latency and revenue.
+Publish definitions, owners and the source of each. Review whether the inputs still predict the outcome.
+
+## A worked example
+
+A language app reports growing daily actives. Cohort analysis shows that day-30 retention has fallen from 18% to 12% while
+sign-ups surged after a marketing campaign. Daily actives rise because new users flood in faster than they leave. The
+stickiness ratio falls. Splitting by channel shows the campaign's users rarely complete a first lesson. The team shifts
+attention from the headline count to activation of new users, with day-30 retention as the outcome.
+
+## Averages, medians and the long tail
+
+Activity in most products is very uneven. A small share of users sends most messages, buys most goods or watches most
+hours. The average then describes nobody: it sits far above the typical user and moves when a handful of heavy users
+change. Report the median and a few percentiles beside the mean, and look at the share of users who did the valuable thing
+at all, which is often the most actionable figure. When a mean moves, check whether the whole distribution shifted or only
+its tail.
+
+The same caution applies to time spent. More minutes can mean delight or confusion. Pair duration with signals of success,
+such as a completed task or a return visit.
+
+## Segments that matter
+
+A single global number can stay flat while important groups move in opposite directions. Decide in advance which cuts you
+will always show: new against established users, platform, country, acquisition channel and plan. New users deserve special
+attention, since their experience predicts the future base and their behaviour responds fastest to changes. Keep the list
+short; twenty segments on every chart invite chance discoveries and hide the important ones.
+
+## Instrumentation
+
+Every metric begins as an event recorded by software. Define each event, its trigger and its fields in a shared document, and
+test it when the product changes. Common faults include events fired twice, events lost when a user closes a page, clocks set
+wrongly on devices and identifiers that change after sign-in, which turns one person into two. Prefer events recorded by the
+server for anything involving money or completion. When a new feature ships, check on the first day that counts match what an
+independent source reports.
+
+## Reading a dashboard
+
+Before reacting to a number, ask four questions. Compared with what: last week, last year, a target or a control group? How
+variable is it normally, so that you know whether this movement is large? Is the data complete for the period shown? And did
+the mix of users change? A chart that includes a comparison line, a typical range and the date of the last data load answers
+three of them without anyone having to ask.
+
+## From metrics to action
+
+A metric earns its place if some decision would differ depending on its value. For each tile on a dashboard, write down what
+the team would do if it rose or fell sharply. If the answer is "nothing", remove it or move it to a reference page. Review
+the set each quarter. Products change, and a measure that captured value at launch may reward the wrong thing once habits and
+features have shifted. Keeping the list short and current is itself part of measuring well.
+
+## Sharing definitions
+
+Two teams that compute "active users" differently will argue about results instead of acting on them. Keep one shared definition
+with its query logic in a central place, and let dashboards read from it. When a legitimate need for a variant appears, give it a
+different name.
+
+Agreement on words comes first, and it saves many arguments about numbers later.
+
+Write it down.
+
+Then keep it current.
+
+## What an interviewer is listening for
+
+*"Define success for a new feature."* State the user value, a primary metric with a precise definition, supporting inputs,
+guardrails, the comparison and the time horizon.
+
+*"Define stickiness and retention."* Give formulas and the choices inside them.
+
+## Summary
+
+- Metrics should reflect user value, with precise definitions.
+- Output metrics judge, input metrics guide.
+- Funnels multiply step conversions.
+- Retention by cohort reveals whether value lasts.
+- Watch for mix, seasonality, cumulative totals and ratios.

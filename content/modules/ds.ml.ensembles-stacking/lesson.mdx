@@ -1,0 +1,171 @@
+---
+moduleId: ds.ml.ensembles-stacking
+title: Ensembles, Stacking and Blending
+readingMinutes: 26
+updatedAt: "2026-11-30"
+---
+
+## Many opinions
+
+Ask one expert and you get one set of blind spots. Ask several who think differently and their mistakes partly cancel.
+Machine learning uses the same idea: an **ensemble** combines several models into one prediction. Random forests and
+gradient boosting are ensembles built from trees; stacking combines models of different kinds. Understanding **why**
+combination helps also tells you when it will not.
+
+## The arithmetic of averaging
+
+Suppose $M$ models each have error variance $\sigma^2$ and their errors have pairwise correlation $\rho$. The variance of
+their average is
+
+$$
+\rho\sigma^2 + \frac{1-\rho}{M}\sigma^2
+$$
+
+The second term shrinks as models are added. The first does not. With identical models, $\rho = 1$, and averaging does
+nothing. With independent errors, $\rho = 0$, the variance falls in proportion to $M$. The first worked example, ten
+models with correlation one half, reaches 2.2 where independent models would reach 0.4. **Diversity**, meaning errors
+that differ, is the whole point, and its absence sets a floor.
+
+## Voting
+
+For classifiers, a **majority vote** or an average of predicted probabilities is the simplest combination. If the voters
+were independent and each right more than half the time, the majority would be more accurate than any one: the second
+worked example gets 78% from three voters at 70%. Real models trained on the same data are far from independent, so
+gains are smaller. Averaging probabilities (**soft** voting) usually beats counting votes when the probabilities are
+reasonably calibrated, since it keeps information about confidence. Combining scores on different scales requires
+calibration or ranking first.
+
+## Bagging and boosting
+
+**Bagging** trains the same kind of model on bootstrap samples and averages. It mainly reduces **variance**, so it helps
+unstable learners such as deep trees. Random forests add random feature selection at each split to lower the correlation
+between trees, directly attacking the floor in the formula.
+
+**Boosting** adds models **sequentially**, each fitted to what the current ensemble gets wrong. It mainly reduces
+**bias** and can push error very low; with too many rounds it overfits, so learning rate, depth and early stopping
+matter. These two families are covered in their own modules; here the point is their different targets.
+
+## Stacking
+
+**Stacking** lets another model learn how to combine. Several **base** models, say a linear model, a boosted tree
+ensemble, a nearest-neighbour model and a network, make predictions. A **final** model takes those predictions as its
+features: $\hat y = g(f_1(x),\dots,f_M(x))$. It can learn that one model is better overall, another better for some
+region, or that their disagreement is itself informative.
+
+## The leakage trap
+
+If the final model is trained on predictions the base models made for rows they **trained on**, it will reward whichever
+overfits most, since that model looks almost perfect in sample. The remedy is **out-of-fold** predictions:
+
+1. split the training data into folds;
+2. for each fold, train every base model on the other folds and predict this one;
+3. collect these predictions, one for every row, and train the final model on them;
+4. retrain the base models on all training data for use at prediction time.
+
+<Animation id="stacking-layers" />
+
+Scikit-learn's stacking estimators follow this pattern. To estimate how good the whole stack is, wrap the entire
+procedure in an outer validation, or keep a final test set untouched. Time ordered data need time ordered folds.
+
+## Blending
+
+**Blending** is a simpler variant: hold out one portion, predict it with base models trained on the rest and fit
+combination weights there. It is easy and avoids intricate bookkeeping but uses less data for both stages. A plain
+average, with no fitting at all, is a strong baseline that often rivals both.
+
+## Keep the combiner simple
+
+The final model has few, highly correlated inputs. A regularized linear or logistic model, often with non-negative
+weights, is usually enough and resists overfitting. A complex combiner tends to learn noise. Including original features
+beside the predictions can help and increases that risk.
+
+## Choosing base models
+
+Pick models that are individually reasonable and **different** in how they err: different algorithms, feature sets or
+training periods. Check the correlation of their errors. A weak but different model can add more than another strong copy
+of what you already have. Tune each member modestly and avoid selecting among hundreds of combinations on the same
+validation data, which overfits the choice itself.
+
+## What it costs
+
+Every base model must be trained, stored, served and monitored. Latency and memory grow, failures multiply and
+explaining a prediction becomes harder. Competition winners stack many models because the last fraction of accuracy wins
+prizes and nobody has to operate the result. In a product, ask what the extra accuracy is worth. A small gain rarely
+justifies several pipelines. A middle path is to **distill** the ensemble into a single model that imitates it, keeping
+much of the benefit.
+
+## A worked decision
+
+For a demand forecast, a boosted model, a smoothing method and a linear model with calendar features are compared.
+Individually their errors are 11.8, 12.6 and 13.1. A plain average scores 10.9. A stacked linear combiner with
+out-of-fold predictions scores 10.8, inside the variation between folds. The team ships the average: nearly the same
+accuracy, no extra training step and easy to explain. Had one member failed, the average of the remaining two would
+still work.
+
+## Diagnostics
+
+Plot base predictions against each other, look at the weights the combiner learns, check performance by segment and by
+time and compare with the single best member. If the stack only beats it on average because of one segment, a simpler
+segmented rule may do as well.
+
+## Ensembles and uncertainty
+
+Disagreement between members is a rough signal of uncertainty: where models agree, predictions tend to be more
+reliable; where they split, inspect or defer. It is not a calibrated probability, since correlated models can agree and
+be wrong together, particularly far from the training data. Averaging usually improves calibration but should still be
+measured.
+
+## A closer look at correlation
+
+Why are models trained on the same data so strongly correlated? Much of the error comes from things none of them can
+fix: noise in the outcome and information that simply is not in the features. All models share that part, so it appears
+in every member and survives averaging. The part that differs comes from how each algorithm generalizes from limited
+data: where it draws boundaries, how it extrapolates, which interactions it finds. Ensembles can only cancel that
+second part.
+
+This explains several observations. Averaging models from the same family with different random seeds helps a little,
+because seeds change only a small part of the behaviour. Mixing a tree ensemble with a linear model or a neural network
+often helps more, since they fail in different places. Training members on different feature sets or time windows adds
+further variety. And once data are plentiful and one strong model is close to the best achievable, ensembles add very
+little, however many members are included.
+
+## Snapshots and seeds for neural networks
+
+Deep networks started from different random weights reach different solutions with similar accuracy, and averaging a few
+of them usually improves accuracy and calibration noticeably. The cost is training and running several networks. Cheaper
+approximations save checkpoints along one training run, or average the **weights** of nearby checkpoints into a single
+model, which costs nothing at prediction time. Another approximation keeps dropout active at prediction and averages
+several passes, which gives a rough sense of uncertainty.
+
+## Feature-weighted and gated combinations
+
+The simplest stack uses the same weights everywhere. If one model is better for new customers and another for old ones,
+let the weights depend on a few features. This adds flexibility and parameters, so it needs more held-out data to fit
+honestly. Mixture of experts networks learn such gating jointly with the experts. In every case, check that the gating
+rule is stable over time before relying on it, since a pattern in which model wins where can be an accident of one
+period.
+
+## Operating an ensemble
+
+If you ship one, version all members together with the combiner, monitor each member's inputs and outputs and define what
+happens when a member is unavailable. Retraining one member changes the predictions the combiner was fitted to, so the
+combiner must be refitted and re-evaluated too.
+
+Record which version of every member produced each prediction, so that a surprising result can be traced back.
+
+## What an interviewer is listening for
+
+*"Why do ensembles work?"* Averaging reduces the part of error that is not shared; correlation limits the gain.
+
+*"How do you stack without leakage?"* Out-of-fold predictions for the combiner, refit bases, evaluate with data the
+whole procedure never saw.
+
+*"Why do competition winners stack, and would you?"* Small gains matter there; in products weigh them against cost.
+
+## Summary
+
+- Combining helps when errors differ; correlation sets a floor.
+- Bagging cuts variance, boosting cuts bias, stacking combines strengths.
+- Train combiners on out-of-fold predictions and keep them simple.
+- A plain average is a strong baseline.
+- Judge gains against latency, maintenance and clarity.

@@ -1,0 +1,168 @@
+---
+moduleId: ds.mlsd.framework
+title: ML System Design
+readingMinutes: 30
+updatedAt: "2026-11-30"
+---
+
+## An open question
+
+"Design a system that detects fraud." The question has no single answer, which is the point. It tests whether you can turn a
+vague need into a coherent plan, make choices and explain what you are giving up. A framework helps you cover the ground and
+spend time where it matters.
+
+## The canvas
+
+1. **Frame** the problem: the decision, users, goals and constraints.
+2. **Data and labels**: what exists, what the target is and how it is observed.
+3. **Features**: what is known at prediction time.
+4. **Model**: a baseline, then something richer if justified.
+5. **Offline evaluation**: metrics, splits and slices.
+6. **Online evaluation**: how the effect will be measured.
+7. **Serving, monitoring and iteration**: how it runs, fails and improves.
+
+<Animation id="mlsd-canvas" />
+
+State assumptions aloud and check them. A good design is a chain of justified choices, with the weakest link identified.
+
+## Framing
+
+Ask what decision the output drives and who takes it. What counts as success, in business and user terms? What are the volumes,
+latency limits, budget and legal constraints? What errors are costly? Is a model needed at all, or would rules suffice? These
+questions change the design more than any algorithm.
+
+Then restate the task precisely, for instance: "at payment time, estimate the probability that a card transaction is
+fraudulent, within 100 milliseconds, to approve, challenge or decline".
+
+## Data and labels
+
+Describe sources and their reliability. Define the **label** carefully: who or what produces it, how long it takes, how often it
+is wrong. Fraud confirmed by chargebacks arrives weeks later. Declined transactions never receive an outcome, so the training
+data are shaped by the current system. Plan exploration or review samples to cover that gap, and account for class imbalance and
+sampling.
+
+## Features
+
+Group them: attributes of the item, of the user or account, history aggregated over windows, context at request time and
+relations between entities. For each, ask whether it is available **at prediction time**, how fresh it is, what it costs to
+compute and whether it may be used ethically. Compute them identically for training and serving.
+
+## Model
+
+Start with a **baseline**: rules or a simple linear model. Google's guidance advises getting the pipeline and measurement right
+with something simple first. Then choose a model suited to the data: boosted trees for tabular features, networks for text or
+images, two-stage retrieval and ranking for large catalogues. Explain the loss and how you handle imbalance, missing values and
+calibration.
+
+## Offline evaluation
+
+Split by **time**, and by entity where records are related. Choose metrics tied to the decision: precision and recall at the
+operating point, cost-weighted error, ranking measures or calibration. Compare with the baseline and report important slices.
+Discuss what offline data cannot show.
+
+## From score to action
+
+A score is not a decision. With calibrated probabilities and costs, act when the probability exceeds
+$C_{FP}/(C_{FP}+C_{FN})$; the first worked example gives 0.02. Capacity matters too: if reviewers can handle 0.2% of
+transactions, as in the second example, rank by expected loss and use automatic actions for the clearest cases. Often there are
+several actions, such as approve, ask for verification or decline, with different costs.
+
+## Online evaluation
+
+Plan an experiment or a staged rollout, with the primary outcome and guardrails such as false declines, customer complaints and
+latency. Say what you would do if offline gains do not appear online.
+
+## Serving
+
+Choose batch, online or streaming according to freshness. Give a latency budget per component, describe the feature pipeline and
+define fallbacks for missing features or an unavailable model. Estimate load and capacity roughly.
+
+## Monitoring and iteration
+
+List what you watch: service health, input distributions, score distribution, mature performance and business outcomes. Describe
+retraining cadence and gates, adversarial behaviour and feedback loops. End with the next three improvements in order of expected
+value.
+
+## Using time well
+
+In an interview, spend a few minutes on framing, then data and labels, then a sketch of features and model, evaluation and
+serving. Ask which part the interviewer wants in depth. Draw the data flow. Avoid disappearing into the details of one model
+while leaving labels and failure undiscussed.
+
+## Trade-offs to voice
+
+Accuracy against latency and cost. Freshness against complexity. Catching more fraud against annoying honest customers.
+Automation against human review. Personalization against privacy. Stating the trade and the evidence that would move your choice
+shows judgment.
+
+## A compact worked design
+
+Fraud at payment: framed as approve, challenge or decline within 100 milliseconds. Labels from chargebacks and reviews, mature
+after sixty days, with a small random sample of borderline approvals reviewed. Features: amount, merchant, device, recent velocity
+and distance from usual behaviour. Baseline rules, then boosted trees with calibrated output; a graph feature for shared devices
+later. Offline: time split, cost-weighted loss, recall at the review capacity, slices by region and new accounts. Online: staged
+rollout watching false declines. Serving: online with cached aggregates, fallback to rules. Monitoring: velocity feature
+freshness, score drift, weekly mature performance.
+
+## Common weaknesses in answers
+
+Naming a model before the goal; assuming clean instant labels; ignoring selection by the current system; picking accuracy for
+rare events; forgetting thresholds and actions; describing no fallback or monitoring; adding complexity without a baseline.
+
+## A second sketch: recommending articles
+
+Apply the same canvas to a news application to see how the answers differ. The decision is which ten articles to show on opening. The goal is
+that readers find something worth reading and return, with guardrails on diversity, accuracy of sources and complaints. Freshness dominates:
+an article is valuable for hours, so item cold start is the normal case, and content features matter more than long interaction histories.
+
+Labels are clicks and reading time, biased by position and headline, so the design logs impressions, corrects for position and treats very short
+reads as weak signals. Features describe the article's text, topic, age and source, the reader's recent interests and the context. A baseline
+shows recent popular articles per topic. The richer design retrieves candidates by topic and embedding similarity, ranks them with a model
+predicting satisfying reads and re-ranks for diversity and recency.
+
+Offline evaluation replays held-out days in order. Online, an experiment measures return visits and reading depth over weeks, with a holdout for
+long effects. Serving must update item features within minutes. Monitoring watches the share of impressions going to new articles, concentration
+on a few sources and sudden spikes that might be manipulation. The biggest risks are feedback toward sensational content and narrowing of what a
+reader sees, so both appear as explicit constraints.
+
+## Estimating scale
+
+Even rough numbers change designs. A million daily readers opening the application five times make about sixty requests a second on average and
+several times that at peak. Ranking two hundred candidates per request means tens of thousands of predictions each second, comfortable for a
+tree model and demanding for a large network without batching. Storing ten impressions per request creates fifty million rows a day, which sets
+retention and training sampling policies.
+
+## Asking for the interviewer's priority
+
+After the outline, ask which area matters most to them and deepen that one with numbers and failure cases. This shows judgment about where the
+difficulty lies and avoids spreading time evenly over parts of very unequal importance.
+
+## Questions worth asking early
+
+A handful of questions usually uncovers the constraint that shapes the design. How is this decided today, and where does that fail? How many
+requests arrive, and how quickly must each be answered? How long until we know whether a decision was right? What happens to a user when the
+system is wrong in each direction? Which data may we legally use? Who will operate this after launch? The answers often remove whole families of
+solutions. A requirement to explain each refusal, or a budget of a few milliseconds on a small device, narrows the model choice far more than
+any benchmark.
+
+## Prioritizing the build
+
+End by saying what comes first. The first release should exercise the whole path, from logging through prediction to measurement, with the
+simplest component in each place. The second improves the weakest link that measurement reveals, which is often data or labels. Later releases
+add model sophistication where evidence shows it pays. This order produces value early, finds integration problems while they are cheap and
+gives each later improvement a baseline to beat. An interviewer hears in it that you have shipped something before, or understand what doing so
+requires.
+
+Finish by restating the goal and the single largest risk to it, which shows that the design still serves the problem you began with and has not drifted into a tour of techniques.
+
+## What an interviewer is listening for
+
+*"Design a fraud detection system."* Walk the canvas, quantify where possible, make trade-offs explicit and prioritize.
+
+## Summary
+
+- Frame the decision and constraints first.
+- Define labels, their delay and their bias.
+- Start with a baseline and available features.
+- Turn scores into actions using costs and capacity.
+- Evaluate offline and online, then plan serving, failure and monitoring.

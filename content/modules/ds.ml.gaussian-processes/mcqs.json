@@ -1,0 +1,339 @@
+[
+  {
+    "id": "ds.ml.gaussian-processes.q01",
+    "moduleId": "ds.ml.gaussian-processes",
+    "type": "single",
+    "stem": "A Gaussian process is a distribution over",
+    "options": [
+      {
+        "id": "a",
+        "text": "class labels",
+        "isCorrect": false,
+        "explanation": "Not directly."
+      },
+      {
+        "id": "b",
+        "text": "functions",
+        "isCorrect": true,
+        "explanation": "Any finite set of its values is jointly Gaussian."
+      },
+      {
+        "id": "c",
+        "text": "single numbers only",
+        "isCorrect": false,
+        "explanation": "It is richer."
+      },
+      {
+        "id": "d",
+        "text": "datasets",
+        "isCorrect": false,
+        "explanation": "Not its definition."
+      }
+    ],
+    "explanation": "Functions.",
+    "difficulty": 1,
+    "tags": [
+      "definition"
+    ],
+    "estimatedSeconds": 40,
+    "sourceRefs": [
+      "src.gpml",
+      "src.sklearn-docs"
+    ]
+  },
+  {
+    "id": "ds.ml.gaussian-processes.q02",
+    "moduleId": "ds.ml.gaussian-processes",
+    "type": "single",
+    "stem": "What does a **short** length scale imply?",
+    "options": [
+      {
+        "id": "a",
+        "text": "The function can change quickly between nearby inputs",
+        "isCorrect": true,
+        "explanation": "Correlation fades fast."
+      },
+      {
+        "id": "b",
+        "text": "The function is nearly constant",
+        "isCorrect": false,
+        "explanation": "A long scale gives that."
+      },
+      {
+        "id": "c",
+        "text": "There is no noise",
+        "isCorrect": false,
+        "explanation": "Noise is separate."
+      },
+      {
+        "id": "d",
+        "text": "The data are periodic",
+        "isCorrect": false,
+        "explanation": "That needs a periodic kernel."
+      }
+    ],
+    "explanation": "Wiggly functions.",
+    "difficulty": 2,
+    "tags": [
+      "length"
+    ],
+    "estimatedSeconds": 60,
+    "sourceRefs": [
+      "src.gpml",
+      "src.sklearn-docs"
+    ]
+  },
+  {
+    "id": "ds.ml.gaussian-processes.q03",
+    "moduleId": "ds.ml.gaussian-processes",
+    "type": "single",
+    "stem": "How does posterior uncertainty behave far from all observations?",
+    "options": [
+      {
+        "id": "a",
+        "text": "It goes to zero",
+        "isCorrect": false,
+        "explanation": "Not far from data."
+      },
+      {
+        "id": "b",
+        "text": "It becomes negative",
+        "isCorrect": false,
+        "explanation": "Impossible."
+      },
+      {
+        "id": "c",
+        "text": "It returns toward the prior uncertainty",
+        "isCorrect": true,
+        "explanation": "The data say little there."
+      },
+      {
+        "id": "d",
+        "text": "It equals the observed values",
+        "isCorrect": false,
+        "explanation": "Not an uncertainty."
+      }
+    ],
+    "explanation": "Prior takes over.",
+    "difficulty": 2,
+    "tags": [
+      "uncertainty"
+    ],
+    "estimatedSeconds": 60,
+    "sourceRefs": [
+      "src.gpml",
+      "src.sklearn-docs"
+    ]
+  },
+  {
+    "id": "ds.ml.gaussian-processes.q04",
+    "moduleId": "ds.ml.gaussian-processes",
+    "type": "single",
+    "stem": "What limits exact Gaussian processes on large datasets?",
+    "options": [
+      {
+        "id": "a",
+        "text": "Inverting or factorizing an n by n matrix, costing roughly n cubed",
+        "isCorrect": true,
+        "explanation": "Approximations are needed."
+      },
+      {
+        "id": "b",
+        "text": "They require images",
+        "isCorrect": false,
+        "explanation": "No."
+      },
+      {
+        "id": "c",
+        "text": "They cannot use numbers",
+        "isCorrect": false,
+        "explanation": "They do."
+      },
+      {
+        "id": "d",
+        "text": "They have no hyperparameters",
+        "isCorrect": false,
+        "explanation": "They have kernel settings to choose."
+      }
+    ],
+    "explanation": "Cubic cost.",
+    "difficulty": 3,
+    "tags": [
+      "cost"
+    ],
+    "estimatedSeconds": 90,
+    "sourceRefs": [
+      "src.gpml",
+      "src.sklearn-docs"
+    ]
+  },
+  {
+    "id": "ds.ml.gaussian-processes.q05",
+    "moduleId": "ds.ml.gaussian-processes",
+    "type": "single",
+    "stem": "With κ = 1, candidate A has mean 5 and sd 0.5, B mean 4 and sd 2. Which does the upper confidence bound pick?",
+    "options": [
+      {
+        "id": "a",
+        "text": "Either, they tie",
+        "isCorrect": false,
+        "explanation": "They do not."
+      },
+      {
+        "id": "b",
+        "text": "B, with 6",
+        "isCorrect": true,
+        "explanation": "4 + 2 beats 5.5."
+      },
+      {
+        "id": "c",
+        "text": "Neither",
+        "isCorrect": false,
+        "explanation": "One must be picked."
+      },
+      {
+        "id": "d",
+        "text": "A, with 5.5",
+        "isCorrect": false,
+        "explanation": "Lower than B's 6."
+      }
+    ],
+    "explanation": "μ + κσ.",
+    "difficulty": 3,
+    "tags": [
+      "ucb",
+      "calculation"
+    ],
+    "estimatedSeconds": 90,
+    "sourceRefs": [
+      "src.gpml",
+      "src.sklearn-docs"
+    ]
+  },
+  {
+    "id": "ds.ml.gaussian-processes.q06",
+    "moduleId": "ds.ml.gaussian-processes",
+    "type": "single",
+    "stem": "Why is Bayesian optimization suited to **hyperparameter tuning**?",
+    "options": [
+      {
+        "id": "a",
+        "text": "It needs millions of evaluations",
+        "isCorrect": false,
+        "explanation": "The opposite."
+      },
+      {
+        "id": "b",
+        "text": "It computes gradients of the validation score",
+        "isCorrect": false,
+        "explanation": "It does not need them."
+      },
+      {
+        "id": "c",
+        "text": "Each evaluation is expensive, and a surrogate with uncertainty chooses informative trials",
+        "isCorrect": true,
+        "explanation": "Fewer runs needed."
+      },
+      {
+        "id": "d",
+        "text": "It removes the need for validation",
+        "isCorrect": false,
+        "explanation": "Validation supplies the values."
+      }
+    ],
+    "explanation": "Sample efficient search.",
+    "difficulty": 3,
+    "tags": [
+      "bo"
+    ],
+    "estimatedSeconds": 75,
+    "sourceRefs": [
+      "src.gpml",
+      "src.sklearn-docs"
+    ]
+  },
+  {
+    "id": "ds.ml.gaussian-processes.q07",
+    "moduleId": "ds.ml.gaussian-processes",
+    "type": "single",
+    "stem": "How are kernel settings commonly chosen?",
+    "options": [
+      {
+        "id": "a",
+        "text": "By the largest length scale possible",
+        "isCorrect": false,
+        "explanation": "Not automatic."
+      },
+      {
+        "id": "b",
+        "text": "From the test labels",
+        "isCorrect": false,
+        "explanation": "Leakage."
+      },
+      {
+        "id": "c",
+        "text": "By maximizing the marginal likelihood of the observed data",
+        "isCorrect": true,
+        "explanation": "It balances fit and complexity."
+      },
+      {
+        "id": "d",
+        "text": "At random each time",
+        "isCorrect": false,
+        "explanation": "Poor practice."
+      }
+    ],
+    "explanation": "Marginal likelihood.",
+    "difficulty": 3,
+    "tags": [
+      "marginal"
+    ],
+    "estimatedSeconds": 75,
+    "sourceRefs": [
+      "src.gpml",
+      "src.sklearn-docs"
+    ]
+  },
+  {
+    "id": "ds.ml.gaussian-processes.q08",
+    "moduleId": "ds.ml.gaussian-processes",
+    "type": "single",
+    "stem": "Data show a yearly cycle on top of a slow trend. How can this be expressed?",
+    "options": [
+      {
+        "id": "a",
+        "text": "By using only noise",
+        "isCorrect": false,
+        "explanation": "It models nothing."
+      },
+      {
+        "id": "b",
+        "text": "By combining a periodic kernel with a smooth or linear one",
+        "isCorrect": true,
+        "explanation": "Kernels compose."
+      },
+      {
+        "id": "c",
+        "text": "It cannot be expressed",
+        "isCorrect": false,
+        "explanation": "It can."
+      },
+      {
+        "id": "d",
+        "text": "By removing the kernel",
+        "isCorrect": false,
+        "explanation": "Then there is no model."
+      }
+    ],
+    "explanation": "Compose kernels.",
+    "difficulty": 4,
+    "tags": [
+      "kernel"
+    ],
+    "estimatedSeconds": 90,
+    "sourceRefs": [
+      "src.gpml",
+      "src.sklearn-docs"
+    ]
+  }
+]

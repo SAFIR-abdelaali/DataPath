@@ -1,0 +1,283 @@
+{
+  "moduleId": "ds.ml.probabilistic-models",
+  "status": "drafted",
+  "definitions": [
+    {
+      "term": "Latent variable",
+      "definition": "An unobserved quantity that explains structure in observed data.",
+      "plain": "A hidden label or state.",
+      "related": [
+        "mixture"
+      ]
+    },
+    {
+      "term": "Expectation-maximization",
+      "definition": "An iterative method that alternates estimating hidden variables given parameters and updating parameters given those estimates.",
+      "plain": "Guess the hidden part, refit, repeat.",
+      "related": [
+        "EM"
+      ]
+    },
+    {
+      "term": "Responsibility",
+      "definition": "The probability that a component generated a given point.",
+      "plain": "How much each cluster claims a point.",
+      "related": [
+        "soft assignment"
+      ]
+    },
+    {
+      "term": "Gaussian mixture",
+      "definition": "A model of data as drawn from one of several Gaussians chosen at random.",
+      "plain": "Overlapping bell-shaped clusters.",
+      "related": [
+        "GMM"
+      ]
+    },
+    {
+      "term": "Hidden Markov model",
+      "definition": "A model with an unobserved state that evolves as a Markov chain and emits observations.",
+      "plain": "A hidden story producing visible signs.",
+      "related": [
+        "HMM"
+      ]
+    },
+    {
+      "term": "Transition probability",
+      "definition": "The chance of moving from one hidden state to another.",
+      "plain": "How the story changes.",
+      "related": [
+        "matrix"
+      ]
+    },
+    {
+      "term": "Emission probability",
+      "definition": "The chance of an observation given the hidden state.",
+      "plain": "What each state tends to show.",
+      "related": [
+        "likelihood"
+      ]
+    },
+    {
+      "term": "Viterbi algorithm",
+      "definition": "A dynamic programming method that finds the most probable sequence of hidden states.",
+      "plain": "The best story overall.",
+      "related": [
+        "decoding"
+      ]
+    }
+  ],
+  "formulas": [
+    {
+      "name": "Mixture density",
+      "latex": "p(x) = \\sum_{k=1}^{K} \\pi_k\\, \\mathcal{N}(x \\mid \\mu_k, \\Sigma_k)",
+      "symbols": [
+        {
+          "symbol": "\\pi_k",
+          "meaning": "mixing weights summing to one"
+        },
+        {
+          "symbol": "\\mu_k, \\Sigma_k",
+          "meaning": "component mean and covariance"
+        }
+      ],
+      "intuition": "A weighted sum of components."
+    },
+    {
+      "name": "E step",
+      "latex": "r_{ik} = \\frac{\\pi_k \\mathcal{N}(x_i \\mid \\mu_k, \\Sigma_k)}{\\sum_j \\pi_j \\mathcal{N}(x_i \\mid \\mu_j, \\Sigma_j)}",
+      "symbols": [
+        {
+          "symbol": "r_{ik}",
+          "meaning": "responsibility of component k for point i"
+        }
+      ],
+      "intuition": "Bayes' rule for the hidden component."
+    },
+    {
+      "name": "M step for the mean",
+      "latex": "\\mu_k = \\frac{\\sum_i r_{ik} x_i}{\\sum_i r_{ik}}",
+      "symbols": [
+        {
+          "symbol": "x_i",
+          "meaning": "data points"
+        }
+      ],
+      "intuition": "A weighted average using the responsibilities."
+    },
+    {
+      "name": "Forward recursion",
+      "latex": "\\alpha_t(j) = \\Big(\\sum_i \\alpha_{t-1}(i)\\, a_{ij}\\Big)\\, b_j(o_t)",
+      "symbols": [
+        {
+          "symbol": "a_{ij}",
+          "meaning": "transition probability"
+        },
+        {
+          "symbol": "b_j(o_t)",
+          "meaning": "probability of the observation in state j"
+        }
+      ],
+      "intuition": "Sum over all ways to arrive, then account for what was seen."
+    }
+  ],
+  "comparisons": [
+    {
+      "title": "k-means and Gaussian mixtures",
+      "dimensions": [
+        "Assignment",
+        "Cluster shape"
+      ],
+      "items": [
+        {
+          "name": "k-means",
+          "values": [
+            "Hard",
+            "Round, similar size"
+          ]
+        },
+        {
+          "name": "Gaussian mixture",
+          "values": [
+            "Soft probabilities",
+            "Ellipses of differing shape and weight"
+          ]
+        }
+      ],
+      "verdict": "k-means is a limiting case with equal round components and hard choices."
+    },
+    {
+      "title": "Mixture and hidden Markov model",
+      "dimensions": [
+        "Hidden variable",
+        "Order"
+      ],
+      "items": [
+        {
+          "name": "Mixture",
+          "values": [
+            "One component per point, independently",
+            "Ignored"
+          ]
+        },
+        {
+          "name": "Hidden Markov model",
+          "values": [
+            "A state sequence with memory of one step",
+            "Central"
+          ]
+        }
+      ],
+      "verdict": "Use an HMM when neighbouring observations share hidden structure."
+    }
+  ],
+  "workedExamples": [
+    {
+      "title": "A responsibility",
+      "problem": "Two equal-weight components give a point densities 0.20 and 0.05. What are the responsibilities?",
+      "solution": "$0.20/0.25 = \\mathbf{0.8}$ and $0.05/0.25 = \\mathbf{0.2}$."
+    },
+    {
+      "title": "A weighted mean",
+      "problem": "Points 1, 2 and 6 have responsibilities 0.9, 0.8 and 0.1 for a component. What is its new mean?",
+      "solution": "$(0.9 + 1.6 + 0.6)/1.8 = 3.1/1.8 = \\mathbf{1.72}$."
+    },
+    {
+      "title": "One forward step",
+      "problem": "States Rain and Sun start at 0.5 each. From Rain stay with 0.7; from Sun stay with 0.8. An umbrella is seen with probability 0.9 in Rain and 0.2 in Sun. After one transition and an umbrella, what is the probability of Rain?",
+      "solution": "Predicted Rain $= 0.5 \\times 0.7 + 0.5 \\times 0.2 = 0.45$; Sun $= 0.55$. Weighted: $0.45 \\times 0.9 = 0.405$ and $0.55 \\times 0.2 = 0.11$. Rain $= 0.405/0.515 = \\mathbf{0.79}$."
+    }
+  ],
+  "pitfalls": [
+    {
+      "title": "Trusting one initialization",
+      "explanation": "EM finds local optima.",
+      "interviewerSignal": "Restarts."
+    },
+    {
+      "title": "Letting a component collapse on a point",
+      "explanation": "The likelihood grows without bound.",
+      "interviewerSignal": "Regularization awareness."
+    },
+    {
+      "title": "Choosing components by likelihood alone",
+      "explanation": "It always improves with more.",
+      "interviewerSignal": "Uses a penalized criterion."
+    },
+    {
+      "title": "Reading hidden states as real categories",
+      "explanation": "They are model constructs needing validation.",
+      "interviewerSignal": "Caution."
+    }
+  ],
+  "animations": [
+    {
+      "id": "em-gmm-fit",
+      "title": "Guess, update, repeat",
+      "teaches": "EM alternates soft assignment and parameter updates, raising the likelihood.",
+      "controls": [
+        "Button: E step",
+        "Button: M step",
+        "Slider: number of components",
+        "Button: new start"
+      ],
+      "frames": [
+        "Points with initial components.",
+        "Each point is shaded by responsibility.",
+        "Components move to the weighted centers.",
+        "The likelihood rises until it levels off."
+      ],
+      "takeaway": "Soft assignments and updates improve each other.",
+      "reducedMotion": "A table of parameters over iterations."
+    },
+    {
+      "id": "hmm-states",
+      "title": "Hidden weather",
+      "teaches": "Observations reveal a hidden state sequence through transition and emission probabilities.",
+      "controls": [
+        "Slider: stay probability",
+        "Slider: how informative the signs are",
+        "Button: next observation"
+      ],
+      "frames": [
+        "A chain of hidden states with observations below.",
+        "Each observation updates the state probabilities.",
+        "Sticky transitions smooth the estimate.",
+        "The most likely path is highlighted."
+      ],
+      "takeaway": "Memory and evidence combine.",
+      "reducedMotion": "A table of state probabilities over time."
+    }
+  ],
+  "furtherReading": [
+    {
+      "title": "scikit-learn: Gaussian mixture models",
+      "url": "https://scikit-learn.org/stable/user_guide.html",
+      "sourceId": "src.sklearn-docs"
+    },
+    {
+      "title": "The Elements of Statistical Learning: the EM algorithm",
+      "url": "https://hastie.su.domains/ElemStatLearn/",
+      "sourceId": "src.esl"
+    },
+    {
+      "title": "An Introduction to Statistical Learning",
+      "url": "https://www.statlearning.com/",
+      "sourceId": "src.islp"
+    }
+  ],
+  "versionNotes": [],
+  "needsReview": [
+    {
+      "claim": "The EM and hidden Markov equations",
+      "reason": "Standard results; only the library mixture page was opened",
+      "raisedAt": "2026-11-30"
+    }
+  ],
+  "sources": [
+    "src.sklearn-docs",
+    "src.esl",
+    "src.islp"
+  ],
+  "lastReviewedAt": "2026-11-30"
+}

@@ -1,0 +1,346 @@
+[
+  {
+    "id": "ds.prod.root-cause.q01",
+    "moduleId": "ds.prod.root-cause",
+    "type": "ordering",
+    "stem": "Order a sensible start to investigating a sudden metric drop.",
+    "options": [
+      {
+        "id": "a",
+        "text": "Decompose and segment to localize it",
+        "isCorrect": true,
+        "explanation": "Find where."
+      },
+      {
+        "id": "b",
+        "text": "Confirm the definition and check the data pipeline",
+        "isCorrect": true,
+        "explanation": "Rule out measurement faults."
+      },
+      {
+        "id": "c",
+        "text": "Form and test explanations",
+        "isCorrect": true,
+        "explanation": "Find why."
+      },
+      {
+        "id": "d",
+        "text": "Compare with seasonal and calendar baselines",
+        "isCorrect": true,
+        "explanation": "Is it unusual?"
+      }
+    ],
+    "correctOrder": [
+      "b",
+      "d",
+      "a",
+      "c"
+    ],
+    "explanation": "Data, baseline, location, cause.",
+    "difficulty": 2,
+    "tags": [
+      "order"
+    ],
+    "estimatedSeconds": 60,
+    "sourceRefs": [
+      "src.kohavi-trustworthy",
+      "src.ms-srm-article"
+    ]
+  },
+  {
+    "id": "ds.prod.root-cause.q02",
+    "moduleId": "ds.prod.root-cause",
+    "type": "single",
+    "stem": "A drop appears only in one app version at the moment of its release. What is the first suspicion?",
+    "options": [
+      {
+        "id": "a",
+        "text": "A logging or product defect in that version",
+        "isCorrect": true,
+        "explanation": "Timing and scope point to it."
+      },
+      {
+        "id": "b",
+        "text": "A global economic change",
+        "isCorrect": false,
+        "explanation": "It would affect all versions."
+      },
+      {
+        "id": "c",
+        "text": "Random noise across all users",
+        "isCorrect": false,
+        "explanation": "It is localized."
+      },
+      {
+        "id": "d",
+        "text": "Seasonality",
+        "isCorrect": false,
+        "explanation": "Not version specific."
+      }
+    ],
+    "explanation": "Look at the release.",
+    "difficulty": 2,
+    "tags": [
+      "data"
+    ],
+    "estimatedSeconds": 60,
+    "sourceRefs": [
+      "src.kohavi-trustworthy",
+      "src.ms-srm-article"
+    ]
+  },
+  {
+    "id": "ds.prod.root-cause.q03",
+    "moduleId": "ds.prod.root-cause",
+    "type": "single",
+    "stem": "Groups convert at 20% and 5%. The mix shifts from 40/60 to 20/80 with the same rates. New overall rate?",
+    "options": [
+      {
+        "id": "a",
+        "text": "5%",
+        "isCorrect": false,
+        "explanation": "Ignores the first group."
+      },
+      {
+        "id": "b",
+        "text": "12.5%",
+        "isCorrect": false,
+        "explanation": "A simple average."
+      },
+      {
+        "id": "c",
+        "text": "8%",
+        "isCorrect": true,
+        "explanation": "0.2 × 20 + 0.8 × 5."
+      },
+      {
+        "id": "d",
+        "text": "11%",
+        "isCorrect": false,
+        "explanation": "That was the old rate."
+      }
+    ],
+    "explanation": "Weighted average.",
+    "difficulty": 3,
+    "tags": [
+      "mix",
+      "calculation"
+    ],
+    "estimatedSeconds": 90,
+    "sourceRefs": [
+      "src.kohavi-trustworthy",
+      "src.ms-srm-article"
+    ]
+  },
+  {
+    "id": "ds.prod.root-cause.q04",
+    "moduleId": "ds.prod.root-cause",
+    "type": "single",
+    "stem": "Overall conversion falls while every segment's conversion rises. What explains this?",
+    "options": [
+      {
+        "id": "a",
+        "text": "A calculation must be wrong",
+        "isCorrect": false,
+        "explanation": "It is possible."
+      },
+      {
+        "id": "b",
+        "text": "All users behave worse",
+        "isCorrect": false,
+        "explanation": "Segments improved."
+      },
+      {
+        "id": "c",
+        "text": "Traffic shifted toward lower converting segments",
+        "isCorrect": true,
+        "explanation": "A mix effect."
+      },
+      {
+        "id": "d",
+        "text": "The sample is too small to compute",
+        "isCorrect": false,
+        "explanation": "Not the issue."
+      }
+    ],
+    "explanation": "Composition changed.",
+    "difficulty": 3,
+    "tags": [
+      "mix"
+    ],
+    "estimatedSeconds": 75,
+    "sourceRefs": [
+      "src.kohavi-trustworthy",
+      "src.ms-srm-article"
+    ]
+  },
+  {
+    "id": "ds.prod.root-cause.q05",
+    "moduleId": "ds.prod.root-cause",
+    "type": "single",
+    "stem": "Users up 10%, orders per user down 10%, value per order unchanged. Revenue changes by about",
+    "options": [
+      {
+        "id": "a",
+        "text": "−1%",
+        "isCorrect": true,
+        "explanation": "1.1 × 0.9 = 0.99."
+      },
+      {
+        "id": "b",
+        "text": "+20%",
+        "isCorrect": false,
+        "explanation": "Wrong operation."
+      },
+      {
+        "id": "c",
+        "text": "−20%",
+        "isCorrect": false,
+        "explanation": "The two changes are subtracted instead of multiplied."
+      },
+      {
+        "id": "d",
+        "text": "0%",
+        "isCorrect": false,
+        "explanation": "Percentages do not cancel exactly."
+      }
+    ],
+    "explanation": "Multiply factors.",
+    "difficulty": 3,
+    "tags": [
+      "decomposition",
+      "calculation"
+    ],
+    "estimatedSeconds": 90,
+    "sourceRefs": [
+      "src.kohavi-trustworthy",
+      "src.ms-srm-article"
+    ]
+  },
+  {
+    "id": "ds.prod.root-cause.q06",
+    "moduleId": "ds.prod.root-cause",
+    "type": "multi",
+    "stem": "Which can help identify an **external** cause?",
+    "options": [
+      {
+        "id": "a",
+        "text": "The colour scheme of the dashboard",
+        "isCorrect": false,
+        "explanation": "Irrelevant."
+      },
+      {
+        "id": "b",
+        "text": "A calendar of holidays and events",
+        "isCorrect": true,
+        "explanation": "Known causes."
+      },
+      {
+        "id": "c",
+        "text": "Independent sources such as server logs or partner data",
+        "isCorrect": true,
+        "explanation": "Cross-check."
+      },
+      {
+        "id": "d",
+        "text": "Whether unrelated products or regions moved at the same time",
+        "isCorrect": true,
+        "explanation": "Shared timing suggests outside factors."
+      }
+    ],
+    "explanation": "Look outward.",
+    "difficulty": 3,
+    "tags": [
+      "external"
+    ],
+    "estimatedSeconds": 90,
+    "sourceRefs": [
+      "src.kohavi-trustworthy",
+      "src.ms-srm-article"
+    ]
+  },
+  {
+    "id": "ds.prod.root-cause.q07",
+    "moduleId": "ds.prod.root-cause",
+    "type": "single",
+    "stem": "After slicing by forty dimensions, one tiny segment shows a large drop. What caution applies?",
+    "options": [
+      {
+        "id": "a",
+        "text": "It is certainly the cause",
+        "isCorrect": false,
+        "explanation": "Not established."
+      },
+      {
+        "id": "b",
+        "text": "Small segments are never real",
+        "isCorrect": false,
+        "explanation": "Sometimes they are."
+      },
+      {
+        "id": "c",
+        "text": "With many cuts some will look extreme by chance; check size and whether it explains the total",
+        "isCorrect": true,
+        "explanation": "Avoid false leads."
+      },
+      {
+        "id": "d",
+        "text": "Slicing should never be done",
+        "isCorrect": false,
+        "explanation": "It is useful."
+      }
+    ],
+    "explanation": "Weigh by contribution.",
+    "difficulty": 3,
+    "tags": [
+      "search"
+    ],
+    "estimatedSeconds": 75,
+    "sourceRefs": [
+      "src.kohavi-trustworthy",
+      "src.ms-srm-article"
+    ]
+  },
+  {
+    "id": "ds.prod.root-cause.q08",
+    "moduleId": "ds.prod.root-cause",
+    "type": "single",
+    "stem": "What should the final report of an investigation include?",
+    "options": [
+      {
+        "id": "a",
+        "text": "A guess presented as certain",
+        "isCorrect": false,
+        "explanation": "Misleading."
+      },
+      {
+        "id": "b",
+        "text": "Only the most dramatic chart",
+        "isCorrect": false,
+        "explanation": "Incomplete."
+      },
+      {
+        "id": "c",
+        "text": "What moved, where, the supported explanation, remaining uncertainty and the recommended action",
+        "isCorrect": true,
+        "explanation": "Decision ready."
+      },
+      {
+        "id": "d",
+        "text": "Every query that was run, without conclusions",
+        "isCorrect": false,
+        "explanation": "Unusable."
+      }
+    ],
+    "explanation": "Clear and honest.",
+    "difficulty": 4,
+    "tags": [
+      "report"
+    ],
+    "estimatedSeconds": 90,
+    "sourceRefs": [
+      "src.kohavi-trustworthy",
+      "src.ms-srm-article"
+    ]
+  }
+]

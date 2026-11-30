@@ -1,0 +1,331 @@
+[
+  {
+    "id": "ds.ml.anomaly-detection.q01",
+    "moduleId": "ds.ml.anomaly-detection",
+    "type": "single",
+    "stem": "Why does an **isolation forest** flag unusual points?",
+    "options": [
+      {
+        "id": "a",
+        "text": "They have the highest values only",
+        "isCorrect": false,
+        "explanation": "Isolation is not just size."
+      },
+      {
+        "id": "b",
+        "text": "They are labelled in training",
+        "isCorrect": false,
+        "explanation": "No labels are used."
+      },
+      {
+        "id": "c",
+        "text": "They are separated by fewer random splits on average",
+        "isCorrect": true,
+        "explanation": "Short paths mean isolation."
+      },
+      {
+        "id": "d",
+        "text": "They lie closest to the center",
+        "isCorrect": false,
+        "explanation": "Central points need many splits."
+      }
+    ],
+    "explanation": "Short path, high score.",
+    "difficulty": 1,
+    "tags": [
+      "isolation"
+    ],
+    "estimatedSeconds": 40,
+    "sourceRefs": [
+      "src.sklearn-docs"
+    ]
+  },
+  {
+    "id": "ds.ml.anomaly-detection.q02",
+    "moduleId": "ds.ml.anomaly-detection",
+    "type": "single",
+    "stem": "What does the **local outlier factor** compare?",
+    "options": [
+      {
+        "id": "a",
+        "text": "A point with the global mean only",
+        "isCorrect": false,
+        "explanation": "That misses local structure."
+      },
+      {
+        "id": "b",
+        "text": "Predicted and true labels",
+        "isCorrect": false,
+        "explanation": "Unsupervised."
+      },
+      {
+        "id": "c",
+        "text": "A point's local density with that of its neighbours",
+        "isCorrect": true,
+        "explanation": "Relative sparseness."
+      },
+      {
+        "id": "d",
+        "text": "Two time periods",
+        "isCorrect": false,
+        "explanation": "Not its idea."
+      }
+    ],
+    "explanation": "Local density ratio.",
+    "difficulty": 2,
+    "tags": [
+      "lof"
+    ],
+    "estimatedSeconds": 60,
+    "sourceRefs": [
+      "src.sklearn-docs"
+    ]
+  },
+  {
+    "id": "ds.ml.anomaly-detection.q03",
+    "moduleId": "ds.ml.anomaly-detection",
+    "type": "single",
+    "stem": "Why use the median and median absolute deviation instead of mean and standard deviation for flagging?",
+    "options": [
+      {
+        "id": "a",
+        "text": "They work only for categories",
+        "isCorrect": false,
+        "explanation": "They are numeric."
+      },
+      {
+        "id": "b",
+        "text": "They need labels",
+        "isCorrect": false,
+        "explanation": "They do not."
+      },
+      {
+        "id": "c",
+        "text": "Outliers barely affect them, so they cannot hide themselves",
+        "isCorrect": true,
+        "explanation": "Robustness."
+      },
+      {
+        "id": "d",
+        "text": "They are always larger",
+        "isCorrect": false,
+        "explanation": "Not so."
+      }
+    ],
+    "explanation": "Resist contamination.",
+    "difficulty": 2,
+    "tags": [
+      "robust"
+    ],
+    "estimatedSeconds": 60,
+    "sourceRefs": [
+      "src.sklearn-docs"
+    ]
+  },
+  {
+    "id": "ds.ml.anomaly-detection.q04",
+    "moduleId": "ds.ml.anomaly-detection",
+    "type": "single",
+    "stem": "You have clean data from normal operation and want to flag future departures. Which setting is this?",
+    "options": [
+      {
+        "id": "a",
+        "text": "Novelty detection",
+        "isCorrect": true,
+        "explanation": "Learn normal, test new."
+      },
+      {
+        "id": "b",
+        "text": "Supervised classification",
+        "isCorrect": false,
+        "explanation": "No anomaly labels."
+      },
+      {
+        "id": "c",
+        "text": "Outlier detection in contaminated data",
+        "isCorrect": false,
+        "explanation": "Training data here are clean."
+      },
+      {
+        "id": "d",
+        "text": "Clustering for segments",
+        "isCorrect": false,
+        "explanation": "Different goal."
+      }
+    ],
+    "explanation": "One-class learning.",
+    "difficulty": 3,
+    "tags": [
+      "novelty"
+    ],
+    "estimatedSeconds": 75,
+    "sourceRefs": [
+      "src.sklearn-docs"
+    ]
+  },
+  {
+    "id": "ds.ml.anomaly-detection.q05",
+    "moduleId": "ds.ml.anomaly-detection",
+    "type": "single",
+    "stem": "Of the top 50 alerts, 10 are true. What is precision at 50?",
+    "options": [
+      {
+        "id": "a",
+        "text": "5",
+        "isCorrect": false,
+        "explanation": "A ratio the wrong way."
+      },
+      {
+        "id": "b",
+        "text": "0.5",
+        "isCorrect": false,
+        "explanation": "That would be 25 true."
+      },
+      {
+        "id": "c",
+        "text": "0.1",
+        "isCorrect": false,
+        "explanation": "Half the correct value."
+      },
+      {
+        "id": "d",
+        "text": "0.2",
+        "isCorrect": true,
+        "explanation": "10 / 50."
+      }
+    ],
+    "explanation": "True over reviewed.",
+    "difficulty": 3,
+    "tags": [
+      "precision",
+      "calculation"
+    ],
+    "estimatedSeconds": 75,
+    "sourceRefs": [
+      "src.sklearn-docs"
+    ]
+  },
+  {
+    "id": "ds.ml.anomaly-detection.q06",
+    "moduleId": "ds.ml.anomaly-detection",
+    "type": "multi",
+    "stem": "Which help evaluate a detector with **few labels**?",
+    "options": [
+      {
+        "id": "a",
+        "text": "Reporting accuracy on mostly normal data",
+        "isCorrect": false,
+        "explanation": "High by default."
+      },
+      {
+        "id": "b",
+        "text": "Comparing against a simple rule",
+        "isCorrect": true,
+        "explanation": "A baseline."
+      },
+      {
+        "id": "c",
+        "text": "Replaying known past incidents",
+        "isCorrect": true,
+        "explanation": "Checks detection."
+      },
+      {
+        "id": "d",
+        "text": "Reviewing a sample of the highest scores",
+        "isCorrect": true,
+        "explanation": "Direct evidence of usefulness."
+      }
+    ],
+    "explanation": "Use whatever truth exists.",
+    "difficulty": 3,
+    "tags": [
+      "evaluation"
+    ],
+    "estimatedSeconds": 90,
+    "sourceRefs": [
+      "src.sklearn-docs"
+    ]
+  },
+  {
+    "id": "ds.ml.anomaly-detection.q07",
+    "moduleId": "ds.ml.anomaly-detection",
+    "type": "single",
+    "stem": "How should the alert **threshold** be chosen?",
+    "options": [
+      {
+        "id": "a",
+        "text": "At the maximum score",
+        "isCorrect": false,
+        "explanation": "Almost nothing is flagged."
+      },
+      {
+        "id": "b",
+        "text": "Randomly",
+        "isCorrect": false,
+        "explanation": "No basis."
+      },
+      {
+        "id": "c",
+        "text": "From review capacity and the costs of misses and false alarms",
+        "isCorrect": true,
+        "explanation": "It is a business choice informed by data."
+      },
+      {
+        "id": "d",
+        "text": "Always at the 1% quantile",
+        "isCorrect": false,
+        "explanation": "Arbitrary."
+      }
+    ],
+    "explanation": "Match cost and capacity.",
+    "difficulty": 3,
+    "tags": [
+      "threshold"
+    ],
+    "estimatedSeconds": 90,
+    "sourceRefs": [
+      "src.sklearn-docs"
+    ]
+  },
+  {
+    "id": "ds.ml.anomaly-detection.q08",
+    "moduleId": "ds.ml.anomaly-detection",
+    "type": "single",
+    "stem": "Alert volume doubles after a product change while confirmed incidents stay flat. What is the best reading?",
+    "options": [
+      {
+        "id": "a",
+        "text": "Normal behaviour changed, so the detector needs refitting or new features",
+        "isCorrect": true,
+        "explanation": "The baseline drifted."
+      },
+      {
+        "id": "b",
+        "text": "The detector cannot work at all",
+        "isCorrect": false,
+        "explanation": "It needs updating."
+      },
+      {
+        "id": "c",
+        "text": "Fraud doubled",
+        "isCorrect": false,
+        "explanation": "Confirmed cases did not."
+      },
+      {
+        "id": "d",
+        "text": "The threshold should be removed",
+        "isCorrect": false,
+        "explanation": "It would flood reviewers."
+      }
+    ],
+    "explanation": "Update the notion of normal.",
+    "difficulty": 4,
+    "tags": [
+      "drift"
+    ],
+    "estimatedSeconds": 90,
+    "sourceRefs": [
+      "src.sklearn-docs"
+    ]
+  }
+]

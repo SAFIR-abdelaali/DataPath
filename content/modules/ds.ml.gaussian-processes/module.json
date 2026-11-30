@@ -1,0 +1,284 @@
+{
+  "moduleId": "ds.ml.gaussian-processes",
+  "status": "drafted",
+  "definitions": [
+    {
+      "term": "Gaussian process",
+      "definition": "A distribution over functions in which any finite set of values has a joint Gaussian distribution.",
+      "plain": "A probability over whole curves.",
+      "related": [
+        "prior"
+      ]
+    },
+    {
+      "term": "Mean function",
+      "definition": "The expected value of the function at each input before seeing data.",
+      "plain": "The starting guess.",
+      "related": [
+        "zero mean"
+      ]
+    },
+    {
+      "term": "Kernel",
+      "definition": "A function giving the covariance between function values at two inputs.",
+      "plain": "How alike nearby points should be.",
+      "related": [
+        "covariance"
+      ]
+    },
+    {
+      "term": "Length scale",
+      "definition": "The distance over which function values remain strongly related.",
+      "plain": "How wiggly the curve may be.",
+      "related": [
+        "RBF"
+      ]
+    },
+    {
+      "term": "Posterior",
+      "definition": "The distribution over functions after conditioning on observations.",
+      "plain": "Curves consistent with the data.",
+      "related": [
+        "uncertainty"
+      ]
+    },
+    {
+      "term": "Marginal likelihood",
+      "definition": "The probability of the observed data with the function integrated out.",
+      "plain": "A score for kernel settings.",
+      "related": [
+        "hyperparameters"
+      ]
+    },
+    {
+      "term": "Bayesian optimization",
+      "definition": "Optimizing an expensive function by modeling it and choosing where to evaluate next from predictions and uncertainty.",
+      "plain": "Search smartly when each try is costly.",
+      "related": [
+        "acquisition"
+      ]
+    },
+    {
+      "term": "Acquisition function",
+      "definition": "A rule scoring candidate points by the value of evaluating them.",
+      "plain": "Where to look next.",
+      "related": [
+        "expected improvement"
+      ]
+    }
+  ],
+  "formulas": [
+    {
+      "name": "Squared exponential kernel",
+      "latex": "k(x, x') = \\sigma_f^2 \\exp\\!\\left(-\\frac{\\lVert x - x' \\rVert^2}{2 \\ell^2}\\right)",
+      "symbols": [
+        {
+          "symbol": "\\ell",
+          "meaning": "length scale"
+        },
+        {
+          "symbol": "\\sigma_f^2",
+          "meaning": "signal variance"
+        }
+      ],
+      "intuition": "Similarity falls smoothly with distance."
+    },
+    {
+      "name": "Posterior mean",
+      "latex": "\\mu_* = k_*^\\top (K + \\sigma_n^2 I)^{-1} y",
+      "symbols": [
+        {
+          "symbol": "K",
+          "meaning": "covariances among training inputs"
+        },
+        {
+          "symbol": "k_*",
+          "meaning": "covariances between the new input and training inputs"
+        },
+        {
+          "symbol": "\\sigma_n^2",
+          "meaning": "noise variance"
+        }
+      ],
+      "intuition": "A weighted combination of observed outputs."
+    },
+    {
+      "name": "Posterior variance",
+      "latex": "\\sigma_*^2 = k_{**} - k_*^\\top (K + \\sigma_n^2 I)^{-1} k_*",
+      "symbols": [
+        {
+          "symbol": "k_{**}",
+          "meaning": "prior variance at the new input"
+        }
+      ],
+      "intuition": "Uncertainty falls near data and returns far from it."
+    },
+    {
+      "name": "Upper confidence bound",
+      "latex": "a(x) = \\mu(x) + \\kappa\\, \\sigma(x)",
+      "symbols": [
+        {
+          "symbol": "\\kappa",
+          "meaning": "weight on uncertainty"
+        }
+      ],
+      "intuition": "Prefer points that look good or are unknown."
+    }
+  ],
+  "comparisons": [
+    {
+      "title": "Kernels",
+      "dimensions": [
+        "Assumes",
+        "Use"
+      ],
+      "items": [
+        {
+          "name": "Squared exponential",
+          "values": [
+            "Very smooth functions",
+            "Smooth physical responses"
+          ]
+        },
+        {
+          "name": "Matern",
+          "values": [
+            "Controlled roughness",
+            "A common default for real data"
+          ]
+        },
+        {
+          "name": "Periodic",
+          "values": [
+            "Repetition",
+            "Seasonal patterns"
+          ]
+        },
+        {
+          "name": "Linear",
+          "values": [
+            "Straight-line trends",
+            "Combine with others"
+          ]
+        }
+      ],
+      "verdict": "Kernels can be added and multiplied to express structure."
+    },
+    {
+      "title": "Gaussian process and kernel ridge",
+      "dimensions": [
+        "Mean prediction",
+        "Uncertainty"
+      ],
+      "items": [
+        {
+          "name": "Gaussian process",
+          "values": [
+            "Same form",
+            "Provided"
+          ]
+        },
+        {
+          "name": "Kernel ridge regression",
+          "values": [
+            "Same form with matching settings",
+            "Not provided"
+          ]
+        }
+      ],
+      "verdict": "The probabilistic view adds uncertainty and a way to fit kernel settings."
+    }
+  ],
+  "workedExamples": [
+    {
+      "title": "One observation",
+      "problem": "With unit signal variance, noise 0, one observation $y = 2$ at $x = 0$ and length scale 1, find the posterior mean and variance at $x = 1$.",
+      "solution": "$k_* = e^{-0.5} = 0.607$, $K = 1$. Mean $= 0.607 \\times 2 = \\mathbf{1.21}$. Variance $= 1 - 0.607^2 = \\mathbf{0.63}$."
+    },
+    {
+      "title": "Choosing the next point",
+      "problem": "Candidate A has mean 10 and standard deviation 1; B has mean 8 and standard deviation 3. With $\\kappa = 2$, which is chosen?",
+      "solution": "A: $10 + 2 = 12$. B: $8 + 6 = \\mathbf{14}$. B is chosen to learn about the uncertain region."
+    }
+  ],
+  "pitfalls": [
+    {
+      "title": "Using a Gaussian process on very large data without approximation",
+      "explanation": "Cost grows with the cube of n.",
+      "interviewerSignal": "Complexity."
+    },
+    {
+      "title": "Leaving features unscaled",
+      "explanation": "One length scale cannot suit different units.",
+      "interviewerSignal": "Preprocessing."
+    },
+    {
+      "title": "Trusting uncertainty far from data",
+      "explanation": "It reflects the kernel's assumptions.",
+      "interviewerSignal": "Model dependence."
+    },
+    {
+      "title": "Optimizing kernel settings from one start",
+      "explanation": "The likelihood has local optima.",
+      "interviewerSignal": "Restarts."
+    }
+  ],
+  "animations": [
+    {
+      "id": "gp-posterior",
+      "title": "Curves that agree with data",
+      "teaches": "Observations pinch the band of plausible functions, and uncertainty grows between them.",
+      "controls": [
+        "Button: add an observation",
+        "Slider: length scale",
+        "Slider: noise level"
+      ],
+      "frames": [
+        "Random curves from the prior.",
+        "An observation pins them near a point.",
+        "More points narrow the band.",
+        "Changing the length scale changes smoothness."
+      ],
+      "takeaway": "The kernel and data together shape belief.",
+      "reducedMotion": "A table of mean and spread at several inputs."
+    }
+  ],
+  "furtherReading": [
+    {
+      "title": "Rasmussen and Williams: Gaussian Processes for Machine Learning",
+      "url": "https://gaussianprocess.org/gpml/",
+      "sourceId": "src.gpml"
+    },
+    {
+      "title": "scikit-learn: Gaussian processes",
+      "url": "https://scikit-learn.org/stable/user_guide.html",
+      "sourceId": "src.sklearn-docs"
+    },
+    {
+      "title": "The Elements of Statistical Learning: kernel methods",
+      "url": "https://hastie.su.domains/ElemStatLearn/",
+      "sourceId": "src.esl"
+    }
+  ],
+  "versionNotes": [
+    {
+      "tool": "scikit-learn",
+      "version": "1.9",
+      "checkedAt": "2026-11-30",
+      "note": "The regressor fits kernel hyperparameters by maximizing the log marginal likelihood; optimizer restarts are available"
+    }
+  ],
+  "needsReview": [
+    {
+      "claim": "Posterior formulas, kernel guidance and acquisition rules",
+      "reason": "Standard results; only the book website and library page were opened",
+      "raisedAt": "2026-11-30"
+    }
+  ],
+  "sources": [
+    "src.gpml",
+    "src.sklearn-docs",
+    "src.esl"
+  ],
+  "lastReviewedAt": "2026-11-30"
+}

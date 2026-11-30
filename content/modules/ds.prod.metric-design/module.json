@@ -1,0 +1,254 @@
+{
+  "moduleId": "ds.prod.metric-design",
+  "status": "drafted",
+  "definitions": [
+    {
+      "term": "Proxy metric",
+      "definition": "A measurable stand-in for an outcome that is hard or slow to measure.",
+      "plain": "What you count instead of what you care about.",
+      "related": [
+        "surrogate"
+      ]
+    },
+    {
+      "term": "Counter-metric",
+      "definition": "A measure watched to detect harm caused while improving the main one.",
+      "plain": "The thing that must not break.",
+      "related": [
+        "guardrail"
+      ]
+    },
+    {
+      "term": "Goodhart's law",
+      "definition": "The tendency of a measure to lose its value as an indicator once it becomes a target.",
+      "plain": "Chase the number and it stops meaning what it did.",
+      "related": [
+        "gaming"
+      ]
+    },
+    {
+      "term": "Sensitivity",
+      "definition": "A metric's ability to move detectably when something real changes.",
+      "plain": "Does it react?",
+      "related": [
+        "variance"
+      ]
+    },
+    {
+      "term": "Directionality",
+      "definition": "Knowing which direction of change is good.",
+      "plain": "Up is good, or is it?",
+      "related": [
+        "interpretation"
+      ]
+    },
+    {
+      "term": "Gaming",
+      "definition": "Raising a metric by means that do not deliver the intended value.",
+      "plain": "Winning the scoreboard, losing the point.",
+      "related": [
+        "incentives"
+      ]
+    },
+    {
+      "term": "Composite metric",
+      "definition": "A single number combining several measures with weights.",
+      "plain": "One score from many.",
+      "related": [
+        "trade-off"
+      ]
+    }
+  ],
+  "formulas": [
+    {
+      "name": "Ratio metric",
+      "latex": "m = \\frac{\\sum_u x_u}{\\sum_u y_u}",
+      "symbols": [
+        {
+          "symbol": "x_u, y_u",
+          "meaning": "per-user numerator and denominator"
+        }
+      ],
+      "intuition": "A change in either part moves the ratio; analyze at the user level."
+    },
+    {
+      "name": "Composite score",
+      "latex": "s = \\sum_k w_k\\, z_k",
+      "symbols": [
+        {
+          "symbol": "z_k",
+          "meaning": "standardized component"
+        },
+        {
+          "symbol": "w_k",
+          "meaning": "weight"
+        }
+      ],
+      "intuition": "Makes trade-offs explicit and hides which part moved."
+    },
+    {
+      "name": "Detectable change",
+      "latex": "\\delta \\approx 4\\,\\sigma / \\sqrt{N}",
+      "symbols": [
+        {
+          "symbol": "\\sigma",
+          "meaning": "standard deviation per user"
+        },
+        {
+          "symbol": "N",
+          "meaning": "total users split equally between two groups"
+        }
+      ],
+      "intuition": "Noisier metrics need more users to show a change."
+    }
+  ],
+  "comparisons": [
+    {
+      "title": "Qualities of a good metric",
+      "dimensions": [
+        "Question",
+        "If it is missing"
+      ],
+      "items": [
+        {
+          "name": "Meaningful",
+          "values": [
+            "Does it reflect user or business value?",
+            "Teams optimize something nobody needs"
+          ]
+        },
+        {
+          "name": "Sensitive",
+          "values": [
+            "Will it move within the time available?",
+            "Decisions wait for movement that never shows"
+          ]
+        },
+        {
+          "name": "Understandable",
+          "values": [
+            "Can the team explain it?",
+            "People interpret it in conflicting ways"
+          ]
+        },
+        {
+          "name": "Hard to game",
+          "values": [
+            "Could it rise while value falls?",
+            "The number rises while value falls"
+          ]
+        }
+      ],
+      "verdict": "No metric has all four perfectly; combine a few."
+    },
+    {
+      "title": "Short-term and long-term measures",
+      "dimensions": [
+        "Speed",
+        "Risk"
+      ],
+      "items": [
+        {
+          "name": "Short-term",
+          "values": [
+            "Fast",
+            "May reward behaviour that harms later"
+          ]
+        },
+        {
+          "name": "Long-term",
+          "values": [
+            "Slow",
+            "Hard to attribute and act on"
+          ]
+        }
+      ],
+      "verdict": "Use short-term proxies validated against long-term outcomes."
+    }
+  ],
+  "workedExamples": [
+    {
+      "title": "A ratio that misleads",
+      "problem": "Sessions per user fall from 5 to 4 while minutes per user stay at 100. What happens to minutes per session, and is it good?",
+      "solution": "It rises from $100/5 = 20$ to $100/4 = \\mathbf{25}$. The ratio \"improved\" although users visit less often; the total is flat, so the change is not clearly good."
+    },
+    {
+      "title": "Sensitivity",
+      "problem": "Revenue per user has standard deviation 50 and a test has 100,000 users in total. Roughly what change can it detect?",
+      "solution": "$4 \\times 50/\\sqrt{100{,}000} = 200/316 = \\mathbf{0.63}$ currency units per user."
+    }
+  ],
+  "pitfalls": [
+    {
+      "title": "A single metric with no counter-metric",
+      "explanation": "Harm goes unnoticed.",
+      "interviewerSignal": "Anticipates side effects."
+    },
+    {
+      "title": "Rewarding teams on an easily gamed count",
+      "explanation": "The count rises and value does not.",
+      "interviewerSignal": "Incentive thinking."
+    },
+    {
+      "title": "Changing definitions silently",
+      "explanation": "Trends become meaningless.",
+      "interviewerSignal": "Governance."
+    },
+    {
+      "title": "Picking metrics after seeing results",
+      "explanation": "Success is defined by luck.",
+      "interviewerSignal": "Integrity."
+    }
+  ],
+  "animations": [
+    {
+      "id": "goodhart",
+      "title": "When the measure becomes the target",
+      "teaches": "Pushing hard on a proxy eventually separates it from the goal.",
+      "controls": [
+        "Slider: effort spent on the proxy",
+        "Slider: how closely proxy and goal are linked",
+        "Toggle: add a counter-metric"
+      ],
+      "frames": [
+        "Proxy and true value rise together.",
+        "More effort exploits gaps in the proxy.",
+        "The proxy climbs while value falls.",
+        "A counter-metric exposes it."
+      ],
+      "takeaway": "Any single target can be gamed.",
+      "reducedMotion": "A table of proxy and value at several effort levels."
+    }
+  ],
+  "furtherReading": [
+    {
+      "title": "Rodden et al.: user-centred metrics",
+      "url": "https://research.google/pubs/measuring-the-user-experience-on-a-large-scale-user-centered-metrics-for-web-applications/",
+      "sourceId": "src.heart-paper"
+    },
+    {
+      "title": "Trustworthy Online Controlled Experiments (companion site)",
+      "url": "https://experimentguide.com/",
+      "sourceId": "src.kohavi-trustworthy"
+    },
+    {
+      "title": "Rules of Machine Learning: objectives",
+      "url": "https://developers.google.com/machine-learning/guides/rules-of-ml",
+      "sourceId": "src.google-rules-of-ml"
+    }
+  ],
+  "versionNotes": [],
+  "needsReview": [
+    {
+      "claim": "Metric qualities, the sensitivity rule of thumb and Goodhart's law",
+      "reason": "Established guidance; no page about the law was opened",
+      "raisedAt": "2026-11-30"
+    }
+  ],
+  "sources": [
+    "src.heart-paper",
+    "src.kohavi-trustworthy",
+    "src.google-rules-of-ml"
+  ],
+  "lastReviewedAt": "2026-11-30"
+}

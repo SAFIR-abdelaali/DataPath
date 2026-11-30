@@ -1,0 +1,173 @@
+---
+moduleId: ds.ml.gaussian-processes
+title: Kernels and Gaussian Processes
+readingMinutes: 30
+updatedAt: "2026-11-30"
+---
+
+## A belief about curves
+
+Most models choose one function and report it. Suppose instead you could keep every function consistent with what you
+believe and what you have seen, weighted by plausibility. Then each prediction would come with an honest sense of how
+uncertain it is: narrow near the data, wide where nothing has been observed. A **Gaussian process** does exactly this,
+under assumptions you state through a **kernel**.
+
+## Definition
+
+A Gaussian process is a distribution over functions such that the values at **any finite set of inputs** are jointly
+Gaussian. To specify one, give a **mean function**, often zero after centering the data, and a **covariance function**
+$k(x,x')$ that says how strongly the values at two inputs move together.
+
+If $k$ is large for nearby inputs and small for distant ones, nearby function values are similar, so sampled functions are
+smooth. The kernel is where all the assumptions live.
+
+## Kernels as similarity
+
+The **squared exponential**, or radial basis function, kernel is
+
+$$
+k(x,x') = \sigma_f^2\exp\!\left(-\frac{\lVert x-x'\rVert^2}{2\ell^2}\right)
+$$
+
+The **signal variance** $\sigma_f^2$ sets the typical vertical size, and the **length scale** $\ell$ sets how far
+similarity reaches. A short length scale allows rapid wiggles; a long one gives nearly flat functions. This kernel assumes
+extreme smoothness. The **Matérn** family allows rougher functions and is often a better default for real measurements. A
+**periodic** kernel expresses repetition and a **linear** one straight trends. Sums and products of kernels are kernels,
+so a slow trend plus a yearly cycle plus noise can be written directly.
+
+Kernels are the same objects that power support vector machines: similarity functions that implicitly describe features.
+Here they carry a probabilistic meaning.
+
+## From prior to posterior
+
+Before data, draw functions from the prior: they wander according to the kernel. Observe values $y$ at inputs $X$ with
+Gaussian noise of variance $\sigma_n^2$. Because everything is jointly Gaussian, conditioning gives closed formulas. At a
+new input,
+
+$$
+\mu_* = k_*^\top(K+\sigma_n^2 I)^{-1}y, \qquad
+\sigma_*^2 = k_{**} - k_*^\top(K+\sigma_n^2 I)^{-1}k_*
+$$
+
+where $K$ holds covariances among training inputs and $k_*$ those between the new input and the training inputs.
+
+<Animation id="gp-posterior" />
+
+Read the formulas. The mean is a weighted sum of observed outputs, with weights from similarity that account for
+redundancy among the training points. The variance starts at the prior value and is reduced by what the nearby data
+explain; notice that it does **not** depend on the observed outputs, only on where you observed. The first worked example
+conditions on one point and finds, one length scale away, a mean pulled toward zero and variance 0.63. Far from all data
+the mean returns to the prior mean and the variance to the prior variance.
+
+## Noise
+
+With zero noise the curve passes through the observations. With noise it passes near them, and the noise variance also
+stabilizes the matrix inversion, acting like ridge regularization. Heavier tailed noise or non-Gaussian outcomes, such as
+classes, break the closed form and need approximations; scikit-learn's classifier uses a Laplace approximation.
+
+## Choosing the kernel's settings
+
+Length scales and variances are **hyperparameters**. A standard approach maximizes the **marginal likelihood**, the
+probability of the observed outputs with the function integrated out. It automatically balances fit against complexity: a
+very short length scale explains anything and so assigns low probability to any particular data. The objective can have
+several local optima, so restart from different values, and consider placing priors on the settings when data are few,
+because point estimates then understate uncertainty. Check predictions on held-out points and whether intervals cover as
+often as claimed.
+
+## Several inputs
+
+With many features, give each its own length scale. A very large learned length scale means the function barely depends on
+that feature. Scale inputs first. In high dimensions distances become less informative and the method struggles unless
+there is structure to exploit.
+
+## The cost
+
+Exact inference solves a linear system with an $n\times n$ matrix, costing roughly $n^3$ time and $n^2$ memory. A few
+thousand points are comfortable; hundreds of thousands are not. Approximations summarize the data with a smaller set of
+**inducing points**, exploit structure in the inputs or use random features. Each trades exactness for scale.
+
+<ModelCompare ids={["gaussian-process", "ridge-regression", "random-forest", "svm"]} />
+
+## Bayesian optimization
+
+Tuning a model or a chemical recipe is costly per trial. **Bayesian optimization** fits a Gaussian process to the results
+so far and chooses the next trial by an **acquisition function** that weighs promising predictions against unexplored
+regions. The **upper confidence bound** $\mu(x)+\kappa\sigma(x)$ is the simplest; the second worked example picks the
+uncertain candidate over the one with the higher mean. **Expected improvement** over the best value so far is another
+common choice. Evaluate, update the process and repeat. It tends to find good settings in far fewer trials than grid
+search, particularly with few dimensions. With many dimensions, categorical choices or cheap evaluations, random search is
+often just as good and simpler.
+
+## Calibration and its limits
+
+The uncertainty is correct **if** the assumptions are. A wrong kernel can be confidently wrong, especially when
+extrapolating: a smooth kernel cannot anticipate a jump. Compare kernels, look at residuals and treat intervals far from
+data as statements about the model.
+
+## When to use one
+
+Gaussian processes shine with small datasets, smooth relationships, expensive measurements and decisions that need
+uncertainty: experimental design, spatial interpolation, emulating slow simulators and hyperparameter search. On large
+tabular data, tree ensembles are usually the practical choice.
+
+## A worked use
+
+An engineer measures a material's strength at twelve temperatures, each test costing a day. A Matérn kernel with a fitted
+length scale gives a curve and band. The band is widest between two sparse temperatures, so the next test goes there if the
+goal is to learn the curve, or where the upper bound is highest if the goal is the strongest setting. After three more
+tests the choice stops changing, and the report states the best temperature with its uncertainty and the assumption of
+smooth behaviour.
+
+## Reading a fitted model
+
+After fitting, inspect the learned settings, because they tell a story. A length scale near the spacing of the data means the
+model is mostly interpolating between neighbours. One far larger than the range of the inputs means the function is judged
+nearly linear or flat over that range. A very large noise variance means the data are treated as mostly scatter, and a noise
+variance near zero on noisy measurements is a warning that the kernel is chasing every wiggle. Compare the marginal
+likelihood of different kernel structures, and confirm with predictions on held-out points.
+
+Plot the posterior mean with its band and the data together, in one dimension at a time if there are several inputs. Check
+that held-out observations fall inside the 95% band about 95% of the time. If far fewer do, the uncertainty is too
+optimistic, perhaps because the kernel is too smooth or the noise is not constant. Transforming the output, for instance by a
+logarithm for positive quantities whose scatter grows with size, often repairs this.
+
+## Preparing the data
+
+Center the output, or model its trend explicitly, so that a zero mean prior is reasonable. Standardize inputs. Remove exact
+duplicates with conflicting values or include a noise term to reconcile them, since a noise-free model cannot pass through two
+values at one input. Add a tiny constant to the diagonal of the covariance matrix for numerical stability. When the matrix is
+nearly singular because many points are almost identical, thin them or use a sparse approximation.
+
+## Beyond regression
+
+The same prior over functions can sit inside other models. For classification, the function is passed through a link to give a
+probability. For counts, it can set the rate. For several related outputs, kernels can express how they move together, so that
+plentiful measurements of one help predict a scarce one. In each case the idea is unchanged: state what makes inputs similar,
+condition on what you observed and report both the prediction and its uncertainty. The added cost is an approximation for the
+posterior, whose accuracy should be checked.
+
+## Explaining it to a colleague
+
+A short description that avoids formulas often helps. We start by saying which curves are plausible, mainly how smooth they
+should be. Each measurement rules out the curves that miss it by more than the noise allows. What remains is a bundle of
+curves: its middle is the prediction and its width is our doubt. The bundle is tight where we have measured and loose where we
+have not, which tells us where the next measurement would teach us the most. Everything depends on the opening statement about
+smoothness, so that is the part to question first when the results look wrong.
+
+## What an interviewer is listening for
+
+*"Explain a Gaussian process."* A distribution over functions defined by a mean and kernel, conditioned on data to give
+predictions with uncertainty.
+
+*"What does the kernel do?"* Encodes similarity and therefore smoothness, periodicity and trend.
+
+*"Why use them for hyperparameter tuning?"* Cheap surrogate with uncertainty guides costly trials.
+
+## Summary
+
+- Any finite set of values of a Gaussian process is jointly Gaussian.
+- The kernel states assumptions about similarity.
+- Conditioning gives closed-form means and variances.
+- Marginal likelihood tunes settings.
+- Cost grows cubically, so use approximations or other models at scale.
+- Uncertainty supports search by Bayesian optimization.

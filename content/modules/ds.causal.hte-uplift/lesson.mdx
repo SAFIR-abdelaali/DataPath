@@ -1,0 +1,172 @@
+---
+moduleId: ds.causal.hte-uplift
+title: Heterogeneous Effects and Uplift
+readingMinutes: 28
+updatedAt: "2026-11-30"
+---
+
+## The average hides the answer
+
+An experiment shows that a coupon raises purchases by two points on average. Should everyone get it? Behind the
+average, some customers may respond strongly, many not at all and a few may even buy less, perhaps because the offer
+cheapens the brand. If the coupon costs money, sending it to everyone wastes most of it. The useful question is **for
+whom** the action works.
+
+## The target quantity
+
+The **conditional average treatment effect** is the effect for units with given characteristics:
+
+$$
+\tau(x) = \mathbb{E}[Y(1)-Y(0)\mid X=x]
+$$
+
+In marketing it is called **uplift**. Like any causal effect, it compares two outcomes only one of which is observed for
+each person, so we can estimate it for **kinds** of people, not confirm it for individuals.
+
+## Response is not uplift
+
+A **response model** predicts who will buy. Its top scorers are often loyal customers who would buy anyway. Marketers
+sometimes describe four types: **persuadable** (buy only if contacted), **sure things** (buy regardless), **lost
+causes** (never buy) and those who react **negatively**. Only the persuadable justify the cost, and the negative group
+should be left alone.
+
+<Animation id="uplift-segments" />
+
+The first worked example shows the contrast: a segment that buys 30% of the time with a coupon gains only two points
+from it, while a segment buying 12% gains seven. The second is worth targeting.
+
+## Data requirements
+
+Estimating effects that vary needs far more data than estimating an average, because each subgroup carries less
+information and effects are usually small. **Randomized** data are strongly preferred: if treatment was chosen by a
+previous targeting rule, differences between treated and untreated reflect that rule. With observational data, all the
+assumptions of the earlier causal modules apply, including overlap in every region you want to estimate. Features must
+be measured before treatment.
+
+## Meta-learners
+
+Künzel and colleagues describe ways to build effect estimates from ordinary prediction models, which they call
+**meta-learners**.
+
+- The **S-learner** fits one model with the treatment indicator among the features and takes the difference between its
+  predictions with the indicator switched on and off. It shares information across groups; a regularized model may
+  nearly ignore the treatment and shrink effects toward zero.
+- The **T-learner** fits separate models for treated and untreated units and subtracts:
+  $\hat\tau(x) = \hat\mu_1(x)-\hat\mu_0(x)$. It is flexible, yet the difference of two noisy predictions is noisier
+  still, and errors differ between the models when one group is small.
+- The **X-learner** uses each group's model to impute individual effects for the other group, models those imputed
+  effects and combines the two according to how much each side can be trusted. Its authors show it is efficient when one
+  group is much larger.
+
+No method wins everywhere. Compare them on held-out data.
+
+## Causal forests
+
+Wager and Athey adapted random forests to this problem. Trees split to separate units whose **effects** differ, not
+merely whose outcomes differ. An **honest** construction uses different observations to choose splits and to estimate
+effects within leaves, which reduces optimism. The authors prove that, under unconfoundedness and conditions, the
+estimates are consistent and approximately normal, allowing **confidence intervals**, something most prediction methods
+lack.
+
+## Double machine learning
+
+When flexible models estimate the outcome and treatment relationships, their errors can bias the effect. Chernozhukov
+and colleagues combine two ideas: a score that is insensitive to small errors in those nuisance models and
+**cross-fitting**, estimating them on one part of the data and applying them to another. The result can deliver valid
+intervals for effects while using machine learning for the rest. It addresses estimation, not identification: hidden
+confounding remains.
+
+## Evaluating uplift
+
+Individual effects are never observed, so ordinary accuracy is unavailable. Evaluate **ranking** on held-out
+randomized data. Sort units by predicted uplift; for the top fraction compare responses among treated and control:
+
+$$
+Q(k) = Y_T(k) - Y_C(k)\,\frac{N_T(k)}{N_C(k)}
+$$
+
+The second worked example finds 35 incremental responders. Plotting this against the fraction targeted gives the
+**Qini** curve; a useful model rises well above the straight line of random targeting, and the area between them
+summarizes it. Curves are noisy, so show uncertainty and compare against simple rules such as targeting by a single
+feature. Also check **calibration** by groups: do the segments predicted to gain most actually show larger measured
+effects?
+
+## From estimate to policy
+
+A decision needs value and cost: act when $\hat\tau(x)\,V > c$. Budgets add a constraint: rank by expected net gain and
+stop when money runs out. Include longer-term effects, such as customers learning to wait for discounts. Keep a random
+holdout in every campaign, both to measure the policy's true value and to supply unbiased data for the next model. A
+policy that targets by its own past choices without randomization will gradually lose the ability to learn.
+
+## Exploring subgroups responsibly
+
+Searching many subgroups for large effects finds some by chance. Pre-specify the groups that matter, correct for
+multiplicity and confirm striking findings in a new experiment. Treat an unexplained subgroup effect as a hypothesis.
+
+## Fairness
+
+Targeting decides who receives benefits and prices. A model may systematically give better offers to some groups, even
+without using protected attributes, through proxies. Review outcomes by group and consider whether the allocation is
+acceptable, not only profitable.
+
+## A worked campaign
+
+A team randomizes a retention offer across 200,000 subscribers, half receiving it. The average effect is a one point
+fall in cancellations, barely worth the cost. A T-learner and a forest are trained on 70% of the data. On the rest, both
+rank users better than random; the forest's top fifth shows a four point fall, the bottom fifth a slight rise. Targeting
+the top 30% is predicted to keep most of the benefit at under a third of the cost. The team launches that rule to most
+eligible users, with a random tenth still assigned by coin flip, and re-evaluates quarterly.
+
+## When not to bother
+
+If effects hardly differ, if the action is nearly free and harmless or if there is too little randomized data, a simple
+rule or universal treatment is better. Test for heterogeneity before building machinery to exploit it.
+
+## Why the signal is faint
+
+It helps to see why uplift is so much harder than ordinary prediction. Suppose purchase rates are around ten per cent
+and a campaign changes them by one point for the average customer, perhaps three points for the best segment and zero
+for the worst. A response model learns the ten per cent pattern, which is strong and easy to see. An uplift model must
+detect differences of a point or two **between** treated and untreated customers who otherwise look alike, against the
+noise of individual yes or no outcomes. Detecting an average effect of that size already needs tens of thousands of
+users; detecting that it differs between several segments needs several times more. This is why many uplift projects
+find that their elaborate model ranks no better than a single sensible feature, and why uncertainty must be shown.
+
+Practical steps improve the odds. Use outcomes that move more than final purchases when they are validated proxies.
+Reduce variance by including strong pre-treatment predictors of the outcome, as in variance reduction for experiments.
+Pool several similar campaigns. Keep models modest, with few, meaningful features. And measure success on a fresh
+randomized campaign, which is the only evaluation that cannot be fooled by having searched too hard on old data.
+
+## More than one action
+
+Real decisions often choose among several offers, or doses such as discount levels. The same ideas extend: estimate the
+effect of each option against no action and choose the one with the largest net value for each unit, subject to budget.
+Data requirements multiply with the number of options, since each needs randomized exposure. Bandit methods can then
+allocate more traffic to options that appear better for a kind of customer while keeping enough exploration to continue
+learning.
+
+## Communicating the result
+
+Decision makers need a picture, not a distribution of individual effects. Show the groups from most to least responsive,
+each with its size, measured effect from held-out randomized data and interval. State what happens to cost and
+incremental outcomes at several budget levels. Describe in plain words who is targeted and why, so that someone can
+object if the rule is unfair or at odds with what the business intends.
+
+Keep that picture beside the model, and update it after each campaign so that drift in who responds is noticed early.
+
+Early notice is cheap.
+
+## What an interviewer is listening for
+
+*"Who should get the coupon?"* Those with the largest incremental value net of cost, estimated from randomized data,
+validated with uplift curves and monitored with a holdout.
+
+*"Compare S, T and X learners."* One model, two models and imputed-effect models, with their trade-offs.
+
+## Summary
+
+- Decisions need effects that vary across units, not averages or response probabilities.
+- Randomized data make estimation credible.
+- Meta-learners, forests and double machine learning offer different trade-offs.
+- Evaluate ranking with incremental curves on held-out data.
+- Turn estimates into policies with value, cost, holdouts and fairness checks.

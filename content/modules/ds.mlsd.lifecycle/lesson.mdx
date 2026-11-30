@@ -1,0 +1,170 @@
+---
+moduleId: ds.mlsd.lifecycle
+title: The ML Lifecycle and MLOps
+readingMinutes: 28
+updatedAt: "2026-11-30"
+---
+
+## A model is not finished
+
+Training a model that scores well is a milestone, not the end. To be useful it must receive the right inputs, answer in
+time, be watched, be updated and eventually be replaced. **MLOps** is the set of practices that make this dependable:
+automation, testing, versioning and monitoring applied to systems whose behaviour comes from data as much as from code.
+
+## The stages
+
+1. **Frame** the problem and success measures.
+2. **Collect and label** data, with checks on quality.
+3. **Build features** from raw data.
+4. **Train** candidate models and record each run.
+5. **Evaluate** against baselines and the current model, including important segments.
+6. **Deploy** gradually.
+7. **Monitor** inputs, outputs, performance and outcomes.
+8. **Retrain or revise**, and retire when no longer worthwhile.
+
+<Animation id="ml-lifecycle-loop" />
+
+The stages form a loop. Monitoring reveals shifts that send you back to data, and failures in production teach what offline
+evaluation should have checked.
+
+## What makes these systems different
+
+In ordinary software, behaviour is defined by code. In machine learning it is defined by code, **data** and learned
+**parameters**. A change in an upstream table can alter behaviour without any code change. Sculley and colleagues described
+resulting maintenance costs: entangled inputs, hidden feedback loops, consumers nobody knows about and dependencies on
+unstable data. Testing therefore has to cover data and models, not only functions.
+
+## Versioning everything
+
+To reproduce a model you need the **data** it learned from, the **code**, the **configuration**, the software and hardware
+**environment** and any random **seeds**. Record them for every training run automatically. Data are the hard part: tables
+change, so either snapshot the training set or store the query together with a fixed point in time, supported by storage that
+can read past states. The second worked example lists what a team lacks when it cannot recreate last month's model.
+
+The chain from raw data to deployed artifact is its **lineage**. It answers questions such as which models used a column now
+known to be faulty.
+
+## Experiment tracking and registries
+
+Tracking tools record parameters, metrics and artifacts for each run, so that results are comparable and not lost in
+notebooks. A **model registry** keeps versions with their lineage and status. MLflow's registry, for instance, offers
+versioning, links back to the run that produced a model, tags and aliases such as one pointing to the current champion, so
+that serving code can request a role instead of a file.
+
+## Features
+
+**Features** computed separately in training and serving drift apart, the training-serving skew met earlier. A **feature
+store**, such as the open-source Feast project, defines features once and supplies historical values for training and fresh
+values for prediction. For training it must return each feature **as of** the time of the prediction, to avoid leaking the
+future. A small team may need only shared code and a few tables; the principle of one definition matters more than the
+product.
+
+## Testing
+
+Useful layers:
+
+- **Code tests** for transformations.
+- **Data tests** for schemas, ranges, missing values and distribution changes.
+- **Model tests** for minimum quality, behaviour on important segments and sensible responses to simple changes.
+- **Pipeline tests** that run end to end on a sample.
+- **Serving tests** with realistic requests.
+
+Breck and colleagues proposed a rubric of such tests to judge production readiness. Use a checklist like it to find the
+gaps that matter for your system.
+
+## Automating
+
+Google's architecture guidance describes levels of maturity. At the first, people train and release models by hand. At the
+next, an automated **pipeline** performs training and can run on a trigger, **continuous training**. Beyond that, the
+pipeline itself is built, tested and released automatically. Triggers include a schedule, new data, a drop in performance or
+detected drift.
+
+Automation needs **gates**: validate data, compare with the current model and refuse to release one that fails. Without them
+automation spreads mistakes faster.
+
+## How much is enough
+
+The first worked example estimates that a pipeline costing twenty days pays back in eight months for one monthly model, far
+sooner when shared. A team with a single quarterly model may need only scripts, versioning and monitoring. Add tooling when
+repeated manual work, errors or the number of models justify it. A grand platform built before the first model proves useful
+is a common waste.
+
+## Reproducibility in practice
+
+Even with everything recorded, some training on parallel hardware gives slightly different results. Fix what can be fixed,
+measure the remaining variation by repeating runs and judge improvements against it.
+
+## Roles and ownership
+
+Clarify who owns data sources, the pipeline, the model, the service and the decisions made with its output. Decide who is
+alerted at night. Document the model's purpose, training data, performance, limits and how to switch it off, in a short
+record kept with the registered version.
+
+## Retirement
+
+Models outlive their value. Review each periodically against a simple baseline. Remove unused ones and the pipelines that
+feed them, after checking for consumers. Every system kept running costs attention.
+
+## A worked path
+
+A team's churn model is rebuilt by hand each month from a notebook. First they script the data query with a fixed date and
+store the training set. Next they log runs and register the chosen model with its metrics. Then the serving job reads the
+alias for the current model. Data checks stop a run when a source is incomplete. Only after these basics do they schedule
+retraining, with a comparison gate and an easy rollback. Each step reduces a specific risk they have already felt.
+
+## Data validation in detail
+
+Most production surprises arrive through data, so it is worth being concrete about what to check before training and before serving. Start with
+**schema**: the expected columns, types and allowed values. Add **volume**: row counts within a plausible band, since half a day of missing
+records often passes every column check. Add **completeness**: the share of missing values per column compared with its history. Add
+**distribution**: ranges, quantiles and category frequencies compared with a reference. Add **relationships**: keys that must be unique,
+references that must resolve and totals that must agree with a source system. Finally add **label** checks, such as the positive rate, which
+reveals broken joins quickly.
+
+Decide for each check whether failure stops the pipeline or raises a warning. Stopping is right when continuing would train or serve on wrong
+data; warning is right for gradual changes that need a human look. Review the thresholds periodically, because checks that fire constantly are
+silenced and checks that never fire may be testing nothing.
+
+## Environments and promotion
+
+Keep development, testing and production separate, with the same code moving between them. A model should be **promoted** by changing its status
+in the registry after it passes agreed tests, not by copying files by hand. Record who approved it and on what evidence. For regulated uses,
+this trail is a requirement; elsewhere it is simply how you answer "what changed on Tuesday?" without guesswork.
+
+## Cost of the loop
+
+Every stage consumes compute, storage and attention. Retraining daily may cost far more than it gains if the data change slowly. Estimate the
+value of freshness, as in the staleness formula, by training on older data and measuring how performance decays with age. If a model a month old
+performs as well as yesterday's, retrain monthly and spend the effort elsewhere. Storage of training snapshots and prediction logs grows
+steadily; set retention periods that satisfy audit and privacy needs and delete the rest.
+
+## People
+
+The practices work only when the people involved share them. Agree on how experiments are recorded, how reviews happen and what counts as ready
+to release. Pair data scientists with engineers early, so that decisions about features and serving are made once. New members should be able to
+run the pipeline and reproduce the current model in their first week; if they cannot, the documentation or the automation has a gap worth
+fixing.
+
+## Starting on Monday
+
+If you inherit a model with none of this in place, begin with what protects users. Find out where its inputs come from and who changes
+them, add checks on the few inputs that matter most, record which version is live and confirm that you can return to the previous one.
+Next make training repeatable from a script with a fixed data snapshot. Monitoring of outputs and delayed accuracy follows. Everything
+else can wait until a real need appears, and each addition should remove a risk you can name.
+
+Write this plan down with owners and dates, and review it after each incident, since real failures show which gap deserved attention first.
+
+## What an interviewer is listening for
+
+*"How do you reproduce last month's model?"* Versioned data, code, configuration, environment and seeds, linked in a
+registry.
+
+*"What is a feature store for?"* One definition serving training, with correct past values, and prediction.
+
+## Summary
+
+- The lifecycle loops from data to monitoring and back.
+- Behaviour depends on data and parameters, so version and test them.
+- Registries and feature stores support traceability and consistency.
+- Automate with validation gates, proportionately.
+- Assign owners and plan retirement.
