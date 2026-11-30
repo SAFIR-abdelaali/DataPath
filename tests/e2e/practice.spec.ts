@@ -80,7 +80,9 @@ test("passing a module quiz completes the module and unlocks the next one", asyn
   );
   await page.goto("/tracks/data-scientist");
   await expect(page.getByRole("link", { name: /^Linear Regression\s*L1 · Completed/ })).toBeVisible();
-  await expect(page.getByRole("link", { name: /^Logistic Regression\s*L1 · Available/ })).toBeVisible();
+  // Evaluating Regressors needs nothing else; Logistic Regression also needs Optimization
+  await expect(page.getByRole("link", { name: /^Evaluating Regressors\s*L2 · Available/ })).toBeVisible();
+  await expect(page.getByRole("link", { name: /^Logistic Regression\s*L1 · Locked/ })).toBeVisible();
   // and it can be reopened
   await page.goto("/data-scientist/level-1/ml.linear-regression");
   await page.getByRole("button", { name: "Mark as not complete" }).click();

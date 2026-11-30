@@ -44,13 +44,14 @@ test("table of contents jumps to a section", async ({ page, isMobile }) => {
 });
 
 test("no page scrolls sideways", async ({ page, request }) => {
-  test.slow();
   // every published lesson and case, plus the hub pages
   const sitemap = await (await request.get("/sitemap.xml")).text();
   const paths = [...sitemap.matchAll(/<loc>([^<]+)/g)].map((m) => new URL(m[1]!).pathname);
   // on phones, also check the narrowest width still in use
   const device = page.viewportSize()!;
   const widths = device.width < 500 ? [device.width, 320] : [device.width];
+  // the page count grows with every content batch, so the time limit grows with it
+  test.setTimeout(30_000 + paths.length * widths.length * 2_000);
   for (const width of widths) {
     await page.setViewportSize({ width, height: device.height });
     for (const path of [...paths, "/dashboard", "/design", "/search"]) {
@@ -68,7 +69,7 @@ test.describe("reduced motion", () => {
   test("shows the static hero and static storyboards", async ({ page }) => {
     await page.goto("/");
     await expect(page.locator("canvas")).toHaveCount(0);
-    await page.goto("/design");
+    await page.goto("/foundations/level-1/math.optimization");
     await page.getByText("Loading animation: Walking downhill on a loss surface").scrollIntoViewIfNeeded();
     const scene = page.locator('figure[data-animation-id="gradient-descent-landscape"]');
     await expect(scene).toBeVisible({ timeout: 15_000 });
