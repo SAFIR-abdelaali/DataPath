@@ -18,15 +18,43 @@
       "kind": "table",
       "description": "Counts of visitors logged in each group after two weeks. The planned split was 50/50.",
       "columns": [
-        { "name": "browser", "type": "TEXT", "description": "Browser family" },
-        { "name": "control", "type": "INTEGER", "description": "Visitors logged in control" },
-        { "name": "treatment", "type": "INTEGER", "description": "Visitors logged in treatment" }
+        {
+          "name": "browser",
+          "type": "TEXT",
+          "description": "Browser family"
+        },
+        {
+          "name": "control",
+          "type": "INTEGER",
+          "description": "Visitors logged in control"
+        },
+        {
+          "name": "treatment",
+          "type": "INTEGER",
+          "description": "Visitors logged in treatment"
+        }
       ],
       "rows": [
-        ["All browsers", 50980, 49020],
-        ["Chromium-based", 33480, 33470],
-        ["Safari", 12000, 10050],
-        ["Other", 5500, 5500]
+        [
+          "All browsers",
+          50980,
+          49020
+        ],
+        [
+          "Chromium-based",
+          33480,
+          33470
+        ],
+        [
+          "Safari",
+          12000,
+          10050
+        ],
+        [
+          "Other",
+          5500,
+          5500
+        ]
       ]
     },
     {
@@ -35,18 +63,64 @@
       "kind": "table",
       "description": "A fresh two-week run. Exposure is now logged on the server before either page loads. Revenue per visitor includes visitors who bought nothing.",
       "columns": [
-        { "name": "metric", "type": "TEXT", "description": "Metric" },
-        { "name": "control", "type": "TEXT", "description": "Old checkout" },
-        { "name": "treatment", "type": "TEXT", "description": "New checkout" },
-        { "name": "difference_95_ci", "type": "TEXT", "description": "Treatment minus control, 95% confidence interval" }
+        {
+          "name": "metric",
+          "type": "TEXT",
+          "description": "Metric"
+        },
+        {
+          "name": "control",
+          "type": "TEXT",
+          "description": "Old checkout"
+        },
+        {
+          "name": "treatment",
+          "type": "TEXT",
+          "description": "New checkout"
+        },
+        {
+          "name": "difference_95_ci",
+          "type": "TEXT",
+          "description": "Treatment minus control, 95% confidence interval"
+        }
       ],
       "rows": [
-        ["Visitors", "48,000", "48,000", "balanced"],
-        ["Purchases", "19,200", "19,824", "see step 4"],
-        ["Average order value", "62.10", "60.40", "-2.50 to -0.90"],
-        ["Revenue per visitor", "24.84", "24.95", "-0.39 to +0.60"],
-        ["Refunded orders", "3.1%", "3.2%", "-0.25 to +0.45 points"],
-        ["Checkout load time, 95th percentile", "1.9 s", "1.6 s", "faster"]
+        [
+          "Visitors",
+          "48,000",
+          "48,000",
+          "balanced"
+        ],
+        [
+          "Purchases",
+          "19,200",
+          "19,824",
+          "see step 4"
+        ],
+        [
+          "Average order value",
+          "62.10",
+          "60.40",
+          "-2.50 to -0.90"
+        ],
+        [
+          "Revenue per visitor",
+          "24.84",
+          "24.95",
+          "-0.39 to +0.60"
+        ],
+        [
+          "Refunded orders",
+          "3.1%",
+          "3.2%",
+          "-0.25 to +0.45 points"
+        ],
+        [
+          "Checkout load time, 95th percentile",
+          "1.9 s",
+          "1.6 s",
+          "faster"
+        ]
       ]
     }
   ],
@@ -59,9 +133,20 @@
         "For a conversion rate, the variance of one visitor's outcome is p(1 - p).",
         "The effect is absolute: 1 percentage point is 0.01."
       ],
-      "numeric": { "answer": 38400, "tolerance": 600, "unit": "visitors per group" },
+      "numeric": {
+        "answer": 38400,
+        "tolerance": 600,
+        "unit": "visitors per group"
+      },
       "modelAnswer": "$\\sigma^2 = 0.4 \\times 0.6 = 0.24$ and $\\delta = 0.01$, so $n \\approx 16 \\times 0.24 / 0.0001 = 38{,}400$ per group. The full two-proportion formula gives about 37,800. Halving the detectable effect would need about four times as many visitors.",
-      "rubric": [{ "id": "r1", "criterion": "Correct sample size per group", "points": 2, "level": "must" }]
+      "rubric": [
+        {
+          "id": "r1",
+          "criterion": "Correct sample size per group",
+          "points": 2,
+          "level": "must"
+        }
+      ]
     },
     {
       "id": "s2",
@@ -117,7 +202,12 @@
       ],
       "modelAnswer": "The mismatch is confined to **Safari** (12,000 against 10,050); the other browsers are balanced. So random assignment as a whole is probably fine and something specific to Safari removes treatment visitors.\n\nLeading hypotheses:\n\n1. The exposure event is sent by a script that runs only after the new page loads, and that script fails or is blocked on Safari. Check client error logs, and compare server-side page requests with logged exposures by browser.\n2. The new page crashes or redirects incorrectly on some Safari versions, so visitors leave before being logged. Check crash and error rates by version, and reproduce on those versions.\n3. A bot or fraud filter treats the new page's Safari traffic differently. Compare how many records each filter removes per group.\n\nAfter fixing the cause, restart the experiment rather than patching the old data.",
       "rubric": [
-        { "id": "r1", "criterion": "Locates the mismatch in Safari", "points": 2, "level": "must" },
+        {
+          "id": "r1",
+          "criterion": "Locates the mismatch in Safari",
+          "points": 2,
+          "level": "must"
+        },
         {
           "id": "r2",
           "criterion": "Proposes a mechanism that loses treatment visitors, such as exposure logged after the page loads",
@@ -147,9 +237,20 @@
         "The standard error of a difference of proportions is the square root of the sum of p(1 - p)/n for both groups.",
         "Subtract 1.96 standard errors from the difference."
       ],
-      "numeric": { "answer": 0.68, "tolerance": 0.03, "unit": "percentage points" },
+      "numeric": {
+        "answer": 0.68,
+        "tolerance": 0.03,
+        "unit": "percentage points"
+      },
       "modelAnswer": "Rates are 40.0% and 41.3%, a difference of 1.30 points. The standard error is $\\sqrt{0.400 \\times 0.600 / 48000 + 0.413 \\times 0.587 / 48000} \\approx 0.00317$, so the interval is about $1.30 \\pm 0.62$, from **0.68** to 1.92 points. It excludes zero, but it includes values below the 1-point bar.",
-      "rubric": [{ "id": "r1", "criterion": "Correct lower bound", "points": 3, "level": "must" }]
+      "rubric": [
+        {
+          "id": "r1",
+          "criterion": "Correct lower bound",
+          "points": 3,
+          "level": "must"
+        }
+      ]
     },
     {
       "id": "s5",
@@ -208,11 +309,15 @@
     "How could a covariate measured before the experiment shorten the next test?"
   ],
   "estimatedMinutes": 40,
-  "sourceRefs": ["src.kohavi-trustworthy", "src.srm-paper", "src.openintro-stats"],
+  "sourceRefs": [
+    "src.kohavi-trustworthy",
+    "src.srm-paper",
+    "src.openintro-stats"
+  ],
   "needsReview": [
     {
       "claim": "The statistical and product claims in every step, model answer and rubric",
-      "reason": "Not yet checked line by line against the cited sources; the lessons for these modules are not written",
+      "reason": "The scenario and numbers are invented; the claims have not been checked line by line against the cited sources",
       "raisedAt": "2026-11-30"
     }
   ]

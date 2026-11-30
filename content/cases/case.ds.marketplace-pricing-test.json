@@ -1,0 +1,315 @@
+{
+  "id": "case.ds.marketplace-pricing-test",
+  "track": "data-scientist",
+  "level": 3,
+  "moduleIds": [
+    "ds.exp.interference",
+    "ds.exp.variance-reduction"
+  ],
+  "title": "A Fee Cut in a Two-Sided Market",
+  "role": "You are the data scientist for a food delivery marketplace, reviewing a test of a lower delivery fee.",
+  "scenario": "The team cut the delivery fee and randomized **customers** 50/50 within one city. At peak hours, every order competes for the same pool of couriers.\n\nThey report a large lift in orders for treated customers and want to launch in every city.",
+  "exhibits": [
+    {
+      "id": "customer-split",
+      "title": "Exhibit 1: peak orders per 1,000 customers per day",
+      "kind": "table",
+      "description": "The same customers, before and during the customer-level test.",
+      "columns": [
+        {
+          "name": "group",
+          "type": "TEXT",
+          "description": "Assigned group"
+        },
+        {
+          "name": "before",
+          "type": "INTEGER",
+          "description": "Orders before the test"
+        },
+        {
+          "name": "during",
+          "type": "INTEGER",
+          "description": "Orders during the test"
+        }
+      ],
+      "rows": [
+        [
+          "Control",
+          100,
+          94
+        ],
+        [
+          "Treatment",
+          100,
+          111
+        ],
+        [
+          "Both groups",
+          200,
+          205
+        ]
+      ]
+    },
+    {
+      "id": "switchback",
+      "title": "Exhibit 2: a follow-up switchback test",
+      "kind": "table",
+      "description": "The whole city switches fee every two hours at random, for two weeks. Each row summarizes completed orders per two-hour period.",
+      "columns": [
+        {
+          "name": "arm",
+          "type": "TEXT",
+          "description": "Fee in force"
+        },
+        {
+          "name": "periods",
+          "type": "INTEGER",
+          "description": "Number of periods"
+        },
+        {
+          "name": "mean_orders",
+          "type": "REAL",
+          "description": "Mean orders per period"
+        },
+        {
+          "name": "sd_orders",
+          "type": "REAL",
+          "description": "Standard deviation across periods"
+        }
+      ],
+      "rows": [
+        [
+          "Old fee",
+          84,
+          412,
+          60
+        ],
+        [
+          "Lower fee",
+          84,
+          421,
+          60
+        ]
+      ]
+    }
+  ],
+  "steps": [
+    {
+      "id": "s1",
+      "type": "numeric",
+      "prompt": "What **relative lift** in orders does the naive treatment-against-control comparison report for the test period, in percent?",
+      "hints": [
+        "Compare the two groups during the test only.",
+        "Divide the difference by the control value."
+      ],
+      "numeric": {
+        "answer": 18.1,
+        "tolerance": 0.3,
+        "unit": "percent"
+      },
+      "modelAnswer": "$(111 - 94) / 94 = 18.1\\%$. Against the earlier level, treatment rose 11% while control **fell** 6%, and the two groups together rose only 2.5%.",
+      "rubric": [
+        {
+          "id": "r1",
+          "criterion": "Correct naive lift",
+          "points": 3,
+          "level": "must"
+        }
+      ]
+    },
+    {
+      "id": "s2",
+      "type": "choice",
+      "prompt": "Why does the 18% figure overstate what a city-wide launch would do?",
+      "hints": [
+        "What do the two groups share?",
+        "Look at what happened to control."
+      ],
+      "options": [
+        {
+          "id": "a",
+          "text": "Treated customers take couriers that control customers would otherwise have used, so control falls",
+          "isCorrect": true,
+          "explanation": "The groups interfere through shared supply. Part of the gap is orders moved from one group to the other, which cannot happen when everyone is treated."
+        },
+        {
+          "id": "b",
+          "text": "The sample is too small, so the estimate is just noisy",
+          "isCorrect": false,
+          "explanation": "Noise could move the estimate either way. Here there is a mechanism that biases it upward."
+        },
+        {
+          "id": "c",
+          "text": "Randomizing customers always creates selection bias",
+          "isCorrect": false,
+          "explanation": "Random assignment prevents selection bias. The problem is that one unit's treatment changes another unit's outcome."
+        },
+        {
+          "id": "d",
+          "text": "The control group saw a novelty effect",
+          "isCorrect": false,
+          "explanation": "Control saw no change in its experience of the product; it lost access to couriers."
+        }
+      ],
+      "modelAnswer": "This is **interference**: the assumption that one customer's outcome does not depend on others' assignments fails. The city total, up 2.5%, is a better hint of the launch effect than the 18% gap, though even it comes from a market that was only half treated.",
+      "rubric": [
+        {
+          "id": "r1",
+          "criterion": "Identifies interference through shared supply",
+          "points": 3,
+          "level": "must"
+        }
+      ]
+    },
+    {
+      "id": "s3",
+      "type": "design",
+      "prompt": "Design a **switchback** test for this city. Say what the unit is, how long a period should be, how you handle carryover and how you compute standard errors.",
+      "hints": [
+        "What is randomized now?",
+        "Orders placed under one fee may be delivered under the next."
+      ],
+      "modelAnswer": "**Unit**: a time period for the whole city (or for zones whose couriers do not mix). Assign each period at random, balanced across hours of day and days of week.\n\n**Period length**: long enough that effects settle and most orders start and finish under one fee, short enough to collect many periods. Delivery times and courier repositioning set the lower limit; around one to a few hours is a common starting point to be checked against data.\n\n**Carryover**: drop or model the first minutes of each period, with the rule fixed in advance.\n\n**Analysis**: one observation per period (or errors clustered by period and zone). Thousands of orders inside a period are not independent evidence about the fee.",
+      "rubric": [
+        {
+          "id": "r1",
+          "criterion": "Randomizes time periods or isolated zones, not customers",
+          "points": 3,
+          "level": "must"
+        },
+        {
+          "id": "r2",
+          "criterion": "Explains the trade-off between carryover and number of periods",
+          "points": 2,
+          "level": "strong"
+        },
+        {
+          "id": "r3",
+          "criterion": "Computes uncertainty at the level of the randomized unit",
+          "points": 3,
+          "level": "must"
+        },
+        {
+          "id": "r4",
+          "criterion": "Balances assignment across time of day and week",
+          "points": 1,
+          "level": "exceptional"
+        }
+      ]
+    },
+    {
+      "id": "s4",
+      "type": "numeric",
+      "prompt": "In Exhibit 2 the difference is 9 orders per period with a standard error of about 9.26. The team adjusts each period using the same city-hour in earlier weeks, which has correlation **0.8** with the outcome. What standard error should they expect after this CUPED-style adjustment?",
+      "hints": [
+        "The variance is multiplied by $1 - \\rho^2$.",
+        "Take the square root to get the factor for the standard error."
+      ],
+      "numeric": {
+        "answer": 5.56,
+        "tolerance": 0.15,
+        "unit": "orders per period"
+      },
+      "modelAnswer": "$9.26 \\times \\sqrt{1 - 0.64} = 9.26 \\times 0.6 \\approx 5.56$. The 95% interval becomes about $9 \\pm 10.9$: narrower, but still including zero.",
+      "rubric": [
+        {
+          "id": "r1",
+          "criterion": "Correct adjusted standard error",
+          "points": 3,
+          "level": "must"
+        }
+      ]
+    },
+    {
+      "id": "s5",
+      "type": "numeric",
+      "prompt": "If the true effect is 9 orders per period and the adjusted standard error is 5.56 after **two weeks**, about how many weeks in total give 80% power at a two-sided 0.05 level?",
+      "hints": [
+        "80% power needs the effect to be about $1.96 + 0.84 = 2.8$ standard errors.",
+        "The standard error shrinks with the square root of the number of weeks."
+      ],
+      "numeric": {
+        "answer": 6,
+        "tolerance": 0.5,
+        "unit": "weeks"
+      },
+      "modelAnswer": "The required standard error is $9 / 2.8 = 3.21$. Weeks scale with the squared ratio: $2 \\times (5.56 / 3.21)^2 \\approx 6$ weeks.",
+      "rubric": [
+        {
+          "id": "r1",
+          "criterion": "Correct duration",
+          "points": 3,
+          "level": "must"
+        }
+      ]
+    },
+    {
+      "id": "s6",
+      "type": "design",
+      "prompt": "Write your recommendation to the team: what the first test showed, what the second can and cannot say, and what happens next.",
+      "hints": [
+        "Is an inconclusive result evidence of no effect?",
+        "What would make the adjustment invalid?"
+      ],
+      "modelAnswer": "The customer-level test cannot estimate the launch effect: it mostly measures how orders move between groups. The switchback measures the right quantity but is not yet precise: roughly +2% with an interval that includes zero and also includes a gain of nearly 5%.\n\nRun it for about six weeks in total, with the covariate and carryover rule fixed now. The covariate must come from before the experiment, so the fee cannot have affected it. Include courier-side guardrails (utilization, delivery time, earnings), since the fee changes demand against fixed supply. Decide in advance what gain pays for the lost fee revenue; a statistically clear but tiny gain in orders could still lose money.",
+      "rubric": [
+        {
+          "id": "r1",
+          "criterion": "States that the first result does not estimate the launch effect",
+          "points": 2,
+          "level": "must"
+        },
+        {
+          "id": "r2",
+          "criterion": "Treats the switchback as inconclusive, not as showing no effect",
+          "points": 2,
+          "level": "must"
+        },
+        {
+          "id": "r3",
+          "criterion": "Fixes covariate and carryover rules in advance",
+          "points": 1,
+          "level": "strong"
+        },
+        {
+          "id": "r4",
+          "criterion": "Adds supply-side guardrails and an economic threshold",
+          "points": 2,
+          "level": "exceptional"
+        }
+      ]
+    }
+  ],
+  "modelAnswer": "Customers share couriers, so the customer split inflates the lift: control fell while treatment rose, and the total moved only 2.5%. Randomize time periods instead, analyze at the period level, reduce variance with pre-experiment data from the same city-hours, and run long enough (about six weeks) before deciding, with supply guardrails and a threshold that accounts for the lost fee.",
+  "strongAnswerStructure": [
+    "Name the shared resource and explain how it biases the comparison",
+    "Choose a randomization unit that contains the spillover",
+    "Compute uncertainty at that unit and reduce variance with pre-experiment data",
+    "Turn the required precision into a duration",
+    "Decide using a business threshold and guardrails, not significance alone"
+  ],
+  "commonMistakes": [
+    "Reporting the gap between treated and control customers as the launch effect",
+    "Treating every order in a switchback as an independent observation",
+    "Adjusting for a covariate that the treatment itself changes",
+    "Reading an interval that includes zero as proof of no effect"
+  ],
+  "interviewerFollowUps": [
+    "When would you randomize cities instead of time periods?",
+    "How would you detect carryover from the data?",
+    "What changes if couriers move freely between neighboring zones?"
+  ],
+  "estimatedMinutes": 40,
+  "sourceRefs": [
+    "src.switchback-paper",
+    "src.deng-cuped",
+    "src.kohavi-trustworthy"
+  ],
+  "needsReview": [
+    {
+      "claim": "The statistical and product claims in every step, model answer and rubric",
+      "reason": "The scenario and numbers are invented; the claims have not been checked line by line against the cited sources",
+      "raisedAt": "2026-11-30"
+    }
+  ]
+}

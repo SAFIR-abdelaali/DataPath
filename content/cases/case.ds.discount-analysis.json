@@ -1,0 +1,238 @@
+{
+  "id": "case.ds.discount-analysis",
+  "track": "data-scientist",
+  "level": 2,
+  "moduleIds": [
+    "ds.inf.regression-inference",
+    "ds.inf.paradoxes",
+    "ds.inf.resampling"
+  ],
+  "title": "Do Discounts Lower Spending?",
+  "role": "You are the data scientist checking an analyst's claim before it reaches the pricing team.",
+  "scenario": "An analyst compared monthly spend of customers who received a discount with those who did not, and concluded that **discounts reduce spending**. Discounts were assigned by the sales team, not at random.",
+  "exhibits": [
+    {
+      "id": "cells",
+      "title": "Exhibit 1: mean monthly spend by segment and discount",
+      "kind": "table",
+      "description": "Every customer belongs to one segment.",
+      "columns": [
+        {
+          "name": "segment",
+          "type": "TEXT",
+          "description": "Customer segment"
+        },
+        {
+          "name": "discount",
+          "type": "TEXT",
+          "description": "Received a discount"
+        },
+        {
+          "name": "customers",
+          "type": "INTEGER",
+          "description": "Number of customers"
+        },
+        {
+          "name": "mean_spend",
+          "type": "REAL",
+          "description": "Mean monthly spend"
+        }
+      ],
+      "rows": [
+        [
+          "New",
+          "yes",
+          800,
+          22
+        ],
+        [
+          "New",
+          "no",
+          200,
+          20
+        ],
+        [
+          "Loyal",
+          "yes",
+          200,
+          62
+        ],
+        [
+          "Loyal",
+          "no",
+          800,
+          58
+        ]
+      ]
+    }
+  ],
+  "steps": [
+    {
+      "id": "s1",
+      "type": "numeric",
+      "prompt": "What difference in mean spend (discount minus no discount) does the **pooled** comparison give?",
+      "hints": [
+        "Compute each pooled mean as a weighted average.",
+        "Each pooled group has 1,000 customers."
+      ],
+      "numeric": {
+        "answer": -20.4,
+        "tolerance": 0.1,
+        "unit": "currency units"
+      },
+      "modelAnswer": "Discounted: $(800 \\times 22 + 200 \\times 62)/1000 = 30.0$. Not discounted: $(200 \\times 20 + 800 \\times 58)/1000 = 50.4$. Difference $-20.4$.",
+      "rubric": [
+        {
+          "id": "r1",
+          "criterion": "Correct pooled difference",
+          "points": 3,
+          "level": "must"
+        }
+      ]
+    },
+    {
+      "id": "s2",
+      "type": "numeric",
+      "prompt": "Now weight the within-segment differences by each segment's share of **all** customers. What is the adjusted difference?",
+      "hints": [
+        "Find the difference inside each segment.",
+        "Each segment holds half of all customers."
+      ],
+      "numeric": {
+        "answer": 3,
+        "tolerance": 0.05,
+        "unit": "currency units"
+      },
+      "modelAnswer": "Within segments the differences are $+2$ and $+4$. With equal shares: $0.5 \\times 2 + 0.5 \\times 4 = +3$. The sign reverses.",
+      "rubric": [
+        {
+          "id": "r1",
+          "criterion": "Correct standardized difference",
+          "points": 3,
+          "level": "must"
+        }
+      ]
+    },
+    {
+      "id": "s3",
+      "type": "numeric",
+      "prompt": "A regression of spend on a discount indicator and a loyalty indicator gives a discount coefficient of **3** and a loyalty coefficient of **39**. The share of loyal customers is 0.2 among discounted and 0.8 among the others. What **omitted variable bias** does dropping loyalty add to the discount coefficient?",
+      "hints": [
+        "The bias is the omitted variable's coefficient times the slope of that variable on the included one.",
+        "With a binary predictor, that slope is the difference in loyal shares."
+      ],
+      "numeric": {
+        "answer": -23.4,
+        "tolerance": 0.2,
+        "unit": "currency units"
+      },
+      "modelAnswer": "$\\delta = 0.2 - 0.8 = -0.6$, so the bias is $39 \\times (-0.6) = -23.4$. The short regression gives $3 - 23.4 = -20.4$, the pooled difference.",
+      "rubric": [
+        {
+          "id": "r1",
+          "criterion": "Correct bias",
+          "points": 3,
+          "level": "must"
+        }
+      ]
+    },
+    {
+      "id": "s4",
+      "type": "written",
+      "prompt": "How would you attach an interval to the adjusted difference with a **bootstrap**? Say what you resample and what you recompute, and name one situation where a plain row bootstrap would be wrong.",
+      "hints": [
+        "The adjustment is part of the estimator.",
+        "What if each customer contributes many months?"
+      ],
+      "modelAnswer": "Resample **customers** with replacement, ideally within segment and discount cell so that cell sizes stay fixed; recompute all four means, the within-segment differences and the weighted average each time; repeat thousands of times and take percentiles (or a bias-corrected interval).\n\nIf the data held several months per customer, rows would be dependent: resample whole customers. The same applies to customers handled by a few salespeople if assignment happened at that level.",
+      "rubric": [
+        {
+          "id": "r1",
+          "criterion": "Recomputes the whole adjusted estimator on each resample",
+          "points": 2,
+          "level": "must"
+        },
+        {
+          "id": "r2",
+          "criterion": "Resamples the independent unit, such as customers",
+          "points": 2,
+          "level": "must"
+        },
+        {
+          "id": "r3",
+          "criterion": "Names a dependence that breaks row resampling",
+          "points": 2,
+          "level": "strong"
+        }
+      ]
+    },
+    {
+      "id": "s5",
+      "type": "design",
+      "prompt": "The adjusted difference is positive. May the pricing team conclude that discounts **cause** higher spending? Say what could still be wrong and how you would settle it.",
+      "hints": [
+        "How did salespeople choose whom to discount?",
+        "What if they targeted customers after an unusually bad month?"
+      ],
+      "modelAnswer": "Not yet. Segment is one confounder; salespeople may also choose by unmeasured intent, recent behavior or relationship. If discounts went to customers after an unusually low month, spend would rise next month anyway through **regression to the mean**. Controlling for variables that the discount itself changes would add bias instead of removing it.\n\nSettle it with a randomized test: assign discounts at random among eligible customers, stratified by segment, keep a control group, and measure profit as well as spend over enough time to see pulled-forward purchases.",
+      "rubric": [
+        {
+          "id": "r1",
+          "criterion": "Refuses a causal claim from adjustment alone",
+          "points": 2,
+          "level": "must"
+        },
+        {
+          "id": "r2",
+          "criterion": "Names a specific remaining bias such as targeting or regression to the mean",
+          "points": 2,
+          "level": "strong"
+        },
+        {
+          "id": "r3",
+          "criterion": "Proposes randomization with a control group and a profit measure",
+          "points": 3,
+          "level": "must"
+        },
+        {
+          "id": "r4",
+          "criterion": "Warns against adjusting for consequences of the treatment",
+          "points": 1,
+          "level": "exceptional"
+        }
+      ]
+    }
+  ],
+  "modelAnswer": "The pooled gap of $-20.4$ reflects who receives discounts: mostly new customers, who spend far less. Inside each segment discounted customers spend more, and the adjusted difference is $+3$, with the gap explained exactly by omitted variable bias. That is still observational; give an interval by resampling customers and confirm with a randomized test.",
+  "strongAnswerStructure": [
+    "Show the pooled and within-group results side by side",
+    "Explain the reversal through the mix and decide which comparison answers the question",
+    "Connect it to omitted variable bias",
+    "Quantify uncertainty for the estimator actually used",
+    "State what an observational result cannot show and how to test it"
+  ],
+  "commonMistakes": [
+    "Reporting the pooled difference as the effect of discounts",
+    "Assuming the subgroup result is automatically causal",
+    "Bootstrapping dependent rows as if they were independent",
+    "Judging a discount by spend without looking at margin"
+  ],
+  "interviewerFollowUps": [
+    "When would the pooled comparison be the right one?",
+    "What would an interaction between segment and discount mean here?",
+    "How would you detect regression to the mean in past campaigns?"
+  ],
+  "estimatedMinutes": 35,
+  "sourceRefs": [
+    "src.causal-mixtape",
+    "src.islp",
+    "src.openintro-stats"
+  ],
+  "needsReview": [
+    {
+      "claim": "The statistical and product claims in every step, model answer and rubric",
+      "reason": "The scenario and numbers are invented; the claims have not been checked line by line against the cited sources",
+      "raisedAt": "2026-11-30"
+    }
+  ]
+}

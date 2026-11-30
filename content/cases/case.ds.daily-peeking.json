@@ -1,0 +1,296 @@
+{
+  "id": "case.ds.daily-peeking",
+  "track": "data-scientist",
+  "level": 3,
+  "moduleIds": [
+    "ds.exp.sequential-testing",
+    "ds.inf.multiple-testing",
+    "ds.exp.bandits",
+    "ds.exp.platform-at-scale"
+  ],
+  "title": "Stopped on a Good Day",
+  "role": "You are the data scientist asked to sign off on a test that a team ended early.",
+  "scenario": "A team planned a **14-day** test of a new product page with conversion as the primary metric and seven secondary metrics. They watched the dashboard daily and stopped on **day 4**, when add-to-cart among new users showed $p = 0.03$. They want to ship.",
+  "exhibits": [
+    {
+      "id": "metrics",
+      "title": "Exhibit 1: the eight metrics on day 4",
+      "kind": "table",
+      "description": "Two-sided p-values for treatment against control, unadjusted.",
+      "columns": [
+        {
+          "name": "metric",
+          "type": "TEXT",
+          "description": "Metric"
+        },
+        {
+          "name": "p_value",
+          "type": "REAL",
+          "description": "Unadjusted p-value"
+        }
+      ],
+      "rows": [
+        [
+          "Page load errors",
+          0.004
+        ],
+        [
+          "Add-to-cart, new users",
+          0.03
+        ],
+        [
+          "Add-to-cart, all users",
+          0.04
+        ],
+        [
+          "Conversion (primary)",
+          0.21
+        ],
+        [
+          "Revenue per visitor",
+          0.35
+        ],
+        [
+          "Average order value",
+          0.48
+        ],
+        [
+          "Refund rate",
+          0.62
+        ],
+        [
+          "Search usage",
+          0.9
+        ]
+      ]
+    }
+  ],
+  "steps": [
+    {
+      "id": "s1",
+      "type": "numeric",
+      "prompt": "If the change did nothing and the eight metrics were independent, what is the chance that **at least one** shows $p < 0.05$ on a given day? Answer in percent.",
+      "hints": [
+        "Compute the chance that none of them does.",
+        "Each stays above 0.05 with probability 0.95."
+      ],
+      "numeric": {
+        "answer": 33.7,
+        "tolerance": 0.5,
+        "unit": "percent"
+      },
+      "modelAnswer": "$1 - 0.95^8 = 0.337$. Looking at a segment and at several days raises it further.",
+      "rubric": [
+        {
+          "id": "r1",
+          "criterion": "Correct family-wise probability",
+          "points": 3,
+          "level": "must"
+        }
+      ]
+    },
+    {
+      "id": "s2",
+      "type": "numeric",
+      "prompt": "Apply **Benjamini-Hochberg** at 0.05 to the eight p-values. How many metrics are rejected?",
+      "hints": [
+        "Compare the $k$-th smallest p-value with $k \\times 0.05 / 8$.",
+        "Find the largest rank that passes."
+      ],
+      "numeric": {
+        "answer": 1,
+        "tolerance": 0,
+        "unit": "metrics"
+      },
+      "modelAnswer": "The line is 0.00625, 0.0125, 0.01875, 0.025, ... The smallest value, 0.004, passes; 0.03 and 0.04 exceed 0.0125 and 0.01875, and no later rank passes. Only **page load errors** survives, a possible sign of harm that deserves attention first.",
+      "rubric": [
+        {
+          "id": "r1",
+          "criterion": "Correct number of rejections",
+          "points": 3,
+          "level": "must"
+        }
+      ]
+    },
+    {
+      "id": "s3",
+      "type": "choice",
+      "prompt": "What is the most serious problem with stopping on day 4 for that p-value?",
+      "hints": [
+        "What was the primary metric?",
+        "How many chances did the team give itself?"
+      ],
+      "options": [
+        {
+          "id": "a",
+          "text": "The metric, the segment and the stopping day were all chosen after seeing results, so 0.03 no longer controls the error rate",
+          "isCorrect": true,
+          "explanation": "Each choice adds chances to be fooled. The planned primary metric shows no clear effect."
+        },
+        {
+          "id": "b",
+          "text": "A p-value of 0.03 is above the usual 0.05 threshold",
+          "isCorrect": false,
+          "explanation": "It is below 0.05; the problem is how it was found."
+        },
+        {
+          "id": "c",
+          "text": "Four days are too few to compute a p-value",
+          "isCorrect": false,
+          "explanation": "It can be computed. Short tests also miss weekly patterns, but the larger fault is selective stopping."
+        },
+        {
+          "id": "d",
+          "text": "New users should never be analyzed separately",
+          "isCorrect": false,
+          "explanation": "Segments can be analyzed if planned and adjusted for, or labeled exploratory."
+        }
+      ],
+      "modelAnswer": "The reported value is the best of many looks, metrics and segments. Treat it as a hypothesis to test, not as a result.",
+      "rubric": [
+        {
+          "id": "r1",
+          "criterion": "Identifies selection across looks, metrics and segments",
+          "points": 3,
+          "level": "must"
+        }
+      ]
+    },
+    {
+      "id": "s4",
+      "type": "numeric",
+      "prompt": "Suppose one interim analysis had been planned at day 4 of 14 under an O'Brien-Fleming-type spending function, $\\alpha(t) = 2\\big(1 - \\Phi(1.96/\\sqrt{t})\\big)$. What $|z|$ would the **primary metric** have needed to stop?",
+      "hints": [
+        "The information fraction is $t = 4/14$.",
+        "For the first analysis the boundary is the argument inside the normal distribution function."
+      ],
+      "numeric": {
+        "answer": 3.67,
+        "tolerance": 0.05,
+        "unit": "z"
+      },
+      "modelAnswer": "$1.96 / \\sqrt{4/14} = 3.67$, equivalent to a p-value near 0.00025. A two-sided $p = 0.21$ is about $|z| = 1.25$, far from it.",
+      "rubric": [
+        {
+          "id": "r1",
+          "criterion": "Correct interim boundary",
+          "points": 3,
+          "level": "must"
+        }
+      ]
+    },
+    {
+      "id": "s5",
+      "type": "choice",
+      "prompt": "A manager asks to use a **multi-armed bandit** next time so that nobody has to wait. When is that a reasonable choice?",
+      "hints": [
+        "What does a bandit optimize?",
+        "What does it give up?"
+      ],
+      "options": [
+        {
+          "id": "a",
+          "text": "When there are many short-lived options, a fast single reward, and the aim is to lose little while choosing",
+          "isCorrect": true,
+          "explanation": "Adaptive allocation reduces regret in that setting."
+        },
+        {
+          "id": "b",
+          "text": "Whenever a launch decision needs precise effects on several metrics",
+          "isCorrect": false,
+          "explanation": "Bandits send little traffic to losing options and complicate unbiased estimation, which is what this decision needs."
+        },
+        {
+          "id": "c",
+          "text": "Whenever the team wants to peek, since bandits make any result valid",
+          "isCorrect": false,
+          "explanation": "Adaptive data bias ordinary estimates and p-values; special analysis is needed."
+        },
+        {
+          "id": "d",
+          "text": "When the reward arrives weeks later",
+          "isCorrect": false,
+          "explanation": "Long delays slow learning and remove much of the benefit."
+        }
+      ],
+      "modelAnswer": "A bandit answers 'which should I show now', not 'how large is the effect on everything we care about'.",
+      "rubric": [
+        {
+          "id": "r1",
+          "criterion": "Matches bandits to the right goal",
+          "points": 3,
+          "level": "must"
+        }
+      ]
+    },
+    {
+      "id": "s6",
+      "type": "design",
+      "prompt": "Say what to do with this test, and design the platform features that would stop it from recurring.",
+      "hints": [
+        "Look at the page load errors.",
+        "Which choices can be fixed before launch and enforced by software?"
+      ],
+      "modelAnswer": "**This test**: do not ship on the day-4 segment result. Investigate the load errors now. If they are real, fix and restart; otherwise run to the planned end, keeping full weeks.\n\n**Platform**: register the primary metric, minimum effect, duration and decision rule before launch; compute sequential-safe intervals or planned boundaries so that looking is harmless; label other metrics secondary or exploratory with adjustment; alert on harm and quality problems such as sample ratio mismatch and error spikes; show a result as \"not ready\" until the rule can be applied; record overrides with a reason.",
+      "rubric": [
+        {
+          "id": "r1",
+          "criterion": "Rejects shipping on the selected result",
+          "points": 2,
+          "level": "must"
+        },
+        {
+          "id": "r2",
+          "criterion": "Raises the load errors as a potential harm",
+          "points": 2,
+          "level": "must"
+        },
+        {
+          "id": "r3",
+          "criterion": "Proposes pre-registration and sequential monitoring in the tool",
+          "points": 2,
+          "level": "strong"
+        },
+        {
+          "id": "r4",
+          "criterion": "Includes automatic quality checks, labels and recorded overrides",
+          "points": 2,
+          "level": "exceptional"
+        }
+      ]
+    }
+  ],
+  "modelAnswer": "The day-4 result is the winner among many looks, metrics and segments; the planned primary metric is unclear and would have needed $|z| \\approx 3.67$ to stop early. The one finding that survives adjustment is a rise in load errors. Investigate it, then finish or restart the test, and make the platform enforce the plan while allowing safe monitoring.",
+  "strongAnswerStructure": [
+    "Count the chances the team had to find a significant result",
+    "Adjust or label the metrics and put the planned primary metric first",
+    "Check for harm before discussing benefit",
+    "Explain what early stopping would have required",
+    "Fix the process in the tooling, not only by advice"
+  ],
+  "commonMistakes": [
+    "Accepting a segment result chosen after the fact",
+    "Believing that stopping early is always invalid, even with planned boundaries",
+    "Ignoring a significant guardrail because the team did not ask about it",
+    "Proposing a bandit as a cure for impatience"
+  ],
+  "interviewerFollowUps": [
+    "How would an always-valid interval change the dashboard?",
+    "Why does an estimate from an early stop tend to be too large?",
+    "How would you set error rates for a company running a thousand tests?"
+  ],
+  "estimatedMinutes": 35,
+  "sourceRefs": [
+    "src.always-valid-paper",
+    "src.r-p-adjust",
+    "src.slivkins-bandits",
+    "src.kohavi-trustworthy"
+  ],
+  "needsReview": [
+    {
+      "claim": "The statistical and product claims in every step, model answer and rubric",
+      "reason": "The scenario and numbers are invented; the claims have not been checked line by line against the cited sources",
+      "raisedAt": "2026-11-30"
+    }
+  ]
+}
