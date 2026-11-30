@@ -5742,181 +5742,181 @@
       "id": "estimator-darts",
       "moduleId": "ds.inf.estimation",
       "engine": "plot2d",
-      "status": "planned"
+      "status": "built"
     },
     {
       "id": "likelihood-surface",
       "moduleId": "ds.inf.likelihood-mle-map",
       "engine": "landscape",
-      "status": "planned"
+      "status": "built"
     },
     {
       "id": "prior-pull",
       "moduleId": "ds.inf.likelihood-mle-map",
       "engine": "curve",
-      "status": "planned"
+      "status": "built"
     },
     {
       "id": "test-chooser-tree",
       "moduleId": "ds.inf.tests-catalog",
       "engine": "graph",
-      "status": "planned"
+      "status": "built"
     },
     {
       "id": "paired-vs-unpaired",
       "moduleId": "ds.inf.tests-catalog",
       "engine": "distribution",
-      "status": "planned"
+      "status": "built"
     },
     {
       "id": "fdr-vs-fwer",
       "moduleId": "ds.inf.multiple-testing",
       "engine": "grid",
-      "status": "planned"
+      "status": "built"
     },
     {
       "id": "jelly-bean-tests",
       "moduleId": "ds.inf.multiple-testing",
       "engine": "distribution",
-      "status": "planned"
+      "status": "built"
     },
     {
       "id": "bootstrap-resample",
       "moduleId": "ds.inf.resampling",
       "engine": "distribution",
-      "status": "planned"
+      "status": "built"
     },
     {
       "id": "permutation-shuffle",
       "moduleId": "ds.inf.resampling",
       "engine": "distribution",
-      "status": "planned"
+      "status": "built"
     },
     {
       "id": "omitted-variable-bias",
       "moduleId": "ds.inf.regression-inference",
       "engine": "plot2d",
-      "status": "planned"
+      "status": "built"
     },
     {
       "id": "multicollinearity-wobble",
       "moduleId": "ds.inf.regression-inference",
       "engine": "plot2d",
-      "status": "planned"
+      "status": "built"
     },
     {
       "id": "simpsons-paradox",
       "moduleId": "ds.inf.paradoxes",
       "engine": "plot2d",
-      "status": "planned"
+      "status": "built"
     },
     {
       "id": "regression-to-mean",
       "moduleId": "ds.inf.paradoxes",
       "engine": "plot2d",
-      "status": "planned"
+      "status": "built"
     },
     {
       "id": "beta-binomial-update",
       "moduleId": "ds.inf.bayesian",
       "engine": "distribution",
-      "status": "planned"
+      "status": "built"
     },
     {
       "id": "credible-vs-confidence",
       "moduleId": "ds.inf.bayesian",
       "engine": "curve",
-      "status": "planned"
+      "status": "built"
     },
     {
       "id": "partial-pooling-shrink",
       "moduleId": "ds.inf.bayesian-computation",
       "engine": "distribution",
-      "status": "planned"
+      "status": "built"
     },
     {
       "id": "mcmc-random-walk",
       "moduleId": "ds.inf.bayesian-computation",
       "engine": "distribution",
-      "status": "planned"
+      "status": "built"
     },
     {
       "id": "randomization-split",
       "moduleId": "ds.exp.ab-fundamentals",
       "engine": "distribution",
-      "status": "planned"
+      "status": "built"
     },
     {
       "id": "power-curve",
       "moduleId": "ds.exp.power-sample-size",
       "engine": "curve",
-      "status": "planned"
+      "status": "built"
     },
     {
       "id": "mde-sample-size",
       "moduleId": "ds.exp.power-sample-size",
       "engine": "curve",
-      "status": "planned"
+      "status": "built"
     },
     {
       "id": "peeking-false-positive",
       "moduleId": "ds.exp.analysis-pitfalls",
       "engine": "distribution",
-      "status": "planned"
+      "status": "built"
     },
     {
       "id": "srm-detector",
       "moduleId": "ds.exp.analysis-pitfalls",
       "engine": "timeline",
-      "status": "planned"
+      "status": "built"
     },
     {
       "id": "guardrail-dashboard",
       "moduleId": "ds.exp.metrics-guardrails",
       "engine": "table",
-      "status": "planned"
+      "status": "built"
     },
     {
       "id": "cuped-shrink",
       "moduleId": "ds.exp.variance-reduction",
       "engine": "distribution",
-      "status": "planned"
+      "status": "built"
     },
     {
       "id": "alpha-spending",
       "moduleId": "ds.exp.sequential-testing",
       "engine": "timeline",
-      "status": "planned"
+      "status": "built"
     },
     {
       "id": "marketplace-spillover",
       "moduleId": "ds.exp.interference",
       "engine": "flow",
-      "status": "planned"
+      "status": "built"
     },
     {
       "id": "switchback-schedule",
       "moduleId": "ds.exp.interference",
       "engine": "timeline",
-      "status": "planned"
+      "status": "built"
     },
     {
       "id": "thompson-sampling",
       "moduleId": "ds.exp.bandits",
       "engine": "distribution",
-      "status": "planned"
+      "status": "built"
     },
     {
       "id": "regret-curves",
       "moduleId": "ds.exp.bandits",
       "engine": "curve",
-      "status": "planned"
+      "status": "built"
     },
     {
       "id": "layered-experiments",
       "moduleId": "ds.exp.platform-at-scale",
       "engine": "flow",
-      "status": "planned"
+      "status": "built"
     },
     {
       "id": "dag-builder",
