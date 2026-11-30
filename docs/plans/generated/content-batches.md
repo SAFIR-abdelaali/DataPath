@@ -22,24 +22,24 @@ Order of authoring for all 170 modules. Status comes from each module's `module.
 
 ## Batch 2: ML foundations and the rest of classical ML
 
-14 modules (0 authored) · 112+ MCQs · 21 animations · 12 modules at level 2+ (need case coverage) · model profiles: 13 (0 still to write)
+14 modules (14 authored) · 112+ MCQs · 21 animations · 12 modules at level 2+ (need case coverage) · model profiles: 13 (0 still to write)
 
 | Module | Level | Status | Prerequisites | Animations |
 |---|---|---|---|---|
-| `ds.ml.learning-paradigms` The Landscape of Machine Learning | 1 | planned | `fnd.stats.descriptive` | paradigm-map |
-| `ds.ml.generalization` Generalization, Overfitting and Data Splits | 1 | planned | `ds.ml.learning-paradigms` | overfit-polynomial |
-| `ds.ml.bias-variance` The Bias-Variance Trade-off | 2 | planned | `ds.ml.linear-regression`, `ds.ml.knn` | bias-variance-slider, learning-curves |
-| `ds.ml.regularization` Regularization: Ridge, Lasso and Elastic Net | 2 | planned | `ds.ml.bias-variance`, `ds.ml.logistic-regression` | l1-l2-geometry, coefficient-paths |
-| `ds.ml.loss-functions` Loss Functions | 2 | planned | `ds.ml.logistic-regression`, `fnd.math.information-theory` | loss-shapes |
-| `ds.ml.discriminant-analysis` Linear and Quadratic Discriminant Analysis | 2 | planned | `ds.ml.naive-bayes`, `fnd.stats.joint-multivariate` | lda-qda-boundaries |
-| `ds.ml.glms` Generalized Linear Models | 2 | planned | `ds.ml.logistic-regression`, `fnd.stats.distributions` | link-function |
-| `ds.ml.eval-classification` Evaluating Classifiers | 2 | planned | `ds.ml.logistic-regression` | confusion-threshold, roc-pr-curves |
-| `ds.ml.eval-regression` Evaluating Regressors | 2 | planned | `ds.ml.linear-regression` | residual-metrics |
-| `ds.ml.validation-tuning` Cross-Validation and Hyperparameter Tuning | 2 | planned | `ds.ml.generalization`, `ds.ml.bias-variance` | kfold-rotation, timeseries-cv |
-| `ds.ml.imbalance-calibration` Imbalanced Data and Calibration | 2 | planned | `ds.ml.eval-classification` | calibration-reliability |
-| `ds.ml.feature-engineering` Feature Engineering | 2 | planned | `ds.ml.generalization`, `ds.eda.data-quality-missingness` | encoding-gallery |
-| `ds.ml.clustering` Clustering: k-Means, Hierarchical, DBSCAN and GMM | 2 | planned | `ds.ml.knn`, `fnd.stats.joint-multivariate` | kmeans-iterations, dbscan-density, dendrogram-cut |
-| `ds.ml.dimensionality-reduction` Dimensionality Reduction: PCA, t-SNE and UMAP | 2 | planned | `fnd.math.linear-algebra-ml`, `ds.ml.clustering` | pca-projection, tsne-vs-pca |
+| `ds.ml.learning-paradigms` The Landscape of Machine Learning | 1 | drafted | `fnd.stats.descriptive` | paradigm-map |
+| `ds.ml.generalization` Generalization, Overfitting and Data Splits | 1 | drafted | `ds.ml.learning-paradigms` | overfit-polynomial |
+| `ds.ml.bias-variance` The Bias-Variance Trade-off | 2 | drafted | `ds.ml.linear-regression`, `ds.ml.knn` | bias-variance-slider, learning-curves |
+| `ds.ml.regularization` Regularization: Ridge, Lasso and Elastic Net | 2 | drafted | `ds.ml.bias-variance`, `ds.ml.logistic-regression` | l1-l2-geometry, coefficient-paths |
+| `ds.ml.loss-functions` Loss Functions | 2 | drafted | `ds.ml.logistic-regression`, `fnd.math.information-theory` | loss-shapes |
+| `ds.ml.discriminant-analysis` Linear and Quadratic Discriminant Analysis | 2 | drafted | `ds.ml.naive-bayes`, `fnd.stats.joint-multivariate` | lda-qda-boundaries |
+| `ds.ml.glms` Generalized Linear Models | 2 | drafted | `ds.ml.logistic-regression`, `fnd.stats.distributions` | link-function |
+| `ds.ml.eval-classification` Evaluating Classifiers | 2 | drafted | `ds.ml.logistic-regression` | confusion-threshold, roc-pr-curves |
+| `ds.ml.eval-regression` Evaluating Regressors | 2 | drafted | `ds.ml.linear-regression` | residual-metrics |
+| `ds.ml.validation-tuning` Cross-Validation and Hyperparameter Tuning | 2 | drafted | `ds.ml.generalization`, `ds.ml.bias-variance` | kfold-rotation, timeseries-cv |
+| `ds.ml.imbalance-calibration` Imbalanced Data and Calibration | 2 | drafted | `ds.ml.eval-classification` | calibration-reliability |
+| `ds.ml.feature-engineering` Feature Engineering | 2 | drafted | `ds.ml.generalization`, `ds.eda.data-quality-missingness` | encoding-gallery |
+| `ds.ml.clustering` Clustering: k-Means, Hierarchical, DBSCAN and GMM | 2 | drafted | `ds.ml.knn`, `fnd.stats.joint-multivariate` | kmeans-iterations, dbscan-density, dendrogram-cut |
+| `ds.ml.dimensionality-reduction` Dimensionality Reduction: PCA, t-SNE and UMAP | 2 | drafted | `fnd.math.linear-algebra-ml`, `ds.ml.clustering` | pca-projection, tsne-vs-pca |
 
 ## Batch 3: Math and statistics foundations
 
@@ -249,7 +249,7 @@ Order of authoring for all 170 modules. Status comes from each module's `module.
 | Batch | Title | Modules | Authored | Animations |
 |---|---|---|---|---|
 | 1 | Classical ML models | 9 | 9 | 15 |
-| 2 | ML foundations and the rest of classical ML | 14 | 0 | 21 |
+| 2 | ML foundations and the rest of classical ML | 14 | 14 | 21 |
 | 3 | Math and statistics foundations | 14 | 0 | 27 |
 | 4 | Statistical inference and experimentation | 18 | 0 | 30 |
 | 5 | Deep learning core | 12 | 0 | 20 |

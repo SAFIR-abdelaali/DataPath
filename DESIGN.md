@@ -167,9 +167,11 @@ makes it a named, focusable region only while it actually overflows.
 
 ## Animations
 
-Twenty scenes are built on seven engines (`plot2d`, `linalg`, `graph`, `bars`, `flow`, `table`,
-`landscape`). Curve-style scenes reuse `plot2d`. The `distribution`, `grid`, `timeline` and `cluster`
-engines are not built yet; their scenes show the static storyboard until a content batch ships them.
+Forty scenes are built on seven engines (`plot2d`, `linalg`, `graph`, `bars`, `flow`, `table`,
+`landscape`). Curve and cluster scenes reuse `plot2d` (`plot2d/cluster-points.tsx` draws a number in
+each marker); the two timeline scenes of batch 2 draw their own SVG. The `distribution`, `grid`,
+`timeline` and `cluster` engines are not built as separate engines. Tick labels use as many decimals as
+the tick values need.
 Scenes size themselves by container width. Wide diagrams scroll inside a labelled canvas on phones
 instead of shrinking their text.
 
@@ -222,6 +224,6 @@ builds one contact sheet per page, and reports console errors and horizontal ove
 | P3-A tokens, fonts, motion, theme toggle | Done                                                 |
 | P3-B components and `/design` showcase   | Done                                                 |
 | P3-C animation runtime and engines       | 7 engines done; 4 move to the content batches        |
-| P3-D scenes for authored modules         | Done (15), plus 5 concept previews                   |
+| P3-D scenes for authored modules         | Done (36), plus 4 concept previews                   |
 | P3-E key pages, P3-F charts              | Done                                                 |
 | P3-G QA                                  | Done, with the open items above (JS budget, SR pass) |

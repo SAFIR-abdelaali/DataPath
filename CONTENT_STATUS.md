@@ -8,11 +8,11 @@ this file is the human view of what is done, pending and under review.
 |                       | Count                                                                                                                 |
 | --------------------- | --------------------------------------------------------------------------------------------------------------------- |
 | Modules in curriculum | 170                                                                                                                   |
-| Modules drafted       | 9                                                                                                                     |
-| MCQs                  | 99                                                                                                                    |
+| Modules drafted       | 23                                                                                                                    |
+| MCQs                  | 211                                                                                                                   |
 | Model profiles        | 30 of 50 referenced (all classical ML done; the 20 deep learning and applied profiles are written with their modules) |
-| Case studies          | 4                                                                                                                     |
-| Sources               | 65                                                                                                                    |
+| Case studies          | 8                                                                                                                     |
+| Sources               | 74                                                                                                                    |
 
 ## Batch 1: Classical ML models (complete)
 
@@ -28,27 +28,54 @@ this file is the human view of what is done, pending and under review.
 | `ds.ml.gradient-boosting`   | drafted | 11   | gradient-boosting, adaboost, xgboost, lightgbm, catboost | ESL; XGBoost 3.4, LightGBM 4.7, CatBoost 1.2.10 docs and papers |
 | `ds.ml.choosing-a-model`    | drafted | 11   | (atlas over all profiles)                                | ISLP, ESL, scikit-learn, Rules of ML                            |
 
-Profiles written ahead of their modules (so the atlas is complete): ridge-regression, lasso-regression,
-elastic-net, poisson-regression, lda, qda, gaussian-process, k-means, hierarchical-clustering, dbscan,
-gaussian-mixture, hidden-markov-model, pca, tsne, umap, isolation-forest, local-outlier-factor,
-one-class-svm. Their modules (regularization, GLMs, discriminant analysis, clustering, dimensionality
-reduction, probabilistic models, anomaly detection, Gaussian processes) are still `planned`.
+## Batch 2: ML foundations and the rest of classical ML (drafted 2026-11-30)
+
+| Module                           | Status  | MCQs | Model profiles                                             | Sources (ids without `src.`)                                   |
+| -------------------------------- | ------- | ---- | ---------------------------------------------------------- | -------------------------------------------------------------- |
+| `ds.ml.learning-paradigms`       | drafted | 8    | none                                                       | islp, esl, google-ml-crash-course, ng-jordan-2001              |
+| `ds.ml.generalization`           | drafted | 8    | none                                                       | islp, esl, google-ml-crash-course, sklearn-docs                |
+| `ds.ml.bias-variance`            | drafted | 8    | none                                                       | islp, esl, sklearn-docs                                        |
+| `ds.ml.regularization`           | drafted | 8    | ridge-regression, lasso-regression, elastic-net            | islp, esl, sklearn-docs                                        |
+| `ds.ml.loss-functions`           | drafted | 8    | none                                                       | esl, sklearn-docs, gneiting-paper, focal-loss-paper            |
+| `ds.ml.discriminant-analysis`    | drafted | 8    | lda, qda                                                   | islp, esl, sklearn-docs                                        |
+| `ds.ml.glms`                     | drafted | 8    | poisson-regression                                         | islp, sklearn-docs, statsmodels-docs                           |
+| `ds.ml.eval-classification`      | drafted | 8    | none                                                       | sklearn-docs, pr-roc-paper, islp                               |
+| `ds.ml.eval-regression`          | drafted | 8    | none                                                       | fpp3, sklearn-docs, gneiting-paper, islp                       |
+| `ds.ml.validation-tuning`        | drafted | 8    | none                                                       | sklearn-docs, islp, random-search-paper, fpp3                  |
+| `ds.ml.imbalance-calibration`    | drafted | 8    | none                                                       | sklearn-docs, imblearn-docs, smote-paper, imbalance-harm-paper |
+| `ds.ml.feature-engineering`      | drafted | 8    | none                                                       | sklearn-docs, google-rules-of-ml, catboost-docs, esl           |
+| `ds.ml.clustering`               | drafted | 8    | k-means, hierarchical-clustering, dbscan, gaussian-mixture | sklearn-docs, islp, esl                                        |
+| `ds.ml.dimensionality-reduction` | drafted | 8    | pca, tsne, umap                                            | islp, esl, sklearn-docs, tsne-distill, umap-docs               |
+
+Each module has a lesson of at least 1,500 words, definitions, formulas, comparison tables, worked
+examples, pitfalls and its animations.
+
+Profiles written ahead of modules that are still `planned`: gaussian-process, hidden-markov-model,
+isolation-forest, local-outlier-factor, one-class-svm.
 
 ## Case studies
 
-| Case                          | Level | Covers                                                                                   |
-| ----------------------------- | ----- | ---------------------------------------------------------------------------------------- |
-| `case.ds.churn-model-choice`  | 2     | choosing-a-model, gradient-boosting, random-forests, decision-trees, logistic-regression |
-| `case.ds.ticket-router`       | 2     | naive-bayes, svm, choosing-a-model, knn                                                  |
-| `case.ds.checkout-experiment` | 2     | A/B testing, sample size, sample ratio mismatch, guardrails (lessons not yet written)    |
-| `case.ds.dau-drop`            | 2     | root-cause analysis, metric design, data quality (lessons not yet written)               |
+| Case                             | Level | Covers                                                                                   |
+| -------------------------------- | ----- | ---------------------------------------------------------------------------------------- |
+| `case.ds.churn-model-choice`     | 2     | choosing-a-model, gradient-boosting, random-forests, decision-trees, logistic-regression |
+| `case.ds.ticket-router`          | 2     | naive-bayes, svm, choosing-a-model, knn                                                  |
+| `case.ds.checkout-experiment`    | 2     | A/B testing, sample size, sample ratio mismatch, guardrails (lessons not yet written)    |
+| `case.ds.dau-drop`               | 2     | root-cause analysis, metric design, data quality (lessons not yet written)               |
+| `case.ds.fraud-model-evaluation` | 2     | classification metrics, imbalance and calibration, loss functions, validation            |
+| `case.ds.leaky-validation`       | 2     | validation and tuning, feature engineering, bias-variance, regularization                |
+| `case.ds.delivery-promises`      | 2     | regression metrics, loss functions, GLMs                                                 |
+| `case.ds.customer-segments`      | 2     | clustering, dimensionality reduction, discriminant analysis                              |
 
 ## Animations
 
-20 scenes built: the 15 for batch 1, plus previews of 5 concept animations (pipeline stages, gradient
-descent, bias-variance, join types, shuffle partitions). Previews appear on their planned modules; their
-storyboards live in `src/animations/showcase-specs.ts` until those modules are written, then move into
-`module.json`.
+40 scenes built: 15 for batch 1, 21 for batch 2, and 4 previews of concept animations whose modules
+are planned (pipeline stages, gradient descent, join types, shuffle partitions).
+Preview storyboards live in `src/animations/showcase-specs.ts` until their modules are written, then
+move into `module.json`.
+
+`node scripts/scene-check.mjs` drives every control of every scene on written modules. On 2026-11-30
+it covered 36 scenes at desktop and phone widths with no errors, sideways overflow or serious
+accessibility violations.
 
 ## Fixed
 
@@ -57,14 +84,25 @@ storyboards live in `src/animations/showcase-specs.ts` until those modules are w
 
 ## Open review items
 
-- 27 questions added on 2026-11-30 (`q09` to `q11` in each published module) have not had the
+- Batch 2 (14 modules, 112 questions, 4 cases) has not had a second reviewer. Each module's
+  `needsReview` lists claims that were not checked against an opened source: mainly textbook
+  statements from ISLP and ESL, and topics no registered source covers (Bayesian optimization,
+  Hyperband, semi- and self-supervised learning, no free lunch, k-medoids, factor analysis).
+- Facts that were checked against opened pages: scikit-learn 1.9.1 defaults and formulas,
+  imbalanced-learn 0.14.2, statsmodels 0.15.0, and the focal loss, SMOTE (abstract only), random
+  search, t-SNE, precision-recall, forecast scoring and imbalance-correction papers.
+- 27 questions added on 2026-11-30 (`q09` to `q11` in each batch 1 module) have not had the
   second-source review in CONTENT_PIPELINE.md.
 - `case.ds.checkout-experiment` and `case.ds.dau-drop` carry a `needsReview` entry. Only the sample
   size rule of thumb and the strict sample-ratio threshold were spot-checked, by web search.
+- Several batch 2 modules have prerequisites that are not written yet (statistics, linear algebra,
+  information theory, data quality). Their lessons restate what they need briefly.
+- Link check on 2026-11-30: all batch 2 sources resolve. Twelve older sources were unreachable or
+  refused automated requests.
 - Not yet written: Data Engineer questions and cases (they wait for the DE lessons in batch 8).
 
-## Next content batches (resume after the Prompt 2 architecture work)
+## Next content batches
 
-1. Batch 2: bias-variance, regularization, loss functions, GLMs, discriminant analysis, evaluation (classification, regression), validation and tuning, imbalance and calibration, feature engineering, clustering, dimensionality reduction.
-2. Batch 3: statistics foundations and inference (distributions, CLT, hypothesis testing, test catalog, MLE/MAP, Bayesian, paradoxes).
-3. Batch 4: deep learning core (MLP, backprop, activations, optimizers, regularization, CNN, RNN/LSTM, attention, transformers), with the remaining 20 model profiles.
+1. Batch 3: math and statistics foundations (14 modules, 27 animations, 1 case).
+2. Batch 4: inference and experimentation (18 modules), followed by review pass R1 over batches 1–4.
+3. Batch 5: deep learning core (12 modules, 7 model profiles).
