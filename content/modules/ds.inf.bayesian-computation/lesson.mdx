@@ -117,6 +117,37 @@ because of the direction of the divergence, simple approximations tend to **unde
 miss correlations or multiple modes. The convergence of the bound does not show that the approximation is
 good.
 
+## A worked modeling story
+
+An analyst wants click rates for 300 advertisements, many with few impressions. The first model gives
+each advertisement its own rate with a flat prior; the ranking is dominated by new advertisements with one
+click in three impressions. The second model assumes rates come from a common Beta distribution whose
+parameters are estimated from all advertisements. New advertisements now start near the typical rate and
+move as evidence arrives. A third model lets the common distribution depend on advertisement category,
+because search and display behave differently, and the shrinkage target becomes the category's typical
+rate.
+
+Each step is checked the same way: simulate impressions from the fitted model and compare the spread of
+observed rates with the real one; hold out the last week and score predictions; inspect the sampler's
+diagnostics. The final report shows each advertisement's estimate with an interval, so that a reader sees
+which rankings are solid and which rest on a handful of impressions. If the business allocates budget by
+these estimates, the intervals matter: an allocation rule that only reads point estimates will keep
+chasing noise, while one that samples from the posteriors, as Thompson sampling does, explores uncertain
+advertisements in proportion to the chance they are best.
+
+## Cost and numerical care
+
+Computation can dominate a project. Vectorize likelihoods, use sufficient statistics where the data
+allow (counts instead of rows), standardize predictors so parameters are on similar scales, and prefer
+weakly informative priors that keep the sampler out of absurd regions. Many apparent sampling failures are
+modeling problems in disguise: unidentified parameters, perfect separation in a logistic model, or a prior
+so wide that the sampler wanders. When diagnostics fail, simplify until they pass, then add structure back
+one piece at a time.
+
+Record the random seeds, software versions and settings. Results from MCMC carry Monte Carlo error: the
+standard error of a posterior mean is roughly its standard deviation divided by the square root of the
+effective sample size, so report only the digits that error supports.
+
 ## Choosing a method
 
 | Situation | Reasonable choice |
@@ -133,6 +164,11 @@ Start simple and add structure one level at a time. Simulate data from your prio
 sensible outcomes. Fit to simulated data with known parameters and check recovery. Then fit real data, run
 diagnostics, and compare predictions with observations. Report priors, sampler settings and diagnostics
 with the results.
+
+Treat every reported number from a sampler as an estimate with its own error, and say how large that error
+is when it could change what someone decides.
+
+The same habit applies to comparisons between chains, models and runs.
 
 ## The interview angle
 

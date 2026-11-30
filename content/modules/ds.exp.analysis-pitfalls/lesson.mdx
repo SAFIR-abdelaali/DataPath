@@ -1,0 +1,138 @@
+---
+moduleId: ds.exp.analysis-pitfalls
+title: Experiment Pitfalls
+readingMinutes: 22
+updatedAt: "2026-11-30"
+---
+
+## Significant on day three
+
+On day three of a two-week test the dashboard shows a 4% gain with a p-value of 0.03. The treatment group
+also has noticeably more users than control. Someone asks to ship today. Two separate problems are hiding
+in that sentence, and each can turn a trustworthy-looking number into fiction.
+
+Experiments fail more often through execution than through statistics. This module covers the failures that
+interviewers probe and that teams hit in practice.
+
+## Sample ratio mismatch
+
+If you configured a 50/50 split, the observed counts should be close to equal. A **sample ratio mismatch**
+(SRM) means they differ by more than chance allows. Test it with a chi-square statistic on the counts:
+
+$$
+\chi^2 = \sum_v \frac{(O_v - E_v)^2}{E_v} .
+$$
+
+Because a mismatch invalidates everything, platforms use strict thresholds: Microsoft describes 0.0005, and
+Spotify's documentation mentions 0.001. A small percentage gap is meaningful with large samples: with 5,200
+against 4,800 users, the p-value is about 0.00006.
+
+<Animation id="srm-detector" />
+
+SRM is common. Microsoft reported that around 6% of its experiments showed one, and research at LinkedIn
+found about 10% of triggered analyses affected. Causes occur at every stage:
+
+- **Assignment**: faulty bucketing, unstable identifiers, interference between experiments.
+- **Execution**: one variant redirects, loads slower or crashes, so some users never log an exposure; the
+  variant changes engagement in a way that changes who is counted.
+- **Log processing**: bad joins, bot filtering that treats variants differently.
+- **Analysis**: segments or triggers conditioned on something the treatment affects.
+
+Diagnose by splitting the counts by browser, platform, country, day and entry point. The segment where the
+gap concentrates points to the cause. Then **fix it and rerun**. Dropping users to force equality or
+reweighting does not recover the missing, non-random units. An SRM is a statement that the groups are no
+longer comparable.
+
+## Peeking
+
+A fixed-horizon test promises its error rate when analyzed **once**, at the planned sample size. If you
+check every day and stop at the first p below 0.05, you give chance many opportunities. With five equally
+spaced looks the false positive rate rises to about 14%; with continual monitoring it keeps climbing.
+
+<Animation id="peeking-false-positive" />
+
+Looks are correlated, since later data include earlier data, so the inflation is smaller than for
+independent tests but still large. Monitoring itself is fine and often necessary to catch harm. The problem
+is using an unadjusted threshold to **declare** success. Remedies:
+
+- decide the sample size in advance and judge only then;
+- use a **sequential design** with boundaries that account for repeated looks;
+- use **always-valid** p-values and intervals designed to remain correct at any stopping time.
+
+The sequential testing module develops these.
+
+## Novelty and primacy
+
+Users react to change itself. A new button attracts clicks because it is new (**novelty**); an experienced
+user slows down because a familiar layout moved (**primacy**). Both fade. Detect them by plotting the effect
+against **days since the user's first exposure**, rather than calendar date, and by comparing new users, who
+have no old habits, with existing ones. If the effect shrinks over exposure time, estimate the stable level
+with a longer test or a holdback. Never assume the first week's effect persists.
+
+## Unit of analysis
+
+If users are randomized and the metric is computed over page views, rows from one user are correlated. The
+ordinary standard error treats them as independent and is too small, producing frequent false wins. Remedies:
+aggregate to one value per user, use the delta method for ratio metrics, or resample users with a bootstrap.
+An **A/A test** analyzed the wrong way will be "significant" far more often than 5%, which is a good way to
+find this bug.
+
+## Simpson's paradox over time
+
+Suppose a ramp moves from 1% to 50% treatment halfway through, and weekends convert better than weekdays.
+Pooled data mix periods with different splits, so the treatment group over-represents one period. The pooled
+difference can point opposite to every daily difference. Analyze periods with constant allocation and combine
+them with consistent weights, or only analyze after the final ramp.
+
+## Carryover and contamination
+
+Users previously assigned to a change may keep behaving differently when reused for a new test. Reusing the
+same hash seed correlates assignments across experiments. Re-randomize with new seeds, and add a washout or
+check pre-experiment balance. Units that influence one another, through sharing, marketplaces or shared
+inventory, are handled in the interference module.
+
+## Segment hunting
+
+With many segments, some will look special by chance. Pre-specify the few that matter, correct for the number
+examined, and confirm surprising subgroup effects in a new test. A result that "only works on Tuesdays in one
+country" is usually noise.
+
+## A review checklist
+
+Before reading effects:
+
+1. Does the sample ratio match?
+2. Is logging complete and equal in both arms?
+3. Are pre-period metrics balanced?
+4. Was the split constant over the analyzed window?
+
+While reading them:
+
+5. Is the analysis at the randomization unit?
+6. Was the stopping rule followed?
+7. Do effects look stable over days since exposure?
+8. How many metrics and segments were checked?
+
+Any "no" or surprise deserves an explanation before a decision. Twyman's law, a favourite among
+practitioners, says that the more interesting a figure looks, the more likely it is wrong.
+
+## Back to day three
+
+The right reply: the mismatch comes first; test it and find its cause, because nothing else can be trusted.
+Even without it, a p-value on day three of a planned two weeks is a peek, and the early effect may include
+novelty and weekday mix. Fix the logging if needed, rerun, and judge at the planned time or with a
+sequential boundary.
+
+## The interview angle
+
+*"Significant on day 3, ship?"* Explain peeking, check SRM, mention novelty and weekly cycles, and propose a
+plan. *"Treatment has 4% more users than control."* Run the chi-square test, segment to locate the cause, do
+not reweight, rerun.
+
+## Summary
+
+- A sample ratio mismatch invalidates results until its cause is fixed.
+- Unadjusted repeated looks inflate false positives.
+- Novelty and primacy fade; check effects by exposure age.
+- Analyze at the randomization unit and watch for changing allocation.
+- Treat surprising results and subgroup stories with suspicion.

@@ -1,0 +1,247 @@
+{
+  "moduleId": "ds.exp.power-sample-size",
+  "status": "drafted",
+  "definitions": [
+    {
+      "term": "Statistical power",
+      "definition": "The probability that a test rejects the null hypothesis when a specific alternative effect is true; it equals one minus the type II error rate.",
+      "plain": "The chance of detecting a real effect of a given size.",
+      "related": [
+        "type II error"
+      ]
+    },
+    {
+      "term": "Minimum detectable effect (MDE)",
+      "definition": "The smallest true effect that a design detects with the chosen power at the chosen significance level.",
+      "plain": "The smallest change the test can reliably see.",
+      "related": [
+        "sensitivity"
+      ]
+    },
+    {
+      "term": "Significance level",
+      "definition": "The probability of rejecting a true null hypothesis that the test is designed to allow.",
+      "plain": "How often you accept a false alarm.",
+      "related": [
+        "alpha",
+        "type I error"
+      ]
+    },
+    {
+      "term": "Practical significance threshold",
+      "definition": "The smallest effect worth acting on, set from costs and benefits rather than from statistics.",
+      "plain": "What would actually matter.",
+      "related": [
+        "minimum effect of interest"
+      ]
+    },
+    {
+      "term": "Variance of a metric",
+      "definition": "How much the per-unit metric varies, which, with the sample size, sets the precision of the comparison.",
+      "plain": "The noise you have to see through.",
+      "related": [
+        "standard error"
+      ]
+    }
+  ],
+  "formulas": [
+    {
+      "name": "Sample size per group for a difference in means",
+      "latex": "n = \\frac{2\\,\\sigma^2\\,(z_{1-\\alpha/2} + z_{1-\\beta})^2}{\\delta^2}",
+      "symbols": [
+        {
+          "symbol": "\\sigma^2",
+          "meaning": "variance of the metric per unit"
+        },
+        {
+          "symbol": "\\delta",
+          "meaning": "minimum detectable absolute difference"
+        },
+        {
+          "symbol": "z_{1-\\alpha/2}, z_{1-\\beta}",
+          "meaning": "normal quantiles for the two-sided level and the power"
+        }
+      ],
+      "intuition": "Noise helps nothing: doubling the variance doubles the sample, halving the effect quadruples it."
+    },
+    {
+      "name": "Rule of thumb at 5% two-sided and 80% power",
+      "latex": "n \\approx \\frac{16\\,\\sigma^2}{\\delta^2}",
+      "symbols": [
+        {
+          "symbol": "n",
+          "meaning": "units per group"
+        }
+      ],
+      "intuition": "Because 2 times (1.96 plus 0.84) squared is about 15.7."
+    },
+    {
+      "name": "Variance for a conversion rate",
+      "latex": "\\sigma^2 = p\\,(1 - p)",
+      "symbols": [
+        {
+          "symbol": "p",
+          "meaning": "baseline conversion rate"
+        }
+      ],
+      "intuition": "Rare events have small variance but the relative effects of interest are usually tiny, so samples stay large."
+    },
+    {
+      "name": "Test duration",
+      "latex": "\\text{days} = \\frac{2n}{\\text{eligible units per day} \\times \\text{share enrolled}}",
+      "symbols": [
+        {
+          "symbol": "2n",
+          "meaning": "total units for two groups"
+        }
+      ],
+      "intuition": "Count new unique units, which grow slower than visits when people return."
+    }
+  ],
+  "comparisons": [
+    {
+      "title": "What changes the required sample",
+      "dimensions": [
+        "Change",
+        "Effect on sample size"
+      ],
+      "items": [
+        {
+          "name": "Halve the minimum detectable effect",
+          "values": [
+            "Four times larger"
+          ]
+        },
+        {
+          "name": "Halve the variance",
+          "values": [
+            "Half"
+          ]
+        },
+        {
+          "name": "Raise power from 80% to 90%",
+          "values": [
+            "About 34% larger"
+          ]
+        },
+        {
+          "name": "Lower the level from 5% to 1%",
+          "values": [
+            "About 49% larger at 80% power"
+          ]
+        },
+        {
+          "name": "Split 90/10 instead of 50/50",
+          "values": [
+            "About 2.8 times the total"
+          ]
+        }
+      ],
+      "verdict": "The effect size and the metric's variance dominate; negotiate those before arguing about alpha and power."
+    }
+  ],
+  "workedExamples": [
+    {
+      "title": "Sizing a conversion test",
+      "problem": "Baseline conversion is 5%, the smallest worthwhile change is +0.5 points, α = 0.05 two-sided and power 80%. 5,000 new eligible users arrive per day, all enrolled. How long must the test run?",
+      "solution": "$\\sigma^2 = 0.05 \\times 0.95 = 0.0475$, $\\delta = 0.005$, $(1.96 + 0.842)^2 = 7.85$.\n\n$n = 2 \\times 0.0475 \\times 7.85 / 0.000025 \\approx \\mathbf{29{,}800}$ per group (rule of thumb: $16 \\times 0.0475/0.000025 = 30{,}400$).\n\nTotal about 59,700 users, so $59{,}700 / 5{,}000 \\approx 12$ days. Round up to **two full weeks** to cover weekly patterns."
+    },
+    {
+      "title": "Halving the effect",
+      "problem": "What if the team wants to detect +0.25 points instead?",
+      "solution": "$\\delta$ halves, so $n$ is multiplied by **4**: about 119,000 per group, or roughly **48 days** at the same traffic. Options: accept the larger minimum effect, reduce variance, enroll more traffic or choose a more sensitive metric."
+    }
+  ],
+  "pitfalls": [
+    {
+      "title": "Using the observed effect to compute power afterwards",
+      "explanation": "\"Post-hoc power\" is a function of the p-value and adds nothing; report the confidence interval instead.",
+      "interviewerSignal": "Statistical literacy."
+    },
+    {
+      "title": "Choosing the MDE to fit the calendar",
+      "explanation": "Picking whatever effect the available traffic can detect hides that the test cannot answer the real question.",
+      "interviewerSignal": "Honest planning."
+    },
+    {
+      "title": "Counting sessions as sample size",
+      "explanation": "Repeat visits add little independent information; size in randomization units.",
+      "interviewerSignal": "Unit awareness."
+    },
+    {
+      "title": "Stopping as soon as significance appears",
+      "explanation": "The planned size is part of the error guarantee; early stopping needs a sequential design.",
+      "interviewerSignal": "Discipline."
+    }
+  ],
+  "animations": [
+    {
+      "id": "power-curve",
+      "title": "The chance of seeing what is there",
+      "teaches": "Power rises with effect size and sample size and falls as the significance level tightens.",
+      "controls": [
+        "Slider: true effect",
+        "Slider: sample size per group",
+        "Slider: significance level"
+      ],
+      "frames": [
+        "Sampling distributions under no effect and under the true effect.",
+        "The rejection threshold cuts them.",
+        "The shaded area under the alternative beyond the threshold is the power.",
+        "A curve shows power against effect size with the current point marked."
+      ],
+      "takeaway": "Power is the share of the alternative that lands past the threshold.",
+      "reducedMotion": "The two distributions and power curve for small and large samples."
+    },
+    {
+      "id": "mde-sample-size",
+      "title": "The square-root law",
+      "teaches": "Halving the detectable effect needs four times the sample.",
+      "controls": [
+        "Slider: baseline rate",
+        "Slider: minimum detectable effect",
+        "Slider: daily eligible users",
+        "Slider: power"
+      ],
+      "frames": [
+        "A curve of required sample size against the detectable effect.",
+        "Moving the effect left makes the curve climb steeply.",
+        "Readouts convert the sample to days."
+      ],
+      "takeaway": "Small effects are expensive; decide what size matters first.",
+      "reducedMotion": "A table of sample size and days for several effects."
+    }
+  ],
+  "furtherReading": [
+    {
+      "title": "OpenIntro Statistics, ch. 7.7: power calculations",
+      "url": "https://www.openintro.org/book/os/",
+      "sourceId": "src.openintro-stats"
+    },
+    {
+      "title": "NIST e-Handbook: sample sizes",
+      "url": "https://www.itl.nist.gov/div898/handbook/",
+      "sourceId": "src.nist-handbook"
+    },
+    {
+      "title": "statsmodels: power analysis tools",
+      "url": "https://www.statsmodels.org/stable/index.html",
+      "sourceId": "src.statsmodels-docs"
+    }
+  ],
+  "versionNotes": [],
+  "needsReview": [
+    {
+      "claim": "Traffic planning advice, the unequal-split multiplier and remarks on post-hoc power",
+      "reason": "Derived or established; no page about them was opened",
+      "raisedAt": "2026-11-30"
+    }
+  ],
+  "sources": [
+    "src.openintro-stats",
+    "src.nist-handbook",
+    "src.kohavi-trustworthy",
+    "src.statsmodels-docs"
+  ],
+  "lastReviewedAt": "2026-11-30"
+}

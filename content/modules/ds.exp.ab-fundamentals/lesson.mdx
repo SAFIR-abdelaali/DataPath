@@ -1,0 +1,187 @@
+---
+moduleId: ds.exp.ab-fundamentals
+title: A/B Testing Fundamentals
+readingMinutes: 20
+updatedAt: "2026-11-30"
+---
+
+## Did the button cause it?
+
+Sales rose 6% in the week after a new button shipped. Was it the button? Perhaps a competitor had an
+outage, payday arrived, or the marketing team ran a campaign. Looking at before and after cannot separate
+these. Showing the new button to a **random half** of users during the **same week** can.
+
+An A/B test is a randomized controlled experiment in a product. It is the most direct way most teams have
+to learn whether a change **causes** an effect.
+
+## Why randomization licenses causal claims
+
+Each user has an outcome they would have had with the old design and one with the new. You can see only
+one. If users choose their variant, those who pick the new one may differ in enthusiasm, device or habits,
+and those differences masquerade as effects.
+
+Random assignment breaks the link between **who the user is** and **what they get**. In expectation the
+groups match on every characteristic, measured or not. Remaining differences are due to chance, which
+statistics can quantify, or to the treatment. So the difference in group means is an unbiased estimate of
+the **average treatment effect**:
+
+$$
+\widehat{\mathrm{ATE}} = \bar y_T - \bar y_C .
+$$
+
+<Animation id="randomization-split" />
+
+Balance is a property of the **procedure**, not a guarantee for each experiment. Small tests can be
+unbalanced by luck, which the standard error reflects. Large samples make large imbalances rare.
+
+## The pieces of a design
+
+### Hypothesis and metrics
+
+State what you expect and why: "Saving items for later will raise purchases per user, because shoppers
+often return." Then name:
+
+- one **primary metric** that decides the outcome;
+- **secondary metrics** that explain the mechanism;
+- **guardrail metrics** that must not get worse, such as latency, errors, cancellations or revenue.
+
+The primary metric should be movable within the test, sensitive enough to detect realistic effects and
+aligned with long-term value. Metrics are developed in their own module.
+
+### Randomization unit
+
+Choose what gets assigned: users, devices, sessions, requests or clusters. The unit must keep the
+**experience consistent** (a user should not flip between designs) and units should not **influence one
+another**, as buyers and sellers in a marketplace can.
+
+User or device identifiers are common. Each has leaks: cleared cookies create new "users", and one person
+on two devices may see both variants. Assignment is typically done by hashing the identifier with an
+experiment-specific seed, which is deterministic for a unit and independent across experiments.
+
+### Unit of analysis
+
+Analyze at the randomization unit. If users are randomized and you compute averages over sessions, the
+sessions from one user are correlated and the usual standard error is too small. Worse, if the treatment
+changes how many sessions users have, per-session metrics can move for the wrong reason, as the second
+worked example shows. Prefer per-user metrics, or use methods that handle ratios.
+
+### Exposure and triggering
+
+If only 10% of users reach the changed screen, the other 90% add noise. Restrict the analysis to users
+**exposed**, but define exposure so that it is recorded the same way in both arms, before the treatment
+can influence it. Logging the control only when it renders a different component is a classic source of
+mismatch. Then translate the effect back to the whole population when reporting impact.
+
+## The analysis flow
+
+1. **Check health**: group sizes match the planned split (a sample ratio mismatch invalidates results),
+   logging is complete, pre-experiment metrics look similar.
+2. **Compute effects** with intervals for the primary metric.
+3. **Check guardrails** against the limits agreed in advance.
+4. **Look at secondary metrics** to understand the mechanism, remembering that many looks mean many false
+   alarms.
+5. **Apply the decision rule**, and write down what was learned.
+
+An **A/A test**, in which both groups get the same experience, checks the machinery: results should be
+significant about as often as the significance level says, and sample sizes should match the split.
+
+## Reading the result
+
+For two groups with sample variances $s^2$ and sizes $n$, the standard error of the difference is
+approximately $\sqrt{s_T^2/n_T + s_C^2/n_C}$, and a 95% interval is the estimate plus or minus about two
+standard errors. Report absolute and relative effects. A result can be:
+
+- **clearly positive** and above the smallest effect worth having: ship;
+- **clearly negative**: roll back and investigate;
+- **inconclusive**, with an interval spanning both useful gains and harm: collect more data if planned,
+  or accept that the effect is too small to detect;
+- **positive but below the threshold**: weigh cost and risk.
+
+"Not significant" means the data did not distinguish the variants, not that they are equal.
+
+## Common design mistakes
+
+- Comparing **adopters with non-adopters** within the treatment group.
+- Changing the split or the metric during the test.
+- Stopping as soon as a result looks good.
+- Ignoring **novelty**: users may try a new thing simply because it is new.
+- Running during an unusual period and generalizing.
+- Forgetting that a test measures the effect over its **duration** and on its **population**; effects after
+  months, or in new markets, are extrapolations.
+
+## When not to run an A/B test
+
+Some changes cannot or should not be randomized: legal or ethical obligations, very few units, effects that
+spread across the whole market at once, or outcomes that take years. Then consider quasi-experimental
+designs, staged rollouts or qualitative research, and state the weaker conclusions they support.
+
+## Writing the design down
+
+A good design document fits on a page: the change, the hypothesis, the population and exposure rule, the
+unit and split, the primary metric with its minimum effect, guardrails with limits, the planned sample size
+and duration, the analysis method and the decision rule. Sharing it before launch is the simplest defence
+against arguments afterwards about what the experiment meant.
+
+## A worked reading
+
+A test of a new search layout ran for two weeks with users split evenly. The health check shows 100,412
+users in control and 100,096 in treatment, a gap consistent with chance. Pre-experiment purchases per user
+match closely. The primary metric, purchases per user, rose by 1.8% with a 95% interval from 0.3% to
+3.3%. The smallest effect the team had said was worth shipping was 1%. Page latency was unchanged, and
+refunds showed no difference.
+
+A careful summary reads: the new layout raised purchases per user, by somewhere between a small amount and
+a useful amount; the point estimate is above the threshold but the lower end is not; guardrails show no
+harm; the recommendation is to ship, with a small holdback kept for a month to confirm that the gain
+persists once novelty fades. Notice what it does not say: that the effect is exactly 1.8%, that it applies
+to every segment, or that it will last.
+
+## Keeping experiments trustworthy
+
+Most failed experiments fail for dull reasons: assignment and logging bugs, filters applied differently to
+each arm, changes shipped midway, or two tests editing the same screen. Teams that run many tests build
+checks that run automatically and block results when they fail. A useful habit is to be suspicious of
+surprising wins. Large effects from small changes are more often errors than breakthroughs, and the first
+question should be what could have broken, not what to announce.
+
+Document every experiment, including the ones that found nothing. The record of null results stops teams
+from repeating them and shows how often ideas actually work, which calibrates expectations for the next
+proposal.
+
+## Ethics and respect for users
+
+Experiments change what people experience. Avoid tests that could harm users, protect vulnerable groups,
+respect privacy and consent obligations, and stop early if harm appears. "It was only a test" is not an
+excuse for degrading someone's experience without limit, so guardrails with automatic stops belong in the
+design from the start.
+
+## Sizing the commitment
+
+Before launch, agree on what the team will do with each possible outcome, including the awkward ones. If a
+secondary metric moves strongly in the wrong direction while the primary improves, who decides, and using
+what trade-off? If the test ends inconclusive, is the change shipped anyway for other reasons, and if so,
+why run the test at all? Answering these in advance keeps the experiment honest and often reveals that the
+question was not yet well formed. It also shortens the meeting after the results arrive, because the
+argument about what counts has already happened when nobody knew who would win it.
+
+## The interview angle
+
+*"Design a test for a new feature."* Walk through hypothesis, unit, exposure, metrics, sample size,
+health checks and decision rule.
+
+*"User or session randomization?"* Users for consistent experiences and long-term behaviour; sessions or
+requests only when variants cannot affect later behaviour, such as an invisible ranking tweak, with the
+analysis adjusted.
+
+Likely follow-ups:
+
+- *Why randomize at all?* It balances unobserved differences in expectation.
+- *What is an A/A test for?* Validating assignment, logging and error rates.
+
+## Summary
+
+- Randomization makes groups comparable and supports causal claims.
+- Decide metrics, unit, exposure and decision rule before launch.
+- Analyze at the randomization unit and check sample ratios first.
+- Report effects with intervals and judge them against what matters.
+- A test's conclusion applies to its population and period.

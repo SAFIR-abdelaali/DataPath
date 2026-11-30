@@ -1,0 +1,187 @@
+---
+moduleId: ds.exp.power-sample-size
+title: "Power, MDE and Sample Size"
+readingMinutes: 20
+updatedAt: "2026-11-30"
+---
+
+## "How long should this run?"
+
+A product manager wants an answer today. "Until it is significant" is not one: it never ends if nothing is
+there and stops too early if luck arrives. The honest answer comes from four numbers: how noisy the metric
+is, how small an effect you need to see, how often you tolerate false alarms and how often you want to
+catch a real effect.
+
+## Two ways to be wrong
+
+| | No real effect | Real effect of size δ |
+|---|---|---|
+| Declare an effect | False positive, rate α | Correct, probability = **power** |
+| Declare none | Correct | False negative, rate β |
+
+**Power** is $1-\beta$. It is not a property of the data you collected but of the design against a specific
+alternative: with a bigger true effect, the same design has more power.
+
+<Animation id="power-curve" />
+
+Picture the distribution of the estimated difference. With no effect it centers on zero; with effect δ it
+centers on δ; both have the same width, set by the noise and sample size. The test rejects when the
+estimate lies beyond a threshold determined by α. Power is the part of the alternative's distribution past
+that threshold. To increase it you can enlarge the effect, shrink the width with more data or less noise,
+or move the threshold by accepting a larger α.
+
+## The sample size formula
+
+For comparing two means with equal groups,
+
+$$
+n \approx \frac{2\sigma^2\,(z_{1-\alpha/2} + z_{1-\beta})^2}{\delta^2}
+$$
+
+units **per group**. At α = 0.05 two-sided and 80% power the bracket is $(1.96+0.84)^2 \approx 7.85$, giving
+the handy rule $n \approx 16\sigma^2/\delta^2$. For a conversion rate $p$, the variance is $p(1-p)$.
+
+Read what the formula says:
+
+- **Effect size** enters squared. Halving the detectable effect needs four times the sample.
+- **Variance** enters linearly. A metric with half the variance needs half the data.
+- Moving from 80% to 90% power multiplies the sample by about 1.34.
+- Tightening α from 5% to 1% multiplies it by about 1.49 at 80% power.
+
+<Animation id="mde-sample-size" />
+
+## The minimum detectable effect
+
+Invert the formula to ask what a planned sample can detect:
+
+$$
+\delta_{\min} = (z_{1-\alpha/2}+z_{1-\beta})\sqrt{2\sigma^2/n} .
+$$
+
+The **MDE** is a property of the design. It differs from the **smallest effect worth having**, which comes
+from the business: the revenue gain that would justify maintenance, or the harm you must be able to catch.
+Set the practical threshold first, then check whether the design can detect it. If it cannot, say so
+before launch. Running an underpowered test and reading "not significant" as "no effect" is the most
+common way experiments mislead.
+
+An underpowered test also distorts the results that do come out significant: only unusually large
+estimates cross the threshold, so reported effects are exaggerated. This is the winner's curse again.
+
+## From sample size to calendar
+
+Duration depends on how many **new randomization units** arrive. Daily visitors overcount, since returning
+users appear again; unique users accumulate more slowly each week. Then respect practicalities:
+
+- Run **whole weeks**, because weekday and weekend behaviour differ.
+- Include any slow effects, such as purchases that take days to happen.
+- Avoid unusual periods, or note them.
+- Ramp gradually: a small initial percentage to catch bugs, then the planned split.
+
+The first worked example needs about 59,700 users; at 5,000 per day that is twelve days, rounded to two
+weeks. The second shows that asking for half the effect turns this into seven weeks.
+
+## Reducing the required sample
+
+1. **Lower variance**: use pre-experiment data (CUPED), stratify, or cap extreme values with a rule set in
+   advance.
+2. **Choose a more sensitive metric**: a closer proxy moves more clearly than a distant outcome, provided it
+   predicts what you care about.
+3. **Trigger** the analysis on users who could see the change.
+4. **Allocate more traffic**; a 50/50 split is most efficient. A 90/10 split needs about 2.8 times the total
+   sample for the same precision.
+5. **Test bigger changes.** Small ideas yield small effects that are expensive to measure.
+
+## Baselines and variance estimates
+
+Estimate σ² from recent data on the same population and the same time window length as the test: variance
+of a two-week total per user is not the variance of a daily value. Skewed revenue metrics have large
+variances that a few heavy spenders determine, so use a long history and consider capping. For ratio metrics
+use the delta method, and account for clustering when the unit of analysis is finer than the unit of
+randomization.
+
+## Non-inferiority and guardrails
+
+Sometimes the aim is to show a change is **not worse** than a margin, for example that a faster checkout
+does not reduce revenue by more than 0.5%. Then the sample size uses the margin as the effect to detect and
+a one-sided test. Guardrails deserve their own power calculation: a harm you cannot detect is not guarded.
+
+## Reporting
+
+Before launch, write: baseline, variance source, practical threshold, α, power, sample per group, expected
+duration and the stopping rule. After the test, report the estimate with its interval rather than a power
+calculation based on what you observed, which merely restates the p-value.
+
+## Worked planning conversation
+
+A team proposes a test on a page with 2,000 new visitors per day and a 2% baseline conversion, hoping to
+detect a 2% relative lift, which is 0.04 points. The variance is about 0.0196, so the rule of thumb gives
+$16 \times 0.0196 / 0.0004^2$, close to two million users per group, or well over five years. The honest
+recommendation is not to run that test. Offer alternatives: target a much larger change, measure an earlier
+step with a higher baseline rate, pool several pages, or accept a decision without an experiment and monitor
+afterwards. Saying so early saves months and prevents a meaningless "no significant difference".
+
+## Where the formula comes from
+
+The test compares the observed difference with its standard error, $\sqrt{2\sigma^2/n}$. At a two-sided
+level of 0.05, the observed difference must exceed about 1.96 standard errors to be significant. If the
+true difference is δ, the observed one scatters around δ with the same standard error. To cross the
+threshold 80% of the time, δ must sit about 0.84 standard errors above it. So δ must equal
+$(1.96 + 0.84)$ standard errors:
+
+$$
+\delta = 2.80\sqrt{2\sigma^2/n}.
+$$
+
+Solving for $n$ gives the formula. Seeing it this way lets you rebuild it for unequal groups, paired
+designs or ratio metrics: change the standard error and keep the logic. For unequal allocation with
+fraction $f$ in treatment and $N$ total units, the variance of the difference is
+$\sigma^2/(fN) + \sigma^2/((1-f)N)$, which is smallest at $f = 0.5$.
+
+## Assumptions behind the numbers
+
+The calculation assumes independent units, a stable variance, a normal approximation for the estimated
+difference and an effect that stays constant over the test. Each can fail. Clustered data inflates the
+variance by a **design effect** that grows with cluster size and within-cluster similarity, so a test that
+randomizes stores needs far more observations than one that randomizes shoppers. Heavy-tailed revenue
+means the normal approximation arrives slowly. Novelty makes early effects larger than later ones, so the
+power computed for the long-run effect should use the smaller figure. Interference between users can
+shrink or inflate the measured difference altogether.
+
+When in doubt, check by simulation: resample historical data into two arms, add the effect you care about,
+run the planned analysis many times and count how often it detects the effect. The count is the power, with
+no formula required, and the same code gives the false positive rate when the effect is set to zero.
+
+## Communicating the trade-off
+
+Present stakeholders with a small table rather than a single number: the detectable effect after one, two
+and four weeks, at the current traffic share. It turns an abstract argument into a choice between speed
+and sensitivity that the business can make. Add what each choice risks: a short test may miss a worthwhile
+gain, while a long one delays the next idea and exposes users to a possibly worse experience for longer.
+
+## Multiple variants and metrics
+
+Testing three variants against control splits traffic four ways, so each comparison has fewer users, and
+correcting for three comparisons tightens the threshold. Both raise the total required. If most variants
+are speculative, a two-stage plan can help: a first screen to drop weak ideas, followed by a confirmation
+test of the survivor on fresh users. With several primary metrics, power each of them, or choose one.
+
+## What to do when the test is already underpowered
+
+Sometimes the traffic is simply not there. Options, in order of preference: reduce variance; measure a
+more sensitive intermediate metric with a known link to the outcome; run longer with a pre-registered
+plan; combine evidence across several similar tests; or make the decision using judgment, labeled as such,
+and monitor. What does not help is extending the test repeatedly until significance appears, which turns a
+5% error rate into something much larger and is the subject of the next module's section on peeking.
+
+## The interview angle
+
+Walk through the four inputs, give the 16σ²/δ² rule, translate to duration in whole weeks and mention
+variance reduction. For "halving the MDE": four times the sample.
+
+## Summary
+
+- Power is the probability of detecting a specified effect.
+- Sample size grows with variance and with the inverse square of the effect.
+- Choose the practical threshold first, then check the design's MDE.
+- Convert units to time carefully, in whole cycles.
+- Reduce variance before demanding more traffic.
