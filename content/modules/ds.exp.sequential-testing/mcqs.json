@@ -1,0 +1,345 @@
+[
+  {
+    "id": "ds.exp.sequential-testing.q01",
+    "moduleId": "ds.exp.sequential-testing",
+    "type": "single",
+    "stem": "What is the purpose of a **sequential testing** method?",
+    "options": [
+      {
+        "id": "a",
+        "text": "To allow analyses before the planned end while controlling the overall error rate",
+        "isCorrect": true,
+        "explanation": "Thresholds or procedures account for repeated looks."
+      },
+      {
+        "id": "b",
+        "text": "To increase the sample size automatically",
+        "isCorrect": false,
+        "explanation": "It may even stop earlier."
+      },
+      {
+        "id": "c",
+        "text": "To make every test significant sooner",
+        "isCorrect": false,
+        "explanation": "It controls errors rather than manufacturing results."
+      },
+      {
+        "id": "d",
+        "text": "To remove the need for randomization",
+        "isCorrect": false,
+        "explanation": "Design requirements are unchanged."
+      }
+    ],
+    "explanation": "Valid early looks.",
+    "difficulty": 1,
+    "tags": [
+      "sequential",
+      "definitions"
+    ],
+    "estimatedSeconds": 30,
+    "sourceRefs": [
+      "src.always-valid-paper",
+      "src.nist-handbook"
+    ]
+  },
+  {
+    "id": "ds.exp.sequential-testing.q02",
+    "moduleId": "ds.exp.sequential-testing",
+    "type": "single",
+    "stem": "What does an **alpha spending function** specify?",
+    "options": [
+      {
+        "id": "a",
+        "text": "The probability that the null is true over time",
+        "isCorrect": false,
+        "explanation": "It is a property of the procedure."
+      },
+      {
+        "id": "b",
+        "text": "How much of the total false positive budget may be used by each fraction of the information",
+        "isCorrect": true,
+        "explanation": "Boundaries follow from this schedule."
+      },
+      {
+        "id": "c",
+        "text": "How much money the experiment costs per user",
+        "isCorrect": false,
+        "explanation": "It concerns error probability, not finances."
+      },
+      {
+        "id": "d",
+        "text": "The share of users in each variant",
+        "isCorrect": false,
+        "explanation": "That is allocation."
+      }
+    ],
+    "explanation": "α(t) releases the error budget over time.",
+    "difficulty": 2,
+    "tags": [
+      "alpha-spending"
+    ],
+    "estimatedSeconds": 45,
+    "sourceRefs": [
+      "src.always-valid-paper",
+      "src.nist-handbook"
+    ]
+  },
+  {
+    "id": "ds.exp.sequential-testing.q03",
+    "moduleId": "ds.exp.sequential-testing",
+    "type": "single",
+    "stem": "In a five-look design with a constant boundary of 2.41, the z statistic at the third look is 2.10. What should happen?",
+    "options": [
+      {
+        "id": "a",
+        "text": "Stop for harm",
+        "isCorrect": false,
+        "explanation": "The statistic indicates neither harm nor success under the rules given."
+      },
+      {
+        "id": "b",
+        "text": "Restart the experiment",
+        "isCorrect": false,
+        "explanation": "Continuing is what the design prescribes."
+      },
+      {
+        "id": "c",
+        "text": "Stop and declare success, since 2.10 exceeds 1.96",
+        "isCorrect": false,
+        "explanation": "The adjusted boundary replaces the fixed threshold."
+      },
+      {
+        "id": "d",
+        "text": "Continue the test, since the statistic has not crossed the boundary",
+        "isCorrect": true,
+        "explanation": "The threshold at each look is 2.41, not 1.96."
+      }
+    ],
+    "explanation": "Compare with the look's boundary.",
+    "difficulty": 2,
+    "tags": [
+      "pocock"
+    ],
+    "estimatedSeconds": 60,
+    "sourceRefs": [
+      "src.always-valid-paper",
+      "src.nist-handbook"
+    ]
+  },
+  {
+    "id": "ds.exp.sequential-testing.q04",
+    "moduleId": "ds.exp.sequential-testing",
+    "type": "single",
+    "stem": "Compared with Pocock, how does an **O'Brien-Fleming** design distribute the error budget?",
+    "options": [
+      {
+        "id": "a",
+        "text": "It spends equal amounts at every look",
+        "isCorrect": false,
+        "explanation": "Neither classic design spends exactly equally, and O'Brien-Fleming is heavily back-loaded."
+      },
+      {
+        "id": "b",
+        "text": "It spends none, so the test cannot stop early",
+        "isCorrect": false,
+        "explanation": "Early stopping is possible when evidence is strong."
+      },
+      {
+        "id": "c",
+        "text": "Very little is spent early, so early stopping needs dramatic evidence and the final threshold stays close to the fixed-test one",
+        "isCorrect": true,
+        "explanation": "It protects the final analysis."
+      },
+      {
+        "id": "d",
+        "text": "It spends most of it at the first look",
+        "isCorrect": false,
+        "explanation": "It does the opposite."
+      }
+    ],
+    "explanation": "Conservative early, near-normal at the end.",
+    "difficulty": 3,
+    "tags": [
+      "obrien-fleming"
+    ],
+    "estimatedSeconds": 90,
+    "sourceRefs": [
+      "src.always-valid-paper",
+      "src.nist-handbook"
+    ]
+  },
+  {
+    "id": "ds.exp.sequential-testing.q05",
+    "moduleId": "ds.exp.sequential-testing",
+    "type": "single",
+    "stem": "What does an **always-valid** p-value guarantee?",
+    "options": [
+      {
+        "id": "a",
+        "text": "Results are free of novelty effects",
+        "isCorrect": false,
+        "explanation": "It addresses stopping, not changing effects."
+      },
+      {
+        "id": "b",
+        "text": "Multiple metrics need no correction",
+        "isCorrect": false,
+        "explanation": "Many metrics remain a separate problem."
+      },
+      {
+        "id": "c",
+        "text": "The test has more power than a fixed test at its planned size",
+        "isCorrect": false,
+        "explanation": "It typically gives up some efficiency."
+      },
+      {
+        "id": "d",
+        "text": "Error control remains correct even if the user stops at any time based on the data seen",
+        "isCorrect": true,
+        "explanation": "Validity holds over the whole monitoring path."
+      }
+    ],
+    "explanation": "Safe under optional stopping.",
+    "difficulty": 3,
+    "tags": [
+      "always-valid"
+    ],
+    "estimatedSeconds": 90,
+    "sourceRefs": [
+      "src.always-valid-paper"
+    ]
+  },
+  {
+    "id": "ds.exp.sequential-testing.q06",
+    "moduleId": "ds.exp.sequential-testing",
+    "type": "multi",
+    "stem": "Which problems are **not** solved by sequential testing? Select all that apply.",
+    "options": [
+      {
+        "id": "a",
+        "text": "A weekend effect never observed because the test stopped on Wednesday",
+        "isCorrect": true,
+        "explanation": "Stopping early can miss cycles."
+      },
+      {
+        "id": "b",
+        "text": "A sample ratio mismatch",
+        "isCorrect": true,
+        "explanation": "Validity of assignment and logging is separate."
+      },
+      {
+        "id": "c",
+        "text": "Repeated looks at the primary metric under a planned boundary",
+        "isCorrect": false,
+        "explanation": "This is exactly what it solves."
+      },
+      {
+        "id": "d",
+        "text": "Choosing when to check a continuously valid p-value",
+        "isCorrect": false,
+        "explanation": "Always-valid methods cover this."
+      },
+      {
+        "id": "e",
+        "text": "Testing forty metrics and reporting the winners",
+        "isCorrect": true,
+        "explanation": "Multiplicity across metrics needs its own control."
+      }
+    ],
+    "explanation": "Sequential control is narrow in scope.",
+    "difficulty": 3,
+    "tags": [
+      "limits"
+    ],
+    "estimatedSeconds": 90,
+    "sourceRefs": [
+      "src.always-valid-paper",
+      "src.nist-handbook"
+    ]
+  },
+  {
+    "id": "ds.exp.sequential-testing.q07",
+    "moduleId": "ds.exp.sequential-testing",
+    "type": "single",
+    "stem": "A test stops at its first look with a large estimated lift. How should the size be treated?",
+    "options": [
+      {
+        "id": "a",
+        "text": "As meaningless",
+        "isCorrect": false,
+        "explanation": "It carries information, with a known direction of bias."
+      },
+      {
+        "id": "b",
+        "text": "As unbiased, because the boundary was respected",
+        "isCorrect": false,
+        "explanation": "Boundaries control errors, not estimation bias after stopping."
+      },
+      {
+        "id": "c",
+        "text": "As understated",
+        "isCorrect": false,
+        "explanation": "Selection on a high statistic favors overestimates."
+      },
+      {
+        "id": "d",
+        "text": "As likely overstated, reported with adjustment or confirmed later",
+        "isCorrect": true,
+        "explanation": "Stopping on a high statistic selects upward fluctuations."
+      }
+    ],
+    "explanation": "Early stopping inflates estimates.",
+    "difficulty": 4,
+    "tags": [
+      "early-estimate"
+    ],
+    "estimatedSeconds": 90,
+    "sourceRefs": [
+      "src.always-valid-paper",
+      "src.nist-handbook"
+    ]
+  },
+  {
+    "id": "ds.exp.sequential-testing.q08",
+    "moduleId": "ds.exp.sequential-testing",
+    "type": "single",
+    "stem": "Product managers check dashboards hourly and will act on what they see. Statisticians want the most powerful fixed test. What is the best arrangement?",
+    "options": [
+      {
+        "id": "a",
+        "text": "Stop every test at the first p below 0.01",
+        "isCorrect": false,
+        "explanation": "An arbitrary stricter threshold applied repeatedly still lacks a controlled error rate."
+      },
+      {
+        "id": "b",
+        "text": "Let everyone use unadjusted p-values but ask them to be careful",
+        "isCorrect": false,
+        "explanation": "Carefulness does not control error rates."
+      },
+      {
+        "id": "c",
+        "text": "Show always-valid or properly spent boundaries on the dashboard, set a minimum duration and separate harm rules, and accept the efficiency cost for decisions people will really make",
+        "isCorrect": true,
+        "explanation": "The method must match behaviour, or the error guarantee is fiction."
+      },
+      {
+        "id": "d",
+        "text": "Insist on a fixed test and hide the dashboard from managers",
+        "isCorrect": false,
+        "explanation": "Hidden data tends to be requested, and informal peeks still drive decisions."
+      }
+    ],
+    "explanation": "Choose methods for how people actually look.",
+    "difficulty": 5,
+    "tags": [
+      "judgment",
+      "plan"
+    ],
+    "estimatedSeconds": 150,
+    "sourceRefs": [
+      "src.always-valid-paper",
+      "src.kohavi-trustworthy"
+    ]
+  }
+]

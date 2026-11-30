@@ -1,0 +1,349 @@
+[
+  {
+    "id": "ds.exp.variance-reduction.q01",
+    "moduleId": "ds.exp.variance-reduction",
+    "type": "single",
+    "stem": "What does **CUPED** use to reduce variance?",
+    "options": [
+      {
+        "id": "a",
+        "text": "More users from the same period",
+        "isCorrect": false,
+        "explanation": "That increases sample size, not reduces per-unit variance."
+      },
+      {
+        "id": "b",
+        "text": "The outcomes of the control group only",
+        "isCorrect": false,
+        "explanation": "It uses a covariate for all units."
+      },
+      {
+        "id": "c",
+        "text": "Information about each unit measured before the experiment",
+        "isCorrect": true,
+        "explanation": "The predictable part of the outcome is removed."
+      },
+      {
+        "id": "d",
+        "text": "A larger significance level",
+        "isCorrect": false,
+        "explanation": "Changing alpha does not reduce variance."
+      }
+    ],
+    "explanation": "CUPED adjusts with pre-experiment covariates.",
+    "difficulty": 1,
+    "tags": [
+      "cuped",
+      "definitions"
+    ],
+    "estimatedSeconds": 30,
+    "sourceRefs": [
+      "src.deng-cuped",
+      "src.openintro-stats"
+    ]
+  },
+  {
+    "id": "ds.exp.variance-reduction.q02",
+    "moduleId": "ds.exp.variance-reduction",
+    "type": "single",
+    "stem": "The correlation between a metric and its pre-period value is 0.6. By what factor does CUPED multiply the variance?",
+    "options": [
+      {
+        "id": "a",
+        "text": "1.36",
+        "isCorrect": false,
+        "explanation": "Adjustment reduces rather than increases variance with the optimal coefficient."
+      },
+      {
+        "id": "b",
+        "text": "0.64",
+        "isCorrect": true,
+        "explanation": "One minus 0.6 squared."
+      },
+      {
+        "id": "c",
+        "text": "0.40",
+        "isCorrect": false,
+        "explanation": "This uses one minus the correlation without squaring."
+      },
+      {
+        "id": "d",
+        "text": "0.36",
+        "isCorrect": false,
+        "explanation": "This is the squared correlation, the share removed."
+      }
+    ],
+    "explanation": "Var multiplier = 1 − ρ².",
+    "difficulty": 2,
+    "tags": [
+      "cuped",
+      "variance"
+    ],
+    "estimatedSeconds": 60,
+    "sourceRefs": [
+      "src.deng-cuped",
+      "src.openintro-stats"
+    ]
+  },
+  {
+    "id": "ds.exp.variance-reduction.q03",
+    "moduleId": "ds.exp.variance-reduction",
+    "type": "single",
+    "stem": "θ = 0.5, the covariate mean is 20, and a user has covariate 30 and outcome 40. What is the CUPED-adjusted outcome?",
+    "options": [
+      {
+        "id": "a",
+        "text": "45",
+        "isCorrect": false,
+        "explanation": "The adjustment is subtracted, not added."
+      },
+      {
+        "id": "b",
+        "text": "25",
+        "isCorrect": false,
+        "explanation": "This subtracts 0.5 times the covariate without centering it."
+      },
+      {
+        "id": "c",
+        "text": "35",
+        "isCorrect": true,
+        "explanation": "40 − 0.5 × (30 − 20)."
+      },
+      {
+        "id": "d",
+        "text": "30",
+        "isCorrect": false,
+        "explanation": "This subtracts the full deviation instead of half."
+      }
+    ],
+    "explanation": "Y − θ(X − mean X).",
+    "difficulty": 2,
+    "tags": [
+      "cuped",
+      "calculation"
+    ],
+    "estimatedSeconds": 60,
+    "sourceRefs": [
+      "src.deng-cuped",
+      "src.openintro-stats"
+    ]
+  },
+  {
+    "id": "ds.exp.variance-reduction.q04",
+    "moduleId": "ds.exp.variance-reduction",
+    "type": "single",
+    "stem": "Why must the covariate be measured **before** the experiment (or otherwise be unaffected by it)?",
+    "options": [
+      {
+        "id": "a",
+        "text": "Pre-period values have no noise",
+        "isCorrect": false,
+        "explanation": "They are noisy; independence from treatment is what matters."
+      },
+      {
+        "id": "b",
+        "text": "Later values are always missing",
+        "isCorrect": false,
+        "explanation": "Availability is not the reason."
+      },
+      {
+        "id": "c",
+        "text": "The software requires it",
+        "isCorrect": false,
+        "explanation": "The reason is statistical."
+      },
+      {
+        "id": "d",
+        "text": "Otherwise it may carry part of the treatment effect, and subtracting it biases the estimate",
+        "isCorrect": true,
+        "explanation": "The adjustment must be balanced across arms in expectation."
+      }
+    ],
+    "explanation": "Never adjust for post-treatment variables.",
+    "difficulty": 3,
+    "tags": [
+      "validity"
+    ],
+    "estimatedSeconds": 90,
+    "sourceRefs": [
+      "src.deng-cuped",
+      "src.openintro-stats"
+    ]
+  },
+  {
+    "id": "ds.exp.variance-reduction.q05",
+    "moduleId": "ds.exp.variance-reduction",
+    "type": "single",
+    "stem": "Most users in a test are brand new. What should you expect from CUPED using the pre-period metric?",
+    "options": [
+      {
+        "id": "a",
+        "text": "Variance falls to zero",
+        "isCorrect": false,
+        "explanation": "Nothing explains away new users' noise."
+      },
+      {
+        "id": "b",
+        "text": "Little variance reduction, since most units have no history to adjust with",
+        "isCorrect": true,
+        "explanation": "Gains come from correlation with past values."
+      },
+      {
+        "id": "c",
+        "text": "The same reduction as for returning users",
+        "isCorrect": false,
+        "explanation": "Without a covariate there is nothing to subtract."
+      },
+      {
+        "id": "d",
+        "text": "A biased estimate for everyone",
+        "isCorrect": false,
+        "explanation": "Handling absence with an indicator keeps it unbiased."
+      }
+    ],
+    "explanation": "No history, little gain.",
+    "difficulty": 3,
+    "tags": [
+      "new-users"
+    ],
+    "estimatedSeconds": 90,
+    "sourceRefs": [
+      "src.deng-cuped",
+      "src.openintro-stats"
+    ]
+  },
+  {
+    "id": "ds.exp.variance-reduction.q06",
+    "moduleId": "ds.exp.variance-reduction",
+    "type": "multi",
+    "stem": "Which can reduce the variance of an experiment's effect estimate without biasing it, if decided in advance? Select all that apply.",
+    "options": [
+      {
+        "id": "a",
+        "text": "Post-stratifying on a pre-treatment group variable",
+        "isCorrect": true,
+        "explanation": "Between-group variation is removed."
+      },
+      {
+        "id": "b",
+        "text": "Stratifying the random assignment by platform",
+        "isCorrect": true,
+        "explanation": "Balance is guaranteed within groups."
+      },
+      {
+        "id": "c",
+        "text": "Controlling for number of in-experiment sessions that the treatment changes",
+        "isCorrect": false,
+        "explanation": "It is affected by treatment and can bias."
+      },
+      {
+        "id": "d",
+        "text": "Dropping users with outcomes the team finds surprising",
+        "isCorrect": false,
+        "explanation": "This biases results."
+      },
+      {
+        "id": "e",
+        "text": "Regression adjustment with pre-experiment covariates",
+        "isCorrect": true,
+        "explanation": "Predictable variation is explained."
+      }
+    ],
+    "explanation": "Use pre-treatment information only.",
+    "difficulty": 3,
+    "tags": [
+      "levers"
+    ],
+    "estimatedSeconds": 90,
+    "sourceRefs": [
+      "src.deng-cuped",
+      "src.kohavi-trustworthy"
+    ]
+  },
+  {
+    "id": "ds.exp.variance-reduction.q07",
+    "moduleId": "ds.exp.variance-reduction",
+    "type": "single",
+    "stem": "After adding CUPED, A/A tests show a consistent non-zero effect where none existed before. What is the most likely cause?",
+    "options": [
+      {
+        "id": "a",
+        "text": "The covariate or its join is affected by assignment, for example computed from data after exposure",
+        "isCorrect": true,
+        "explanation": "Proper pre-experiment covariates leave A/A effects centred on zero."
+      },
+      {
+        "id": "b",
+        "text": "The sample is too large",
+        "isCorrect": false,
+        "explanation": "Size does not create a consistent bias."
+      },
+      {
+        "id": "c",
+        "text": "CUPED is expected to create small effects",
+        "isCorrect": false,
+        "explanation": "It is designed to be unbiased."
+      },
+      {
+        "id": "d",
+        "text": "The metric has high variance",
+        "isCorrect": false,
+        "explanation": "Variance explains noise, not a systematic shift."
+      }
+    ],
+    "explanation": "Check that the covariate is truly pre-treatment.",
+    "difficulty": 4,
+    "tags": [
+      "cuped",
+      "aa"
+    ],
+    "estimatedSeconds": 90,
+    "sourceRefs": [
+      "src.deng-cuped",
+      "src.openintro-stats"
+    ]
+  },
+  {
+    "id": "ds.exp.variance-reduction.q08",
+    "moduleId": "ds.exp.variance-reduction",
+    "type": "single",
+    "stem": "A company wants to halve test duration. Returning customers' metric correlates 0.75 with its prior two weeks; new customers make up 70% of exposed users. What is the best advice?",
+    "options": [
+      {
+        "id": "a",
+        "text": "Promise half the duration because the correlation is high",
+        "isCorrect": false,
+        "explanation": "Most users have no history, so the average gain is much smaller."
+      },
+      {
+        "id": "b",
+        "text": "Exclude new users permanently from all tests",
+        "isCorrect": false,
+        "explanation": "This changes whom the results describe."
+      },
+      {
+        "id": "c",
+        "text": "Apply CUPED, but expect an overall saving far below the 56% seen for returners, quantify it on past data, and consider other levers such as triggering or a more sensitive metric",
+        "isCorrect": true,
+        "explanation": "Only the returning minority benefits, so the promise must be measured."
+      },
+      {
+        "id": "d",
+        "text": "Use the new users' in-experiment activity as the covariate",
+        "isCorrect": false,
+        "explanation": "It is affected by treatment and would bias results."
+      }
+    ],
+    "explanation": "Estimate the realized gain on the actual population.",
+    "difficulty": 5,
+    "tags": [
+      "judgment",
+      "method"
+    ],
+    "estimatedSeconds": 150,
+    "sourceRefs": [
+      "src.deng-cuped",
+      "src.kohavi-trustworthy"
+    ]
+  }
+]

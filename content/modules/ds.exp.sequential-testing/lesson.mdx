@@ -1,0 +1,135 @@
+---
+moduleId: ds.exp.sequential-testing
+title: Sequential Testing
+readingMinutes: 20
+updatedAt: "2026-11-30"
+---
+
+## "Can we look every day?"
+
+Everyone looks. The question is whether looking is allowed to change decisions. If a team checks a
+fixed-horizon test daily and ships at the first p-value below 0.05, the false positive rate is far above
+5%. Sequential methods make early looks legitimate by paying for them with stricter thresholds.
+
+## Why ordinary testing breaks
+
+A 5% test promises that, if nothing is going on, you will wrongly declare an effect 5% of the time **when
+you test once**. Look five times at equal intervals and stop at the first success, and the chance of a false
+win rises to about 14%. Look continuously, forever, and it approaches certainty, because a random walk
+eventually wanders across any fixed line. The statistic at each look uses overlapping data, so the looks are
+correlated, but not enough to protect you.
+
+## Two ways to fix it
+
+**Group sequential designs** plan a small number of interim analyses with adjusted boundaries. **Always-valid
+methods** produce p-values and intervals that remain correct no matter when you look or stop.
+
+### Group sequential designs
+
+Decide, before launch, the maximum sample size, the number and timing of looks and a boundary for each. Stop
+for success if the statistic crosses its boundary; stop for futility if success has become implausible;
+otherwise continue to the next look.
+
+Two classic boundary shapes for five equally spaced looks at a total of 5%:
+
+- **Pocock**: the same threshold, about 2.41 standard errors, at every look.
+- **O'Brien-Fleming**: very demanding early (above 4 at the first look) and close to 2 at the end.
+
+<Animation id="alpha-spending" />
+
+Pocock makes early stopping more likely and costs more at the end: the final threshold is stricter than the
+usual 1.96, so a full-length test loses some power. O'Brien-Fleming barely changes the final analysis and
+reserves early stopping for dramatic results.
+
+### Alpha spending
+
+Rather than fixing looks in advance, **alpha spending** specifies how much of the error budget may be used by
+each **information fraction** $t$, the share of the final sample collected. A look at fraction $t$ may spend
+$\alpha(t) - \alpha(t_{\text{previous}})$. Lan and DeMets showed how to derive boundaries that follow a chosen
+function, which allows looks whose number and timing change, as long as the schedule is not chosen by
+peeking at results. Two common functions:
+
+$$
+\alpha_{\text{Pocock}}(t) = \alpha\ln\big(1+(e-1)t\big), \qquad
+\alpha_{\text{OBF}}(t) = 2 - 2\,\Phi\!\Big(\tfrac{z_{1-\alpha/2}}{\sqrt{t}}\Big).
+$$
+
+At half the information, the second has spent about 0.006 of the 0.05 budget and the first about 0.031.
+
+### Always-valid inference
+
+Johari and colleagues observed that users of dashboards monitor continuously and stop when they choose, so
+standard p-values become unreliable. Their remedy constructs **always-valid** p-values and confidence
+intervals, built from sequential likelihood ratio ideas, that hold at any stopping time. The user can look
+whenever they like. The price is efficiency: compared with a fixed test analyzed at exactly its planned
+size, the always-valid interval is wider. In exchange, when the true effect is large the procedure stops
+early, and when it is tiny the user learns that without committing to a number in advance.
+
+Intervals that stay valid over time are called **confidence sequences**.
+
+## Choosing a monitoring plan
+
+| Question | Implication |
+|---|---|
+| Will people check constantly regardless of policy? | Use an always-valid method |
+| Are there scheduled decision meetings? | Group sequential with alpha spending |
+| Is harm the main worry? | Separate, more sensitive stopping rules for guardrails |
+| Is the test cheap and short? | A fixed horizon may be simplest |
+| Is power precious? | Fixed horizon or O'Brien-Fleming-type spending |
+
+Planning matters as much as the formula. State the maximum duration, the looks, what counts as success,
+futility and harm, and who can override.
+
+### Harm monitoring
+
+Safety stops should react quickly and tolerate more false alarms, since continuing a broken change is
+costly. Set them separately from success rules, so that a team cannot use a lenient success threshold or a
+strict harm threshold to suit itself.
+
+### Futility
+
+Stopping for futility saves traffic when the data make the target effect unlikely to be confirmed. A common
+tool is **conditional power**: the chance of success at the end given the data so far. Futility rules can
+reduce power slightly if they are binding.
+
+## Estimates after early stopping
+
+A test that stops early did so because the statistic was high, which selects overestimates, and the
+conventional interval is too optimistic. Report a bias-adjusted estimate if the tool provides one, or treat
+the size as uncertain and confirm with a holdout. Expect the effect to shrink in later measurement.
+
+## What sequential testing does not solve
+
+It controls false positives from repeated looks at one metric. It does not correct for many metrics or
+segments, novelty effects that change the estimate over days, weekly cycles, sample ratio mismatch, or
+changing allocation. A test that stops on Tuesday may never see a weekend. Many teams require a minimum
+duration of a full week or two before any success can be declared, then apply sequential boundaries after.
+
+## A worked example of the choice
+
+A team ships changes weekly and wants to know early about disasters and, when possible, early wins. They set:
+automatic harm stops on error rate with strict, fast rules; a minimum of seven days; success judged with an
+O'Brien-Fleming-type spending schedule at days 7, 10 and 14; a futility check at day 10; and the final
+estimate reported with the same method for every experiment. Daily dashboards show intervals computed with
+the always-valid method, so that casual looking cannot mislead. The numbers answer different needs and are
+labeled.
+
+## Implementation notes
+
+Boundaries depend on the information, not the calendar. If traffic arrives faster or slower than planned,
+compute the spending at the actual fraction. Estimate the variance from data, which introduces small errors
+in very early looks, and avoid declaring results from a handful of observations. Verify the whole pipeline by
+simulating A/A experiments and counting how often success is declared.
+
+## The interview angle
+
+Explain why unadjusted looks inflate errors, offer group sequential boundaries with spending functions or
+always-valid inference, name the trade-off with power and mention guardrail and minimum-duration rules.
+
+## Summary
+
+- Repeated unadjusted looks inflate false positives.
+- Group sequential designs budget the error across planned looks.
+- Spending functions decide how much error is used when.
+- Always-valid methods allow continuous monitoring at some cost in efficiency.
+- Early stops overstate effects and do not replace other health checks.

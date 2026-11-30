@@ -97,6 +97,43 @@ With many segments, some will look special by chance. Pre-specify the few that m
 examined, and confirm surprising subgroup effects in a new test. A result that "only works on Tuesdays in one
 country" is usually noise.
 
+## Instrumentation: the quiet majority
+
+Many experiment problems are not statistical at all. A variant may log an event twice, or only after an
+animation finishes, or not at all when a request times out. A metric pipeline may drop rows with missing
+fields that one variant produces more often. Each of these creates an "effect" that disappears when the
+logging is fixed.
+
+Habits that catch them: compare raw event counts per user between variants before building metrics; check
+that every metric's denominator is identical in expectation across variants unless the change is meant to
+move it; log the variant on the event itself rather than joining it later; and run an A/A test after
+changing the pipeline. When a result is large and surprising, reproduce it from raw logs for a sample of
+users and read their sessions.
+
+## Interfering experiments
+
+Two teams may test changes on the same screen. If assignments are independent, each experiment's average
+effect remains estimable, but the combination can behave unexpectedly, such as two new elements covering
+each other. Platforms place experiments that touch the same surface in a mutually exclusive group, or
+analyze the interaction explicitly. Ask which other experiments ran on your population when a result is
+strange.
+
+## Reporting what went wrong
+
+When an experiment is invalid, say so and say why. A short record with the symptom, the root cause, the
+fix and the date helps the next team recognize the same fault, and over time shows which parts of the
+system break most. Teams that treat invalid results as useful information fix their pipelines; teams that
+quietly rerun until the numbers look right keep the same faults and learn nothing.
+
+## When a stop is justified
+
+Stopping early is right when there is credible harm: a crash, a severe drop in a guardrail, a privacy or
+safety problem. Those decisions use their own thresholds, set to react quickly even at the cost of some
+false alarms, because the cost of continuing a harmful change is high. Stopping early for success needs
+the sequential methods described next, since there the error that matters is shipping something that does
+not work. Writing the two sets of rules separately avoids using a harm alarm as an excuse to declare
+victory, or a success threshold to delay stopping a broken experience.
+
 ## A review checklist
 
 Before reading effects:
@@ -115,6 +152,13 @@ While reading them:
 
 Any "no" or surprise deserves an explanation before a decision. Twyman's law, a favourite among
 practitioners, says that the more interesting a figure looks, the more likely it is wrong.
+
+Make the checklist part of the analysis tool, so that results appear only after the checks have run. A
+rule that depends on someone remembering it under deadline pressure will eventually be skipped, usually
+on the experiment where it mattered most, and the cost of that one mistake is larger than the time all the
+checks together ever take.
+
+Automation also makes the checks visible to everyone who reads the result, not only to the analyst.
 
 ## Back to day three
 

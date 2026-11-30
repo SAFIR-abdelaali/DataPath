@@ -1,0 +1,194 @@
+---
+moduleId: ds.exp.variance-reduction
+title: "Variance Reduction: CUPED and Stratification"
+readingMinutes: 22
+updatedAt: "2026-11-30"
+---
+
+## Faster tests without more traffic
+
+A team wants answers in one week instead of two, and there are no more users to give. The sample size
+formula offers one other lever: the **variance** of the metric. Halve it and you need half the users.
+
+Much of the variation in what a user does during a test is predictable from what they did before. A heavy
+buyer will probably still buy heavily; a rare visitor will probably stay rare. That predictable part is
+noise for the experiment, and it can be removed.
+
+## Why variance matters
+
+The standard error of a difference in means is $\sqrt{2\sigma^2/n}$, and the required sample is
+proportional to $\sigma^2/\delta^2$. A method that cuts $\sigma^2$ by half is worth doubling traffic, and it
+costs only analysis.
+
+Two requirements must be respected. The adjustment must not **bias** the effect estimate, and it must be
+decided **before** looking at outcomes.
+
+## CUPED
+
+Deng and colleagues at Microsoft described CUPED, controlled experiments using pre-experiment data. For
+each unit take a covariate $X$ measured **before** the experiment, ideally the same metric over an earlier
+window. Define
+
+$$
+Y^{cv}_i = Y_i - \theta\,(X_i - \bar X), \qquad \theta = \frac{\mathrm{Cov}(Y,X)}{\mathrm{Var}(X)} .
+$$
+
+Then compare average adjusted outcomes between variants.
+
+<Animation id="cuped-shrink" />
+
+Why is this unbiased? Randomization makes the distribution of $X$ the same in both variants in expectation,
+so the expected adjustment is equal in both arms and cancels in the difference. Because $X$ was measured
+before the experiment, the treatment cannot have changed it.
+
+Why does it help? With the best $\theta$,
+
+$$
+\mathrm{Var}(Y^{cv}) = \mathrm{Var}(Y)\,(1-\rho^2),
+$$
+
+where $\rho$ is the correlation between outcome and covariate. A correlation of 0.7 removes about half of the
+variance; 0.3 removes 9%. The paper reports reductions of around half for some Bing metrics, achieving the
+same sensitivity with about half the users.
+
+$\theta$ is simply the slope from regressing the outcome on the covariate. Estimate it once from the pooled
+data of both variants so that the same adjustment applies to each.
+
+### Choosing the covariate
+
+The paper found the **same metric from the pre-experiment period** usually works best. Practical choices:
+
+- Pre-period length: longer captures more stable behaviour but includes stale history. The paper found
+  one or two weeks effective for the metric studied.
+- Any variable **unaffected by the treatment** is allowed, including facts fixed at first exposure, such as
+  entry day, although they typically explain less.
+- Several covariates can be combined by regression.
+
+### Users with no history
+
+New users have no pre-period value. Give them a constant, add an indicator marking the absence, and accept
+that they contribute no variance reduction. A population dominated by newcomers gains little.
+
+### What not to use
+
+A covariate affected by the treatment, such as in-experiment sessions when the change affects visiting,
+absorbs part of the effect and biases the result. This is the same bad-control problem as in regression.
+
+## Stratification
+
+**Stratified assignment** randomizes separately within groups known beforehand, such as platform or customer
+tier, guaranteeing balance. It removes the between-group variation from the comparison. With large online
+samples, simple randomization already balances groups well, so the main practical gain often comes from
+analysis instead.
+
+**Post-stratification** computes the difference within each pre-treatment group and combines them with fixed
+population weights:
+
+$$
+\hat\Delta = \sum_k w_k\,(\bar y_{T,k} - \bar y_{C,k}).
+$$
+
+Differences between groups no longer add noise. It helps when groups differ strongly in the outcome.
+
+## Regression adjustment
+
+Regress the outcome on the treatment indicator, centred covariates and their interaction with treatment. With
+randomization this estimates the average effect and typically reduces variance; including the interaction
+protects against harm when effects differ across covariate values. CUPED is the one-covariate version of the
+idea. Machine-learning predictions of the outcome built from pre-experiment data can serve as a single strong
+covariate, provided the model is trained without using the experiment's outcomes in a way that leaks the
+treatment.
+
+## Other levers
+
+- **Triggering**: analyze only units who could be affected.
+- **Capping** extreme values with a rule fixed in advance reduces variance from heavy tails, but changes the
+  quantity being measured.
+- **Better metrics**: a closer, less noisy proxy.
+- **Longer windows** per user, which average out day-to-day noise.
+- **Paired or switchback designs** where each unit sees both conditions, when carryover can be handled.
+
+These combine. Report which were used, since a reader comparing intervals across experiments needs to know.
+
+## Pitfalls in practice
+
+Check that adjustment does not change the point estimate systematically across many A/A tests; if it does,
+the covariate or join is wrong. Make sure the pre-period excludes any exposure to earlier versions of the
+change. Handle ratio metrics carefully: apply the delta method to the adjusted numerator and denominator.
+Decide the method before launch, and report both adjusted and raw results the first few times so that
+stakeholders learn to trust the machinery.
+
+## A worked comparison of options
+
+A team measures purchases per user over two weeks and needs 100,000 users per variant, twice what it can
+get. It reviews the levers on last quarter's data.
+
+First, CUPED with purchases in the two weeks before exposure. Among all exposed users the correlation is
+0.55, so the variance multiplies by about $1 - 0.30 = 0.70$ and the requirement falls to roughly 70,000.
+That is real, and short of the goal.
+
+Second, triggering. Only 60% of enrolled users ever open the page that changed. Analyzing the triggered
+group removes users who cannot differ between arms. The effect among the triggered is larger than the
+diluted effect, so for the same population effect, the required number of enrolled users falls further. The
+team confirms that the trigger is logged identically in both arms.
+
+Third, the metric. The share of users with at least one purchase moves almost as often as purchases per
+user in past tests and is less noisy. Switching would reduce the sample again, at the price of ignoring how
+many purchases each buyer makes. They keep purchases per user as primary and report the share alongside.
+
+Combined, CUPED and triggering bring the plan within reach. Each factor was measured on historical data,
+not assumed, and each was written into the design before launch. The multiplication of savings is only
+approximate, since the levers interact, so the team confirms the final plan with a simulation that runs the
+whole pipeline on past data and counts detections.
+
+## What variance reduction cannot do
+
+It does not fix bias. A broken assignment, a sample ratio mismatch or interference between users remains
+broken, only measured more precisely. It does not change what the experiment can see: a change whose effect
+appears after three months is still invisible in a two-week test. And it should not be used to shorten
+tests below one full weekly cycle, because the effect itself may differ by day, however precise each day's
+estimate becomes.
+
+## Explaining it to stakeholders
+
+People distrust an estimate that differs from the raw difference. Show both for the first few experiments,
+explain that the adjustment accounts for users who happened to be heavy or light buyers before the test, and
+show A/A tests where the adjusted estimates cluster more tightly around zero. Once the interval visibly
+narrows without drifting, trust follows. Keep the raw numbers available afterwards, so that an unusual gap
+between raw and adjusted results prompts a look at the data pipeline.
+
+## Implementation checklist
+
+1. Choose the covariate and window on historical data, and fix them for all tests.
+2. Compute covariates from data strictly before each unit's first exposure.
+3. Handle missing values with an indicator, not by dropping users.
+4. Estimate the coefficient on pooled data.
+5. Verify with A/A tests that estimates stay centred and intervals have correct coverage.
+6. For ratio metrics, adjust numerator and denominator and apply the delta method to the adjusted values.
+7. Document the method in every report.
+
+Stratification deserves one more note. If you stratify assignment, analyze accordingly; ignoring the strata
+in analysis wastes the precision gained and can overstate the standard error. If you only post-stratify,
+fix the strata and weights before looking at results, and avoid strata so small that a variant has no users
+in them.
+
+## How the sample-size formula changes
+
+With adjustment, plan using the adjusted variance. If historical data show a residual variance of 70% of the
+raw variance, replace $\sigma^2$ by $0.7\,\sigma^2$ in the sample size formula. Keep a margin, because
+correlations drift: the relationship between past and current behaviour is weaker during holidays, after a
+redesign or for a population mix that differs from the one used for planning. Monitor the realized variance
+during the test and be ready to extend within the pre-agreed rules.
+
+## The interview angle
+
+*"Speed up tests without more traffic."* Lead with variance reduction: CUPED with the pre-period metric,
+explain unbiasedness and the $1-\rho^2$ factor, add triggering, better metrics and capping with caveats.
+
+## Summary
+
+- Required sample is proportional to variance.
+- CUPED subtracts a pre-experiment covariate scaled by the regression slope.
+- It stays unbiased because the covariate predates treatment, and saves $\rho^2$ of the variance.
+- Stratification and regression adjustment exploit other pre-treatment information.
+- Never adjust for anything the treatment can change.

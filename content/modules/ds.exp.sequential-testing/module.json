@@ -1,0 +1,265 @@
+{
+  "moduleId": "ds.exp.sequential-testing",
+  "status": "drafted",
+  "definitions": [
+    {
+      "term": "Fixed-horizon test",
+      "definition": "A test planned to be analyzed once, at a sample size set in advance.",
+      "plain": "Look only at the end.",
+      "related": [
+        "peeking"
+      ]
+    },
+    {
+      "term": "Sequential test",
+      "definition": "A procedure that allows analysis at several points, or continuously, while controlling the overall error rates.",
+      "plain": "Rules that make early looks legitimate.",
+      "related": [
+        "optional stopping"
+      ]
+    },
+    {
+      "term": "Group sequential design",
+      "definition": "A design with a small number of planned interim analyses, each with its own stopping boundary.",
+      "plain": "Scheduled checkpoints with set thresholds.",
+      "related": [
+        "Pocock",
+        "O'Brien-Fleming"
+      ]
+    },
+    {
+      "term": "Alpha spending function",
+      "definition": "A function stating how much of the total type I error may have been used by each fraction of the planned information.",
+      "plain": "A budget for false alarms, released over time.",
+      "related": [
+        "Lan-DeMets"
+      ]
+    },
+    {
+      "term": "Information fraction",
+      "definition": "The share of the final statistical information collected so far, roughly the share of the planned sample.",
+      "plain": "How far through the experiment we are.",
+      "related": [
+        "interim analysis"
+      ]
+    },
+    {
+      "term": "Always-valid p-value",
+      "definition": "A p-value process that remains valid at any stopping time chosen by the user, however the data have been monitored.",
+      "plain": "Safe to read whenever you like.",
+      "related": [
+        "mixture sequential probability ratio test",
+        "confidence sequence"
+      ]
+    },
+    {
+      "term": "Futility stopping",
+      "definition": "Ending a test early because the data make a worthwhile effect very unlikely to be established.",
+      "plain": "Stop when success is no longer realistic.",
+      "related": [
+        "conditional power"
+      ]
+    }
+  ],
+  "formulas": [
+    {
+      "name": "Pocock-type spending",
+      "latex": "\\alpha(t) = \\alpha \\,\\ln\\big(1 + (e - 1)\\,t\\big)",
+      "symbols": [
+        {
+          "symbol": "t",
+          "meaning": "information fraction between 0 and 1"
+        },
+        {
+          "symbol": "\\alpha",
+          "meaning": "total error rate"
+        }
+      ],
+      "intuition": "Spends error fairly evenly, so early stopping is easier."
+    },
+    {
+      "name": "O'Brien-Fleming-type spending",
+      "latex": "\\alpha(t) = 2 - 2\\,\\Phi\\Big(\\frac{z_{1-\\alpha/2}}{\\sqrt{t}}\\Big)",
+      "symbols": [
+        {
+          "symbol": "\\Phi",
+          "meaning": "standard normal cumulative distribution"
+        },
+        {
+          "symbol": "z_{1-\\alpha/2}",
+          "meaning": "two-sided normal critical value"
+        }
+      ],
+      "intuition": "Spends almost nothing early, keeping the final threshold close to the fixed-horizon one."
+    },
+    {
+      "name": "Constant (Pocock) boundary for five equally spaced looks",
+      "latex": "|Z_k| \\ge 2.41 \\text{ at each of } k = 1,\\dots,5 \\quad (\\alpha = 0.05)",
+      "symbols": [
+        {
+          "symbol": "Z_k",
+          "meaning": "cumulative z statistic at look k"
+        }
+      ],
+      "intuition": "Each look uses a stricter threshold than 1.96 so the overall error stays 5%."
+    }
+  ],
+  "comparisons": [
+    {
+      "title": "Fixed-horizon vs group sequential vs always-valid",
+      "dimensions": [
+        "Looks allowed",
+        "Threshold",
+        "Expected sample when an effect exists",
+        "Best for"
+      ],
+      "items": [
+        {
+          "name": "Fixed horizon",
+          "values": [
+            "One",
+            "Usual critical value",
+            "Full planned sample",
+            "Simple tests with no need to stop early"
+          ]
+        },
+        {
+          "name": "Group sequential",
+          "values": [
+            "Planned few",
+            "Adjusted per look by a spending function",
+            "Often smaller, maximum slightly larger",
+            "Scheduled reviews"
+          ]
+        },
+        {
+          "name": "Always-valid",
+          "values": [
+            "Any, continuously",
+            "Widening interval valid at all times",
+            "Adapts; less efficient than a well-chosen fixed test at its planned size",
+            "Self-service dashboards"
+          ]
+        }
+      ],
+      "verdict": "Choose by how people will actually look: if they will check constantly, use a method that is valid constantly."
+    },
+    {
+      "title": "Pocock vs O'Brien-Fleming",
+      "dimensions": [
+        "Early boundaries",
+        "Final boundary",
+        "Chance of stopping early",
+        "Typical choice when"
+      ],
+      "items": [
+        {
+          "name": "Pocock",
+          "values": [
+            "Same at every look",
+            "Stricter than the fixed test",
+            "Higher",
+            "Early stopping matters most"
+          ]
+        },
+        {
+          "name": "O'Brien-Fleming",
+          "values": [
+            "Very strict at first",
+            "Close to the fixed test",
+            "Lower",
+            "Early conclusions need strong evidence"
+          ]
+        }
+      ],
+      "verdict": "O'Brien-Fleming-type spending is a common default because it preserves nearly all the final power."
+    }
+  ],
+  "workedExamples": [
+    {
+      "title": "Reading a spending schedule",
+      "problem": "With total α = 0.05, how much has each spending function used at half the information?",
+      "solution": "**O'Brien-Fleming type**: $z_{0.975}/\\sqrt{0.5} = 1.96/0.707 = 2.77$, so $\\alpha(0.5) = 2(1 - \\Phi(2.77)) \\approx \\mathbf{0.0056}$.\n\n**Pocock type**: $0.05 \\ln(1 + 1.718 \\times 0.5) = 0.05 \\ln(1.859) \\approx \\mathbf{0.031}$.\n\nHalfway through, O'Brien-Fleming has spent about a tenth of the budget, Pocock more than half."
+    },
+    {
+      "title": "A five-look decision",
+      "problem": "A five-look design uses a constant boundary of 2.41. The cumulative z statistics are 2.20 at look 1 and 2.50 at look 2. What happens?",
+      "solution": "At look 1, 2.20 is below 2.41: continue, although it would pass the fixed-horizon 1.96. At look 2, 2.50 exceeds 2.41: stop and declare a difference. The reported estimate at an early stop tends to overstate the effect, so report it with caution or use an adjusted estimate."
+    }
+  ],
+  "pitfalls": [
+    {
+      "title": "Using 1.96 at every look",
+      "explanation": "Repeated unadjusted looks inflate false positives, about 14% for five looks.",
+      "interviewerSignal": "The core point."
+    },
+    {
+      "title": "Believing early-stopped estimates",
+      "explanation": "Stopping when the statistic is high selects overestimates. Report adjusted estimates or confirm.",
+      "interviewerSignal": "Statistical depth."
+    },
+    {
+      "title": "Adding unplanned looks to a group sequential design",
+      "explanation": "Boundaries assume a spending rule; unscheduled peeks need the spending function to account for them.",
+      "interviewerSignal": "Method discipline."
+    },
+    {
+      "title": "Thinking always-valid means free",
+      "explanation": "Validity at any time costs power compared with a fixed test at its planned size.",
+      "interviewerSignal": "Knows the trade-off."
+    }
+  ],
+  "animations": [
+    {
+      "id": "alpha-spending",
+      "title": "Spending the error budget",
+      "teaches": "Boundaries for interim looks distribute a fixed false positive allowance over the course of a test.",
+      "controls": [
+        "Choose spending: Pocock or O'Brien-Fleming",
+        "Slider: number of looks",
+        "Slider: true effect",
+        "Button: simulate an experiment"
+      ],
+      "frames": [
+        "A timeline of looks with a boundary at each.",
+        "A test statistic path crosses or stays inside the boundaries.",
+        "A bar shows how much error has been spent at each look.",
+        "Repeated simulation reports the false positive rate and the average stopping time."
+      ],
+      "takeaway": "Early looks are possible when thresholds pay for them.",
+      "reducedMotion": "Boundary tables for both spending rules with five looks."
+    }
+  ],
+  "furtherReading": [
+    {
+      "title": "Johari, Pekelis and Walsh: Always Valid Inference",
+      "url": "https://arxiv.org/abs/1512.04922",
+      "sourceId": "src.always-valid-paper"
+    },
+    {
+      "title": "NIST e-Handbook: sequential sampling",
+      "url": "https://www.itl.nist.gov/div898/handbook/",
+      "sourceId": "src.nist-handbook"
+    },
+    {
+      "title": "Trustworthy Online Controlled Experiments (companion site)",
+      "url": "https://experimentguide.com/",
+      "sourceId": "src.kohavi-trustworthy"
+    }
+  ],
+  "versionNotes": [],
+  "needsReview": [
+    {
+      "claim": "Spending function formulas, boundary values, futility and the efficiency comparison",
+      "reason": "Standard results; the Lan-DeMets and boundary papers were not opened. The 2.41 and 14% figures were checked by simulation in this repository",
+      "raisedAt": "2026-11-30"
+    }
+  ],
+  "sources": [
+    "src.always-valid-paper",
+    "src.nist-handbook",
+    "src.kohavi-trustworthy",
+    "src.statsmodels-docs"
+  ],
+  "lastReviewedAt": "2026-11-30"
+}
