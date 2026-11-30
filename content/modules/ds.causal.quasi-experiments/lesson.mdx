@@ -1,0 +1,173 @@
+---
+moduleId: ds.causal.quasi-experiments
+title: Quasi-Experiments
+readingMinutes: 30
+updatedAt: "2026-11-30"
+---
+
+## When you cannot randomize
+
+A law changes in one region. A discount applies to orders above a threshold. A feature reaches some cities before
+others. Nobody randomized, yet each situation contains variation that resembles an experiment in a limited way.
+**Quasi-experimental** designs use that variation. Each rests on one key assumption, and the analyst's work is mostly
+defending it.
+
+## Difference-in-differences
+
+Compare how an outcome **changed** in a treated group with how it changed in a group that was not treated:
+
+$$
+\hat\delta = (\bar Y_{T,\text{post}}-\bar Y_{T,\text{pre}}) - (\bar Y_{C,\text{post}}-\bar Y_{C,\text{pre}})
+$$
+
+The comparison group's change stands for what would have happened to the treated group anyway. Stable differences
+between the groups cancel, and so do shocks that hit both. In the first worked example, treated cities rose by 30,
+comparison cities by 12 and the estimate is 18.
+
+<Animation id="did-parallel-trends" />
+
+The assumption is **parallel trends**: without treatment, both groups would have changed by the same amount. It concerns
+a world we do not see, so it cannot be proven. Evidence for it comes from the period **before** treatment: plot both
+series and check that they moved together. Run **placebo** tests that pretend treatment began earlier; they should show
+nothing. Ask whether anything else changed for one group at the same time, and whether units anticipated the treatment.
+
+The same estimate comes from a regression with a treated indicator, a post indicator and their product, whose
+coefficient is $\delta$. With many periods, **event study** plots show effects before and after the change. When units
+adopt at different times and effects vary, a single regression with unit and time effects can mislead, because already
+treated units serve as comparisons; use estimators built for staggered adoption. Cluster standard errors at the level at
+which treatment was assigned, and remember that a handful of treated units gives weak inference.
+
+## Regression discontinuity
+
+Sometimes a rule treats everyone at or above a cut-off on some **running variable**: a score, an age, a spend level.
+Units just below and just above are nearly alike, apart from the treatment. The jump in the outcome at the cut-off
+estimates the effect:
+
+$$
+Y_i = \alpha + \delta D_i + \beta_1\tilde X_i + \beta_2 D_i\tilde X_i + \varepsilon_i
+$$
+
+with $\tilde X_i$ the running variable measured from the threshold and separate slopes on each side.
+
+<Animation id="rdd-cutoff" />
+
+Choose a **bandwidth**: narrow windows give less bias and more noise. Weighting points near the cut-off more, with a
+data-driven bandwidth, is the recommended practice. Avoid high order polynomials across the whole range, which produce
+spurious jumps.
+
+The assumption is that nothing else changes abruptly at the threshold and that units cannot **precisely** control which
+side they land on. Check for bunching in the running variable just past the cut-off and that background characteristics
+are continuous there. The estimate is **local**: it describes units near the threshold, as the third worked example
+notes. If the rule only changes the **probability** of treatment, a "fuzzy" design divides the jump in outcome by the
+jump in treatment.
+
+## Instrumental variables
+
+Suppose treatment is confounded, but something nudges it from outside: a random encouragement, distance to a service, a
+lottery. This **instrument** $Z$ can reveal the effect if
+
+1. it changes the treatment (**relevance**);
+2. it is unrelated to the confounders (**independence**);
+3. it affects the outcome **only through** the treatment (**exclusion**).
+
+With one instrument the estimate is the ratio
+
+$$
+\hat\delta = \frac{\mathrm{Cov}(Y,Z)}{\mathrm{Cov}(D,Z)}
+$$
+
+the effect of the nudge on the outcome divided by its effect on treatment. The second worked example obtains one extra
+purchase. In practice it is computed by two-stage least squares.
+
+<Animation id="iv-pathway" />
+
+Relevance can be checked: a **weak** instrument gives biased and unstable estimates, so report the strength of the first
+stage and use intervals that remain valid when it is weak. Exclusion usually cannot be tested and must be argued. When
+effects differ between people, the estimate applies to **compliers**, those whose treatment the instrument changes, a
+**local average treatment effect**.
+
+## Synthetic control
+
+When one unit, such as a country or a large market, is treated, no single comparison may resemble it. **Synthetic
+control** builds one as a weighted average of untreated units, choosing weights so that it tracks the treated unit
+closely **before** treatment. The later gap between them is the estimated effect. It requires a good pre-period fit,
+untreated donors unaffected by the intervention and enough history. Inference typically repeats the procedure
+pretending each donor was treated, to see how unusual the real gap is.
+
+## Choosing a design
+
+Look for the source of variation. Staggered timing across groups suggests difference-in-differences. A threshold rule
+suggests discontinuity. An external nudge suggests an instrument. One treated unit with many candidates suggests
+synthetic control. A simple before-and-after comparison is none of these: seasons, trends and other events all hide in
+it.
+
+## Making results credible
+
+State the assumption in plain words. Show the picture: raw trends, the jump, the first stage, the fit. Try to **break**
+the result with placebo dates, placebo outcomes, other comparison groups, other bandwidths. Report all of them. Compare
+with an experiment whenever one becomes possible. And size the claim to the design: where it applies, for whom and over
+what period.
+
+## A worked evaluation
+
+A delivery fee changed in two cities. Plots of weekly orders for a year show those cities moving with four others of
+similar size. A placebo date three months earlier shows no gap. The estimate is a 4% fall with an interval from 1% to 7%
+fall, using city level clustering with a caution about the small number of cities. A local competitor entered one city
+the same month, so the estimate without that city is reported too. The recommendation states both numbers.
+
+## Reading a difference-in-differences plot
+
+Draw both groups' outcome over many periods with a vertical line at the change. A convincing picture shows two lines
+moving together before the line, whatever their levels, and separating after it. Warning signs are easy to see once you
+know them. A gap that was already widening before the change suggests different trends, and the estimate would attribute
+that drift to the treatment. A dip in the treated group just before the change may mean that units were selected because
+they were struggling, and their recovery would look like an effect even without any treatment. A jump in the comparison
+group suggests it was affected too, perhaps because customers moved across the border. An event study makes these
+visible by estimating the gap in every period relative to the one just before the change.
+
+Controlling for covariates can help when trends are parallel only among comparable units. Controlling for variables that
+the treatment affects reintroduces bias. And choosing the comparison group after seeing which one gives the best result
+invalidates the exercise, so fix it in advance and report alternatives.
+
+## Where thresholds come from
+
+Look for rules in the product and policy: eligibility by age or income, free delivery above an amount, a quality score
+that triggers review, an election won by a margin. Check that the threshold affects only the treatment of interest. If
+several benefits switch on at the same value, the jump measures all of them together. Round-number thresholds invite
+gaming and also coincide with natural heaping in the data, so inspect the distribution of the running variable closely.
+
+## Why instruments are hard
+
+Good instruments are rare because the exclusion condition is demanding. Distance to a store affects whether people visit
+and may also reflect the neighbourhood they live in, which affects spending directly. Weather moves demand for
+transport and also for much else. The strongest instruments in product work are usually **randomized**: an
+encouragement, such as a banner shown to a random half, that raises uptake. It is an experiment on the nudge, and the
+ratio of effects estimates what the feature does for those the nudge moved. Even then, ask whether the banner could
+change behaviour by itself, for instance by reminding people the product exists.
+
+## Reporting standards
+
+For any of these designs, state in one paragraph the source of variation, the assumption in everyday language, the
+evidence for it, the population the estimate describes and the most likely way it could be wrong. A reader who disagrees
+should be able to say exactly which sentence they dispute.
+
+## Planning ahead
+
+The best quasi-experiments are often prepared before the change happens. If a rollout is coming, agree on the order,
+keep some regions untreated for long enough to compare, record the exact dates and make sure the outcome is measured the
+same way everywhere. A little planning turns a weak before-and-after story into a design with a testable assumption.
+
+## What an interviewer is listening for
+
+*"Measure a launch with no A/B test."* Name the variation available, the design, its assumption and the checks.
+
+*"City-by-city rollout?"* Difference-in-differences with care for staggered timing, or synthetic control.
+
+## Summary
+
+- Quasi-experiments use structured variation and one key assumption each.
+- Difference-in-differences needs parallel trends.
+- Discontinuity designs are local and fail under manipulation.
+- Instruments need relevance, independence and exclusion.
+- Synthetic control builds a comparison from many units.
+- Try hard to break the result before believing it.

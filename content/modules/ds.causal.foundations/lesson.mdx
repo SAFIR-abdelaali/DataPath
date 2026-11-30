@@ -1,0 +1,182 @@
+---
+moduleId: ds.causal.foundations
+title: Causal Inference Foundations
+readingMinutes: 30
+updatedAt: "2026-11-30"
+---
+
+## Prediction is not intervention
+
+Customers who contact support often are more likely to leave. A model would use this to predict churn well. Should the
+company make support harder to reach? Obviously not: the visits are a symptom. Predicting what will happen and knowing
+what will happen **if we act** are different questions. Causal inference is the toolkit for the second.
+
+## Potential outcomes
+
+For each unit imagine two outcomes: $Y(1)$ if it receives the treatment and $Y(0)$ if it does not. The causal effect
+for that unit is the difference. We only ever observe one of them. The other is **counterfactual**. This is the central
+difficulty, and no amount of data removes it for an individual. What we can hope to learn are averages:
+
+- the **average treatment effect**, $\mathrm{ATE} = \mathbb{E}[Y(1)-Y(0)]$, over a whole population;
+- the **effect on the treated**, over those who actually received it;
+- **conditional** effects, for subgroups.
+
+These can differ considerably. The effect among eager adopters may not predict the effect of forcing everyone to adopt.
+
+## Why comparisons mislead
+
+Comparing treated and untreated averages mixes two things:
+
+$$
+\mathbb{E}[Y\mid T{=}1]-\mathbb{E}[Y\mid T{=}0] = \mathrm{ATT} + \big(\mathbb{E}[Y(0)\mid T{=}1]-\mathbb{E}[Y(0)\mid T{=}0]\big)
+$$
+
+The second term, **selection bias**, is how different the groups would have been even without treatment. In the first
+worked example a twenty point gap between adopters and others shrinks to an eight point effect.
+
+## Randomization
+
+If treatment is assigned by chance, the groups are alike on average in everything, measured or not, so the selection
+term vanishes and the simple difference estimates the average effect. This is why experiments are the standard. They
+still need a well defined treatment, no spillover between units and a sound analysis, as the experimentation modules
+described.
+
+## Without randomization
+
+Observational data can still answer causal questions, but only with **assumptions** that data alone cannot verify. The
+job is to state them, argue for them and test what can be tested. Showing that a causal quantity equals something
+computable from observed data, given assumptions, is called **identification**. It comes before estimation. A
+sophisticated estimator applied to an unidentified question gives a precise wrong answer.
+
+## Causal graphs
+
+A **directed acyclic graph** draws variables as points and direct causal influences as arrows. It records what you
+believe, including what you believe is absent: a missing arrow is a strong claim. Three small structures explain most
+of the reasoning.
+
+<Animation id="dag-builder" />
+
+- **Confounder**: $T \leftarrow Z \rightarrow Y$. A common cause creates association between treatment and outcome.
+  Adjusting for $Z$ removes it.
+- **Mediator**: $T \rightarrow Z \rightarrow Y$. The effect travels through $Z$. Adjusting for it removes the part
+  that goes that way, which is wrong if you want the total effect.
+- **Collider**: $T \rightarrow Z \leftarrow Y$. A common effect. The path is closed by default and **opens** when you
+  adjust for $Z$ or select on it, creating a false association.
+
+## Collider bias
+
+Suppose talent and luck are unrelated, and an award goes to those high in their sum. Among winners, the less talented
+must have been luckier: a negative relationship appears from selection alone.
+
+<Animation id="collider-bias" />
+
+The same happens when analyzing only hired candidates, only admitted patients or only users who stayed. It is a reason
+why "control for everything" is bad advice.
+
+## Choosing what to adjust for
+
+A path between treatment and outcome that begins with an arrow **into** the treatment is a **backdoor** path and carries
+non-causal association. A set of variables is sufficient if it blocks every backdoor path without including
+consequences of the treatment or opening collider paths. When such a set exists:
+
+$$
+\mathbb{E}[Y(t)] = \sum_z \mathbb{E}[Y\mid T{=}t, Z{=}z]\,P(Z{=}z)
+$$
+
+Compare within levels of $Z$, then average over the population's mix. The second worked example does this for two kinds
+of user and finds an eight point effect.
+
+## The other assumptions
+
+- **Exchangeability**, or no unmeasured confounding: within levels of the adjustment set, treatment is as good as
+  random.
+- **Positivity**, or overlap: every kind of unit has some chance of each treatment. Without it there is nothing to
+  compare and estimates come from extrapolation.
+- **Consistency**: the treatment is defined precisely enough that "the outcome under treatment" means one thing. "The
+  effect of engagement" is not defined until you say what you would change.
+- **No interference** between units, or a design that accounts for it.
+
+## When confounding remains
+
+Unmeasured causes are the usual threat. Several designs, in the next modules, exploit particular sources of variation:
+changes over time, thresholds and external nudges. **Sensitivity analysis** asks how strong a hidden confounder would
+have to be to explain away the result. **Negative controls**, outcomes the treatment cannot affect, reveal bias if they
+appear to respond. Honest reports present these.
+
+## A worked question
+
+"Did the new recommendation feature increase retention?" Users chose whether to use it. Draw the graph: prior activity
+causes both use and retention, so it must be adjusted for. Notifications enabled may cause use and retention too.
+Sessions after adoption are affected by the feature, so they are mediators and must be left out. Motivation is
+unmeasured. Report the adjusted estimate, show overlap, check a negative control such as retention in the month before
+adoption, state that motivation could bias upward and propose an encouragement experiment to settle it.
+
+## Estimation comes last
+
+Once identification is settled, many estimators exist: regression, matching, weighting and combinations. They differ in
+efficiency and robustness, not in what assumptions the question needs. Choose a simple one, check it and spend effort on
+the assumptions.
+
+## Why the question must be precise
+
+"Does using the app more increase retention?" sounds clear and is not. More than what, by how much and brought about
+how? Sending a notification, redesigning the home screen and offering a reward all raise use, and their effects on
+retention can differ in size and even in direction. The potential outcome "retention if usage were higher" is undefined
+until the intervention is named. Rephrase causal questions as comparisons between actions someone could take for a
+stated population over a stated period. If no action can be named, the question may be interesting and still not one that
+can guide a decision.
+
+## Describing the ideal experiment
+
+A useful exercise is to describe the randomized experiment you would run if cost and ethics were no obstacle: who is
+eligible, what is assigned, when follow-up starts and ends and which outcome is measured. Then ask how the data you
+have differ from it. Who would have been eligible? When did "treatment" actually begin for each unit? Misaligning that
+start is a frequent error: counting someone as treated from the date they eventually adopted, while measuring outcomes
+from an earlier date, guarantees that adopters survived long enough to adopt and makes the treatment look protective.
+
+## Reading a graph with an example
+
+Suppose season affects both advertising spend and sales, advertising affects website visits and visits affect sales, and
+both advertising and a competitor's closure affect press coverage. To estimate the total effect of advertising on
+sales, season is a confounder and must be adjusted for. Visits are a mediator: adjusting for them would hide most of the
+effect. Press coverage is a collider between advertising and the closure: adjusting for it would create a link between
+advertising and the closure, which affects sales, and introduce bias. The competitor's closure affects sales
+independently of advertising, so it is not a confounder, though including it may reduce noise. A list of correlated
+variables would never reveal these different roles; only a statement about what causes what can.
+
+## When graphs are disputed
+
+Reasonable people may draw different graphs. That is useful, because it turns an argument about results into an argument
+about specific arrows that can be investigated. Estimate under each plausible graph. Where answers agree, the
+conclusion is robust to that disagreement. Where they differ, the difference says which piece of knowledge is worth
+obtaining.
+
+## Effects that vary
+
+An average effect near zero may combine benefit for some and harm for others. Look for variation across groups defined
+before treatment, remembering that searching many groups finds patterns by chance, and treat surprising subgroups as
+hypotheses for the next study. Later modules cover methods designed for estimating effects that differ between
+individuals.
+
+## A habit worth keeping
+
+Before running any analysis, write the causal question in one sentence, draw the graph, list the adjustment set and
+name the assumption you are least sure of. Share it with someone who knows the process that generated the data. Their
+objection is far more useful before the estimate exists than after it has been presented to a decision maker.
+
+## What an interviewer is listening for
+
+*"Did the feature cause retention?"* Ask how users came to use it, name confounders, propose randomization or a design,
+and say what remains uncertain.
+
+*"What is collider bias?"* Conditioning on a common effect creates association between its causes.
+
+*"Should you control for everything?"* No: only for what blocks confounding.
+
+## Summary
+
+- Causal effects compare potential outcomes, only one of which is seen.
+- Naive differences include selection bias.
+- Randomization removes it; otherwise assumptions are required.
+- Graphs show what to adjust for: confounders yes, mediators and colliders no for total effects.
+- Identification precedes estimation, and assumptions should be tested and stated.

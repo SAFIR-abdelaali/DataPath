@@ -1,0 +1,171 @@
+---
+moduleId: ds.eda.bias-leakage
+title: Sampling Bias and Data Leakage
+readingMinutes: 28
+updatedAt: "2026-11-30"
+---
+
+## Two ways to fool yourself
+
+An analysis can be wrong while every calculation is right. The data may describe a different group from the one you
+care about: **bias**. Or a model may be evaluated with information it will never have in real use: **leakage**. Both
+produce confident, precise and mistaken results, and both are found by asking how the data came to be, not by running
+more tests.
+
+## Noise and bias
+
+Random error scatters estimates around the truth and shrinks as data grow. **Bias** pushes them in one direction and
+does not shrink. A survey of ten million enthusiastic volunteers is more precise than one of a thousand random people
+and can be far more wrong. The first question about any dataset is who or what had a chance of appearing in it.
+
+## Selection bias
+
+**Selection bias** arises when inclusion depends on something related to the question. Studying only hospital patients,
+only users of one device or only transactions that passed a filter can distort relationships, sometimes reversing
+them. Conditioning on a common effect of two variables, such as being admitted, can create an association between
+causes that are unrelated in the population.
+
+## Survivorship
+
+**Survivorship bias** is selection by survival. A famous wartime example concerns damage on returning aircraft: the
+holes showed where a plane could be hit and still return, so protection was needed where returning planes showed few.
+
+<Animation id="survivorship-bias" />
+
+The pattern is everywhere: funds that closed vanish from performance tables, failed startups give no interviews and
+customers who left cannot answer a satisfaction survey. The first worked example computes the error: surveying active
+customers reports 8.0 where the average over all customers is 6.4.
+
+## Non-response and measurement
+
+When some invited people do not answer, results describe responders. The bias equals the share missing multiplied by
+the difference between the groups, so a high response rate protects you and a low one leaves you exposed unless
+responders resemble others. **Measurement bias** arises in recording: leading questions, sensors that drift, a tracking
+script that fails on old browsers, or staff who round numbers toward targets. It affects whole segments and survives
+any amount of data.
+
+## Correcting what you can
+
+If you know how inclusion depended on **observed** variables, you can **reweight**: give each unit the inverse of its
+chance of being included, or weight groups to their known population shares, as the second worked example does.
+Stratified sampling prevents some problems by design. None of this fixes selection on unobserved characteristics. The
+better remedy is to sample properly, measure consistently and follow up a random subset of the missing.
+
+## Leakage
+
+A predictive model is honest only if it learns and is tested with information available at the **moment of
+prediction**. **Leakage** breaks this rule. The result is an excellent offline score and a disappointing product.
+
+### Target leakage
+
+A feature is a consequence or a disguise of the outcome. Predicting default using the number of collection calls,
+predicting a diagnosis using a medication prescribed after it or predicting churn using the date the cancellation form
+was opened. The model learns to read the answer.
+
+### Temporal leakage
+
+Information from after the prediction moment slips in: an average computed over the whole month used to predict its
+first week, a customer attribute that is overwritten and shows today's value for past events or a random split of time
+ordered data.
+
+<Animation id="leakage-timeline" />
+
+Build every feature **as of** the prediction time. Storing history with timestamps, and joining on those timestamps,
+is the reliable way.
+
+### Group leakage
+
+Several records from one patient, user, device or document land on both sides of a split. The model recognizes the
+entity. Split by the unit that will be new in production.
+
+### Preprocessing leakage
+
+Scaling, imputing, selecting features or oversampling using all the data lets the test set shape the model. Fit every
+transformation **inside** the training fold. Pipelines in libraries such as scikit-learn exist largely to make this
+automatic.
+
+### Selection on the test set
+
+Trying many models and keeping the one that scores best on the test set tunes to its noise. Use a validation set or
+cross-validation for choices and touch the final test set once.
+
+## Finding it
+
+Be suspicious when performance beats experts or published work by a wide margin, when one feature dominates, when
+validation and live results diverge or when removing a strange column collapses the score. For each top feature ask who
+writes it, when and whether it would exist before the outcome. Compare feature values at training time with the same
+features logged at prediction time. Train a model to distinguish training rows from recent production rows; if it
+succeeds easily, find out why.
+
+## When the old policy chooses the data
+
+Many systems learn from outcomes that an earlier decision made visible. A lender sees repayment only for approved
+applicants; a recommender sees clicks only on items it showed; fraud labels exist mostly for transactions someone
+investigated. A model trained and tested on such data may look good on the selected population and behave unpredictably
+elsewhere. Keep a small randomly chosen sample outside the policy where it is safe and ethical, record why each
+outcome was observed and state the population your evaluation covers.
+
+## A worked audit
+
+A churn model reaches 0.97 on a test set. The leading feature is "support plan end date". Tracing it shows the billing
+system fills the field when a cancellation is processed. It is removed. The score falls to 0.81. A second audit finds
+usage averaged over the calendar month, including days after the prediction date; recomputing it as of the date gives
+0.76. A split by customer and by time yields 0.74, which matches the following quarter's live result. The honest model
+is less impressive and actually useful.
+
+## Habits that prevent it
+
+Write down the prediction moment and the label window before building features. Keep a data dictionary with the time
+each field becomes available. Split before exploring. Review the pipeline with someone who knows how the source systems
+work. Log features at serving time and compare. Treat a surprisingly good result as a bug report.
+
+## Three short scenarios
+
+**A hiring model.** A company trains a model on past employees to predict who will perform well. Performance ratings
+exist only for people who were hired, so the model never sees how rejected applicants would have done. It also learns
+whatever the earlier hiring process favoured. A strong offline score says that it reproduces past decisions among past
+hires. It says little about quality among all applicants. Honest steps include stating that population, checking
+outcomes for groups the old process rarely selected and not treating the score as a measure of merit.
+
+**A medical classifier.** Scans from one hospital mostly come from sick patients and another's mostly from healthy
+ones. The model learns the scanner's characteristic noise and the labels follow. It performs superbly on a random split
+and fails at a third hospital. Splitting by hospital would have revealed the shortcut, and testing on sites never used
+in training should be part of any claim of general performance.
+
+**A sales forecast.** A feature holds the number of units in stock at the end of each day, used to predict that day's
+sales. Stock at closing time already reflects what was sold. Replacing it with stock at opening restores honesty and
+removes most of the apparent accuracy.
+
+Each case would pass every statistical test applied to the data as given. Only knowledge of how the numbers were
+produced exposes the problem.
+
+## Questions to ask about any dataset
+
+Who is in it, and who could never be? What process had to happen for a row to exist? When was each value written, and
+can it change later? Who gains if a value is recorded one way or another? Which decisions made by an earlier system
+shaped what was observed? What would a row look like at the moment a prediction is needed, as opposed to months
+afterwards? Writing the answers down takes an hour and often changes the whole plan.
+
+## Label quality and timing
+
+The label can leak too, or be wrong. A fraud label assigned by an investigator may depend on which cases the previous
+model flagged. A churn label needs a window: customers observed for too short a time look retained simply because they
+have not yet had the chance to leave. Define the window, exclude records whose outcome is not yet mature and keep the
+same definition in training and evaluation. Compare label rates across time: a sudden change usually reflects a change
+in recording, not in the world.
+
+## What an interviewer is listening for
+
+*"Your model is too good to be true. What do you do?"* Look for target, temporal, group and preprocessing leakage,
+check the top features' timing, rebuild features as of prediction time and re-split.
+
+*"We surveyed current customers."* Name survivorship and non-response, quantify the possible bias and propose reaching
+those who left.
+
+## Summary
+
+- Bias does not shrink with more data.
+- Ask who could appear in the data and why.
+- Survivorship and non-response hide the most informative cases.
+- Leakage gives the model information it will not have.
+- Build features as of prediction time and split by time and entity.

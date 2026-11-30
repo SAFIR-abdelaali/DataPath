@@ -1,0 +1,332 @@
+[
+  {
+    "id": "ds.causal.quasi-experiments.q01",
+    "moduleId": "ds.causal.quasi-experiments",
+    "type": "single",
+    "stem": "Treated outcomes go 20 to 35 and comparison outcomes 18 to 25. What is the difference-in-differences estimate?",
+    "options": [
+      {
+        "id": "a",
+        "text": "15",
+        "isCorrect": false,
+        "explanation": "That ignores the comparison."
+      },
+      {
+        "id": "b",
+        "text": "10",
+        "isCorrect": false,
+        "explanation": "That is the post-period gap."
+      },
+      {
+        "id": "c",
+        "text": "8",
+        "isCorrect": true,
+        "explanation": "(35 − 20) − (25 − 18)."
+      },
+      {
+        "id": "d",
+        "text": "22",
+        "isCorrect": false,
+        "explanation": "This adds the changes."
+      }
+    ],
+    "explanation": "Change minus change.",
+    "difficulty": 2,
+    "tags": [
+      "did",
+      "calculation"
+    ],
+    "estimatedSeconds": 60,
+    "sourceRefs": [
+      "src.causal-mixtape"
+    ]
+  },
+  {
+    "id": "ds.causal.quasi-experiments.q02",
+    "moduleId": "ds.causal.quasi-experiments",
+    "type": "single",
+    "stem": "What does the **parallel trends** assumption say?",
+    "options": [
+      {
+        "id": "a",
+        "text": "The groups have identical levels",
+        "isCorrect": false,
+        "explanation": "Levels may differ."
+      },
+      {
+        "id": "b",
+        "text": "The treated group never changes",
+        "isCorrect": false,
+        "explanation": "It can."
+      },
+      {
+        "id": "c",
+        "text": "Without treatment, the two groups would have changed equally",
+        "isCorrect": true,
+        "explanation": "It is about the counterfactual."
+      },
+      {
+        "id": "d",
+        "text": "Outcomes are linear",
+        "isCorrect": false,
+        "explanation": "Not required."
+      }
+    ],
+    "explanation": "Same counterfactual change.",
+    "difficulty": 2,
+    "tags": [
+      "parallel"
+    ],
+    "estimatedSeconds": 60,
+    "sourceRefs": [
+      "src.causal-mixtape"
+    ]
+  },
+  {
+    "id": "ds.causal.quasi-experiments.q03",
+    "moduleId": "ds.causal.quasi-experiments",
+    "type": "single",
+    "stem": "Whom does a **regression discontinuity** estimate describe?",
+    "options": [
+      {
+        "id": "a",
+        "text": "The whole population necessarily",
+        "isCorrect": false,
+        "explanation": "Far from the threshold it may differ."
+      },
+      {
+        "id": "b",
+        "text": "Only treated units far above it",
+        "isCorrect": false,
+        "explanation": "No."
+      },
+      {
+        "id": "c",
+        "text": "No one",
+        "isCorrect": false,
+        "explanation": "It describes units at the threshold."
+      },
+      {
+        "id": "d",
+        "text": "Units near the cutoff",
+        "isCorrect": true,
+        "explanation": "The comparison is local."
+      }
+    ],
+    "explanation": "Local effect.",
+    "difficulty": 2,
+    "tags": [
+      "rdd"
+    ],
+    "estimatedSeconds": 60,
+    "sourceRefs": [
+      "src.causal-mixtape"
+    ]
+  },
+  {
+    "id": "ds.causal.quasi-experiments.q04",
+    "moduleId": "ds.causal.quasi-experiments",
+    "type": "single",
+    "stem": "Applicants can precisely adjust their score to just pass a threshold. What does this do to the design?",
+    "options": [
+      {
+        "id": "a",
+        "text": "Improves precision",
+        "isCorrect": false,
+        "explanation": "It biases."
+      },
+      {
+        "id": "b",
+        "text": "Has no effect",
+        "isCorrect": false,
+        "explanation": "It violates the key condition."
+      },
+      {
+        "id": "c",
+        "text": "Turns it into an experiment",
+        "isCorrect": false,
+        "explanation": "It does the opposite."
+      },
+      {
+        "id": "d",
+        "text": "Breaks it, since those just above differ systematically from those just below",
+        "isCorrect": true,
+        "explanation": "Check for bunching."
+      }
+    ],
+    "explanation": "No manipulation.",
+    "difficulty": 3,
+    "tags": [
+      "manipulation"
+    ],
+    "estimatedSeconds": 75,
+    "sourceRefs": [
+      "src.causal-mixtape"
+    ]
+  },
+  {
+    "id": "ds.causal.quasi-experiments.q05",
+    "moduleId": "ds.causal.quasi-experiments",
+    "type": "single",
+    "stem": "Which is **not** required of a valid instrument?",
+    "options": [
+      {
+        "id": "a",
+        "text": "That it change the treatment",
+        "isCorrect": false,
+        "explanation": "Relevance is required."
+      },
+      {
+        "id": "b",
+        "text": "That its effect run only through the treatment",
+        "isCorrect": false,
+        "explanation": "Exclusion is required."
+      },
+      {
+        "id": "c",
+        "text": "That it be unrelated to confounders",
+        "isCorrect": false,
+        "explanation": "Independence is required."
+      },
+      {
+        "id": "d",
+        "text": "That it affect the outcome directly",
+        "isCorrect": true,
+        "explanation": "It must not: only through the treatment."
+      }
+    ],
+    "explanation": "No direct path.",
+    "difficulty": 3,
+    "tags": [
+      "iv"
+    ],
+    "estimatedSeconds": 90,
+    "sourceRefs": [
+      "src.causal-mixtape"
+    ]
+  },
+  {
+    "id": "ds.causal.quasi-experiments.q06",
+    "moduleId": "ds.causal.quasi-experiments",
+    "type": "single",
+    "stem": "An instrument raises treatment uptake by 0.25 and the outcome by 1.5. What is the estimated effect?",
+    "options": [
+      {
+        "id": "a",
+        "text": "1.25",
+        "isCorrect": false,
+        "explanation": "That subtracts."
+      },
+      {
+        "id": "b",
+        "text": "1.5",
+        "isCorrect": false,
+        "explanation": "That is the reduced form only."
+      },
+      {
+        "id": "c",
+        "text": "0.375",
+        "isCorrect": false,
+        "explanation": "That multiplies."
+      },
+      {
+        "id": "d",
+        "text": "6",
+        "isCorrect": true,
+        "explanation": "1.5 / 0.25."
+      }
+    ],
+    "explanation": "Reduced form over first stage.",
+    "difficulty": 3,
+    "tags": [
+      "wald",
+      "calculation"
+    ],
+    "estimatedSeconds": 75,
+    "sourceRefs": [
+      "src.causal-mixtape"
+    ]
+  },
+  {
+    "id": "ds.causal.quasi-experiments.q07",
+    "moduleId": "ds.causal.quasi-experiments",
+    "type": "single",
+    "stem": "A new feature launches in a few cities chosen by managers, with years of weekly data for all cities and no randomization. What is a strong approach to examine?",
+    "options": [
+      {
+        "id": "a",
+        "text": "Compare treated and untreated cities in the launch week only",
+        "isCorrect": false,
+        "explanation": "City differences confound."
+      },
+      {
+        "id": "b",
+        "text": "Difference-in-differences or synthetic control, with pre-period checks",
+        "isCorrect": true,
+        "explanation": "They use timing and untreated cities."
+      },
+      {
+        "id": "c",
+        "text": "A regression discontinuity on city names",
+        "isCorrect": false,
+        "explanation": "There is no threshold."
+      },
+      {
+        "id": "d",
+        "text": "Before-after in treated cities only",
+        "isCorrect": false,
+        "explanation": "Trends and seasons confound."
+      }
+    ],
+    "explanation": "Use panel designs and test assumptions.",
+    "difficulty": 4,
+    "tags": [
+      "choice"
+    ],
+    "estimatedSeconds": 90,
+    "sourceRefs": [
+      "src.causal-mixtape"
+    ]
+  },
+  {
+    "id": "ds.causal.quasi-experiments.q08",
+    "moduleId": "ds.causal.quasi-experiments",
+    "type": "multi",
+    "stem": "Which are useful **credibility checks** for difference-in-differences?",
+    "options": [
+      {
+        "id": "a",
+        "text": "Pretending treatment happened earlier and expecting no effect",
+        "isCorrect": true,
+        "explanation": "A placebo test."
+      },
+      {
+        "id": "b",
+        "text": "Removing the comparison group",
+        "isCorrect": false,
+        "explanation": "Then there is no design."
+      },
+      {
+        "id": "c",
+        "text": "Looking for other changes at the same time",
+        "isCorrect": true,
+        "explanation": "Rival explanations."
+      },
+      {
+        "id": "d",
+        "text": "Comparing pre-treatment trends",
+        "isCorrect": true,
+        "explanation": "Support for the assumption."
+      }
+    ],
+    "explanation": "Try to break it.",
+    "difficulty": 3,
+    "tags": [
+      "checks"
+    ],
+    "estimatedSeconds": 90,
+    "sourceRefs": [
+      "src.causal-mixtape"
+    ]
+  }
+]

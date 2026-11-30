@@ -1,0 +1,331 @@
+[
+  {
+    "id": "ds.eda.visualization-principles.q01",
+    "moduleId": "ds.eda.visualization-principles",
+    "type": "single",
+    "stem": "Why should bar charts on a linear scale start at **zero**?",
+    "options": [
+      {
+        "id": "a",
+        "text": "Software requires it",
+        "isCorrect": false,
+        "explanation": "It can be changed, to the reader's harm."
+      },
+      {
+        "id": "b",
+        "text": "To make charts taller",
+        "isCorrect": false,
+        "explanation": "Not the reason."
+      },
+      {
+        "id": "c",
+        "text": "Bar length represents the value, so cutting the base distorts comparisons",
+        "isCorrect": true,
+        "explanation": "Ink must be proportional."
+      },
+      {
+        "id": "d",
+        "text": "Zero is always the mean",
+        "isCorrect": false,
+        "explanation": "Unrelated."
+      }
+    ],
+    "explanation": "Proportional ink.",
+    "difficulty": 1,
+    "tags": [
+      "baseline"
+    ],
+    "estimatedSeconds": 40,
+    "sourceRefs": [
+      "src.dataviz-wilke"
+    ]
+  },
+  {
+    "id": "ds.eda.visualization-principles.q02",
+    "moduleId": "ds.eda.visualization-principles",
+    "type": "single",
+    "stem": "Which chart suits the relationship between two numeric variables?",
+    "options": [
+      {
+        "id": "a",
+        "text": "A single bar",
+        "isCorrect": false,
+        "explanation": "Shows one amount."
+      },
+      {
+        "id": "b",
+        "text": "A pie chart",
+        "isCorrect": false,
+        "explanation": "For parts of a whole."
+      },
+      {
+        "id": "c",
+        "text": "A table of colours only",
+        "isCorrect": false,
+        "explanation": "Poor precision."
+      },
+      {
+        "id": "d",
+        "text": "A scatter plot",
+        "isCorrect": true,
+        "explanation": "Position on two scales shows joint behaviour."
+      }
+    ],
+    "explanation": "Scatter.",
+    "difficulty": 2,
+    "tags": [
+      "choice"
+    ],
+    "estimatedSeconds": 60,
+    "sourceRefs": [
+      "src.dataviz-wilke"
+    ]
+  },
+  {
+    "id": "ds.eda.visualization-principles.q03",
+    "moduleId": "ds.eda.visualization-principles",
+    "type": "single",
+    "stem": "Which encoding is read most accurately?",
+    "options": [
+      {
+        "id": "a",
+        "text": "Colour intensity",
+        "isCorrect": false,
+        "explanation": "Hard to compare precisely."
+      },
+      {
+        "id": "b",
+        "text": "Position along a common scale",
+        "isCorrect": true,
+        "explanation": "Small differences are visible."
+      },
+      {
+        "id": "c",
+        "text": "Angle",
+        "isCorrect": false,
+        "explanation": "Less precise than position."
+      },
+      {
+        "id": "d",
+        "text": "Area of circles",
+        "isCorrect": false,
+        "explanation": "Often misjudged."
+      }
+    ],
+    "explanation": "Position.",
+    "difficulty": 2,
+    "tags": [
+      "encoding"
+    ],
+    "estimatedSeconds": 60,
+    "sourceRefs": [
+      "src.dataviz-wilke"
+    ]
+  },
+  {
+    "id": "ds.eda.visualization-principles.q04",
+    "moduleId": "ds.eda.visualization-principles",
+    "type": "single",
+    "stem": "Data rise by 10% and the graphic's marks grow by 50%. What is the lie factor?",
+    "options": [
+      {
+        "id": "a",
+        "text": "5",
+        "isCorrect": true,
+        "explanation": "50 / 10."
+      },
+      {
+        "id": "b",
+        "text": "1",
+        "isCorrect": false,
+        "explanation": "Only for an honest graphic."
+      },
+      {
+        "id": "c",
+        "text": "40",
+        "isCorrect": false,
+        "explanation": "That is a difference."
+      },
+      {
+        "id": "d",
+        "text": "0.2",
+        "isCorrect": false,
+        "explanation": "The ratio is inverted."
+      }
+    ],
+    "explanation": "Shown over actual.",
+    "difficulty": 3,
+    "tags": [
+      "lie-factor",
+      "calculation"
+    ],
+    "estimatedSeconds": 75,
+    "sourceRefs": [
+      "src.dataviz-wilke"
+    ]
+  },
+  {
+    "id": "ds.eda.visualization-principles.q05",
+    "moduleId": "ds.eda.visualization-principles",
+    "type": "single",
+    "stem": "A scatter plot of a million points is a solid blob. What helps?",
+    "options": [
+      {
+        "id": "a",
+        "text": "Larger markers",
+        "isCorrect": false,
+        "explanation": "More overlap."
+      },
+      {
+        "id": "b",
+        "text": "Removing the axes",
+        "isCorrect": false,
+        "explanation": "Does not help."
+      },
+      {
+        "id": "c",
+        "text": "A pie chart",
+        "isCorrect": false,
+        "explanation": "Wrong form."
+      },
+      {
+        "id": "d",
+        "text": "Transparency, binning or contours that show density",
+        "isCorrect": true,
+        "explanation": "Reveal where points concentrate."
+      }
+    ],
+    "explanation": "Show density.",
+    "difficulty": 3,
+    "tags": [
+      "overplotting"
+    ],
+    "estimatedSeconds": 75,
+    "sourceRefs": [
+      "src.dataviz-wilke"
+    ]
+  },
+  {
+    "id": "ds.eda.visualization-principles.q06",
+    "moduleId": "ds.eda.visualization-principles",
+    "type": "multi",
+    "stem": "Which improve accessibility of a chart?",
+    "options": [
+      {
+        "id": "a",
+        "text": "Relying on red against green only",
+        "isCorrect": false,
+        "explanation": "Hard for many readers."
+      },
+      {
+        "id": "b",
+        "text": "Distinguishing series by shape or line style as well as colour",
+        "isCorrect": true,
+        "explanation": "Colour is not the only signal."
+      },
+      {
+        "id": "c",
+        "text": "Sufficient contrast between marks and background",
+        "isCorrect": true,
+        "explanation": "Legibility."
+      },
+      {
+        "id": "d",
+        "text": "Direct labels near the lines",
+        "isCorrect": true,
+        "explanation": "No legend matching needed."
+      }
+    ],
+    "explanation": "Redundant, legible encodings.",
+    "difficulty": 3,
+    "tags": [
+      "accessibility"
+    ],
+    "estimatedSeconds": 90,
+    "sourceRefs": [
+      "src.dataviz-wilke"
+    ]
+  },
+  {
+    "id": "ds.eda.visualization-principles.q07",
+    "moduleId": "ds.eda.visualization-principles",
+    "type": "single",
+    "stem": "Why are charts with **two vertical axes** risky?",
+    "options": [
+      {
+        "id": "a",
+        "text": "They always show causation",
+        "isCorrect": false,
+        "explanation": "They show none."
+      },
+      {
+        "id": "b",
+        "text": "They cannot be drawn",
+        "isCorrect": false,
+        "explanation": "They can."
+      },
+      {
+        "id": "c",
+        "text": "They require zero data",
+        "isCorrect": false,
+        "explanation": "Nonsense."
+      },
+      {
+        "id": "d",
+        "text": "Their scales can be chosen to make unrelated series appear to track each other",
+        "isCorrect": true,
+        "explanation": "Alignment is arbitrary."
+      }
+    ],
+    "explanation": "Arbitrary alignment.",
+    "difficulty": 3,
+    "tags": [
+      "dual-axis"
+    ],
+    "estimatedSeconds": 75,
+    "sourceRefs": [
+      "src.dataviz-wilke"
+    ]
+  },
+  {
+    "id": "ds.eda.visualization-principles.q08",
+    "moduleId": "ds.eda.visualization-principles",
+    "type": "single",
+    "stem": "Two groups have equal means but one is bimodal. Which display reveals this best?",
+    "options": [
+      {
+        "id": "a",
+        "text": "Histograms or density plots per group, or all points",
+        "isCorrect": true,
+        "explanation": "Shape is visible."
+      },
+      {
+        "id": "b",
+        "text": "A pie chart of counts",
+        "isCorrect": false,
+        "explanation": "Shows no shape."
+      },
+      {
+        "id": "c",
+        "text": "Bars of the means",
+        "isCorrect": false,
+        "explanation": "Identical and uninformative."
+      },
+      {
+        "id": "d",
+        "text": "A single summary table of means",
+        "isCorrect": false,
+        "explanation": "Hides shape."
+      }
+    ],
+    "explanation": "Show distributions.",
+    "difficulty": 4,
+    "tags": [
+      "distribution"
+    ],
+    "estimatedSeconds": 90,
+    "sourceRefs": [
+      "src.dataviz-wilke"
+    ]
+  }
+]

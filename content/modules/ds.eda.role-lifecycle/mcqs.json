@@ -1,0 +1,337 @@
+[
+  {
+    "id": "ds.eda.role-lifecycle.q01",
+    "moduleId": "ds.eda.role-lifecycle",
+    "type": "single",
+    "stem": "Which work is most typical of an **analytics** flavored data scientist?",
+    "options": [
+      {
+        "id": "a",
+        "text": "Explaining why a metric changed and recommending an action",
+        "isCorrect": true,
+        "explanation": "Analysis that informs decisions."
+      },
+      {
+        "id": "b",
+        "text": "Building the company's network",
+        "isCorrect": false,
+        "explanation": "Not a data role."
+      },
+      {
+        "id": "c",
+        "text": "Designing new optimization theory",
+        "isCorrect": false,
+        "explanation": "That is research."
+      },
+      {
+        "id": "d",
+        "text": "Operating a low-latency model server",
+        "isCorrect": false,
+        "explanation": "That leans toward ML engineering."
+      }
+    ],
+    "explanation": "Understand and advise.",
+    "difficulty": 1,
+    "tags": [
+      "roles"
+    ],
+    "estimatedSeconds": 40,
+    "sourceRefs": [
+      "src.google-rules-of-ml"
+    ]
+  },
+  {
+    "id": "ds.eda.role-lifecycle.q02",
+    "moduleId": "ds.eda.role-lifecycle",
+    "type": "single",
+    "stem": "A request says \"predict churn\". What should you establish **first**?",
+    "options": [
+      {
+        "id": "a",
+        "text": "Which deep learning library to use",
+        "isCorrect": false,
+        "explanation": "A tool choice comes much later."
+      },
+      {
+        "id": "b",
+        "text": "The colour of the dashboard",
+        "isCorrect": false,
+        "explanation": "Irrelevant at this stage."
+      },
+      {
+        "id": "c",
+        "text": "The number of layers",
+        "isCorrect": false,
+        "explanation": "Premature."
+      },
+      {
+        "id": "d",
+        "text": "What decision the prediction will change and how success will be measured",
+        "isCorrect": true,
+        "explanation": "Without this a model has no purpose."
+      }
+    ],
+    "explanation": "Decision and measure.",
+    "difficulty": 2,
+    "tags": [
+      "framing"
+    ],
+    "estimatedSeconds": 60,
+    "sourceRefs": [
+      "src.google-rules-of-ml"
+    ]
+  },
+  {
+    "id": "ds.eda.role-lifecycle.q03",
+    "moduleId": "ds.eda.role-lifecycle",
+    "type": "single",
+    "stem": "An action costs 5 and yields 100 with probability 0.04. What is the expected value?",
+    "options": [
+      {
+        "id": "a",
+        "text": "1",
+        "isCorrect": false,
+        "explanation": "The sign is wrong."
+      },
+      {
+        "id": "b",
+        "text": "4",
+        "isCorrect": false,
+        "explanation": "That ignores the cost."
+      },
+      {
+        "id": "c",
+        "text": "95",
+        "isCorrect": false,
+        "explanation": "That assumes certain success."
+      },
+      {
+        "id": "d",
+        "text": "−1",
+        "isCorrect": true,
+        "explanation": "0.04 × 100 − 5."
+      }
+    ],
+    "explanation": "p·gain − cost.",
+    "difficulty": 3,
+    "tags": [
+      "value",
+      "calculation"
+    ],
+    "estimatedSeconds": 75,
+    "sourceRefs": [
+      "src.google-rules-of-ml"
+    ]
+  },
+  {
+    "id": "ds.eda.role-lifecycle.q04",
+    "moduleId": "ds.eda.role-lifecycle",
+    "type": "ordering",
+    "stem": "Order the broad stages of a project.",
+    "options": [
+      {
+        "id": "a",
+        "text": "Act on the result and measure the effect",
+        "isCorrect": true,
+        "explanation": "Close the loop."
+      },
+      {
+        "id": "b",
+        "text": "Frame the problem and success measure",
+        "isCorrect": true,
+        "explanation": "Know the target."
+      },
+      {
+        "id": "c",
+        "text": "Analyze or model and evaluate",
+        "isCorrect": true,
+        "explanation": "Produce evidence."
+      },
+      {
+        "id": "d",
+        "text": "Gather and check the data",
+        "isCorrect": true,
+        "explanation": "Confirm it can be answered."
+      }
+    ],
+    "correctOrder": [
+      "b",
+      "d",
+      "c",
+      "a"
+    ],
+    "explanation": "Question, data, evidence, decision.",
+    "difficulty": 2,
+    "tags": [
+      "lifecycle"
+    ],
+    "estimatedSeconds": 60,
+    "sourceRefs": [
+      "src.google-rules-of-ml"
+    ]
+  },
+  {
+    "id": "ds.eda.role-lifecycle.q05",
+    "moduleId": "ds.eda.role-lifecycle",
+    "type": "single",
+    "stem": "Why might a team begin with a **simple rule** instead of a model?",
+    "options": [
+      {
+        "id": "a",
+        "text": "Rules need no measurement",
+        "isCorrect": false,
+        "explanation": "They need it too."
+      },
+      {
+        "id": "b",
+        "text": "Models are forbidden in production",
+        "isCorrect": false,
+        "explanation": "They are common."
+      },
+      {
+        "id": "c",
+        "text": "It delivers value quickly, tests the data pipeline and sets a bar for later models",
+        "isCorrect": true,
+        "explanation": "Complexity should earn its place."
+      },
+      {
+        "id": "d",
+        "text": "Rules are always more accurate",
+        "isCorrect": false,
+        "explanation": "Not in general."
+      }
+    ],
+    "explanation": "Start simple.",
+    "difficulty": 2,
+    "tags": [
+      "baseline"
+    ],
+    "estimatedSeconds": 60,
+    "sourceRefs": [
+      "src.google-rules-of-ml"
+    ]
+  },
+  {
+    "id": "ds.eda.role-lifecycle.q06",
+    "moduleId": "ds.eda.role-lifecycle",
+    "type": "multi",
+    "stem": "Which belong in a well framed question?",
+    "options": [
+      {
+        "id": "a",
+        "text": "The time horizon",
+        "isCorrect": true,
+        "explanation": "Over what period."
+      },
+      {
+        "id": "b",
+        "text": "The population concerned",
+        "isCorrect": true,
+        "explanation": "Who it applies to."
+      },
+      {
+        "id": "c",
+        "text": "The action it will inform",
+        "isCorrect": true,
+        "explanation": "Why it matters."
+      },
+      {
+        "id": "d",
+        "text": "The preferred algorithm",
+        "isCorrect": false,
+        "explanation": "A means, not part of the question."
+      }
+    ],
+    "explanation": "Who, when, what for.",
+    "difficulty": 3,
+    "tags": [
+      "framing"
+    ],
+    "estimatedSeconds": 75,
+    "sourceRefs": [
+      "src.google-rules-of-ml"
+    ]
+  },
+  {
+    "id": "ds.eda.role-lifecycle.q07",
+    "moduleId": "ds.eda.role-lifecycle",
+    "type": "single",
+    "stem": "A model is accurate offline but nobody uses its scores. What is the most likely gap?",
+    "options": [
+      {
+        "id": "a",
+        "text": "It was not connected to a decision or workflow that people follow",
+        "isCorrect": true,
+        "explanation": "Value requires adoption."
+      },
+      {
+        "id": "b",
+        "text": "The training set was too large",
+        "isCorrect": false,
+        "explanation": "That would not stop use."
+      },
+      {
+        "id": "c",
+        "text": "The code lacks comments",
+        "isCorrect": false,
+        "explanation": "Not the main issue."
+      },
+      {
+        "id": "d",
+        "text": "The accuracy is too high",
+        "isCorrect": false,
+        "explanation": "Not a cause."
+      }
+    ],
+    "explanation": "Integrate with decisions.",
+    "difficulty": 3,
+    "tags": [
+      "handoff"
+    ],
+    "estimatedSeconds": 75,
+    "sourceRefs": [
+      "src.google-rules-of-ml"
+    ]
+  },
+  {
+    "id": "ds.eda.role-lifecycle.q08",
+    "moduleId": "ds.eda.role-lifecycle",
+    "type": "single",
+    "stem": "Data needed to answer a question do not exist. What is the best response?",
+    "options": [
+      {
+        "id": "a",
+        "text": "Decline all further help",
+        "isCorrect": false,
+        "explanation": "Alternatives often exist."
+      },
+      {
+        "id": "b",
+        "text": "Fit a model to unrelated data and present it as an answer",
+        "isCorrect": false,
+        "explanation": "Misleading."
+      },
+      {
+        "id": "c",
+        "text": "Invent plausible values",
+        "isCorrect": false,
+        "explanation": "Fabrication."
+      },
+      {
+        "id": "d",
+        "text": "Say so, propose how to collect them and offer a more limited answer with its caveats",
+        "isCorrect": true,
+        "explanation": "Honest and useful."
+      }
+    ],
+    "explanation": "Be clear about limits.",
+    "difficulty": 4,
+    "tags": [
+      "judgment"
+    ],
+    "estimatedSeconds": 90,
+    "sourceRefs": [
+      "src.google-rules-of-ml"
+    ]
+  }
+]

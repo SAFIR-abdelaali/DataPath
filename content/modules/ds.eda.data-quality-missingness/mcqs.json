@@ -1,0 +1,330 @@
+[
+  {
+    "id": "ds.eda.data-quality-missingness.q01",
+    "moduleId": "ds.eda.data-quality-missingness",
+    "type": "single",
+    "stem": "A sensor fails at random times unrelated to anything. Which mechanism is this?",
+    "options": [
+      {
+        "id": "a",
+        "text": "Missing completely at random",
+        "isCorrect": true,
+        "explanation": "The failure depends on nothing in the data."
+      },
+      {
+        "id": "b",
+        "text": "Missing at random given observed variables only",
+        "isCorrect": false,
+        "explanation": "Here it depends on nothing at all."
+      },
+      {
+        "id": "c",
+        "text": "Missing not at random",
+        "isCorrect": false,
+        "explanation": "The values do not drive the gaps."
+      },
+      {
+        "id": "d",
+        "text": "Not missing",
+        "isCorrect": false,
+        "explanation": "Values are absent."
+      }
+    ],
+    "explanation": "MCAR.",
+    "difficulty": 2,
+    "tags": [
+      "mechanisms"
+    ],
+    "estimatedSeconds": 60,
+    "sourceRefs": [
+      "src.sklearn-docs"
+    ]
+  },
+  {
+    "id": "ds.eda.data-quality-missingness.q02",
+    "moduleId": "ds.eda.data-quality-missingness",
+    "type": "single",
+    "stem": "Higher earners are less likely to report income, even among people with the same recorded characteristics. This is",
+    "options": [
+      {
+        "id": "a",
+        "text": "missing at random",
+        "isCorrect": false,
+        "explanation": "Observed variables do not explain it fully."
+      },
+      {
+        "id": "b",
+        "text": "missing not at random",
+        "isCorrect": true,
+        "explanation": "Missingness depends on the unobserved value."
+      },
+      {
+        "id": "c",
+        "text": "a duplicate record",
+        "isCorrect": false,
+        "explanation": "Unrelated."
+      },
+      {
+        "id": "d",
+        "text": "missing completely at random",
+        "isCorrect": false,
+        "explanation": "It clearly depends on something."
+      }
+    ],
+    "explanation": "MNAR.",
+    "difficulty": 2,
+    "tags": [
+      "mechanisms"
+    ],
+    "estimatedSeconds": 60,
+    "sourceRefs": [
+      "src.sklearn-docs"
+    ]
+  },
+  {
+    "id": "ds.eda.data-quality-missingness.q03",
+    "moduleId": "ds.eda.data-quality-missingness",
+    "type": "single",
+    "stem": "What does filling gaps with the mean do to the variable's variance?",
+    "options": [
+      {
+        "id": "a",
+        "text": "Reduces it",
+        "isCorrect": true,
+        "explanation": "The filled values sit at the center."
+      },
+      {
+        "id": "b",
+        "text": "Increases it",
+        "isCorrect": false,
+        "explanation": "They add no spread."
+      },
+      {
+        "id": "c",
+        "text": "Leaves it unchanged",
+        "isCorrect": false,
+        "explanation": "The denominator grows without added spread."
+      },
+      {
+        "id": "d",
+        "text": "Makes it negative",
+        "isCorrect": false,
+        "explanation": "Variance cannot be negative."
+      }
+    ],
+    "explanation": "Shrinks spread.",
+    "difficulty": 3,
+    "tags": [
+      "mean-imputation"
+    ],
+    "estimatedSeconds": 75,
+    "sourceRefs": [
+      "src.sklearn-docs"
+    ]
+  },
+  {
+    "id": "ds.eda.data-quality-missingness.q04",
+    "moduleId": "ds.eda.data-quality-missingness",
+    "type": "single",
+    "stem": "Where should an imputer's fill values be **learned**?",
+    "options": [
+      {
+        "id": "a",
+        "text": "On the test set",
+        "isCorrect": false,
+        "explanation": "Training would not match."
+      },
+      {
+        "id": "b",
+        "text": "On training and test together",
+        "isCorrect": false,
+        "explanation": "Leakage."
+      },
+      {
+        "id": "c",
+        "text": "They need no data",
+        "isCorrect": false,
+        "explanation": "They are estimated from data."
+      },
+      {
+        "id": "d",
+        "text": "On the training data only, then applied to other sets",
+        "isCorrect": true,
+        "explanation": "Otherwise information leaks."
+      }
+    ],
+    "explanation": "Fit on train.",
+    "difficulty": 3,
+    "tags": [
+      "leakage"
+    ],
+    "estimatedSeconds": 90,
+    "sourceRefs": [
+      "src.sklearn-docs"
+    ]
+  },
+  {
+    "id": "ds.eda.data-quality-missingness.q05",
+    "moduleId": "ds.eda.data-quality-missingness",
+    "type": "multi",
+    "stem": "When can a **missing indicator** feature help?",
+    "options": [
+      {
+        "id": "a",
+        "text": "When no values are ever missing",
+        "isCorrect": false,
+        "explanation": "It would be constant."
+      },
+      {
+        "id": "b",
+        "text": "When combined with imputation so the model knows which values were filled",
+        "isCorrect": true,
+        "explanation": "Keeps both signals."
+      },
+      {
+        "id": "c",
+        "text": "When the fact that a value is absent carries information about the target",
+        "isCorrect": true,
+        "explanation": "The model can use it."
+      },
+      {
+        "id": "d",
+        "text": "When the missingness will behave completely differently in production",
+        "isCorrect": false,
+        "explanation": "Then it can mislead."
+      }
+    ],
+    "explanation": "Informative gaps.",
+    "difficulty": 3,
+    "tags": [
+      "indicator"
+    ],
+    "estimatedSeconds": 90,
+    "sourceRefs": [
+      "src.sklearn-docs"
+    ]
+  },
+  {
+    "id": "ds.eda.data-quality-missingness.q06",
+    "moduleId": "ds.eda.data-quality-missingness",
+    "type": "single",
+    "stem": "Why use **multiple** imputation over a single filled dataset?",
+    "options": [
+      {
+        "id": "a",
+        "text": "It needs no model",
+        "isCorrect": false,
+        "explanation": "It uses a model."
+      },
+      {
+        "id": "b",
+        "text": "It guarantees no bias under any mechanism",
+        "isCorrect": false,
+        "explanation": "It depends on assumptions."
+      },
+      {
+        "id": "c",
+        "text": "It carries the uncertainty about the missing values into the results",
+        "isCorrect": true,
+        "explanation": "Variation between imputations is added."
+      },
+      {
+        "id": "d",
+        "text": "It deletes incomplete rows",
+        "isCorrect": false,
+        "explanation": "It fills them."
+      }
+    ],
+    "explanation": "Honest uncertainty.",
+    "difficulty": 3,
+    "tags": [
+      "multiple"
+    ],
+    "estimatedSeconds": 75,
+    "sourceRefs": [
+      "src.sklearn-docs"
+    ]
+  },
+  {
+    "id": "ds.eda.data-quality-missingness.q07",
+    "moduleId": "ds.eda.data-quality-missingness",
+    "type": "single",
+    "stem": "Can the observed data alone **prove** that values are missing at random and not missing not at random?",
+    "options": [
+      {
+        "id": "a",
+        "text": "Yes, with a t-test",
+        "isCorrect": false,
+        "explanation": "Such tests cannot see the missing values."
+      },
+      {
+        "id": "b",
+        "text": "Yes, if the sample is large",
+        "isCorrect": false,
+        "explanation": "Size does not reveal them."
+      },
+      {
+        "id": "c",
+        "text": "No: the distinction depends on values that were not observed",
+        "isCorrect": true,
+        "explanation": "It rests on assumptions and outside knowledge."
+      },
+      {
+        "id": "d",
+        "text": "Yes, by mean imputation",
+        "isCorrect": false,
+        "explanation": "That assumes an answer."
+      }
+    ],
+    "explanation": "Run sensitivity analyses.",
+    "difficulty": 4,
+    "tags": [
+      "detection"
+    ],
+    "estimatedSeconds": 90,
+    "sourceRefs": [
+      "src.sklearn-docs"
+    ]
+  },
+  {
+    "id": "ds.eda.data-quality-missingness.q08",
+    "moduleId": "ds.eda.data-quality-missingness",
+    "type": "single",
+    "stem": "A table contains the same order twice with identical identifiers. Which quality dimension fails?",
+    "options": [
+      {
+        "id": "a",
+        "text": "Completeness",
+        "isCorrect": false,
+        "explanation": "Nothing is missing."
+      },
+      {
+        "id": "b",
+        "text": "Timeliness",
+        "isCorrect": false,
+        "explanation": "Concerns freshness."
+      },
+      {
+        "id": "c",
+        "text": "Validity of format",
+        "isCorrect": false,
+        "explanation": "The values are well formed."
+      },
+      {
+        "id": "d",
+        "text": "Uniqueness",
+        "isCorrect": true,
+        "explanation": "Duplicate records."
+      }
+    ],
+    "explanation": "Duplicates.",
+    "difficulty": 2,
+    "tags": [
+      "quality"
+    ],
+    "estimatedSeconds": 60,
+    "sourceRefs": [
+      "src.sklearn-docs"
+    ]
+  }
+]

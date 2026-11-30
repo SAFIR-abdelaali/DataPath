@@ -1,0 +1,339 @@
+[
+  {
+    "id": "ds.causal.matching-weighting.q01",
+    "moduleId": "ds.causal.matching-weighting",
+    "type": "single",
+    "stem": "What is a **propensity score**?",
+    "options": [
+      {
+        "id": "a",
+        "text": "The sample size",
+        "isCorrect": false,
+        "explanation": "Unrelated."
+      },
+      {
+        "id": "b",
+        "text": "The probability of treatment given observed covariates",
+        "isCorrect": true,
+        "explanation": "It summarizes selection."
+      },
+      {
+        "id": "c",
+        "text": "The treatment effect",
+        "isCorrect": false,
+        "explanation": "Not a probability of treatment."
+      },
+      {
+        "id": "d",
+        "text": "The predicted outcome",
+        "isCorrect": false,
+        "explanation": "That is an outcome model."
+      }
+    ],
+    "explanation": "P(T | X).",
+    "difficulty": 1,
+    "tags": [
+      "propensity"
+    ],
+    "estimatedSeconds": 40,
+    "sourceRefs": [
+      "src.hernan-robins",
+      "src.double-ml-paper"
+    ]
+  },
+  {
+    "id": "ds.causal.matching-weighting.q02",
+    "moduleId": "ds.causal.matching-weighting",
+    "type": "single",
+    "stem": "What inverse probability weight does an **untreated** unit with propensity 0.75 receive?",
+    "options": [
+      {
+        "id": "a",
+        "text": "1.33",
+        "isCorrect": false,
+        "explanation": "That is the weight if treated."
+      },
+      {
+        "id": "b",
+        "text": "0.25",
+        "isCorrect": false,
+        "explanation": "That is its probability, not the weight."
+      },
+      {
+        "id": "c",
+        "text": "4",
+        "isCorrect": true,
+        "explanation": "1 / (1 − 0.75)."
+      },
+      {
+        "id": "d",
+        "text": "0.75",
+        "isCorrect": false,
+        "explanation": "The propensity itself."
+      }
+    ],
+    "explanation": "1/(1 − e).",
+    "difficulty": 2,
+    "tags": [
+      "weights",
+      "calculation"
+    ],
+    "estimatedSeconds": 60,
+    "sourceRefs": [
+      "src.hernan-robins",
+      "src.double-ml-paper"
+    ]
+  },
+  {
+    "id": "ds.causal.matching-weighting.q03",
+    "moduleId": "ds.causal.matching-weighting",
+    "type": "single",
+    "stem": "What is the right way to judge a propensity model for adjustment?",
+    "options": [
+      {
+        "id": "a",
+        "text": "Whether covariates are balanced after matching or weighting",
+        "isCorrect": true,
+        "explanation": "Balance is its purpose."
+      },
+      {
+        "id": "b",
+        "text": "Its classification accuracy alone",
+        "isCorrect": false,
+        "explanation": "Perfect prediction means no overlap."
+      },
+      {
+        "id": "c",
+        "text": "The size of its coefficients",
+        "isCorrect": false,
+        "explanation": "Not informative."
+      },
+      {
+        "id": "d",
+        "text": "The number of features",
+        "isCorrect": false,
+        "explanation": "Not the goal."
+      }
+    ],
+    "explanation": "Check balance.",
+    "difficulty": 3,
+    "tags": [
+      "balance"
+    ],
+    "estimatedSeconds": 75,
+    "sourceRefs": [
+      "src.hernan-robins",
+      "src.double-ml-paper"
+    ]
+  },
+  {
+    "id": "ds.causal.matching-weighting.q04",
+    "moduleId": "ds.causal.matching-weighting",
+    "type": "single",
+    "stem": "Some customers have a propensity near 1. Why is that a problem?",
+    "options": [
+      {
+        "id": "a",
+        "text": "The score cannot exceed 0.5",
+        "isCorrect": false,
+        "explanation": "It can."
+      },
+      {
+        "id": "b",
+        "text": "There are almost no comparable untreated customers, giving huge unstable weights",
+        "isCorrect": true,
+        "explanation": "Overlap fails."
+      },
+      {
+        "id": "c",
+        "text": "They have no outcome",
+        "isCorrect": false,
+        "explanation": "They do."
+      },
+      {
+        "id": "d",
+        "text": "It makes the effect zero",
+        "isCorrect": false,
+        "explanation": "Not so."
+      }
+    ],
+    "explanation": "Positivity.",
+    "difficulty": 3,
+    "tags": [
+      "overlap"
+    ],
+    "estimatedSeconds": 75,
+    "sourceRefs": [
+      "src.hernan-robins",
+      "src.double-ml-paper"
+    ]
+  },
+  {
+    "id": "ds.causal.matching-weighting.q05",
+    "moduleId": "ds.causal.matching-weighting",
+    "type": "single",
+    "stem": "When is a **doubly robust** estimator consistent, under unconfoundedness and overlap?",
+    "options": [
+      {
+        "id": "a",
+        "text": "Never",
+        "isCorrect": false,
+        "explanation": "It can be."
+      },
+      {
+        "id": "b",
+        "text": "Even with hidden confounding",
+        "isCorrect": false,
+        "explanation": "It cannot fix that."
+      },
+      {
+        "id": "c",
+        "text": "If either the outcome model or the treatment model is correct",
+        "isCorrect": true,
+        "explanation": "Two chances."
+      },
+      {
+        "id": "d",
+        "text": "Only if both are correct",
+        "isCorrect": false,
+        "explanation": "One suffices."
+      }
+    ],
+    "explanation": "Either model.",
+    "difficulty": 3,
+    "tags": [
+      "doubly-robust"
+    ],
+    "estimatedSeconds": 90,
+    "sourceRefs": [
+      "src.hernan-robins",
+      "src.double-ml-paper"
+    ]
+  },
+  {
+    "id": "ds.causal.matching-weighting.q06",
+    "moduleId": "ds.causal.matching-weighting",
+    "type": "single",
+    "stem": "What can propensity methods **not** correct?",
+    "options": [
+      {
+        "id": "a",
+        "text": "Nonlinear selection on observed variables",
+        "isCorrect": false,
+        "explanation": "A flexible model can."
+      },
+      {
+        "id": "b",
+        "text": "Differences in measured covariates",
+        "isCorrect": false,
+        "explanation": "That is their job."
+      },
+      {
+        "id": "c",
+        "text": "Confounding by variables that were not measured",
+        "isCorrect": true,
+        "explanation": "They use observed covariates."
+      },
+      {
+        "id": "d",
+        "text": "Unequal group sizes",
+        "isCorrect": false,
+        "explanation": "They handle this."
+      }
+    ],
+    "explanation": "Hidden causes remain.",
+    "difficulty": 2,
+    "tags": [
+      "limits"
+    ],
+    "estimatedSeconds": 60,
+    "sourceRefs": [
+      "src.hernan-robins",
+      "src.double-ml-paper"
+    ]
+  },
+  {
+    "id": "ds.causal.matching-weighting.q07",
+    "moduleId": "ds.causal.matching-weighting",
+    "type": "multi",
+    "stem": "Which variables should generally be considered for the adjustment set?",
+    "options": [
+      {
+        "id": "a",
+        "text": "The outcome itself",
+        "isCorrect": false,
+        "explanation": "Never."
+      },
+      {
+        "id": "b",
+        "text": "Pre-treatment causes of both treatment and outcome",
+        "isCorrect": true,
+        "explanation": "Confounders."
+      },
+      {
+        "id": "c",
+        "text": "Pre-treatment predictors of the outcome",
+        "isCorrect": true,
+        "explanation": "They can improve precision."
+      },
+      {
+        "id": "d",
+        "text": "Variables affected by the treatment",
+        "isCorrect": false,
+        "explanation": "They bias the effect."
+      }
+    ],
+    "explanation": "Pre-treatment only.",
+    "difficulty": 3,
+    "tags": [
+      "covariates"
+    ],
+    "estimatedSeconds": 90,
+    "sourceRefs": [
+      "src.hernan-robins",
+      "src.double-ml-paper"
+    ]
+  },
+  {
+    "id": "ds.causal.matching-weighting.q08",
+    "moduleId": "ds.causal.matching-weighting",
+    "type": "single",
+    "stem": "Customers who join a loyalty program spend more. Matching on past spend and tenure shrinks the gap by half. What should be said?",
+    "options": [
+      {
+        "id": "a",
+        "text": "Part of the gap came from who joins; the remainder is causal only if no other differences drive both",
+        "isCorrect": true,
+        "explanation": "Report the assumption and test sensitivity."
+      },
+      {
+        "id": "b",
+        "text": "The program caused the whole original gap",
+        "isCorrect": false,
+        "explanation": "Selection explains part."
+      },
+      {
+        "id": "c",
+        "text": "Matching proves causation",
+        "isCorrect": false,
+        "explanation": "It relies on assumptions."
+      },
+      {
+        "id": "d",
+        "text": "The program has no effect",
+        "isCorrect": false,
+        "explanation": "A gap remains."
+      }
+    ],
+    "explanation": "Cautious conclusion.",
+    "difficulty": 4,
+    "tags": [
+      "loyalty"
+    ],
+    "estimatedSeconds": 90,
+    "sourceRefs": [
+      "src.hernan-robins",
+      "src.double-ml-paper"
+    ]
+  }
+]

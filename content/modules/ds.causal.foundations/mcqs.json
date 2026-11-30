@@ -1,0 +1,339 @@
+[
+  {
+    "id": "ds.causal.foundations.q01",
+    "moduleId": "ds.causal.foundations",
+    "type": "single",
+    "stem": "Why can an individual causal effect never be directly observed?",
+    "options": [
+      {
+        "id": "a",
+        "text": "Outcomes cannot be measured",
+        "isCorrect": false,
+        "explanation": "One can."
+      },
+      {
+        "id": "b",
+        "text": "Samples are too small",
+        "isCorrect": false,
+        "explanation": "Even huge samples observe one outcome per unit."
+      },
+      {
+        "id": "c",
+        "text": "Only one of the potential outcomes happens for each unit",
+        "isCorrect": true,
+        "explanation": "The other is counterfactual."
+      },
+      {
+        "id": "d",
+        "text": "Effects are always zero",
+        "isCorrect": false,
+        "explanation": "Not so."
+      }
+    ],
+    "explanation": "The fundamental problem.",
+    "difficulty": 1,
+    "tags": [
+      "potential"
+    ],
+    "estimatedSeconds": 40,
+    "sourceRefs": [
+      "src.hernan-robins",
+      "src.causal-mixtape"
+    ]
+  },
+  {
+    "id": "ds.causal.foundations.q02",
+    "moduleId": "ds.causal.foundations",
+    "type": "single",
+    "stem": "What is the **effect on the treated**?",
+    "options": [
+      {
+        "id": "a",
+        "text": "The average outcome of the treated",
+        "isCorrect": false,
+        "explanation": "Not an effect."
+      },
+      {
+        "id": "b",
+        "text": "The average effect among units that received treatment",
+        "isCorrect": true,
+        "explanation": "It conditions on who was treated."
+      },
+      {
+        "id": "c",
+        "text": "The effect on a single unit",
+        "isCorrect": false,
+        "explanation": "It is an average."
+      },
+      {
+        "id": "d",
+        "text": "The effect on untreated units",
+        "isCorrect": false,
+        "explanation": "That is a different quantity."
+      }
+    ],
+    "explanation": "ATT.",
+    "difficulty": 2,
+    "tags": [
+      "ate-att"
+    ],
+    "estimatedSeconds": 60,
+    "sourceRefs": [
+      "src.hernan-robins",
+      "src.causal-mixtape"
+    ]
+  },
+  {
+    "id": "ds.causal.foundations.q03",
+    "moduleId": "ds.causal.foundations",
+    "type": "single",
+    "stem": "Two causes both affect whether someone is hired. Among hired people they appear negatively related. Why?",
+    "options": [
+      {
+        "id": "a",
+        "text": "One causes the other",
+        "isCorrect": false,
+        "explanation": "Not implied."
+      },
+      {
+        "id": "b",
+        "text": "The sample is random",
+        "isCorrect": false,
+        "explanation": "It is selected."
+      },
+      {
+        "id": "c",
+        "text": "Measurement error",
+        "isCorrect": false,
+        "explanation": "Not needed."
+      },
+      {
+        "id": "d",
+        "text": "Hiring is a collider, and conditioning on it creates an association",
+        "isCorrect": true,
+        "explanation": "Selection links the causes."
+      }
+    ],
+    "explanation": "Collider bias.",
+    "difficulty": 3,
+    "tags": [
+      "collider"
+    ],
+    "estimatedSeconds": 75,
+    "sourceRefs": [
+      "src.hernan-robins",
+      "src.causal-mixtape"
+    ]
+  },
+  {
+    "id": "ds.causal.foundations.q04",
+    "moduleId": "ds.causal.foundations",
+    "type": "single",
+    "stem": "Which variable should generally be **adjusted for** to estimate a total effect?",
+    "options": [
+      {
+        "id": "a",
+        "text": "A step on the causal path",
+        "isCorrect": false,
+        "explanation": "That removes part of the effect."
+      },
+      {
+        "id": "b",
+        "text": "Any variable correlated with the outcome",
+        "isCorrect": false,
+        "explanation": "Correlation is not the criterion."
+      },
+      {
+        "id": "c",
+        "text": "A common effect of both",
+        "isCorrect": false,
+        "explanation": "That opens a false path."
+      },
+      {
+        "id": "d",
+        "text": "A common cause of treatment and outcome",
+        "isCorrect": true,
+        "explanation": "It confounds the relationship."
+      }
+    ],
+    "explanation": "Confounders.",
+    "difficulty": 2,
+    "tags": [
+      "confounder"
+    ],
+    "estimatedSeconds": 60,
+    "sourceRefs": [
+      "src.hernan-robins",
+      "src.causal-mixtape"
+    ]
+  },
+  {
+    "id": "ds.causal.foundations.q05",
+    "moduleId": "ds.causal.foundations",
+    "type": "single",
+    "stem": "Treated mean 30, untreated mean 20, and the treated would have averaged 26 without treatment. What is the selection bias?",
+    "options": [
+      {
+        "id": "a",
+        "text": "−6",
+        "isCorrect": false,
+        "explanation": "The sign is wrong."
+      },
+      {
+        "id": "b",
+        "text": "10",
+        "isCorrect": false,
+        "explanation": "That is the naive gap."
+      },
+      {
+        "id": "c",
+        "text": "6",
+        "isCorrect": true,
+        "explanation": "26 − 20."
+      },
+      {
+        "id": "d",
+        "text": "4",
+        "isCorrect": false,
+        "explanation": "That is the effect on the treated."
+      }
+    ],
+    "explanation": "Counterfactual gap between groups.",
+    "difficulty": 3,
+    "tags": [
+      "decomposition",
+      "calculation"
+    ],
+    "estimatedSeconds": 90,
+    "sourceRefs": [
+      "src.hernan-robins",
+      "src.causal-mixtape"
+    ]
+  },
+  {
+    "id": "ds.causal.foundations.q06",
+    "moduleId": "ds.causal.foundations",
+    "type": "single",
+    "stem": "You want the **total** effect of training on salary. Job level is changed by training and affects salary. Should you control for job level?",
+    "options": [
+      {
+        "id": "a",
+        "text": "Yes, always control more",
+        "isCorrect": false,
+        "explanation": "Not for mediators."
+      },
+      {
+        "id": "b",
+        "text": "No: it is on the causal path and controlling removes part of the effect",
+        "isCorrect": true,
+        "explanation": "It is a mediator."
+      },
+      {
+        "id": "c",
+        "text": "It is impossible to decide",
+        "isCorrect": false,
+        "explanation": "The graph tells."
+      },
+      {
+        "id": "d",
+        "text": "Yes, because it correlates with salary",
+        "isCorrect": false,
+        "explanation": "Correlation is not enough."
+      }
+    ],
+    "explanation": "Do not block the path.",
+    "difficulty": 3,
+    "tags": [
+      "mediator"
+    ],
+    "estimatedSeconds": 75,
+    "sourceRefs": [
+      "src.hernan-robins",
+      "src.causal-mixtape"
+    ]
+  },
+  {
+    "id": "ds.causal.foundations.q07",
+    "moduleId": "ds.causal.foundations",
+    "type": "multi",
+    "stem": "Which are needed to identify an effect by **adjustment**?",
+    "options": [
+      {
+        "id": "a",
+        "text": "No unmeasured confounding given the adjustment set",
+        "isCorrect": true,
+        "explanation": "Hidden causes would bias."
+      },
+      {
+        "id": "b",
+        "text": "A linear outcome model necessarily",
+        "isCorrect": false,
+        "explanation": "Adjustment need not be linear."
+      },
+      {
+        "id": "c",
+        "text": "A well defined treatment",
+        "isCorrect": true,
+        "explanation": "The outcomes must mean something specific."
+      },
+      {
+        "id": "d",
+        "text": "Overlap: each kind of unit can receive each treatment",
+        "isCorrect": true,
+        "explanation": "Otherwise nothing to compare."
+      }
+    ],
+    "explanation": "State assumptions.",
+    "difficulty": 3,
+    "tags": [
+      "assumptions"
+    ],
+    "estimatedSeconds": 90,
+    "sourceRefs": [
+      "src.hernan-robins",
+      "src.causal-mixtape"
+    ]
+  },
+  {
+    "id": "ds.causal.foundations.q08",
+    "moduleId": "ds.causal.foundations",
+    "type": "single",
+    "stem": "A model shows that a feature \"visits support\" strongly predicts churn. Can reducing support visits reduce churn?",
+    "options": [
+      {
+        "id": "a",
+        "text": "Not from this alone: visits may be a symptom of problems that cause churn",
+        "isCorrect": true,
+        "explanation": "Prediction is not causation."
+      },
+      {
+        "id": "b",
+        "text": "Yes, strong prediction proves causation",
+        "isCorrect": false,
+        "explanation": "It does not."
+      },
+      {
+        "id": "c",
+        "text": "No, because predictive features are never causal",
+        "isCorrect": false,
+        "explanation": "Some are."
+      },
+      {
+        "id": "d",
+        "text": "Only if the model is a tree",
+        "isCorrect": false,
+        "explanation": "Model type is irrelevant."
+      }
+    ],
+    "explanation": "Ask what drives what.",
+    "difficulty": 4,
+    "tags": [
+      "judgment"
+    ],
+    "estimatedSeconds": 90,
+    "sourceRefs": [
+      "src.hernan-robins",
+      "src.causal-mixtape"
+    ]
+  }
+]

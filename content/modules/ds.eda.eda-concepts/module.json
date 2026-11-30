@@ -1,0 +1,247 @@
+{
+  "moduleId": "ds.eda.eda-concepts",
+  "status": "drafted",
+  "definitions": [
+    {
+      "term": "Exploratory data analysis",
+      "definition": "Investigating data with summaries and graphics to understand structure, find problems and form hypotheses before formal modeling.",
+      "plain": "Get to know the data.",
+      "related": [
+        "confirmatory analysis"
+      ]
+    },
+    {
+      "term": "Univariate analysis",
+      "definition": "Examining one variable at a time.",
+      "plain": "Each column alone.",
+      "related": [
+        "distribution"
+      ]
+    },
+    {
+      "term": "Bivariate analysis",
+      "definition": "Examining the relationship between two variables.",
+      "plain": "How two columns move together.",
+      "related": [
+        "scatter plot"
+      ]
+    },
+    {
+      "term": "Multivariate analysis",
+      "definition": "Examining three or more variables together.",
+      "plain": "Relationships that depend on a third thing.",
+      "related": [
+        "faceting"
+      ]
+    },
+    {
+      "term": "Distribution",
+      "definition": "How often each value or range of values occurs.",
+      "plain": "The shape of a column.",
+      "related": [
+        "histogram"
+      ]
+    },
+    {
+      "term": "Outlier",
+      "definition": "A value far from the rest, whatever its cause.",
+      "plain": "The odd one out.",
+      "related": [
+        "error"
+      ]
+    },
+    {
+      "term": "Confirmatory analysis",
+      "definition": "Testing a hypothesis stated in advance on data suited to it.",
+      "plain": "Check a specific claim.",
+      "related": [
+        "inference"
+      ]
+    }
+  ],
+  "formulas": [
+    {
+      "name": "Pearson correlation",
+      "latex": "r = \\frac{\\sum_i (x_i - \\bar x)(y_i - \\bar y)}{\\sqrt{\\sum_i (x_i - \\bar x)^2 \\sum_i (y_i - \\bar y)^2}}",
+      "symbols": [
+        {
+          "symbol": "\\bar x, \\bar y",
+          "meaning": "means"
+        }
+      ],
+      "intuition": "Strength of a straight-line association only."
+    },
+    {
+      "name": "Interquartile range rule",
+      "latex": "x < Q_1 - 1.5\\,\\mathrm{IQR} \\quad \\text{or} \\quad x > Q_3 + 1.5\\,\\mathrm{IQR}",
+      "symbols": [
+        {
+          "symbol": "Q_1, Q_3",
+          "meaning": "first and third quartiles"
+        },
+        {
+          "symbol": "\\mathrm{IQR}",
+          "meaning": "Q3 minus Q1"
+        }
+      ],
+      "intuition": "A convention for flagging points to inspect, not to delete."
+    }
+  ],
+  "comparisons": [
+    {
+      "title": "Exploratory and confirmatory analysis",
+      "dimensions": [
+        "Purpose",
+        "Hypotheses",
+        "Risk"
+      ],
+      "items": [
+        {
+          "name": "Exploratory",
+          "values": [
+            "Discover",
+            "Formed while looking",
+            "Seeing patterns in noise"
+          ]
+        },
+        {
+          "name": "Confirmatory",
+          "values": [
+            "Test",
+            "Fixed beforehand",
+            "Missing what was not asked"
+          ]
+        }
+      ],
+      "verdict": "Explore on one sample, confirm on another."
+    },
+    {
+      "title": "Summaries and plots",
+      "dimensions": [
+        "Compactness",
+        "What can hide"
+      ],
+      "items": [
+        {
+          "name": "Summary statistics",
+          "values": [
+            "High",
+            "Shape, clusters, outliers and relationships"
+          ]
+        },
+        {
+          "name": "Graphics",
+          "values": [
+            "Lower",
+            "Little, if well chosen"
+          ]
+        }
+      ],
+      "verdict": "Compute both, and never trust a summary you have not seen plotted."
+    }
+  ],
+  "workedExamples": [
+    {
+      "title": "Same numbers, different data",
+      "problem": "Four datasets each have 11 points, mean x of 9.0, mean y of 7.5, fitted slope 0.5 and correlation 0.816. What can you conclude?",
+      "solution": "**Very little** about their shapes. In Anscombe's quartet, one is a noisy line, one a curve, one a line with an outlier and one is driven by a single extreme point. Only plots show this."
+    },
+    {
+      "title": "Flagging with quartiles",
+      "problem": "A column has Q1 = 20 and Q3 = 32. Which of 1, 15, 55 would the 1.5 IQR rule flag?",
+      "solution": "IQR $= 12$; limits $20 - 18 = \\mathbf{2}$ and $32 + 18 = \\mathbf{50}$. It flags **1 and 55**. Whether they are errors needs investigation."
+    }
+  ],
+  "pitfalls": [
+    {
+      "title": "Judging a relationship from correlation alone",
+      "explanation": "Curves and outliers fool it.",
+      "interviewerSignal": "Visual check."
+    },
+    {
+      "title": "Deleting outliers automatically",
+      "explanation": "They may be the most important observations.",
+      "interviewerSignal": "Investigation first."
+    },
+    {
+      "title": "Testing a hypothesis on the data that suggested it",
+      "explanation": "The test is biased toward confirmation.",
+      "interviewerSignal": "Statistical honesty."
+    },
+    {
+      "title": "Exploring the test set",
+      "explanation": "Decisions leak information into the evaluation.",
+      "interviewerSignal": "Leakage discipline."
+    }
+  ],
+  "animations": [
+    {
+      "id": "anscombe-quartet",
+      "title": "Identical numbers, different pictures",
+      "teaches": "Datasets with matching summaries can look completely different.",
+      "controls": [
+        "Choose dataset",
+        "Toggle: show fitted line",
+        "Toggle: show summary statistics"
+      ],
+      "frames": [
+        "Summary statistics that match across four sets.",
+        "Each set is plotted.",
+        "The same fitted line misdescribes most of them.",
+        "The reader picks which fit is appropriate."
+      ],
+      "takeaway": "Always plot.",
+      "reducedMotion": "Four small plots with their shared statistics."
+    },
+    {
+      "id": "datasaurus-morph",
+      "title": "One summary, many shapes",
+      "teaches": "Points can be rearranged into pictures while means, spreads and correlation barely change.",
+      "controls": [
+        "Slider: morph between shapes",
+        "Choose target shape",
+        "Toggle: show statistics"
+      ],
+      "frames": [
+        "A cloud of points with its statistics.",
+        "Points move toward a new shape.",
+        "The statistics stay nearly fixed.",
+        "The final picture is entirely different."
+      ],
+      "takeaway": "Summaries do not determine shape.",
+      "reducedMotion": "A set of shapes with their nearly equal statistics."
+    }
+  ],
+  "furtherReading": [
+    {
+      "title": "NIST handbook: exploratory data analysis and Anscombe's quartet",
+      "url": "https://www.itl.nist.gov/div898/handbook/",
+      "sourceId": "src.nist-handbook"
+    },
+    {
+      "title": "Matejka and Fitzmaurice: Same Stats, Different Graphs",
+      "url": "https://www.research.autodesk.com/publications/same-stats-different-graphs/",
+      "sourceId": "src.datasaurus"
+    },
+    {
+      "title": "Think Stats",
+      "url": "https://allendowney.github.io/ThinkStats/",
+      "sourceId": "src.think-stats-3e"
+    }
+  ],
+  "versionNotes": [],
+  "needsReview": [
+    {
+      "claim": "Exploration checklist and outlier advice",
+      "reason": "Established practice; the textbook was not opened",
+      "raisedAt": "2026-11-30"
+    }
+  ],
+  "sources": [
+    "src.nist-handbook",
+    "src.datasaurus",
+    "src.think-stats-3e",
+    "src.dataviz-wilke"
+  ],
+  "lastReviewedAt": "2026-11-30"
+}
