@@ -6,55 +6,83 @@
       "term": "Generalization",
       "definition": "How well a fitted model performs on new data drawn from the same process as the data it will be used on, as opposed to the data it was fitted to.",
       "plain": "Whether what the model learned still works on things it has not seen.",
-      "related": ["test error", "overfitting"]
+      "related": [
+        "test error",
+        "overfitting"
+      ]
     },
     {
       "term": "Training set",
       "definition": "The data used to fit a model's parameters.",
       "plain": "The practice questions the model studies from.",
-      "related": ["validation set", "test set"]
+      "related": [
+        "validation set",
+        "test set"
+      ]
     },
     {
       "term": "Validation set",
       "definition": "Data held out from fitting and used to choose between models, features and hyperparameters.",
       "plain": "Mock exams used to decide how to study.",
-      "related": ["development set", "cross-validation"]
+      "related": [
+        "development set",
+        "cross-validation"
+      ]
     },
     {
       "term": "Test set",
       "definition": "Data used once, after all choices are fixed, to estimate the performance of the final model.",
       "plain": "The real exam, seen only at the end.",
-      "related": ["holdout", "test set wear-out"]
+      "related": [
+        "holdout",
+        "test set wear-out"
+      ]
     },
     {
       "term": "Overfitting",
       "definition": "Fitting patterns that are specific to the training sample, including noise, so that error on new data is worse than that of a simpler or better constrained model.",
       "plain": "Memorizing the practice questions instead of learning the subject.",
-      "related": ["variance", "regularization", "generalization gap"]
+      "related": [
+        "variance",
+        "regularization",
+        "generalization gap"
+      ]
     },
     {
       "term": "Underfitting",
       "definition": "Failing to capture structure that is present, because the model is too restricted or insufficiently trained, so error is high on both training and new data.",
       "plain": "Too simple an explanation: it is wrong even on the examples it studied.",
-      "related": ["bias", "model capacity"]
+      "related": [
+        "bias",
+        "model capacity"
+      ]
     },
     {
       "term": "Generalization gap",
       "definition": "The difference between a model's error on new data and its error on the training data.",
       "plain": "How much worse the model does outside the classroom.",
-      "related": ["overfitting", "learning curve"]
+      "related": [
+        "overfitting",
+        "learning curve"
+      ]
     },
     {
       "term": "Data leakage",
       "definition": "The use, during training or evaluation, of information that would not be available when the model makes real predictions, including information from the evaluation data.",
       "plain": "The model peeked at the answers, so its score is too good to be true.",
-      "related": ["target leakage", "pipelines"]
+      "related": [
+        "target leakage",
+        "pipelines"
+      ]
     },
     {
       "term": "No free lunch",
       "definition": "The result that no learning algorithm is better than all others across every possible problem; an advantage on some problems comes from assumptions that are a disadvantage on others.",
       "plain": "There is no best model for everything.",
-      "related": ["inductive bias", "model selection"]
+      "related": [
+        "inductive bias",
+        "model selection"
+      ]
     }
   ],
   "formulas": [
@@ -62,9 +90,18 @@
       "name": "Training error and generalization error",
       "latex": "\\widehat{R}_{\\text{train}}(f) = \\frac{1}{n}\\sum_{i=1}^{n} L\\big(y_i, f(x_i)\\big), \\qquad R(f) = \\mathbb{E}_{(x,y)}\\big[L\\big(y, f(x)\\big)\\big]",
       "symbols": [
-        { "symbol": "\\widehat{R}_{\\text{train}}", "meaning": "average loss on the n training examples" },
-        { "symbol": "R(f)", "meaning": "expected loss on a new example from the same distribution" },
-        { "symbol": "L", "meaning": "the loss function" }
+        {
+          "symbol": "\\widehat{R}_{\\text{train}}",
+          "meaning": "average loss on the n training examples"
+        },
+        {
+          "symbol": "R(f)",
+          "meaning": "expected loss on a new example from the same distribution"
+        },
+        {
+          "symbol": "L",
+          "meaning": "the loss function"
+        }
       ],
       "intuition": "We care about the right-hand quantity but can only minimize something like the left. Held-out data estimates the gap between them."
     },
@@ -72,8 +109,14 @@
       "name": "Standard error of a test-set accuracy",
       "latex": "\\mathrm{SE}(\\hat p) = \\sqrt{\\frac{\\hat p\\,(1-\\hat p)}{n_{\\text{test}}}}",
       "symbols": [
-        { "symbol": "\\hat p", "meaning": "accuracy measured on the test set" },
-        { "symbol": "n_{\\text{test}}", "meaning": "number of independent test examples" }
+        {
+          "symbol": "\\hat p",
+          "meaning": "accuracy measured on the test set"
+        },
+        {
+          "symbol": "n_{\\text{test}}",
+          "meaning": "number of independent test examples"
+        }
       ],
       "intuition": "A test score is an estimate. Halving its uncertainty needs four times as many test examples."
     }
@@ -81,21 +124,77 @@
   "comparisons": [
     {
       "title": "Underfitting vs overfitting",
-      "dimensions": ["Training error", "Error on new data", "Gap", "Typical cause", "First remedies"],
+      "dimensions": [
+        "Training error",
+        "Error on new data",
+        "Gap",
+        "Typical cause",
+        "First remedies"
+      ],
       "items": [
-        { "name": "Underfitting", "values": ["High", "High, close to training", "Small", "Model too restricted, weak features, too much regularization, stopped too early", "Richer model or features, less regularization"] },
-        { "name": "Overfitting", "values": ["Low", "Much higher than training", "Large", "Model too flexible for the amount of data, leakage-free but noisy fit", "More data, regularization, simpler model, early stopping"] }
+        {
+          "name": "Underfitting",
+          "values": [
+            "High",
+            "High, close to training",
+            "Small",
+            "Model too restricted, weak features, too much regularization, stopped too early",
+            "Richer model or features, less regularization"
+          ]
+        },
+        {
+          "name": "Overfitting",
+          "values": [
+            "Low",
+            "Much higher than training",
+            "Large",
+            "Model too flexible for the amount of data, leakage-free but noisy fit",
+            "More data, regularization, simpler model, early stopping"
+          ]
+        }
       ],
       "verdict": "Compare training with validation error first. The pattern tells you which direction to move; the size of the gap tells you how far."
     },
     {
       "title": "Ways to split data",
-      "dimensions": ["Use when", "What it protects against", "Risk if used wrongly"],
+      "dimensions": [
+        "Use when",
+        "What it protects against",
+        "Risk if used wrongly"
+      ],
       "items": [
-        { "name": "Random split", "values": ["Rows are independent and exchangeable", "Ordinary overfitting", "Leaks across related rows or from the future"] },
-        { "name": "Stratified split", "values": ["Classes are rare or uneven", "Folds with too few positives", "Does not address groups or time"] },
-        { "name": "Group split", "values": ["Several rows share a user, patient or device, and the model will meet new ones", "Recognizing the entity instead of the pattern", "Pessimistic if the model will only ever see known entities"] },
-        { "name": "Time split", "values": ["The model predicts the future from the past", "Using later information to predict earlier outcomes", "A single period may be unrepresentative"] }
+        {
+          "name": "Random split",
+          "values": [
+            "Rows are independent and exchangeable",
+            "Ordinary overfitting",
+            "Leaks across related rows or from the future"
+          ]
+        },
+        {
+          "name": "Stratified split",
+          "values": [
+            "Classes are rare or uneven",
+            "Folds with too few positives",
+            "Does not address groups or time"
+          ]
+        },
+        {
+          "name": "Group split",
+          "values": [
+            "Several rows share a user, patient or device, and the model will meet new ones",
+            "Recognizing the entity instead of the pattern",
+            "Pessimistic if the model will only ever see known entities"
+          ]
+        },
+        {
+          "name": "Time split",
+          "values": [
+            "The model predicts the future from the past",
+            "Using later information to predict earlier outcomes",
+            "A single period may be unrepresentative"
+          ]
+        }
       ],
       "verdict": "Split the way the model will be used: if production means new users, hold out users; if it means next month, hold out later months."
     }
@@ -139,7 +238,12 @@
       "id": "overfit-polynomial",
       "title": "Fitting too little, enough and too much",
       "teaches": "Training error keeps falling as a model gets more flexible, while error on new data falls and then rises.",
-      "controls": ["Slider: polynomial degree", "Slider: number of training points", "Button: draw a new training sample", "Toggle: show held-out points"],
+      "controls": [
+        "Slider: polynomial degree",
+        "Slider: number of training points",
+        "Button: draw a new training sample",
+        "Toggle: show held-out points"
+      ],
       "frames": [
         "A few noisy points drawn from a smooth curve, with a straight line that misses the shape.",
         "Raising the degree lets the fit bend toward the true curve; both errors fall.",
@@ -152,12 +256,35 @@
     }
   ],
   "furtherReading": [
-    { "title": "An Introduction to Statistical Learning, ch. 2.2 and 5.1", "url": "https://www.statlearning.com/", "sourceId": "src.islp" },
-    { "title": "Google ML Crash Course: Dividing the original dataset", "url": "https://developers.google.com/machine-learning/crash-course/overfitting/dividing-datasets", "sourceId": "src.google-ml-crash-course" },
-    { "title": "scikit-learn: Cross-validation", "url": "https://scikit-learn.org/stable/modules/cross_validation.html", "sourceId": "src.sklearn-docs" }
+    {
+      "title": "An Introduction to Statistical Learning, ch. 2.2 and 5.1",
+      "url": "https://www.statlearning.com/",
+      "sourceId": "src.islp"
+    },
+    {
+      "title": "Google ML Crash Course: Dividing the original dataset",
+      "url": "https://developers.google.com/machine-learning/crash-course/overfitting/dividing-datasets",
+      "sourceId": "src.google-ml-crash-course"
+    },
+    {
+      "title": "scikit-learn: Cross-validation",
+      "url": "https://scikit-learn.org/stable/modules/cross_validation.html",
+      "sourceId": "src.sklearn-docs"
+    }
   ],
-  "sources": ["src.islp", "src.esl", "src.google-ml-crash-course", "src.sklearn-docs"],
+  "sources": [
+    "src.islp",
+    "src.esl",
+    "src.google-ml-crash-course",
+    "src.sklearn-docs"
+  ],
   "versionNotes": [],
-  "needsReview": [],
+  "needsReview": [
+    {
+      "claim": "The statement of the no-free-lunch results",
+      "reason": "The original paper is not in the source registry",
+      "raisedAt": "2026-11-30"
+    }
+  ],
   "lastReviewedAt": "2026-11-30"
 }

@@ -6,43 +6,64 @@
       "term": "Mean absolute error (MAE)",
       "definition": "The average of $|y_i - \\hat y_i|$, in the units of the target.",
       "plain": "On average, how far off are we?",
-      "related": ["median", "RMSE"]
+      "related": [
+        "median",
+        "RMSE"
+      ]
     },
     {
       "term": "Root mean squared error (RMSE)",
       "definition": "The square root of the average squared error, in the units of the target; it weights large errors more heavily than small ones.",
       "plain": "A typical error size that punishes big misses extra.",
-      "related": ["MSE", "MAE"]
+      "related": [
+        "MSE",
+        "MAE"
+      ]
     },
     {
       "term": "Coefficient of determination (R²)",
       "definition": "$1 - \\mathrm{SSE}/\\mathrm{SST}$: the reduction in squared error compared with always predicting the mean of the evaluated targets. It can be negative on new data.",
       "plain": "How much better than guessing the average, on a scale where 1 is perfect.",
-      "related": ["explained variance", "baseline"]
+      "related": [
+        "explained variance",
+        "baseline"
+      ]
     },
     {
       "term": "Mean absolute percentage error (MAPE)",
       "definition": "The average of $|y_i - \\hat y_i| / |y_i|$, often multiplied by 100; undefined when a target is zero and very large when targets are near zero.",
       "plain": "The average miss as a percentage of the actual value.",
-      "related": ["sMAPE", "weighted APE"]
+      "related": [
+        "sMAPE",
+        "weighted APE"
+      ]
     },
     {
       "term": "Mean absolute scaled error (MASE)",
       "definition": "The mean absolute error divided by the mean absolute error of a naive (or seasonal naive) forecast on the training series.",
       "plain": "Error compared with the laziest reasonable forecast; below 1 beats it.",
-      "related": ["naive forecast", "scale-free error"]
+      "related": [
+        "naive forecast",
+        "scale-free error"
+      ]
     },
     {
       "term": "Residual",
       "definition": "The difference $y_i - \\hat y_i$ between an observed value and its prediction.",
       "plain": "What the model got wrong on one case, with its sign.",
-      "related": ["bias", "residual plot"]
+      "related": [
+        "bias",
+        "residual plot"
+      ]
     },
     {
       "term": "Forecast bias (mean error)",
       "definition": "The average of the residuals, which shows whether predictions are systematically too high or too low.",
       "plain": "Do we lean high or low?",
-      "related": ["calibration", "totals"]
+      "related": [
+        "calibration",
+        "totals"
+      ]
     }
   ],
   "formulas": [
@@ -50,9 +71,18 @@
       "name": "MAE and RMSE",
       "latex": "\\mathrm{MAE} = \\frac{1}{n}\\sum_{i=1}^{n} |y_i - \\hat y_i|, \\qquad \\mathrm{RMSE} = \\sqrt{\\frac{1}{n}\\sum_{i=1}^{n} (y_i - \\hat y_i)^2}",
       "symbols": [
-        { "symbol": "y_i", "meaning": "observed value" },
-        { "symbol": "\\hat y_i", "meaning": "prediction" },
-        { "symbol": "n", "meaning": "number of evaluated cases" }
+        {
+          "symbol": "y_i",
+          "meaning": "observed value"
+        },
+        {
+          "symbol": "\\hat y_i",
+          "meaning": "prediction"
+        },
+        {
+          "symbol": "n",
+          "meaning": "number of evaluated cases"
+        }
       ],
       "intuition": "RMSE is at least MAE; the gap widens as error sizes become more unequal."
     },
@@ -60,7 +90,10 @@
       "name": "R squared on held-out data",
       "latex": "R^2 = 1 - \\frac{\\sum_i (y_i - \\hat y_i)^2}{\\sum_i (y_i - \\bar y)^2}",
       "symbols": [
-        { "symbol": "\\bar y", "meaning": "mean of the observed values being evaluated" }
+        {
+          "symbol": "\\bar y",
+          "meaning": "mean of the observed values being evaluated"
+        }
       ],
       "intuition": "Zero matches predicting the mean; negative is worse than that."
     },
@@ -68,7 +101,10 @@
       "name": "Adjusted R squared (training data)",
       "latex": "\\bar R^2 = 1 - (1 - R^2)\\,\\frac{n - 1}{n - p - 1}",
       "symbols": [
-        { "symbol": "p", "meaning": "number of predictors, excluding the intercept" }
+        {
+          "symbol": "p",
+          "meaning": "number of predictors, excluding the intercept"
+        }
       ],
       "intuition": "Ordinary training R squared never falls when a predictor is added; this version charges for each one."
     },
@@ -76,8 +112,14 @@
       "name": "Mean absolute scaled error",
       "latex": "\\mathrm{MASE} = \\frac{\\mathrm{MAE}_{\\text{model}}}{\\frac{1}{T-1}\\sum_{t=2}^{T} |y_t - y_{t-1}|}",
       "symbols": [
-        { "symbol": "T", "meaning": "length of the training series" },
-        { "symbol": "y_t", "meaning": "training value at time t" }
+        {
+          "symbol": "T",
+          "meaning": "length of the training series"
+        },
+        {
+          "symbol": "y_t",
+          "meaning": "training value at time t"
+        }
       ],
       "intuition": "The denominator is the one-step naive error, so the ratio can be compared across series of different scale."
     }
@@ -85,21 +127,82 @@
   "comparisons": [
     {
       "title": "MAE vs RMSE",
-      "dimensions": ["Weight on large errors", "Best constant prediction", "Sensitivity to outliers", "Units", "Prefer when"],
+      "dimensions": [
+        "Weight on large errors",
+        "Best constant prediction",
+        "Sensitivity to outliers",
+        "Units",
+        "Prefer when"
+      ],
       "items": [
-        { "name": "MAE", "values": ["Proportional", "Median", "Lower", "Target units", "Each extra unit of error costs the same"] },
-        { "name": "RMSE", "values": ["Grows with the square", "Mean", "Higher", "Target units", "Large errors are disproportionately costly, or means and totals matter"] }
+        {
+          "name": "MAE",
+          "values": [
+            "Proportional",
+            "Median",
+            "Lower",
+            "Target units",
+            "Each extra unit of error costs the same"
+          ]
+        },
+        {
+          "name": "RMSE",
+          "values": [
+            "Grows with the square",
+            "Mean",
+            "Higher",
+            "Target units",
+            "Large errors are disproportionately costly, or means and totals matter"
+          ]
+        }
       ],
       "verdict": "Report both when in doubt. A large gap between them signals a few big misses worth examining."
     },
     {
       "title": "Absolute, percentage and scaled errors",
-      "dimensions": ["Comparable across scales", "Zero or tiny targets", "Treats over- and under-prediction", "Typical use"],
+      "dimensions": [
+        "Comparable across scales",
+        "Zero or tiny targets",
+        "Treats over- and under-prediction",
+        "Typical use"
+      ],
       "items": [
-        { "name": "MAE or RMSE", "values": ["No", "No problem", "Symmetrically", "One target with one scale"] },
-        { "name": "MAPE", "values": ["Yes", "Undefined or explosive", "Asymmetrically", "Strictly positive targets well away from zero"] },
-        { "name": "Weighted APE (total error over total actual)", "values": ["Yes", "Handles individual zeros", "Symmetrically in units", "Demand across many items"] },
-        { "name": "MASE", "values": ["Yes", "Fine unless the naive error is zero", "Symmetrically", "Forecasts across many series"] }
+        {
+          "name": "MAE or RMSE",
+          "values": [
+            "No",
+            "No problem",
+            "Symmetrically",
+            "One target with one scale"
+          ]
+        },
+        {
+          "name": "MAPE",
+          "values": [
+            "Yes",
+            "Undefined or explosive",
+            "Asymmetrically",
+            "Strictly positive targets well away from zero"
+          ]
+        },
+        {
+          "name": "Weighted APE (total error over total actual)",
+          "values": [
+            "Yes",
+            "Handles individual zeros",
+            "Symmetrically in units",
+            "Demand across many items"
+          ]
+        },
+        {
+          "name": "MASE",
+          "values": [
+            "Yes",
+            "Fine unless the naive error is zero",
+            "Symmetrically",
+            "Forecasts across many series"
+          ]
+        }
       ],
       "verdict": "For relative accuracy across items, weighted or scaled errors are usually safer than MAPE."
     }
@@ -148,7 +251,11 @@
       "id": "residual-metrics",
       "title": "One bad miss, four metrics",
       "teaches": "Each metric reacts differently to outliers, small targets and systematic offsets.",
-      "controls": ["Slider: size of one large error", "Slider: constant offset added to all predictions", "Toggle: include an item with a very small actual value"],
+      "controls": [
+        "Slider: size of one large error",
+        "Slider: constant offset added to all predictions",
+        "Toggle: include an item with a very small actual value"
+      ],
       "frames": [
         "Predictions are plotted against actual values with residual lines to the diagonal.",
         "A table shows MAE, RMSE, MAPE, R squared and the mean error.",
@@ -161,11 +268,28 @@
     }
   ],
   "furtherReading": [
-    { "title": "Forecasting: Principles and Practice, 5.8: Evaluating point forecast accuracy", "url": "https://otexts.com/fpp3/accuracy.html", "sourceId": "src.fpp3" },
-    { "title": "scikit-learn: Regression metrics", "url": "https://scikit-learn.org/stable/modules/model_evaluation.html", "sourceId": "src.sklearn-docs" },
-    { "title": "Gneiting: Making and Evaluating Point Forecasts", "url": "https://arxiv.org/abs/0912.0902", "sourceId": "src.gneiting-paper" }
+    {
+      "title": "Forecasting: Principles and Practice, 5.8: Evaluating point forecast accuracy",
+      "url": "https://otexts.com/fpp3/accuracy.html",
+      "sourceId": "src.fpp3"
+    },
+    {
+      "title": "scikit-learn: Regression metrics",
+      "url": "https://scikit-learn.org/stable/modules/model_evaluation.html",
+      "sourceId": "src.sklearn-docs"
+    },
+    {
+      "title": "Gneiting: Making and Evaluating Point Forecasts",
+      "url": "https://arxiv.org/abs/0912.0902",
+      "sourceId": "src.gneiting-paper"
+    }
   ],
-  "sources": ["src.fpp3", "src.sklearn-docs", "src.gneiting-paper", "src.islp"],
+  "sources": [
+    "src.fpp3",
+    "src.sklearn-docs",
+    "src.gneiting-paper",
+    "src.islp"
+  ],
   "versionNotes": [
     {
       "tool": "scikit-learn",
@@ -174,6 +298,12 @@
       "note": "mean_absolute_percentage_error returns a fraction, not a percentage, and divides by a tiny positive floor when a target is zero. RMSE is provided by root_mean_squared_error."
     }
   ],
-  "needsReview": [],
+  "needsReview": [
+    {
+      "claim": "Adjusted R squared, the asymmetry of log-scale error and weighted absolute percentage error",
+      "reason": "Not confirmed in the opened sections of the sources",
+      "raisedAt": "2026-11-30"
+    }
+  ],
   "lastReviewedAt": "2026-11-30"
 }
