@@ -7,7 +7,7 @@ phase has its own plan file with tasks, file paths and acceptance criteria. The 
 | File                                                             | What it covers                                                               |
 | ---------------------------------------------------------------- | ---------------------------------------------------------------------------- |
 | [03-design-and-animation.md](03-design-and-animation.md)         | Prompt 3: design system, components, pages, motion, the 12 animation engines |
-| [04-practice-engine.md](04-practice-engine.md)                   | Prompt 4: MCQ engine, scoring, SRS, case-study engine, AI feedback flag      |
+| [04-practice-engine.md](04-practice-engine.md)                   | Prompt 4: MCQ engine, scoring, SRS, case-study engine, question bank         |
 | [05-content-scale.md](05-content-scale.md)                       | Prompt 5: authoring the remaining 161 modules in 10 batches, review passes   |
 | [06-launch.md](06-launch.md)                                     | SEO, audits, error reporting, Vercel and Supabase go-live checklist          |
 | [generated/content-batches.md](generated/content-batches.md)     | Every module by batch, with prerequisites and animations                     |
@@ -21,7 +21,7 @@ phase has its own plan file with tasks, file paths and acceptance criteria. The 
 | P1b Content batch 1 (9 classical ML modules, 30 model profiles, 2 cases) | Done                                |
 | P2 Architecture, scaffold, loader, DB schema, progress API, CI           | Done                                |
 | P3 Design system and animations                                          | Done, with open items (see plan 03) |
-| P4 Practice engine                                                       | P4-A done, awaiting owner review    |
+| P4 Practice engine                                                       | Built; DE content and checks open   |
 | P5 Content batches 2–10                                                  | Planned (can interleave, see below) |
 | P6 Launch                                                                | Planned                             |
 
@@ -79,6 +79,7 @@ Rules:
 | 2026-11-29 | MCQ types: single, multi, ordering; case steps: written, choice, numeric, design | Follows the concepts-only scope                                   |
 | 2026-11-29 | 243 animations built from 12 reusable engines                                    | Turns 243 bespoke builds into 12 engines plus small scene configs |
 | 2026-11-29 | Content authored in 10 batches, DS models and stats first                        | Owner priority; prerequisite order inside each batch              |
+| 2026-11-30 | No AI feedback on case answers; the planned route is dropped                     | Owner direction                                                   |
 
 ## Risk register
 
@@ -89,11 +90,9 @@ Rules:
 | Bundle size from charts and motion             | Lighthouse below 90           | Per-engine dynamic import, no heavy 3-D library (pseudo-3-D in SVG), d3 sub-packages only              |
 | Supabase free project pauses after 7 days idle | Sign-in fails before launch   | Guest mode keeps everything working; documented in 06-launch                                           |
 | Vercel Hobby is non-commercial                 | Must move to Pro if monetized | Owner decision, flagged in 06-launch                                                                   |
-| AI feedback cost and abuse                     | Spend                         | Feature flag off by default, rate limit, per-user daily cap, server-only key                           |
 
 ## Owner actions (cannot be done by Claude)
 
 1. Create the Supabase project and run `supabase/migrations/0001_init.sql`.
 2. Push to GitHub and import into Vercel. Set `NEXT_PUBLIC_SITE_URL`.
 3. Choose a domain, if wanted (paid).
-4. Decide whether to enable AI feedback in production (needs an Anthropic API key, paid usage).
