@@ -1,0 +1,141 @@
+---
+moduleId: de.dist.storage-engines
+title: "Storage Engines: B-Trees, LSM Trees and Columnar"
+readingMinutes: 30
+updatedAt: "2026-11-30"
+---
+
+## Underneath the database
+
+A query language says what data you want. A **storage engine** decides how bytes are arranged on disk and in memory, how a key is found and how
+a change is made durable. These choices explain why one database absorbs enormous write streams, another answers point lookups predictably and a
+third scans billions of values. Three families cover much of the ground.
+
+## The common problem
+
+Storage devices read and write in blocks, and sequential access is generally cheaper than scattered access. Memory is fast and lost on restart.
+An engine must keep data findable, survive crashes and use both efficiently. Most record each change in an append-only **log** before updating
+other structures, so that a crash can be repaired by replaying it.
+
+## B-trees
+
+A **B-tree** index is a balanced tree of fixed-size **pages**. Internal pages direct a search toward the right child; **leaf** pages hold the
+entries, which in PostgreSQL point to the rows. Because each internal page refers to many children, the tree is very shallow: the second worked
+example covers a hundred million entries in about four levels. PostgreSQL's documentation notes that typically over 99% of pages are leaves.
+
+Keys stay sorted, so range scans follow neighbouring leaves. To insert into a full page the engine **splits** it and adds a pointer in the
+parent, which may split in turn; when the root splits, the tree grows by a level.
+
+## The cost of updating in place
+
+Changing one small entry means rewriting its whole page, plus the log record that protects it. Updates scattered across a large index touch many
+different pages. Old row versions and half-empty pages accumulate and need cleaning. In return, reading a key follows a single, predictable path.
+
+## Log-structured merge trees
+
+An **LSM tree** turns scattered writes into sequential ones. A write goes to a log and to a sorted structure in memory, the **memtable**. When the
+memtable fills, it is written out as an immutable sorted file, an **SSTable**, and the corresponding log can be discarded. Nothing on disk is
+modified in place. RocksDB and Apache Cassandra follow this design; Cassandra's documentation notes that writes need no prior read of existing
+data.
+
+## Reading an LSM tree
+
+A key's newest value may be in the memtable or in any of several files. The engine searches from newest to oldest. Reading many files for each key
+would be slow, so each file carries aids: an index of key positions and usually a **Bloom filter**, which answers either "definitely not here" or
+"perhaps". The third worked example shows filters reducing six file reads to a small fraction for a missing key. Range queries must merge results
+from several files.
+
+## Updates and deletes
+
+An update writes a newer value; the older remains. A delete writes a marker, often called a **tombstone**, saying the key is gone. Space is
+reclaimed only when files are merged. A delete-heavy workload can therefore grow on disk and slow reads, as scans step over many markers.
+
+## Compaction
+
+**Compaction** merges files, keeps the newest version of each key and discards what is obsolete.
+
+<Animation id="lsm-compaction" />
+
+**Leveled** compaction organizes files into levels in which key ranges do not overlap beyond the first, keeping reads cheap and space tight at the
+cost of rewriting data repeatedly. **Tiered** compaction merges files of similar size less often, writing less but leaving more overlapping files
+to search and more obsolete data on disk. RocksDB uses leveled compaction by default and offers a tiered style, called universal, and a simple
+first-in first-out style that discards the oldest files.
+
+## Three amplifications
+
+**Write amplification** is bytes written to storage divided by bytes written by the application; it consumes device bandwidth and wear. **Read
+amplification** is the extra reading needed per request. **Space amplification** is storage used divided by live data. The first worked example
+measures 15 and 1.2. Compaction strategies move cost among the three; none minimizes all at once. Say which one your workload cannot afford.
+
+## When compaction falls behind
+
+If writes arrive faster than compaction can merge, files pile up, reads slow and disk fills. Engines then slow or stall writes. Compaction needs
+its own share of processor, disk bandwidth and free space, since merging writes new files before removing old ones. Monitor pending compaction as
+a first-class signal.
+
+## Columnar storage
+
+Analytical engines store values **by column**. A query reads only its columns, and neighbouring values compress well with encodings such as
+dictionaries and run lengths, as described in the file format lesson. Parquet groups rows into blocks containing column chunks. Columnar stores
+favor appending large batches; changing single rows means writing new data and merging later, which resembles the LSM idea of immutable files plus
+background reorganization.
+
+## Indexes
+
+Any engine may keep **secondary indexes** to find rows by other columns. Each index speeds some reads and adds work to every write that changes its
+columns, plus storage. In distributed stores an index may live with each partition, so a query must ask all partitions, or be partitioned by its
+own key, so that updates cross machines.
+
+## Durability settings
+
+A write acknowledged from memory can be lost on power failure. Engines offer a choice between forcing the log to disk before acknowledging and
+syncing periodically. Cassandra's default commit log mode syncs periodically, so a short window of acknowledged writes can be lost on a single
+node, with replication as further protection. Know the setting you run.
+
+## Choosing
+
+Measure the workload: the ratio of writes to reads, key lookups against ranges against full scans, update and delete frequency, data size relative
+to memory and latency requirements at high percentiles. Heavy ingestion of keyed data often suits LSM designs. Transactional work with varied reads
+often suits B-tree systems. Large aggregations suit columnar storage. Test with realistic volumes and run long enough for compaction or cleanup to
+reach a steady state; short benchmarks flatter every engine.
+
+## Following a write through both designs
+
+Take an update to one customer's email. In a B-tree system, the engine locates the page holding the row and the pages of any index on email, records the changes in its log, modifies those pages in memory and writes them to disk later. A few specific places on disk change, plus the sequential log. If the new value does not fit, a page splits. Old versions kept for concurrent readers are cleaned afterwards.
+
+In an LSM system, the engine appends the change to its log and inserts the new value into the memtable. No existing data are read or modified. Later the memtable is flushed as a new file. Later still, compaction merges that file with others and drops the old email. The same bytes may be rewritten several times as they move down the levels, which is the write amplification measured earlier.
+
+Now read the customer. The B-tree system walks from the root to one leaf and fetches the row, mostly from cached upper pages. The LSM system checks the memtable, then files from newest to oldest, consulting filters to skip most of them, and may touch several. When the key is hot and cached, both are fast. When it is cold, the difference in the number of places searched matters.
+
+## Memory matters
+
+Both designs lean on memory. B-tree performance depends on keeping upper levels and frequently used leaves cached; once the working set exceeds memory, random reads from storage dominate. LSM engines divide memory among memtables, which absorb writes, a cache of data blocks and the filters and indexes of many files. Growing data enlarges the filters, so memory needs rise with size even if traffic does not.
+
+## Free space and headroom
+
+Compaction writes merged files before deleting their inputs, so a nearly full disk can leave no room to compact, which then keeps it full. Provision headroom according to the style used. B-tree systems need space for the log, temporary sorts and bloat. In both, running out of disk is among the most disruptive failures and among the easiest to forecast.
+
+## Time-ordered data
+
+Data that arrive in time order and expire by age suit designs that group files or partitions by time. Whole files or partitions can be dropped at expiry, which costs almost nothing compared with deleting rows one by one and compacting the markers. When retention is by age, arrange the layout so that expiry is a file operation.
+
+## Reading benchmarks
+
+Ask what was measured: data size relative to memory, key distribution, whether compaction or cleanup had reached a steady state, the durability setting, and latency percentiles besides average throughput. A test that fits in memory, runs briefly and syncs rarely tells little about production behaviour. Reproduce the comparison with your own access pattern before choosing, and revisit the choice only when the pattern changes materially.
+
+## What an interviewer is listening for
+
+*"Why is Cassandra fast for writes?"* Append to a log and memory without reading first, sequential flushes, with the cost deferred to compaction
+and more complex reads.
+
+*"B-tree or LSM?"* Describe write, read and space costs and match them to the workload.
+
+*"Why did disk usage grow after deleting data?"* Tombstones and old versions await compaction.
+
+## Summary
+
+- Storage engines balance writing, reading and space.
+- B-trees update pages in place and read along one path.
+- LSM trees append and later compact, using filters to read efficiently.
+- Compaction style shifts amplification.
+- Columnar layouts serve scans and prefer batch writes.

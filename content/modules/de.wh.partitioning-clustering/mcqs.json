@@ -1,0 +1,346 @@
+[
+  {
+    "id": "de.wh.partitioning-clustering.q01",
+    "moduleId": "de.wh.partitioning-clustering",
+    "type": "single",
+    "stem": "Why partition a large events table by date?",
+    "options": [
+      {
+        "id": "a",
+        "text": "Queries filtering on date can skip other dates",
+        "isCorrect": true,
+        "explanation": "Less data are read."
+      },
+      {
+        "id": "b",
+        "text": "It removes duplicates",
+        "isCorrect": false,
+        "explanation": "It does not."
+      },
+      {
+        "id": "c",
+        "text": "It makes every query faster regardless of filters",
+        "isCorrect": false,
+        "explanation": "Only matching filters benefit."
+      },
+      {
+        "id": "d",
+        "text": "It encrypts the data",
+        "isCorrect": false,
+        "explanation": "Unrelated."
+      }
+    ],
+    "explanation": "Pruning.",
+    "difficulty": 1,
+    "tags": [
+      "purpose"
+    ],
+    "estimatedSeconds": 40,
+    "sourceRefs": [
+      "src.bigquery-partitioned",
+      "src.bigquery-clustered",
+      "src.snowflake-micropartitions"
+    ]
+  },
+  {
+    "id": "de.wh.partitioning-clustering.q02",
+    "moduleId": "de.wh.partitioning-clustering",
+    "type": "single",
+    "stem": "Partitioning by a unique user identifier is usually bad because",
+    "options": [
+      {
+        "id": "a",
+        "text": "it creates huge numbers of tiny partitions",
+        "isCorrect": true,
+        "explanation": "Metadata and small files dominate."
+      },
+      {
+        "id": "b",
+        "text": "dates stop working",
+        "isCorrect": false,
+        "explanation": "Unrelated."
+      },
+      {
+        "id": "c",
+        "text": "it deletes users",
+        "isCorrect": false,
+        "explanation": "No."
+      },
+      {
+        "id": "d",
+        "text": "identifiers cannot be compared",
+        "isCorrect": false,
+        "explanation": "They can."
+      }
+    ],
+    "explanation": "Keep partitions reasonably sized.",
+    "difficulty": 2,
+    "tags": [
+      "cardinality"
+    ],
+    "estimatedSeconds": 60,
+    "sourceRefs": [
+      "src.bigquery-partitioned",
+      "src.bigquery-clustered",
+      "src.snowflake-micropartitions"
+    ]
+  },
+  {
+    "id": "de.wh.partitioning-clustering.q03",
+    "moduleId": "de.wh.partitioning-clustering",
+    "type": "single",
+    "stem": "A day has 6,400 MB in tiny files. With a 128 MB target, how many files after compaction?",
+    "options": [
+      {
+        "id": "a",
+        "text": "6,400",
+        "isCorrect": false,
+        "explanation": "No merging."
+      },
+      {
+        "id": "b",
+        "text": "50",
+        "isCorrect": true,
+        "explanation": "6,400 / 128."
+      },
+      {
+        "id": "c",
+        "text": "128",
+        "isCorrect": false,
+        "explanation": "That is the target size."
+      },
+      {
+        "id": "d",
+        "text": "5",
+        "isCorrect": false,
+        "explanation": "Ten times too few."
+      }
+    ],
+    "explanation": "Size over target.",
+    "difficulty": 3,
+    "tags": [
+      "calculation"
+    ],
+    "estimatedSeconds": 75,
+    "sourceRefs": [
+      "src.bigquery-partitioned",
+      "src.bigquery-clustered",
+      "src.snowflake-micropartitions"
+    ]
+  },
+  {
+    "id": "de.wh.partitioning-clustering.q04",
+    "moduleId": "de.wh.partitioning-clustering",
+    "type": "single",
+    "stem": "A table is clustered by (region, product). Which filter benefits least?",
+    "options": [
+      {
+        "id": "a",
+        "text": "region and product",
+        "isCorrect": false,
+        "explanation": "Uses both."
+      },
+      {
+        "id": "b",
+        "text": "region with a range on product",
+        "isCorrect": false,
+        "explanation": "Starts from the leading column."
+      },
+      {
+        "id": "c",
+        "text": "region alone",
+        "isCorrect": false,
+        "explanation": "Leading column."
+      },
+      {
+        "id": "d",
+        "text": "product alone",
+        "isCorrect": true,
+        "explanation": "It skips the leading column."
+      }
+    ],
+    "explanation": "Leading column matters.",
+    "difficulty": 3,
+    "tags": [
+      "order"
+    ],
+    "estimatedSeconds": 75,
+    "sourceRefs": [
+      "src.bigquery-partitioned",
+      "src.bigquery-clustered",
+      "src.snowflake-micropartitions"
+    ]
+  },
+  {
+    "id": "de.wh.partitioning-clustering.q05",
+    "moduleId": "de.wh.partitioning-clustering",
+    "type": "single",
+    "stem": "Snowflake micro-partition metadata includes",
+    "options": [
+      {
+        "id": "a",
+        "text": "a copy of each query",
+        "isCorrect": false,
+        "explanation": "Not stored there."
+      },
+      {
+        "id": "b",
+        "text": "minimum and maximum values per column",
+        "isCorrect": true,
+        "explanation": "Used to skip blocks."
+      },
+      {
+        "id": "c",
+        "text": "dashboard definitions",
+        "isCorrect": false,
+        "explanation": "Unrelated."
+      },
+      {
+        "id": "d",
+        "text": "user passwords",
+        "isCorrect": false,
+        "explanation": "No."
+      }
+    ],
+    "explanation": "Statistics enable pruning.",
+    "difficulty": 2,
+    "tags": [
+      "micro"
+    ],
+    "estimatedSeconds": 60,
+    "sourceRefs": [
+      "src.bigquery-partitioned",
+      "src.bigquery-clustered",
+      "src.snowflake-micropartitions"
+    ]
+  },
+  {
+    "id": "de.wh.partitioning-clustering.q06",
+    "moduleId": "de.wh.partitioning-clustering",
+    "type": "multi",
+    "stem": "Which are sensible when choosing a partition key?",
+    "options": [
+      {
+        "id": "a",
+        "text": "Look at the filters used by frequent queries",
+        "isCorrect": true,
+        "explanation": "Pruning needs them."
+      },
+      {
+        "id": "b",
+        "text": "Choose the column with the most distinct values by default",
+        "isCorrect": false,
+        "explanation": "Over-partitions."
+      },
+      {
+        "id": "c",
+        "text": "Ignore retention needs",
+        "isCorrect": false,
+        "explanation": "Dropping old partitions is a benefit."
+      },
+      {
+        "id": "d",
+        "text": "Check the resulting partition sizes and count",
+        "isCorrect": true,
+        "explanation": "Avoid tiny or enormous ones."
+      }
+    ],
+    "explanation": "Queries, size and lifecycle.",
+    "difficulty": 3,
+    "tags": [
+      "choose"
+    ],
+    "estimatedSeconds": 90,
+    "sourceRefs": [
+      "src.bigquery-partitioned",
+      "src.bigquery-clustered",
+      "src.snowflake-micropartitions"
+    ]
+  },
+  {
+    "id": "de.wh.partitioning-clustering.q07",
+    "moduleId": "de.wh.partitioning-clustering",
+    "type": "single",
+    "stem": "A streaming job writes thousands of tiny files each hour. What is the remedy?",
+    "options": [
+      {
+        "id": "a",
+        "text": "Batch writes more and compact regularly",
+        "isCorrect": true,
+        "explanation": "Fewer, larger files."
+      },
+      {
+        "id": "b",
+        "text": "Query the data less often only",
+        "isCorrect": false,
+        "explanation": "The layout stays poor."
+      },
+      {
+        "id": "c",
+        "text": "Remove statistics",
+        "isCorrect": false,
+        "explanation": "Hurts pruning."
+      },
+      {
+        "id": "d",
+        "text": "Add more partitions",
+        "isCorrect": false,
+        "explanation": "Makes files smaller still."
+      }
+    ],
+    "explanation": "Control file size.",
+    "difficulty": 3,
+    "tags": [
+      "streaming"
+    ],
+    "estimatedSeconds": 90,
+    "sourceRefs": [
+      "src.bigquery-partitioned",
+      "src.bigquery-clustered",
+      "src.snowflake-micropartitions"
+    ]
+  },
+  {
+    "id": "de.wh.partitioning-clustering.q08",
+    "moduleId": "de.wh.partitioning-clustering",
+    "type": "single",
+    "stem": "A table is partitioned by day, yet most queries filter by customer and span years. What is a good improvement?",
+    "options": [
+      {
+        "id": "a",
+        "text": "Remove all layout organization",
+        "isCorrect": false,
+        "explanation": "Reads everything."
+      },
+      {
+        "id": "b",
+        "text": "Cluster by customer within the date partitions, and measure",
+        "isCorrect": true,
+        "explanation": "Helps skipping without exploding partitions."
+      },
+      {
+        "id": "c",
+        "text": "Copy the table per customer",
+        "isCorrect": false,
+        "explanation": "Unmanageable."
+      },
+      {
+        "id": "d",
+        "text": "Partition by customer and day together",
+        "isCorrect": false,
+        "explanation": "Likely creates too many partitions."
+      }
+    ],
+    "explanation": "Cluster for the second filter.",
+    "difficulty": 4,
+    "tags": [
+      "judgment"
+    ],
+    "estimatedSeconds": 90,
+    "sourceRefs": [
+      "src.bigquery-partitioned",
+      "src.bigquery-clustered",
+      "src.snowflake-micropartitions"
+    ]
+  }
+]

@@ -1,0 +1,285 @@
+{
+  "moduleId": "de.spark.shuffles-partitions",
+  "status": "drafted",
+  "definitions": [
+    {
+      "term": "Shuffle",
+      "definition": "Redistributing data across partitions, writing intermediate files on one side and reading them on the other.",
+      "plain": "Regroup by key across the cluster.",
+      "related": [
+        "wide dependency"
+      ]
+    },
+    {
+      "term": "Shuffle partitions",
+      "definition": "The number of output partitions used by shuffles in Spark SQL.",
+      "plain": "How many buckets after regrouping.",
+      "related": [
+        "parallelism"
+      ]
+    },
+    {
+      "term": "Repartition",
+      "definition": "Redistributing data into a chosen number of partitions with a full shuffle.",
+      "plain": "Reshuffle everything.",
+      "related": [
+        "coalesce"
+      ]
+    },
+    {
+      "term": "Coalesce",
+      "definition": "Reducing the number of partitions by merging existing ones without a shuffle.",
+      "plain": "Glue neighbours together.",
+      "related": [
+        "narrow dependency"
+      ]
+    },
+    {
+      "term": "Broadcast hash join",
+      "definition": "Sending a small table to every executor and joining locally.",
+      "plain": "Copy the small side.",
+      "related": [
+        "threshold"
+      ]
+    },
+    {
+      "term": "Sort-merge join",
+      "definition": "Shuffling both sides by key, sorting them and merging matches.",
+      "plain": "Sort both and zip.",
+      "related": [
+        "shuffle"
+      ]
+    },
+    {
+      "term": "Join hint",
+      "definition": "A suggestion in a query about which join strategy to prefer.",
+      "plain": "Advice to the planner.",
+      "related": [
+        "broadcast"
+      ]
+    },
+    {
+      "term": "Spill",
+      "definition": "Writing data to disk during a shuffle or aggregation when memory is insufficient.",
+      "plain": "Overflow.",
+      "related": [
+        "memory"
+      ]
+    }
+  ],
+  "formulas": [
+    {
+      "name": "Average partition size",
+      "latex": "s = \\frac{D}{n}",
+      "symbols": [
+        {
+          "symbol": "D",
+          "meaning": "data in the shuffle"
+        },
+        {
+          "symbol": "n",
+          "meaning": "number of partitions"
+        }
+      ],
+      "intuition": "Too large causes spills; too small causes overhead."
+    },
+    {
+      "name": "Partitions for a target size",
+      "latex": "n = \\left\\lceil \\frac{D}{s^{*}} \\right\\rceil",
+      "symbols": [
+        {
+          "symbol": "s^{*}",
+          "meaning": "target partition size"
+        },
+        {
+          "symbol": "D",
+          "meaning": "shuffle data"
+        }
+      ],
+      "intuition": "A starting estimate to refine by measurement."
+    },
+    {
+      "name": "Data copied by a broadcast",
+      "latex": "M = b \\times e",
+      "symbols": [
+        {
+          "symbol": "b",
+          "meaning": "size of the small table"
+        },
+        {
+          "symbol": "e",
+          "meaning": "executors"
+        }
+      ],
+      "intuition": "Broadcast cost grows with the cluster and must fit in each executor's memory."
+    }
+  ],
+  "comparisons": [
+    {
+      "title": "Repartition and coalesce",
+      "dimensions": [
+        "Shuffle",
+        "Can increase partitions",
+        "Balance"
+      ],
+      "items": [
+        {
+          "name": "Repartition",
+          "values": [
+            "Yes",
+            "Yes",
+            "Even, subject to keys"
+          ]
+        },
+        {
+          "name": "Coalesce",
+          "values": [
+            "No when reducing",
+            "No",
+            "May be uneven"
+          ]
+        }
+      ],
+      "verdict": "Coalesce to reduce cheaply; repartition to grow, balance or change keys."
+    },
+    {
+      "title": "Broadcast and sort-merge joins",
+      "dimensions": [
+        "Moves",
+        "Requires",
+        "Risk"
+      ],
+      "items": [
+        {
+          "name": "Broadcast",
+          "values": [
+            "The small side to all executors",
+            "The small side fitting in memory",
+            "Out of memory if it is not small"
+          ]
+        },
+        {
+          "name": "Sort-merge",
+          "values": [
+            "Both sides by key",
+            "Disk and sorting",
+            "Skewed keys"
+          ]
+        }
+      ],
+      "verdict": "Broadcast when one side is truly small; otherwise sort-merge, with attention to skew."
+    }
+  ],
+  "workedExamples": [
+    {
+      "title": "Sizing shuffle partitions",
+      "problem": "A shuffle moves 500 GB. With the default 200 partitions, how large is each, and how many partitions give about 256 MB?",
+      "solution": "$500{,}000 / 200 = $ **2,500 MB** each, likely to spill. $\\lceil 500{,}000 / 256 \\rceil = $ **1,954** partitions."
+    },
+    {
+      "title": "Broadcast arithmetic",
+      "problem": "A 20 MB table is joined to a 2 TB table on 100 executors. Compare data moved by broadcasting it with shuffling both.",
+      "solution": "Broadcast moves $20 \\times 100 = $ **2,000 MB**. A sort-merge join shuffles about **2 TB** plus the small table, roughly a thousand times more. The 20 MB table exceeds the 10 MB automatic threshold, so a hint or a higher threshold is needed."
+    },
+    {
+      "title": "A hot key",
+      "problem": "1,000 million rows are shuffled into 200 partitions and one key holds 20% of rows. What does its partition receive compared with the others?",
+      "solution": "At least **200 million** rows, while the remaining 800 million spread over 199 partitions give about **4 million** each: fifty times more."
+    }
+  ],
+  "pitfalls": [
+    {
+      "title": "Leaving the default partition count for very large shuffles",
+      "explanation": "Partitions become huge and spill.",
+      "interviewerSignal": "Size awareness."
+    },
+    {
+      "title": "Coalescing to one partition",
+      "explanation": "Earlier work may collapse onto a single task.",
+      "interviewerSignal": "Narrow dependency effects."
+    },
+    {
+      "title": "Forcing broadcast of a large table",
+      "explanation": "Executors or the driver run out of memory.",
+      "interviewerSignal": "Check size."
+    },
+    {
+      "title": "Adding executors to fix skew",
+      "explanation": "One key still goes to one task.",
+      "interviewerSignal": "Understand hashing."
+    }
+  ],
+  "animations": [
+    {
+      "id": "shuffle-partition-diagram",
+      "title": "What a shuffle moves",
+      "teaches": "Grouping by key forces records with the same key onto the same partition, which moves data across the network and can skew.",
+      "controls": [
+        "Slider: output partitions",
+        "Slider: share of records with one hot key",
+        "Toggle: map-side combine",
+        "Button: run the shuffle"
+      ],
+      "frames": [
+        "Input partitions hold records with mixed keys.",
+        "Each record is assigned to an output partition by hashing its key.",
+        "Records cross to their output partitions; the amount moved is counted.",
+        "With a hot key, one output partition receives far more than the others and finishes last.",
+        "A map-side combine pre-aggregates per input partition, so far fewer records cross the network."
+      ],
+      "takeaway": "Shuffles cost network and disk; skewed keys make one task the bottleneck.",
+      "reducedMotion": "A static before-and-after view with records per output partition and the number of records moved."
+    },
+    {
+      "id": "broadcast-vs-sortmerge",
+      "title": "Two ways to join",
+      "teaches": "Broadcasting a small side avoids shuffling the large one.",
+      "controls": [
+        "Slider: small table size",
+        "Slider: executors",
+        "Toggle: join strategy"
+      ],
+      "frames": [
+        "Two tables are spread over executors.",
+        "Sort-merge shuffles both by key and sorts.",
+        "Broadcast copies the small table everywhere.",
+        "Data moved and memory used are compared as sizes change."
+      ],
+      "takeaway": "Broadcast wins while the small side stays small.",
+      "reducedMotion": "A table of data moved and memory for each strategy and size."
+    }
+  ],
+  "furtherReading": [
+    {
+      "title": "Apache Spark: SQL performance tuning",
+      "url": "https://spark.apache.org/docs/latest/sql-performance-tuning.html",
+      "sourceId": "src.spark-sql-tuning"
+    },
+    {
+      "title": "Apache Spark: shuffle operations",
+      "url": "https://spark.apache.org/docs/latest/rdd-programming-guide.html",
+      "sourceId": "src.spark-rdd"
+    },
+    {
+      "title": "PySpark: DataFrame.coalesce",
+      "url": "https://spark.apache.org/docs/latest/api/python/reference/pyspark.sql/api/pyspark.sql.DataFrame.coalesce.html",
+      "sourceId": "src.spark-coalesce"
+    }
+  ],
+  "versionNotes": [
+    {
+      "tool": "Apache Spark",
+      "version": "4.3.0 documentation",
+      "checkedAt": "2026-11-30",
+      "note": "spark.sql.shuffle.partitions defaults to 200 and spark.sql.autoBroadcastJoinThreshold to 10 MB"
+    }
+  ],
+  "needsReview": [],
+  "sources": [
+    "src.spark-rdd",
+    "src.spark-sql-tuning",
+    "src.spark-coalesce",
+    "src.spark-config"
+  ],
+  "lastReviewedAt": "2026-11-30"
+}

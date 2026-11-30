@@ -1,0 +1,289 @@
+{
+  "moduleId": "de.dist.storage-engines",
+  "status": "drafted",
+  "definitions": [
+    {
+      "term": "Storage engine",
+      "definition": "The part of a database that organizes data on disk and in memory and retrieves it.",
+      "plain": "How bytes are kept and found.",
+      "related": [
+        "B-tree",
+        "LSM tree"
+      ]
+    },
+    {
+      "term": "B-tree",
+      "definition": "A balanced tree of pages in which internal pages direct searches to leaf pages holding index entries.",
+      "plain": "A sorted tree updated in place.",
+      "related": [
+        "page split"
+      ]
+    },
+    {
+      "term": "Page split",
+      "definition": "Dividing a full page into two and adding a pointer in the parent.",
+      "plain": "Making room.",
+      "related": [
+        "B-tree"
+      ]
+    },
+    {
+      "term": "Log-structured merge tree",
+      "definition": "A design that buffers writes in memory, writes them out as sorted immutable files and merges those files later.",
+      "plain": "Append now, tidy later.",
+      "related": [
+        "compaction"
+      ]
+    },
+    {
+      "term": "Memtable",
+      "definition": "The in-memory sorted buffer that receives new writes in an LSM design.",
+      "plain": "The waiting room.",
+      "related": [
+        "SSTable"
+      ]
+    },
+    {
+      "term": "SSTable",
+      "definition": "An immutable file of entries sorted by key.",
+      "plain": "A frozen sorted file.",
+      "related": [
+        "compaction"
+      ]
+    },
+    {
+      "term": "Compaction",
+      "definition": "Merging files, discarding overwritten and deleted entries.",
+      "plain": "The tidying pass.",
+      "related": [
+        "amplification"
+      ]
+    },
+    {
+      "term": "Write amplification",
+      "definition": "The ratio of bytes written to storage to bytes written by the application.",
+      "plain": "Hidden extra writing.",
+      "related": [
+        "space amplification"
+      ]
+    },
+    {
+      "term": "Bloom filter",
+      "definition": "A compact structure that can say a key is definitely absent or possibly present.",
+      "plain": "A quick no.",
+      "related": [
+        "read amplification"
+      ]
+    }
+  ],
+  "formulas": [
+    {
+      "name": "Write amplification",
+      "latex": "A_w = \\frac{b_{disk}}{b_{app}}",
+      "symbols": [
+        {
+          "symbol": "b_{disk}",
+          "meaning": "bytes written to storage"
+        },
+        {
+          "symbol": "b_{app}",
+          "meaning": "bytes the application wrote"
+        }
+      ],
+      "intuition": "Rewriting data during compaction raises it."
+    },
+    {
+      "name": "Space amplification",
+      "latex": "A_s = \\frac{s_{disk}}{s_{live}}",
+      "symbols": [
+        {
+          "symbol": "s_{disk}",
+          "meaning": "space used on storage"
+        },
+        {
+          "symbol": "s_{live}",
+          "meaning": "size of the live data"
+        }
+      ],
+      "intuition": "Obsolete versions waiting for compaction raise it."
+    },
+    {
+      "name": "Tree search depth",
+      "latex": "h \\approx \\log_{f}(n)",
+      "symbols": [
+        {
+          "symbol": "f",
+          "meaning": "entries pointed to by each internal page"
+        },
+        {
+          "symbol": "n",
+          "meaning": "number of entries"
+        }
+      ],
+      "intuition": "A large fan-out keeps the tree very shallow."
+    }
+  ],
+  "comparisons": [
+    {
+      "title": "B-tree and LSM",
+      "dimensions": [
+        "Write pattern",
+        "Read of one key",
+        "Background work"
+      ],
+      "items": [
+        {
+          "name": "B-tree",
+          "values": [
+            "Update pages in place, with logging",
+            "Follow one path down",
+            "Vacuuming or space reuse"
+          ]
+        },
+        {
+          "name": "LSM tree",
+          "values": [
+            "Append to memory and log, flush sorted files",
+            "May check several files",
+            "Compaction"
+          ]
+        }
+      ],
+      "verdict": "LSM designs favor heavy writing; B-trees favor predictable reads; measure with your workload."
+    },
+    {
+      "title": "Compaction styles",
+      "dimensions": [
+        "Write amplification",
+        "Read and space amplification"
+      ],
+      "items": [
+        {
+          "name": "Leveled",
+          "values": [
+            "Higher",
+            "Lower"
+          ]
+        },
+        {
+          "name": "Tiered",
+          "values": [
+            "Lower",
+            "Higher"
+          ]
+        }
+      ],
+      "verdict": "No compaction style minimizes all three amplifications at once."
+    }
+  ],
+  "workedExamples": [
+    {
+      "title": "Measuring amplification",
+      "problem": "An application writes 10 GB. The device records 150 GB written, and the files occupy 120 GB for 100 GB of live data. Compute both amplifications.",
+      "solution": "$A_w = 150/10 = $ **15**. $A_s = 120/100 = $ **1.2**."
+    },
+    {
+      "title": "Tree depth",
+      "problem": "An index has 100 million entries and each internal page points to about 300 children. Roughly how many levels are needed?",
+      "solution": "$\\log_{300}(10^8) = 8 \\ln 10 / \\ln 300 \\approx 18.42 / 5.70 \\approx 3.2$, so about **4 levels** cover it, which explains why lookups touch few pages."
+    },
+    {
+      "title": "Reading from several files",
+      "problem": "A key may be in the memtable or any of 6 files. Each file's filter wrongly says possibly present 1% of the time. For a key that exists nowhere, how many files are read on average?",
+      "solution": "$6 \\times 0.01 = $ **0.06** files, instead of 6 without filters."
+    }
+  ],
+  "pitfalls": [
+    {
+      "title": "Saying LSM is faster in general",
+      "explanation": "It trades write cost for read and background cost.",
+      "interviewerSignal": "Trade-off reasoning."
+    },
+    {
+      "title": "Ignoring compaction capacity",
+      "explanation": "When it falls behind, reads slow and disk fills.",
+      "interviewerSignal": "Operational awareness."
+    },
+    {
+      "title": "Adding many indexes to a write-heavy table",
+      "explanation": "Every index must be updated.",
+      "interviewerSignal": "Write cost."
+    },
+    {
+      "title": "Expecting deletes to free space immediately",
+      "explanation": "Markers remain until compaction.",
+      "interviewerSignal": "How deletion works."
+    }
+  ],
+  "animations": [
+    {
+      "id": "lsm-compaction",
+      "title": "Flush and merge",
+      "teaches": "Writes accumulate in memory, become sorted files and are merged to remove obsolete entries.",
+      "controls": [
+        "Button: write a key",
+        "Button: delete a key",
+        "Choose compaction style"
+      ],
+      "frames": [
+        "Writes enter the memtable and the log.",
+        "A full memtable flushes to a sorted file.",
+        "Several files accumulate and a read checks them.",
+        "Compaction merges them and drops old versions."
+      ],
+      "takeaway": "Cheap writes are paid for later by compaction.",
+      "reducedMotion": "A table of files with their keys before and after compaction."
+    }
+  ],
+  "furtherReading": [
+    {
+      "title": "PostgreSQL: B-tree indexes",
+      "url": "https://www.postgresql.org/docs/current/btree.html",
+      "sourceId": "src.postgres-btree"
+    },
+    {
+      "title": "RocksDB overview",
+      "url": "https://github.com/facebook/rocksdb/wiki/RocksDB-Overview",
+      "sourceId": "src.rocksdb-overview"
+    },
+    {
+      "title": "RocksDB: compaction",
+      "url": "https://github.com/facebook/rocksdb/wiki/Compaction",
+      "sourceId": "src.rocksdb-compaction"
+    },
+    {
+      "title": "Cassandra: storage engine",
+      "url": "https://cassandra.apache.org/doc/latest/cassandra/architecture/storage-engine.html",
+      "sourceId": "src.cassandra-storage"
+    }
+  ],
+  "versionNotes": [
+    {
+      "tool": "PostgreSQL",
+      "version": "19 documentation",
+      "checkedAt": "2026-11-30",
+      "note": "B-tree index pages are arranged in levels with a metapage, and over 99 percent of pages are typically leaves"
+    },
+    {
+      "tool": "RocksDB",
+      "version": "wiki as of the check date",
+      "checkedAt": "2026-11-30",
+      "note": "Leveled compaction is the default style and universal (tiered) and FIFO styles are available"
+    }
+  ],
+  "needsReview": [
+    {
+      "claim": "Bloom filter false positive rates in a particular engine",
+      "reason": "The rate in the worked example is illustrative and configurable",
+      "raisedAt": "2026-11-30"
+    }
+  ],
+  "sources": [
+    "src.postgres-btree",
+    "src.rocksdb-overview",
+    "src.rocksdb-compaction",
+    "src.cassandra-storage",
+    "src.parquet-format"
+  ],
+  "lastReviewedAt": "2026-11-30"
+}

@@ -1,0 +1,346 @@
+[
+  {
+    "id": "de.wh.lakehouse-formats.q01",
+    "moduleId": "de.wh.lakehouse-formats",
+    "type": "single",
+    "stem": "What does a table format add to files in object storage?",
+    "options": [
+      {
+        "id": "a",
+        "text": "A faster network",
+        "isCorrect": false,
+        "explanation": "Not its role."
+      },
+      {
+        "id": "b",
+        "text": "Metadata defining table versions and atomic changes",
+        "isCorrect": true,
+        "explanation": "Files behave as a table."
+      },
+      {
+        "id": "c",
+        "text": "A new compression codec only",
+        "isCorrect": false,
+        "explanation": "Formats do more."
+      },
+      {
+        "id": "d",
+        "text": "A web dashboard",
+        "isCorrect": false,
+        "explanation": "Unrelated."
+      }
+    ],
+    "explanation": "Transactions over files.",
+    "difficulty": 1,
+    "tags": [
+      "format"
+    ],
+    "estimatedSeconds": 40,
+    "sourceRefs": [
+      "src.delta-log-blog",
+      "src.hudi-table-types",
+      "src.iceberg-spec"
+    ]
+  },
+  {
+    "id": "de.wh.lakehouse-formats.q02",
+    "moduleId": "de.wh.lakehouse-formats",
+    "type": "single",
+    "stem": "In Delta Lake, how are changes recorded?",
+    "options": [
+      {
+        "id": "a",
+        "text": "In the dashboard tool",
+        "isCorrect": false,
+        "explanation": "Unrelated."
+      },
+      {
+        "id": "b",
+        "text": "As ordered, numbered commit files in a log, with periodic checkpoints",
+        "isCorrect": true,
+        "explanation": "Readers replay them."
+      },
+      {
+        "id": "c",
+        "text": "By renaming every data file on each change",
+        "isCorrect": false,
+        "explanation": "Not the mechanism."
+      },
+      {
+        "id": "d",
+        "text": "Only in the memory of one server",
+        "isCorrect": false,
+        "explanation": "Would be lost."
+      }
+    ],
+    "explanation": "The transaction log.",
+    "difficulty": 2,
+    "tags": [
+      "log"
+    ],
+    "estimatedSeconds": 60,
+    "sourceRefs": [
+      "src.delta-log-blog",
+      "src.hudi-table-types",
+      "src.iceberg-spec"
+    ]
+  },
+  {
+    "id": "de.wh.lakehouse-formats.q03",
+    "moduleId": "de.wh.lakehouse-formats",
+    "type": "single",
+    "stem": "Under copy-on-write, an update to one row causes",
+    "options": [
+      {
+        "id": "a",
+        "text": "only a small note to be appended",
+        "isCorrect": false,
+        "explanation": "That is merge-on-read."
+      },
+      {
+        "id": "b",
+        "text": "no new data to be written",
+        "isCorrect": false,
+        "explanation": "Something must be written."
+      },
+      {
+        "id": "c",
+        "text": "every table in the lake to be rewritten",
+        "isCorrect": false,
+        "explanation": "Only affected files."
+      },
+      {
+        "id": "d",
+        "text": "the file containing it to be rewritten",
+        "isCorrect": true,
+        "explanation": "A new version of the file."
+      }
+    ],
+    "explanation": "Rewrite affected files.",
+    "difficulty": 2,
+    "tags": [
+      "cow"
+    ],
+    "estimatedSeconds": 60,
+    "sourceRefs": [
+      "src.delta-log-blog",
+      "src.hudi-table-types",
+      "src.iceberg-spec"
+    ]
+  },
+  {
+    "id": "de.wh.lakehouse-formats.q04",
+    "moduleId": "de.wh.lakehouse-formats",
+    "type": "single",
+    "stem": "Updates touch 40 files of 256 MB under copy-on-write. How much is rewritten?",
+    "options": [
+      {
+        "id": "a",
+        "text": "256 MB",
+        "isCorrect": false,
+        "explanation": "One file only."
+      },
+      {
+        "id": "b",
+        "text": "6.4 MB",
+        "isCorrect": false,
+        "explanation": "A quotient."
+      },
+      {
+        "id": "c",
+        "text": "10,240 MB",
+        "isCorrect": true,
+        "explanation": "40 × 256."
+      },
+      {
+        "id": "d",
+        "text": "296 MB",
+        "isCorrect": false,
+        "explanation": "A sum of unlike numbers."
+      }
+    ],
+    "explanation": "Files times size.",
+    "difficulty": 3,
+    "tags": [
+      "calculation"
+    ],
+    "estimatedSeconds": 75,
+    "sourceRefs": [
+      "src.delta-log-blog",
+      "src.hudi-table-types",
+      "src.iceberg-spec"
+    ]
+  },
+  {
+    "id": "de.wh.lakehouse-formats.q05",
+    "moduleId": "de.wh.lakehouse-formats",
+    "type": "single",
+    "stem": "Two writers commit at the same time under optimistic concurrency. What happens to the loser?",
+    "options": [
+      {
+        "id": "a",
+        "text": "It checks the winner's changes and retries if they do not conflict",
+        "isCorrect": true,
+        "explanation": "Otherwise it fails with an error."
+      },
+      {
+        "id": "b",
+        "text": "Its changes silently overwrite the winner",
+        "isCorrect": false,
+        "explanation": "Conflicts are detected."
+      },
+      {
+        "id": "c",
+        "text": "The whole table is locked forever",
+        "isCorrect": false,
+        "explanation": "No lasting lock."
+      },
+      {
+        "id": "d",
+        "text": "Both commits are discarded",
+        "isCorrect": false,
+        "explanation": "The winner stands."
+      }
+    ],
+    "explanation": "Validate, then retry or fail.",
+    "difficulty": 3,
+    "tags": [
+      "occ"
+    ],
+    "estimatedSeconds": 75,
+    "sourceRefs": [
+      "src.delta-log-blog",
+      "src.hudi-table-types",
+      "src.iceberg-spec"
+    ]
+  },
+  {
+    "id": "de.wh.lakehouse-formats.q06",
+    "moduleId": "de.wh.lakehouse-formats",
+    "type": "multi",
+    "stem": "Which statements about merge-on-read are correct?",
+    "options": [
+      {
+        "id": "a",
+        "text": "It makes old versions impossible",
+        "isCorrect": false,
+        "explanation": "Versions remain possible."
+      },
+      {
+        "id": "b",
+        "text": "It never needs maintenance",
+        "isCorrect": false,
+        "explanation": "Compaction is essential."
+      },
+      {
+        "id": "c",
+        "text": "Writes are cheaper because changes go to separate files",
+        "isCorrect": true,
+        "explanation": "Less rewriting."
+      },
+      {
+        "id": "d",
+        "text": "Reads may need to combine changes until compaction",
+        "isCorrect": true,
+        "explanation": "Extra read work."
+      }
+    ],
+    "explanation": "Pay at read time.",
+    "difficulty": 3,
+    "tags": [
+      "mor"
+    ],
+    "estimatedSeconds": 90,
+    "sourceRefs": [
+      "src.delta-log-blog",
+      "src.hudi-table-types",
+      "src.iceberg-spec"
+    ]
+  },
+  {
+    "id": "de.wh.lakehouse-formats.q07",
+    "moduleId": "de.wh.lakehouse-formats",
+    "type": "single",
+    "stem": "Time travel to last month fails after a cleanup job ran with a seven day retention. Why?",
+    "options": [
+      {
+        "id": "a",
+        "text": "Files needed by the old version were removed",
+        "isCorrect": true,
+        "explanation": "History depends on retained files."
+      },
+      {
+        "id": "b",
+        "text": "The catalog forbids dates",
+        "isCorrect": false,
+        "explanation": "Unrelated."
+      },
+      {
+        "id": "c",
+        "text": "Time travel only works on weekends",
+        "isCorrect": false,
+        "explanation": "No such rule."
+      },
+      {
+        "id": "d",
+        "text": "The table lost its columns",
+        "isCorrect": false,
+        "explanation": "Not implied."
+      }
+    ],
+    "explanation": "Retention limits history.",
+    "difficulty": 3,
+    "tags": [
+      "travel"
+    ],
+    "estimatedSeconds": 90,
+    "sourceRefs": [
+      "src.delta-log-blog",
+      "src.hudi-table-types",
+      "src.iceberg-spec"
+    ]
+  },
+  {
+    "id": "de.wh.lakehouse-formats.q08",
+    "moduleId": "de.wh.lakehouse-formats",
+    "type": "single",
+    "stem": "What problem of a plain directory of files do table formats most directly solve?",
+    "options": [
+      {
+        "id": "a",
+        "text": "Readers seeing partial or inconsistent results during writes and changes",
+        "isCorrect": true,
+        "explanation": "Atomic versions."
+      },
+      {
+        "id": "b",
+        "text": "The need to choose any schema",
+        "isCorrect": false,
+        "explanation": "A schema is still needed."
+      },
+      {
+        "id": "c",
+        "text": "All query tuning",
+        "isCorrect": false,
+        "explanation": "Layout and tuning still matter."
+      },
+      {
+        "id": "d",
+        "text": "The speed of light between regions",
+        "isCorrect": false,
+        "explanation": "Physics."
+      }
+    ],
+    "explanation": "Consistency on files.",
+    "difficulty": 4,
+    "tags": [
+      "why"
+    ],
+    "estimatedSeconds": 90,
+    "sourceRefs": [
+      "src.delta-log-blog",
+      "src.hudi-table-types",
+      "src.iceberg-spec"
+    ]
+  }
+]

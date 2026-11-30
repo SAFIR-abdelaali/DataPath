@@ -1,0 +1,141 @@
+---
+moduleId: de.wh.partitioning-clustering
+title: Partitioning and Clustering
+readingMinutes: 26
+updatedAt: "2026-11-30"
+---
+
+## Layout decides what gets read
+
+Two tables with identical contents can differ enormously in query cost because of how their rows are arranged. If rows for one day are gathered together,
+a query about that day touches little else. If they are scattered across every file, it touches everything. **Partitioning** and **clustering** are the two
+main ways to arrange data, and file size is the third thing to watch.
+
+## Partitioning
+
+A **partitioned** table is divided into segments by the value of a **partition key**, commonly a date. Each segment is stored separately and the system knows
+which values it holds. A query filtering on the key reads only matching segments, called **partition pruning**. Maintenance benefits too: loading, replacing,
+archiving or deleting a day can act on one segment.
+
+## Kinds of partitioning
+
+**Range** partitioning assigns contiguous ranges, such as months. PostgreSQL's range partitions include the lower bound and exclude the upper. **List**
+partitioning names explicit values, such as countries. **Hash** partitioning spreads rows by a hash, which balances size but supports pruning only for equality
+on the key. BigQuery partitions by a date or time column, by integer ranges or by the time data arrived, with daily partitions as the usual default.
+
+## Choosing the key
+
+Look at the queries. Which column appears in filters most often and removes most data? Check how evenly values are spread, how many partitions will exist now and
+in two years and how data are loaded and retired. A date usually wins for event data. A column with millions of values, such as a user identifier, does not.
+
+## Too many partitions
+
+Every partition adds metadata, files and planning work. The first worked example shows daily partitions of a gigabyte turning into hundreds of thousands of
+one-megabyte partitions when a customer dimension is added. Systems impose limits; BigQuery allows ten thousand partitions per table and advises preferring
+clustering when partitions would be small, on the order of less than about ten gigabytes, or very numerous. Treat any number as a starting point for your engine.
+
+## Skew across partitions
+
+Partitions may differ widely in size: a sale day holds ten times an ordinary one, or one country dominates. Queries and rebuilds on the large partition are slow.
+Consider a finer grain for the busy dimension, or clustering within the partition.
+
+## Pruning pitfalls
+
+Pruning requires the engine to relate your filter to the key. Applying a function to the column, comparing with a value of another type or filtering on a different
+column that merely correlates with the key may defeat it. Check the plan or profile for the number of partitions or bytes read. Some platforms can require a
+partition filter, preventing accidental full scans.
+
+## Constraints and uniqueness
+
+Partitioning affects other features. In PostgreSQL a unique or primary key on a partitioned table must include the partition columns, since each partition enforces
+uniqueness only within itself. Plan keys and partitioning together.
+
+## Clustering
+
+**Clustering** orders data by one or more columns so that similar values sit in the same blocks. Queries filtering on them skip blocks whose ranges cannot match.
+Unlike partitioning it suits columns with many values, and several columns can be used.
+
+BigQuery allows up to four clustering columns and keeps tables reclustered automatically in the background. **Column order matters**: filters benefit when they
+include the first column, and later columns help within it. The third worked example applies this. Its documentation notes that tables or partitions larger than
+about 64 megabytes are likely to benefit.
+
+## Micro-partitions
+
+Snowflake divides tables automatically into **micro-partitions** of 50 to 500 megabytes of uncompressed data, following the order of loading, and records each
+column's value range. Queries skip those that cannot match. Because data loaded over time naturally cluster by arrival date, many tables prune well on time without
+any action. For large tables whose useful order has decayed, clustering keys can be defined, and **clustering depth** measures how much micro-partitions overlap.
+
+## Clustering costs
+
+Keeping order requires rewriting data, which consumes compute and creates new files while old ones may be retained for history. Define clustering where queries are
+frequent and selective on those columns, and measure the pruning gained. A table rewritten constantly may never stay clustered.
+
+## Combining the two
+
+A common design partitions by day and clusters by customer within each day. Date filters prune partitions; customer filters skip blocks; neither requires millions of
+partitions.
+
+<Animation id="partition-pruning-files" />
+
+## The small files problem
+
+Data written in tiny pieces make every query open many files, read much metadata and schedule many small tasks, and compress poorly. Causes include frequent
+micro-batches, over-partitioning, many parallel writers each producing a file and repeated small updates.
+
+## Compaction
+
+**Compaction** rewrites small files into larger ones without changing contents. The second worked example reduces twenty thousand files to 157. Delta Lake's
+optimize command packs files in this way, and an automatic option targets 128 megabytes. Run compaction on partitions that have stopped receiving data, or at
+intervals that balance freshness with rewrite cost, and avoid compacting data while heavy updates modify them.
+
+## File size targets
+
+Larger files reduce overhead but lessen the precision of skipping and make updates rewrite more. Choose a target recommended for your engine, often in the range of
+hundreds of megabytes for large analytical tables, and smaller where updates are frequent. Control the number of writers per partition so that outputs approach the
+target at write time.
+
+## Retention
+
+Date partitions make retention cheap: dropping a partition removes its data at once, whereas deleting scattered rows rewrites files. Set partition expiry where
+policy allows, and remember that history features may keep removed data recoverable for a while, which matters for deletion obligations.
+
+## Changing a layout
+
+Repartitioning an existing table usually means writing a new one and switching consumers. Test the new layout with real queries on a sample, compare bytes read and
+run time, migrate during a quiet period and keep the old table until results are verified.
+
+## A layout decision, argued
+
+An events table receives two hundred gigabytes a day and is kept for a year. Most queries filter on a date range, many add a customer identifier and a few filter on event type. Partitioning by event date gives 365 partitions of about two hundred gigabytes: a sensible count, strong pruning and cheap retention, since an expired day is dropped whole. Clustering by customer identifier lets a customer query skip most blocks within the selected days. Event type could be a second clustering column; with few distinct values it narrows less, and it helps only after the first column, so order it according to which filter matters more.
+
+Alternatives can be rejected for stated reasons. Partitioning by customer would create an enormous number of partitions, very uneven in size. Partitioning by event type would not help date filters, which are the common case. Hourly partitions would multiply metadata without a query that needs hourly pruning.
+
+Then check loading. Events arrive continuously and some are late by a day or two. Frequent small writes into recent partitions create small files, so schedule compaction on partitions older than a few days and accept more files in the newest ones. Late data must be written to the partition of the event date, not the arrival date, or date filters will miss them, unless readers are told that the partition means arrival time.
+
+## Verifying after the change
+
+Run the representative queries before and after and record bytes scanned, partitions or blocks touched and time. Watch partition sizes and file counts over the following weeks, since a layout that suits the first month may drift as sources change. If a new frequent filter appears, revisit the clustering before considering a repartition, which is far more expensive. Document the decision with the numbers that justified it.
+
+## Interaction with updates
+
+Updates and deletes rewrite the files that contain affected rows. A layout that concentrates changing rows in recent partitions keeps rewrites small. A layout that scatters each day's updates across the whole table forces large rewrites and may undo clustering. When change data arrive continuously, consider this cost together with read patterns.
+
+## Habits that keep layouts healthy
+
+Review the largest tables each quarter. For each, list the filters in its most frequent queries, the number of partitions, their size range, the average file size and the share of data a typical query reads. A table whose typical query reads most of it deserves attention before any larger compute is purchased.
+
+## What an interviewer is listening for
+
+*"Partition by what?"* The filtered column with sensible cardinality and size, usually a date, with clustering for secondary filters and reasons for both.
+
+*"Why did partitioning make it slower?"* Too many tiny partitions or files, or queries that do not filter on the key.
+
+*"What is clustering?"* Physical co-location of similar values enabling block skipping, with order and maintenance considerations.
+
+## Summary
+
+- Partition on coarse, frequently filtered keys.
+- Avoid excessive partitions and watch skew.
+- Cluster for further selective filters, minding column order.
+- Compact small files and choose file size targets.
+- Verify pruning in plans.

@@ -1,0 +1,344 @@
+[
+  {
+    "id": "de.spark.distributed-basics.q01",
+    "moduleId": "de.spark.distributed-basics",
+    "type": "single",
+    "stem": "Data parallelism means",
+    "options": [
+      {
+        "id": "a",
+        "text": "running unrelated programs on one core",
+        "isCorrect": false,
+        "explanation": "Not parallel data work."
+      },
+      {
+        "id": "b",
+        "text": "storing two copies of every file",
+        "isCorrect": false,
+        "explanation": "That is replication."
+      },
+      {
+        "id": "c",
+        "text": "sorting data twice",
+        "isCorrect": false,
+        "explanation": "Unrelated."
+      },
+      {
+        "id": "d",
+        "text": "applying the same operation to different pieces of data at once",
+        "isCorrect": true,
+        "explanation": "Pieces are processed independently."
+      }
+    ],
+    "explanation": "Same work, many pieces.",
+    "difficulty": 1,
+    "tags": [
+      "parallel"
+    ],
+    "estimatedSeconds": 40,
+    "sourceRefs": [
+      "src.mapreduce-paper",
+      "src.hadoop-mapreduce"
+    ]
+  },
+  {
+    "id": "de.spark.distributed-basics.q02",
+    "moduleId": "de.spark.distributed-basics",
+    "type": "single",
+    "stem": "Why is the shuffle usually expensive?",
+    "options": [
+      {
+        "id": "a",
+        "text": "It requires manual approval",
+        "isCorrect": false,
+        "explanation": "No."
+      },
+      {
+        "id": "b",
+        "text": "It runs only on the driver",
+        "isCorrect": false,
+        "explanation": "It involves workers."
+      },
+      {
+        "id": "c",
+        "text": "It deletes the input",
+        "isCorrect": false,
+        "explanation": "It does not."
+      },
+      {
+        "id": "d",
+        "text": "Records move across the network and are written and read on disk",
+        "isCorrect": true,
+        "explanation": "Regrouping costs input and output."
+      }
+    ],
+    "explanation": "Movement costs.",
+    "difficulty": 2,
+    "tags": [
+      "shuffle"
+    ],
+    "estimatedSeconds": 60,
+    "sourceRefs": [
+      "src.mapreduce-paper",
+      "src.hadoop-mapreduce"
+    ]
+  },
+  {
+    "id": "de.spark.distributed-basics.q03",
+    "moduleId": "de.spark.distributed-basics",
+    "type": "ordering",
+    "stem": "Order the phases of a MapReduce job.",
+    "options": [
+      {
+        "id": "a",
+        "text": "Reduce each group",
+        "isCorrect": true,
+        "explanation": "Values are combined."
+      },
+      {
+        "id": "b",
+        "text": "Map input splits",
+        "isCorrect": true,
+        "explanation": "Records are transformed."
+      },
+      {
+        "id": "c",
+        "text": "Shuffle by key",
+        "isCorrect": true,
+        "explanation": "Equal keys meet."
+      },
+      {
+        "id": "d",
+        "text": "Write the output",
+        "isCorrect": true,
+        "explanation": "Results are stored."
+      }
+    ],
+    "correctOrder": [
+      "b",
+      "c",
+      "a",
+      "d"
+    ],
+    "explanation": "Map, shuffle, reduce, write.",
+    "difficulty": 2,
+    "tags": [
+      "steps"
+    ],
+    "estimatedSeconds": 60,
+    "sourceRefs": [
+      "src.mapreduce-paper",
+      "src.hadoop-mapreduce"
+    ]
+  },
+  {
+    "id": "de.spark.distributed-basics.q04",
+    "moduleId": "de.spark.distributed-basics",
+    "type": "single",
+    "stem": "50 map tasks each see 2,000 distinct keys among many records. With a combiner, at most how many records are shuffled?",
+    "options": [
+      {
+        "id": "a",
+        "text": "50",
+        "isCorrect": false,
+        "explanation": "Counts tasks."
+      },
+      {
+        "id": "b",
+        "text": "2,000",
+        "isCorrect": false,
+        "explanation": "Each map task sends its own."
+      },
+      {
+        "id": "c",
+        "text": "100,000",
+        "isCorrect": true,
+        "explanation": "50 × 2,000."
+      },
+      {
+        "id": "d",
+        "text": "4,000,000",
+        "isCorrect": false,
+        "explanation": "A product of the wrong quantities."
+      }
+    ],
+    "explanation": "Tasks times keys.",
+    "difficulty": 3,
+    "tags": [
+      "calculation"
+    ],
+    "estimatedSeconds": 75,
+    "sourceRefs": [
+      "src.mapreduce-paper",
+      "src.hadoop-mapreduce"
+    ]
+  },
+  {
+    "id": "de.spark.distributed-basics.q05",
+    "moduleId": "de.spark.distributed-basics",
+    "type": "single",
+    "stem": "In the original MapReduce design, why are completed map tasks re-run when their worker fails?",
+    "options": [
+      {
+        "id": "a",
+        "text": "Their output sat on that worker's local disk",
+        "isCorrect": true,
+        "explanation": "It is no longer reachable."
+      },
+      {
+        "id": "b",
+        "text": "The reducers changed the input",
+        "isCorrect": false,
+        "explanation": "Input is unchanged."
+      },
+      {
+        "id": "c",
+        "text": "The master forgot the job",
+        "isCorrect": false,
+        "explanation": "It tracks state."
+      },
+      {
+        "id": "d",
+        "text": "Completed tasks are always run twice",
+        "isCorrect": false,
+        "explanation": "Not so."
+      }
+    ],
+    "explanation": "Local output is lost.",
+    "difficulty": 3,
+    "tags": [
+      "failure"
+    ],
+    "estimatedSeconds": 75,
+    "sourceRefs": [
+      "src.mapreduce-paper",
+      "src.hadoop-mapreduce"
+    ]
+  },
+  {
+    "id": "de.spark.distributed-basics.q06",
+    "moduleId": "de.spark.distributed-basics",
+    "type": "single",
+    "stem": "What do backup tasks address?",
+    "options": [
+      {
+        "id": "a",
+        "text": "Slow remaining tasks near the end of a job",
+        "isCorrect": true,
+        "explanation": "The first copy to finish counts."
+      },
+      {
+        "id": "b",
+        "text": "A full disk on the master",
+        "isCorrect": false,
+        "explanation": "Duplicating worker tasks does not free that disk."
+      },
+      {
+        "id": "c",
+        "text": "Wrong results from correct code",
+        "isCorrect": false,
+        "explanation": "Duplicates compute the same."
+      },
+      {
+        "id": "d",
+        "text": "Schema changes",
+        "isCorrect": false,
+        "explanation": "Running a task twice reads the same schema."
+      }
+    ],
+    "explanation": "Counter stragglers.",
+    "difficulty": 2,
+    "tags": [
+      "straggler"
+    ],
+    "estimatedSeconds": 60,
+    "sourceRefs": [
+      "src.mapreduce-paper",
+      "src.hadoop-mapreduce"
+    ]
+  },
+  {
+    "id": "de.spark.distributed-basics.q07",
+    "moduleId": "de.spark.distributed-basics",
+    "type": "multi",
+    "stem": "Which properties make tasks safe to retry or duplicate?",
+    "options": [
+      {
+        "id": "a",
+        "text": "The same input gives the same output",
+        "isCorrect": true,
+        "explanation": "Either copy is acceptable."
+      },
+      {
+        "id": "b",
+        "text": "Each run appends to a shared file without checks",
+        "isCorrect": false,
+        "explanation": "Duplicates appear."
+      },
+      {
+        "id": "c",
+        "text": "Each run sends an email",
+        "isCorrect": false,
+        "explanation": "A repeated side effect."
+      },
+      {
+        "id": "d",
+        "text": "Output is produced atomically",
+        "isCorrect": true,
+        "explanation": "Partial results are not visible."
+      }
+    ],
+    "explanation": "Idempotent and deterministic.",
+    "difficulty": 3,
+    "tags": [
+      "safe"
+    ],
+    "estimatedSeconds": 90,
+    "sourceRefs": [
+      "src.mapreduce-paper",
+      "src.hadoop-mapreduce"
+    ]
+  },
+  {
+    "id": "de.spark.distributed-basics.q08",
+    "moduleId": "de.spark.distributed-basics",
+    "type": "single",
+    "stem": "A job on 5 GB of data takes longer on a 20-node cluster than on one machine. What is the likely reason?",
+    "options": [
+      {
+        "id": "a",
+        "text": "More machines always slow computation",
+        "isCorrect": false,
+        "explanation": "Large jobs benefit."
+      },
+      {
+        "id": "b",
+        "text": "Coordination and data movement outweigh the small amount of work",
+        "isCorrect": true,
+        "explanation": "Distribution has overhead."
+      },
+      {
+        "id": "c",
+        "text": "Clusters cannot read 5 GB",
+        "isCorrect": false,
+        "explanation": "They can."
+      },
+      {
+        "id": "d",
+        "text": "The data are too structured",
+        "isCorrect": false,
+        "explanation": "Structure helps."
+      }
+    ],
+    "explanation": "Distribute when needed.",
+    "difficulty": 4,
+    "tags": [
+      "judgment"
+    ],
+    "estimatedSeconds": 90,
+    "sourceRefs": [
+      "src.mapreduce-paper",
+      "src.hadoop-mapreduce"
+    ]
+  }
+]

@@ -1,0 +1,267 @@
+{
+  "moduleId": "de.spark.distributed-basics",
+  "status": "drafted",
+  "definitions": [
+    {
+      "term": "Data parallelism",
+      "definition": "Applying the same operation to different parts of a data set at the same time.",
+      "plain": "Same work, many pieces.",
+      "related": [
+        "partition"
+      ]
+    },
+    {
+      "term": "Partition",
+      "definition": "One chunk of a distributed data set, processed by one task.",
+      "plain": "A slice of the data.",
+      "related": [
+        "task"
+      ]
+    },
+    {
+      "term": "Map",
+      "definition": "A step that transforms each input record independently, emitting key and value pairs.",
+      "plain": "Work on each record.",
+      "related": [
+        "reduce"
+      ]
+    },
+    {
+      "term": "Shuffle",
+      "definition": "Moving records between machines so that those with the same key arrive together.",
+      "plain": "Regroup across the network.",
+      "related": [
+        "reduce"
+      ]
+    },
+    {
+      "term": "Reduce",
+      "definition": "A step that combines all values sharing a key.",
+      "plain": "Summarize each group.",
+      "related": [
+        "combiner"
+      ]
+    },
+    {
+      "term": "Combiner",
+      "definition": "A partial reduction applied to map output on the same machine before the shuffle.",
+      "plain": "Pre-add before sending.",
+      "related": [
+        "shuffle"
+      ]
+    },
+    {
+      "term": "Straggler",
+      "definition": "A machine or task that takes unusually long to finish one of the last pieces of work.",
+      "plain": "The slow one everyone waits for.",
+      "related": [
+        "speculative execution"
+      ]
+    },
+    {
+      "term": "Backup task",
+      "definition": "A duplicate run of a task still in progress near the end of a job; whichever finishes first counts.",
+      "plain": "Start a second runner.",
+      "related": [
+        "straggler"
+      ]
+    },
+    {
+      "term": "Data locality",
+      "definition": "Scheduling computation near where its input is stored.",
+      "plain": "Move the work to the data.",
+      "related": [
+        "network"
+      ]
+    }
+  ],
+  "formulas": [
+    {
+      "name": "Speed-up bound",
+      "latex": "S(p) = \\frac{1}{s + (1 - s)/p}",
+      "symbols": [
+        {
+          "symbol": "s",
+          "meaning": "serial fraction"
+        },
+        {
+          "symbol": "p",
+          "meaning": "parallel workers"
+        }
+      ],
+      "intuition": "Serial work limits what more machines can give."
+    },
+    {
+      "name": "Records shuffled with a combiner",
+      "latex": "R = \\sum_{m = 1}^{M} k_m",
+      "symbols": [
+        {
+          "symbol": "M",
+          "meaning": "number of map tasks"
+        },
+        {
+          "symbol": "k_m",
+          "meaning": "distinct keys in map task m"
+        }
+      ],
+      "intuition": "Pre-aggregation sends at most one record per key per map task."
+    },
+    {
+      "name": "Probability that some task fails",
+      "latex": "P = 1 - (1 - q)^{n}",
+      "symbols": [
+        {
+          "symbol": "q",
+          "meaning": "chance one task fails, independently"
+        },
+        {
+          "symbol": "n",
+          "meaning": "number of tasks"
+        }
+      ],
+      "intuition": "With many tasks, failure becomes almost certain, so recovery must be automatic."
+    }
+  ],
+  "comparisons": [
+    {
+      "title": "One large machine or many small ones",
+      "dimensions": [
+        "Strength",
+        "Limit"
+      ],
+      "items": [
+        {
+          "name": "Scale up",
+          "values": [
+            "Simple, no network between parts",
+            "A ceiling on size and a single point of failure"
+          ]
+        },
+        {
+          "name": "Scale out",
+          "values": [
+            "Grows by adding machines",
+            "Coordination, data movement and partial failure"
+          ]
+        }
+      ],
+      "verdict": "Stay on one machine while it comfortably fits; distribute when size, time or resilience require it."
+    },
+    {
+      "title": "Map and reduce",
+      "dimensions": [
+        "Needs other records",
+        "Moves data"
+      ],
+      "items": [
+        {
+          "name": "Map",
+          "values": [
+            "No",
+            "No"
+          ]
+        },
+        {
+          "name": "Reduce",
+          "values": [
+            "All records of a key",
+            "Requires a shuffle"
+          ]
+        }
+      ],
+      "verdict": "Do as much as possible before the shuffle."
+    }
+  ],
+  "workedExamples": [
+    {
+      "title": "Word counts with a combiner",
+      "problem": "100 map tasks each read 1,000,000 words with 5,000 distinct words each. How many records are shuffled without and with a combiner?",
+      "solution": "Without: $100 \\times 1{,}000{,}000 = $ **100,000,000**. With: at most $100 \\times 5{,}000 = $ **500,000**, 200 times fewer."
+    },
+    {
+      "title": "Failure at scale",
+      "problem": "A task fails with probability 0.001. For a job of 2,000 tasks, what is the chance of at least one failure?",
+      "solution": "$1 - 0.999^{2000} \\approx 1 - 0.135 = $ **0.865**. A job that restarted from the beginning on any failure would rarely finish."
+    },
+    {
+      "title": "A straggler",
+      "problem": "99 tasks take 2 minutes and one takes 20 on a slow disk. How long is the stage, and what if a backup copy started at minute 3 takes 2 minutes?",
+      "solution": "Without a backup, **20 minutes**. With it, the copy finishes at **minute 5** and the stage ends then, for the price of one extra task."
+    }
+  ],
+  "pitfalls": [
+    {
+      "title": "Expecting linear speed-up",
+      "explanation": "Serial steps, shuffles and skew limit it.",
+      "interviewerSignal": "Realism."
+    },
+    {
+      "title": "Shuffling raw records that could be combined first",
+      "explanation": "Network and disk are wasted.",
+      "interviewerSignal": "Efficiency."
+    },
+    {
+      "title": "Tasks with side effects",
+      "explanation": "Retries and backups repeat them.",
+      "interviewerSignal": "Idempotent tasks."
+    },
+    {
+      "title": "Distributing small data",
+      "explanation": "Coordination costs more than the work.",
+      "interviewerSignal": "Right sizing."
+    }
+  ],
+  "animations": [
+    {
+      "id": "map-shuffle-reduce",
+      "title": "Count words across machines",
+      "teaches": "Map works locally, the shuffle regroups by key and reduce combines.",
+      "controls": [
+        "Slider: map tasks",
+        "Toggle: combiner",
+        "Button: fail a worker"
+      ],
+      "frames": [
+        "Input is split among map tasks.",
+        "Each emits key and value pairs.",
+        "Pairs move to reducers by key.",
+        "Reducers add them, and a failed task is run again elsewhere."
+      ],
+      "takeaway": "The shuffle is the expensive step, and tasks must be safe to repeat.",
+      "reducedMotion": "A table of records at each step with and without a combiner."
+    }
+  ],
+  "furtherReading": [
+    {
+      "title": "Dean and Ghemawat: the MapReduce paper",
+      "url": "https://research.google/pubs/mapreduce-simplified-data-processing-on-large-clusters/",
+      "sourceId": "src.mapreduce-paper"
+    },
+    {
+      "title": "Apache Hadoop: MapReduce tutorial",
+      "url": "https://hadoop.apache.org/docs/stable/hadoop-mapreduce-client/hadoop-mapreduce-client-core/MapReduceTutorial.html",
+      "sourceId": "src.hadoop-mapreduce"
+    },
+    {
+      "title": "Apache Spark: cluster overview",
+      "url": "https://spark.apache.org/docs/latest/cluster-overview.html",
+      "sourceId": "src.spark-cluster"
+    }
+  ],
+  "versionNotes": [
+    {
+      "tool": "Apache Hadoop",
+      "version": "3.3.5 documentation",
+      "checkedAt": "2026-11-30",
+      "note": "Failed tasks are re-executed and speculative execution can be enabled for map and reduce tasks"
+    }
+  ],
+  "needsReview": [],
+  "sources": [
+    "src.mapreduce-paper",
+    "src.hadoop-mapreduce",
+    "src.spark-rdd",
+    "src.spark-cluster"
+  ],
+  "lastReviewedAt": "2026-11-30"
+}

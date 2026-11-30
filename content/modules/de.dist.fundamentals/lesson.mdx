@@ -1,0 +1,150 @@
+---
+moduleId: de.dist.fundamentals
+title: Distributed Systems Fundamentals
+readingMinutes: 32
+updatedAt: "2026-11-30"
+---
+
+## Why spread data across machines
+
+One computer is simpler than many. A single database server has one clock, one copy of the data and failures that are total and obvious.
+Systems are distributed anyway, for three reasons. The data or traffic may exceed what one machine can hold or serve. The service must
+survive the loss of a machine, a rack or a building. Users may be far apart and want answers from somewhere near. Each reason brings a
+technique, and each technique brings new ways to fail: messages are delayed, machines stop without saying so and two parts of the system
+may hold different opinions about the same record.
+
+Distribute when a requirement forces it, and know which requirement it is.
+
+## Two basic tools
+
+**Replication** keeps copies of the same data on several machines. **Partitioning**, also called sharding, divides data so that different
+machines hold different parts. Replication serves survival and read capacity. Partitioning serves size and write capacity. Large systems
+use both: the data are cut into partitions, and every partition is copied several times.
+
+<Animation id="replication-partition" />
+
+## Single-leader replication
+
+In **single-leader** replication, also called primary and replica, one node accepts all writes, records them in order and sends that record
+to the others, which apply it. Reads may go to replicas. The design is easy to reason about, since one place decides the order of changes.
+Its difficulties are two. Replicas can lag, so a read may return old data. And if the leader fails, another must be promoted, which means
+detecting the failure correctly and making sure the old leader does not continue to accept writes.
+
+## Synchronous and asynchronous
+
+With **asynchronous** replication the leader confirms a write before replicas have it. Writes are fast and unaffected by a slow replica, but
+a leader that dies takes unsent changes with it. With **synchronous** replication the commit waits for a replica. PostgreSQL's streaming
+replication is asynchronous by default; when synchronous standbys are configured, a commit waits until the standby has written the change to
+disk, with settings that wait for less or for more, and the choice of waiting for particular standbys or any number of them. Waiting for
+every replica would let one slow machine stall all writes, which is why configurations usually require only some.
+
+## Multi-leader and leaderless
+
+**Multi-leader** replication lets several nodes accept writes, useful across distant data centers or for devices that work offline. Two
+leaders can change the same item concurrently, so the system needs **conflict resolution**: keep the latest by timestamp, merge values by an
+application rule or surface the conflict. Each option can surprise users. **Leaderless** designs send each write to several replicas and
+count acknowledgments, using quorums, which the next module examines. Apache Cassandra, for instance, sends writes to all replicas of a key
+and lets the chosen consistency level decide how many responses to await.
+
+## Lag and what users see
+
+Replica lag produces recognizable anomalies. A user saves a change and, reading from a lagging replica, does not see it. Two refreshes hit
+different replicas and time appears to run backwards. A reply appears before the question it answers. Remedies include reading one's own
+recent writes from the leader, keeping a user on one replica and tracking how far each replica has applied the log.
+
+## Range partitioning
+
+**Range** partitioning assigns contiguous key ranges to partitions, as an encyclopedia assigns letters to volumes. Scanning a range is
+efficient, since neighbouring keys sit together. The danger is a **hot spot**. Bigtable and Spanner documentation both warn against keys that
+increase steadily, such as timestamps or sequence numbers at the start of the key: every new write lands in the same range and one server does
+the work. The third worked example shows one partition taking all 20,000 writes a second.
+
+Remedies reorder or scatter the key: put a user or device identifier first, use random identifiers or reversed sequences, or add a hashed
+shard prefix. Each trades away some ease of range reading.
+
+## Hash partitioning
+
+**Hash** partitioning applies a hash function to the key and assigns by the result. Distinct keys spread evenly, but neighbouring keys scatter,
+so a range query must ask many partitions. Hashing cannot split a **single** very popular key: all requests for it still reach one place.
+Such keys need separate handling, for example splitting their writes across several sub-keys and combining on read.
+
+## Adding machines
+
+How keys map to machines matters when the number of machines changes. With "hash modulo number of nodes", going from four to five moves 80% of
+keys, as the first worked example computes, flooding the network.
+
+**Consistent hashing** places both keys and nodes on a ring of hash values; a key belongs to the next node clockwise. A new node takes over only
+the arc before its position, so only a limited share moves. Giving each machine many positions, **virtual nodes**, evens out the load and lets
+larger machines take more. Cassandra uses this scheme, walking the ring to find enough distinct nodes for the replicas.
+
+<Animation id="hash-ring" />
+
+## Failures are partial
+
+In a distributed system part can fail while the rest continues. A request without a reply might mean the request was lost, the other node
+crashed, it is slow or only the reply was lost. The sender cannot tell these apart. Timeouts guess. Retries therefore need operations that are
+safe to repeat. A node believed dead may still be running and acting, so protections such as requiring a majority, or refusing instructions from
+an outdated leader, are essential.
+
+## CAP, precisely
+
+The **CAP theorem** concerns three properties. **Consistency** means every read returns the most recent write or an error. **Availability**
+means every request to a node that has not failed receives a response, not necessarily the latest data. **Partition tolerance** means the system
+keeps operating although messages between nodes are lost or delayed.
+
+When a partition happens, a system must choose: refuse or delay some requests to stay consistent, or answer everywhere and risk disagreement.
+When there is no partition, both properties can hold. The common phrase "pick two of three" misleads, as the theorem's originator later noted,
+because the choice arises only during partitions, and networks do partition. Note too that this consistency differs from the consistency in
+database transactions.
+
+## PACELC
+
+**PACELC** extends the idea: if there is a **P**artition, choose **A**vailability or **C**onsistency; **E**lse, choose **L**atency or
+**C**onsistency. It names the trade that matters on an ordinary day. Confirming a write on distant replicas costs time; answering immediately
+risks stale reads. Many systems let you configure this per operation, so a single label for a product is a simplification.
+
+## Replication is not backup
+
+Replicas copy mistakes faithfully. A wrong delete or a corrupting bug reaches every copy in moments. Recovery needs separate backups or
+retained history, tested by restoring them.
+
+## Designing a partitioned, replicated store
+
+State the access patterns first. Choose a partition key that spreads load and keeps data read together in one place. Choose a replication factor
+and placement across failure zones. Decide which operations need the latest data and which tolerate delay. Plan for adding nodes, for a hot key
+and for a failed leader. Monitor per-partition load and replica lag, not only averages.
+
+## A design walk-through
+
+Suppose a service stores the activity history of ten million devices, receives a steady stream of readings and is asked mostly for one device's recent values. Start from that question. The partition key should be the device identifier, so that one request reaches one place. Within a partition, order readings by time, so that recent values are a short range read. Hashing the device identifier spreads devices evenly. A timestamp as the leading key would do the opposite, sending every new reading to one range.
+
+Now test the choice. One factory gateway reports as a single device and produces a thousand times more readings than the others: it is a hot key that hashing cannot divide. Split its key by hour or by a small suffix, and teach the reading side to combine the parts. A new requirement asks for all readings in the last minute across all devices. The design must now consult every partition, so either accept that cost or maintain a second view keyed by time buckets spread across shards.
+
+Next choose replication. Three copies in three failure zones survive the loss of one zone. Decide how many must confirm a write: one is fast and risks loss, a majority tolerates a failed copy while keeping newer data reachable. State what a reader sees during a network split, which is the CAP choice made concrete for this product. Old readings may be fine for a chart and unacceptable for a safety alarm.
+
+Finally plan growth. Fix a generous number of logical partitions at the start, several per machine, so that adding machines moves whole partitions instead of rehashing individual keys. Throttle the movement so that live traffic keeps its latency, and watch the load per partition as you go.
+
+## Words worth using carefully
+
+"Consistent" has several meanings: the CAP property, the transaction property about rules being preserved and loose talk about replicas agreeing. "Available" differs between the theorem, which asks every working node to answer, and an operations target such as a percentage of successful requests. "Partition" means a slice of data in one sentence and a network failure in the next. Saying which you mean prevents long arguments in which both sides are right about different things, and interviewers notice it quickly.
+
+## Measuring the system you built
+
+Track request latency at high percentiles, errors, load and size per partition, replication lag in time and in bytes, and the duration of failovers. Rehearse the loss of a node and of a link between zones on purpose, and record what clients observed. A guarantee that has never been tested is a hope, and configuration drift quietly changes guarantees over the life of a system.
+
+## What an interviewer is listening for
+
+*"What does CAP actually say?"* During a network partition a system cannot offer both linearizable-style consistency and availability to every
+node; without one, no such forced choice, and latency trades remain.
+
+*"Hot partitions."* Identify the key pattern, measure per-partition load, change the key or split the hot key and state the read cost.
+
+*"How do you add a node?"* Consistent hashing or pre-split partitions, limited movement and throttled transfer.
+
+## Summary
+
+- Replication adds copies; partitioning divides data.
+- Leader designs simplify ordering; asynchronous copies can lag and lose.
+- Range keys scan well and risk hot spots; hashing spreads load.
+- Consistent hashing limits data movement.
+- CAP applies during partitions; PACELC adds the latency trade at other times.

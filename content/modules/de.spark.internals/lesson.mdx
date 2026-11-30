@@ -1,0 +1,142 @@
+---
+moduleId: de.spark.internals
+title: Spark Internals
+readingMinutes: 28
+updatedAt: "2026-11-30"
+---
+
+## Why look inside
+
+You can use Spark for years knowing only its interface. Internal knowledge pays off when a query behaves unexpectedly: a filter that is not pushed down, a join strategy you did not
+expect, a custom function that makes everything slow or executors that cannot be removed. This lesson follows a query from text to running code, using the designs published by
+Spark's developers.
+
+## Declarative input
+
+A DataFrame operation or SQL statement describes a result. Because the description is structured, not opaque code, Spark can analyze and rearrange it before running anything. That is
+the foundation of its optimizations, and the reason built-in operations outperform hand-written row functions.
+
+## Catalyst's trees and rules
+
+The **Catalyst** optimizer represents a query as an immutable tree of nodes and transforms it with **rules**, functions that match a pattern and return a new tree. Rules are grouped
+in batches and applied repeatedly until the tree stops changing. The approach makes it practical to add optimizations independently.
+
+## Analysis
+
+The parsed tree refers to names that may or may not exist. **Analysis** looks them up in the catalogue, resolves columns and types and reports errors such as an unknown column.
+The output is a resolved logical plan.
+
+## Logical optimization
+
+Rules then improve the plan without changing its meaning: **constant folding** computes fixed expressions, **predicate pushdown** moves filters toward the sources, **projection pruning**
+drops unused columns, and others simplify boolean logic and handle nulls. The first worked example shows a filter and column list moving below a join.
+
+Pushdown to a source depends on the source: a columnar file reader can apply many filters, a plain text file cannot.
+
+## Physical planning
+
+The logical plan is turned into one or more **physical plans** with concrete operators. Where cost matters, the planner chooses, most visibly by deciding to broadcast a small relation in
+a join instead of shuffling both. Its decisions rest on size estimates, which may be wrong for filtered or poorly described data; adaptive execution corrects some of this during
+the run.
+
+## Code generation
+
+Finally Spark generates and compiles code for parts of the plan.
+
+<Animation id="catalyst-phases" />
+
+## The old way of executing
+
+The classic **iterator model** gives each operator a function that returns the next row, pulling from the operator below. It is clean and general. For billions of rows it spends much time
+on function calls, type handling and moving values through memory instead of computing.
+
+## Whole-stage code generation
+
+**Whole-stage code generation**, introduced with Spark 2.0 as part of the effort called Tungsten, fuses the operators of a stage into one function resembling hand-written loops. Values
+stay in processor registers and calls disappear. In explain output an asterisk marks operators running this way, as the third worked example reads.
+
+Spark's developers reported, for single-threaded microbenchmarks on a laptop in 2016, filtering dropping from 15 to 1.1 nanoseconds per row and hash joins from 115 to 4, while a sort-merge
+join barely changed. The numbers show potential, not what a whole query gains.
+
+## What those numbers mean
+
+The second worked example applies Amdahl's law: if filtering was 30% of a query, a more than thirteenfold faster filter speeds the query about 1.4 times. Input reading, shuffles and
+unimproved operators limit the benefit. Quote benchmarks with their conditions.
+
+## Vectorized processing
+
+Some work cannot be fused into the generated loop, such as decoding columnar files or calling external libraries. There Spark processes **batches** of values. The same article reported
+vectorized decoding of Parquet integers about nine times faster than before. Generated code and batching complement each other.
+
+## Where stages end
+
+Exchange operators, which redistribute data, are not fused. They end one stage and begin the next. Counting exchanges in a plan therefore tells you how many shuffle boundaries the query
+has.
+
+## Custom functions
+
+A user-defined function is opaque to the optimizer: it cannot push filters through it or know what it reads. It may also force conversion of rows between representations or between
+processes. Prefer built-in expressions; where custom logic is necessary, filter and select before applying it, and use vectorized variants where offered.
+
+## Shuffle internals
+
+During a shuffle, map tasks write output organized by destination to local disk, and reduce tasks fetch it. Because the files belong to the machine that produced them, losing an executor can
+lose them and force recomputation. An **external shuffle service** running alongside executors can serve those files after an executor is gone, which allows dynamic allocation to release idle
+executors. Alternatives track which executors hold needed shuffle data or move it on decommissioning; the external service is not available on Kubernetes.
+
+## Reading plans
+
+Ask for an extended explanation to see the parsed, analyzed, optimized and physical plans. Check that filters appear at the scan, that only needed columns are read, which join strategy was
+chosen, where exchanges occur and which operators are fused. With adaptive execution, the final plan shown after running can differ from the initial one.
+
+## When the optimizer errs
+
+Provide statistics where the platform supports them, restructure a query so that selective filters apply early, use a hint for a known join choice and report reproducible cases. Avoid turning
+off optimization features broadly, which usually costs more than the problem it hides.
+
+## Versions matter
+
+Optimizer rules, code generation limits and defaults change between releases. The published descriptions used here date from 2015 and 2016 and give the design; confirm current behaviour in the
+documentation and plans of the version you run, particularly when upgrading.
+
+## Tracing one query
+
+Consider a query that reads a year of orders stored in Parquet, keeps March, joins a table of two hundred stores, filters stores in one country and totals amounts per store. The parsed tree mentions names only. Analysis finds the tables and column types. Logical optimization pushes the March condition to the orders scan and the country condition to the stores scan, and removes every column that no later step uses. The stores side is now tiny, so physical planning chooses to broadcast it, which avoids shuffling the orders. A partial aggregation runs in the same stage as the scan and join, then an exchange repartitions by store, and a final aggregation produces the result. Operators inside each stage are fused into generated code.
+
+Now spoil it. Replace the month condition with a custom function that extracts the month. The optimizer cannot translate it into a filter on the stored values, so the whole year is read and the function runs on every row. Replace the broadcast with stale statistics claiming the stores table is huge, and both sides are shuffled until runtime information corrects the choice, if it can. Reading the physical plan reveals both mistakes within a minute.
+
+## What to take into practice
+
+Express logic with built-in operations, keep filters in forms that sources can apply, supply statistics where possible and look at plans after changes and upgrades. Internals are useful to the extent that they turn a surprise into a specific, checkable explanation.
+
+## Limits of generated code
+
+Very wide tables or deeply nested expressions can produce functions too large to compile efficiently, in which case the engine may fall back to slower paths. If one stage with hundreds of columns is oddly slow, selecting fewer columns earlier or splitting the computation is worth trying, measured against the earlier plan.
+
+## Initial and final plans
+
+With adaptive execution, the plan printed before running is a proposal. As stages complete, partition counts shrink, join strategies may change and skewed partitions may be split. The plan shown after execution, in the interface or a fresh explanation of the finished query, records what actually happened. Compare the two when behaviour surprises you. A large difference usually means that estimates were poor, which points toward collecting statistics, simplifying conditions or restructuring the query so that sizes are knowable earlier. It also means a performance test on a small sample may exercise a different plan from production, because the thresholds that trigger these changes depend on real sizes.
+
+## Optimization has a cost too
+
+Planning and compiling take time. For long queries it is negligible; for thousands of tiny queries it can dominate. Combining many small operations into fewer larger ones reduces this overhead, as does avoiding programs that extend one plan in a long loop, which makes each later analysis step slower than the one before.
+
+## A habit worth keeping
+
+Save the physical plan of important jobs alongside their run records, so that a change after an upgrade can be seen and explained.
+
+## What an interviewer is listening for
+
+*"How does Spark optimize a query?"* Analysis, logical rules, physical planning with join choice, code generation and adaptive adjustments.
+
+*"What is whole-stage code generation?"* Fusing operators to remove per-row calls, with exchanges as boundaries.
+
+*"Why avoid custom functions?"* They block optimization and add conversion cost.
+
+## Summary
+
+- Catalyst transforms query trees through four phases.
+- Rules push filters and prune columns; planning chooses strategies.
+- Generated code and batching reduce per-row overhead.
+- Microbenchmark gains shrink in whole queries.
+- Shuffle files influence recovery and allocation.

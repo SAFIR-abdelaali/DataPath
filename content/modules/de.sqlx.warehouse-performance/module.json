@@ -1,0 +1,291 @@
+{
+  "moduleId": "de.sqlx.warehouse-performance",
+  "status": "drafted",
+  "definitions": [
+    {
+      "term": "Query profile",
+      "definition": "A breakdown of where a query spent time and how much data each step processed.",
+      "plain": "The query's medical chart.",
+      "related": [
+        "operator"
+      ]
+    },
+    {
+      "term": "Spilling",
+      "definition": "Writing intermediate data to local or remote storage because it does not fit in memory.",
+      "plain": "Overflow to disk.",
+      "related": [
+        "memory"
+      ]
+    },
+    {
+      "term": "Data skew",
+      "definition": "Uneven distribution of data so that some workers do much more than others.",
+      "plain": "One heavy slice.",
+      "related": [
+        "hot key"
+      ]
+    },
+    {
+      "term": "Pruning",
+      "definition": "Skipping storage blocks or partitions that cannot contain needed rows.",
+      "plain": "Do not read the irrelevant.",
+      "related": [
+        "clustering"
+      ]
+    },
+    {
+      "term": "Materialized view",
+      "definition": "A stored, maintained result of a query that can be read instead of recomputing it.",
+      "plain": "A saved answer kept current.",
+      "related": [
+        "summary table"
+      ]
+    },
+    {
+      "term": "Result cache",
+      "definition": "Reuse of the stored result of an identical earlier query when nothing relevant has changed.",
+      "plain": "Same question, same saved answer.",
+      "related": [
+        "cache"
+      ]
+    },
+    {
+      "term": "On-demand pricing",
+      "definition": "Paying according to the amount of data a query processes.",
+      "plain": "Pay per bytes.",
+      "related": [
+        "capacity pricing"
+      ]
+    },
+    {
+      "term": "Capacity pricing",
+      "definition": "Paying for reserved or autoscaled compute capacity.",
+      "plain": "Pay for machines.",
+      "related": [
+        "slots"
+      ]
+    },
+    {
+      "term": "Quota",
+      "definition": "An enforced limit on usage over a period.",
+      "plain": "A spending ceiling.",
+      "related": [
+        "budget"
+      ]
+    }
+  ],
+  "formulas": [
+    {
+      "name": "Query cost on demand",
+      "latex": "c = \\frac{b}{10^{12}} \\, p",
+      "symbols": [
+        {
+          "symbol": "b",
+          "meaning": "bytes processed"
+        },
+        {
+          "symbol": "p",
+          "meaning": "price per terabyte"
+        }
+      ],
+      "intuition": "Reading less is the direct lever; check your provider's unit definitions and minimums."
+    },
+    {
+      "name": "Skew ratio",
+      "latex": "k = \\frac{\\max_i t_i}{\\mathrm{median}_i \\, t_i}",
+      "symbols": [
+        {
+          "symbol": "t_i",
+          "meaning": "time or data of task i"
+        }
+      ],
+      "intuition": "Values far above one show a stage waiting for a few tasks."
+    },
+    {
+      "name": "Payback of a materialized view",
+      "latex": "n^{*} = \\frac{C_m}{c_q - c_v}",
+      "symbols": [
+        {
+          "symbol": "C_m",
+          "meaning": "maintenance and storage cost per period"
+        },
+        {
+          "symbol": "c_q",
+          "meaning": "cost of one query without the view"
+        },
+        {
+          "symbol": "c_v",
+          "meaning": "cost of one query using it"
+        }
+      ],
+      "intuition": "The view pays off when it serves more than this many queries per period."
+    }
+  ],
+  "comparisons": [
+    {
+      "title": "Ways to avoid repeated work",
+      "dimensions": [
+        "Maintained by",
+        "Limits"
+      ],
+      "items": [
+        {
+          "name": "Result cache",
+          "values": [
+            "The platform, automatically",
+            "Exact repeat and unchanged data"
+          ]
+        },
+        {
+          "name": "Materialized view",
+          "values": [
+            "A background service",
+            "Restricted query shapes"
+          ]
+        },
+        {
+          "name": "Summary table",
+          "values": [
+            "Your pipeline",
+            "Freshness and correctness are your job"
+          ]
+        }
+      ],
+      "verdict": "Prefer the least maintenance that serves the actual query pattern."
+    },
+    {
+      "title": "Pricing models",
+      "dimensions": [
+        "Cost driver",
+        "Main lever"
+      ],
+      "items": [
+        {
+          "name": "On demand",
+          "values": [
+            "Bytes processed",
+            "Prune and select less"
+          ]
+        },
+        {
+          "name": "Capacity",
+          "values": [
+            "Compute held over time",
+            "Right-size and share"
+          ]
+        }
+      ],
+      "verdict": "The cheapest design depends on how steady the workload is."
+    }
+  ],
+  "workedExamples": [
+    {
+      "title": "Scanned bytes",
+      "problem": "A table is 4 TB with 40 equal columns over 100 equal date partitions. At an illustrative 5 currency units per TB, compare reading everything with reading 4 columns of 5 partitions.",
+      "solution": "Everything costs $4 \\times 5 = $ **20**. The narrow query reads $4 \\times (4/40) \\times (5/100) = 0.02$ TB, costing **0.10**, two hundred times less."
+    },
+    {
+      "title": "Spotting skew",
+      "problem": "Task durations are 10, 11, 9, 10 and 90 seconds. What is the skew ratio and the stage time with enough workers?",
+      "solution": "The median is 10, so $k = 90/10 = $ **9**. The stage takes **90 s**, set by the slowest task, although total work is 130 s."
+    },
+    {
+      "title": "Does a view pay off?",
+      "problem": "Maintenance costs 30 units a day. A query costs 0.8 without the view and 0.05 with it. How many daily queries justify it?",
+      "solution": "$n^{*} = 30/(0.8 - 0.05) = $ **40** queries a day."
+    }
+  ],
+  "pitfalls": [
+    {
+      "title": "Buying bigger compute before reading the profile",
+      "explanation": "The cause may be a missing filter or skew.",
+      "interviewerSignal": "Diagnose first."
+    },
+    {
+      "title": "Assuming LIMIT makes a query cheap",
+      "explanation": "On non-clustered tables the full data may still be read and billed.",
+      "interviewerSignal": "Pricing awareness."
+    },
+    {
+      "title": "Creating many materialized views",
+      "explanation": "Maintenance and storage can exceed the savings.",
+      "interviewerSignal": "Measure usage."
+    },
+    {
+      "title": "No spending limits",
+      "explanation": "One mistake can create a large bill.",
+      "interviewerSignal": "Guardrails."
+    }
+  ],
+  "animations": [
+    {
+      "id": "skew-hotspot",
+      "title": "The slow task",
+      "teaches": "One heavy key makes one worker run long after the others have finished.",
+      "controls": [
+        "Slider: share of the hot key",
+        "Slider: workers",
+        "Toggle: split the hot key"
+      ],
+      "frames": [
+        "Rows are distributed to workers by key.",
+        "One worker receives far more.",
+        "Other workers finish and wait.",
+        "Splitting the key balances the load and shortens the stage."
+      ],
+      "takeaway": "A stage is as slow as its slowest task.",
+      "reducedMotion": "A table of rows and time per worker before and after."
+    }
+  ],
+  "furtherReading": [
+    {
+      "title": "Snowflake: query profile",
+      "url": "https://docs.snowflake.com/en/user-guide/ui-query-profile",
+      "sourceId": "src.snowflake-query-profile"
+    },
+    {
+      "title": "Snowflake: materialized views",
+      "url": "https://docs.snowflake.com/en/user-guide/views-materialized",
+      "sourceId": "src.snowflake-matviews"
+    },
+    {
+      "title": "Snowflake: persisted query results",
+      "url": "https://docs.snowflake.com/en/user-guide/querying-persisted-results",
+      "sourceId": "src.snowflake-result-cache"
+    },
+    {
+      "title": "BigQuery: controlling costs",
+      "url": "https://docs.cloud.google.com/bigquery/docs/best-practices-costs",
+      "sourceId": "src.bigquery-costs"
+    }
+  ],
+  "versionNotes": [
+    {
+      "tool": "Snowflake",
+      "version": "documentation as of the check date",
+      "checkedAt": "2026-11-30",
+      "note": "Materialized views require Enterprise Edition and query one table without joins; results are reused for 24 hours, extended by reuse up to 31 days"
+    },
+    {
+      "tool": "BigQuery",
+      "version": "documentation as of the check date",
+      "checkedAt": "2026-11-30",
+      "note": "Custom quotas, dry runs and maximum bytes billed limit on-demand cost; LIMIT does not reduce cost on non-clustered tables"
+    }
+  ],
+  "needsReview": [
+    {
+      "claim": "Prices",
+      "reason": "All prices in examples are illustrative; consult current provider pricing",
+      "raisedAt": "2026-11-30"
+    }
+  ],
+  "sources": [
+    "src.snowflake-query-profile",
+    "src.snowflake-matviews",
+    "src.snowflake-result-cache",
+    "src.bigquery-costs"
+  ],
+  "lastReviewedAt": "2026-11-30"
+}

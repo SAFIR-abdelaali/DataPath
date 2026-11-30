@@ -1,0 +1,282 @@
+{
+  "moduleId": "de.spark.fundamentals",
+  "status": "drafted",
+  "definitions": [
+    {
+      "term": "Driver",
+      "definition": "The process that runs the application's main program and schedules its tasks.",
+      "plain": "The boss of one application.",
+      "related": [
+        "executor"
+      ]
+    },
+    {
+      "term": "Executor",
+      "definition": "A process on a worker that runs tasks and holds data for one application.",
+      "plain": "A worker process.",
+      "related": [
+        "task"
+      ]
+    },
+    {
+      "term": "Transformation",
+      "definition": "An operation that defines a new data set from an existing one without computing it yet.",
+      "plain": "A step added to the recipe.",
+      "related": [
+        "lazy evaluation"
+      ]
+    },
+    {
+      "term": "Action",
+      "definition": "An operation that returns a result or writes output, triggering computation.",
+      "plain": "Now do it.",
+      "related": [
+        "job"
+      ]
+    },
+    {
+      "term": "Lazy evaluation",
+      "definition": "Delaying computation until an action needs it, so that the whole chain can be planned.",
+      "plain": "Plan first, run when asked.",
+      "related": [
+        "lineage"
+      ]
+    },
+    {
+      "term": "Job",
+      "definition": "The work launched by one action.",
+      "plain": "One run of the recipe.",
+      "related": [
+        "stage"
+      ]
+    },
+    {
+      "term": "Stage",
+      "definition": "A set of tasks that can run without moving data between executors.",
+      "plain": "Work between shuffles.",
+      "related": [
+        "shuffle"
+      ]
+    },
+    {
+      "term": "Task",
+      "definition": "A unit of work on one partition, sent to one executor.",
+      "plain": "One slice of one stage.",
+      "related": [
+        "partition"
+      ]
+    },
+    {
+      "term": "Lineage",
+      "definition": "The record of how a data set was derived, used to recompute lost partitions.",
+      "plain": "The recipe history.",
+      "related": [
+        "fault tolerance"
+      ]
+    },
+    {
+      "term": "Cache",
+      "definition": "Keeping computed partitions for reuse.",
+      "plain": "Remember the result.",
+      "related": [
+        "persist"
+      ]
+    }
+  ],
+  "formulas": [
+    {
+      "name": "Tasks in a stage",
+      "latex": "t = p",
+      "symbols": [
+        {
+          "symbol": "t",
+          "meaning": "tasks"
+        },
+        {
+          "symbol": "p",
+          "meaning": "partitions processed by the stage"
+        }
+      ],
+      "intuition": "Parallelism is set by the number of partitions."
+    },
+    {
+      "name": "Concurrent tasks",
+      "latex": "c = e \\times k",
+      "symbols": [
+        {
+          "symbol": "e",
+          "meaning": "executors"
+        },
+        {
+          "symbol": "k",
+          "meaning": "task slots per executor, usually its cores"
+        }
+      ],
+      "intuition": "More partitions than this are processed in waves."
+    },
+    {
+      "name": "Stage duration in waves",
+      "latex": "T \\approx \\left\\lceil \\frac{p}{c} \\right\\rceil \\tau",
+      "symbols": [
+        {
+          "symbol": "p",
+          "meaning": "partitions"
+        },
+        {
+          "symbol": "c",
+          "meaning": "concurrent tasks"
+        },
+        {
+          "symbol": "\\tau",
+          "meaning": "time per task, assumed equal"
+        }
+      ],
+      "intuition": "Uneven tasks make it longer."
+    }
+  ],
+  "comparisons": [
+    {
+      "title": "Narrow and wide dependencies",
+      "dimensions": [
+        "Each output partition needs",
+        "Shuffle",
+        "Examples"
+      ],
+      "items": [
+        {
+          "name": "Narrow",
+          "values": [
+            "A limited set of input partitions",
+            "No",
+            "filter, map, select"
+          ]
+        },
+        {
+          "name": "Wide",
+          "values": [
+            "Data from many input partitions",
+            "Yes",
+            "grouping, most joins, repartition"
+          ]
+        }
+      ],
+      "verdict": "Stage boundaries fall at wide dependencies."
+    },
+    {
+      "title": "Transformations and actions",
+      "dimensions": [
+        "Returns",
+        "Runs immediately"
+      ],
+      "items": [
+        {
+          "name": "Transformation",
+          "values": [
+            "A new data set definition",
+            "No"
+          ]
+        },
+        {
+          "name": "Action",
+          "values": [
+            "A value or written output",
+            "Yes"
+          ]
+        }
+      ],
+      "verdict": "Count actions to understand how many jobs a program launches."
+    }
+  ],
+  "workedExamples": [
+    {
+      "title": "Waves of tasks",
+      "problem": "200 partitions run on 10 executors with 4 cores each, every task taking 6 seconds. How long is the stage?",
+      "solution": "$c = 40$, so $\\lceil 200/40 \\rceil = 5$ waves and about **30 seconds**. With 201 partitions it would need 6 waves, **36 seconds**."
+    },
+    {
+      "title": "Counting jobs and stages",
+      "problem": "A program reads a file, filters, groups by key, then calls count and later writes the grouped result. How many jobs, and how many stages in each, without caching?",
+      "solution": "Two actions give **2 jobs**. Each has a shuffle at the grouping, so **2 stages** per job, although an engine may reuse existing shuffle output and skip the first stage the second time."
+    },
+    {
+      "title": "Collecting too much",
+      "problem": "A result has 50 million rows of about 200 bytes. What does collecting it to the driver require?",
+      "solution": "$50 \\times 10^6 \\times 200 = 10^{10}$ bytes, about **10 GB** of raw data in the driver's memory, far above a default of 1 GB. Write it to storage or take a small sample instead."
+    }
+  ],
+  "pitfalls": [
+    {
+      "title": "Calling collect on large data",
+      "explanation": "The driver can run out of memory.",
+      "interviewerSignal": "Driver awareness."
+    },
+    {
+      "title": "Expecting transformations to run immediately",
+      "explanation": "Errors and time appear at the action.",
+      "interviewerSignal": "Laziness."
+    },
+    {
+      "title": "Caching everything",
+      "explanation": "Memory is taken from computation.",
+      "interviewerSignal": "Cache only reused data."
+    },
+    {
+      "title": "Using too few partitions",
+      "explanation": "Cores sit idle and tasks grow large.",
+      "interviewerSignal": "Parallelism."
+    }
+  ],
+  "animations": [
+    {
+      "id": "spark-dag-stages",
+      "title": "From code to stages",
+      "teaches": "Transformations build a graph that an action cuts into stages at shuffles.",
+      "controls": [
+        "Add a transformation",
+        "Button: run an action",
+        "Toggle: cache"
+      ],
+      "frames": [
+        "Transformations extend a graph while nothing runs.",
+        "An action creates a job.",
+        "The graph splits into stages at wide dependencies.",
+        "Tasks run in waves on executors."
+      ],
+      "takeaway": "Actions trigger work, and shuffles divide it into stages.",
+      "reducedMotion": "A list of stages with their operations and task counts."
+    }
+  ],
+  "furtherReading": [
+    {
+      "title": "Apache Spark: cluster overview",
+      "url": "https://spark.apache.org/docs/latest/cluster-overview.html",
+      "sourceId": "src.spark-cluster"
+    },
+    {
+      "title": "Apache Spark: RDD programming guide",
+      "url": "https://spark.apache.org/docs/latest/rdd-programming-guide.html",
+      "sourceId": "src.spark-rdd"
+    },
+    {
+      "title": "Apache Spark: tuning guide",
+      "url": "https://spark.apache.org/docs/latest/tuning.html",
+      "sourceId": "src.spark-tuning"
+    }
+  ],
+  "versionNotes": [
+    {
+      "tool": "Apache Spark",
+      "version": "4.3.0 documentation",
+      "checkedAt": "2026-11-30",
+      "note": "Cluster managers include standalone, YARN and Kubernetes; spark.driver.maxResultSize defaults to 1g"
+    }
+  ],
+  "needsReview": [],
+  "sources": [
+    "src.spark-cluster",
+    "src.spark-rdd",
+    "src.spark-tuning",
+    "src.spark-config"
+  ],
+  "lastReviewedAt": "2026-11-30"
+}

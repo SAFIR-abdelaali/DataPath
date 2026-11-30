@@ -1,0 +1,318 @@
+{
+  "moduleId": "de.dist.fundamentals",
+  "status": "drafted",
+  "definitions": [
+    {
+      "term": "Replication",
+      "definition": "Keeping copies of the same data on several machines.",
+      "plain": "Copies for safety and read capacity.",
+      "related": [
+        "leader",
+        "replica lag"
+      ]
+    },
+    {
+      "term": "Partitioning",
+      "definition": "Splitting a data set so that different machines hold different parts.",
+      "plain": "Share the load by dividing the data.",
+      "related": [
+        "sharding"
+      ]
+    },
+    {
+      "term": "Single-leader replication",
+      "definition": "One node accepts writes and records them; the others apply the changes and can serve reads.",
+      "plain": "One writer, many followers.",
+      "related": [
+        "replica lag"
+      ]
+    },
+    {
+      "term": "Multi-leader replication",
+      "definition": "Several nodes accept writes, which creates the need to resolve conflicting changes.",
+      "plain": "Many writers.",
+      "related": [
+        "conflict resolution"
+      ]
+    },
+    {
+      "term": "Synchronous replication",
+      "definition": "A commit waits until at least the configured replica has received the change.",
+      "plain": "Confirmed on two places before success.",
+      "related": [
+        "asynchronous"
+      ]
+    },
+    {
+      "term": "Range partitioning",
+      "definition": "Assigning contiguous ranges of key values to partitions.",
+      "plain": "Neighbouring keys stay together.",
+      "related": [
+        "hot spot"
+      ]
+    },
+    {
+      "term": "Hash partitioning",
+      "definition": "Assigning records to partitions by a hash of the key.",
+      "plain": "Scatter keys evenly.",
+      "related": [
+        "consistent hashing"
+      ]
+    },
+    {
+      "term": "Consistent hashing",
+      "definition": "Placing keys and nodes on a ring so that adding or removing a node moves only a limited share of keys.",
+      "plain": "Grow without reshuffling everything.",
+      "related": [
+        "virtual node"
+      ]
+    },
+    {
+      "term": "Hot spot",
+      "definition": "A part of the key space that receives far more traffic than the rest.",
+      "plain": "One machine takes the strain.",
+      "related": [
+        "skew"
+      ]
+    },
+    {
+      "term": "Network partition",
+      "definition": "A failure in which messages between groups of nodes are lost or delayed.",
+      "plain": "Parts of the system cannot hear each other.",
+      "related": [
+        "CAP"
+      ]
+    }
+  ],
+  "formulas": [
+    {
+      "name": "Keys moved by modulo hashing",
+      "latex": "m = 1 - \\frac{\\gcd(a, b)}{\\max(a, b)}",
+      "symbols": [
+        {
+          "symbol": "a",
+          "meaning": "number of nodes before"
+        },
+        {
+          "symbol": "b",
+          "meaning": "number of nodes after, with b = a + 1 or similar consecutive growth"
+        }
+      ],
+      "intuition": "Going from a to a plus one nodes with key mod nodes moves almost everything; the formula holds for consecutive node counts."
+    },
+    {
+      "name": "Ideal share moved when adding a node",
+      "latex": "m^{*} = \\frac{1}{N + 1}",
+      "symbols": [
+        {
+          "symbol": "N",
+          "meaning": "nodes before the addition"
+        }
+      ],
+      "intuition": "Only the new node's share needs to travel."
+    },
+    {
+      "name": "Quorum size",
+      "latex": "q = \\left\\lfloor \\frac{R_f}{2} \\right\\rfloor + 1",
+      "symbols": [
+        {
+          "symbol": "R_f",
+          "meaning": "replication factor"
+        }
+      ],
+      "intuition": "A majority of the copies."
+    }
+  ],
+  "comparisons": [
+    {
+      "title": "Replication styles",
+      "dimensions": [
+        "Writes go to",
+        "Main difficulty"
+      ],
+      "items": [
+        {
+          "name": "Single-leader",
+          "values": [
+            "One node",
+            "Failover and replica lag"
+          ]
+        },
+        {
+          "name": "Multi-leader",
+          "values": [
+            "Several nodes",
+            "Conflicting writes"
+          ]
+        },
+        {
+          "name": "Leaderless",
+          "values": [
+            "Several replicas, counted by quorum",
+            "Repair and reconciliation"
+          ]
+        }
+      ],
+      "verdict": "Fewer places to write means simpler correctness; more places mean better write availability."
+    },
+    {
+      "title": "Range and hash partitioning",
+      "dimensions": [
+        "Range queries",
+        "Load spread"
+      ],
+      "items": [
+        {
+          "name": "Range",
+          "values": [
+            "Efficient",
+            "Uneven for sequential keys"
+          ]
+        },
+        {
+          "name": "Hash",
+          "values": [
+            "Must ask many partitions",
+            "Even for distinct keys"
+          ]
+        }
+      ],
+      "verdict": "Choose the key from how data are read and written, and test for hot spots."
+    }
+  ],
+  "workedExamples": [
+    {
+      "title": "Adding a node with modulo hashing",
+      "problem": "Keys are placed by hash mod 4. A fifth node is added. What share of keys moves, and what is the ideal?",
+      "solution": "$1 - \\gcd(4,5)/5 = 1 - 1/5 = $ **80%** move. The ideal is $1/5 = $ **20%**, the share the new node should own, which consistent hashing approaches."
+    },
+    {
+      "title": "Majority sizes",
+      "problem": "What is a quorum with replication factors 3 and 5, and how many replicas may be unreachable while a quorum remains?",
+      "solution": "For 3, $q = 2$, tolerating **1**. For 5, $q = 3$, tolerating **2**."
+    },
+    {
+      "title": "A hot key range",
+      "problem": "Events are keyed by timestamp in a range-partitioned store. 10 partitions receive 20,000 writes a second. Where do they go, and how can they be spread?",
+      "solution": "Nearly all new writes fall in the newest range, so **one partition takes about 20,000 a second**. Prefixing the key with a hashed shard number among 10 spreads them to about **2,000** each, at the price of querying all shards to read a time range."
+    }
+  ],
+  "pitfalls": [
+    {
+      "title": "Describing CAP as choosing two of three at all times",
+      "explanation": "The choice arises when a partition happens.",
+      "interviewerSignal": "Precision."
+    },
+    {
+      "title": "Treating replicas as backups",
+      "explanation": "A mistaken delete is replicated too.",
+      "interviewerSignal": "Separate recovery needs."
+    },
+    {
+      "title": "Partitioning by a timestamp alone",
+      "explanation": "All new writes hit one place.",
+      "interviewerSignal": "Hot spot awareness."
+    },
+    {
+      "title": "Reading a lagging replica after writing",
+      "explanation": "A user may not see their own change.",
+      "interviewerSignal": "Consistency awareness."
+    }
+  ],
+  "animations": [
+    {
+      "id": "replication-partition",
+      "title": "Copies and shards",
+      "teaches": "Partitioning spreads data while replication copies each part, and a failure tests both.",
+      "controls": [
+        "Slider: partitions",
+        "Slider: replication factor",
+        "Button: fail a node"
+      ],
+      "frames": [
+        "Records are split into partitions.",
+        "Each partition is copied to several nodes.",
+        "A node fails and replicas take over.",
+        "With a lagging replica, a read returns an old value."
+      ],
+      "takeaway": "Partitioning gives scale, replication gives survival, and lag is the price to manage.",
+      "reducedMotion": "A table of nodes with the partitions they lead and follow."
+    },
+    {
+      "id": "hash-ring",
+      "title": "Adding a node",
+      "teaches": "On a hash ring only the keys in the new node's arc move.",
+      "controls": [
+        "Slider: nodes",
+        "Toggle: virtual nodes",
+        "Toggle: modulo hashing comparison"
+      ],
+      "frames": [
+        "Nodes and keys sit on a ring.",
+        "Each key belongs to the next node clockwise.",
+        "A node is added and only nearby keys move.",
+        "The moved share is compared with modulo hashing."
+      ],
+      "takeaway": "Consistent hashing limits movement, and virtual nodes even out the load.",
+      "reducedMotion": "A table of keys with their owner before and after."
+    }
+  ],
+  "furtherReading": [
+    {
+      "title": "Wikipedia: CAP theorem",
+      "url": "https://en.wikipedia.org/wiki/CAP_theorem",
+      "sourceId": "src.wiki-cap"
+    },
+    {
+      "title": "Wikipedia: PACELC",
+      "url": "https://en.wikipedia.org/wiki/PACELC_design_principle",
+      "sourceId": "src.wiki-pacelc"
+    },
+    {
+      "title": "Cassandra: Dynamo architecture",
+      "url": "https://cassandra.apache.org/doc/latest/cassandra/architecture/dynamo.html",
+      "sourceId": "src.cassandra-dynamo"
+    },
+    {
+      "title": "PostgreSQL: warm standby and replication",
+      "url": "https://www.postgresql.org/docs/current/warm-standby.html",
+      "sourceId": "src.postgres-warm-standby"
+    },
+    {
+      "title": "Bigtable: schema design and hot spots",
+      "url": "https://docs.cloud.google.com/bigtable/docs/schema-design",
+      "sourceId": "src.bigtable-schema"
+    }
+  ],
+  "versionNotes": [
+    {
+      "tool": "PostgreSQL",
+      "version": "19 documentation",
+      "checkedAt": "2026-11-30",
+      "note": "Streaming replication is asynchronous unless synchronous standbys are configured"
+    },
+    {
+      "tool": "Apache Cassandra",
+      "version": "5.0 documentation",
+      "checkedAt": "2026-11-30",
+      "note": "Consistent hashing with virtual nodes and a configurable replication factor"
+    }
+  ],
+  "needsReview": [
+    {
+      "claim": "PACELC classifications of particular products",
+      "reason": "Defaults can be configured and the secondary source's ratings were not checked against vendor documentation",
+      "raisedAt": "2026-11-30"
+    }
+  ],
+  "sources": [
+    "src.wiki-cap",
+    "src.wiki-pacelc",
+    "src.wiki-replication",
+    "src.cassandra-dynamo",
+    "src.postgres-warm-standby",
+    "src.bigtable-schema",
+    "src.spanner-schema"
+  ],
+  "lastReviewedAt": "2026-11-30"
+}

@@ -1,0 +1,287 @@
+{
+  "moduleId": "de.spark.performance-tuning",
+  "status": "drafted",
+  "definitions": [
+    {
+      "term": "Adaptive query execution",
+      "definition": "Re-optimizing a query during execution using statistics gathered from completed stages.",
+      "plain": "Adjust the plan with real numbers.",
+      "related": [
+        "skew join"
+      ]
+    },
+    {
+      "term": "Data skew",
+      "definition": "Very uneven partition sizes, usually because some keys are much more frequent.",
+      "plain": "One partition is huge.",
+      "related": [
+        "salting"
+      ]
+    },
+    {
+      "term": "Salting",
+      "definition": "Adding an artificial component to a hot key so that its rows spread across partitions, then combining the results.",
+      "plain": "Split the heavy key.",
+      "related": [
+        "skew"
+      ]
+    },
+    {
+      "term": "Unified memory",
+      "definition": "The region of executor memory shared by computation and cached data.",
+      "plain": "The common pool.",
+      "related": [
+        "spill"
+      ]
+    },
+    {
+      "term": "Execution memory",
+      "definition": "Memory used for shuffles, joins, sorts and aggregations.",
+      "plain": "Working space.",
+      "related": [
+        "spill"
+      ]
+    },
+    {
+      "term": "Storage memory",
+      "definition": "Memory used for cached data and broadcast variables.",
+      "plain": "Remembered data.",
+      "related": [
+        "cache"
+      ]
+    },
+    {
+      "term": "Memory overhead",
+      "definition": "Memory allocated beyond the executor heap for the process's other needs.",
+      "plain": "Room outside the heap.",
+      "related": [
+        "executor"
+      ]
+    },
+    {
+      "term": "Dynamic allocation",
+      "definition": "Adding and removing executors according to pending work.",
+      "plain": "Grow and shrink as needed.",
+      "related": [
+        "shuffle service"
+      ]
+    }
+  ],
+  "formulas": [
+    {
+      "name": "Unified memory size",
+      "latex": "U = (H - 300) \\times f",
+      "symbols": [
+        {
+          "symbol": "H",
+          "meaning": "executor heap in MiB"
+        },
+        {
+          "symbol": "f",
+          "meaning": "spark.memory.fraction, 0.6 by default"
+        }
+      ],
+      "intuition": "The rest is left for user objects and internal metadata."
+    },
+    {
+      "name": "Skew condition in adaptive execution",
+      "latex": "s > \\max(\\phi \\, m, \\; \\tau)",
+      "symbols": [
+        {
+          "symbol": "s",
+          "meaning": "partition size"
+        },
+        {
+          "symbol": "m",
+          "meaning": "median partition size"
+        },
+        {
+          "symbol": "\\phi",
+          "meaning": "skew factor, 5 by default"
+        },
+        {
+          "symbol": "\\tau",
+          "meaning": "byte threshold, 256 MB by default"
+        }
+      ],
+      "intuition": "A partition must exceed both bounds to be treated as skewed."
+    },
+    {
+      "name": "Rows per task after salting",
+      "latex": "r = \\frac{h}{k}",
+      "symbols": [
+        {
+          "symbol": "h",
+          "meaning": "rows of the hot key"
+        },
+        {
+          "symbol": "k",
+          "meaning": "number of salt values"
+        }
+      ],
+      "intuition": "Splitting by k divides the heavy key's work by about k."
+    }
+  ],
+  "comparisons": [
+    {
+      "title": "Fixes for skew",
+      "dimensions": [
+        "Changes code",
+        "Applies to"
+      ],
+      "items": [
+        {
+          "name": "Adaptive skew join",
+          "values": [
+            "No",
+            "Sort-merge joins meeting the thresholds"
+          ]
+        },
+        {
+          "name": "Broadcast the other side",
+          "values": [
+            "Little",
+            "A small other side"
+          ]
+        },
+        {
+          "name": "Salting",
+          "values": [
+            "Yes",
+            "Joins and aggregations on a hot key"
+          ]
+        },
+        {
+          "name": "Separate the hot key",
+          "values": [
+            "Yes",
+            "A few known heavy values"
+          ]
+        }
+      ],
+      "verdict": "Try the automatic and structural fixes before salting, which complicates logic."
+    },
+    {
+      "title": "Cache or recompute",
+      "dimensions": [
+        "Worth it when",
+        "Cost"
+      ],
+      "items": [
+        {
+          "name": "Cache",
+          "values": [
+            "Reused several times and expensive to compute",
+            "Memory taken from execution"
+          ]
+        },
+        {
+          "name": "Recompute",
+          "values": [
+            "Used once or cheap",
+            "Repeated work"
+          ]
+        }
+      ],
+      "verdict": "Cache deliberately and release it when finished."
+    }
+  ],
+  "workedExamples": [
+    {
+      "title": "Memory regions",
+      "problem": "An executor has a heap of 8,192 MiB with default settings. How large are unified memory and the protected storage share?",
+      "solution": "$U = (8192 - 300) \\times 0.6 = $ **4,735 MiB**. Storage protected from eviction is half of it, about **2,368 MiB**."
+    },
+    {
+      "title": "Is it skewed?",
+      "problem": "The median partition is 80 MB. Partitions of 300 MB, 450 MB and 200 MB appear. Which are treated as skewed with defaults?",
+      "solution": "The bounds are $5 \\times 80 = 400$ MB and 256 MB, so a partition must exceed **400 MB**: only the **450 MB** one."
+    },
+    {
+      "title": "Salting a hot key",
+      "problem": "A key holds 300 million rows and others at most 5 million. With 60 salt values, how many rows per salted key, and what must the other side of the join do?",
+      "solution": "$300/60 = $ **5 million**. Each matching row on the other side must be **replicated 60 times**, once per salt value, so that every salted row still finds its match."
+    }
+  ],
+  "pitfalls": [
+    {
+      "title": "Raising memory before finding the cause",
+      "explanation": "Skew and wide rows remain.",
+      "interviewerSignal": "Diagnose first."
+    },
+    {
+      "title": "Salting one side only",
+      "explanation": "Salted keys no longer match.",
+      "interviewerSignal": "Correctness."
+    },
+    {
+      "title": "Caching data used once",
+      "explanation": "Memory is wasted.",
+      "interviewerSignal": "Judgment."
+    },
+    {
+      "title": "Very large executors with many cores by habit",
+      "explanation": "Long garbage collection and contention can follow; measure.",
+      "interviewerSignal": "Sizing care."
+    }
+  ],
+  "animations": [
+    {
+      "id": "salting-skew",
+      "title": "Splitting a hot key",
+      "teaches": "Salting spreads one heavy key across several tasks at the price of replicating the other side.",
+      "controls": [
+        "Slider: hot key share",
+        "Slider: salt count",
+        "Toggle: adaptive execution"
+      ],
+      "frames": [
+        "One partition dwarfs the others.",
+        "Salt values split the hot key.",
+        "The matching rows are replicated.",
+        "Task times even out and total work rises slightly."
+      ],
+      "takeaway": "Spread the heavy key, and pay for the replication.",
+      "reducedMotion": "A table of rows per task before and after salting."
+    }
+  ],
+  "furtherReading": [
+    {
+      "title": "Apache Spark: SQL performance tuning",
+      "url": "https://spark.apache.org/docs/latest/sql-performance-tuning.html",
+      "sourceId": "src.spark-sql-tuning"
+    },
+    {
+      "title": "Apache Spark: tuning guide",
+      "url": "https://spark.apache.org/docs/latest/tuning.html",
+      "sourceId": "src.spark-tuning"
+    },
+    {
+      "title": "Apache Spark: job scheduling",
+      "url": "https://spark.apache.org/docs/latest/job-scheduling.html",
+      "sourceId": "src.spark-scheduling"
+    }
+  ],
+  "versionNotes": [
+    {
+      "tool": "Apache Spark",
+      "version": "4.3.0 documentation",
+      "checkedAt": "2026-11-30",
+      "note": "Adaptive execution is on by default; skew factor 5.0 and threshold 256MB; spark.memory.fraction 0.6 and storageFraction 0.5"
+    }
+  ],
+  "needsReview": [
+    {
+      "claim": "Executor sizing guidance",
+      "reason": "No official rule for cores per executor was verified",
+      "raisedAt": "2026-11-30"
+    }
+  ],
+  "sources": [
+    "src.spark-sql-tuning",
+    "src.spark-tuning",
+    "src.spark-config",
+    "src.spark-scheduling"
+  ],
+  "lastReviewedAt": "2026-11-30"
+}

@@ -1,0 +1,346 @@
+[
+  {
+    "id": "de.wh.storage-compute.q01",
+    "moduleId": "de.wh.storage-compute",
+    "type": "single",
+    "stem": "What does compaction change?",
+    "options": [
+      {
+        "id": "a",
+        "text": "The number and size of files, not the table's contents",
+        "isCorrect": true,
+        "explanation": "A physical tidy-up."
+      },
+      {
+        "id": "b",
+        "text": "The column names",
+        "isCorrect": false,
+        "explanation": "Unaffected."
+      },
+      {
+        "id": "c",
+        "text": "The users' permissions",
+        "isCorrect": false,
+        "explanation": "Access rules are managed separately."
+      },
+      {
+        "id": "d",
+        "text": "The values in rows",
+        "isCorrect": false,
+        "explanation": "Data are unchanged."
+      }
+    ],
+    "explanation": "Same data, better files.",
+    "difficulty": 1,
+    "tags": [
+      "compaction"
+    ],
+    "estimatedSeconds": 40,
+    "sourceRefs": [
+      "src.delta-utility",
+      "src.iceberg-maintenance",
+      "src.iceberg-catalog-props"
+    ]
+  },
+  {
+    "id": "de.wh.storage-compute.q02",
+    "moduleId": "de.wh.storage-compute",
+    "type": "single",
+    "stem": "What is the main risk of running vacuum with a very short retention?",
+    "options": [
+      {
+        "id": "a",
+        "text": "The table gains too many columns",
+        "isCorrect": false,
+        "explanation": "No."
+      },
+      {
+        "id": "b",
+        "text": "Queries are billed twice",
+        "isCorrect": false,
+        "explanation": "Not the effect."
+      },
+      {
+        "id": "c",
+        "text": "Files needed by readers or old versions are deleted",
+        "isCorrect": true,
+        "explanation": "Recovery becomes impossible."
+      },
+      {
+        "id": "d",
+        "text": "New writes are rejected forever",
+        "isCorrect": false,
+        "explanation": "Writes continue."
+      }
+    ],
+    "explanation": "Deletion is permanent.",
+    "difficulty": 2,
+    "tags": [
+      "vacuum"
+    ],
+    "estimatedSeconds": 60,
+    "sourceRefs": [
+      "src.delta-utility",
+      "src.iceberg-maintenance",
+      "src.iceberg-catalog-props"
+    ]
+  },
+  {
+    "id": "de.wh.storage-compute.q03",
+    "moduleId": "de.wh.storage-compute",
+    "type": "single",
+    "stem": "An orphan file is one that",
+    "options": [
+      {
+        "id": "a",
+        "text": "no table metadata refers to",
+        "isCorrect": true,
+        "explanation": "Often left by failed writes."
+      },
+      {
+        "id": "b",
+        "text": "belongs to two tables",
+        "isCorrect": false,
+        "explanation": "The opposite of unreferenced."
+      },
+      {
+        "id": "c",
+        "text": "contains only one row",
+        "isCorrect": false,
+        "explanation": "Size is irrelevant."
+      },
+      {
+        "id": "d",
+        "text": "is the oldest in the table",
+        "isCorrect": false,
+        "explanation": "Age alone does not make it so."
+      }
+    ],
+    "explanation": "Unreferenced.",
+    "difficulty": 2,
+    "tags": [
+      "orphan"
+    ],
+    "estimatedSeconds": 60,
+    "sourceRefs": [
+      "src.delta-utility",
+      "src.iceberg-maintenance",
+      "src.iceberg-catalog-props"
+    ]
+  },
+  {
+    "id": "de.wh.storage-compute.q04",
+    "moduleId": "de.wh.storage-compute",
+    "type": "single",
+    "stem": "Commits every 5 minutes writing 12 files each create how many files per day?",
+    "options": [
+      {
+        "id": "a",
+        "text": "288",
+        "isCorrect": false,
+        "explanation": "Counts commits."
+      },
+      {
+        "id": "b",
+        "text": "17,280",
+        "isCorrect": false,
+        "explanation": "Uses one-minute commits."
+      },
+      {
+        "id": "c",
+        "text": "3,456",
+        "isCorrect": true,
+        "explanation": "288 × 12."
+      },
+      {
+        "id": "d",
+        "text": "60",
+        "isCorrect": false,
+        "explanation": "Not a day."
+      }
+    ],
+    "explanation": "Commits times files.",
+    "difficulty": 3,
+    "tags": [
+      "calculation"
+    ],
+    "estimatedSeconds": 75,
+    "sourceRefs": [
+      "src.delta-utility",
+      "src.iceberg-maintenance",
+      "src.iceberg-catalog-props"
+    ]
+  },
+  {
+    "id": "de.wh.storage-compute.q05",
+    "moduleId": "de.wh.storage-compute",
+    "type": "single",
+    "stem": "What is a catalog's role?",
+    "options": [
+      {
+        "id": "a",
+        "text": "Storing every row of every table",
+        "isCorrect": false,
+        "explanation": "Data live in storage."
+      },
+      {
+        "id": "b",
+        "text": "Letting engines find tables and their metadata",
+        "isCorrect": true,
+        "explanation": "The entry point."
+      },
+      {
+        "id": "c",
+        "text": "Compressing files",
+        "isCorrect": false,
+        "explanation": "Not its job."
+      },
+      {
+        "id": "d",
+        "text": "Replacing backups",
+        "isCorrect": false,
+        "explanation": "It does not."
+      }
+    ],
+    "explanation": "Table directory.",
+    "difficulty": 2,
+    "tags": [
+      "catalog"
+    ],
+    "estimatedSeconds": 60,
+    "sourceRefs": [
+      "src.delta-utility",
+      "src.iceberg-maintenance",
+      "src.iceberg-catalog-props"
+    ]
+  },
+  {
+    "id": "de.wh.storage-compute.q06",
+    "moduleId": "de.wh.storage-compute",
+    "type": "multi",
+    "stem": "Which are recommended maintenance tasks for Iceberg tables?",
+    "options": [
+      {
+        "id": "a",
+        "text": "Edit data files by hand",
+        "isCorrect": false,
+        "explanation": "Bypasses metadata."
+      },
+      {
+        "id": "b",
+        "text": "Delete orphan files",
+        "isCorrect": true,
+        "explanation": "Reclaims space."
+      },
+      {
+        "id": "c",
+        "text": "Remove the current metadata file",
+        "isCorrect": false,
+        "explanation": "It would break the table."
+      },
+      {
+        "id": "d",
+        "text": "Expire old snapshots",
+        "isCorrect": true,
+        "explanation": "Controls metadata and storage."
+      }
+    ],
+    "explanation": "Routine housekeeping.",
+    "difficulty": 3,
+    "tags": [
+      "iceberg"
+    ],
+    "estimatedSeconds": 90,
+    "sourceRefs": [
+      "src.delta-utility",
+      "src.iceberg-maintenance",
+      "src.iceberg-catalog-props"
+    ]
+  },
+  {
+    "id": "de.wh.storage-compute.q07",
+    "moduleId": "de.wh.storage-compute",
+    "type": "single",
+    "stem": "Queries slow steadily after months of streaming writes. What is the first suspect?",
+    "options": [
+      {
+        "id": "a",
+        "text": "The catalog has a short name",
+        "isCorrect": false,
+        "explanation": "Irrelevant."
+      },
+      {
+        "id": "b",
+        "text": "A growing number of small files and metadata",
+        "isCorrect": true,
+        "explanation": "Needs compaction and expiry."
+      },
+      {
+        "id": "c",
+        "text": "The column names are too long",
+        "isCorrect": false,
+        "explanation": "Unlikely cause."
+      },
+      {
+        "id": "d",
+        "text": "Rows become heavier with age",
+        "isCorrect": false,
+        "explanation": "They do not."
+      }
+    ],
+    "explanation": "Check file counts.",
+    "difficulty": 3,
+    "tags": [
+      "slow"
+    ],
+    "estimatedSeconds": 90,
+    "sourceRefs": [
+      "src.delta-utility",
+      "src.iceberg-maintenance",
+      "src.iceberg-catalog-props"
+    ]
+  },
+  {
+    "id": "de.wh.storage-compute.q08",
+    "moduleId": "de.wh.storage-compute",
+    "type": "single",
+    "stem": "How should a retention period be chosen?",
+    "options": [
+      {
+        "id": "a",
+        "text": "From recovery, audit, reader duration and privacy requirements, balanced against storage cost",
+        "isCorrect": true,
+        "explanation": "Needs decide."
+      },
+      {
+        "id": "b",
+        "text": "By the shortest value a tool allows",
+        "isCorrect": false,
+        "explanation": "Not a requirement."
+      },
+      {
+        "id": "c",
+        "text": "Always zero to save space",
+        "isCorrect": false,
+        "explanation": "Removes recovery."
+      },
+      {
+        "id": "d",
+        "text": "Always unlimited",
+        "isCorrect": false,
+        "explanation": "Costs and obligations grow."
+      }
+    ],
+    "explanation": "Decide from needs.",
+    "difficulty": 4,
+    "tags": [
+      "policy"
+    ],
+    "estimatedSeconds": 90,
+    "sourceRefs": [
+      "src.delta-utility",
+      "src.iceberg-maintenance",
+      "src.iceberg-catalog-props"
+    ]
+  }
+]

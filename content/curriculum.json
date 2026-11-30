@@ -4128,7 +4128,7 @@
       ],
       "models": [],
       "batch": 9,
-      "status": "planned"
+      "status": "drafted"
     },
     {
       "id": "de.dist.consistency-consensus",
@@ -4156,7 +4156,7 @@
       ],
       "models": [],
       "batch": 9,
-      "status": "planned"
+      "status": "drafted"
     },
     {
       "id": "de.dist.storage-engines",
@@ -4184,7 +4184,7 @@
       ],
       "models": [],
       "batch": 9,
-      "status": "planned"
+      "status": "drafted"
     },
     {
       "id": "de.sqlx.query-optimization",
@@ -4213,7 +4213,7 @@
       ],
       "models": [],
       "batch": 9,
-      "status": "planned"
+      "status": "drafted"
     },
     {
       "id": "de.sqlx.query-engines",
@@ -4241,7 +4241,7 @@
       ],
       "models": [],
       "batch": 9,
-      "status": "planned"
+      "status": "drafted"
     },
     {
       "id": "de.sqlx.warehouse-performance",
@@ -4269,7 +4269,7 @@
       ],
       "models": [],
       "batch": 9,
-      "status": "planned"
+      "status": "drafted"
     },
     {
       "id": "de.wh.warehouse-concepts",
@@ -4296,7 +4296,7 @@
       ],
       "models": [],
       "batch": 9,
-      "status": "planned"
+      "status": "drafted"
     },
     {
       "id": "de.wh.partitioning-clustering",
@@ -4324,7 +4324,7 @@
       ],
       "models": [],
       "batch": 9,
-      "status": "planned"
+      "status": "drafted"
     },
     {
       "id": "de.wh.lakehouse-formats",
@@ -4353,7 +4353,7 @@
       ],
       "models": [],
       "batch": 9,
-      "status": "planned"
+      "status": "drafted"
     },
     {
       "id": "de.wh.storage-compute",
@@ -4381,7 +4381,7 @@
       ],
       "models": [],
       "batch": 9,
-      "status": "planned"
+      "status": "drafted"
     },
     {
       "id": "de.spark.distributed-basics",
@@ -4408,7 +4408,7 @@
       ],
       "models": [],
       "batch": 9,
-      "status": "planned"
+      "status": "drafted"
     },
     {
       "id": "de.spark.fundamentals",
@@ -4437,7 +4437,7 @@
       ],
       "models": [],
       "batch": 9,
-      "status": "planned"
+      "status": "drafted"
     },
     {
       "id": "de.spark.shuffles-partitions",
@@ -4465,7 +4465,7 @@
       ],
       "models": [],
       "batch": 9,
-      "status": "planned"
+      "status": "drafted"
     },
     {
       "id": "de.spark.performance-tuning",
@@ -4492,7 +4492,7 @@
       ],
       "models": [],
       "batch": 9,
-      "status": "planned"
+      "status": "drafted"
     },
     {
       "id": "de.spark.internals",
@@ -4520,7 +4520,7 @@
       ],
       "models": [],
       "batch": 9,
-      "status": "planned"
+      "status": "drafted"
     },
     {
       "id": "de.orch.scheduling-basics",

@@ -1,0 +1,137 @@
+---
+moduleId: de.wh.lakehouse-formats
+title: Lakehouses and Table Formats
+readingMinutes: 32
+updatedAt: "2026-11-30"
+---
+
+## Cheap files, weak guarantees
+
+A **data lake** stores files in object storage: inexpensive, scalable and open to many engines. A plain directory of files, however, is not a table. While a job
+writes, readers may see some new files and not others. A failed job leaves debris. Two writers can overwrite each other. Changing one row means rewriting files with
+no safe way to switch. Listing millions of files is slow. Warehouses solved such problems inside their own storage. **Table formats** solve them on open files, and the
+resulting architecture is called a **lakehouse**.
+
+## The central idea
+
+Keep data in ordinary columnar files such as Parquet, and add **metadata** that states exactly which files make up the table at each version. A change writes new
+files and then publishes new metadata in one atomic step. Readers consult the metadata first, so they see either the old version or the new, never a mixture. The
+directory listing no longer defines the table.
+
+## Delta Lake's transaction log
+
+Delta Lake records changes in a log directory inside the table. Each commit is a numbered file listing actions, such as adding or removing data files and changing the
+table's description. A commit either exists in the log or did not happen. To read the table, an engine replays commits to learn the current set of files. Replaying
+thousands would be slow, so **checkpoints** periodically capture the full state, and readers replay only later commits, seven in the second worked example.
+
+<Animation id="transaction-log-commits" />
+
+## Optimistic concurrency
+
+Writers do not lock the table while working. Each reads the current version, writes its new files and then tries to commit the next version. Only one can create a
+given version. A writer that loses checks whether the winner's changes conflict with what it read; if not it retries, otherwise it fails with a conflict error. The
+third worked example follows two appending writers. Delta's documentation notes that plain inserts do not conflict with one another, whereas updates, deletes and
+merges can, and that partitioning by the columns used in their conditions makes conflicts less likely.
+
+## Apache Iceberg
+
+Iceberg tracks table state in **metadata files** that describe **snapshots**, each a complete list of the data files at one moment, organized through further manifest
+files with statistics. A commit replaces the pointer to the current metadata atomically, with optimistic retry for concurrent writers, and readers need no locks. The
+design emphasizes engine independence and **evolution**: columns can be changed and the partitioning scheme altered without rewriting existing data, and queries can use
+the new scheme without users knowing the physical layout.
+
+## Apache Hudi
+
+Hudi was built around frequent updates and incremental consumption. It maintains a timeline of actions and offers two **table types**, copy-on-write and
+merge-on-read. Besides ordinary queries it supports reading the table as of an earlier time and reading only what changed between two instants, which suits pipelines
+that process updates incrementally.
+
+## Updating immutable files
+
+Files in object storage are not edited in place, so changing rows follows one of two strategies.
+
+**Copy-on-write** rewrites every file containing a changed row. Reads stay simple and fast. Writes become expensive when changes are scattered: the first worked example
+rewrites 12.8 gigabytes to change a megabyte of rows.
+
+**Merge-on-read** records changes in separate files and combines them with the base data when reading, until **compaction** folds them in. Writes are quick and small. Reads
+do extra work that grows until compaction runs. Hudi also offers a read-optimized query that sees only compacted data, trading freshness for speed.
+
+<Animation id="cow-vs-mor" />
+
+## Choosing between them
+
+Tables read constantly and updated in nightly batches suit copy-on-write. Tables receiving streams of updates, such as change data capture, often suit merge-on-read with
+scheduled compaction. Iceberg and Delta have their own mechanisms for recording row deletions separately, so the choice is often a setting rather than a different format.
+
+## Time travel
+
+Because older versions list their files, queries can read the table as it was, to audit, to debug or to restore after a mistake. This works only while those files are
+**retained**. Cleanup operations delete them, after which the history is gone. Time travel is a safety net with a stated length, not a backup strategy.
+
+## Schema evolution
+
+Table formats allow adding columns and certain other changes as metadata operations, with rules about what old files mean. Type changes are restricted. As with message
+schemas, structural safety does not guarantee that meaning is unchanged; communicate changes to consumers.
+
+## Transactions and their limits
+
+These formats provide atomic changes to a **table**. Transactions across several tables are limited or depend on the catalog and engine. If a pipeline must publish
+related tables together, plan an order and a way for readers to know which versions belong together.
+
+## Why a lakehouse
+
+The appeal is one copy of data in open files, usable by several engines for reporting, data science and streaming, with warehouse-like reliability. The costs are
+operating maintenance, choosing and securing a catalog, tuning performance yourself and checking that each engine supports the features you use. A managed warehouse may
+be simpler when one engine serves all needs.
+
+## Comparing the formats
+
+The three have converged on many features, so compare what matters concretely: which of your engines read and write each one, and at what feature level; how updates and
+deletes perform on your pattern; maintenance tools; catalog options; community and vendor support. Test writes, concurrent changes, compaction and failure recovery, and
+recheck periodically, since releases change the picture.
+
+## Migrating
+
+Existing Parquet directories can often be registered as a table in one of these formats, or rewritten. Stop other writers first, verify row counts and totals, move
+readers to the table interface and forbid direct file access afterwards, since anyone deleting or adding files by hand breaks the guarantees.
+
+## Failure behaviour
+
+If a writer crashes before committing, its files exist but are referenced by nothing: harmless to readers, wasteful until cleanup. If it crashes after committing, the
+change is complete. This clean boundary is what makes pipelines on lake storage repeatable.
+
+## One update, step by step
+
+A job must change the email of one customer in a table stored as many Parquet files. It reads the current table metadata and finds, using file statistics, the files that might contain that customer. It reads those and locates the row. Under copy-on-write it writes a replacement file containing the same rows with one changed value. It then attempts to commit a new version whose metadata says: remove the old file, add the new one. If no conflicting commit happened meanwhile, the commit succeeds and new readers see the new email. Readers who started earlier continue to see the old file, which still exists.
+
+Under merge-on-read the job instead writes a small record of the change and commits a version referring to it. Readers combine that record with the base file. Later a compaction job writes a merged base file and commits another version.
+
+In both cases, nothing was edited in place, the table switched atomically and the old data remain until cleanup. That last point surprises people with deletion duties: the old email is still in storage.
+
+## When two engines write
+
+Reading a table from several engines is routine; writing from several needs care. All writers must use the same catalog and commit protocol and support the table's features. A writer that is older than a feature used by the table may be refused, or worse, may ignore it. Decide which engine owns writes for each table, test concurrent commits deliberately and upgrade engines before enabling new table features.
+
+## What the format does not provide
+
+A table format does not schedule maintenance, enforce permissions on the underlying files by itself, validate data quality or design your layout. Anyone with direct access to storage can bypass the table and read or damage files, so restrict storage permissions and route access through governed services.
+
+## Evaluating for your case
+
+Write the workload down: size, daily appends, update and delete share, required freshness, engines that read and write, retention and audit needs. Build the same pipeline in the candidate formats on a sample, include a concurrent writer, a failed job, a schema change, a restore and a month of maintenance, and compare effort as well as speed. The result is evidence that survives the next round of feature announcements.
+
+## What an interviewer is listening for
+
+*"How does a log give ACID?"* Immutable data files, an ordered record of which are current, atomic commit of the next version, optimistic conflict checks and snapshot reads.
+
+*"Copy-on-write or merge-on-read?"* Where cost falls, update frequency, compaction.
+
+*"Iceberg or Delta?"* Engine and catalog support and workload tests, with no sweeping claim.
+
+## Summary
+
+- Table formats turn files into versioned, transactional tables.
+- Commits are atomic and concurrency optimistic.
+- Delta, Iceberg and Hudi differ in metadata design and emphasis.
+- Update strategies trade write cost against read cost.
+- History depends on retention, and maintenance is part of ownership.

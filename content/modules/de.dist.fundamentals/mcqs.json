@@ -1,0 +1,338 @@
+[
+  {
+    "id": "de.dist.fundamentals.q01",
+    "moduleId": "de.dist.fundamentals",
+    "type": "single",
+    "stem": "What does the CAP theorem say a distributed store must choose **during a network partition**?",
+    "options": [
+      {
+        "id": "a",
+        "text": "Between cost and speed",
+        "isCorrect": false,
+        "explanation": "Not what the theorem addresses."
+      },
+      {
+        "id": "b",
+        "text": "Between consistency and availability",
+        "isCorrect": true,
+        "explanation": "Requests must be refused or may return stale data."
+      },
+      {
+        "id": "c",
+        "text": "Between SQL and other query languages",
+        "isCorrect": false,
+        "explanation": "Unrelated."
+      },
+      {
+        "id": "d",
+        "text": "Between replication and partitioning",
+        "isCorrect": false,
+        "explanation": "Both can be used."
+      }
+    ],
+    "explanation": "The choice appears when messages are lost.",
+    "difficulty": 2,
+    "tags": [
+      "cap"
+    ],
+    "estimatedSeconds": 60,
+    "sourceRefs": [
+      "src.wiki-cap",
+      "src.cassandra-dynamo"
+    ]
+  },
+  {
+    "id": "de.dist.fundamentals.q02",
+    "moduleId": "de.dist.fundamentals",
+    "type": "single",
+    "stem": "What does PACELC add to CAP?",
+    "options": [
+      {
+        "id": "a",
+        "text": "Without a partition, a system still trades latency against consistency",
+        "isCorrect": true,
+        "explanation": "The \"else\" branch."
+      },
+      {
+        "id": "b",
+        "text": "Availability never matters",
+        "isCorrect": false,
+        "explanation": "It is one side of the trade."
+      },
+      {
+        "id": "c",
+        "text": "Partitions can be prevented entirely",
+        "isCorrect": false,
+        "explanation": "They cannot be assumed away."
+      },
+      {
+        "id": "d",
+        "text": "A fourth guarantee called durability that is always free",
+        "isCorrect": false,
+        "explanation": "Not part of it."
+      }
+    ],
+    "explanation": "Else, latency or consistency.",
+    "difficulty": 3,
+    "tags": [
+      "pacelc"
+    ],
+    "estimatedSeconds": 75,
+    "sourceRefs": [
+      "src.wiki-cap",
+      "src.cassandra-dynamo"
+    ]
+  },
+  {
+    "id": "de.dist.fundamentals.q03",
+    "moduleId": "de.dist.fundamentals",
+    "type": "single",
+    "stem": "Which mainly increases the amount of data a system can hold?",
+    "options": [
+      {
+        "id": "a",
+        "text": "Synchronous commit",
+        "isCorrect": false,
+        "explanation": "It affects durability and latency."
+      },
+      {
+        "id": "b",
+        "text": "A longer timeout",
+        "isCorrect": false,
+        "explanation": "Unrelated."
+      },
+      {
+        "id": "c",
+        "text": "Replication",
+        "isCorrect": false,
+        "explanation": "Copies repeat the same data."
+      },
+      {
+        "id": "d",
+        "text": "Partitioning",
+        "isCorrect": true,
+        "explanation": "Each machine holds a part."
+      }
+    ],
+    "explanation": "Divide to grow.",
+    "difficulty": 1,
+    "tags": [
+      "purpose"
+    ],
+    "estimatedSeconds": 40,
+    "sourceRefs": [
+      "src.wiki-cap",
+      "src.cassandra-dynamo"
+    ]
+  },
+  {
+    "id": "de.dist.fundamentals.q04",
+    "moduleId": "de.dist.fundamentals",
+    "type": "single",
+    "stem": "With hash mod N placement, growing from 9 to 10 nodes moves about what share of keys?",
+    "options": [
+      {
+        "id": "a",
+        "text": "50%",
+        "isCorrect": false,
+        "explanation": "Not what modulo gives here."
+      },
+      {
+        "id": "b",
+        "text": "90%",
+        "isCorrect": true,
+        "explanation": "Only about 1 in 10 keeps its node."
+      },
+      {
+        "id": "c",
+        "text": "10%",
+        "isCorrect": false,
+        "explanation": "That is the ideal share."
+      },
+      {
+        "id": "d",
+        "text": "1%",
+        "isCorrect": false,
+        "explanation": "Far too small."
+      }
+    ],
+    "explanation": "Modulo remaps most keys.",
+    "difficulty": 3,
+    "tags": [
+      "calculation"
+    ],
+    "estimatedSeconds": 75,
+    "sourceRefs": [
+      "src.wiki-cap",
+      "src.cassandra-dynamo"
+    ]
+  },
+  {
+    "id": "de.dist.fundamentals.q05",
+    "moduleId": "de.dist.fundamentals",
+    "type": "single",
+    "stem": "Why is a timestamp a poor leading key in a range-partitioned store?",
+    "options": [
+      {
+        "id": "a",
+        "text": "Range stores reject numbers",
+        "isCorrect": false,
+        "explanation": "They accept them."
+      },
+      {
+        "id": "b",
+        "text": "Reads of recent data become impossible",
+        "isCorrect": false,
+        "explanation": "They stay possible."
+      },
+      {
+        "id": "c",
+        "text": "Timestamps cannot be compared",
+        "isCorrect": false,
+        "explanation": "They can."
+      },
+      {
+        "id": "d",
+        "text": "New writes all fall in the same range",
+        "isCorrect": true,
+        "explanation": "One partition takes the load."
+      }
+    ],
+    "explanation": "Sequential keys create hot spots.",
+    "difficulty": 2,
+    "tags": [
+      "hotspot"
+    ],
+    "estimatedSeconds": 60,
+    "sourceRefs": [
+      "src.wiki-cap",
+      "src.cassandra-dynamo"
+    ]
+  },
+  {
+    "id": "de.dist.fundamentals.q06",
+    "moduleId": "de.dist.fundamentals",
+    "type": "single",
+    "stem": "With asynchronous replication, what can be lost if the primary fails?",
+    "options": [
+      {
+        "id": "a",
+        "text": "Nothing under any circumstances",
+        "isCorrect": false,
+        "explanation": "A window exists."
+      },
+      {
+        "id": "b",
+        "text": "All historical data on every replica",
+        "isCorrect": false,
+        "explanation": "Replicas keep what they received."
+      },
+      {
+        "id": "c",
+        "text": "Recent commits not yet sent to a replica",
+        "isCorrect": true,
+        "explanation": "The client was told they succeeded."
+      },
+      {
+        "id": "d",
+        "text": "Only indexes",
+        "isCorrect": false,
+        "explanation": "Data changes can be missing."
+      }
+    ],
+    "explanation": "Lag is a loss window.",
+    "difficulty": 2,
+    "tags": [
+      "async"
+    ],
+    "estimatedSeconds": 60,
+    "sourceRefs": [
+      "src.wiki-cap",
+      "src.cassandra-dynamo"
+    ]
+  },
+  {
+    "id": "de.dist.fundamentals.q07",
+    "moduleId": "de.dist.fundamentals",
+    "type": "multi",
+    "stem": "Which statements about replication are correct?",
+    "options": [
+      {
+        "id": "a",
+        "text": "A replica that lags can return old values",
+        "isCorrect": true,
+        "explanation": "Reads may be stale."
+      },
+      {
+        "id": "b",
+        "text": "Multi-leader replication needs a way to resolve conflicting writes",
+        "isCorrect": true,
+        "explanation": "Two leaders can change the same item."
+      },
+      {
+        "id": "c",
+        "text": "Synchronous replication reduces write latency to zero",
+        "isCorrect": false,
+        "explanation": "Waiting adds latency."
+      },
+      {
+        "id": "d",
+        "text": "Replicas protect against an accidental delete",
+        "isCorrect": false,
+        "explanation": "The delete is replicated."
+      }
+    ],
+    "explanation": "Know the costs.",
+    "difficulty": 3,
+    "tags": [
+      "multi"
+    ],
+    "estimatedSeconds": 90,
+    "sourceRefs": [
+      "src.wiki-cap",
+      "src.cassandra-dynamo"
+    ]
+  },
+  {
+    "id": "de.dist.fundamentals.q08",
+    "moduleId": "de.dist.fundamentals",
+    "type": "single",
+    "stem": "Users complain that a profile change disappears when they refresh. Reads go to asynchronous replicas. What fixes the symptom most directly?",
+    "options": [
+      {
+        "id": "a",
+        "text": "Add more lagging replicas",
+        "isCorrect": false,
+        "explanation": "Lag remains."
+      },
+      {
+        "id": "b",
+        "text": "Partition the table by timestamp",
+        "isCorrect": false,
+        "explanation": "Unrelated to staleness."
+      },
+      {
+        "id": "c",
+        "text": "Disable all replicas permanently",
+        "isCorrect": false,
+        "explanation": "Loses resilience and capacity."
+      },
+      {
+        "id": "d",
+        "text": "Serve a user's reads from the primary, or a caught-up replica, after they write",
+        "isCorrect": true,
+        "explanation": "Read your own writes."
+      }
+    ],
+    "explanation": "Route reads after writes.",
+    "difficulty": 4,
+    "tags": [
+      "judgment"
+    ],
+    "estimatedSeconds": 90,
+    "sourceRefs": [
+      "src.wiki-cap",
+      "src.cassandra-dynamo"
+    ]
+  }
+]

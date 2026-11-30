@@ -1,0 +1,346 @@
+[
+  {
+    "id": "de.wh.warehouse-concepts.q01",
+    "moduleId": "de.wh.warehouse-concepts",
+    "type": "single",
+    "stem": "What does separating storage from compute allow?",
+    "options": [
+      {
+        "id": "a",
+        "text": "Sizing and scaling processing independently of the data held",
+        "isCorrect": true,
+        "explanation": "Each grows on its own."
+      },
+      {
+        "id": "b",
+        "text": "Storing data only in memory",
+        "isCorrect": false,
+        "explanation": "Storage is persistent."
+      },
+      {
+        "id": "c",
+        "text": "Removing the need for access control",
+        "isCorrect": false,
+        "explanation": "Security remains."
+      },
+      {
+        "id": "d",
+        "text": "Querying without any compute",
+        "isCorrect": false,
+        "explanation": "Compute is still needed."
+      }
+    ],
+    "explanation": "Independent scaling.",
+    "difficulty": 1,
+    "tags": [
+      "separation"
+    ],
+    "estimatedSeconds": 40,
+    "sourceRefs": [
+      "src.snowflake-concepts",
+      "src.bigquery-intro",
+      "src.redshift-architecture"
+    ]
+  },
+  {
+    "id": "de.wh.warehouse-concepts.q02",
+    "moduleId": "de.wh.warehouse-concepts",
+    "type": "single",
+    "stem": "In Snowflake, a virtual warehouse is",
+    "options": [
+      {
+        "id": "a",
+        "text": "a physical building",
+        "isCorrect": false,
+        "explanation": "Not the meaning."
+      },
+      {
+        "id": "b",
+        "text": "an independent compute cluster",
+        "isCorrect": true,
+        "explanation": "It runs queries against shared storage."
+      },
+      {
+        "id": "c",
+        "text": "a copy of all the data",
+        "isCorrect": false,
+        "explanation": "Data are shared."
+      },
+      {
+        "id": "d",
+        "text": "a single table",
+        "isCorrect": false,
+        "explanation": "It is compute."
+      }
+    ],
+    "explanation": "Compute, not storage.",
+    "difficulty": 2,
+    "tags": [
+      "snowflake"
+    ],
+    "estimatedSeconds": 60,
+    "sourceRefs": [
+      "src.snowflake-concepts",
+      "src.bigquery-intro",
+      "src.redshift-architecture"
+    ]
+  },
+  {
+    "id": "de.wh.warehouse-concepts.q03",
+    "moduleId": "de.wh.warehouse-concepts",
+    "type": "single",
+    "stem": "In Redshift, which node plans queries and coordinates others?",
+    "options": [
+      {
+        "id": "a",
+        "text": "A distribution key",
+        "isCorrect": false,
+        "explanation": "A column choice."
+      },
+      {
+        "id": "b",
+        "text": "The storage cache",
+        "isCorrect": false,
+        "explanation": "It holds data."
+      },
+      {
+        "id": "c",
+        "text": "A slice",
+        "isCorrect": false,
+        "explanation": "A portion of a compute node."
+      },
+      {
+        "id": "d",
+        "text": "The leader node",
+        "isCorrect": true,
+        "explanation": "Compute nodes execute."
+      }
+    ],
+    "explanation": "Leader coordinates.",
+    "difficulty": 2,
+    "tags": [
+      "redshift"
+    ],
+    "estimatedSeconds": 60,
+    "sourceRefs": [
+      "src.snowflake-concepts",
+      "src.bigquery-intro",
+      "src.redshift-architecture"
+    ]
+  },
+  {
+    "id": "de.wh.warehouse-concepts.q04",
+    "moduleId": "de.wh.warehouse-concepts",
+    "type": "single",
+    "stem": "What are slots in BigQuery?",
+    "options": [
+      {
+        "id": "a",
+        "text": "Columns in a result",
+        "isCorrect": false,
+        "explanation": "Unrelated."
+      },
+      {
+        "id": "b",
+        "text": "Partitions of a table",
+        "isCorrect": false,
+        "explanation": "A storage concept."
+      },
+      {
+        "id": "c",
+        "text": "Units of compute capacity",
+        "isCorrect": true,
+        "explanation": "Billed under capacity pricing."
+      },
+      {
+        "id": "d",
+        "text": "User accounts",
+        "isCorrect": false,
+        "explanation": "Identity is managed elsewhere."
+      }
+    ],
+    "explanation": "Compute units.",
+    "difficulty": 2,
+    "tags": [
+      "bigquery"
+    ],
+    "estimatedSeconds": 60,
+    "sourceRefs": [
+      "src.snowflake-concepts",
+      "src.bigquery-intro",
+      "src.redshift-architecture"
+    ]
+  },
+  {
+    "id": "de.wh.warehouse-concepts.q05",
+    "moduleId": "de.wh.warehouse-concepts",
+    "type": "single",
+    "stem": "A cluster is on for 10 hours and busy for 4. Utilization?",
+    "options": [
+      {
+        "id": "a",
+        "text": "40%",
+        "isCorrect": true,
+        "explanation": "4 / 10."
+      },
+      {
+        "id": "b",
+        "text": "60%",
+        "isCorrect": false,
+        "explanation": "That is idle time."
+      },
+      {
+        "id": "c",
+        "text": "14%",
+        "isCorrect": false,
+        "explanation": "Wrong ratio."
+      },
+      {
+        "id": "d",
+        "text": "250%",
+        "isCorrect": false,
+        "explanation": "Inverted."
+      }
+    ],
+    "explanation": "Busy over running.",
+    "difficulty": 3,
+    "tags": [
+      "calculation"
+    ],
+    "estimatedSeconds": 75,
+    "sourceRefs": [
+      "src.snowflake-concepts",
+      "src.bigquery-intro",
+      "src.redshift-architecture"
+    ]
+  },
+  {
+    "id": "de.wh.warehouse-concepts.q06",
+    "moduleId": "de.wh.warehouse-concepts",
+    "type": "single",
+    "stem": "Dashboards queue while a nightly load runs on the same cluster. What helps most directly?",
+    "options": [
+      {
+        "id": "a",
+        "text": "Merge all tables into one",
+        "isCorrect": false,
+        "explanation": "Contention remains."
+      },
+      {
+        "id": "b",
+        "text": "Give the workloads separate compute",
+        "isCorrect": true,
+        "explanation": "They stop competing."
+      },
+      {
+        "id": "c",
+        "text": "Copy the data into a spreadsheet",
+        "isCorrect": false,
+        "explanation": "Not a solution."
+      },
+      {
+        "id": "d",
+        "text": "Remove column compression",
+        "isCorrect": false,
+        "explanation": "Slows reads."
+      }
+    ],
+    "explanation": "Isolate workloads.",
+    "difficulty": 3,
+    "tags": [
+      "concurrency"
+    ],
+    "estimatedSeconds": 75,
+    "sourceRefs": [
+      "src.snowflake-concepts",
+      "src.bigquery-intro",
+      "src.redshift-architecture"
+    ]
+  },
+  {
+    "id": "de.wh.warehouse-concepts.q07",
+    "moduleId": "de.wh.warehouse-concepts",
+    "type": "multi",
+    "stem": "Which statements about scaling are correct?",
+    "options": [
+      {
+        "id": "a",
+        "text": "More clusters can serve more simultaneous queries",
+        "isCorrect": true,
+        "explanation": "Scale out."
+      },
+      {
+        "id": "b",
+        "text": "A larger cluster can shorten a heavy query that parallelizes well",
+        "isCorrect": true,
+        "explanation": "Scale up."
+      },
+      {
+        "id": "c",
+        "text": "Compute size changes the stored data",
+        "isCorrect": false,
+        "explanation": "It does not."
+      },
+      {
+        "id": "d",
+        "text": "Doubling size always halves run time",
+        "isCorrect": false,
+        "explanation": "Serial parts and skew prevent it."
+      }
+    ],
+    "explanation": "Match direction to problem.",
+    "difficulty": 3,
+    "tags": [
+      "scale"
+    ],
+    "estimatedSeconds": 90,
+    "sourceRefs": [
+      "src.snowflake-concepts",
+      "src.bigquery-intro",
+      "src.redshift-architecture"
+    ]
+  },
+  {
+    "id": "de.wh.warehouse-concepts.q08",
+    "moduleId": "de.wh.warehouse-concepts",
+    "type": "single",
+    "stem": "Which question best guides a choice between cloud warehouses?",
+    "options": [
+      {
+        "id": "a",
+        "text": "How do our workloads, data location, skills and cost behaviour fit each, tested with real queries?",
+        "isCorrect": true,
+        "explanation": "Evidence from your use."
+      },
+      {
+        "id": "b",
+        "text": "Which name is shortest?",
+        "isCorrect": false,
+        "explanation": "Irrelevant."
+      },
+      {
+        "id": "c",
+        "text": "Which one has no need for governance?",
+        "isCorrect": false,
+        "explanation": "None."
+      },
+      {
+        "id": "d",
+        "text": "Which has the longest feature list?",
+        "isCorrect": false,
+        "explanation": "Features alone do not predict fit."
+      }
+    ],
+    "explanation": "Test with your workload.",
+    "difficulty": 4,
+    "tags": [
+      "compare"
+    ],
+    "estimatedSeconds": 90,
+    "sourceRefs": [
+      "src.snowflake-concepts",
+      "src.bigquery-intro",
+      "src.redshift-architecture"
+    ]
+  }
+]

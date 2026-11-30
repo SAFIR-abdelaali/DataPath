@@ -1,0 +1,346 @@
+[
+  {
+    "id": "de.dist.storage-engines.q01",
+    "moduleId": "de.dist.storage-engines",
+    "type": "single",
+    "stem": "Where does a new write go first in an LSM design?",
+    "options": [
+      {
+        "id": "a",
+        "text": "Directly into the middle of a sorted file",
+        "isCorrect": false,
+        "explanation": "Files are immutable."
+      },
+      {
+        "id": "b",
+        "text": "To every compacted file",
+        "isCorrect": false,
+        "explanation": "Compaction happens later."
+      },
+      {
+        "id": "c",
+        "text": "To an in-memory table and a log",
+        "isCorrect": true,
+        "explanation": "Files are written later."
+      },
+      {
+        "id": "d",
+        "text": "To a B-tree leaf page",
+        "isCorrect": false,
+        "explanation": "That is the other design."
+      }
+    ],
+    "explanation": "Memory and log first.",
+    "difficulty": 1,
+    "tags": [
+      "lsm"
+    ],
+    "estimatedSeconds": 40,
+    "sourceRefs": [
+      "src.postgres-btree",
+      "src.rocksdb-compaction",
+      "src.cassandra-storage"
+    ]
+  },
+  {
+    "id": "de.dist.storage-engines.q02",
+    "moduleId": "de.dist.storage-engines",
+    "type": "single",
+    "stem": "What does compaction do?",
+    "options": [
+      {
+        "id": "a",
+        "text": "Encrypts the memtable",
+        "isCorrect": false,
+        "explanation": "Unrelated."
+      },
+      {
+        "id": "b",
+        "text": "Removes the log permanently during writes",
+        "isCorrect": false,
+        "explanation": "Not its purpose."
+      },
+      {
+        "id": "c",
+        "text": "Splits every page in half",
+        "isCorrect": false,
+        "explanation": "That is a page split."
+      },
+      {
+        "id": "d",
+        "text": "Merges files and discards overwritten or deleted entries",
+        "isCorrect": true,
+        "explanation": "Space and read cost fall."
+      }
+    ],
+    "explanation": "Merge and clean.",
+    "difficulty": 2,
+    "tags": [
+      "compaction"
+    ],
+    "estimatedSeconds": 60,
+    "sourceRefs": [
+      "src.postgres-btree",
+      "src.rocksdb-compaction",
+      "src.cassandra-storage"
+    ]
+  },
+  {
+    "id": "de.dist.storage-engines.q03",
+    "moduleId": "de.dist.storage-engines",
+    "type": "single",
+    "stem": "An application writes 4 GB and storage receives 48 GB. Write amplification is",
+    "options": [
+      {
+        "id": "a",
+        "text": "192",
+        "isCorrect": false,
+        "explanation": "A product."
+      },
+      {
+        "id": "b",
+        "text": "12",
+        "isCorrect": true,
+        "explanation": "48 / 4."
+      },
+      {
+        "id": "c",
+        "text": "0.08",
+        "isCorrect": false,
+        "explanation": "Inverted."
+      },
+      {
+        "id": "d",
+        "text": "44",
+        "isCorrect": false,
+        "explanation": "A difference."
+      }
+    ],
+    "explanation": "Disk over application bytes.",
+    "difficulty": 2,
+    "tags": [
+      "calculation"
+    ],
+    "estimatedSeconds": 60,
+    "sourceRefs": [
+      "src.postgres-btree",
+      "src.rocksdb-compaction",
+      "src.cassandra-storage"
+    ]
+  },
+  {
+    "id": "de.dist.storage-engines.q04",
+    "moduleId": "de.dist.storage-engines",
+    "type": "single",
+    "stem": "Compared with tiered compaction, leveled compaction usually gives",
+    "options": [
+      {
+        "id": "a",
+        "text": "faster writes in every case",
+        "isCorrect": false,
+        "explanation": "Rewriting costs writes."
+      },
+      {
+        "id": "b",
+        "text": "less writing and more space use",
+        "isCorrect": false,
+        "explanation": "That describes tiered."
+      },
+      {
+        "id": "c",
+        "text": "lower space and read amplification at the price of more writing",
+        "isCorrect": true,
+        "explanation": "Data are rewritten more."
+      },
+      {
+        "id": "d",
+        "text": "no background work",
+        "isCorrect": false,
+        "explanation": "It requires compaction."
+      }
+    ],
+    "explanation": "Trade-offs.",
+    "difficulty": 3,
+    "tags": [
+      "leveled"
+    ],
+    "estimatedSeconds": 75,
+    "sourceRefs": [
+      "src.postgres-btree",
+      "src.rocksdb-compaction",
+      "src.cassandra-storage"
+    ]
+  },
+  {
+    "id": "de.dist.storage-engines.q05",
+    "moduleId": "de.dist.storage-engines",
+    "type": "single",
+    "stem": "What happens when a B-tree leaf page is full and another entry arrives?",
+    "options": [
+      {
+        "id": "a",
+        "text": "The entry is discarded",
+        "isCorrect": false,
+        "explanation": "No data are dropped."
+      },
+      {
+        "id": "b",
+        "text": "The page splits and the parent gains a pointer",
+        "isCorrect": true,
+        "explanation": "The tree stays balanced."
+      },
+      {
+        "id": "c",
+        "text": "A new tree is built from scratch",
+        "isCorrect": false,
+        "explanation": "Only local pages change."
+      },
+      {
+        "id": "d",
+        "text": "All leaves are merged",
+        "isCorrect": false,
+        "explanation": "The opposite."
+      }
+    ],
+    "explanation": "Splits propagate upward.",
+    "difficulty": 2,
+    "tags": [
+      "btree"
+    ],
+    "estimatedSeconds": 60,
+    "sourceRefs": [
+      "src.postgres-btree",
+      "src.rocksdb-compaction",
+      "src.cassandra-storage"
+    ]
+  },
+  {
+    "id": "de.dist.storage-engines.q06",
+    "moduleId": "de.dist.storage-engines",
+    "type": "multi",
+    "stem": "Which help an LSM engine find keys faster?",
+    "options": [
+      {
+        "id": "a",
+        "text": "Bloom filters on files",
+        "isCorrect": true,
+        "explanation": "Skip files lacking the key."
+      },
+      {
+        "id": "b",
+        "text": "Compaction that reduces the number of files",
+        "isCorrect": true,
+        "explanation": "Fewer places to check."
+      },
+      {
+        "id": "c",
+        "text": "Letting files accumulate without limit",
+        "isCorrect": false,
+        "explanation": "More to search."
+      },
+      {
+        "id": "d",
+        "text": "Removing the sorted order inside files",
+        "isCorrect": false,
+        "explanation": "Search becomes slower."
+      }
+    ],
+    "explanation": "Check fewer files.",
+    "difficulty": 3,
+    "tags": [
+      "read"
+    ],
+    "estimatedSeconds": 90,
+    "sourceRefs": [
+      "src.postgres-btree",
+      "src.rocksdb-compaction",
+      "src.cassandra-storage"
+    ]
+  },
+  {
+    "id": "de.dist.storage-engines.q07",
+    "moduleId": "de.dist.storage-engines",
+    "type": "single",
+    "stem": "Why can disk usage stay high right after many deletes in an LSM store?",
+    "options": [
+      {
+        "id": "a",
+        "text": "Deletes are ignored forever",
+        "isCorrect": false,
+        "explanation": "They take effect for reads."
+      },
+      {
+        "id": "b",
+        "text": "Deletes rewrite every file immediately",
+        "isCorrect": false,
+        "explanation": "They do not."
+      },
+      {
+        "id": "c",
+        "text": "The memtable is on disk twice",
+        "isCorrect": false,
+        "explanation": "Not the reason."
+      },
+      {
+        "id": "d",
+        "text": "Delete markers and old versions remain until compaction removes them",
+        "isCorrect": true,
+        "explanation": "Space is reclaimed later."
+      }
+    ],
+    "explanation": "Reclaimed by compaction.",
+    "difficulty": 3,
+    "tags": [
+      "delete"
+    ],
+    "estimatedSeconds": 75,
+    "sourceRefs": [
+      "src.postgres-btree",
+      "src.rocksdb-compaction",
+      "src.cassandra-storage"
+    ]
+  },
+  {
+    "id": "de.dist.storage-engines.q08",
+    "moduleId": "de.dist.storage-engines",
+    "type": "single",
+    "stem": "A service ingests a huge stream of writes and reads mostly recent keys. Compaction keeps falling behind. What is a sound response?",
+    "options": [
+      {
+        "id": "a",
+        "text": "Provide more compaction capacity or choose a less write-amplifying style, and monitor the backlog",
+        "isCorrect": true,
+        "explanation": "Match background work to ingest."
+      },
+      {
+        "id": "b",
+        "text": "Add indexes on every column",
+        "isCorrect": false,
+        "explanation": "More write work."
+      },
+      {
+        "id": "c",
+        "text": "Disable compaction for good",
+        "isCorrect": false,
+        "explanation": "Reads and disk use degrade without limit."
+      },
+      {
+        "id": "d",
+        "text": "Delete the log",
+        "isCorrect": false,
+        "explanation": "Durability would be lost."
+      }
+    ],
+    "explanation": "Compaction must keep up.",
+    "difficulty": 4,
+    "tags": [
+      "choice"
+    ],
+    "estimatedSeconds": 90,
+    "sourceRefs": [
+      "src.postgres-btree",
+      "src.rocksdb-compaction",
+      "src.cassandra-storage"
+    ]
+  }
+]

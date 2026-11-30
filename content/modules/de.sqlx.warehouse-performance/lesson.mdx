@@ -1,0 +1,140 @@
+---
+moduleId: de.sqlx.warehouse-performance
+title: Warehouse Performance and Cost
+readingMinutes: 28
+updatedAt: "2026-11-30"
+---
+
+## Speed and money are the same question
+
+In a cloud warehouse you pay, directly or indirectly, for work: bytes read, compute held and data stored. A slow query is usually an expensive one,
+and cutting waste often improves both. The method is the same as any performance work: measure, find the largest cause, change one thing and measure
+again. Guessing and buying larger machines are the two expensive alternatives.
+
+## Start with attribution
+
+Before optimizing anything, learn where time and money go. Group query history by user, tool, pipeline and table. A handful of queries or jobs usually
+account for a large share. A dashboard refreshed every five minutes for nobody, a transformation rebuilding years of history hourly and an analyst's
+repeated full scan are common finds. Record the owner of each large item, since the cheapest query is one that need not run.
+
+## Reading a query profile
+
+Warehouses show a **profile** for each query: the steps executed, rows flowing between them and time spent. Snowflake's separates processing, disk,
+network, synchronization and initialization time, lists the most expensive operators and reports partitions scanned against total partitions and bytes
+spilled. Ask four questions in order. Did it wait in a queue? Did it read far more than needed? Did rows multiply at a join? Did data overflow memory or
+concentrate on one worker?
+
+## Reading less
+
+Scanned data drive cost and time. Select the columns you need instead of every column. Filter on the columns by which the table is partitioned or
+clustered, written so that pruning applies. Avoid reading a large table several times in one query when one pass suffices. The first worked example
+shows a two-hundredfold difference between a full read and a narrow, pruned one.
+
+A limit on returned rows is not the same as reading less. BigQuery's documentation states that on non-clustered tables a limit does not reduce the cost,
+because the columns are still read. Use table previews to look at sample rows, and dry runs to see an estimate before running.
+
+## Exploding joins
+
+A join producing far more rows than its inputs consumes memory and time and is often wrong as well. Check key uniqueness, complete the join condition and
+aggregate to the right grain before joining. A union that removes duplicates when duplicates are impossible also adds needless work.
+
+## Spilling
+
+When a sort, join or aggregation exceeds memory, the engine **spills** to local disk and then, worse, to remote storage. The query completes slowly.
+Remedies are to process fewer rows and columns, aggregate earlier, avoid unnecessary ordering, split a huge operation into batches or give the query more
+memory through a larger compute size. Try reducing the work first, then size.
+
+## Skew
+
+If data are unevenly spread across workers, one task handles much more than the others.
+
+<Animation id="skew-hotspot" />
+
+The second worked example finds a ratio of nine between the slowest and the typical task; adding workers would not shorten the ninety seconds. Common
+causes are a dominant key value, many nulls or a default value used as a join key. Filter or treat that value separately, combine partial aggregates,
+broadcast the smaller side or split the key.
+
+## Precomputing
+
+Many queries repeat the same heavy summarization. A **summary table** built by a pipeline, a **materialized view** maintained by the warehouse or a cached
+result can serve them.
+
+Materialized views save work only within their limits. Snowflake's, an Enterprise Edition feature, query a single table without joins and support a
+restricted set of aggregates; a background service keeps them current, and the optimizer may use one even when the query names the base table. That service
+and the extra storage cost money. The third worked example computes how many queries per day justify a view.
+
+A **result cache** returns a previous answer when the same query runs against unchanged data. In Snowflake results are kept for a day, with reuse extending
+that up to a month, and the text must match exactly. It helps dashboards that ask identical questions and does nothing for queries containing changing
+functions or for data that change constantly.
+
+## Compute sizing and concurrency
+
+A larger compute size can shorten heavy queries that parallelize and may even cost the same if time falls proportionally. It does little for small queries.
+When many users wait, add clusters or concurrency capacity. Separate loading, transformation and interactive workloads so that one cannot starve another,
+and so that each can be sized, suspended and billed on its own terms.
+
+## Pricing models
+
+**On-demand** pricing charges for data processed: reading less is the lever. **Capacity** pricing charges for compute held over time: utilization and sizing
+are the levers. Many organizations use both for different workloads. Understand minimums and rounding, since thousands of tiny queries can behave
+differently from a few large ones. Prices change; compute with your current rates.
+
+## Guardrails
+
+Set limits before the accident. BigQuery offers custom daily quotas per project or user and a maximum bytes billed setting that makes an oversized query
+fail without charge. Resource monitors, timeouts, budget alerts and review of new scheduled jobs serve similar ends. Guardrails should explain themselves,
+so that a blocked analyst knows how to proceed.
+
+## Storage costs
+
+Storage is cheaper than compute but accumulates: old copies, forgotten sandboxes, retained history and rewritten files. Set expiry on temporary datasets,
+review time travel windows against recovery needs and remove unused tables after checking consumers. Some platforms charge less for data left unmodified for
+a long period, which rewriting resets.
+
+## Halving a bill
+
+Work in order of return. Stop jobs that nobody uses. Reduce schedules to the freshness required. Make the heaviest transformations incremental. Fix the worst
+scans through layout and column selection. Replace repeated heavy dashboard queries with summaries. Right-size and suspend compute. Then negotiate commitments
+for the steady remainder. Report savings against a baseline, and watch that performance objectives still hold.
+
+## Keeping it fixed
+
+Optimization decays as data grow and people add queries. Track cost per pipeline and per team, alert on sudden increases, review the top items monthly and
+include scan estimates in code review for scheduled work. Make owners see their costs; shared bills invite shared neglect.
+
+## An investigation, worked through
+
+A team's monthly bill has grown by half while data grew by a tenth. Grouping query history by pipeline shows one transformation responsible for most of the increase. Its profile reports that nearly all partitions of the source table are scanned, although it only needs the last three days. The filter had been rewritten to convert the date column to text before comparing, which prevents pruning. Restoring a plain range comparison cuts the bytes read dramatically.
+
+The same history shows a dashboard running identical heavy aggregations hundreds of times each morning. A cached result serves some of them, but the underlying table refreshes every few minutes, which invalidates it. The team asks what freshness the readers need, finds that hourly is enough, builds an hourly summary table and points the dashboard at it.
+
+A third item is a join whose output is forty times its input: a lookup table gained duplicate rows. Removing the duplicates fixes both the cost and a revenue figure that had quietly been wrong. Finally the team adds a bytes limit for ad hoc queries, an alert on daily spend per pipeline and a check in code review that scheduled queries include a partition filter.
+
+## Judging a proposed optimization
+
+For each idea estimate the saving, the effort, the risk of changing results and the upkeep it adds. A materialized view or summary table is one more object to monitor and explain. A clustering key costs maintenance on every load. An aggressive timeout may kill legitimate month-end work. Prefer changes that remove work entirely, then changes that reduce it, and only then changes that make the same work run on more capacity.
+
+## Performance as an objective
+
+Agree what fast enough means: dashboards within a few seconds, nightly builds complete before a stated hour. Without a target, tuning never ends and nobody can say whether a cheaper configuration is acceptable. With one, you can lower capacity until the objective is at risk and stop there. Review the targets with their owners as usage changes, and record the reasoning behind sizes and schedules so that the next engineer does not undo it by accident.
+
+## Sharing results with the people who query
+
+Most waste comes from reasonable people who cannot see its price. Show each user or team the cost and duration of their frequent queries, publish a short guide with two or three habits that matter on your platform and offer well-modeled tables that make the cheap query the obvious one.
+
+## What an interviewer is listening for
+
+*"Cut warehouse cost in half."* Attribution first, then removal, scheduling, incrementality, pruning, precomputation and sizing, with measurement and
+guardrails.
+
+*"This query is slow."* Profile: queue, scan, join growth, spill, skew; change one cause and compare.
+
+*"When a materialized view?"* Repeated expensive work within the supported shape, where usage exceeds maintenance cost.
+
+## Summary
+
+- Attribute cost before optimizing.
+- Read less through columns, filters and layout.
+- Diagnose spills, skew and exploding joins from the profile.
+- Precompute only where reuse pays.
+- Set limits and keep owners informed.

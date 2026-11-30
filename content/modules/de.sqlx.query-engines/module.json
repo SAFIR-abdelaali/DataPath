@@ -1,0 +1,290 @@
+{
+  "moduleId": "de.sqlx.query-engines",
+  "status": "drafted",
+  "definitions": [
+    {
+      "term": "Massively parallel processing",
+      "definition": "Executing one query across many workers that each handle part of the data.",
+      "plain": "Many hands on one query.",
+      "related": [
+        "exchange"
+      ]
+    },
+    {
+      "term": "Coordinator",
+      "definition": "The node that receives queries, plans them and manages workers.",
+      "plain": "The conductor.",
+      "related": [
+        "worker"
+      ]
+    },
+    {
+      "term": "Worker",
+      "definition": "A node that executes tasks and exchanges data with others.",
+      "plain": "Does the work.",
+      "related": [
+        "task"
+      ]
+    },
+    {
+      "term": "Stage",
+      "definition": "A part of a distributed plan that can run as parallel tasks.",
+      "plain": "One step of the tree.",
+      "related": [
+        "fragment"
+      ]
+    },
+    {
+      "term": "Split",
+      "definition": "A section of source data assigned to a task.",
+      "plain": "A slice to read.",
+      "related": [
+        "connector"
+      ]
+    },
+    {
+      "term": "Exchange",
+      "definition": "The movement of data between stages, for example to bring equal keys together.",
+      "plain": "Pass rows to the next step.",
+      "related": [
+        "shuffle"
+      ]
+    },
+    {
+      "term": "Connector",
+      "definition": "The component that lets an engine read and write a particular data source.",
+      "plain": "The adapter.",
+      "related": [
+        "catalog"
+      ]
+    },
+    {
+      "term": "Vectorized execution",
+      "definition": "Processing batches of values per operator call instead of one row at a time.",
+      "plain": "Work in bunches.",
+      "related": [
+        "columnar"
+      ]
+    },
+    {
+      "term": "Code generation",
+      "definition": "Producing specialized code for a query so that several operators run as one tight loop.",
+      "plain": "Write the loop for this query.",
+      "related": [
+        "compilation"
+      ]
+    }
+  ],
+  "formulas": [
+    {
+      "name": "Ideal parallel time",
+      "latex": "T \\approx \\frac{W}{p} + t_{serial}",
+      "symbols": [
+        {
+          "symbol": "W",
+          "meaning": "parallelizable work"
+        },
+        {
+          "symbol": "p",
+          "meaning": "workers"
+        },
+        {
+          "symbol": "t_{serial}",
+          "meaning": "time that cannot be divided"
+        }
+      ],
+      "intuition": "The serial part limits the gain from adding workers."
+    },
+    {
+      "name": "Speed-up",
+      "latex": "S(p) = \\frac{1}{s + (1 - s)/p}",
+      "symbols": [
+        {
+          "symbol": "s",
+          "meaning": "serial fraction of the work"
+        },
+        {
+          "symbol": "p",
+          "meaning": "workers"
+        }
+      ],
+      "intuition": "Amdahl's law."
+    },
+    {
+      "name": "Data exchanged in a repartition",
+      "latex": "M \\approx D \\, \\frac{p - 1}{p}",
+      "symbols": [
+        {
+          "symbol": "D",
+          "meaning": "data to redistribute"
+        },
+        {
+          "symbol": "p",
+          "meaning": "workers"
+        }
+      ],
+      "intuition": "With even hashing, most rows must move to another machine."
+    }
+  ],
+  "comparisons": [
+    {
+      "title": "Execution styles",
+      "dimensions": [
+        "Unit of work",
+        "Main saving"
+      ],
+      "items": [
+        {
+          "name": "Row at a time",
+          "values": [
+            "One row per call",
+            "Simplicity"
+          ]
+        },
+        {
+          "name": "Vectorized",
+          "values": [
+            "A batch of values",
+            "Fewer calls and efficient loops"
+          ]
+        },
+        {
+          "name": "Generated code",
+          "values": [
+            "A compiled pipeline",
+            "Removes interpretation overhead"
+          ]
+        }
+      ],
+      "verdict": "Modern analytical engines combine batching and compilation in different proportions."
+    },
+    {
+      "title": "Query engine and warehouse",
+      "dimensions": [
+        "Storage",
+        "Typical strength"
+      ],
+      "items": [
+        {
+          "name": "Query engine such as Trino",
+          "values": [
+            "Reads external sources through connectors",
+            "Querying data where it is"
+          ]
+        },
+        {
+          "name": "Cloud warehouse",
+          "values": [
+            "Manages its own storage format",
+            "Integrated optimization and management"
+          ]
+        }
+      ],
+      "verdict": "Decide whether you value access across sources or a managed, tightly integrated platform."
+    }
+  ],
+  "workedExamples": [
+    {
+      "title": "Amdahl's limit",
+      "problem": "5% of a query is serial. What speed-up do 20 workers give, and what is the limit?",
+      "solution": "$S = 1/(0.05 + 0.95/20) = 1/(0.05 + 0.0475) = 1/0.0975 \\approx $ **10.3**. With unlimited workers the limit is $1/0.05 = $ **20**."
+    },
+    {
+      "title": "Moving data",
+      "problem": "A join repartitions 200 GB across 10 workers by key. About how much crosses the network?",
+      "solution": "$M = 200 \\times 9/10 = $ **180 GB**. Broadcasting a 100 MB table instead would send about $100 \\times 10 = $ 1,000 MB, **1 GB**."
+    },
+    {
+      "title": "Function call overhead",
+      "problem": "An operator processes 10 million values. Compare calls when working per row and in batches of 1,000.",
+      "solution": "Per row: **10,000,000** calls. Batched: $10^7/1000 = $ **10,000** calls, so per-call overhead falls a thousandfold."
+    }
+  ],
+  "pitfalls": [
+    {
+      "title": "Expecting linear speed-up",
+      "explanation": "Serial work and exchanges limit it.",
+      "interviewerSignal": "Amdahl reasoning."
+    },
+    {
+      "title": "Ignoring data movement",
+      "explanation": "Network often dominates large joins.",
+      "interviewerSignal": "Plan awareness."
+    },
+    {
+      "title": "Assuming a query engine stores the data",
+      "explanation": "Trino reads from connected sources.",
+      "interviewerSignal": "Architecture knowledge."
+    },
+    {
+      "title": "One skewed key",
+      "explanation": "A single task holds back the stage.",
+      "interviewerSignal": "Skew awareness."
+    }
+  ],
+  "animations": [
+    {
+      "id": "mpp-fragments",
+      "title": "Stages and exchanges",
+      "teaches": "A plan is cut into stages that run in parallel and pass rows through exchanges.",
+      "controls": [
+        "Slider: workers",
+        "Choose join: repartition or broadcast",
+        "Slider: skew"
+      ],
+      "frames": [
+        "A query plan is split into stages.",
+        "Source stages read splits in parallel.",
+        "Rows are exchanged by key or broadcast.",
+        "A final stage gathers results while a skewed task lags."
+      ],
+      "takeaway": "Parallelism is bounded by data movement and the slowest task.",
+      "reducedMotion": "A table of stages with tasks, rows and data moved."
+    }
+  ],
+  "furtherReading": [
+    {
+      "title": "Trino: concepts",
+      "url": "https://trino.io/docs/current/overview/concepts.html",
+      "sourceId": "src.trino-concepts"
+    },
+    {
+      "title": "DuckDB: why DuckDB",
+      "url": "https://duckdb.org/why_duckdb",
+      "sourceId": "src.duckdb-why"
+    },
+    {
+      "title": "Databricks: Spark as a compiler",
+      "url": "https://www.databricks.com/blog/2016/05/23/apache-spark-as-a-compiler-joining-a-billion-rows-per-second-on-a-laptop.html",
+      "sourceId": "src.codegen-blog"
+    },
+    {
+      "title": "Snowflake: architecture",
+      "url": "https://docs.snowflake.com/en/user-guide/intro-key-concepts",
+      "sourceId": "src.snowflake-concepts"
+    }
+  ],
+  "versionNotes": [
+    {
+      "tool": "Trino",
+      "version": "484 documentation",
+      "checkedAt": "2026-11-30",
+      "note": "A query is a tree of stages executed as tasks over splits, with exchanges between stages"
+    }
+  ],
+  "needsReview": [
+    {
+      "claim": "Performance comparisons between engines",
+      "reason": "No benchmarks were run or verified",
+      "raisedAt": "2026-11-30"
+    }
+  ],
+  "sources": [
+    "src.trino-concepts",
+    "src.duckdb-why",
+    "src.codegen-blog",
+    "src.snowflake-concepts",
+    "src.bigquery-intro"
+  ],
+  "lastReviewedAt": "2026-11-30"
+}

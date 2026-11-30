@@ -1,0 +1,140 @@
+---
+moduleId: de.wh.warehouse-concepts
+title: Cloud Warehouse Concepts
+readingMinutes: 28
+updatedAt: "2026-11-30"
+---
+
+## A database built for questions
+
+A **data warehouse** keeps integrated history from many systems and answers analytical queries over it. Its workload is the opposite of a transactional
+database's: few but large queries that read many rows and few columns, loads in batches and many users exploring. Cloud warehouses deliver this as a
+managed service, and their shared ideas matter more than their differences.
+
+## Columnar storage
+
+Warehouses store tables by **column**, in blocks with summary information. A query reads only the columns it names, compression is strong and blocks whose
+minimum and maximum cannot match a filter are skipped. Changing single rows is comparatively expensive, so data arrive in batches or micro-batches and
+updates are applied by writing new blocks.
+
+## Massively parallel processing
+
+A query is split across many compute units, each scanning part of the data and exchanging rows where joins or groupings require it. Performance depends on
+how much data are read, how much must move between units and how evenly the work divides. These are the three things to examine whenever a query is slow.
+
+## Shared nothing and shared storage
+
+In a classic **shared-nothing** design each machine owns a part of the data on its own disks. Queries are fast on local data, but adding machines means
+redistributing data, and compute and storage grow together. In a **shared storage** design data sit in a common service that any compute can read, with
+caching close to compute. Modern platforms lean this way. Snowflake describes its architecture as a hybrid: central data storage with independent compute
+clusters that each work in a shared-nothing manner.
+
+## Separating storage and compute
+
+Separation changes operations. Data can grow without buying processors. Several **independent compute clusters** can read the same tables, so loading does
+not slow dashboards. Compute can be suspended when idle while data remain. The price is that data must travel from remote storage, softened by caches, and
+that cost is now driven by how long compute runs or how much it reads.
+
+<Animation id="storage-compute-separation" />
+
+## Snowflake
+
+Snowflake describes three layers. **Storage** holds tables reorganized into compressed columnar **micro-partitions** in cloud object storage. **Compute**
+consists of **virtual warehouses**, independent clusters that you size and start for workloads and that share no compute with one another. A **cloud services**
+layer handles authentication, metadata, query parsing and optimization. Besides its standard tables it offers tables whose data live in external storage in an
+open format and tables designed for row-level access.
+
+## BigQuery
+
+BigQuery separates a columnar **storage** service from **compute**, connected by Google's high-speed network. You do not provision servers; queries consume
+**slots**, units of compute. Pricing may be on demand, by data processed, or by capacity through reservations. Storage provides transactional behaviour and
+replication. The operational model is the most hands-off of the three, and cost control rests mainly on how much queries read and on slot limits.
+
+## Redshift
+
+Amazon Redshift organizes **clusters**. A **leader node**, present when there are two or more compute nodes, parses queries, builds plans and coordinates.
+**Compute nodes** run them, each divided into **slices** that process their share of rows. A table's **distribution key** decides which slice holds each row.
+Its managed storage keeps data in object storage with local caching, so storage and compute can be sized separately on current node types. It grew from
+PostgreSQL, which shows in its SQL.
+
+## Distribution and joins
+
+Where rows live affects movement. Joining two large tables distributed on the join key can happen locally; otherwise rows must be redistributed or a small
+table copied to all units. A key with a dominant value overloads one slice: the third worked example puts at least forty million of a hundred million rows on
+one of eight. Platforms that manage distribution automatically still suffer from skewed keys in joins.
+
+## Scaling compute
+
+**Scale up** with a larger cluster to speed heavy queries that divide well. **Scale out** with more clusters to serve more simultaneous queries. The first
+worked example shows that perfect scaling shortens time at equal cost, and that imperfect scaling costs more. Test the relation on your own queries before
+assuming it.
+
+## Utilization
+
+Paid compute that waits is waste. A cluster busy six hours in twenty-four has 25% utilization, as the second worked example computes. Suspending idle compute,
+scheduling batch work together and sharing capacity among compatible workloads raise it, at the price of start-up delay or contention.
+
+## Loading data
+
+Load files in reasonably large batches, in a columnar or compressed format, from object storage. Streaming ingestion lowers latency and creates small pieces
+that the platform must reorganize. Make loads repeatable with keys or load tracking, and validate counts.
+
+## Transactions and concurrency
+
+Warehouses offer transactions so that readers see consistent data while loads run. They are not designed for thousands of small concurrent updates to the same
+rows; conflicts and cost rise. Keep operational transactions in a transactional database and move changes across.
+
+## Security and governance
+
+Common facilities include role-based access, row and column restrictions, masking, encryption and audit history. Separate environments and compute per team
+aid both security and cost attribution. Decide who may create copies and share data externally.
+
+## Open formats
+
+Warehouses increasingly read and write open table formats stored in your own object storage, and engines outside them read the same files. This lowers the cost
+of moving and adds questions about who manages maintenance, catalogs and permissions. The next lessons treat those formats.
+
+## Choosing a platform
+
+Consider where data already reside, the existing cloud and skills, workload shape and concurrency, ecosystem and tools, governance needs, openness of formats
+and how pricing behaves with your pattern. Run a trial with representative data and queries, including loading, concurrency and failure handling, and compare
+total cost. Feature lists change quickly; your workload changes more slowly.
+
+## A day on a warehouse
+
+At one in the morning a loading cluster starts, reads files that arrived in object storage and writes new blocks. Its work is steady and predictable, so it is sized to finish within the window and suspends afterwards. At six a transformation cluster rebuilds models, joining large tables; it is larger and runs for half an hour. From eight, analysts and dashboards arrive on a third cluster, sized for many short queries and allowed to add capacity when they queue. All three read the same stored tables. When a dashboard is slow, nobody needs to wonder whether the nightly load is competing with it, and the bill shows what each activity cost.
+
+On a serverless platform the same day looks different: there are no clusters to start, and the questions are how many bytes each job reads and whether reserved capacity is shared sensibly between workloads. On a cluster you manage yourself, you would also choose distribution keys and watch slices for uneven load. The ideas repeat under different names: isolate workloads, read less, move less and stop paying for idle capacity.
+
+## What the warehouse does not do
+
+It does not define what your measures mean, deduplicate a faulty feed, decide who may see personal data or notice that a source stopped sending rows. Those remain modeling, quality and governance work. It also is not a good place for thousands of single-row updates per second or for serving a web page with millisecond latency; send those to systems designed for them.
+
+## Questions for a trial
+
+When evaluating a platform, load a representative sample including your largest table. Run your slowest and most frequent queries, singly and with realistic concurrency. Load new data while queries run. Delete a person's records and confirm what remains in history. Restore a table changed by mistake. Check how permissions, audit logs and cost reports work. Then estimate a month of cost from measured usage, with a margin. Surprises found in a trial are far cheaper than surprises found after migration, and the exercise teaches the team how the platform behaves before they depend on it.
+
+## Avoiding lock-in without paralysis
+
+Keep transformation logic in version control, prefer widely supported query features, store raw data in an open format that another engine could read and isolate vendor-specific features behind clear interfaces. Complete portability is rarely worth its price; knowing what would have to change, and roughly how long it would take, usually is.
+
+## Naming the trade-off
+
+Every platform choice exchanges control for convenience. More knobs permit finer tuning and demand someone to tune them. Say which side your team can actually staff.
+
+## What an interviewer is listening for
+
+*"Snowflake or BigQuery?"* Virtual warehouses you size against serverless slots, pricing levers, ecosystem fit and a test plan, without claiming one wins
+generally.
+
+*"What does separating storage and compute buy?"* Independent scaling, isolation and suspension, with data movement and caching as the trade.
+
+*"Why is a warehouse bad at point updates?"* Columnar blocks and batch-oriented design.
+
+## Summary
+
+- Warehouses are columnar, parallel systems for analytical work.
+- Separating storage and compute enables isolation and elasticity.
+- Snowflake, BigQuery and Redshift expose different amounts of machinery.
+- Data distribution and skew affect parallel performance.
+- Choose by workload, ecosystem and measured cost.

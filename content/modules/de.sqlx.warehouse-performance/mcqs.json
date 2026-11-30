@@ -1,0 +1,346 @@
+[
+  {
+    "id": "de.sqlx.warehouse-performance.q01",
+    "moduleId": "de.sqlx.warehouse-performance",
+    "type": "single",
+    "stem": "What does bytes spilled to remote storage in a query profile indicate?",
+    "options": [
+      {
+        "id": "a",
+        "text": "The table has no columns",
+        "isCorrect": false,
+        "explanation": "Meaningless."
+      },
+      {
+        "id": "b",
+        "text": "The result was emailed to a user",
+        "isCorrect": false,
+        "explanation": "Unrelated."
+      },
+      {
+        "id": "c",
+        "text": "The query used the result cache",
+        "isCorrect": false,
+        "explanation": "A cached result does no such work."
+      },
+      {
+        "id": "d",
+        "text": "Intermediate data did not fit in memory or local disk",
+        "isCorrect": true,
+        "explanation": "The query is slowed by overflow."
+      }
+    ],
+    "explanation": "Memory pressure.",
+    "difficulty": 2,
+    "tags": [
+      "spill"
+    ],
+    "estimatedSeconds": 60,
+    "sourceRefs": [
+      "src.snowflake-query-profile",
+      "src.snowflake-matviews",
+      "src.bigquery-costs"
+    ]
+  },
+  {
+    "id": "de.sqlx.warehouse-performance.q02",
+    "moduleId": "de.sqlx.warehouse-performance",
+    "type": "single",
+    "stem": "Most tasks take 10 seconds and one takes 5 minutes. This suggests",
+    "options": [
+      {
+        "id": "a",
+        "text": "too few columns",
+        "isCorrect": false,
+        "explanation": "Not related."
+      },
+      {
+        "id": "b",
+        "text": "a result cache hit",
+        "isCorrect": false,
+        "explanation": "Nothing would run long."
+      },
+      {
+        "id": "c",
+        "text": "data skew",
+        "isCorrect": true,
+        "explanation": "One task has far more work."
+      },
+      {
+        "id": "d",
+        "text": "a perfectly balanced plan",
+        "isCorrect": false,
+        "explanation": "The opposite."
+      }
+    ],
+    "explanation": "Look for a heavy key.",
+    "difficulty": 1,
+    "tags": [
+      "skew"
+    ],
+    "estimatedSeconds": 40,
+    "sourceRefs": [
+      "src.snowflake-query-profile",
+      "src.snowflake-matviews",
+      "src.bigquery-costs"
+    ]
+  },
+  {
+    "id": "de.sqlx.warehouse-performance.q03",
+    "moduleId": "de.sqlx.warehouse-performance",
+    "type": "single",
+    "stem": "On a non-clustered BigQuery table, adding LIMIT 10 to a SELECT mainly",
+    "options": [
+      {
+        "id": "a",
+        "text": "reduces cost to ten rows' worth",
+        "isCorrect": false,
+        "explanation": "Billing follows bytes read."
+      },
+      {
+        "id": "b",
+        "text": "limits the rows returned without reducing the data billed",
+        "isCorrect": true,
+        "explanation": "The columns are still read."
+      },
+      {
+        "id": "c",
+        "text": "clusters the table",
+        "isCorrect": false,
+        "explanation": "Queries do not recluster."
+      },
+      {
+        "id": "d",
+        "text": "creates a materialized view",
+        "isCorrect": false,
+        "explanation": "It does not."
+      }
+    ],
+    "explanation": "Select fewer columns and prune.",
+    "difficulty": 2,
+    "tags": [
+      "limit"
+    ],
+    "estimatedSeconds": 60,
+    "sourceRefs": [
+      "src.snowflake-query-profile",
+      "src.snowflake-matviews",
+      "src.bigquery-costs"
+    ]
+  },
+  {
+    "id": "de.sqlx.warehouse-performance.q04",
+    "moduleId": "de.sqlx.warehouse-performance",
+    "type": "single",
+    "stem": "A view costs 20 a day to maintain. Each query costs 1.5 without it and 0.5 with it. Break-even daily queries?",
+    "options": [
+      {
+        "id": "a",
+        "text": "40",
+        "isCorrect": false,
+        "explanation": "Divides by the cached cost alone."
+      },
+      {
+        "id": "b",
+        "text": "20",
+        "isCorrect": true,
+        "explanation": "20 / (1.5 − 0.5)."
+      },
+      {
+        "id": "c",
+        "text": "10",
+        "isCorrect": false,
+        "explanation": "Not the saving per query."
+      },
+      {
+        "id": "d",
+        "text": "13",
+        "isCorrect": false,
+        "explanation": "Divides by the uncached cost."
+      }
+    ],
+    "explanation": "Maintenance over saving.",
+    "difficulty": 3,
+    "tags": [
+      "calculation"
+    ],
+    "estimatedSeconds": 75,
+    "sourceRefs": [
+      "src.snowflake-query-profile",
+      "src.snowflake-matviews",
+      "src.bigquery-costs"
+    ]
+  },
+  {
+    "id": "de.sqlx.warehouse-performance.q05",
+    "moduleId": "de.sqlx.warehouse-performance",
+    "type": "single",
+    "stem": "When can a stored query result usually be reused?",
+    "options": [
+      {
+        "id": "a",
+        "text": "Whenever the table name appears",
+        "isCorrect": false,
+        "explanation": "Too loose."
+      },
+      {
+        "id": "b",
+        "text": "Only for queries without filters",
+        "isCorrect": false,
+        "explanation": "Filters are allowed."
+      },
+      {
+        "id": "c",
+        "text": "When the query text matches and the underlying data have not changed",
+        "isCorrect": true,
+        "explanation": "Plus matching privileges and settings."
+      },
+      {
+        "id": "d",
+        "text": "After any data change",
+        "isCorrect": false,
+        "explanation": "Changes invalidate it."
+      }
+    ],
+    "explanation": "Identical query, unchanged data.",
+    "difficulty": 3,
+    "tags": [
+      "cache"
+    ],
+    "estimatedSeconds": 75,
+    "sourceRefs": [
+      "src.snowflake-query-profile",
+      "src.snowflake-matviews",
+      "src.bigquery-costs"
+    ]
+  },
+  {
+    "id": "de.sqlx.warehouse-performance.q06",
+    "moduleId": "de.sqlx.warehouse-performance",
+    "type": "multi",
+    "stem": "Which limit warehouse spending?",
+    "options": [
+      {
+        "id": "a",
+        "text": "Duplicating large tables for every analyst",
+        "isCorrect": false,
+        "explanation": "Increases cost."
+      },
+      {
+        "id": "b",
+        "text": "A maximum bytes billed setting that makes an oversized query fail",
+        "isCorrect": true,
+        "explanation": "Stops it before charges."
+      },
+      {
+        "id": "c",
+        "text": "Removing all filters",
+        "isCorrect": false,
+        "explanation": "Increases reading."
+      },
+      {
+        "id": "d",
+        "text": "Daily usage quotas per project or user",
+        "isCorrect": true,
+        "explanation": "A hard ceiling."
+      }
+    ],
+    "explanation": "Guardrails.",
+    "difficulty": 3,
+    "tags": [
+      "control"
+    ],
+    "estimatedSeconds": 90,
+    "sourceRefs": [
+      "src.snowflake-query-profile",
+      "src.snowflake-matviews",
+      "src.bigquery-costs"
+    ]
+  },
+  {
+    "id": "de.sqlx.warehouse-performance.q07",
+    "moduleId": "de.sqlx.warehouse-performance",
+    "type": "single",
+    "stem": "A profile shows almost all partitions scanned although the query asks for one day. What should be checked first?",
+    "options": [
+      {
+        "id": "a",
+        "text": "The size of the result set only",
+        "isCorrect": false,
+        "explanation": "Reading is the problem."
+      },
+      {
+        "id": "b",
+        "text": "The font of the dashboard",
+        "isCorrect": false,
+        "explanation": "Irrelevant."
+      },
+      {
+        "id": "c",
+        "text": "Whether the filter can be used for pruning given the table's layout",
+        "isCorrect": true,
+        "explanation": "Pruning is failing."
+      },
+      {
+        "id": "d",
+        "text": "Whether more users should be added",
+        "isCorrect": false,
+        "explanation": "Unrelated."
+      }
+    ],
+    "explanation": "Make pruning work.",
+    "difficulty": 3,
+    "tags": [
+      "profile"
+    ],
+    "estimatedSeconds": 90,
+    "sourceRefs": [
+      "src.snowflake-query-profile",
+      "src.snowflake-matviews",
+      "src.bigquery-costs"
+    ]
+  },
+  {
+    "id": "de.sqlx.warehouse-performance.q08",
+    "moduleId": "de.sqlx.warehouse-performance",
+    "type": "single",
+    "stem": "Asked to halve a warehouse bill, what should be done first?",
+    "options": [
+      {
+        "id": "a",
+        "text": "Attribute cost to queries and workloads, then target the largest sources",
+        "isCorrect": true,
+        "explanation": "Effort goes where the money is."
+      },
+      {
+        "id": "b",
+        "text": "Halve every cluster regardless of deadlines",
+        "isCorrect": false,
+        "explanation": "May break commitments."
+      },
+      {
+        "id": "c",
+        "text": "Delete half the tables at random",
+        "isCorrect": false,
+        "explanation": "Dangerous and untargeted."
+      },
+      {
+        "id": "d",
+        "text": "Forbid all queries after noon",
+        "isCorrect": false,
+        "explanation": "Arbitrary."
+      }
+    ],
+    "explanation": "Measure, then act.",
+    "difficulty": 4,
+    "tags": [
+      "judgment"
+    ],
+    "estimatedSeconds": 90,
+    "sourceRefs": [
+      "src.snowflake-query-profile",
+      "src.snowflake-matviews",
+      "src.bigquery-costs"
+    ]
+  }
+]
