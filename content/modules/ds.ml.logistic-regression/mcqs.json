@@ -349,5 +349,56 @@
       "src.ng-jordan-2001",
       "src.esl"
     ]
+  },
+  {
+    "id": "ds.ml.logistic-regression.q09",
+    "moduleId": "ds.ml.logistic-regression",
+    "type": "single",
+    "stem": "A fitted model has log-odds $-3 + 0.8x$. What is the predicted probability at $x = 5$?",
+    "options": [
+      { "id": "a", "text": "About 0.27", "isCorrect": false, "explanation": "0.27 is the probability at log-odds $-1$. Check the sign: $-3 + 4 = +1$." },
+      { "id": "b", "text": "1.0", "isCorrect": false, "explanation": "1.0 is the log-odds, not the probability. Apply the logistic function to it." },
+      { "id": "c", "text": "0.50", "isCorrect": false, "explanation": "The probability is 0.5 only when the log-odds are 0, here at $x = 3.75$." },
+      { "id": "d", "text": "About 0.73", "isCorrect": true, "explanation": "The log-odds are $-3 + 0.8 \\times 5 = 1$, and $1 / (1 + e^{-1}) \\approx 0.73$." }
+    ],
+    "explanation": "Compute the linear predictor first, then pass it through the logistic function.",
+    "difficulty": 2,
+    "tags": ["logistic-regression", "log-odds", "calculation"],
+    "estimatedSeconds": 45,
+    "sourceRefs": ["src.islp", "src.openintro-stats"]
+  },
+  {
+    "id": "ds.ml.logistic-regression.q10",
+    "moduleId": "ds.ml.logistic-regression",
+    "type": "single",
+    "stem": "Before training a logistic regression you keep every positive but only a random 10% of the negatives. The model is correctly specified. What is systematically off when you score the original population?",
+    "options": [
+      { "id": "a", "text": "Every slope is about ten times too large", "isCorrect": false, "explanation": "Sampling on the label alone leaves the slopes consistent in logistic regression." },
+      { "id": "b", "text": "Only the ranking of the cases changes", "isCorrect": false, "explanation": "The ranking is unaffected by a shift of the intercept. It is the probabilities that move." },
+      { "id": "c", "text": "The intercept: predicted odds are about ten times too high, which adding $\\ln(0.1)$ to the intercept corrects", "isCorrect": true, "explanation": "Keeping 10% of negatives multiplies the odds seen in training by 10. Adding $\\ln(0.1) \\approx -2.30$ undoes it." },
+      { "id": "d", "text": "Nothing, because logistic regression is unaffected by class proportions", "isCorrect": false, "explanation": "The predicted probabilities reflect the class mix of the training data." }
+    ],
+    "explanation": "Downsampling a class shifts the log-odds by a constant, so the intercept needs a correction before probabilities are used.",
+    "difficulty": 4,
+    "tags": ["logistic-regression", "imbalanced-data", "sampling", "calibration"],
+    "estimatedSeconds": 90,
+    "sourceRefs": ["src.esl", "src.islp"]
+  },
+  {
+    "id": "ds.ml.logistic-regression.q11",
+    "moduleId": "ds.ml.logistic-regression",
+    "type": "multi",
+    "stem": "Which statements about **L2-regularized** logistic regression are true? Select all that apply.",
+    "options": [
+      { "id": "a", "text": "The scale of each feature affects the penalty, so features are usually standardized", "isCorrect": true, "explanation": "A feature measured in small units needs a large coefficient, which the penalty then punishes more." },
+      { "id": "b", "text": "The coefficients stay finite even when the classes are perfectly separable", "isCorrect": true, "explanation": "The penalty grows with the size of the weights, so they cannot run off to infinity." },
+      { "id": "c", "text": "It sets many coefficients exactly to zero", "isCorrect": false, "explanation": "That is the typical effect of an L1 penalty. L2 shrinks coefficients without usually zeroing them." },
+      { "id": "d", "text": "In scikit-learn, a larger `C` means stronger regularization", "isCorrect": false, "explanation": "`C` is the inverse of the regularization strength, so a larger `C` means a weaker penalty." }
+    ],
+    "explanation": "L2 regularization shrinks and stabilizes the weights, and it makes feature scaling matter.",
+    "difficulty": 3,
+    "tags": ["logistic-regression", "regularization", "scikit-learn"],
+    "estimatedSeconds": 75,
+    "sourceRefs": ["src.sklearn-docs", "src.islp"]
   }
 ]

@@ -134,5 +134,56 @@
     "tags": ["random-forest", "gradient-boosting", "model-choice", "judgment"],
     "estimatedSeconds": 75,
     "sourceRefs": ["src.esl", "src.sklearn-docs"]
+  },
+  {
+    "id": "ds.ml.random-forests.q09",
+    "moduleId": "ds.ml.random-forests",
+    "type": "single",
+    "stem": "Each tree's prediction has variance 4, and any two trees have correlation 0.25. As more trees are added, what does the variance of the forest's average approach?",
+    "options": [
+      { "id": "a", "text": "0", "isCorrect": false, "explanation": "It would approach zero only if the trees were uncorrelated." },
+      { "id": "b", "text": "4", "isCorrect": false, "explanation": "That is the variance of one tree. Averaging reduces it." },
+      { "id": "c", "text": "1", "isCorrect": true, "explanation": "The variance is $\\rho\\sigma^2 + (1 - \\rho)\\sigma^2 / B$. As $B$ grows only $\\rho\\sigma^2 = 0.25 \\times 4 = 1$ remains." },
+      { "id": "d", "text": "0.25", "isCorrect": false, "explanation": "0.25 is the correlation. It must be multiplied by the variance of a tree." }
+    ],
+    "explanation": "Correlation between trees sets a floor on the variance that more trees cannot remove, which is why forests decorrelate them.",
+    "difficulty": 3,
+    "tags": ["random-forest", "variance", "calculation"],
+    "estimatedSeconds": 75,
+    "sourceRefs": ["src.esl", "src.islp"]
+  },
+  {
+    "id": "ds.ml.random-forests.q10",
+    "moduleId": "ds.ml.random-forests",
+    "type": "multi",
+    "stem": "What usually happens when you lower the number of features considered at each split of a random forest? Select all that apply.",
+    "options": [
+      { "id": "a", "text": "The trees become less correlated", "isCorrect": true, "explanation": "Different trees are forced to use different features." },
+      { "id": "b", "text": "Each individual tree tends to get somewhat weaker", "isCorrect": true, "explanation": "A split can no longer always use the best available feature." },
+      { "id": "c", "text": "Accuracy can suffer when only a few of many features are informative", "isCorrect": true, "explanation": "Many splits then see only uninformative candidates." },
+      { "id": "d", "text": "Many more trees become necessary to stop the forest from overfitting", "isCorrect": false, "explanation": "Adding trees does not cause overfitting in a random forest, and fewer candidate features does not change that." }
+    ],
+    "explanation": "This setting trades the strength of each tree against the correlation between trees.",
+    "difficulty": 3,
+    "tags": ["random-forest", "hyperparameters", "decorrelation"],
+    "estimatedSeconds": 75,
+    "sourceRefs": ["src.islp", "src.esl"]
+  },
+  {
+    "id": "ds.ml.random-forests.q11",
+    "moduleId": "ds.ml.random-forests",
+    "type": "single",
+    "stem": "A forest's permutation importance ranks an identifier-like noise column highly when computed on the **training** data, and near zero on held-out data. What is the best reading?",
+    "options": [
+      { "id": "a", "text": "The column is important and the held-out set is too small to show it", "isCorrect": false, "explanation": "A feature that helps generalization should keep some importance on unseen rows." },
+      { "id": "b", "text": "Permutation importance does not work with random forests", "isCorrect": false, "explanation": "It works. The data it is computed on determines what it measures." },
+      { "id": "c", "text": "The column should be duplicated to make the effect stable", "isCorrect": false, "explanation": "More copies of a noise column only invite more memorization." },
+      { "id": "d", "text": "The trees used the column to memorize training rows, and it does not help on new data", "isCorrect": true, "explanation": "Shuffling it breaks the memorized fit on training rows only, so judge importance on held-out data." }
+    ],
+    "explanation": "Importance on training data reflects what the model relies on, including noise. Held-out importance reflects what helps it generalize.",
+    "difficulty": 4,
+    "tags": ["random-forest", "feature-importance", "overfitting"],
+    "estimatedSeconds": 90,
+    "sourceRefs": ["src.sklearn-docs", "src.esl"]
   }
 ]

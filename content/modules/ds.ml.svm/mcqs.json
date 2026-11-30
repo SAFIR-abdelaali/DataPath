@@ -134,5 +134,56 @@
     "tags": ["svm", "calibration", "platt-scaling"],
     "estimatedSeconds": 60,
     "sourceRefs": ["src.sklearn-docs", "src.islp"]
+  },
+  {
+    "id": "ds.ml.svm.q09",
+    "moduleId": "ds.ml.svm",
+    "type": "single",
+    "stem": "In a soft-margin SVM, a point with label $y = +1$ gets the decision value $f(x) = 0.4$. What is its hinge loss, and where is the point?",
+    "options": [
+      { "id": "a", "text": "Loss 0, safely outside the margin", "isCorrect": false, "explanation": "The loss is zero only when $y f(x) \\ge 1$." },
+      { "id": "b", "text": "Loss 1.4, on the wrong side of the boundary", "isCorrect": false, "explanation": "The value is positive, so the point is classified correctly, and the loss is $1 - 0.4$." },
+      { "id": "c", "text": "Loss 0.4, on the margin", "isCorrect": false, "explanation": "0.4 is the value of $y f(x)$, and the margin is where it equals 1." },
+      { "id": "d", "text": "Loss 0.6, correctly classified but inside the margin", "isCorrect": true, "explanation": "Hinge loss is $\\max(0, 1 - y f(x)) = 0.6$. Since $0 < y f(x) < 1$ the point is on the right side, within the margin." }
+    ],
+    "explanation": "The hinge loss penalizes points that are misclassified or not confidently enough on the right side.",
+    "difficulty": 2,
+    "tags": ["svm", "hinge-loss", "calculation"],
+    "estimatedSeconds": 45,
+    "sourceRefs": ["src.islp", "src.esl"]
+  },
+  {
+    "id": "ds.ml.svm.q10",
+    "moduleId": "ds.ml.svm",
+    "type": "multi",
+    "stem": "What happens as the `gamma` of an RBF-kernel SVM grows very large? Select all that apply.",
+    "options": [
+      { "id": "a", "text": "Each training point influences only its immediate surroundings", "isCorrect": true, "explanation": "The kernel $e^{-\\gamma \\|x - x'\\|^2}$ falls off ever faster with distance." },
+      { "id": "b", "text": "The boundary can wrap around individual points, which raises variance", "isCorrect": true, "explanation": "Very local influence lets the model isolate single training points." },
+      { "id": "c", "text": "The boundary approaches a straight line", "isCorrect": false, "explanation": "Nearly linear behavior is associated with very small `gamma`, not large." },
+      { "id": "d", "text": "`C` and `gamma` are best tuned together", "isCorrect": true, "explanation": "Both control flexibility, and the best value of one depends on the other." }
+    ],
+    "explanation": "`gamma` sets the reach of each point, so a large value gives a very flexible, easily overfit model.",
+    "difficulty": 3,
+    "tags": ["svm", "rbf-kernel", "hyperparameters"],
+    "estimatedSeconds": 75,
+    "sourceRefs": ["src.sklearn-docs", "src.esl"]
+  },
+  {
+    "id": "ds.ml.svm.q11",
+    "moduleId": "ds.ml.svm",
+    "type": "single",
+    "stem": "An SVM handles a problem with 6 classes using the **one-vs-one** scheme. How many binary classifiers are trained?",
+    "options": [
+      { "id": "a", "text": "6", "isCorrect": false, "explanation": "Six is the number for one-vs-rest, which trains one classifier per class." },
+      { "id": "b", "text": "30", "isCorrect": false, "explanation": "That counts each pair twice. A pair of classes needs only one classifier." },
+      { "id": "c", "text": "15", "isCorrect": true, "explanation": "One classifier per pair of classes gives $6 \\times 5 / 2 = 15$." },
+      { "id": "d", "text": "5", "isCorrect": false, "explanation": "One fewer than the number of classes is not how either scheme works." }
+    ],
+    "explanation": "One-vs-one trains $K(K-1)/2$ classifiers, each on the data of two classes. scikit-learn's `SVC` uses this scheme.",
+    "difficulty": 2,
+    "tags": ["svm", "multiclass", "scikit-learn"],
+    "estimatedSeconds": 45,
+    "sourceRefs": ["src.sklearn-docs", "src.islp"]
   }
 ]

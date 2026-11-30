@@ -134,5 +134,56 @@
     "tags": ["decision-trees", "interpretability", "model-choice", "judgment"],
     "estimatedSeconds": 90,
     "sourceRefs": ["src.islp", "src.esl"]
+  },
+  {
+    "id": "ds.ml.decision-trees.q09",
+    "moduleId": "ds.ml.decision-trees",
+    "type": "single",
+    "stem": "A node holds 10 examples of class A and 10 of class B. A split sends 8 A and 2 B to the left child and 2 A and 8 B to the right. By how much does the weighted Gini impurity fall?",
+    "options": [
+      { "id": "a", "text": "0.32", "isCorrect": false, "explanation": "0.32 is the impurity after the split, not the decrease." },
+      { "id": "b", "text": "0.50", "isCorrect": false, "explanation": "0.50 is the impurity of the parent node." },
+      { "id": "c", "text": "0.18", "isCorrect": true, "explanation": "The parent has impurity 0.50. Each child has $1 - 0.8^2 - 0.2^2 = 0.32$, so the weighted value is 0.32 and the decrease is 0.18." },
+      { "id": "d", "text": "0.36", "isCorrect": false, "explanation": "This adds the two decreases without weighting each child by its share of the examples." }
+    ],
+    "explanation": "A split's value is the parent impurity minus the size-weighted impurity of the children.",
+    "difficulty": 3,
+    "tags": ["decision-trees", "gini", "calculation"],
+    "estimatedSeconds": 75,
+    "sourceRefs": ["src.islp", "src.sklearn-docs"]
+  },
+  {
+    "id": "ds.ml.decision-trees.q10",
+    "moduleId": "ds.ml.decision-trees",
+    "type": "single",
+    "stem": "You refit a deep decision tree on a bootstrap resample. The first split changes and the whole tree looks different, although accuracy barely moves. What does this show?",
+    "options": [
+      { "id": "a", "text": "A tree has high variance: a small change near the root reshapes everything below it", "isCorrect": true, "explanation": "Splits are chosen greedily and hierarchically, so one different early choice propagates. Averaging many trees reduces this variance." },
+      { "id": "b", "text": "The training code has a bug", "isCorrect": false, "explanation": "This instability is normal behavior for trees." },
+      { "id": "c", "text": "The tree is underfitting", "isCorrect": false, "explanation": "An underfit model is typically stable and inaccurate. This one is flexible and sensitive to the sample." },
+      { "id": "d", "text": "The test set leaked into training", "isCorrect": false, "explanation": "Nothing here involves test data." }
+    ],
+    "explanation": "Instability is the main weakness of single trees and the motivation for bagging and random forests.",
+    "difficulty": 2,
+    "tags": ["decision-trees", "variance", "bagging"],
+    "estimatedSeconds": 50,
+    "sourceRefs": ["src.islp", "src.esl"]
+  },
+  {
+    "id": "ds.ml.decision-trees.q11",
+    "moduleId": "ds.ml.decision-trees",
+    "type": "single",
+    "stem": "In cost-complexity pruning, a subtree is chosen to minimize its training error plus $\\alpha$ times its number of leaves. What happens as $\\alpha$ increases from 0?",
+    "options": [
+      { "id": "a", "text": "The selected tree grows, and $\\alpha$ is chosen on training error", "isCorrect": false, "explanation": "A larger penalty favors fewer leaves, and training error alone would always favor no penalty." },
+      { "id": "b", "text": "Only the predictions in the leaves change, not the tree's shape", "isCorrect": false, "explanation": "Pruning removes branches, which changes the shape." },
+      { "id": "c", "text": "The selected tree shrinks through a nested sequence of subtrees, and cross-validation picks $\\alpha$", "isCorrect": true, "explanation": "Each increase prunes away the branch that buys the least error reduction per leaf, and validation error chooses where to stop." },
+      { "id": "d", "text": "The tree is regrown from scratch with a different split criterion", "isCorrect": false, "explanation": "Pruning cuts back one large tree. It does not regrow it." }
+    ],
+    "explanation": "The penalty trades fit against size, and its strength is a hyperparameter tuned on held-out data.",
+    "difficulty": 4,
+    "tags": ["decision-trees", "pruning", "cross-validation"],
+    "estimatedSeconds": 75,
+    "sourceRefs": ["src.islp", "src.esl"]
   }
 ]
