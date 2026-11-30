@@ -4,6 +4,7 @@ import type {
   CaseStepAnswer,
   CaseStepPlugin,
   Gradable,
+  GradableStep,
   GradeResult,
   McqAnswer,
   QuestionPlugin,
@@ -81,6 +82,6 @@ export const caseStepPlugins: Record<CaseStep["type"], CaseStepPlugin> = {
   design: { type: "design", grade: () => ({ needsSelfAssessment: true }) },
 };
 
-export function gradeCaseStep(step: CaseStep, a: CaseStepAnswer) {
+export function gradeCaseStep(step: GradableStep, a: CaseStepAnswer) {
   return caseStepPlugins[step.type].grade(step, a);
 }

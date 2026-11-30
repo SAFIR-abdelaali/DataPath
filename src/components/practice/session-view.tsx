@@ -300,7 +300,7 @@ export function SessionView({
               {feedback.points} points.
             </h3>
             <Banner response={feedback} streak={state.streak} />
-            <Correction question={question} response={feedback} />
+            <Correction question={question} answer={feedback.answer} />
             <div className="border-line bg-surface-0/90 sticky bottom-0 flex flex-wrap items-center gap-2 border-t py-3 backdrop-blur">
               <Button onClick={() => dispatch({ type: "next", now: Date.now() })}>
                 {last ? "See results" : "Next question"} <ArrowRight size={16} aria-hidden />

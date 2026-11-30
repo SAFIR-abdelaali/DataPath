@@ -22,10 +22,16 @@ export interface QuestionPlugin<A = McqAnswer> {
 }
 
 export type CaseStep = CaseStudy["steps"][number];
+/** The parts of a case step that grading reads. */
+export interface GradableStep {
+  type: CaseStep["type"];
+  options?: readonly { id: string; isCorrect: boolean }[] | undefined;
+  numeric?: CaseStep["numeric"];
+}
 export type CaseStepAnswer = { text: string } | { selected: string[] } | { value: number };
 export interface CaseStepPlugin {
   type: CaseStep["type"];
-  grade(step: CaseStep, a: CaseStepAnswer): { autoScore?: number; needsSelfAssessment: boolean };
+  grade(step: GradableStep, a: CaseStepAnswer): { autoScore?: number; needsSelfAssessment: boolean };
 }
 
 export interface ScoreInput {

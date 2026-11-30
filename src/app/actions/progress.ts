@@ -273,3 +273,67 @@ export async function loadRemoteProgress(): Promise<
     },
   };
 }
+
+const StepInput = z.object({
+  answer: z
+    .union([
+      z.object({ text: z.string().max(20_000) }),
+      z.object({ selected: z.array(z.string().max(1)).max(8) }),
+      z.object({ value: z.number().finite() }),
+    ])
+    .optional(),
+  hintsShown: z.number().int().min(0).max(20),
+  submitted: z.boolean(),
+  autoScore: z.number().min(0).max(1).optional(),
+  met: z.array(z.string().max(40)).max(40).optional(),
+});
+const CaseInput = z.object({
+  caseId: contentId,
+  status: z.enum(["draft", "submitted"]),
+  updatedAt: timestamp,
+  steps: z.record(z.string().max(40), StepInput).refine((r) => Object.keys(r).length <= 30),
+});
+export type CaseSubmission = z.infer<typeof CaseInput>;
+
+export async function saveCaseSubmission(input: CaseSubmission): Promise<ActionResult> {
+  const parsed = CaseInput.safeParse(input);
+  if (!parsed.success) return { ok: false, reason: "invalid" };
+  const ctx = await authed();
+  if (!ctx) return { ok: false, reason: "guest" };
+  const { caseId, status, updatedAt, steps } = parsed.data;
+  const { error } = await ctx.supabase.from("case_submissions").upsert(
+    {
+      user_id: ctx.user.id,
+      case_id: caseId,
+      answers: steps,
+      // the rubric items the learner ticked, also readable on their own
+      self_scores: Object.fromEntries(Object.entries(steps).map(([id, v]) => [id, v.met ?? []])),
+      status,
+      updated_at: updatedAt,
+    },
+    { onConflict: "user_id,case_id" },
+  );
+  return error ? { ok: false, reason: "error", message: error.message } : { ok: true, data: null };
+}
+
+export async function loadCaseSubmissions(): Promise<
+  ActionResult<{ userId: string; cases: CaseSubmission[] }>
+> {
+  const ctx = await authed();
+  if (!ctx) return { ok: false, reason: "guest" };
+  const { data, error } = await ctx.supabase
+    .from("case_submissions")
+    .select("case_id,answers,status,updated_at");
+  if (error) return { ok: false, reason: "error", message: error.message };
+  // rows are validated like any other input before they reach the browser
+  const cases = (data ?? []).flatMap((r) => {
+    const row = CaseInput.safeParse({
+      caseId: r.case_id,
+      status: r.status,
+      updatedAt: new Date(r.updated_at).toISOString(),
+      steps: r.answers,
+    });
+    return row.success ? [row.data] : [];
+  });
+  return { ok: true, data: { userId: ctx.user.id, cases } };
+}

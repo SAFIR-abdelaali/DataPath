@@ -1,6 +1,6 @@
 import { Check, CircleDashed, X, type LucideIcon } from "lucide-react";
 import type { PracticeOption, PracticeQuestion } from "@/lib/practice/question";
-import type { Response } from "@/lib/practice/session";
+import type { McqAnswer } from "@/lib/practice/types";
 import { cn } from "@/lib/utils";
 import { Html } from "./html";
 
@@ -42,11 +42,22 @@ function Row({ verdict, option }: { verdict: Verdict; option: PracticeOption }) 
   );
 }
 
-/** Every option with why it is right or wrong, then the overall explanation. */
-export function Correction({ question, response }: { question: PracticeQuestion; response: Response }) {
-  const { answer } = response;
-  const picked = answer && "selected" in answer ? answer.selected : [];
-  const given = answer && "order" in answer ? answer.order : null;
+/**
+ * Every option with why it is right or wrong, then the overall explanation. Without an answer
+ * (reading the bank) the labels say only what is right.
+ */
+export function Correction({
+  question,
+  answer,
+  heading = "Why",
+}: {
+  question: Pick<PracticeQuestion, "type" | "options" | "correctOrder" | "explanationHtml">;
+  answer: McqAnswer | null | "reading";
+  heading?: string;
+}) {
+  const reading = answer === "reading";
+  const picked = answer && !reading && "selected" in answer ? answer.selected : [];
+  const given = answer && !reading && "order" in answer ? answer.order : null;
   const ordered =
     question.type === "ordering" && question.correctOrder
       ? question.correctOrder.map((id) => question.options.find((o) => o.id === id)!)
@@ -65,14 +76,16 @@ export function Correction({ question, response }: { question: PracticeQuestion;
                   key={o.id}
                   option={o}
                   verdict={
-                    at === i
-                      ? { Icon: Check, label: `Step ${i + 1}: you placed it here`, tone: good }
-                      : {
-                          Icon: X,
-                          label:
-                            at < 0 ? `Step ${i + 1}` : `Step ${i + 1}: you placed it at position ${at + 1}`,
-                          tone: bad,
-                        }
+                    reading
+                      ? { Icon: Check, label: `Step ${i + 1}`, tone: good }
+                      : at === i
+                        ? { Icon: Check, label: `Step ${i + 1}: you placed it here`, tone: good }
+                        : {
+                            Icon: X,
+                            label:
+                              at < 0 ? `Step ${i + 1}` : `Step ${i + 1}: you placed it at position ${at + 1}`,
+                            tone: bad,
+                          }
                   }
                 />
               );
@@ -82,12 +95,22 @@ export function Correction({ question, response }: { question: PracticeQuestion;
       ) : (
         <ul className="m-0 grid list-none gap-2 p-0" aria-label="Every option explained">
           {question.options.map((o) => (
-            <Row key={o.id} option={o} verdict={choiceVerdict(o, picked.includes(o.id))} />
+            <Row
+              key={o.id}
+              option={o}
+              verdict={
+                reading
+                  ? o.isCorrect
+                    ? { Icon: Check, label: "Correct", tone: good }
+                    : { Icon: X, label: "Incorrect", tone: "border-l-line" }
+                  : choiceVerdict(o, picked.includes(o.id))
+              }
+            />
           ))}
         </ul>
       )}
       <div className="border-line bg-surface-2 rounded-md border px-3 py-2">
-        <p className="text-ink m-0 text-xs font-semibold">Why</p>
+        <p className="text-ink m-0 text-xs font-semibold">{heading}</p>
         <Html html={question.explanationHtml} className="text-ink-secondary text-sm" />
       </div>
     </div>
