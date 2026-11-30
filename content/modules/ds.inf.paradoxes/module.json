@@ -1,0 +1,269 @@
+{
+  "moduleId": "ds.inf.paradoxes",
+  "status": "drafted",
+  "definitions": [
+    {
+      "term": "Simpson's paradox",
+      "definition": "An association that appears in every subgroup but disappears or reverses when the subgroups are combined, because group membership is related both to the compared variable and to the outcome.",
+      "plain": "The winner in every group can lose overall.",
+      "related": [
+        "confounding",
+        "aggregation"
+      ]
+    },
+    {
+      "term": "Confounder",
+      "definition": "A variable that influences both the supposed cause and the outcome, producing an association that is not due to the cause.",
+      "plain": "A third factor pulling both strings.",
+      "related": [
+        "back-door path"
+      ]
+    },
+    {
+      "term": "Collider",
+      "definition": "A variable caused by two others; conditioning on it can create an association between its causes.",
+      "plain": "A shared consequence that, once filtered on, links unrelated causes.",
+      "related": [
+        "selection bias"
+      ]
+    },
+    {
+      "term": "Berkson's paradox",
+      "definition": "A spurious association, often negative, that arises when the sample is selected on a collider, for example admission to a hospital.",
+      "plain": "Filtering who gets in makes traits look opposed.",
+      "related": [
+        "collider bias"
+      ]
+    },
+    {
+      "term": "Regression to the mean",
+      "definition": "The tendency of units with extreme values on one measurement to be closer to the average on a related measurement, whenever the two are imperfectly correlated.",
+      "plain": "Extreme results tend to be followed by more ordinary ones.",
+      "related": [
+        "luck",
+        "test-retest"
+      ]
+    },
+    {
+      "term": "Ecological fallacy",
+      "definition": "Inferring relationships among individuals from relationships among group aggregates.",
+      "plain": "What holds for countries need not hold for people.",
+      "related": [
+        "aggregation bias"
+      ]
+    },
+    {
+      "term": "Base-rate fallacy",
+      "definition": "Ignoring how common something is when interpreting evidence about it.",
+      "plain": "Forgetting that rare things stay rare even after a positive test.",
+      "related": [
+        "Bayes' rule"
+      ]
+    }
+  ],
+  "formulas": [
+    {
+      "name": "Weighted average of subgroup rates",
+      "latex": "P(\\text{success}) = \\sum_g P(\\text{success} \\mid g)\\, P(g)",
+      "symbols": [
+        {
+          "symbol": "g",
+          "meaning": "subgroup"
+        },
+        {
+          "symbol": "P(g)",
+          "meaning": "share of cases in subgroup g"
+        }
+      ],
+      "intuition": "Overall rates mix subgroup rates with weights; different weights can reverse a comparison."
+    },
+    {
+      "name": "Regression to the mean for standardized scores",
+      "latex": "\\mathbb{E}[z_2 \\mid z_1] = \\rho\\, z_1",
+      "symbols": [
+        {
+          "symbol": "z_1, z_2",
+          "meaning": "standardized first and second measurements"
+        },
+        {
+          "symbol": "\\rho",
+          "meaning": "their correlation, with a linear relationship"
+        }
+      ],
+      "intuition": "With correlation 0.5, a result two standard deviations above average predicts one standard deviation next time."
+    },
+    {
+      "name": "Positive predictive value",
+      "latex": "P(D \\mid +) = \\frac{\\mathrm{sens}\\cdot \\pi}{\\mathrm{sens}\\cdot\\pi + (1-\\mathrm{spec})(1-\\pi)}",
+      "symbols": [
+        {
+          "symbol": "\\pi",
+          "meaning": "prevalence of the condition"
+        }
+      ],
+      "intuition": "With rare conditions, most positives can be false even for an accurate test."
+    }
+  ],
+  "comparisons": [
+    {
+      "title": "The paradoxes and their structure",
+      "dimensions": [
+        "Mechanism",
+        "Warning sign",
+        "Remedy"
+      ],
+      "items": [
+        {
+          "name": "Simpson's paradox",
+          "values": [
+            "A variable related to both the groups compared and the outcome",
+            "Subgroup results disagree with the total",
+            "Decide from the causal structure which comparison answers the question"
+          ]
+        },
+        {
+          "name": "Berkson's paradox",
+          "values": [
+            "Selection on a common effect",
+            "The sample was filtered by an outcome-related rule",
+            "Analyze the unfiltered population or model selection"
+          ]
+        },
+        {
+          "name": "Regression to the mean",
+          "values": [
+            "Imperfect correlation plus selection on extremes",
+            "Units chosen because they were extreme",
+            "Use a randomized control group"
+          ]
+        },
+        {
+          "name": "Ecological fallacy",
+          "values": [
+            "Aggregates hide within-group variation",
+            "Conclusions about people from group data",
+            "Collect individual-level data"
+          ]
+        },
+        {
+          "name": "Base-rate fallacy",
+          "values": [
+            "Prevalence ignored",
+            "Rare condition, impressive accuracy",
+            "Compute with counts per large population"
+          ]
+        }
+      ],
+      "verdict": "In each case ask how the data came to be grouped or selected; the answer is in the process, not in the numbers alone."
+    }
+  ],
+  "workedExamples": [
+    {
+      "title": "A reversal between two clinics",
+      "problem": "A new protocol cured 90 of 100 mild and 450 of 900 severe cases. The old one cured 700 of 820 mild and 90 of 200 severe cases. Which is better?",
+      "solution": "Within groups the **new** protocol wins: mild 90% against 85.4%, severe 50% against 45%.\n\nOverall: new $540/1000 = 54.0\\%$; old $790/1020 = 77.5\\%$. The **old** looks far better.\n\nThe new protocol was given mostly to severe cases (90% of its patients), the old to mild ones. Severity affects both the choice of protocol and the cure. Comparing at the same mix (half mild, half severe) gives new 70.0% against old 65.2%: the new protocol is better for a patient of either severity."
+    },
+    {
+      "title": "The next season",
+      "problem": "Batting scores have correlation 0.5 between seasons. A rookie scores 2 standard deviations above average. What is the expected second-season score?",
+      "solution": "$\\rho z_1 = 0.5 \\times 2 = \\mathbf{1}$ standard deviation above average. The rookie is still expected to be good, just less extreme. Part of the first score was luck that need not repeat. No \"slump\" explanation is required."
+    },
+    {
+      "title": "A screening result",
+      "problem": "A condition affects 1 in 1,000. A test detects 99% of cases and clears 95% of healthy people. What share of positives have the condition?",
+      "solution": "Per 100,000 people: 100 have it and 99 test positive; of 99,900 healthy, 5% or 4,995 test positive. Share $= 99/(99 + 4995) = \\mathbf{1.9\\%}$."
+    }
+  ],
+  "pitfalls": [
+    {
+      "title": "Always trusting the subgroup result",
+      "explanation": "When the grouping variable is a consequence of the treatment, conditioning on it is wrong and the aggregate answers the question better.",
+      "interviewerSignal": "Understands that structure, not a rule, decides."
+    },
+    {
+      "title": "Explaining a rebound with a story",
+      "explanation": "Extreme performances are followed by ordinary ones even when nothing changed. A story is not evidence without a comparison group.",
+      "interviewerSignal": "Recognizes regression to the mean."
+    },
+    {
+      "title": "Analyzing only people who were selected",
+      "explanation": "Hires, admitted patients or retained users are filtered populations in which traits can appear negatively related.",
+      "interviewerSignal": "Looks for selection mechanisms."
+    },
+    {
+      "title": "Inferring individual behaviour from regional averages",
+      "explanation": "Aggregates can correlate in the opposite direction from individuals.",
+      "interviewerSignal": "Keeps the unit of analysis straight."
+    }
+  ],
+  "animations": [
+    {
+      "id": "simpsons-paradox",
+      "title": "When every group disagrees with the total",
+      "teaches": "A comparison can reverse when groups with different sizes and baselines are pooled.",
+      "controls": [
+        "Slider: share of severe cases given the new treatment",
+        "Slider: share of severe cases given the old treatment",
+        "Toggle: show the combined result"
+      ],
+      "frames": [
+        "Success rates for each severity group, with the new treatment ahead in both.",
+        "Circle sizes show how many cases each treatment had in each group.",
+        "The overall rate is a weighted average that slides between the group rates.",
+        "Moving the mix makes the overall comparison flip while group rates stay fixed."
+      ],
+      "takeaway": "Pooled rates depend on the mix, which may differ between the things compared.",
+      "reducedMotion": "A table of group and overall rates for equal and unequal mixes."
+    },
+    {
+      "id": "regression-to-mean",
+      "title": "Why stars fade",
+      "teaches": "Selecting extreme first scores guarantees that the same units average closer to the middle next time.",
+      "controls": [
+        "Slider: correlation between measurements",
+        "Slider: share of top performers selected",
+        "Button: new sample"
+      ],
+      "frames": [
+        "Each point is a first and second score.",
+        "The top group on the first score is highlighted.",
+        "Their average second score is lower than their first, though still above average.",
+        "With correlation near one the drop vanishes; near zero it is complete."
+      ],
+      "takeaway": "The less two measurements agree, the more extreme results drift back.",
+      "reducedMotion": "Scatter plots with correlations 0.2, 0.5 and 0.9 and the selected group's two averages."
+    }
+  ],
+  "furtherReading": [
+    {
+      "title": "Causal Inference: The Mixtape, directed acyclic graphs",
+      "url": "https://mixtape.scunning.com/",
+      "sourceId": "src.causal-mixtape"
+    },
+    {
+      "title": "OpenIntro Statistics, ch. 1 and 3: data collection and conditional probability",
+      "url": "https://www.openintro.org/book/os/",
+      "sourceId": "src.openintro-stats"
+    },
+    {
+      "title": "Causal Inference: What If, on confounding and selection bias",
+      "url": "https://miguelhernan.org/whatifbook",
+      "sourceId": "src.hernan-robins"
+    }
+  ],
+  "versionNotes": [],
+  "needsReview": [
+    {
+      "claim": "Ecological fallacy, the regression-to-the-mean formula's linearity condition and the Berkson examples",
+      "reason": "Established results; only the collider chapter of the Mixtape was opened",
+      "raisedAt": "2026-11-30"
+    }
+  ],
+  "sources": [
+    "src.causal-mixtape",
+    "src.openintro-stats",
+    "src.mit-ocw-18-05",
+    "src.hernan-robins"
+  ],
+  "lastReviewedAt": "2026-11-30"
+}

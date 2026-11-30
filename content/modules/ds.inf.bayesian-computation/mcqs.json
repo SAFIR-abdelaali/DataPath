@@ -1,0 +1,345 @@
+[
+  {
+    "id": "ds.inf.bayesian-computation.q01",
+    "moduleId": "ds.inf.bayesian-computation",
+    "type": "single",
+    "stem": "What does **partial pooling** do?",
+    "options": [
+      {
+        "id": "a",
+        "text": "Estimates every group from its own data only",
+        "isCorrect": false,
+        "explanation": "That is no pooling."
+      },
+      {
+        "id": "b",
+        "text": "Drops groups with little data",
+        "isCorrect": false,
+        "explanation": "Small groups are exactly those that benefit."
+      },
+      {
+        "id": "c",
+        "text": "Replaces every group estimate with the overall average",
+        "isCorrect": false,
+        "explanation": "That is complete pooling."
+      },
+      {
+        "id": "d",
+        "text": "Estimates each group as a compromise between its own data and the pattern across all groups",
+        "isCorrect": true,
+        "explanation": "A shared distribution lets groups borrow strength."
+      }
+    ],
+    "explanation": "Partial pooling is data-driven shrinkage.",
+    "difficulty": 1,
+    "tags": [
+      "pooling",
+      "definitions"
+    ],
+    "estimatedSeconds": 30,
+    "sourceRefs": [
+      "src.stan-docs",
+      "src.hmc-paper"
+    ]
+  },
+  {
+    "id": "ds.inf.bayesian-computation.q02",
+    "moduleId": "ds.inf.bayesian-computation",
+    "type": "single",
+    "stem": "In a hierarchical model, which group's estimate moves **most** toward the overall mean?",
+    "options": [
+      {
+        "id": "a",
+        "text": "A group with a huge amount of data",
+        "isCorrect": false,
+        "explanation": "Its estimate stays close to its own mean."
+      },
+      {
+        "id": "b",
+        "text": "The group closest to the overall mean",
+        "isCorrect": false,
+        "explanation": "It has little distance to move."
+      },
+      {
+        "id": "c",
+        "text": "A group with very little data",
+        "isCorrect": true,
+        "explanation": "Its own data carry little precision relative to the shared prior."
+      },
+      {
+        "id": "d",
+        "text": "All groups move by the same absolute amount",
+        "isCorrect": false,
+        "explanation": "The weight depends on each group's size."
+      }
+    ],
+    "explanation": "Shrinkage weight depends on precision.",
+    "difficulty": 2,
+    "tags": [
+      "shrinkage"
+    ],
+    "estimatedSeconds": 45,
+    "sourceRefs": [
+      "src.stan-docs",
+      "src.hmc-paper"
+    ]
+  },
+  {
+    "id": "ds.inf.bayesian-computation.q03",
+    "moduleId": "ds.inf.bayesian-computation",
+    "type": "single",
+    "stem": "The target density at the current point is 0.40 and at a symmetric proposal is 0.10. What is the acceptance probability?",
+    "options": [
+      {
+        "id": "a",
+        "text": "0.25",
+        "isCorrect": true,
+        "explanation": "It is the minimum of 1 and 0.10 / 0.40."
+      },
+      {
+        "id": "b",
+        "text": "0.10",
+        "isCorrect": false,
+        "explanation": "The probability is the ratio, not the proposed density itself."
+      },
+      {
+        "id": "c",
+        "text": "4.00",
+        "isCorrect": false,
+        "explanation": "The ratio is inverted and cannot exceed one."
+      },
+      {
+        "id": "d",
+        "text": "1.00",
+        "isCorrect": false,
+        "explanation": "Moves to lower density are not always accepted."
+      }
+    ],
+    "explanation": "α = min(1, π(θ′)/π(θ)).",
+    "difficulty": 2,
+    "tags": [
+      "metropolis",
+      "calculation"
+    ],
+    "estimatedSeconds": 60,
+    "sourceRefs": [
+      "src.stan-docs",
+      "src.hmc-paper"
+    ]
+  },
+  {
+    "id": "ds.inf.bayesian-computation.q04",
+    "moduleId": "ds.inf.bayesian-computation",
+    "type": "single",
+    "stem": "Why does Hamiltonian Monte Carlo usually explore high-dimensional posteriors better than a random-walk Metropolis sampler?",
+    "options": [
+      {
+        "id": "a",
+        "text": "It uses gradient information to propose distant points that remain likely to be accepted",
+        "isCorrect": true,
+        "explanation": "Trajectories follow the geometry instead of diffusing."
+      },
+      {
+        "id": "b",
+        "text": "It reduces the dimension of the problem",
+        "isCorrect": false,
+        "explanation": "The dimension is unchanged."
+      },
+      {
+        "id": "c",
+        "text": "It works without any information about the posterior density",
+        "isCorrect": false,
+        "explanation": "It requires the log density and its gradient."
+      },
+      {
+        "id": "d",
+        "text": "It needs no accept or reject step because it is exact",
+        "isCorrect": false,
+        "explanation": "A correction step handles numerical error."
+      }
+    ],
+    "explanation": "Gradient-guided proposals mix faster.",
+    "difficulty": 3,
+    "tags": [
+      "hmc"
+    ],
+    "estimatedSeconds": 90,
+    "sourceRefs": [
+      "src.hmc-paper"
+    ]
+  },
+  {
+    "id": "ds.inf.bayesian-computation.q05",
+    "moduleId": "ds.inf.bayesian-computation",
+    "type": "multi",
+    "stem": "Which are sensible **convergence** checks? Select all that apply.",
+    "options": [
+      {
+        "id": "a",
+        "text": "Thinning until the trace looks smooth",
+        "isCorrect": false,
+        "explanation": "Thinning does not create convergence."
+      },
+      {
+        "id": "b",
+        "text": "Running several chains from dispersed starts and comparing them with R-hat",
+        "isCorrect": true,
+        "explanation": "Disagreement between chains reveals failure to converge."
+      },
+      {
+        "id": "c",
+        "text": "Looking at effective sample size for central and tail quantities",
+        "isCorrect": true,
+        "explanation": "Correlated draws can carry little information."
+      },
+      {
+        "id": "d",
+        "text": "Investigating divergent transitions",
+        "isCorrect": true,
+        "explanation": "They indicate regions the sampler handles badly."
+      },
+      {
+        "id": "e",
+        "text": "Keeping only the single best chain",
+        "isCorrect": false,
+        "explanation": "Discarding disagreeing chains hides the problem."
+      }
+    ],
+    "explanation": "Several diagnostics are used together.",
+    "difficulty": 3,
+    "tags": [
+      "diagnostics"
+    ],
+    "estimatedSeconds": 90,
+    "sourceRefs": [
+      "src.rhat-paper",
+      "src.stan-docs"
+    ]
+  },
+  {
+    "id": "ds.inf.bayesian-computation.q06",
+    "moduleId": "ds.inf.bayesian-computation",
+    "type": "single",
+    "stem": "What is a common weakness of **mean-field variational inference**?",
+    "options": [
+      {
+        "id": "a",
+        "text": "It always overestimates variance",
+        "isCorrect": false,
+        "explanation": "The usual direction of error is the opposite."
+      },
+      {
+        "id": "b",
+        "text": "It requires more computation than long MCMC runs",
+        "isCorrect": false,
+        "explanation": "It is typically much faster."
+      },
+      {
+        "id": "c",
+        "text": "It tends to underestimate posterior uncertainty and ignores correlations between blocks",
+        "isCorrect": true,
+        "explanation": "The factorized family and the direction of the divergence favor narrow approximations."
+      },
+      {
+        "id": "d",
+        "text": "It cannot be run on large datasets",
+        "isCorrect": false,
+        "explanation": "Scaling to large data is one of its strengths."
+      }
+    ],
+    "explanation": "Fast, approximate, often overconfident.",
+    "difficulty": 3,
+    "tags": [
+      "variational"
+    ],
+    "estimatedSeconds": 90,
+    "sourceRefs": [
+      "src.vi-review"
+    ]
+  },
+  {
+    "id": "ds.inf.bayesian-computation.q07",
+    "moduleId": "ds.inf.bayesian-computation",
+    "type": "single",
+    "stem": "A hierarchical model with little data per group reports many divergences, mostly where the group-level standard deviation is small. What is a standard first remedy?",
+    "options": [
+      {
+        "id": "a",
+        "text": "Remove the group-level standard deviation and fix it at zero",
+        "isCorrect": false,
+        "explanation": "That imposes complete pooling and changes the model."
+      },
+      {
+        "id": "b",
+        "text": "Use a non-centered parameterization, expressing group effects as standardized variables times the standard deviation",
+        "isCorrect": true,
+        "explanation": "It removes the funnel-shaped dependence that the sampler cannot follow."
+      },
+      {
+        "id": "c",
+        "text": "Discard the divergent draws and report the rest",
+        "isCorrect": false,
+        "explanation": "The missing regions would bias the results."
+      },
+      {
+        "id": "d",
+        "text": "Thin the chains heavily",
+        "isCorrect": false,
+        "explanation": "Thinning does not change the geometry."
+      }
+    ],
+    "explanation": "Reparameterize difficult geometry.",
+    "difficulty": 4,
+    "tags": [
+      "divergences",
+      "funnel"
+    ],
+    "estimatedSeconds": 90,
+    "sourceRefs": [
+      "src.stan-docs"
+    ]
+  },
+  {
+    "id": "ds.inf.bayesian-computation.q08",
+    "moduleId": "ds.inf.bayesian-computation",
+    "type": "single",
+    "stem": "A team must refresh forecasts for 2 million products nightly with a hierarchical model, where decisions depend on the upper tail of demand. What is the most responsible plan?",
+    "options": [
+      {
+        "id": "a",
+        "text": "Use a fast approximate method, validate its intervals against MCMC and held-out coverage on a representative subset, and recalibrate or change method if tails are too narrow",
+        "isCorrect": true,
+        "explanation": "Scale forces approximation, but the decision depends on tail accuracy, which must be checked."
+      },
+      {
+        "id": "b",
+        "text": "Abandon uncertainty and publish only point forecasts",
+        "isCorrect": false,
+        "explanation": "The decision needs the tail."
+      },
+      {
+        "id": "c",
+        "text": "Use mean-field variational inference and trust its tails as exact",
+        "isCorrect": false,
+        "explanation": "Its intervals are often too narrow, which matters for tail decisions."
+      },
+      {
+        "id": "d",
+        "text": "Run long MCMC on all products every night regardless of cost",
+        "isCorrect": false,
+        "explanation": "It may be infeasible within the schedule."
+      }
+    ],
+    "explanation": "Choose by constraints, then verify what the decision depends on.",
+    "difficulty": 5,
+    "tags": [
+      "judgment",
+      "method-choice"
+    ],
+    "estimatedSeconds": 150,
+    "sourceRefs": [
+      "src.vi-review",
+      "src.rhat-paper"
+    ]
+  }
+]

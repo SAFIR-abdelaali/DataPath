@@ -1,0 +1,267 @@
+{
+  "moduleId": "ds.inf.resampling",
+  "status": "drafted",
+  "definitions": [
+    {
+      "term": "Bootstrap",
+      "definition": "A method that approximates the sampling distribution of a statistic by recomputing it on many samples drawn with replacement from the observed data.",
+      "plain": "Pretend your sample is the population and sample from it again and again.",
+      "related": [
+        "resampling",
+        "sampling distribution"
+      ]
+    },
+    {
+      "term": "Bootstrap sample",
+      "definition": "A sample of the same size as the data, drawn from it with replacement, so some observations repeat and others are absent.",
+      "plain": "A reshuffled copy where some rows appear twice.",
+      "related": [
+        "with replacement"
+      ]
+    },
+    {
+      "term": "Percentile interval",
+      "definition": "A bootstrap interval whose ends are quantiles of the bootstrap distribution, such as the 2.5th and 97.5th percentiles.",
+      "plain": "Read the interval straight off the resampled results.",
+      "related": [
+        "confidence interval"
+      ]
+    },
+    {
+      "term": "BCa interval",
+      "definition": "The bias-corrected and accelerated bootstrap interval, which adjusts the percentile endpoints for bias and for a standard error that changes with the parameter.",
+      "plain": "A percentile interval corrected for lopsidedness.",
+      "related": [
+        "coverage"
+      ]
+    },
+    {
+      "term": "Permutation test",
+      "definition": "A test that compares the observed statistic with its distribution under random reassignment of labels (or signs or pairings) consistent with the null hypothesis.",
+      "plain": "Shuffle who got what and see how often chance looks this extreme.",
+      "related": [
+        "randomization test",
+        "exact test"
+      ]
+    },
+    {
+      "term": "Exchangeability",
+      "definition": "The property that the joint distribution of observations is unchanged by permuting them, which under the null hypothesis justifies shuffling labels.",
+      "plain": "Under the null, swapping labels changes nothing that matters.",
+      "related": [
+        "randomization"
+      ]
+    }
+  ],
+  "formulas": [
+    {
+      "name": "Bootstrap standard error",
+      "latex": "\\widehat{\\mathrm{SE}} = \\sqrt{\\frac{1}{B-1}\\sum_{b=1}^{B}\\big(\\hat\\theta^{*}_b - \\bar\\theta^{*}\\big)^2}",
+      "symbols": [
+        {
+          "symbol": "\\hat\\theta^{*}_b",
+          "meaning": "statistic computed on bootstrap sample b"
+        },
+        {
+          "symbol": "B",
+          "meaning": "number of bootstrap samples"
+        }
+      ],
+      "intuition": "The spread of the recomputed statistic estimates how much it would vary across real samples."
+    },
+    {
+      "name": "Share of distinct observations in a bootstrap sample",
+      "latex": "P(\\text{row } i \\text{ appears}) = 1 - \\Big(1 - \\tfrac{1}{n}\\Big)^{n} \\;\\to\\; 1 - e^{-1} \\approx 0.632",
+      "symbols": [
+        {
+          "symbol": "n",
+          "meaning": "number of observations"
+        }
+      ],
+      "intuition": "About a third of the rows are left out of any one resample, which is what out-of-bag estimates use."
+    },
+    {
+      "name": "Randomized permutation p-value",
+      "latex": "p = \\frac{1 + \\#\\{\\text{resampled statistics at least as extreme as observed}\\}}{1 + R}",
+      "symbols": [
+        {
+          "symbol": "R",
+          "meaning": "number of random permutations"
+        }
+      ],
+      "intuition": "Counting the observed arrangement keeps the p-value from ever being exactly zero."
+    }
+  ],
+  "comparisons": [
+    {
+      "title": "Bootstrap vs permutation test",
+      "dimensions": [
+        "Resamples",
+        "Answers",
+        "Simulates",
+        "Needs"
+      ],
+      "items": [
+        {
+          "name": "Bootstrap",
+          "values": [
+            "With replacement, within each group",
+            "How uncertain is this estimate?",
+            "The sampling distribution around the observed data",
+            "A sample that represents the population"
+          ]
+        },
+        {
+          "name": "Permutation",
+          "values": [
+            "Without replacement, shuffling labels",
+            "Could chance alone produce this difference?",
+            "The distribution under the null",
+            "Exchangeability under the null"
+          ]
+        }
+      ],
+      "verdict": "Use the bootstrap for intervals around an estimate and a permutation test for a hypothesis about group differences in a randomized comparison."
+    },
+    {
+      "title": "Percentile vs BCa",
+      "dimensions": [
+        "Computation",
+        "Behaviour with skew or bias",
+        "Care needed"
+      ],
+      "items": [
+        {
+          "name": "Percentile",
+          "values": [
+            "Simple quantiles",
+            "Can under-cover",
+            "Easy to explain"
+          ]
+        },
+        {
+          "name": "BCa",
+          "values": [
+            "Adjusted quantiles with extra resampling",
+            "Usually closer to nominal coverage",
+            "Can fail for degenerate bootstrap distributions"
+          ]
+        }
+      ],
+      "verdict": "BCa is a good default where the software provides it; check that the bootstrap distribution looks sensible."
+    }
+  ],
+  "workedExamples": [
+    {
+      "title": "A permutation test by hand",
+      "problem": "Treatment values are 8 and 9; control values are 5, 6 and 7. Test the difference in means.",
+      "solution": "The observed difference is $8.5 - 6 = 2.5$. There are $\\binom{5}{2} = 10$ ways to choose which two values are \"treatment\". The difference is $s/2 - (35 - s)/3$ where $s$ is the sum of the chosen pair.\n\nOnly the pair (8, 9) gives +2.5, the largest: **one-sided p = 1/10 = 0.10**. The pair (5, 6) gives −2.5, equally extreme in the other direction: **two-sided p = 2/10 = 0.20**.\n\nWith five observations no result could be significant at 0.05: the smallest possible two-sided p-value is 0.2 here."
+    },
+    {
+      "title": "What a bootstrap sample leaves out",
+      "problem": "In a dataset of 1,000 rows, how many distinct rows does a bootstrap sample contain on average?",
+      "solution": "Each row is missed with probability $(1 - 1/1000)^{1000} \\approx 0.368$, so about **632** distinct rows appear and about 368 are left out. Those left-out rows give random forests their out-of-bag error estimate."
+    }
+  ],
+  "pitfalls": [
+    {
+      "title": "Bootstrapping rows when units are clustered",
+      "explanation": "Resampling individual sessions from the same users destroys the dependence and understates uncertainty. Resample whole users, or blocks in time series.",
+      "interviewerSignal": "Resamples at the unit of independence."
+    },
+    {
+      "title": "Expecting the bootstrap to create information",
+      "explanation": "It cannot repair a biased or tiny sample; it only describes variability implied by the data you have.",
+      "interviewerSignal": "Understands what resampling can do."
+    },
+    {
+      "title": "Bootstrapping extremes",
+      "explanation": "The maximum of a resample can never exceed the observed maximum, so the method fails for extreme values and some other non-smooth statistics.",
+      "interviewerSignal": "Knows failure cases."
+    },
+    {
+      "title": "Permuting when exchangeability fails",
+      "explanation": "If groups differ in variance or the design was blocked or paired, free shuffling tests the wrong null. Shuffle according to the design.",
+      "interviewerSignal": "Links the test to the design."
+    }
+  ],
+  "animations": [
+    {
+      "id": "bootstrap-resample",
+      "title": "Resample and recompute",
+      "teaches": "Recomputing a statistic on samples drawn with replacement shows how uncertain it is.",
+      "controls": [
+        "Choose the statistic: mean, median, 90th percentile",
+        "Slider: sample size",
+        "Button: draw one resample",
+        "Button: draw a thousand"
+      ],
+      "frames": [
+        "The original data are shown as dots.",
+        "A resample picks values with replacement; repeats stack up.",
+        "Its statistic drops into a histogram.",
+        "After many resamples the histogram shows the spread, with the percentile interval marked."
+      ],
+      "takeaway": "The spread of recomputed values stands in for the spread across new samples.",
+      "reducedMotion": "The histogram of 1,000 resampled statistics with the 95% interval for each statistic."
+    },
+    {
+      "id": "permutation-shuffle",
+      "title": "Shuffle the labels",
+      "teaches": "If the labels did not matter, the observed difference should look like a typical shuffled one.",
+      "controls": [
+        "Slider: true difference",
+        "Slider: group size",
+        "Button: shuffle once",
+        "Button: shuffle a thousand times"
+      ],
+      "frames": [
+        "Two groups of values with the observed difference in means.",
+        "Labels are shuffled and the difference recomputed.",
+        "Shuffled differences build a null distribution centered on zero.",
+        "The share at least as extreme as the observed difference is the p-value."
+      ],
+      "takeaway": "The p-value counts how often chance reassignment does as well as what you saw.",
+      "reducedMotion": "The null distribution from 1,000 shuffles with the observed difference marked and the p-value printed."
+    }
+  ],
+  "furtherReading": [
+    {
+      "title": "An Introduction to Statistical Learning, ch. 5.2: the bootstrap",
+      "url": "https://www.statlearning.com/",
+      "sourceId": "src.islp"
+    },
+    {
+      "title": "SciPy: bootstrap and permutation_test",
+      "url": "https://docs.scipy.org/doc/scipy/reference/stats.html",
+      "sourceId": "src.scipy-stats-docs"
+    },
+    {
+      "title": "The Elements of Statistical Learning, ch. 7.11 and 8.2: bootstrap methods",
+      "url": "https://hastie.su.domains/ElemStatLearn/",
+      "sourceId": "src.esl"
+    }
+  ],
+  "versionNotes": [
+    {
+      "tool": "SciPy",
+      "version": "1.18.0",
+      "checkedAt": "2026-11-30",
+      "note": "bootstrap defaults to the BCa method, 95% confidence and 9,999 resamples; permutation_test offers independent, samples and pairings resampling and adds one to numerator and denominator for random permutations."
+    }
+  ],
+  "needsReview": [
+    {
+      "claim": "Failure of the bootstrap for extremes, block bootstrap remarks and BCa behaviour",
+      "reason": "Established results; the cited chapters were not re-read for this batch",
+      "raisedAt": "2026-11-30"
+    }
+  ],
+  "sources": [
+    "src.scipy-stats-docs",
+    "src.islp",
+    "src.openintro-stats",
+    "src.esl"
+  ],
+  "lastReviewedAt": "2026-11-30"
+}

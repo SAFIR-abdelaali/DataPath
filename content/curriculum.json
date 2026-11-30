@@ -1174,7 +1174,7 @@
       ],
       "models": [],
       "batch": 4,
-      "status": "planned"
+      "status": "drafted"
     },
     {
       "id": "ds.inf.regression-inference",
@@ -1204,7 +1204,7 @@
       ],
       "models": [],
       "batch": 4,
-      "status": "planned"
+      "status": "drafted"
     },
     {
       "id": "ds.inf.paradoxes",
@@ -1234,7 +1234,7 @@
       ],
       "models": [],
       "batch": 4,
-      "status": "planned"
+      "status": "drafted"
     },
     {
       "id": "ds.inf.bayesian",
@@ -1264,7 +1264,7 @@
       ],
       "models": [],
       "batch": 4,
-      "status": "planned"
+      "status": "drafted"
     },
     {
       "id": "ds.inf.bayesian-computation",
@@ -1293,7 +1293,7 @@
       ],
       "models": [],
       "batch": 4,
-      "status": "planned"
+      "status": "drafted"
     },
     {
       "id": "ds.exp.ab-fundamentals",

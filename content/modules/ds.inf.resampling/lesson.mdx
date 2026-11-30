@@ -1,0 +1,185 @@
+---
+moduleId: ds.inf.resampling
+title: Bootstrap and Permutation Methods
+readingMinutes: 20
+updatedAt: "2026-11-30"
+---
+
+## No formula in sight
+
+Your boss wants a confidence interval for the **median** time to first purchase. Another team wants one
+for the ratio of revenue to sessions. There are formulas for the mean of independent data; for many
+other statistics there are none that are convenient, or the ones that exist rest on assumptions you
+doubt.
+
+**Resampling** replaces mathematical derivation with computation. Reuse the data you have to learn how
+your statistic behaves. Two ideas cover most uses: the **bootstrap** for uncertainty and the
+**permutation test** for hypotheses.
+
+## The bootstrap principle
+
+What you would like is the sampling distribution: the values your statistic would take over many fresh
+samples from the population. You cannot collect them. The bootstrap substitutes the **observed sample for
+the population**:
+
+1. Draw $n$ observations from your data **with replacement**.
+2. Compute the statistic.
+3. Repeat thousands of times.
+
+The spread of those values approximates the spread of the statistic across real samples. The relationship
+between the bootstrap values and your estimate imitates the relationship between your estimate and the
+truth.
+
+<Animation id="bootstrap-resample" />
+
+Each bootstrap sample contains about 63% of the distinct observations; the rest are replaced by repeats.
+Their standard deviation is a **bootstrap standard error**, and their quantiles give intervals. Use a few
+thousand resamples for intervals; the extra randomness from resampling then becomes small compared with
+the uncertainty being measured.
+
+## Intervals: percentile, basic and BCa
+
+- **Percentile**: take the 2.5th and 97.5th percentiles of the bootstrap values. Simple and invariant to
+  transformations, but it can miss the nominal coverage when the statistic is biased or its spread depends
+  on its value.
+- **Basic** (reflected): flip the percentile interval around the estimate.
+- **BCa**: adjust which percentiles are used, correcting for bias and for **acceleration**, the way the
+  standard error changes with the parameter. It usually covers better with skewed statistics. SciPy uses
+  it by default. When the bootstrap distribution is degenerate, for example when all values are equal, it
+  cannot be computed and software warns.
+
+Whatever the method, plot the bootstrap distribution. A lumpy or one-sided shape is a warning.
+
+## A confidence interval for a median
+
+Resample, take the median each time, and read the quantiles. Because the median of a resample can only be
+one of the observed values (or an average of two), the distribution looks stepped for small samples.
+With a few dozen observations the interval is usable but coarse; with very few it is unreliable.
+
+## Ratio metrics
+
+Revenue per session, computed as total revenue over total sessions, has numerator and denominator that
+vary together, and users contribute several sessions each. Resample **users**, then recompute the ratio
+from each resampled set. This respects the correlation between the two parts and the clustering within
+users, with no formula. The same approach handles percentiles, differences between percentiles and other
+custom metrics.
+
+## When the bootstrap breaks
+
+- **Extremes.** A resample can never exceed the largest observed value, so the distribution of the maximum
+  is badly wrong. Tail quantiles far in the data's edge have the same problem.
+- **Very small samples.** The data are a poor stand-in for the population, and intervals tend to be too
+  narrow.
+- **Heavy tails** with infinite variance. The method can fail to converge even with plenty of data.
+- **Dependence.** Resampling rows independently destroys time order or clusters. Use a **cluster
+  bootstrap** (resample whole groups) or a **block bootstrap** for time series.
+- **Bias in the sample.** Resampling a skewed convenience sample reproduces the skew.
+
+## Permutation tests
+
+Suppose users were randomly assigned to A or B. If the treatment did nothing, each user's outcome would
+have been the same under either label, so the labels are **exchangeable**. Then:
+
+1. Compute the observed statistic, such as the difference in means.
+2. Shuffle the labels, keeping group sizes, and recompute.
+3. Repeat many times.
+4. The p-value is the share of shuffled statistics at least as extreme as the observed one.
+
+<Animation id="permutation-shuffle" />
+
+With random shuffles, add one to the numerator and the denominator, so the p-value is never zero. When it
+is feasible to enumerate every arrangement, the test is **exact**, as in the first worked example, which
+also shows that tiny samples cannot reach small p-values.
+
+Shuffle according to the **design**. For paired data, swap within pairs (or flip signs of differences).
+For a blocked experiment, shuffle within blocks. For cluster randomization, move whole clusters. For
+testing correlation, break the pairing between the two variables.
+
+A subtlety: the permutation null is that the labels do not matter at all. If groups differ in spread but
+not in mean, a plain difference-in-means permutation test can reject for the wrong reason or have
+inaccurate error rates; a studentized statistic helps.
+
+## Bootstrap or permutation?
+
+| Goal | Method |
+|---|---|
+| Interval for an estimate | Bootstrap |
+| Test of no difference after randomization | Permutation |
+| Interval for a difference between two groups | Bootstrap each group separately |
+| Out-of-sample error of a model | Cross-validation, or bootstrap variants such as out-of-bag |
+
+The bootstrap resamples **with** replacement and asks how variable the estimate is. The permutation test
+resamples **without** replacement and asks whether chance assignment could explain it.
+
+## Practical advice
+
+- Choose the resampling unit first; it matters more than the number of resamples.
+- Set and record the random seed.
+- Report the method, unit and number of resamples with the interval.
+- Compare with a formula where one exists, as a check.
+- For huge datasets, resample aggregated per-user statistics rather than raw events.
+
+## Walking through an interval
+
+Imagine forty customers' days to first repeat purchase, with a long right tail. The team wants the median
+and an honest range. Draw forty values with replacement, note the median, and repeat ten thousand times.
+Sort the ten thousand medians. The values a fortieth of the way from each end bound a 95% percentile
+interval. Plot the histogram: you will see spikes, because the median of a resample must be built from
+the original values. The interval can also be asymmetric around the estimate, which a "plus or minus"
+formula would hide.
+
+Now ask what would change the answer. If customers arrived in groups, for instance from a single
+promotion, resampling individuals ignores that the groups behave alike, and resampling groups would give
+a wider interval. If purchases that have not happened yet were dropped from the data, no resampling
+repairs the missing late buyers; that is a problem of censoring and needs survival methods.
+
+## How many resamples?
+
+The resampling itself adds noise. A p-value estimated from $R$ random permutations has a simulation
+standard error of about $\sqrt{p(1-p)/R}$. At $p = 0.05$ with 999 permutations that is about 0.007, so a
+reported 0.048 could easily be 0.055 on another run. Use more resamples when the result sits near a
+decision boundary, and fix the random seed so that a report can be reproduced. For intervals, the tail
+quantiles need more resamples than a standard error does, which is why libraries default to several
+thousand or more.
+
+Cost matters for large datasets. Recomputing an expensive statistic ten thousand times on millions of
+rows may be slow. Common remedies are to aggregate to one row per resampling unit first, to give each
+unit a random weight instead of physically copying rows (a weighted or Poisson bootstrap), and to run
+resamples in parallel.
+
+## Resampling elsewhere in this course
+
+The same idea powers **bagging** and random forests, which fit a model to each bootstrap sample and
+average the results to reduce variance. The observations left out of a sample give an out-of-bag estimate
+of error. Cross-validation is a different scheme, splitting without replacement to estimate performance on
+unseen data. Knowing which question each answers, uncertainty of an estimate, significance of a
+difference, stability of a model or error on new data, prevents using one where another is needed.
+
+When you present a resampled result, show the bootstrap or permutation distribution itself. A picture
+lets a reader judge its shape and see how far the observed value sits from the bulk, which a single
+interval or p-value cannot convey.
+
+It also invites the right follow-up questions about the unit and the design.
+
+## The interview angle
+
+*"How would you get a confidence interval for a median, or for a ratio metric?"* Bootstrap at the unit of
+randomization, recompute the statistic each time, take percentile or BCa limits, and mention clustering.
+
+*"When does the bootstrap fail?"* Extremes, tiny samples, dependent data resampled as independent, very
+heavy tails.
+
+Likely follow-ups:
+
+- *What fraction of rows appears in a bootstrap sample?* About 63%.
+- *Why does permutation need exchangeability?* Otherwise the shuffled datasets are not ones the null could
+  have produced.
+- *Does the bootstrap reduce bias from a bad sample?* No.
+
+## Summary
+
+- The bootstrap samples from the data with replacement to approximate sampling variability.
+- Percentile intervals are simple; BCa corrects for bias and changing spread.
+- Resample whole independent units, and expect failures for extremes and tiny samples.
+- Permutation tests shuffle labels as the design allows, giving exact or simulated p-values.
+- Use the bootstrap for intervals and permutations for tests.

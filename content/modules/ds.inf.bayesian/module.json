@@ -1,0 +1,279 @@
+{
+  "moduleId": "ds.inf.bayesian",
+  "status": "drafted",
+  "definitions": [
+    {
+      "term": "Prior distribution",
+      "definition": "A distribution over a parameter representing knowledge or assumptions before the current data.",
+      "plain": "What you believe going in.",
+      "related": [
+        "informative prior",
+        "weakly informative prior"
+      ]
+    },
+    {
+      "term": "Posterior distribution",
+      "definition": "The distribution of the parameter conditional on the data, proportional to the likelihood times the prior.",
+      "plain": "Updated belief after the evidence.",
+      "related": [
+        "Bayes' rule"
+      ]
+    },
+    {
+      "term": "Conjugate prior",
+      "definition": "A prior that, combined with a given likelihood, yields a posterior in the same family, so updating changes only its parameters.",
+      "plain": "A prior that keeps the same shape after updating.",
+      "related": [
+        "Beta-Binomial"
+      ]
+    },
+    {
+      "term": "Credible interval",
+      "definition": "A range containing a stated posterior probability for the parameter, given the model and prior.",
+      "plain": "Given what we assumed and saw, the parameter is in here with 95% probability.",
+      "related": [
+        "highest posterior density interval"
+      ]
+    },
+    {
+      "term": "Posterior predictive distribution",
+      "definition": "The distribution of new data obtained by averaging the data model over the posterior of the parameters.",
+      "plain": "What we expect to see next, including our uncertainty about the settings.",
+      "related": [
+        "model checking"
+      ]
+    },
+    {
+      "term": "Posterior predictive check",
+      "definition": "Comparing observed data with data simulated from the posterior predictive distribution to find ways the model misfits.",
+      "plain": "Does fake data from the model look like real data?",
+      "related": [
+        "calibration"
+      ]
+    }
+  ],
+  "formulas": [
+    {
+      "name": "Bayes' rule for parameters",
+      "latex": "p(\\theta \\mid x) = \\frac{p(x \\mid \\theta)\\, p(\\theta)}{\\int p(x \\mid \\theta')\\, p(\\theta')\\, d\\theta'}",
+      "symbols": [
+        {
+          "symbol": "p(\\theta)",
+          "meaning": "prior"
+        },
+        {
+          "symbol": "p(x \\mid \\theta)",
+          "meaning": "likelihood"
+        },
+        {
+          "symbol": "p(\\theta \\mid x)",
+          "meaning": "posterior"
+        }
+      ],
+      "intuition": "The denominator only rescales so the posterior integrates to one."
+    },
+    {
+      "name": "Beta-Binomial update",
+      "latex": "\\theta \\sim \\mathrm{Beta}(a, b),\\; h \\text{ successes in } n \\;\\Rightarrow\\; \\theta \\mid x \\sim \\mathrm{Beta}(a + h,\\; b + n - h)",
+      "symbols": [
+        {
+          "symbol": "a, b",
+          "meaning": "prior pseudo-counts"
+        },
+        {
+          "symbol": "h",
+          "meaning": "observed successes"
+        }
+      ],
+      "intuition": "Add successes to a and failures to b."
+    },
+    {
+      "name": "Mean and variance of a Beta distribution",
+      "latex": "\\mathbb{E}[\\theta] = \\frac{a}{a+b}, \\qquad \\mathrm{Var}(\\theta) = \\frac{ab}{(a+b)^2 (a+b+1)}",
+      "symbols": [
+        {
+          "symbol": "a, b",
+          "meaning": "Beta parameters"
+        }
+      ],
+      "intuition": "The sum a plus b measures how much information the distribution carries."
+    },
+    {
+      "name": "Probability one variant is better",
+      "latex": "P(\\theta_B > \\theta_A \\mid \\text{data}) = \\int\\!\\!\\int \\mathbb{1}[\\theta_B > \\theta_A]\\, p(\\theta_A \\mid x_A)\\, p(\\theta_B \\mid x_B)\\, d\\theta_A\\, d\\theta_B",
+      "symbols": [
+        {
+          "symbol": "\\theta_A, \\theta_B",
+          "meaning": "conversion rates of the two variants"
+        }
+      ],
+      "intuition": "Easy to estimate by drawing many pairs from the two posteriors and counting."
+    }
+  ],
+  "comparisons": [
+    {
+      "title": "Bayesian vs frequentist inference",
+      "dimensions": [
+        "Probability describes",
+        "Uncertainty statement",
+        "Prior information",
+        "Early stopping"
+      ],
+      "items": [
+        {
+          "name": "Frequentist",
+          "values": [
+            "Long-run frequencies of data under a fixed parameter",
+            "Confidence interval and p-value about the procedure",
+            "Enters through design",
+            "Needs sequential methods to keep error rates"
+          ]
+        },
+        {
+          "name": "Bayesian",
+          "values": [
+            "Degrees of belief about unknowns",
+            "Posterior and credible interval about the parameter",
+            "Explicit prior",
+            "Posterior stays interpretable, but error rates and decisions still depend on the stopping rule and prior"
+          ]
+        }
+      ],
+      "verdict": "Choose by what you must report. If stakeholders want the probability that B beats A and you have defensible prior information, Bayesian methods are natural; if you must guarantee false positive rates, design for them in either framework."
+    },
+    {
+      "title": "Confidence interval vs credible interval",
+      "dimensions": [
+        "Statement",
+        "Random quantity",
+        "Depends on prior"
+      ],
+      "items": [
+        {
+          "name": "Confidence interval",
+          "values": [
+            "The procedure covers the truth in 95% of repetitions",
+            "The interval",
+            "No"
+          ]
+        },
+        {
+          "name": "Credible interval",
+          "values": [
+            "The parameter lies inside with 95% posterior probability",
+            "The parameter, given the data",
+            "Yes"
+          ]
+        }
+      ],
+      "verdict": "They often agree numerically with large samples and weak priors, and differ most with little data or strong priors."
+    }
+  ],
+  "workedExamples": [
+    {
+      "title": "Updating a conversion rate",
+      "problem": "Start with a uniform prior Beta(1, 1). Observe 12 conversions in 50 visits. Then repeat with a prior Beta(20, 80).",
+      "solution": "**Uniform prior**: posterior Beta(13, 39). Mean $13/52 = \\mathbf{0.25}$, standard deviation $\\sqrt{13 \\cdot 39 / (52^2 \\cdot 53)} = 0.060$.\n\n**Informative prior** (mean 0.20, worth 100 observations): posterior Beta(32, 118), mean $32/150 = \\mathbf{0.213}$.\n\nWith 50 visits the strong prior dominates. After 5,000 visits at 24% the two posteriors would be nearly identical."
+    },
+    {
+      "title": "Predicting the next visit",
+      "problem": "With posterior Beta(13, 39), what is the probability the next visitor converts?",
+      "solution": "Average the conversion probability over the posterior: $\\mathbb{E}[\\theta] = 13/52 = \\mathbf{0.25}$. For many future visitors the prediction is not simply a binomial with 0.25, because uncertainty about $\\theta$ makes the spread wider."
+    }
+  ],
+  "pitfalls": [
+    {
+      "title": "Treating a flat prior as having no opinion",
+      "explanation": "Flat on a probability is not flat on its log-odds. Every prior encodes something.",
+      "interviewerSignal": "Understands prior choice."
+    },
+    {
+      "title": "Reading a credible interval as automatically calibrated",
+      "explanation": "It is a statement within the model and prior; if those are wrong, so is the probability.",
+      "interviewerSignal": "Honest about assumptions."
+    },
+    {
+      "title": "Claiming Bayesian methods make peeking harmless",
+      "explanation": "The posterior is valid under the model at any time, but a rule that ships when it first looks good still changes how often wrong decisions happen.",
+      "interviewerSignal": "Separates inference from decision rules."
+    },
+    {
+      "title": "Choosing the prior after seeing the data",
+      "explanation": "That uses the data twice and overstates certainty. Fix priors beforehand and show sensitivity.",
+      "interviewerSignal": "Integrity of analysis."
+    }
+  ],
+  "animations": [
+    {
+      "id": "beta-binomial-update",
+      "title": "Watching belief move",
+      "teaches": "Each success or failure shifts and narrows the posterior for a probability.",
+      "controls": [
+        "Slider: prior successes",
+        "Slider: prior failures",
+        "Button: observe one trial",
+        "Button: observe twenty trials",
+        "Slider: true success rate"
+      ],
+      "frames": [
+        "A prior curve over the probability.",
+        "Each observation adds to one of the two counts and reshapes the curve.",
+        "The curve narrows around the true rate as data accumulate.",
+        "Mean and 95% credible interval update."
+      ],
+      "takeaway": "Updating is adding counts; certainty grows with their total.",
+      "reducedMotion": "Curves after 0, 10, 100 and 1,000 trials with their intervals."
+    },
+    {
+      "id": "credible-vs-confidence",
+      "title": "Two kinds of interval",
+      "teaches": "A credible interval is a probability statement about the parameter given a prior; a confidence interval is a property of a procedure over repeated samples.",
+      "controls": [
+        "Slider: prior strength",
+        "Slider: sample size",
+        "Slider: true rate",
+        "Button: new repeated samples"
+      ],
+      "frames": [
+        "Many samples are drawn from a fixed true rate.",
+        "Each produces a confidence interval and a credible interval.",
+        "Counters show how often each contains the truth.",
+        "A strong prior far from the truth lowers the credible intervals' coverage with little data."
+      ],
+      "takeaway": "Priors help when right and cost coverage when wrong; data eventually dominate.",
+      "reducedMotion": "Coverage of both intervals for weak and strong priors at two sample sizes."
+    }
+  ],
+  "furtherReading": [
+    {
+      "title": "MIT 18.05: Bayesian updating, conjugate priors and probability intervals",
+      "url": "https://ocw.mit.edu/courses/18-05-introduction-to-probability-and-statistics-spring-2022/",
+      "sourceId": "src.mit-ocw-18-05"
+    },
+    {
+      "title": "A Tutorial on Thompson Sampling: Beta-Bernoulli updating",
+      "url": "https://arxiv.org/abs/1707.02038",
+      "sourceId": "src.thompson-tutorial"
+    },
+    {
+      "title": "Dive into Deep Learning: statistics and Bayesian reasoning",
+      "url": "https://d2l.ai/",
+      "sourceId": "src.d2l"
+    }
+  ],
+  "versionNotes": [],
+  "needsReview": [
+    {
+      "claim": "Highest posterior density, posterior predictive checks and remarks on optional stopping",
+      "reason": "Established methodology; no page about them was opened for this batch",
+      "raisedAt": "2026-11-30"
+    }
+  ],
+  "sources": [
+    "src.mit-ocw-18-05",
+    "src.thompson-tutorial",
+    "src.d2l",
+    "src.openintro-stats"
+  ],
+  "lastReviewedAt": "2026-11-30"
+}
