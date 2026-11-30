@@ -1,0 +1,303 @@
+{
+  "moduleId": "ds.app.forecasting-models",
+  "status": "drafted",
+  "definitions": [
+    {
+      "term": "Seasonal naive forecast",
+      "definition": "Predicting the value observed at the same point in the previous season.",
+      "plain": "Same as last time around.",
+      "related": [
+        "benchmark"
+      ]
+    },
+    {
+      "term": "Exponential smoothing",
+      "definition": "Forecasting with weighted averages of past observations whose weights decay geometrically, extended to trend and season.",
+      "plain": "Recent data count most.",
+      "related": [
+        "ETS"
+      ]
+    },
+    {
+      "term": "ARIMA",
+      "definition": "A model combining autoregression, differencing and moving-average errors.",
+      "plain": "Past values and past surprises on the differenced series.",
+      "related": [
+        "SARIMA"
+      ]
+    },
+    {
+      "term": "Local model",
+      "definition": "A separate model fitted to each series.",
+      "plain": "One model per product.",
+      "related": [
+        "ETS"
+      ]
+    },
+    {
+      "term": "Global model",
+      "definition": "One model trained across many series.",
+      "plain": "Learn from all products together.",
+      "related": [
+        "DeepAR"
+      ]
+    },
+    {
+      "term": "Lag features",
+      "definition": "Past values of the target used as inputs to a regression model.",
+      "plain": "Yesterday and last week as columns.",
+      "related": [
+        "boosting"
+      ]
+    },
+    {
+      "term": "Forecast reconciliation",
+      "definition": "Adjusting forecasts so that they add up consistently across a hierarchy.",
+      "plain": "Totals agree with parts.",
+      "related": [
+        "hierarchy"
+      ]
+    },
+    {
+      "term": "Prediction interval",
+      "definition": "A range expected to contain the future value with a stated probability.",
+      "plain": "How uncertain the forecast is.",
+      "related": [
+        "quantiles"
+      ]
+    }
+  ],
+  "formulas": [
+    {
+      "name": "Simple exponential smoothing",
+      "latex": "\\ell_t = \\alpha y_t + (1 - \\alpha)\\, \\ell_{t-1}, \\qquad \\hat y_{t+h} = \\ell_t",
+      "symbols": [
+        {
+          "symbol": "\\alpha",
+          "meaning": "smoothing weight between 0 and 1"
+        },
+        {
+          "symbol": "\\ell_t",
+          "meaning": "estimated level"
+        }
+      ],
+      "intuition": "A weighted average that forgets gradually; its forecast is flat."
+    },
+    {
+      "name": "Damped trend forecast",
+      "latex": "\\hat y_{t+h} = \\ell_t + (\\phi + \\phi^2 + \\dots + \\phi^h)\\, b_t",
+      "symbols": [
+        {
+          "symbol": "b_t",
+          "meaning": "estimated slope"
+        },
+        {
+          "symbol": "\\phi",
+          "meaning": "damping factor below 1"
+        }
+      ],
+      "intuition": "The trend fades with the horizon."
+    },
+    {
+      "name": "ARIMA",
+      "latex": "(1 - \\phi_1 B - \\dots - \\phi_p B^p)(1 - B)^d y_t = c + (1 + \\theta_1 B + \\dots + \\theta_q B^q)\\, \\varepsilon_t",
+      "symbols": [
+        {
+          "symbol": "B",
+          "meaning": "backshift operator, B y_t = y_{t-1}"
+        },
+        {
+          "symbol": "p, d, q",
+          "meaning": "orders"
+        }
+      ],
+      "intuition": "Autoregression and moving average on a differenced series."
+    },
+    {
+      "name": "Mean absolute scaled error",
+      "latex": "\\mathrm{MASE} = \\frac{\\mathrm{MAE}_\\text{forecast}}{\\mathrm{MAE}_\\text{naive, training}}",
+      "symbols": [
+        {
+          "symbol": "MAE",
+          "meaning": "mean absolute error"
+        }
+      ],
+      "intuition": "Below one means better than the naive benchmark on the training scale."
+    }
+  ],
+  "comparisons": [
+    {
+      "title": "Exponential smoothing and ARIMA",
+      "dimensions": [
+        "Describes",
+        "Strength"
+      ],
+      "items": [
+        {
+          "name": "Exponential smoothing",
+          "values": [
+            "Level, trend and season",
+            "Robust, intuitive"
+          ]
+        },
+        {
+          "name": "ARIMA",
+          "values": [
+            "Autocorrelation after differencing",
+            "Flexible dynamics, can include external regressors"
+          ]
+        }
+      ],
+      "verdict": "They overlap without either containing the other; compare both by backtest."
+    },
+    {
+      "title": "Local and global models",
+      "dimensions": [
+        "Fitted on",
+        "Needs",
+        "Best when"
+      ],
+      "items": [
+        {
+          "name": "Local",
+          "values": [
+            "One series",
+            "Enough history per series",
+            "Few important series"
+          ]
+        },
+        {
+          "name": "Global",
+          "values": [
+            "Many series",
+            "Related series and care with scale",
+            "Thousands of short or similar series"
+          ]
+        }
+      ],
+      "verdict": "With many related series, a global model usually shares strength well; keep local benchmarks."
+    },
+    {
+      "title": "Approaches",
+      "dimensions": [
+        "External drivers",
+        "Effort"
+      ],
+      "items": [
+        {
+          "name": "Statistical models",
+          "values": [
+            "Limited or via regression terms",
+            "Low"
+          ]
+        },
+        {
+          "name": "Boosting with lag features",
+          "values": [
+            "Natural",
+            "Medium"
+          ]
+        },
+        {
+          "name": "Deep forecasters",
+          "values": [
+            "Natural",
+            "High"
+          ]
+        }
+      ],
+      "verdict": "Climb this ladder only while backtests justify it."
+    }
+  ],
+  "workedExamples": [
+    {
+      "title": "Smoothing by hand",
+      "problem": "With $\\alpha = 0.3$, starting level 100, the next observations are 110 and 90. Give the levels and the forecast.",
+      "solution": "$\\ell_1 = 0.3 \\times 110 + 0.7 \\times 100 = 103$. $\\ell_2 = 0.3 \\times 90 + 0.7 \\times 103 = \\mathbf{99.1}$. The forecast for every future step is 99.1."
+    },
+    {
+      "title": "A damped trend",
+      "problem": "Level 200, slope 10, damping 0.8. Forecast three steps ahead.",
+      "solution": "Sum $0.8 + 0.64 + 0.512 = 1.952$, so $200 + 1.952 \\times 10 = \\mathbf{219.52}$. Without damping it would be 230."
+    },
+    {
+      "title": "Scaled error",
+      "problem": "A method's test mean absolute error is 12 and the naive method's training error is 15. Compute the scaled error.",
+      "solution": "$12/15 = \\mathbf{0.8}$: better than the naive scale."
+    }
+  ],
+  "pitfalls": [
+    {
+      "title": "Skipping the seasonal naive benchmark",
+      "explanation": "You cannot tell whether the model adds value.",
+      "interviewerSignal": "Benchmark first."
+    },
+    {
+      "title": "Using future driver values in backtests",
+      "explanation": "Accuracy is unattainable in practice.",
+      "interviewerSignal": "Leakage."
+    },
+    {
+      "title": "Judging by percentage error with near-zero demand",
+      "explanation": "It explodes and misleads.",
+      "interviewerSignal": "Metric care."
+    },
+    {
+      "title": "Forecasting only a point",
+      "explanation": "Stock and staffing decisions need quantiles.",
+      "interviewerSignal": "Decision focus."
+    }
+  ],
+  "animations": [
+    {
+      "id": "forecast-fan",
+      "title": "Uncertainty widens",
+      "teaches": "Forecast intervals grow with the horizon and depend on the method.",
+      "controls": [
+        "Choose method: naive, seasonal naive, smoothing or trend",
+        "Slider: horizon",
+        "Slider: interval level"
+      ],
+      "frames": [
+        "History and the forecast path.",
+        "A fan of intervals opens with distance.",
+        "Changing the method changes the path and width.",
+        "Held-out values show the coverage."
+      ],
+      "takeaway": "Further ahead means less certain.",
+      "reducedMotion": "A table of forecasts and intervals at several horizons."
+    }
+  ],
+  "furtherReading": [
+    {
+      "title": "Forecasting: Principles and Practice",
+      "url": "https://otexts.com/fpp3/",
+      "sourceId": "src.fpp3"
+    },
+    {
+      "title": "Salinas et al.: DeepAR",
+      "url": "https://arxiv.org/abs/1704.04110",
+      "sourceId": "src.deepar-paper"
+    },
+    {
+      "title": "Oreshkin et al.: N-BEATS",
+      "url": "https://arxiv.org/abs/1905.10437",
+      "sourceId": "src.nbeats-paper"
+    }
+  ],
+  "versionNotes": [],
+  "needsReview": [
+    {
+      "claim": "Model comparison guidance, boosting with lags, reconciliation and scaled error",
+      "reason": "Several textbook sections and the full papers were not read",
+      "raisedAt": "2026-11-30"
+    }
+  ],
+  "sources": [
+    "src.fpp3",
+    "src.statsmodels-docs",
+    "src.deepar-paper",
+    "src.nbeats-paper"
+  ],
+  "lastReviewedAt": "2026-11-30"
+}

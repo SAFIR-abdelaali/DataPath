@@ -1,0 +1,347 @@
+[
+  {
+    "id": "ds.dl.transfer-learning.q01",
+    "moduleId": "ds.dl.transfer-learning",
+    "type": "single",
+    "stem": "With very little labelled data and a related pretrained model, what is the sensible **first** experiment?",
+    "options": [
+      {
+        "id": "a",
+        "text": "Unfreeze everything with a large learning rate",
+        "isCorrect": false,
+        "explanation": "That destroys useful features."
+      },
+      {
+        "id": "b",
+        "text": "Train the whole architecture from random weights",
+        "isCorrect": false,
+        "explanation": "Too little data for that."
+      },
+      {
+        "id": "c",
+        "text": "Freeze the pretrained network and train a new output layer",
+        "isCorrect": true,
+        "explanation": "It is cheap, hard to overfit badly and gives a baseline."
+      },
+      {
+        "id": "d",
+        "text": "Discard the pretrained model and add layers",
+        "isCorrect": false,
+        "explanation": "This loses the main advantage."
+      }
+    ],
+    "explanation": "Start with feature extraction.",
+    "difficulty": 2,
+    "tags": [
+      "strategy"
+    ],
+    "estimatedSeconds": 45,
+    "sourceRefs": [
+      "src.feature-transfer-paper",
+      "src.lora-paper",
+      "src.ewc-paper"
+    ]
+  },
+  {
+    "id": "ds.dl.transfer-learning.q02",
+    "moduleId": "ds.dl.transfer-learning",
+    "type": "single",
+    "stem": "What did a study of feature transfer find about layers in an image network?",
+    "options": [
+      {
+        "id": "a",
+        "text": "Transferred features are always worse than random ones",
+        "isCorrect": false,
+        "explanation": "Even distant tasks beat random features."
+      },
+      {
+        "id": "b",
+        "text": "Early layers learn general features and later layers become more task specific",
+        "isCorrect": true,
+        "explanation": "Transfer weakens toward the output."
+      },
+      {
+        "id": "c",
+        "text": "Only the last layer can be transferred",
+        "isCorrect": false,
+        "explanation": "Earlier layers transfer best."
+      },
+      {
+        "id": "d",
+        "text": "All layers are equally general",
+        "isCorrect": false,
+        "explanation": "Specificity grows with depth."
+      }
+    ],
+    "explanation": "General first, specific later.",
+    "difficulty": 2,
+    "tags": [
+      "features"
+    ],
+    "estimatedSeconds": 60,
+    "sourceRefs": [
+      "src.feature-transfer-paper"
+    ]
+  },
+  {
+    "id": "ds.dl.transfer-learning.q03",
+    "moduleId": "ds.dl.transfer-learning",
+    "type": "single",
+    "stem": "What is **catastrophic forgetting**?",
+    "options": [
+      {
+        "id": "a",
+        "text": "Losing the training files",
+        "isCorrect": false,
+        "explanation": "It concerns learned weights."
+      },
+      {
+        "id": "b",
+        "text": "Performance on earlier tasks dropping sharply after training on new ones",
+        "isCorrect": true,
+        "explanation": "New updates overwrite old knowledge."
+      },
+      {
+        "id": "c",
+        "text": "Forgetting to freeze the head",
+        "isCorrect": false,
+        "explanation": "It is not about a setting."
+      },
+      {
+        "id": "d",
+        "text": "A model refusing to learn new data",
+        "isCorrect": false,
+        "explanation": "The opposite happens."
+      }
+    ],
+    "explanation": "New learning erases old.",
+    "difficulty": 1,
+    "tags": [
+      "forgetting"
+    ],
+    "estimatedSeconds": 40,
+    "sourceRefs": [
+      "src.ewc-paper"
+    ]
+  },
+  {
+    "id": "ds.dl.transfer-learning.q04",
+    "moduleId": "ds.dl.transfer-learning",
+    "type": "single",
+    "stem": "What does **low-rank adaptation** train?",
+    "options": [
+      {
+        "id": "a",
+        "text": "All original weights at low precision",
+        "isCorrect": false,
+        "explanation": "The originals are frozen."
+      },
+      {
+        "id": "b",
+        "text": "A second full copy of the model",
+        "isCorrect": false,
+        "explanation": "The point is to avoid that."
+      },
+      {
+        "id": "c",
+        "text": "Two small matrices whose product is added to a frozen weight",
+        "isCorrect": true,
+        "explanation": "The original weights stay unchanged."
+      },
+      {
+        "id": "d",
+        "text": "Only the tokenizer",
+        "isCorrect": false,
+        "explanation": "It adapts model weights."
+      }
+    ],
+    "explanation": "A thin trainable update.",
+    "difficulty": 3,
+    "tags": [
+      "lora"
+    ],
+    "estimatedSeconds": 75,
+    "sourceRefs": [
+      "src.lora-paper"
+    ]
+  },
+  {
+    "id": "ds.dl.transfer-learning.q05",
+    "moduleId": "ds.dl.transfer-learning",
+    "type": "single",
+    "stem": "A 1,000 by 1,000 matrix is adapted with rank 4. How many parameters are trained?",
+    "options": [
+      {
+        "id": "a",
+        "text": "8,000",
+        "isCorrect": true,
+        "explanation": "4 × (1,000 + 1,000)."
+      },
+      {
+        "id": "b",
+        "text": "1,000,000",
+        "isCorrect": false,
+        "explanation": "That is full fine-tuning."
+      },
+      {
+        "id": "c",
+        "text": "4,000,000",
+        "isCorrect": false,
+        "explanation": "The rank multiplies the sum of dimensions, not their product."
+      },
+      {
+        "id": "d",
+        "text": "4,000",
+        "isCorrect": false,
+        "explanation": "This counts only one of the two matrices."
+      }
+    ],
+    "explanation": "r(d_in + d_out).",
+    "difficulty": 3,
+    "tags": [
+      "lora",
+      "calculation"
+    ],
+    "estimatedSeconds": 90,
+    "sourceRefs": [
+      "src.feature-transfer-paper",
+      "src.lora-paper",
+      "src.ewc-paper"
+    ]
+  },
+  {
+    "id": "ds.dl.transfer-learning.q06",
+    "moduleId": "ds.dl.transfer-learning",
+    "type": "multi",
+    "stem": "Which are common mistakes when fine-tuning?",
+    "options": [
+      {
+        "id": "a",
+        "text": "Preprocessing inputs differently from pretraining",
+        "isCorrect": true,
+        "explanation": "Features expect the original format."
+      },
+      {
+        "id": "b",
+        "text": "Not comparing against a frozen baseline",
+        "isCorrect": true,
+        "explanation": "Then the benefit is unknown."
+      },
+      {
+        "id": "c",
+        "text": "Using a learning rate large enough to wipe out pretrained features",
+        "isCorrect": true,
+        "explanation": "Fine-tuning needs small steps."
+      },
+      {
+        "id": "d",
+        "text": "Keeping a held-out set from the target domain",
+        "isCorrect": false,
+        "explanation": "That is good practice."
+      }
+    ],
+    "explanation": "Respect the pretrained model and measure.",
+    "difficulty": 3,
+    "tags": [
+      "pitfalls"
+    ],
+    "estimatedSeconds": 75,
+    "sourceRefs": [
+      "src.feature-transfer-paper",
+      "src.lora-paper",
+      "src.ewc-paper"
+    ]
+  },
+  {
+    "id": "ds.dl.transfer-learning.q07",
+    "moduleId": "ds.dl.transfer-learning",
+    "type": "single",
+    "stem": "When is transfer likely to help **least**?",
+    "options": [
+      {
+        "id": "a",
+        "text": "When compute is limited",
+        "isCorrect": false,
+        "explanation": "Reusing weights saves compute."
+      },
+      {
+        "id": "b",
+        "text": "When the target data differ greatly from the source and plenty of target data exist",
+        "isCorrect": true,
+        "explanation": "Training for the target may be as good or better."
+      },
+      {
+        "id": "c",
+        "text": "When the tasks are closely related",
+        "isCorrect": false,
+        "explanation": "That favours transfer."
+      },
+      {
+        "id": "d",
+        "text": "When labelled data are scarce",
+        "isCorrect": false,
+        "explanation": "Transfer helps most then."
+      }
+    ],
+    "explanation": "Distance and data decide.",
+    "difficulty": 3,
+    "tags": [
+      "domain-shift"
+    ],
+    "estimatedSeconds": 75,
+    "sourceRefs": [
+      "src.feature-transfer-paper",
+      "src.lora-paper",
+      "src.ewc-paper"
+    ]
+  },
+  {
+    "id": "ds.dl.transfer-learning.q08",
+    "moduleId": "ds.dl.transfer-learning",
+    "type": "ordering",
+    "stem": "Order a careful adaptation procedure.",
+    "options": [
+      {
+        "id": "a",
+        "text": "Train a new head on frozen features",
+        "isCorrect": true,
+        "explanation": "Establish the baseline."
+      },
+      {
+        "id": "b",
+        "text": "Unfreeze upper layers with a small learning rate",
+        "isCorrect": true,
+        "explanation": "Allow adaptation."
+      },
+      {
+        "id": "c",
+        "text": "Match preprocessing to the pretrained model",
+        "isCorrect": true,
+        "explanation": "The features must receive expected inputs."
+      },
+      {
+        "id": "d",
+        "text": "Keep the change only if validation improves",
+        "isCorrect": true,
+        "explanation": "Evidence decides."
+      }
+    ],
+    "correctOrder": [
+      "c",
+      "a",
+      "b",
+      "d"
+    ],
+    "explanation": "Prepare, baseline, adapt, verify.",
+    "difficulty": 2,
+    "tags": [
+      "procedure"
+    ],
+    "estimatedSeconds": 60,
+    "sourceRefs": [
+      "src.feature-transfer-paper",
+      "src.lora-paper",
+      "src.ewc-paper"
+    ]
+  }
+]

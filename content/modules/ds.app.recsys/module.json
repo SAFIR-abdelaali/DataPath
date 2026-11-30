@@ -1,0 +1,302 @@
+{
+  "moduleId": "ds.app.recsys",
+  "status": "drafted",
+  "definitions": [
+    {
+      "term": "Recommender system",
+      "definition": "A system that selects items likely to be useful to a user.",
+      "plain": "Suggests what to look at next.",
+      "related": [
+        "ranking"
+      ]
+    },
+    {
+      "term": "Collaborative filtering",
+      "definition": "Recommending from patterns of behaviour across many users and items.",
+      "plain": "People like you chose this.",
+      "related": [
+        "matrix factorization"
+      ]
+    },
+    {
+      "term": "Content-based filtering",
+      "definition": "Recommending items whose attributes resemble what the user has liked.",
+      "plain": "More of the same kind.",
+      "related": [
+        "features"
+      ]
+    },
+    {
+      "term": "Implicit feedback",
+      "definition": "Signals inferred from behaviour, such as views, clicks and purchases.",
+      "plain": "Actions, not ratings.",
+      "related": [
+        "negatives"
+      ]
+    },
+    {
+      "term": "Matrix factorization",
+      "definition": "Representing users and items by vectors whose dot product approximates preference.",
+      "plain": "Meet in a shared space.",
+      "related": [
+        "latent factors"
+      ]
+    },
+    {
+      "term": "Two-tower model",
+      "definition": "Separate networks that encode users or queries and items into one space, scored by a dot product.",
+      "plain": "Two encoders, one meeting place.",
+      "related": [
+        "retrieval"
+      ]
+    },
+    {
+      "term": "Candidate generation",
+      "definition": "Selecting a few hundred plausible items from millions.",
+      "plain": "The coarse first cut.",
+      "related": [
+        "recall"
+      ]
+    },
+    {
+      "term": "Cold start",
+      "definition": "Recommending for users or items with little or no history.",
+      "plain": "Nothing to go on yet.",
+      "related": [
+        "popularity"
+      ]
+    }
+  ],
+  "formulas": [
+    {
+      "name": "Matrix factorization objective",
+      "latex": "\\min_{P, Q} \\sum_{(u, i) \\in \\Omega} (r_{ui} - p_u^\\top q_i)^2 + \\lambda \\big(\\lVert p_u \\rVert^2 + \\lVert q_i \\rVert^2\\big)",
+      "symbols": [
+        {
+          "symbol": "\\Omega",
+          "meaning": "observed user-item pairs"
+        },
+        {
+          "symbol": "p_u, q_i",
+          "meaning": "user and item vectors"
+        }
+      ],
+      "intuition": "Explain observed preferences with a few factors, without overfitting."
+    },
+    {
+      "name": "Pairwise ranking objective",
+      "latex": "\\max \\sum_{(u, i, j)} \\ln \\sigma(\\hat x_{ui} - \\hat x_{uj}) - \\lambda \\lVert \\theta \\rVert^2",
+      "symbols": [
+        {
+          "symbol": "i, j",
+          "meaning": "an item the user interacted with and one the user did not"
+        },
+        {
+          "symbol": "\\hat x",
+          "meaning": "model score"
+        }
+      ],
+      "intuition": "Chosen items should outrank unchosen ones."
+    },
+    {
+      "name": "Recall at k",
+      "latex": "\\mathrm{recall@}k = \\frac{|\\text{relevant items in the top } k|}{|\\text{relevant items}|}",
+      "symbols": [
+        {
+          "symbol": "k",
+          "meaning": "number of results kept"
+        }
+      ],
+      "intuition": "How much of what matters was retrieved."
+    }
+  ],
+  "comparisons": [
+    {
+      "title": "Collaborative and content-based filtering",
+      "dimensions": [
+        "Needs",
+        "New items",
+        "Discovery"
+      ],
+      "items": [
+        {
+          "name": "Collaborative",
+          "values": [
+            "Interaction history",
+            "Weak",
+            "Can surprise"
+          ]
+        },
+        {
+          "name": "Content-based",
+          "values": [
+            "Item attributes",
+            "Works",
+            "Tends to stay narrow"
+          ]
+        }
+      ],
+      "verdict": "Most systems combine them."
+    },
+    {
+      "title": "Explicit and implicit feedback",
+      "dimensions": [
+        "Volume",
+        "Meaning"
+      ],
+      "items": [
+        {
+          "name": "Explicit ratings",
+          "values": [
+            "Small",
+            "Stated opinion"
+          ]
+        },
+        {
+          "name": "Implicit actions",
+          "values": [
+            "Large",
+            "Ambiguous; absence is not dislike"
+          ]
+        }
+      ],
+      "verdict": "Implicit data are plentiful and need careful treatment of negatives."
+    },
+    {
+      "title": "Retrieval and ranking",
+      "dimensions": [
+        "Items scored",
+        "Model",
+        "Goal"
+      ],
+      "items": [
+        {
+          "name": "Retrieval",
+          "values": [
+            "Millions",
+            "Cheap, often vector search",
+            "High recall"
+          ]
+        },
+        {
+          "name": "Ranking",
+          "values": [
+            "Hundreds",
+            "Rich features",
+            "Precise order"
+          ]
+        }
+      ],
+      "verdict": "Two stages make large catalogues affordable."
+    }
+  ],
+  "workedExamples": [
+    {
+      "title": "A predicted preference",
+      "problem": "A user vector is $(1.0, 0.5)$ and item vectors are A $(0.8, 0.2)$ and B $(0.1, 1.2)$. Which is ranked first?",
+      "solution": "A: $1.0 \\times 0.8 + 0.5 \\times 0.2 = \\mathbf{0.90}$. B: $1.0 \\times 0.1 + 0.5 \\times 1.2 = \\mathbf{0.70}$. A ranks first."
+    },
+    {
+      "title": "Recall at k",
+      "problem": "A user later interacted with 4 items. The top 10 recommendations contained 3 of them. Compute recall and precision at 10.",
+      "solution": "Recall $= 3/4 = \\mathbf{0.75}$; precision $= 3/10 = \\mathbf{0.30}$."
+    },
+    {
+      "title": "Cost of exhaustive scoring",
+      "problem": "Scoring 10 million items for one request at 1 microsecond each takes how long?",
+      "solution": "$10^7 \\times 10^{-6} = \\mathbf{10}$ seconds. A retrieval stage with approximate search is required."
+    }
+  ],
+  "pitfalls": [
+    {
+      "title": "Treating every unseen item as disliked",
+      "explanation": "Most were never shown.",
+      "interviewerSignal": "Exposure awareness."
+    },
+    {
+      "title": "Splitting interactions at random",
+      "explanation": "The model trains on the future.",
+      "interviewerSignal": "Time-based evaluation."
+    },
+    {
+      "title": "Optimizing clicks alone",
+      "explanation": "Clickbait wins and satisfaction suffers.",
+      "interviewerSignal": "Objective design."
+    },
+    {
+      "title": "Ignoring popularity bias",
+      "explanation": "Popular items crowd out everything else.",
+      "interviewerSignal": "Ecosystem thinking."
+    }
+  ],
+  "animations": [
+    {
+      "id": "matrix-factorization",
+      "title": "Filling the blanks",
+      "teaches": "User and item vectors are fitted so their products match known ratings and predict missing ones.",
+      "controls": [
+        "Slider: number of factors",
+        "Button: training step",
+        "Slider: regularization"
+      ],
+      "frames": [
+        "A sparse grid of ratings.",
+        "User and item vectors start at random.",
+        "Training reduces error on known cells.",
+        "Blank cells receive predictions."
+      ],
+      "takeaway": "A few factors can explain many preferences.",
+      "reducedMotion": "The rating grid with predictions after training."
+    },
+    {
+      "id": "two-tower",
+      "title": "Two encoders, one space",
+      "teaches": "A user tower and an item tower produce vectors whose closeness retrieves candidates.",
+      "controls": [
+        "Choose a user",
+        "Slider: number of candidates",
+        "Toggle: show item vectors"
+      ],
+      "frames": [
+        "User features enter one tower.",
+        "Item features enter the other.",
+        "Both land in a shared space.",
+        "Nearest items become candidates."
+      ],
+      "takeaway": "Precomputed item vectors make retrieval fast.",
+      "reducedMotion": "A table of the nearest items with scores."
+    }
+  ],
+  "furtherReading": [
+    {
+      "title": "Rendle et al.: Bayesian Personalized Ranking",
+      "url": "https://arxiv.org/abs/1205.2618",
+      "sourceId": "src.bpr-paper"
+    },
+    {
+      "title": "Covington et al.: Deep Neural Networks for YouTube Recommendations",
+      "url": "https://research.google/pubs/deep-neural-networks-for-youtube-recommendations/",
+      "sourceId": "src.youtube-recsys-paper"
+    },
+    {
+      "title": "Yi et al.: Sampling-Bias-Corrected Neural Modeling",
+      "url": "https://research.google/pubs/sampling-bias-corrected-neural-modeling-for-large-corpus-item-recommendations/",
+      "sourceId": "src.two-tower-paper"
+    }
+  ],
+  "versionNotes": [],
+  "needsReview": [
+    {
+      "claim": "Content-based methods, bias corrections, evaluation and diversity advice",
+      "reason": "Only abstracts of the recommendation papers were read",
+      "raisedAt": "2026-11-30"
+    }
+  ],
+  "sources": [
+    "src.bpr-paper",
+    "src.youtube-recsys-paper",
+    "src.two-tower-paper",
+    "src.d2l"
+  ],
+  "lastReviewedAt": "2026-11-30"
+}

@@ -1,0 +1,337 @@
+[
+  {
+    "id": "ds.app.recsys.q01",
+    "moduleId": "ds.app.recsys",
+    "type": "single",
+    "stem": "What does **collaborative filtering** rely on?",
+    "options": [
+      {
+        "id": "a",
+        "text": "The price of items alone",
+        "isCorrect": false,
+        "explanation": "Not the idea."
+      },
+      {
+        "id": "b",
+        "text": "Patterns of behaviour across users and items",
+        "isCorrect": true,
+        "explanation": "Similar behaviour suggests shared taste."
+      },
+      {
+        "id": "c",
+        "text": "Only the text description of items",
+        "isCorrect": false,
+        "explanation": "That is content-based."
+      },
+      {
+        "id": "d",
+        "text": "Random selection",
+        "isCorrect": false,
+        "explanation": "It learns from data."
+      }
+    ],
+    "explanation": "Behaviour of many.",
+    "difficulty": 1,
+    "tags": [
+      "collaborative"
+    ],
+    "estimatedSeconds": 40,
+    "sourceRefs": [
+      "src.bpr-paper",
+      "src.youtube-recsys-paper"
+    ]
+  },
+  {
+    "id": "ds.app.recsys.q02",
+    "moduleId": "ds.app.recsys",
+    "type": "single",
+    "stem": "Which approach can recommend a **brand-new** item with no interactions?",
+    "options": [
+      {
+        "id": "a",
+        "text": "One using item attributes",
+        "isCorrect": true,
+        "explanation": "Content is available immediately."
+      },
+      {
+        "id": "b",
+        "text": "Ranking by past clicks",
+        "isCorrect": false,
+        "explanation": "It has none."
+      },
+      {
+        "id": "c",
+        "text": "Pure matrix factorization on interactions",
+        "isCorrect": false,
+        "explanation": "The item has no learned vector."
+      },
+      {
+        "id": "d",
+        "text": "Counting co-purchases",
+        "isCorrect": false,
+        "explanation": "There are none yet."
+      }
+    ],
+    "explanation": "Use content.",
+    "difficulty": 2,
+    "tags": [
+      "cold-start"
+    ],
+    "estimatedSeconds": 60,
+    "sourceRefs": [
+      "src.bpr-paper",
+      "src.youtube-recsys-paper"
+    ]
+  },
+  {
+    "id": "ds.app.recsys.q03",
+    "moduleId": "ds.app.recsys",
+    "type": "single",
+    "stem": "In implicit feedback, what does **no interaction** with an item mean?",
+    "options": [
+      {
+        "id": "a",
+        "text": "A rating of five",
+        "isCorrect": false,
+        "explanation": "No rating exists."
+      },
+      {
+        "id": "b",
+        "text": "A firm dislike",
+        "isCorrect": false,
+        "explanation": "Usually not observed."
+      },
+      {
+        "id": "c",
+        "text": "A purchase",
+        "isCorrect": false,
+        "explanation": "No action happened."
+      },
+      {
+        "id": "d",
+        "text": "It is unknown: the user may never have seen it",
+        "isCorrect": true,
+        "explanation": "Absence is not a stated dislike."
+      }
+    ],
+    "explanation": "Missing is ambiguous.",
+    "difficulty": 2,
+    "tags": [
+      "implicit"
+    ],
+    "estimatedSeconds": 60,
+    "sourceRefs": [
+      "src.bpr-paper",
+      "src.youtube-recsys-paper"
+    ]
+  },
+  {
+    "id": "ds.app.recsys.q04",
+    "moduleId": "ds.app.recsys",
+    "type": "single",
+    "stem": "A user vector (2, 0) and item vector (0.5, 3) give what score?",
+    "options": [
+      {
+        "id": "a",
+        "text": "1",
+        "isCorrect": true,
+        "explanation": "2 × 0.5 + 0 × 3."
+      },
+      {
+        "id": "b",
+        "text": "0",
+        "isCorrect": false,
+        "explanation": "The first product is not zero."
+      },
+      {
+        "id": "c",
+        "text": "6",
+        "isCorrect": false,
+        "explanation": "The second factor is multiplied by zero."
+      },
+      {
+        "id": "d",
+        "text": "3.5",
+        "isCorrect": false,
+        "explanation": "That adds components wrongly."
+      }
+    ],
+    "explanation": "Dot product.",
+    "difficulty": 3,
+    "tags": [
+      "factorization",
+      "calculation"
+    ],
+    "estimatedSeconds": 75,
+    "sourceRefs": [
+      "src.bpr-paper",
+      "src.youtube-recsys-paper"
+    ]
+  },
+  {
+    "id": "ds.app.recsys.q05",
+    "moduleId": "ds.app.recsys",
+    "type": "single",
+    "stem": "Why use **candidate generation** before ranking?",
+    "options": [
+      {
+        "id": "a",
+        "text": "To remove all popular items",
+        "isCorrect": false,
+        "explanation": "Not the purpose."
+      },
+      {
+        "id": "b",
+        "text": "To avoid storing vectors",
+        "isCorrect": false,
+        "explanation": "Vectors are often stored."
+      },
+      {
+        "id": "c",
+        "text": "Scoring millions of items with a rich model for every request is too slow",
+        "isCorrect": true,
+        "explanation": "A cheap stage narrows the field."
+      },
+      {
+        "id": "d",
+        "text": "Ranking cannot use features",
+        "isCorrect": false,
+        "explanation": "It uses many."
+      }
+    ],
+    "explanation": "Efficiency.",
+    "difficulty": 3,
+    "tags": [
+      "two-stage"
+    ],
+    "estimatedSeconds": 75,
+    "sourceRefs": [
+      "src.youtube-recsys-paper"
+    ]
+  },
+  {
+    "id": "ds.app.recsys.q06",
+    "moduleId": "ds.app.recsys",
+    "type": "single",
+    "stem": "What does a pairwise objective such as **Bayesian personalized ranking** train the model to do?",
+    "options": [
+      {
+        "id": "a",
+        "text": "Predict exact star ratings",
+        "isCorrect": false,
+        "explanation": "That is rating prediction."
+      },
+      {
+        "id": "b",
+        "text": "Generate item descriptions",
+        "isCorrect": false,
+        "explanation": "Unrelated."
+      },
+      {
+        "id": "c",
+        "text": "Score items a user interacted with above ones they did not",
+        "isCorrect": true,
+        "explanation": "It optimizes relative order."
+      },
+      {
+        "id": "d",
+        "text": "Cluster users",
+        "isCorrect": false,
+        "explanation": "Not its goal."
+      }
+    ],
+    "explanation": "Order, not value.",
+    "difficulty": 3,
+    "tags": [
+      "bpr"
+    ],
+    "estimatedSeconds": 90,
+    "sourceRefs": [
+      "src.bpr-paper"
+    ]
+  },
+  {
+    "id": "ds.app.recsys.q07",
+    "moduleId": "ds.app.recsys",
+    "type": "single",
+    "stem": "A recommender is evaluated by splitting all interactions at random. What is wrong?",
+    "options": [
+      {
+        "id": "a",
+        "text": "Random splits are too small",
+        "isCorrect": false,
+        "explanation": "Size is not the problem."
+      },
+      {
+        "id": "b",
+        "text": "Future behaviour leaks into training",
+        "isCorrect": true,
+        "explanation": "Split by time to imitate serving."
+      },
+      {
+        "id": "c",
+        "text": "Interactions cannot be split",
+        "isCorrect": false,
+        "explanation": "They can, by time."
+      },
+      {
+        "id": "d",
+        "text": "It makes recall impossible to compute",
+        "isCorrect": false,
+        "explanation": "Recall can still be computed."
+      }
+    ],
+    "explanation": "Respect time.",
+    "difficulty": 4,
+    "tags": [
+      "evaluation"
+    ],
+    "estimatedSeconds": 90,
+    "sourceRefs": [
+      "src.bpr-paper",
+      "src.youtube-recsys-paper"
+    ]
+  },
+  {
+    "id": "ds.app.recsys.q08",
+    "moduleId": "ds.app.recsys",
+    "type": "multi",
+    "stem": "Which are risks of feeding a recommender its own click logs?",
+    "options": [
+      {
+        "id": "a",
+        "text": "Popular items gain ever more exposure",
+        "isCorrect": true,
+        "explanation": "Exposure drives clicks."
+      },
+      {
+        "id": "b",
+        "text": "Clicks become impossible to record",
+        "isCorrect": false,
+        "explanation": "Logging continues."
+      },
+      {
+        "id": "c",
+        "text": "Items rarely shown stay poorly estimated",
+        "isCorrect": true,
+        "explanation": "There is little data on them."
+      },
+      {
+        "id": "d",
+        "text": "The catalogue physically shrinks",
+        "isCorrect": false,
+        "explanation": "Items still exist."
+      }
+    ],
+    "explanation": "Feedback loops.",
+    "difficulty": 3,
+    "tags": [
+      "bias"
+    ],
+    "estimatedSeconds": 90,
+    "sourceRefs": [
+      "src.bpr-paper",
+      "src.youtube-recsys-paper"
+    ]
+  }
+]

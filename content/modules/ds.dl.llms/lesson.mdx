@@ -1,0 +1,198 @@
+---
+moduleId: ds.dl.llms
+title: "Large Language Models: Pretraining to Alignment"
+readingMinutes: 32
+updatedAt: "2026-11-30"
+---
+
+## A very large next-word predictor
+
+A large language model is, at its core, a transformer trained to guess the next piece of text. That
+description sounds too small for what these systems do, and the interesting part is how much follows from it.
+To predict text well across billions of documents, a model has to pick up grammar, facts, styles, formats and
+patterns of reasoning, because all of them help the next guess. Further training then shapes that general
+ability into something that answers questions and follows instructions.
+
+## Tokens
+
+Models do not read characters or whole words but **tokens**, usually pieces of words produced by a tokenizer
+learned from data. Common words are single tokens; rare ones split into several. This has practical effects.
+Cost and context limits are counted in tokens. Languages that tokenize into more pieces cost more for the same
+meaning. And tasks about individual letters can be surprisingly hard, because the model does not see letters
+directly.
+
+## Pretraining
+
+The training objective is the average cross-entropy of the actual next token:
+
+$$
+\mathcal{L} = -\frac1T \sum_{t=1}^{T} \log p_\theta(x_t \mid x_{<t})
+$$
+
+A causal mask lets every position be trained at once. Its exponential, **perplexity**, can be read as the
+number of equally likely choices the model is effectively weighing; the third worked example converts a loss of
+2.0 into about seven. Perplexity is useful for comparing models on the same text and tokenizer, and says
+nothing direct about whether answers are true or helpful.
+
+At sufficient scale, such models can perform many tasks from a description and a few examples in the prompt,
+with no weight updates. The GPT-3 paper, with a model of 175 billion parameters, made this **few-shot**
+behaviour widely known.
+
+## Scaling laws
+
+Kaplan and colleagues observed that loss falls as a smooth **power law** in model size, data and compute over
+many orders of magnitude, with width and depth mattering little within a wide range. Such curves let builders
+forecast the effect of a larger budget. The conclusions about how to split that budget were later revised.
+Hoffmann and colleagues trained hundreds of models and found that model size and the number of training tokens
+should **grow together**; many large models had been trained on too little data. Their smaller model trained on
+far more tokens outperformed much larger ones at comparable compute.
+
+<Animation id="scaling-laws" />
+
+Two cautions apply. Scaling laws describe average loss, not every ability, and the best split also depends on
+what it will cost to run the model afterwards: a model used heavily may be worth training longer at a smaller
+size.
+
+## From predictor to assistant
+
+A pretrained model continues text. Asked a question, it may answer, or may produce more questions, since both
+are plausible continuations. Two further stages are common.
+
+**Instruction tuning** fine-tunes on examples of requests paired with good responses, teaching the expected
+behaviour and format.
+
+**Preference optimization** then uses human judgements that one response is better than another. In
+reinforcement learning from human feedback, as described by Ouyang and colleagues for InstructGPT, a reward
+model learns to predict those judgements and the language model is optimized to score well, with a penalty for
+drifting far from the starting model. They found that a model of about one billion parameters tuned this way
+was preferred by their raters over a 175-billion-parameter untuned one, with better truthfulness and less
+toxic output.
+
+**Direct preference optimization**, from Rafailov and colleagues, folds the reward model into a
+classification-style loss on preference pairs, removing the separate reinforcement learning loop. Whatever the
+method, the result reflects the preferences collected. Raters may reward length, confidence or agreeableness,
+and the model will learn those too.
+
+## Decoding
+
+The model outputs a probability for every token. Turning probabilities into text is a separate choice.
+
+- **Greedy** decoding always takes the most likely token. It is predictable and can repeat itself.
+- **Temperature** divides the scores before the softmax: below one sharpens, above one flattens. The first
+  worked example shows the effect.
+- **Top-k** keeps only the k most likely tokens.
+- **Top-p**, or **nucleus sampling**, keeps the smallest set whose probability reaches p. Holtzman and
+  colleagues proposed it after observing that maximizing likelihood produces bland, repetitive text.
+
+<Animation id="next-token-sampling" />
+
+For extraction or classification, use low randomness. For brainstorming, allow more. Settings change behaviour
+without changing a single weight, so record them with results.
+
+## Hallucination
+
+A model produces plausible text. Plausible is not the same as true. When it lacks information, it can still
+write a fluent, specific and false answer, including invented references. This follows from the objective,
+which rewards likely continuations. Fine-tuning can encourage admitting uncertainty, but does not remove the
+problem. Design systems on the assumption that any claim may be wrong, and decide how important claims are
+checked.
+
+## Retrieval augmentation
+
+**Retrieval-augmented generation** gives the model relevant documents at answer time. Lewis and colleagues
+combined a pretrained generator with a searchable index of passages and reported more specific and factual
+output than the generator alone. A typical modern pipeline splits documents into passages, embeds them, finds
+the nearest ones to a question, optionally re-ranks them and places them in the prompt.
+
+<Animation id="rag-flow" />
+
+Retrieval keeps knowledge current, allows citation and limits access by user. It fails when the right passage
+is not found, when passages are cut badly, when the model ignores them or when documents contradict each other.
+Evaluate **retrieval** and **answering** separately: was the needed passage returned, and was the answer
+supported by it?
+
+## Fine-tune, retrieve or prompt?
+
+Begin with prompting, which costs nothing to change. Add retrieval when answers depend on facts that are
+private or changing. Fine-tune when you need consistent behaviour, format or tone, a narrow task done cheaply
+by a smaller model, or knowledge of a style that prompts cannot convey. The three combine well.
+
+## Evaluation
+
+Build a test set of real requests with a way to judge answers, before changing anything. Exact checks work for
+extraction and classification. For open answers, use clear rubrics, human review and, with care, automated
+judges that are themselves validated against humans. Measure latency and cost per request. Public benchmarks
+help to shortlist models and may overlap with training data, so they cannot replace your own set. Re-run the
+evaluation whenever the model, prompt or index changes.
+
+<ModelCompare ids={["llm", "transformer", "tf-idf"]} />
+
+## Safety and security
+
+Text that reaches the model can steer it. A document, web page or message may contain instructions that
+hijack behaviour, known as **prompt injection**. Treat retrieved and user-supplied content as untrusted, limit
+what the system can do on the model's say-so, require confirmation for consequential actions and avoid putting
+secrets where the model can repeat them. Consider privacy of training and prompt data, and bias in outputs that
+affect people.
+
+## Serving
+
+Cost grows with model size and tokens processed. Caching keys and values speeds generation; batching requests
+raises throughput; lower numerical precision and smaller distilled models reduce memory. Long prompts are not
+free, so retrieve what is needed rather than everything available.
+
+## A worked design: answering questions about internal policies
+
+A company wants staff to ask questions about several hundred policy documents that change every few weeks. The
+team starts by collecting a hundred and fifty real questions with correct answers and the passages that justify
+them. That set will judge every later choice.
+
+Version one pastes the most similar passages into a prompt. Measured separately, retrieval finds the needed
+passage for only two thirds of questions. Reading the misses shows that passages were cut in the middle of
+tables and that staff use abbreviations the documents spell out. Splitting by section headings and adding a
+keyword search beside the embedding search, then re-ranking the combined results, lifts retrieval well above
+ninety per cent on the test set.
+
+Now the answering step can be judged. The model sometimes answers from general knowledge when the passages do
+not cover the question. The prompt is changed to require a quotation reference for each claim and to say when
+the documents do not answer, and an automatic check verifies that each cited passage exists. Reviewers still
+find occasional answers that cite a real passage and misread it, so the interface shows the passage beside the
+answer and states that it should be checked for consequential decisions. Access rules are applied at retrieval
+time, so nobody receives text they are not allowed to read.
+
+Fine-tuning was considered and set aside: the facts change often, and the remaining errors were not about style.
+The team schedules re-indexing on each document change, logs questions with no good passage so that gaps in the
+documentation can be filled, and reruns the test set whenever the model or prompt changes.
+
+## What drives the cost
+
+A rough estimate multiplies requests by tokens per request. Input tokens include instructions, retrieved
+passages and conversation history; output tokens are usually fewer but cost more to produce, since they are
+generated one at a time. The largest savings tend to come from sending less context, caching repeated prefixes,
+routing easy requests to a smaller model and batching offline work. Measure before optimizing, and check that
+quality on the test set survives each saving.
+
+## Context is not memory
+
+Everything a model knows about a conversation must be in its context or its weights. A long context allows more
+material, yet attention to relevant parts can weaken as irrelevant text accumulates, and cost rises with every
+token. Summaries of earlier turns, retrieval over past messages and explicit stores of facts are system design
+choices, each of which can lose or distort information and therefore needs testing like any other component.
+
+## What an interviewer is listening for
+
+*"Temperature and top-p?"* Temperature reshapes the distribution, top-p truncates its tail; give an effect of
+each.
+
+*"Fine-tune or retrieve?"* Retrieval for knowledge that changes, tuning for behaviour, with evaluation of both.
+
+*"What is RLHF?"* Tuning on demonstrations, a reward model from rankings, then optimization against it.
+
+## Summary
+
+- Pretraining predicts the next token; abilities follow from scale and data.
+- Size and training data should grow together.
+- Instruction and preference tuning shape behaviour.
+- Decoding settings control variety.
+- Retrieval grounds answers but needs its own evaluation.
+- Treat outputs as fallible and inputs as untrusted.

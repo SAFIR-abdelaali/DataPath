@@ -1,0 +1,335 @@
+[
+  {
+    "id": "ds.dl.autoencoders-vae.q01",
+    "moduleId": "ds.dl.autoencoders-vae",
+    "type": "single",
+    "stem": "What is an autoencoder trained to do?",
+    "options": [
+      {
+        "id": "a",
+        "text": "Choose between two classes",
+        "isCorrect": false,
+        "explanation": "That is a classifier."
+      },
+      {
+        "id": "b",
+        "text": "Cluster data into a fixed number of groups",
+        "isCorrect": false,
+        "explanation": "It learns a representation, not assignments."
+      },
+      {
+        "id": "c",
+        "text": "Reconstruct its input through an intermediate code",
+        "isCorrect": true,
+        "explanation": "The target is the input itself."
+      },
+      {
+        "id": "d",
+        "text": "Predict a separate label",
+        "isCorrect": false,
+        "explanation": "No label is required."
+      }
+    ],
+    "explanation": "Input in, input out.",
+    "difficulty": 1,
+    "tags": [
+      "basics"
+    ],
+    "estimatedSeconds": 40,
+    "sourceRefs": [
+      "src.vae-paper",
+      "src.d2l"
+    ]
+  },
+  {
+    "id": "ds.dl.autoencoders-vae.q02",
+    "moduleId": "ds.dl.autoencoders-vae",
+    "type": "single",
+    "stem": "Why constrain the code, for example by making it small?",
+    "options": [
+      {
+        "id": "a",
+        "text": "So the network cannot simply copy the input and must capture structure",
+        "isCorrect": true,
+        "explanation": "The constraint forces useful compression."
+      },
+      {
+        "id": "b",
+        "text": "To remove the decoder",
+        "isCorrect": false,
+        "explanation": "The decoder is required."
+      },
+      {
+        "id": "c",
+        "text": "To make training data unnecessary",
+        "isCorrect": false,
+        "explanation": "Data are still needed."
+      },
+      {
+        "id": "d",
+        "text": "To increase the number of outputs",
+        "isCorrect": false,
+        "explanation": "Output size matches the input."
+      }
+    ],
+    "explanation": "No free copying.",
+    "difficulty": 2,
+    "tags": [
+      "bottleneck"
+    ],
+    "estimatedSeconds": 60,
+    "sourceRefs": [
+      "src.vae-paper",
+      "src.d2l"
+    ]
+  },
+  {
+    "id": "ds.dl.autoencoders-vae.q03",
+    "moduleId": "ds.dl.autoencoders-vae",
+    "type": "single",
+    "stem": "How does a **variational** autoencoder's encoder differ from a plain one?",
+    "options": [
+      {
+        "id": "a",
+        "text": "It outputs the parameters of a distribution over the code",
+        "isCorrect": true,
+        "explanation": "A code is sampled from it."
+      },
+      {
+        "id": "b",
+        "text": "It has no parameters",
+        "isCorrect": false,
+        "explanation": "It is a network."
+      },
+      {
+        "id": "c",
+        "text": "It outputs the class label",
+        "isCorrect": false,
+        "explanation": "It is unsupervised."
+      },
+      {
+        "id": "d",
+        "text": "It produces the reconstruction directly",
+        "isCorrect": false,
+        "explanation": "The decoder does that."
+      }
+    ],
+    "explanation": "Distributions, not points.",
+    "difficulty": 2,
+    "tags": [
+      "vae"
+    ],
+    "estimatedSeconds": 60,
+    "sourceRefs": [
+      "src.vae-paper",
+      "src.d2l"
+    ]
+  },
+  {
+    "id": "ds.dl.autoencoders-vae.q04",
+    "moduleId": "ds.dl.autoencoders-vae",
+    "type": "multi",
+    "stem": "Which are the two parts of the variational objective?",
+    "options": [
+      {
+        "id": "a",
+        "text": "A margin between classes",
+        "isCorrect": false,
+        "explanation": "There are no classes."
+      },
+      {
+        "id": "b",
+        "text": "A reward from a game against a discriminator",
+        "isCorrect": false,
+        "explanation": "That belongs to adversarial models."
+      },
+      {
+        "id": "c",
+        "text": "A reconstruction term",
+        "isCorrect": true,
+        "explanation": "How well the data are explained from the code."
+      },
+      {
+        "id": "d",
+        "text": "A divergence between the encoder distribution and the prior",
+        "isCorrect": true,
+        "explanation": "It organizes the latent space."
+      }
+    ],
+    "explanation": "Reconstruct and regularize.",
+    "difficulty": 3,
+    "tags": [
+      "elbo"
+    ],
+    "estimatedSeconds": 75,
+    "sourceRefs": [
+      "src.vae-paper"
+    ]
+  },
+  {
+    "id": "ds.dl.autoencoders-vae.q05",
+    "moduleId": "ds.dl.autoencoders-vae",
+    "type": "single",
+    "stem": "What does the **reparameterization trick** achieve?",
+    "options": [
+      {
+        "id": "a",
+        "text": "It expresses sampling so that gradients can flow to the encoder's mean and spread",
+        "isCorrect": true,
+        "explanation": "The randomness enters through separate noise."
+      },
+      {
+        "id": "b",
+        "text": "It replaces gradient descent",
+        "isCorrect": false,
+        "explanation": "It enables gradient descent."
+      },
+      {
+        "id": "c",
+        "text": "It shrinks the dataset",
+        "isCorrect": false,
+        "explanation": "Data are unchanged."
+      },
+      {
+        "id": "d",
+        "text": "It removes all randomness from the model",
+        "isCorrect": false,
+        "explanation": "Noise is still sampled."
+      }
+    ],
+    "explanation": "Differentiable sampling.",
+    "difficulty": 3,
+    "tags": [
+      "reparameterization"
+    ],
+    "estimatedSeconds": 90,
+    "sourceRefs": [
+      "src.vae-paper"
+    ]
+  },
+  {
+    "id": "ds.dl.autoencoders-vae.q06",
+    "moduleId": "ds.dl.autoencoders-vae",
+    "type": "single",
+    "stem": "When is the divergence between a diagonal Gaussian code and a standard normal prior equal to zero?",
+    "options": [
+      {
+        "id": "a",
+        "text": "When every mean is 0 and every standard deviation is 1",
+        "isCorrect": true,
+        "explanation": "The two distributions coincide."
+      },
+      {
+        "id": "b",
+        "text": "When the means are large",
+        "isCorrect": false,
+        "explanation": "Large means increase it."
+      },
+      {
+        "id": "c",
+        "text": "When every standard deviation is 0",
+        "isCorrect": false,
+        "explanation": "The divergence then grows without bound."
+      },
+      {
+        "id": "d",
+        "text": "When reconstruction is perfect",
+        "isCorrect": false,
+        "explanation": "Reconstruction is a different term."
+      }
+    ],
+    "explanation": "Equal distributions give zero.",
+    "difficulty": 3,
+    "tags": [
+      "kl"
+    ],
+    "estimatedSeconds": 75,
+    "sourceRefs": [
+      "src.vae-paper",
+      "src.d2l"
+    ]
+  },
+  {
+    "id": "ds.dl.autoencoders-vae.q07",
+    "moduleId": "ds.dl.autoencoders-vae",
+    "type": "single",
+    "stem": "An autoencoder anomaly detector flags **fewer** known faults after retraining on a month that contained many faults. Why?",
+    "options": [
+      {
+        "id": "a",
+        "text": "The model learned to reconstruct the faults, so their errors fell",
+        "isCorrect": true,
+        "explanation": "Contaminated training data weaken detection."
+      },
+      {
+        "id": "b",
+        "text": "The bottleneck became narrower",
+        "isCorrect": false,
+        "explanation": "Nothing says the architecture changed."
+      },
+      {
+        "id": "c",
+        "text": "Faults no longer occur",
+        "isCorrect": false,
+        "explanation": "The question concerns detection of known ones."
+      },
+      {
+        "id": "d",
+        "text": "Reconstruction error cannot detect faults",
+        "isCorrect": false,
+        "explanation": "It could before."
+      }
+    ],
+    "explanation": "Train on clean normal data.",
+    "difficulty": 4,
+    "tags": [
+      "anomaly"
+    ],
+    "estimatedSeconds": 90,
+    "sourceRefs": [
+      "src.vae-paper",
+      "src.d2l"
+    ]
+  },
+  {
+    "id": "ds.dl.autoencoders-vae.q08",
+    "moduleId": "ds.dl.autoencoders-vae",
+    "type": "single",
+    "stem": "A linear autoencoder trained with squared error is closely related to which method?",
+    "options": [
+      {
+        "id": "a",
+        "text": "Logistic regression",
+        "isCorrect": false,
+        "explanation": "There are no labels."
+      },
+      {
+        "id": "b",
+        "text": "Principal component analysis",
+        "isCorrect": true,
+        "explanation": "It recovers the same subspace."
+      },
+      {
+        "id": "c",
+        "text": "Decision trees",
+        "isCorrect": false,
+        "explanation": "It is a linear projection."
+      },
+      {
+        "id": "d",
+        "text": "k-nearest neighbours",
+        "isCorrect": false,
+        "explanation": "No neighbours are involved."
+      }
+    ],
+    "explanation": "The principal subspace.",
+    "difficulty": 2,
+    "tags": [
+      "pca"
+    ],
+    "estimatedSeconds": 60,
+    "sourceRefs": [
+      "src.esl"
+    ]
+  }
+]

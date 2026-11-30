@@ -1,0 +1,269 @@
+{
+  "moduleId": "ds.dl.diffusion",
+  "status": "drafted",
+  "definitions": [
+    {
+      "term": "Forward process",
+      "definition": "A fixed sequence of steps that gradually adds Gaussian noise to data.",
+      "plain": "Slowly turn a picture into static.",
+      "related": [
+        "noise schedule"
+      ]
+    },
+    {
+      "term": "Reverse process",
+      "definition": "A learned sequence of steps that removes noise to produce data.",
+      "plain": "Clean the static back into a picture.",
+      "related": [
+        "denoising"
+      ]
+    },
+    {
+      "term": "Noise schedule",
+      "definition": "The amount of noise added at each step.",
+      "plain": "How fast information is destroyed.",
+      "related": [
+        "beta"
+      ]
+    },
+    {
+      "term": "Noise prediction",
+      "definition": "Training a network to estimate the noise present in a noisy input.",
+      "plain": "Spot the static.",
+      "related": [
+        "objective"
+      ]
+    },
+    {
+      "term": "Classifier-free guidance",
+      "definition": "Combining conditional and unconditional predictions to strengthen the effect of a condition.",
+      "plain": "Turn up how closely the prompt is followed.",
+      "related": [
+        "prompt"
+      ]
+    },
+    {
+      "term": "Latent diffusion",
+      "definition": "Running the diffusion process in the compressed space of an autoencoder.",
+      "plain": "Work on a small sketch, then expand it.",
+      "related": [
+        "efficiency"
+      ]
+    },
+    {
+      "term": "Sampler",
+      "definition": "The numerical procedure that turns predictions into a sequence of denoising steps.",
+      "plain": "The recipe for walking back.",
+      "related": [
+        "steps"
+      ]
+    }
+  ],
+  "formulas": [
+    {
+      "name": "One forward step",
+      "latex": "q(x_t \\mid x_{t-1}) = \\mathcal{N}\\big(\\sqrt{1 - \\beta_t}\\, x_{t-1},\\; \\beta_t I\\big)",
+      "symbols": [
+        {
+          "symbol": "\\beta_t",
+          "meaning": "noise variance at step t"
+        }
+      ],
+      "intuition": "Shrink the signal slightly and add a little noise."
+    },
+    {
+      "name": "Jumping to any step",
+      "latex": "x_t = \\sqrt{\\bar\\alpha_t}\\, x_0 + \\sqrt{1 - \\bar\\alpha_t}\\, \\epsilon, \\qquad \\bar\\alpha_t = \\prod_{s \\le t} (1 - \\beta_s)",
+      "symbols": [
+        {
+          "symbol": "\\bar\\alpha_t",
+          "meaning": "fraction of signal variance remaining"
+        },
+        {
+          "symbol": "\\epsilon",
+          "meaning": "standard normal noise"
+        }
+      ],
+      "intuition": "Any noise level can be produced in one shot, which makes training efficient."
+    },
+    {
+      "name": "Training objective",
+      "latex": "L = \\mathbb{E}_{t, x_0, \\epsilon}\\big\\lVert \\epsilon - \\epsilon_\\theta(x_t, t) \\big\\rVert^2",
+      "symbols": [
+        {
+          "symbol": "\\epsilon_\\theta",
+          "meaning": "the network's estimate of the noise"
+        }
+      ],
+      "intuition": "A regression problem at random noise levels."
+    },
+    {
+      "name": "Guided prediction",
+      "latex": "\\hat\\epsilon = \\epsilon_\\theta(x_t) + w\\,\\big(\\epsilon_\\theta(x_t, c) - \\epsilon_\\theta(x_t)\\big)",
+      "symbols": [
+        {
+          "symbol": "c",
+          "meaning": "condition such as a text prompt"
+        },
+        {
+          "symbol": "w",
+          "meaning": "guidance weight"
+        }
+      ],
+      "intuition": "Move further in the direction the condition suggests."
+    }
+  ],
+  "comparisons": [
+    {
+      "title": "Generative models compared",
+      "dimensions": [
+        "Training",
+        "Sampling speed",
+        "Diversity"
+      ],
+      "items": [
+        {
+          "name": "Diffusion",
+          "values": [
+            "Stable regression",
+            "Slow in basic form",
+            "High"
+          ]
+        },
+        {
+          "name": "GAN",
+          "values": [
+            "Adversarial and delicate",
+            "One pass",
+            "Risk of collapse"
+          ]
+        },
+        {
+          "name": "VAE",
+          "values": [
+            "Stable bound",
+            "One pass",
+            "Good coverage, blurrier"
+          ]
+        }
+      ],
+      "verdict": "Diffusion trades sampling cost for stable training and quality; faster samplers narrow the gap."
+    },
+    {
+      "title": "Pixel and latent diffusion",
+      "dimensions": [
+        "Space",
+        "Cost"
+      ],
+      "items": [
+        {
+          "name": "Pixel",
+          "values": [
+            "Full image",
+            "Very high"
+          ]
+        },
+        {
+          "name": "Latent",
+          "values": [
+            "Compressed representation",
+            "Much lower, bounded by autoencoder quality"
+          ]
+        }
+      ],
+      "verdict": "Latent diffusion made high resolution generation far cheaper."
+    }
+  ],
+  "workedExamples": [
+    {
+      "title": "How much signal remains",
+      "problem": "With a constant $\\beta = 0.02$, what is $\\bar\\alpha_t$ after 50 steps, and what are the signal and noise scales?",
+      "solution": "$\\bar\\alpha_{50} = 0.98^{50} = \\mathbf{0.364}$. Signal scale $\\sqrt{0.364} = \\mathbf{0.60}$; noise scale $\\sqrt{0.636} = \\mathbf{0.80}$."
+    },
+    {
+      "title": "Guidance",
+      "problem": "For one component, the unconditional prediction is 0.2 and the conditional one 0.5. What is the guided value with weight 3?",
+      "solution": "$0.2 + 3 \\times (0.5 - 0.2) = \\mathbf{1.1}$. With weight 1 it would equal the conditional value, 0.5."
+    }
+  ],
+  "pitfalls": [
+    {
+      "title": "Thinking the network outputs the image directly in one step",
+      "explanation": "Generation applies it repeatedly.",
+      "interviewerSignal": "Understands sampling."
+    },
+    {
+      "title": "Raising guidance without limit",
+      "explanation": "Diversity falls and artifacts appear.",
+      "interviewerSignal": "Knows the trade-off."
+    },
+    {
+      "title": "Comparing samplers with different step counts unfairly",
+      "explanation": "Quality and time both depend on steps.",
+      "interviewerSignal": "Fair evaluation."
+    },
+    {
+      "title": "Ignoring the autoencoder in latent models",
+      "explanation": "Fine detail is limited by it.",
+      "interviewerSignal": "System view."
+    }
+  ],
+  "animations": [
+    {
+      "id": "noise-denoise",
+      "title": "Destroy, then restore",
+      "teaches": "Noise is added step by step, and a learned process removes it to produce a sample.",
+      "controls": [
+        "Slider: time step",
+        "Button: add noise or denoise",
+        "Slider: guidance weight"
+      ],
+      "frames": [
+        "Points form a clear shape.",
+        "Noise spreads them into a cloud.",
+        "Denoising moves them back toward the shape.",
+        "Guidance pulls samples toward one cluster."
+      ],
+      "takeaway": "Generation is learned denoising run backward in time.",
+      "reducedMotion": "A table of signal and noise scales at several steps."
+    }
+  ],
+  "furtherReading": [
+    {
+      "title": "Ho, Jain and Abbeel: Denoising Diffusion Probabilistic Models",
+      "url": "https://arxiv.org/abs/2006.11239",
+      "sourceId": "src.ddpm-paper"
+    },
+    {
+      "title": "Ho and Salimans: Classifier-Free Diffusion Guidance",
+      "url": "https://arxiv.org/abs/2207.12598",
+      "sourceId": "src.cfg-paper"
+    },
+    {
+      "title": "Rombach et al.: Latent Diffusion Models",
+      "url": "https://arxiv.org/abs/2112.10752",
+      "sourceId": "src.latent-diffusion-paper"
+    }
+  ],
+  "versionNotes": [
+    {
+      "tool": "DDPM paper",
+      "version": "arXiv 2006.11239",
+      "checkedAt": "2026-11-30",
+      "note": "Experiments used 1,000 steps with noise variance rising linearly from 0.0001 to 0.02"
+    }
+  ],
+  "needsReview": [
+    {
+      "claim": "The guidance formula convention, score matching and faster samplers",
+      "reason": "The guidance paper was read only as an abstract; the formula is a standard statement of the method",
+      "raisedAt": "2026-11-30"
+    }
+  ],
+  "sources": [
+    "src.ddpm-paper",
+    "src.cfg-paper",
+    "src.latent-diffusion-paper"
+  ],
+  "lastReviewedAt": "2026-11-30"
+}

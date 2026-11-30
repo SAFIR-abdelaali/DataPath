@@ -1,0 +1,121 @@
+{
+  "id": "vae",
+  "name": "Variational Autoencoder",
+  "aliases": [
+    "VAE"
+  ],
+  "moduleId": "ds.dl.autoencoders-vae",
+  "family": "neural",
+  "tasks": [
+    "generation",
+    "representation",
+    "density-estimation"
+  ],
+  "paradigm": "unsupervised",
+  "type": "parametric",
+  "approach": "generative",
+  "oneLiner": "A latent variable model whose encoder and decoder are trained by maximizing a bound on the data likelihood.",
+  "intuition": "Each input becomes a small cloud in code space, and the clouds are kept close to a known shape.",
+  "howItWorks": "1. The encoder outputs a mean and spread.\n2. Sample a code with the reparameterization trick.\n3. Decode and score the reconstruction.\n4. Add a divergence penalty toward the prior and update.",
+  "objective": {
+    "name": "Evidence lower bound",
+    "latex": "\\mathbb{E}_{q}[\\log p(x \\mid z)] - \\mathrm{KL}(q(z \\mid x) \\Vert p(z))",
+    "symbols": [
+      {
+        "symbol": "q(z|x)",
+        "meaning": "encoder distribution"
+      },
+      {
+        "symbol": "p(z)",
+        "meaning": "prior"
+      }
+    ],
+    "intuition": "Reconstruct while matching the prior."
+  },
+  "decisionBoundary": "A smooth generative mapping from latent space to data.",
+  "assumptions": [
+    "A simple latent prior and a chosen likelihood describe the data reasonably"
+  ],
+  "hyperparameters": [
+    {
+      "name": "latent dimension",
+      "effect": "Capacity of the code",
+      "whenIncreased": "More detail, harder to fill the space"
+    },
+    {
+      "name": "weight of the divergence term",
+      "effect": "Regularization of codes",
+      "whenIncreased": "Smoother latents, blurrier output"
+    },
+    {
+      "name": "decoder strength",
+      "effect": "Expressiveness",
+      "whenIncreased": "Better samples, higher risk of ignoring the code"
+    }
+  ],
+  "strengths": [
+    "Stable training with a single objective",
+    "Provides an encoder and a sampler"
+  ],
+  "weaknesses": [
+    "Blurry images in basic forms",
+    "Posterior collapse can occur"
+  ],
+  "whenToUse": [
+    "A sampleable, organized latent space",
+    "A compressor inside larger generative systems"
+  ],
+  "whenToAvoid": [
+    "Sharpest possible images are required",
+    "Only reconstruction is needed"
+  ],
+  "ratings": {
+    "interpretability": 2,
+    "accuracyOnTabular": 2,
+    "trainingSpeed": 3,
+    "predictionSpeed": 3,
+    "smallDataFriendliness": 3,
+    "highDimensionality": 4,
+    "robustnessToOutliers": 3,
+    "easeOfTuning": 2
+  },
+  "practical": {
+    "needsFeatureScaling": true,
+    "handlesMissingNatively": false,
+    "handlesCategoricalNatively": false,
+    "outputsCalibratedProbabilities": "n/a",
+    "canExtrapolate": false,
+    "trainingComplexity": "Similar to an autoencoder with sampling",
+    "predictionComplexity": "One decoder pass per sample"
+  },
+  "comparesWith": [
+    {
+      "modelId": "autoencoder",
+      "difference": "Encodes points, with no structure needed in the latent space."
+    },
+    {
+      "modelId": "gan",
+      "difference": "Often sharper samples, but a delicate adversarial training."
+    },
+    {
+      "modelId": "diffusion-model",
+      "difference": "Higher quality at the cost of many generation steps."
+    }
+  ],
+  "interviewQuestions": [
+    "What are the two terms of the objective?",
+    "What is the reparameterization trick?",
+    "What is posterior collapse?"
+  ],
+  "sourceRefs": [
+    "src.vae-paper",
+    "src.d2l"
+  ],
+  "needsReview": [
+    {
+      "claim": "Ratings, strengths, weaknesses and guidance in this profile",
+      "reason": "Editorial judgment based on established practice; not measured or checked against an opened comparison study",
+      "raisedAt": "2026-11-30"
+    }
+  ]
+}

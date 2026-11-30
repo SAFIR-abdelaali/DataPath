@@ -1,0 +1,186 @@
+---
+moduleId: ds.app.recsys
+title: Recommender Systems
+readingMinutes: 30
+updatedAt: "2026-11-30"
+---
+
+## Too much to choose from
+
+A shop with a million products, a library of songs or a feed of posts cannot show everything. A **recommender**
+picks the few things worth showing to this person now. It is one of the most commercially important uses of
+machine learning, and one of the easiest to get subtly wrong, because the system shapes the very data it learns
+from.
+
+## Start with the question
+
+What should a recommendation achieve: a click, a purchase, a satisfying hour, a return next week? Which surface is
+it, how many items fit and how fresh must it be? A "similar items" shelf, a home page and a weekly email are
+different problems. Write down the objective and the constraints before the model.
+
+## Baselines
+
+Recommending the most popular items, perhaps within a category or region, is a strong baseline and a safe fallback.
+"Bought together" counts and recently viewed items cost little. A personalized model that cannot beat these has not
+justified itself.
+
+## Content-based filtering
+
+Describe each item by its attributes, such as genre, brand, text or image embedding, build a profile of what a user
+has liked and recommend items that resemble it. It works for **new items** immediately and its reasons are easy to
+explain. It tends to stay narrow, offering more of what was already seen, and it depends on good attributes.
+
+## Collaborative filtering
+
+Ignore attributes and use behaviour: users who agreed in the past are likely to agree again. **Neighbourhood**
+methods find similar users or similar items from the interaction table. Item-to-item similarity is simple, stable
+and fast to serve. Collaborative methods can suggest surprising items that content would never link, but they
+struggle with sparse data and cannot place an item nobody has touched.
+
+## Matrix factorization
+
+Arrange ratings in a table of users by items, mostly empty. Assume each user and item can be described by a short
+vector and that preference is their **dot product**. Fit the vectors on the observed cells, with regularization:
+
+$$
+\min_{P,Q}\sum_{(u,i)\in\Omega}(r_{ui}-p_u^\top q_i)^2 + \lambda\big(\lVert p_u\rVert^2+\lVert q_i\rVert^2\big)
+$$
+
+Fitting alternates between solving for users and for items, or uses gradient descent. User and item bias terms,
+capturing that some users rate generously and some items are broadly liked, often matter as much as the factors.
+The first worked example ranks two items by dot product. The factors may correspond loosely to tastes, but have no
+guaranteed meaning.
+
+<Animation id="matrix-factorization" />
+
+## Implicit feedback
+
+Few people rate; everyone clicks, watches, skips and buys. **Implicit feedback** is plentiful and ambiguous. A view
+is not approval, and the absence of an interaction usually means the user **never saw** the item. Methods therefore
+treat unobserved pairs as weak negatives, sample them or weight observed pairs by strength, such as watch time.
+**Bayesian personalized ranking**, from Rendle and colleagues, optimizes order directly: for each user, an item
+they interacted with should score above one they did not,
+
+$$
+\max \sum_{(u,i,j)} \ln\sigma(\hat x_{ui}-\hat x_{uj}) - \lambda\lVert\theta\rVert^2
+$$
+
+How negatives are sampled changes what the model learns: sampling popular items more often pushes the model to
+distinguish genuine interest from popularity.
+
+## Two towers
+
+Matrix factorization uses only identifiers. A **two-tower** model replaces each vector with the output of a network:
+one tower reads user and context features, the other item features. The score is still a dot product, so item
+vectors can be computed in advance and the closest ones found with approximate nearest-neighbour search among
+millions in milliseconds.
+
+<Animation id="two-tower" />
+
+Because items are described by features, new items get sensible vectors. Training often uses other items in the same
+batch as negatives. Popular items then appear as negatives more often, which biases the model; Yi and colleagues
+described estimating item frequencies and correcting for them.
+
+## Retrieval then ranking
+
+Covington and colleagues described YouTube's design in two stages: a **candidate generation** model narrows an
+enormous catalogue to hundreds, and a **ranking** model with many features orders them. Retrieval is judged by
+recall and speed, ranking by how well it predicts the outcomes that matter. Several candidate sources, such as
+embedding search, recent activity and popular items, are usually merged.
+
+<ModelCompare ids={["matrix-factorization", "knn", "lambdamart", "gradient-boosting"]} />
+
+## Cold start
+
+New **users** can be served popular or context-based items, asked a few preferences and adapted quickly as they act.
+New **items** need content features and some deliberate exposure so that behaviour can accumulate; without it they
+stay invisible. A new **system** with no data should start with rules and logging designed for later learning.
+
+## Evaluation
+
+Offline, split by **time**: train on the past and predict later interactions. Measure recall or normalized
+discounted gain at the number of slots shown, as in the second worked example, and also coverage of the catalogue,
+diversity and performance for new and light users. Offline results are biased toward what the old system showed, so
+they screen candidates and cannot settle the question. The decision comes from an **online experiment** with the
+primary metric and guardrails agreed in advance.
+
+## Feedback loops
+
+Users can only respond to what they are shown. Popular items get more exposure, gather more clicks and look even
+better. Items never shown stay unknown. Counter this with some exploration, correction for position and exposure,
+diversity in the final list and logging of what was displayed, not only what was clicked.
+
+## Responsibility
+
+Recommendations influence what people read, buy and believe. Optimizing engagement alone can favour sensational or
+compulsive content. Offer controls, explain why items appear, protect sensitive inferences, check outcomes for
+sellers and creators as well as viewers and keep a way to remove harmful material quickly.
+
+## Serving cost
+
+Exhaustive scoring does not scale: the third worked example finds ten seconds to score ten million items at a
+microsecond each. Precompute what you can, search approximately, cache popular results and set a time budget per
+stage.
+
+## A worked design: a home page for a bookshop
+
+A bookshop wants personal suggestions on its home page. It has two million books, five million customers and mostly
+purchase and browsing records, with few ratings. Most customers buy a handful of books a year, so the interaction
+table is extremely sparse.
+
+The team defines success as purchases and finished reading where known, with returns as a guardrail. The baseline
+shows bestsellers within the categories a customer has browsed. Three candidate sources follow: books bought by
+people who bought the same ones, a two-tower model over customer history and book descriptions, which covers new
+titles, and new releases by followed authors. A boosted ranker orders the merged candidates using recency, price,
+format, category affinity and source scores. Re-ranking removes books already owned, limits one author to two
+places and reserves a slot for exploration.
+
+Evaluation splits by date: train on eleven months, test on the twelfth. Recall at twenty shows the embedding source
+adds items the co-purchase source misses, particularly for light users. Slicing reveals that very new customers do
+no better than with bestsellers, so they keep bestsellers until they have a few actions. An online experiment then
+measures purchases per visitor over four weeks, with a small holdout kept longer to see whether suggestions raise
+total buying or merely move it from search.
+
+## Negative sampling in practice
+
+Training needs examples of what a user did not choose. Sampling uniformly from the catalogue yields mostly obscure
+items that are easy to reject, teaching little. Sampling in proportion to popularity gives harder contrasts. Using
+items that were shown and ignored is informative but biased toward what the old system displayed, and may include
+items the user simply did not notice. Mixtures are common. Whatever the choice, evaluate against a candidate set
+that matches serving, because scores computed against easy negatives look far better than real performance.
+
+## Sequence and context
+
+Order carries information: after buying the first volume, the second is the natural suggestion, and after buying a
+washing machine another washing machine is unwelcome. Sequence models read recent actions in order and predict the
+next, often with attention. Context such as device, time and current query changes what is useful. Add these when
+analysis shows they matter, since each adds serving work and new ways for training and serving to disagree.
+
+## Explaining suggestions
+
+Short reasons such as "because you read" help people trust and correct a recommender. They should reflect the actual
+source of the candidate. A reason invented after the fact misleads, and one that reveals a sensitive inference can
+upset users, so review which signals may be shown.
+
+Test reasons with real users, since an explanation that engineers find clear may puzzle or unsettle the people who
+read it.
+
+Keep these results with the model version, so that the next change can be compared against the same evidence and the same candidates.
+
+## What an interviewer is listening for
+
+*"Cold-start users?"* Popularity and context, quick onboarding signals, content features and fast adaptation.
+
+*"Implicit or explicit feedback?"* Implicit is abundant but ambiguous; treat unobserved items carefully.
+
+*"Explain matrix factorization."* Low-dimensional user and item vectors fitted to observed interactions with
+regularization.
+
+## Summary
+
+- Define the objective and beat simple baselines.
+- Content handles new items; collaboration finds patterns across users.
+- Factorization and two-tower models place users and items in one space.
+- Retrieve broadly, then rank carefully.
+- Split by time and confirm online.
+- Manage cold start, feedback loops and responsibility.

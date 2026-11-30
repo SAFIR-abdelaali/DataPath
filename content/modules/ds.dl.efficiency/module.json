@@ -1,0 +1,275 @@
+{
+  "moduleId": "ds.dl.efficiency",
+  "status": "drafted",
+  "definitions": [
+    {
+      "term": "Knowledge distillation",
+      "definition": "Training a smaller model to imitate the outputs of a larger one.",
+      "plain": "A student learns from a teacher.",
+      "related": [
+        "soft targets"
+      ]
+    },
+    {
+      "term": "Quantization",
+      "definition": "Representing weights or activations with fewer bits.",
+      "plain": "Coarser numbers, smaller and faster.",
+      "related": [
+        "integer"
+      ]
+    },
+    {
+      "term": "Pruning",
+      "definition": "Removing weights, units or channels that contribute little.",
+      "plain": "Cut what is not needed.",
+      "related": [
+        "sparsity"
+      ]
+    },
+    {
+      "term": "Mixture of experts",
+      "definition": "A model in which a gating function sends each input to a few of many specialized sub-networks.",
+      "plain": "Ask only the relevant specialists.",
+      "related": [
+        "routing"
+      ]
+    },
+    {
+      "term": "Latency",
+      "definition": "The time to answer one request.",
+      "plain": "Waiting time.",
+      "related": [
+        "percentiles"
+      ]
+    },
+    {
+      "term": "Throughput",
+      "definition": "The number of requests or tokens handled per unit time.",
+      "plain": "Capacity.",
+      "related": [
+        "batching"
+      ]
+    },
+    {
+      "term": "Calibration data",
+      "definition": "Representative inputs used to choose quantization ranges.",
+      "plain": "A sample to set the scales.",
+      "related": [
+        "post-training"
+      ]
+    }
+  ],
+  "formulas": [
+    {
+      "name": "Softened probabilities",
+      "latex": "q_i = \\frac{\\exp(z_i / T)}{\\sum_j \\exp(z_j / T)}",
+      "symbols": [
+        {
+          "symbol": "z_i",
+          "meaning": "logits"
+        },
+        {
+          "symbol": "T",
+          "meaning": "temperature above one"
+        }
+      ],
+      "intuition": "Raising the temperature reveals how the teacher ranks the wrong answers."
+    },
+    {
+      "name": "Affine quantization",
+      "latex": "r = s\\,(q - z)",
+      "symbols": [
+        {
+          "symbol": "r",
+          "meaning": "real value"
+        },
+        {
+          "symbol": "q",
+          "meaning": "integer code"
+        },
+        {
+          "symbol": "s, z",
+          "meaning": "scale and zero point"
+        }
+      ],
+      "intuition": "A linear map between integers and reals."
+    },
+    {
+      "name": "Model memory",
+      "latex": "\\text{bytes} = \\text{parameters} \\times \\text{bits} / 8",
+      "symbols": [
+        {
+          "symbol": "bits",
+          "meaning": "bits used to store each parameter"
+        }
+      ],
+      "intuition": "Halving the bits halves the weight memory."
+    }
+  ],
+  "comparisons": [
+    {
+      "title": "Compression methods",
+      "dimensions": [
+        "Changes",
+        "Needs retraining",
+        "Typical gain"
+      ],
+      "items": [
+        {
+          "name": "Quantization",
+          "values": [
+            "Number format",
+            "Sometimes",
+            "Memory and speed"
+          ]
+        },
+        {
+          "name": "Pruning",
+          "values": [
+            "Which weights exist",
+            "Usually",
+            "Size; speed if structured"
+          ]
+        },
+        {
+          "name": "Distillation",
+          "values": [
+            "A new smaller model",
+            "Yes",
+            "Large speed gains if the student is much smaller"
+          ]
+        },
+        {
+          "name": "Mixture of experts",
+          "values": [
+            "Architecture",
+            "Yes",
+            "More capacity per unit of computation"
+          ]
+        }
+      ],
+      "verdict": "Start with the cheapest change that meets the target and measure accuracy on the cases that matter."
+    },
+    {
+      "title": "Structured and unstructured pruning",
+      "dimensions": [
+        "Removes",
+        "Hardware benefit"
+      ],
+      "items": [
+        {
+          "name": "Unstructured",
+          "values": [
+            "Individual weights",
+            "Limited without sparse support"
+          ]
+        },
+        {
+          "name": "Structured",
+          "values": [
+            "Channels, heads or layers",
+            "Direct speed and memory gains"
+          ]
+        }
+      ],
+      "verdict": "Structured pruning is less flexible and easier to benefit from."
+    }
+  ],
+  "workedExamples": [
+    {
+      "title": "Memory at different precisions",
+      "problem": "A model has 7 billion parameters. What memory do its weights need at 32, 16 and 8 bits?",
+      "solution": "$7 \\times 10^9 \\times 4 = \\mathbf{28}$ GB at 32 bits, **14 GB** at 16 and **7 GB** at 8."
+    },
+    {
+      "title": "Quantizing a value",
+      "problem": "With scale 0.05 and zero point 128, which integer represents 1.23, and what value does it decode to?",
+      "solution": "$q = \\mathrm{round}(1.23/0.05) + 128 = \\mathrm{round}(24.6) + 128 = \\mathbf{153}$. Decoded: $0.05 \\times (153 - 128) = \\mathbf{1.25}$, an error of 0.02."
+    },
+    {
+      "title": "A softened target",
+      "problem": "A teacher's logits are 4 and 0. Give the first class probability at temperatures 1 and 4.",
+      "solution": "At $T=1$: $e^4/(e^4+1) = \\mathbf{0.982}$. At $T=4$: $e^1/(e^1+1) = \\mathbf{0.731}$."
+    }
+  ],
+  "pitfalls": [
+    {
+      "title": "Reporting average accuracy only after compression",
+      "explanation": "Losses concentrate on rare cases.",
+      "interviewerSignal": "Segment-level checks."
+    },
+    {
+      "title": "Equating fewer operations with faster",
+      "explanation": "Memory movement and hardware support decide.",
+      "interviewerSignal": "Measures on target."
+    },
+    {
+      "title": "Compressing before knowing the target",
+      "explanation": "Effort goes to the wrong constraint.",
+      "interviewerSignal": "Requirements first."
+    },
+    {
+      "title": "Forgetting batching and caching",
+      "explanation": "System changes can beat model changes.",
+      "interviewerSignal": "Systems view."
+    }
+  ],
+  "animations": [
+    {
+      "id": "distillation-teacher-student",
+      "title": "Learning from soft answers",
+      "teaches": "A student trained on the teacher's softened probabilities learns how classes relate.",
+      "controls": [
+        "Slider: temperature",
+        "Slider: student size",
+        "Toggle: train on hard or soft labels"
+      ],
+      "frames": [
+        "The teacher assigns probabilities to classes.",
+        "Raising the temperature reveals the runners-up.",
+        "The student is trained to match them.",
+        "Accuracy and size are compared."
+      ],
+      "takeaway": "Soft targets carry more information than a single label.",
+      "reducedMotion": "A table of teacher probabilities at several temperatures."
+    }
+  ],
+  "furtherReading": [
+    {
+      "title": "Hinton, Vinyals and Dean: Distilling the Knowledge in a Neural Network",
+      "url": "https://arxiv.org/abs/1503.02531",
+      "sourceId": "src.distillation-paper"
+    },
+    {
+      "title": "Jacob et al.: Quantization for Integer-Arithmetic-Only Inference",
+      "url": "https://arxiv.org/abs/1712.05877",
+      "sourceId": "src.quantization-paper"
+    },
+    {
+      "title": "Frankle and Carbin: The Lottery Ticket Hypothesis",
+      "url": "https://arxiv.org/abs/1803.03635",
+      "sourceId": "src.lottery-ticket-paper"
+    },
+    {
+      "title": "Shazeer et al.: Sparsely-Gated Mixture-of-Experts",
+      "url": "https://arxiv.org/abs/1701.06538",
+      "sourceId": "src.moe-paper"
+    }
+  ],
+  "versionNotes": [],
+  "needsReview": [
+    {
+      "claim": "The formulas, serving techniques and pruning guidance",
+      "reason": "Only abstracts were read; the formulas are standard statements",
+      "raisedAt": "2026-11-30"
+    }
+  ],
+  "sources": [
+    "src.distillation-paper",
+    "src.quantization-paper",
+    "src.lottery-ticket-paper",
+    "src.moe-paper",
+    "src.lora-paper"
+  ],
+  "lastReviewedAt": "2026-11-30"
+}

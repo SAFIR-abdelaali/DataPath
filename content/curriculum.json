@@ -2980,7 +2980,7 @@
       ],
       "models": [],
       "batch": 6,
-      "status": "planned"
+      "status": "drafted"
     },
     {
       "id": "ds.dl.autoencoders-vae",
@@ -3012,7 +3012,7 @@
         "vae"
       ],
       "batch": 6,
-      "status": "planned"
+      "status": "drafted"
     },
     {
       "id": "ds.dl.gans",
@@ -3041,7 +3041,7 @@
         "gan"
       ],
       "batch": 6,
-      "status": "planned"
+      "status": "drafted"
     },
     {
       "id": "ds.dl.vision-tasks",
@@ -3072,7 +3072,7 @@
         "vit"
       ],
       "batch": 6,
-      "status": "planned"
+      "status": "drafted"
     },
     {
       "id": "ds.dl.choosing-architecture",
@@ -3101,7 +3101,7 @@
       ],
       "models": [],
       "batch": 6,
-      "status": "planned"
+      "status": "drafted"
     },
     {
       "id": "ds.dl.self-supervised",
@@ -3129,7 +3129,7 @@
       ],
       "models": [],
       "batch": 6,
-      "status": "planned"
+      "status": "drafted"
     },
     {
       "id": "ds.dl.llms",
@@ -3162,7 +3162,7 @@
         "llm"
       ],
       "batch": 6,
-      "status": "planned"
+      "status": "drafted"
     },
     {
       "id": "ds.dl.diffusion",
@@ -3192,7 +3192,7 @@
         "diffusion-model"
       ],
       "batch": 6,
-      "status": "planned"
+      "status": "drafted"
     },
     {
       "id": "ds.dl.gnns",
@@ -3222,7 +3222,7 @@
         "gnn"
       ],
       "batch": 6,
-      "status": "planned"
+      "status": "drafted"
     },
     {
       "id": "ds.dl.reinforcement-learning",
@@ -3250,7 +3250,7 @@
       ],
       "models": [],
       "batch": 6,
-      "status": "planned"
+      "status": "drafted"
     },
     {
       "id": "ds.dl.efficiency",
@@ -3277,7 +3277,7 @@
       ],
       "models": [],
       "batch": 6,
-      "status": "planned"
+      "status": "drafted"
     },
     {
       "id": "ds.app.time-series",
@@ -3306,7 +3306,7 @@
       ],
       "models": [],
       "batch": 6,
-      "status": "planned"
+      "status": "drafted"
     },
     {
       "id": "ds.app.forecasting-models",
@@ -3338,7 +3338,7 @@
         "exponential-smoothing"
       ],
       "batch": 6,
-      "status": "planned"
+      "status": "drafted"
     },
     {
       "id": "ds.app.nlp",
@@ -3369,7 +3369,7 @@
         "lda-topic-model"
       ],
       "batch": 6,
-      "status": "planned"
+      "status": "drafted"
     },
     {
       "id": "ds.app.recsys",
@@ -3402,7 +3402,7 @@
         "matrix-factorization"
       ],
       "batch": 6,
-      "status": "planned"
+      "status": "drafted"
     },
     {
       "id": "ds.app.search-ranking",
@@ -3432,7 +3432,7 @@
         "lambdamart"
       ],
       "batch": 6,
-      "status": "planned"
+      "status": "drafted"
     },
     {
       "id": "ds.app.recsys-at-scale",
@@ -3460,7 +3460,7 @@
       ],
       "models": [],
       "batch": 6,
-      "status": "planned"
+      "status": "drafted"
     },
     {
       "id": "ds.prod.metrics-basics",

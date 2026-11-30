@@ -1,0 +1,255 @@
+{
+  "moduleId": "ds.dl.autoencoders-vae",
+  "status": "drafted",
+  "definitions": [
+    {
+      "term": "Autoencoder",
+      "definition": "A network trained to reconstruct its input through an intermediate representation.",
+      "plain": "Squeeze it down and rebuild it.",
+      "related": [
+        "encoder",
+        "decoder"
+      ]
+    },
+    {
+      "term": "Bottleneck",
+      "definition": "A representation smaller or more constrained than the input, forcing the network to keep what matters.",
+      "plain": "A narrow passage.",
+      "related": [
+        "undercomplete"
+      ]
+    },
+    {
+      "term": "Denoising autoencoder",
+      "definition": "An autoencoder trained to recover a clean input from a corrupted one.",
+      "plain": "Learn to clean up.",
+      "related": [
+        "robustness"
+      ]
+    },
+    {
+      "term": "Sparse autoencoder",
+      "definition": "An autoencoder penalized so that only few hidden units are active for each input.",
+      "plain": "Explain each input with a few parts.",
+      "related": [
+        "sparsity"
+      ]
+    },
+    {
+      "term": "Latent variable",
+      "definition": "An unobserved variable assumed to generate the data.",
+      "plain": "The hidden cause.",
+      "related": [
+        "generative model"
+      ]
+    },
+    {
+      "term": "Variational autoencoder",
+      "definition": "A latent variable model whose encoder outputs a distribution and which is trained by maximizing a lower bound on the data likelihood.",
+      "plain": "An autoencoder with probabilities and an organized latent space.",
+      "related": [
+        "ELBO"
+      ]
+    },
+    {
+      "term": "Reparameterization trick",
+      "definition": "Writing a random latent as a deterministic function of parameters and independent noise so gradients can pass through.",
+      "plain": "Move the randomness aside.",
+      "related": [
+        "VAE"
+      ]
+    }
+  ],
+  "formulas": [
+    {
+      "name": "Reconstruction objective",
+      "latex": "\\min_{\\theta, \\phi} \\sum_i \\lVert x_i - g_\\theta(f_\\phi(x_i)) \\rVert^2",
+      "symbols": [
+        {
+          "symbol": "f_\\phi",
+          "meaning": "encoder"
+        },
+        {
+          "symbol": "g_\\theta",
+          "meaning": "decoder"
+        }
+      ],
+      "intuition": "Rebuild the input through the bottleneck."
+    },
+    {
+      "name": "Evidence lower bound",
+      "latex": "\\mathcal{L} = \\mathbb{E}_{q_\\phi(z \\mid x)}\\big[\\log p_\\theta(x \\mid z)\\big] - \\mathrm{KL}\\big(q_\\phi(z \\mid x) \\,\\Vert\\, p(z)\\big)",
+      "symbols": [
+        {
+          "symbol": "q_\\phi",
+          "meaning": "encoder distribution"
+        },
+        {
+          "symbol": "p(z)",
+          "meaning": "prior, usually standard normal"
+        }
+      ],
+      "intuition": "Reconstruct well while keeping codes close to the prior."
+    },
+    {
+      "name": "Reparameterization",
+      "latex": "z = \\mu + \\sigma \\odot \\epsilon, \\qquad \\epsilon \\sim \\mathcal{N}(0, I)",
+      "symbols": [
+        {
+          "symbol": "\\mu, \\sigma",
+          "meaning": "outputs of the encoder"
+        }
+      ],
+      "intuition": "Gradients flow to the mean and spread; the noise carries the randomness."
+    },
+    {
+      "name": "KL term for a diagonal Gaussian against a standard normal",
+      "latex": "\\mathrm{KL} = \\tfrac12 \\sum_j \\big(\\mu_j^2 + \\sigma_j^2 - 1 - \\ln \\sigma_j^2\\big)",
+      "symbols": [
+        {
+          "symbol": "j",
+          "meaning": "latent dimension"
+        }
+      ],
+      "intuition": "Zero only when the code matches the prior."
+    }
+  ],
+  "comparisons": [
+    {
+      "title": "Autoencoder and variational autoencoder",
+      "dimensions": [
+        "Code",
+        "Latent space",
+        "Generation"
+      ],
+      "items": [
+        {
+          "name": "Autoencoder",
+          "values": [
+            "A point",
+            "No required structure; may have gaps",
+            "Not designed for sampling"
+          ]
+        },
+        {
+          "name": "Variational autoencoder",
+          "values": [
+            "A distribution",
+            "Pulled toward a prior",
+            "Sample from the prior and decode"
+          ]
+        }
+      ],
+      "verdict": "Use a plain autoencoder for compression or anomaly scores, a variational one when you need a sampleable latent space."
+    },
+    {
+      "title": "Autoencoder and PCA",
+      "dimensions": [
+        "Mapping",
+        "Solution"
+      ],
+      "items": [
+        {
+          "name": "PCA",
+          "values": [
+            "Linear",
+            "Closed form with ordered components"
+          ]
+        },
+        {
+          "name": "Autoencoder",
+          "values": [
+            "Possibly nonlinear",
+            "Gradient descent, no unique axes"
+          ]
+        }
+      ],
+      "verdict": "A linear autoencoder with squared error recovers the principal subspace; nonlinearity adds flexibility at the cost of simplicity."
+    }
+  ],
+  "workedExamples": [
+    {
+      "title": "Anomaly score",
+      "problem": "An autoencoder trained on normal sensor windows has reconstruction errors on normal validation data with a 99th percentile of 0.42. A new window has error 0.90. What do you conclude?",
+      "solution": "It exceeds the threshold, about **2.1 times** the 99th percentile, so it is flagged. About 1% of normal windows would also be flagged, so the alert needs review, and the threshold should reflect the costs of missed and false alarms."
+    },
+    {
+      "title": "One KL term",
+      "problem": "A one-dimensional code has $\\mu = 1$ and $\\sigma = 0.5$. Compute the KL term against a standard normal.",
+      "solution": "$\\tfrac12 (1 + 0.25 - 1 - \\ln 0.25) = \\tfrac12 (0.25 + 1.386) = \\mathbf{0.818}$."
+    }
+  ],
+  "pitfalls": [
+    {
+      "title": "Assuming high reconstruction error always means anomaly",
+      "explanation": "Rare but normal cases and noisy features also reconstruct poorly.",
+      "interviewerSignal": "Thinks about validation."
+    },
+    {
+      "title": "A bottleneck wide enough to copy",
+      "explanation": "The network learns the identity and learns nothing.",
+      "interviewerSignal": "Understands constraints."
+    },
+    {
+      "title": "Training the anomaly detector on contaminated data",
+      "explanation": "Anomalies get reconstructed well.",
+      "interviewerSignal": "Data hygiene."
+    },
+    {
+      "title": "Ignoring posterior collapse",
+      "explanation": "The decoder can ignore the code, making latents uninformative.",
+      "interviewerSignal": "VAE experience."
+    }
+  ],
+  "animations": [
+    {
+      "id": "latent-space-walk",
+      "title": "Moving through codes",
+      "teaches": "Nearby latent codes decode to similar outputs, and a prior keeps the space filled.",
+      "controls": [
+        "Slider: first latent coordinate",
+        "Slider: second latent coordinate",
+        "Toggle: plain or variational"
+      ],
+      "frames": [
+        "A two-dimensional map of codes.",
+        "Moving the point changes the decoded shape.",
+        "A plain autoencoder has empty regions.",
+        "The variational one covers the space smoothly."
+      ],
+      "takeaway": "Regularizing codes makes sampling meaningful.",
+      "reducedMotion": "A grid of decoded shapes at fixed latent positions."
+    }
+  ],
+  "furtherReading": [
+    {
+      "title": "Kingma and Welling: Auto-Encoding Variational Bayes",
+      "url": "https://arxiv.org/abs/1312.6114",
+      "sourceId": "src.vae-paper"
+    },
+    {
+      "title": "Dive into Deep Learning",
+      "url": "https://d2l.ai/",
+      "sourceId": "src.d2l"
+    },
+    {
+      "title": "The Elements of Statistical Learning",
+      "url": "https://hastie.su.domains/ElemStatLearn/",
+      "sourceId": "src.esl"
+    }
+  ],
+  "versionNotes": [],
+  "needsReview": [
+    {
+      "claim": "Denoising and sparse variants, the linear autoencoder and PCA link, posterior collapse and anomaly practice",
+      "reason": "Established results; only the abstract of the variational autoencoder paper was read",
+      "raisedAt": "2026-11-30"
+    }
+  ],
+  "sources": [
+    "src.vae-paper",
+    "src.d2l",
+    "src.esl"
+  ],
+  "lastReviewedAt": "2026-11-30"
+}

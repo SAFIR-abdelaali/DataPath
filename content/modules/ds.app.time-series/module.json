@@ -1,0 +1,272 @@
+{
+  "moduleId": "ds.app.time-series",
+  "status": "drafted",
+  "definitions": [
+    {
+      "term": "Trend",
+      "definition": "A long-term increase or decrease in a series.",
+      "plain": "The general direction.",
+      "related": [
+        "level"
+      ]
+    },
+    {
+      "term": "Seasonality",
+      "definition": "A pattern that repeats with a fixed, known period.",
+      "plain": "The same shape each week or year.",
+      "related": [
+        "period"
+      ]
+    },
+    {
+      "term": "Stationarity",
+      "definition": "The property that a series' statistical behaviour does not change over time.",
+      "plain": "It looks the same whenever you look.",
+      "related": [
+        "differencing"
+      ]
+    },
+    {
+      "term": "Autocorrelation",
+      "definition": "The correlation of a series with its own earlier values at a given lag.",
+      "plain": "How much today resembles k steps ago.",
+      "related": [
+        "ACF"
+      ]
+    },
+    {
+      "term": "Partial autocorrelation",
+      "definition": "The correlation at a lag after removing the effects of shorter lags.",
+      "plain": "The direct link only.",
+      "related": [
+        "PACF"
+      ]
+    },
+    {
+      "term": "Differencing",
+      "definition": "Replacing values by changes from an earlier value.",
+      "plain": "Look at changes.",
+      "related": [
+        "seasonal difference"
+      ]
+    },
+    {
+      "term": "Backtesting",
+      "definition": "Evaluating forecasts by repeatedly training on the past and testing on the following period.",
+      "plain": "Replay history honestly.",
+      "related": [
+        "rolling origin"
+      ]
+    },
+    {
+      "term": "White noise",
+      "definition": "A series of uncorrelated values with constant mean and variance.",
+      "plain": "Nothing left to predict.",
+      "related": [
+        "residuals"
+      ]
+    }
+  ],
+  "formulas": [
+    {
+      "name": "Autocorrelation at lag k",
+      "latex": "r_k = \\frac{\\sum_{t=k+1}^{T} (y_t - \\bar y)(y_{t-k} - \\bar y)}{\\sum_{t=1}^{T} (y_t - \\bar y)^2}",
+      "symbols": [
+        {
+          "symbol": "T",
+          "meaning": "series length"
+        },
+        {
+          "symbol": "\\bar y",
+          "meaning": "mean of the series"
+        }
+      ],
+      "intuition": "A correlation between the series and its shifted copy."
+    },
+    {
+      "name": "Rough white-noise band",
+      "latex": "\\pm \\frac{1.96}{\\sqrt{T}}",
+      "symbols": [
+        {
+          "symbol": "T",
+          "meaning": "number of observations"
+        }
+      ],
+      "intuition": "About 95% of autocorrelations of noise fall inside."
+    },
+    {
+      "name": "First and seasonal differences",
+      "latex": "y'_t = y_t - y_{t-1}, \\qquad y'_t = y_t - y_{t-m}",
+      "symbols": [
+        {
+          "symbol": "m",
+          "meaning": "seasonal period"
+        }
+      ],
+      "intuition": "Remove trend or season."
+    },
+    {
+      "name": "Additive decomposition",
+      "latex": "y_t = T_t + S_t + R_t",
+      "symbols": [
+        {
+          "symbol": "T_t, S_t, R_t",
+          "meaning": "trend, seasonal and remainder parts"
+        }
+      ],
+      "intuition": "Split a series into interpretable pieces."
+    }
+  ],
+  "comparisons": [
+    {
+      "title": "Additive and multiplicative seasonality",
+      "dimensions": [
+        "Seasonal swing",
+        "Usual remedy"
+      ],
+      "items": [
+        {
+          "name": "Additive",
+          "values": [
+            "Constant size",
+            "Model directly"
+          ]
+        },
+        {
+          "name": "Multiplicative",
+          "values": [
+            "Grows with the level",
+            "Take logarithms or use a multiplicative form"
+          ]
+        }
+      ],
+      "verdict": "Plot the series and see whether the swings widen as the level rises."
+    },
+    {
+      "title": "Random split and time-ordered split",
+      "dimensions": [
+        "Training data",
+        "Estimates"
+      ],
+      "items": [
+        {
+          "name": "Random",
+          "values": [
+            "Includes the future",
+            "Optimistic and invalid"
+          ]
+        },
+        {
+          "name": "Time-ordered",
+          "values": [
+            "Only the past",
+            "Realistic"
+          ]
+        }
+      ],
+      "verdict": "Always evaluate forward in time."
+    }
+  ],
+  "workedExamples": [
+    {
+      "title": "Is the correlation real?",
+      "problem": "A series of 100 observations has autocorrelation 0.12 at lag 5. Is it outside the white-noise band?",
+      "solution": "Band $= \\pm 1.96/\\sqrt{100} = \\pm \\mathbf{0.196}$. The value 0.12 is inside, so it is consistent with noise."
+    },
+    {
+      "title": "Differencing",
+      "problem": "Apply a first difference to 10, 12, 15, 19 and a second difference.",
+      "solution": "First: **2, 3, 4**. Second: **1, 1**. A constant second difference indicates a quadratic-like trend."
+    },
+    {
+      "title": "Seasonal difference",
+      "problem": "Quarterly values are 20, 30, 25, 40 in year one and 23, 33, 28, 43 in year two. Apply a seasonal difference with period 4.",
+      "solution": "$23-20, 33-30, 28-25, 43-40 = \\mathbf{3, 3, 3, 3}$: a steady yearly increase with the season removed."
+    }
+  ],
+  "pitfalls": [
+    {
+      "title": "Shuffling data for cross-validation",
+      "explanation": "The model learns from the future.",
+      "interviewerSignal": "The classic leakage error."
+    },
+    {
+      "title": "Reading correlation between two trending series as a relationship",
+      "explanation": "Shared trends create spurious correlation.",
+      "interviewerSignal": "Differencing sense."
+    },
+    {
+      "title": "Differencing more than needed",
+      "explanation": "It adds noise and artificial correlation.",
+      "interviewerSignal": "Parsimony."
+    },
+    {
+      "title": "Ignoring calendar effects",
+      "explanation": "Holidays and month lengths move the series.",
+      "interviewerSignal": "Domain awareness."
+    }
+  ],
+  "animations": [
+    {
+      "id": "seasonal-decompose",
+      "title": "Three layers of a series",
+      "teaches": "A series splits into a trend, a repeating season and a remainder.",
+      "controls": [
+        "Slider: trend strength",
+        "Slider: seasonal strength",
+        "Slider: noise"
+      ],
+      "frames": [
+        "The observed series.",
+        "A smooth trend is extracted.",
+        "The repeating pattern is isolated.",
+        "What is left is the remainder."
+      ],
+      "takeaway": "Separate parts are easier to understand and model.",
+      "reducedMotion": "Four small charts with the parts for chosen settings."
+    },
+    {
+      "id": "acf-plot",
+      "title": "Echoes of the past",
+      "teaches": "The autocorrelation plot shows which lags carry information.",
+      "controls": [
+        "Choose series type",
+        "Slider: length",
+        "Toggle: difference the series"
+      ],
+      "frames": [
+        "A series and its autocorrelations.",
+        "A trend gives slowly falling bars.",
+        "A season gives spikes at its period.",
+        "Differencing removes the slow decay."
+      ],
+      "takeaway": "The shape of the bars hints at structure and needed transforms.",
+      "reducedMotion": "A table of autocorrelations at several lags."
+    }
+  ],
+  "furtherReading": [
+    {
+      "title": "Forecasting: Principles and Practice",
+      "url": "https://otexts.com/fpp3/",
+      "sourceId": "src.fpp3"
+    },
+    {
+      "title": "statsmodels: time series analysis",
+      "url": "https://www.statsmodels.org/stable/index.html",
+      "sourceId": "src.statsmodels-docs"
+    }
+  ],
+  "versionNotes": [],
+  "needsReview": [
+    {
+      "claim": "Partial autocorrelation reading rules, decomposition methods and backtesting detail",
+      "reason": "The textbook pages loaded did not include every section; those parts are established knowledge",
+      "raisedAt": "2026-11-30"
+    }
+  ],
+  "sources": [
+    "src.fpp3",
+    "src.statsmodels-docs"
+  ],
+  "lastReviewedAt": "2026-11-30"
+}

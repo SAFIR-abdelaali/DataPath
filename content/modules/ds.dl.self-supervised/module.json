@@ -1,0 +1,235 @@
+{
+  "moduleId": "ds.dl.self-supervised",
+  "status": "drafted",
+  "definitions": [
+    {
+      "term": "Self-supervised learning",
+      "definition": "Training on tasks whose targets are created from the data themselves.",
+      "plain": "The data supply their own labels.",
+      "related": [
+        "pretraining"
+      ]
+    },
+    {
+      "term": "Pretext task",
+      "definition": "A task solved mainly to learn representations useful elsewhere.",
+      "plain": "Practice that builds general skill.",
+      "related": [
+        "representation"
+      ]
+    },
+    {
+      "term": "Contrastive learning",
+      "definition": "Learning by pulling representations of related pairs together and pushing unrelated ones apart.",
+      "plain": "Same things close, different things far.",
+      "related": [
+        "positive",
+        "negative"
+      ]
+    },
+    {
+      "term": "Positive pair",
+      "definition": "Two views that should receive similar representations.",
+      "plain": "Two photos of the same moment.",
+      "related": [
+        "augmentation"
+      ]
+    },
+    {
+      "term": "Masked modeling",
+      "definition": "Hiding part of the input and training the model to predict it.",
+      "plain": "Fill in the blanks.",
+      "related": [
+        "BERT",
+        "MAE"
+      ]
+    },
+    {
+      "term": "Linear probe",
+      "definition": "Training only a linear classifier on frozen representations to measure their quality.",
+      "plain": "A simple test of what was learned.",
+      "related": [
+        "evaluation"
+      ]
+    },
+    {
+      "term": "Representation collapse",
+      "definition": "A failure in which all inputs map to nearly the same representation.",
+      "plain": "Everything looks alike.",
+      "related": [
+        "negatives"
+      ]
+    }
+  ],
+  "formulas": [
+    {
+      "name": "Contrastive loss for one positive pair",
+      "latex": "\\ell_{i,j} = -\\log \\frac{\\exp(\\mathrm{sim}(z_i, z_j)/\\tau)}{\\sum_{k \\ne i} \\exp(\\mathrm{sim}(z_i, z_k)/\\tau)}",
+      "symbols": [
+        {
+          "symbol": "z",
+          "meaning": "representations"
+        },
+        {
+          "symbol": "\\mathrm{sim}",
+          "meaning": "cosine similarity"
+        },
+        {
+          "symbol": "\\tau",
+          "meaning": "temperature"
+        }
+      ],
+      "intuition": "A softmax that should pick the true partner among all candidates."
+    },
+    {
+      "name": "Cosine similarity",
+      "latex": "\\mathrm{sim}(a, b) = \\frac{a^\\top b}{\\lVert a \\rVert \\lVert b \\rVert}",
+      "symbols": [
+        {
+          "symbol": "a, b",
+          "meaning": "vectors"
+        }
+      ],
+      "intuition": "Direction only."
+    }
+  ],
+  "comparisons": [
+    {
+      "title": "Contrastive and masked approaches",
+      "dimensions": [
+        "Signal",
+        "Needs negatives",
+        "Typical strength"
+      ],
+      "items": [
+        {
+          "name": "Contrastive",
+          "values": [
+            "Agreement between views",
+            "Usually yes",
+            "Strong linear-probe results; sensitive to augmentation"
+          ]
+        },
+        {
+          "name": "Masked modeling",
+          "values": [
+            "Reconstruction of hidden parts",
+            "No",
+            "Scales simply; strong after fine-tuning"
+          ]
+        }
+      ],
+      "verdict": "Both learn general features; choose by data type and by whether the downstream use fine-tunes."
+    },
+    {
+      "title": "Self-supervised and supervised pretraining",
+      "dimensions": [
+        "Labels",
+        "Scale of usable data"
+      ],
+      "items": [
+        {
+          "name": "Supervised",
+          "values": [
+            "Required",
+            "Limited by annotation"
+          ]
+        },
+        {
+          "name": "Self-supervised",
+          "values": [
+            "Not required",
+            "Nearly all available raw data"
+          ]
+        }
+      ],
+      "verdict": "Unlabeled data are far more plentiful, which is the central advantage."
+    }
+  ],
+  "workedExamples": [
+    {
+      "title": "A contrastive loss",
+      "problem": "An anchor has similarity 0.8 with its positive and 0.2 with each of two negatives. With temperature 0.2, compute the loss.",
+      "solution": "Scaled scores 4, 1, 1. Exponentials $54.60$, $2.718$, $2.718$; sum $60.03$. Probability of the positive $= 54.60/60.03 = 0.909$. Loss $= -\\ln 0.909 = \\mathbf{0.095}$."
+    },
+    {
+      "title": "The effect of temperature",
+      "problem": "Repeat with temperature 1.0.",
+      "solution": "Exponentials of 0.8, 0.2, 0.2: $2.226$, $1.221$, $1.221$; sum $4.668$. Probability $0.477$, loss $\\mathbf{0.741}$. A higher temperature spreads probability and weakens the preference for the closest pair."
+    }
+  ],
+  "pitfalls": [
+    {
+      "title": "Assuming any augmentation is harmless",
+      "explanation": "Augmentations define what the model ignores, possibly including what you need.",
+      "interviewerSignal": "Design insight."
+    },
+    {
+      "title": "Judging by the pretext loss",
+      "explanation": "Only downstream performance shows usefulness.",
+      "interviewerSignal": "Evaluation discipline."
+    },
+    {
+      "title": "Treating all negatives as truly different",
+      "explanation": "Some share the anchor's meaning.",
+      "interviewerSignal": "Understands the objective."
+    },
+    {
+      "title": "Expecting no bias because there are no labels",
+      "explanation": "The data carry their own biases.",
+      "interviewerSignal": "Responsible use."
+    }
+  ],
+  "animations": [
+    {
+      "id": "contrastive-pull-push",
+      "title": "Together and apart",
+      "teaches": "A contrastive objective draws two views of one item together while separating different items.",
+      "controls": [
+        "Button: take a training step",
+        "Slider: temperature",
+        "Slider: strength of augmentation"
+      ],
+      "frames": [
+        "Points for several images, two views each.",
+        "Matching views are linked.",
+        "Training pulls linked points together and pushes others apart.",
+        "A readout shows the loss."
+      ],
+      "takeaway": "The choice of positive pairs defines similarity.",
+      "reducedMotion": "A table of similarities before and after training."
+    }
+  ],
+  "furtherReading": [
+    {
+      "title": "Chen et al.: SimCLR",
+      "url": "https://arxiv.org/abs/2002.05709",
+      "sourceId": "src.simclr-paper"
+    },
+    {
+      "title": "Radford et al.: CLIP",
+      "url": "https://arxiv.org/abs/2103.00020",
+      "sourceId": "src.clip-paper"
+    },
+    {
+      "title": "He et al.: Masked Autoencoders",
+      "url": "https://arxiv.org/abs/2111.06377",
+      "sourceId": "src.mae-paper"
+    }
+  ],
+  "versionNotes": [],
+  "needsReview": [
+    {
+      "claim": "The exact loss formula, collapse prevention without negatives and prompt-based zero-shot details",
+      "reason": "Standard descriptions; only abstracts were read",
+      "raisedAt": "2026-11-30"
+    }
+  ],
+  "sources": [
+    "src.simclr-paper",
+    "src.clip-paper",
+    "src.mae-paper",
+    "src.bert-paper"
+  ],
+  "lastReviewedAt": "2026-11-30"
+}

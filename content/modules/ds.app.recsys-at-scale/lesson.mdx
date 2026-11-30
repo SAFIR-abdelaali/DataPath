@@ -1,0 +1,179 @@
+---
+moduleId: ds.app.recsys-at-scale
+title: Ranking Systems at Scale
+readingMinutes: 28
+updatedAt: "2026-11-30"
+---
+
+## From a model to a system
+
+A recommendation model that scores well in a notebook is a small part of a product that must choose, from millions
+of items, what to show each of millions of people within a tenth of a second, while the catalogue, the users and
+their interests keep changing. This module is about the system around the model, and it is a favourite subject of
+design interviews.
+
+## State the requirements
+
+Begin with numbers and goals: catalogue size, requests per second at peak, latency budget, freshness needed, what
+success means and what must never happen. An answer that jumps to a model before establishing these is weak.
+
+## The funnel
+
+Scoring everything with a large model is impossible, so systems narrow candidates in stages.
+
+1. **Retrieval** gathers a few hundred or thousand candidates from the whole catalogue using cheap methods.
+2. Sometimes a light **pre-ranker** cuts them further.
+3. A **ranking** model with many features scores the survivors.
+4. **Re-ranking** shapes the final list.
+
+<Animation id="multi-stage-funnel" />
+
+The principle is to spend computation where few items remain. Covington and colleagues described exactly this
+two-stage structure for video recommendation.
+
+## Retrieval
+
+Use several complementary **candidate sources**: embedding similarity from a two-tower model, items related to
+recent activity, followed creators, trending items and fresh content. Each covers cases the others miss. Item
+vectors are precomputed and indexed for approximate nearest-neighbour search. The goal is **recall**: anything
+dropped here is gone, whatever the later stages could have done. Measure recall against later engagement, per source,
+and check which source contributed each shown item.
+
+## Ranking
+
+The ranker predicts outcomes such as the probability of a click, a completion, a purchase, a share or a complaint.
+Boosted trees and neural networks with embeddings are common. **Multi-task** models predict several outcomes with
+shared layers, which helps rare outcomes learn from frequent ones. Calibrated probabilities matter when they are
+combined or used in auctions.
+
+## Combining objectives
+
+No single outcome captures value. A common design scores each item as a **weighted sum**,
+
+$$
+s = \sum_k w_k\,\hat p_k
+$$
+
+with positive weights for valuable actions and negative ones for hides and complaints. The second worked example
+shows an item with fewer expected clicks ranking higher because purchases are weighted. Weights are product
+decisions: tune them with experiments and review them openly. Alternatively, optimize one objective **subject to
+constraints**, such as a minimum share of fresh content or a maximum complaint rate.
+
+## Re-ranking
+
+The best individual items may form a poor list, for instance ten videos from one creator. Re-ranking enforces
+diversity, spacing, freshness, business rules and safety filters, and removes items already seen. Some filters,
+such as age restrictions or blocked content, must be applied reliably and are best applied early as well as at the
+end.
+
+## Latency budgets
+
+Each stage gets a share of the total time. The first worked example finds room for 300 candidates under a hundred
+millisecond budget with sequential scoring; batching and parallelism raise that number. Plan for the slow tail:
+if features or a model are late, return a **fallback** such as cached or popular results. Cache what changes slowly.
+Compress the ranker if its time dominates.
+
+## Features
+
+Features come in three speeds. **Batch** features such as long-term preferences update daily. **Near real-time**
+features such as items viewed this session update in seconds. **Request** features describe the moment. A **feature
+store** gives training and serving the same definitions. Differences between them, **training-serving skew**, are a
+leading cause of models that look good offline and disappoint online. Logging the exact features used at serving and
+training on those logs removes most of it.
+
+## Data and training
+
+Log impressions, including position and what was not clicked, along with the model version and candidate source.
+Join outcomes that arrive late, such as purchases days later, and decide how long to wait before treating something
+as negative. Retrain frequently; interests drift quickly. Validate each new model against fixed checks before
+release, and keep rollback simple.
+
+## Feedback loops
+
+The system learns from interactions with items it chose to show. Without correction it narrows: popular items grow
+more popular, a user who clicked one topic sees mostly that topic, and new items starve. Remedies include
+**exploration** that shows some uncertain items, correction for position and exposure when training, quotas for new
+content and diversity in the list. Exploration costs a little immediately and buys information.
+
+## Evaluation
+
+Offline measures such as recall, area under the curve and normalized gain screen candidates and are biased by past
+exposure. **Online experiments** decide. Watch short-term engagement together with guardrails: latency, complaints,
+hides, diversity and creator or seller outcomes. Because habits and satisfaction change slowly, keep a **long-term
+holdout** and revisit proxies. In marketplaces, remember that experiments on one side can spill over onto the other.
+
+## Reliability and safety
+
+Define behaviour when a model service fails, a feature pipeline is stale or a new model produces strange scores.
+Monitor score distributions, candidate counts per source, empty results and sudden shifts in what is shown. Provide
+a fast way to remove an item everywhere. Respect user controls and privacy, and avoid inferring sensitive traits
+without good reason and consent.
+
+## A design answer
+
+For a feed: clarify the goal as satisfying sessions, with complaints as a guardrail; assume tens of millions of
+items and a 200 millisecond budget; retrieve from followed sources, a two-tower index and trending; rank with a
+multi-task model predicting dwell, share and hide; combine with stated weights; re-rank for diversity and freshness;
+serve features from a store with logged values; explore a few per cent; evaluate offline, then by experiment with a
+long holdout; describe fallbacks and monitoring. Close by naming the largest risks and how you would notice them.
+
+## Organizing the work
+
+Different teams often own stages. Agree on shared metrics and interfaces so that improving one stage does not
+silently harm another: a better retrieval stage may surface items the ranker has never learned to score. Evaluate
+the whole funnel end to end whenever a stage changes.
+
+## Sizing the system
+
+Rough arithmetic keeps a design honest. Suppose ten thousand requests arrive each second at peak and each ranks five
+hundred candidates: that is five million model evaluations per second. At a tenth of a millisecond of processor time
+each, five hundred cores would be busy continuously, before any headroom for spikes or failures. Fetching two hundred
+features for each candidate means a billion feature values per second, so features are fetched in batches, stored
+compactly and the user's own features fetched only once per request. Item vectors for fifty million items at one
+hundred and twenty-eight numbers of four bytes each occupy about twenty-six gigabytes, which fits on one large machine
+but must be replicated and refreshed.
+
+These numbers guide choices: whether a cheaper pre-ranker is needed, how many candidates are affordable and whether
+the heavy model should be distilled. State assumptions aloud and change them when challenged.
+
+## Releasing changes safely
+
+Ship a new ranking model gradually. First replay logged requests and compare score distributions and the overlap of
+top results with the current model. Then run it in shadow, computing scores without showing them, to check latency and
+errors. Then expose a small share of traffic with automatic rollback on guardrail breaches, and expand if the
+experiment supports it. Keep the previous model and its features available, because a rollback that requires
+rebuilding a pipeline is no rollback. Version retrieval indexes together with the models that created their vectors.
+
+## When the metrics disagree
+
+A change may raise clicks and lower time well spent, or help heavy users and hurt new ones. Decide in advance which
+outcome leads, report all of them with uncertainty and look at the segments. If the disagreement exposes a missing
+goal, add it explicitly to the objective or guardrails, instead of quietly adjusting weights until the dashboard
+looks agreeable.
+
+## Diagnosing a drop
+
+When engagement falls, walk the funnel in order. Did traffic or the mix of users change? Did each candidate source
+return its usual number of items? Are features fresh and within their normal ranges? Did the score distribution
+shift after a model or data release? Did re-ranking rules change what survives? Logs that record counts and scores
+at every stage turn this from guesswork into a short search, which is why they belong in the first version of the
+system and not in a later one.
+
+Practise this walk before it is needed, ideally by injecting a harmless fault and timing how long it takes to find.
+
+## What an interviewer is listening for
+
+*"Design a feed ranking system."* Requirements, funnel, features, objectives, feedback loops, evaluation, failure
+handling.
+
+*"How do you handle multiple objectives?"* Weighted predictions or constraints, tuned online.
+
+*"What is training-serving skew?"* Different inputs offline and online; log and share features.
+
+## Summary
+
+- Narrow candidates in stages under a latency budget.
+- Retrieval maximizes recall; ranking predicts outcomes; re-ranking shapes the list.
+- Combine objectives openly and respect guardrails.
+- Share features between training and serving.
+- Explore and hold out to manage loops and long-term effects.

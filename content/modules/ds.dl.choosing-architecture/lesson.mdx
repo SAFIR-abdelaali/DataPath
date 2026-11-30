@@ -1,0 +1,169 @@
+---
+moduleId: ds.dl.choosing-architecture
+title: Choosing an Architecture (and When Not to Use Deep Learning)
+readingMinutes: 24
+updatedAt: "2026-11-30"
+---
+
+## The question before the question
+
+"Which network should we use?" often arrives before anyone has asked whether a network is needed. A good answer
+starts further back. What decision will the model support? What data exist? How fast must it answer, who must
+understand it and who will look after it for the next two years? Architecture follows from those answers.
+
+## Inductive bias
+
+Every model prefers some functions to others before seeing data. Linear models prefer additive straight-line
+effects. Trees prefer sharp splits on individual features. Convolutions prefer local, repeating patterns.
+Recurrent networks assume order and a summarizable past. Transformers allow any position to attend to any other,
+with order supplied separately. Graph networks assume that connected items influence each other.
+
+This preference is the **inductive bias**. When it matches the data, the model learns from less. When it does not,
+it wastes data fighting its own assumptions. Choosing an architecture is mostly choosing the bias that fits.
+
+## By data type
+
+- **Tables** of heterogeneous columns: gradient boosted trees first, with a linear model beside them.
+- **Images**: a pretrained convolutional network or vision transformer.
+- **Text**: a pretrained transformer, compared with a bag-of-words model.
+- **Audio**: a pretrained audio model, or a network over spectrograms.
+- **Time series**: seasonal naive baselines and boosted trees on lagged features before deep forecasters.
+- **Graphs** of relations: features derived from the graph first, then graph neural networks.
+- **Several types at once**: separate encoders whose outputs are combined.
+
+<Animation id="architecture-decision-map" />
+
+## Why trees keep winning on tables
+
+Columns in a table have different meanings and scales, no natural order and often sharp, irregular effects.
+Trees handle this well: splits are unaffected by scaling, irrelevant columns are largely ignored, interactions
+are found by successive splits and missing values can be handled directly in many libraries. Networks must
+learn all of this from data after careful preprocessing. They also tend to produce smooth functions when the
+truth has steps.
+
+This is a strong tendency, not a theorem. Networks can match or beat trees when there is a very large amount of
+data, when categorical columns have enormous numbers of levels that benefit from embeddings, when the table must
+be combined with text or images, or when related targets are learned together. Test it on your data, with equal
+tuning effort on both sides. The second worked example shows a typical close result.
+
+## Amount of data
+
+With a few hundred examples, use simple models or a pretrained network with a frozen body. With tens of
+thousands, fine-tuning becomes practical. With millions, training larger models from scratch may pay. Count
+**effective** examples: a million rows from fifty customers carry less information about new customers than the
+row count suggests. A learning curve, performance against training size, shows whether more data or a bigger model
+is the better investment.
+
+## Pretraining changes the calculation
+
+For images, text and audio, the real choice is usually among pretrained models. Consider how close their training
+data are to yours, their licence and permitted uses, their size and speed and whether you can fine-tune them. A
+hosted model used through prompts avoids training altogether and shifts costs to each request, while raising
+questions of privacy, stability and dependence on a supplier.
+
+## Constraints
+
+Accuracy is one requirement among several.
+
+- **Latency**: an answer needed in ten milliseconds excludes large models or demands compression.
+- **Throughput and cost**: the first worked example turns per-request time into money. At high traffic a slower
+  model can cost far more than the value of its extra accuracy.
+- **Memory and device**: phones and sensors limit size and power.
+- **Interpretability**: some decisions must be explained to the people affected or to regulators.
+- **Robustness**: consider what happens on inputs unlike the training data.
+- **Maintenance**: retraining effort, monitoring, specialist skills and dependencies.
+
+Write these down before modelling. A model that violates a hard constraint is not a candidate, however accurate.
+
+## Baselines first
+
+Build the simplest thing that could work: a rule, a historical average, a linear model. It tells you how hard the
+problem is, exposes data errors early and gives every later model a bar. Guidance on machine learning practice
+from Google makes the same point: launch something simple, get the data pipeline right and add complexity once
+there is evidence it helps. Surprisingly often the baseline meets the need.
+
+## Comparing fairly
+
+Use the same data splits, the same metric and a comparable tuning budget. Report variation across splits or
+seeds; a difference smaller than that variation is not a result. Measure latency and memory on the intended
+hardware. Look beyond the average to the segments that matter. And include the cost of preparing features, which
+can dwarf the cost of the model.
+
+<ModelCompare ids={["gradient-boosting", "logistic-regression", "mlp", "transformer"]} />
+
+## Warning signs
+
+Choose again if you notice any of these: the architecture was selected because it is new; the team cannot explain
+what the baseline scores; the expected gain has no estimate in business terms; nobody will own retraining; or
+the model needs data at prediction time that will not be available. Each predicts a project that stalls after the
+demonstration.
+
+## A worked decision
+
+A lender wants to predict repayment from forty application fields, with 60,000 past loans and a legal duty to
+explain refusals. Begin with a regularized logistic regression on well-understood features. Compare boosted trees
+with monotonic constraints on variables where direction must make sense. Check calibration and performance across
+groups. A deep network offers little here and complicates explanation. Now change the problem: the same lender
+wants to extract income figures from photographed payslips. That is a vision and text problem, where a pretrained
+document model is the natural start and the table methods do not apply. Same company, different data, different
+answer.
+
+## Hybrids
+
+The choice is rarely all or nothing. A pretrained network can turn text or images into embeddings that join other
+columns in a boosted tree model. This often captures most of the benefit at a fraction of the operational burden,
+and each part can be updated separately. The cost is two components to version and a representation not tuned to
+the final target.
+
+## Revisiting the choice
+
+Record why you chose and what would change the decision: a tenfold growth in data, a tighter latency target, a new
+data source or a better pretrained model. Review the record when one of these happens. Architectures age quickly;
+a clear statement of requirements and a reliable evaluation set stay useful far longer than any particular model.
+
+## Questions to ask in a design review
+
+When someone proposes an architecture, a short set of questions reveals whether the choice is grounded. What is
+the baseline's score on the same split, and who verified it? Which property of the data does this design exploit
+that the baseline cannot? How large is the expected gain, with what uncertainty, and what is it worth? What does
+one prediction cost in time and money at expected traffic? What happens when an input is missing, malformed or
+unlike anything seen in training? How will the team know the model has degraded, and what will they do then?
+Who retrains it, and how long does that take?
+
+None of these requires deep expertise to ask, and each has a concrete answer when the work has been done. Vague
+replies point to the next piece of work, which is often measurement, not modelling.
+
+## Compression changes the shortlist
+
+A large model that violates a latency budget is not always excluded. It can teach a smaller one, a process
+called distillation, have its numbers stored at lower precision or be pruned, as a later module describes. If a
+compressed version meets the budget while keeping most of the gain, it becomes a candidate again. Include the
+extra engineering in the comparison, and measure accuracy after compression on the cases that matter, since
+losses are rarely spread evenly across classes.
+
+## The cost of being wrong
+
+Finally, weigh reversibility. Swapping one tabular model for another behind a stable interface is cheap to
+undo. Building data pipelines, serving infrastructure and team habits around a particular large model is not.
+When uncertainty is high, prefer the option that can be changed later, keep the interface between model and
+product narrow and invest first in the evaluation set that will let you compare whatever comes next.
+
+A narrow interface, such as a score with a documented meaning, lets the model behind it change without
+rewriting the product that consumes it.
+
+## What an interviewer is listening for
+
+*"Deep learning or XGBoost for this table?"* Start with boosted trees and a linear baseline, say what would make a
+network worthwhile, and propose a fair test.
+
+*"How do you choose a model?"* Decision and metric, data type and volume, constraints, baseline, then complexity
+justified by evidence.
+
+## Summary
+
+- Choose the inductive bias that matches the data.
+- Trees are the usual starting point for tables; pretrained networks for images, text and audio.
+- Constraints can eliminate candidates regardless of accuracy.
+- Baselines and fair comparisons guard against wasted effort.
+- Hybrids often offer the best trade.
+- Write down the reasons and revisit them.

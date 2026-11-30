@@ -1,0 +1,241 @@
+{
+  "moduleId": "ds.dl.gans",
+  "status": "drafted",
+  "definitions": [
+    {
+      "term": "Generator",
+      "definition": "The network that turns random noise into samples.",
+      "plain": "The forger.",
+      "related": [
+        "latent noise"
+      ]
+    },
+    {
+      "term": "Discriminator",
+      "definition": "The network that estimates whether a sample came from the training data or from the generator.",
+      "plain": "The detective.",
+      "related": [
+        "critic"
+      ]
+    },
+    {
+      "term": "Adversarial training",
+      "definition": "Training two networks with opposing objectives.",
+      "plain": "Each improves by trying to beat the other.",
+      "related": [
+        "minimax"
+      ]
+    },
+    {
+      "term": "Mode collapse",
+      "definition": "A failure in which the generator produces only a limited variety of outputs.",
+      "plain": "One trick repeated.",
+      "related": [
+        "diversity"
+      ]
+    },
+    {
+      "term": "Conditional GAN",
+      "definition": "A GAN whose generator and discriminator also receive a label or other input.",
+      "plain": "Generate what you ask for.",
+      "related": [
+        "control"
+      ]
+    },
+    {
+      "term": "Wasserstein GAN",
+      "definition": "A variant that replaces the classification objective with an estimate of a distance between distributions computed by a constrained critic.",
+      "plain": "A smoother score for how far apart real and fake are.",
+      "related": [
+        "stability"
+      ]
+    },
+    {
+      "term": "Frechet inception distance",
+      "definition": "A score comparing feature statistics of real and generated images.",
+      "plain": "A summary of how alike the two collections look.",
+      "related": [
+        "evaluation"
+      ]
+    }
+  ],
+  "formulas": [
+    {
+      "name": "Minimax objective",
+      "latex": "\\min_G \\max_D \\; \\mathbb{E}_{x \\sim p_\\text{data}}[\\log D(x)] + \\mathbb{E}_{z \\sim p_z}[\\log(1 - D(G(z)))]",
+      "symbols": [
+        {
+          "symbol": "D(x)",
+          "meaning": "probability that x is real"
+        },
+        {
+          "symbol": "G(z)",
+          "meaning": "sample generated from noise z"
+        }
+      ],
+      "intuition": "The discriminator wants to be right; the generator wants it fooled."
+    },
+    {
+      "name": "Optimal discriminator",
+      "latex": "D^*(x) = \\frac{p_\\text{data}(x)}{p_\\text{data}(x) + p_g(x)}",
+      "symbols": [
+        {
+          "symbol": "p_g",
+          "meaning": "distribution of generated samples"
+        }
+      ],
+      "intuition": "When the generator matches the data, the best guess is one half everywhere."
+    },
+    {
+      "name": "Non-saturating generator loss",
+      "latex": "\\max_G \\; \\mathbb{E}_{z}[\\log D(G(z))]",
+      "symbols": [
+        {
+          "symbol": "D(G(z))",
+          "meaning": "probability the discriminator assigns to a generated sample being real"
+        }
+      ],
+      "intuition": "Same goal with stronger gradients when the discriminator is winning."
+    }
+  ],
+  "comparisons": [
+    {
+      "title": "GANs and variational autoencoders",
+      "dimensions": [
+        "Training",
+        "Likelihood",
+        "Typical weakness"
+      ],
+      "items": [
+        {
+          "name": "GAN",
+          "values": [
+            "Adversarial game",
+            "Not provided",
+            "Instability and mode collapse"
+          ]
+        },
+        {
+          "name": "VAE",
+          "values": [
+            "A single bound to maximize",
+            "Lower bound",
+            "Blurrier samples in images"
+          ]
+        }
+      ],
+      "verdict": "GANs favour sharp samples and fast generation; VAEs favour stable training and a usable latent encoding."
+    },
+    {
+      "title": "Generative model families",
+      "dimensions": [
+        "Sampling cost",
+        "Training stability"
+      ],
+      "items": [
+        {
+          "name": "GAN",
+          "values": [
+            "One forward pass",
+            "Delicate"
+          ]
+        },
+        {
+          "name": "VAE",
+          "values": [
+            "One forward pass",
+            "Stable"
+          ]
+        },
+        {
+          "name": "Diffusion",
+          "values": [
+            "Many steps in the basic form",
+            "Stable"
+          ]
+        }
+      ],
+      "verdict": "Choose by quality, diversity, speed and effort."
+    }
+  ],
+  "workedExamples": [
+    {
+      "title": "The best discriminator",
+      "problem": "At a point the data density is 0.3 and the generator density is 0.1. What does the optimal discriminator output?",
+      "solution": "$0.3/(0.3 + 0.1) = \\mathbf{0.75}$. If the generator density were also 0.3, the output would be **0.5**."
+    },
+    {
+      "title": "A weak generator signal",
+      "problem": "The discriminator rejects a fake with $D = 0.01$. Compare the size of the derivative with respect to $D$ of $\\log(1 - D)$ and of $\\log D$.",
+      "solution": "$|d/dD \\log(1 - D)| = 1/(1 - D) = \\mathbf{1.01}$; $|d/dD \\log D| = 1/D = \\mathbf{100}$. The non-saturating form gives a far stronger signal when the generator is losing."
+    }
+  ],
+  "pitfalls": [
+    {
+      "title": "Reading the loss as quality",
+      "explanation": "In the original game losses need not track sample quality.",
+      "interviewerSignal": "Knows how to evaluate."
+    },
+    {
+      "title": "Judging by a few attractive samples",
+      "explanation": "Collapse and memorization hide behind cherry-picking.",
+      "interviewerSignal": "Rigorous evaluation."
+    },
+    {
+      "title": "Letting the discriminator win completely",
+      "explanation": "The generator receives poor gradients.",
+      "interviewerSignal": "Balance of training."
+    },
+    {
+      "title": "Assuming synthetic data are private",
+      "explanation": "Models can reproduce training examples.",
+      "interviewerSignal": "Privacy awareness."
+    }
+  ],
+  "animations": [
+    {
+      "id": "gan-duel",
+      "title": "A forger and a detective",
+      "teaches": "The generator and discriminator improve in turn until generated samples resemble the data.",
+      "controls": [
+        "Button: train one round",
+        "Slider: discriminator steps per generator step",
+        "Toggle: show mode collapse"
+      ],
+      "frames": [
+        "Real data have two clusters.",
+        "Generated points start elsewhere.",
+        "The discriminator's boundary moves and the points follow.",
+        "A collapsed generator covers only one cluster."
+      ],
+      "takeaway": "Balance and diversity are both needed.",
+      "reducedMotion": "A table of the share of samples near each cluster by round."
+    }
+  ],
+  "furtherReading": [
+    {
+      "title": "Goodfellow et al.: Generative Adversarial Networks",
+      "url": "https://arxiv.org/abs/1406.2661",
+      "sourceId": "src.gan-paper"
+    },
+    {
+      "title": "Arjovsky et al.: Wasserstein GAN",
+      "url": "https://arxiv.org/abs/1701.07875",
+      "sourceId": "src.wgan-paper"
+    }
+  ],
+  "versionNotes": [],
+  "needsReview": [
+    {
+      "claim": "Optimal discriminator formula, non-saturating loss, evaluation metrics and privacy remarks",
+      "reason": "Standard results; only abstracts were read",
+      "raisedAt": "2026-11-30"
+    }
+  ],
+  "sources": [
+    "src.gan-paper",
+    "src.wgan-paper",
+    "src.d2l"
+  ],
+  "lastReviewedAt": "2026-11-30"
+}

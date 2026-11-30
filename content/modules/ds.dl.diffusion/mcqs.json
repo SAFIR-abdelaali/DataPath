@@ -1,0 +1,347 @@
+[
+  {
+    "id": "ds.dl.diffusion.q01",
+    "moduleId": "ds.dl.diffusion",
+    "type": "single",
+    "stem": "What happens in the **forward** process of a diffusion model?",
+    "options": [
+      {
+        "id": "a",
+        "text": "The network generates an image",
+        "isCorrect": false,
+        "explanation": "That is the reverse process."
+      },
+      {
+        "id": "b",
+        "text": "Labels are predicted",
+        "isCorrect": false,
+        "explanation": "Not part of it."
+      },
+      {
+        "id": "c",
+        "text": "Noise is added to data in many small steps",
+        "isCorrect": true,
+        "explanation": "The process is fixed, with nothing to learn."
+      },
+      {
+        "id": "d",
+        "text": "Weights are pruned",
+        "isCorrect": false,
+        "explanation": "Unrelated."
+      }
+    ],
+    "explanation": "Gradual noising.",
+    "difficulty": 1,
+    "tags": [
+      "forward"
+    ],
+    "estimatedSeconds": 40,
+    "sourceRefs": [
+      "src.ddpm-paper",
+      "src.cfg-paper",
+      "src.latent-diffusion-paper"
+    ]
+  },
+  {
+    "id": "ds.dl.diffusion.q02",
+    "moduleId": "ds.dl.diffusion",
+    "type": "single",
+    "stem": "In the widely used simplified objective, what does the network predict?",
+    "options": [
+      {
+        "id": "a",
+        "text": "The class of the image",
+        "isCorrect": false,
+        "explanation": "It is a regression on noise."
+      },
+      {
+        "id": "b",
+        "text": "The noise that was added to the clean input",
+        "isCorrect": true,
+        "explanation": "Squared error between true and predicted noise."
+      },
+      {
+        "id": "c",
+        "text": "The time step",
+        "isCorrect": false,
+        "explanation": "The step is an input."
+      },
+      {
+        "id": "d",
+        "text": "The probability that the image is fake",
+        "isCorrect": false,
+        "explanation": "That is a discriminator."
+      }
+    ],
+    "explanation": "Predict the noise.",
+    "difficulty": 2,
+    "tags": [
+      "objective"
+    ],
+    "estimatedSeconds": 60,
+    "sourceRefs": [
+      "src.ddpm-paper"
+    ]
+  },
+  {
+    "id": "ds.dl.diffusion.q03",
+    "moduleId": "ds.dl.diffusion",
+    "type": "single",
+    "stem": "If 36% of the signal variance remains at step t, what multiplies the clean input in the noisy sample?",
+    "options": [
+      {
+        "id": "a",
+        "text": "0.36",
+        "isCorrect": false,
+        "explanation": "That multiplies the variance, not the value."
+      },
+      {
+        "id": "b",
+        "text": "0.6",
+        "isCorrect": true,
+        "explanation": "The square root of 0.36."
+      },
+      {
+        "id": "c",
+        "text": "0.64",
+        "isCorrect": false,
+        "explanation": "That is the noise variance share."
+      },
+      {
+        "id": "d",
+        "text": "0.8",
+        "isCorrect": false,
+        "explanation": "That multiplies the noise."
+      }
+    ],
+    "explanation": "√ᾱ.",
+    "difficulty": 3,
+    "tags": [
+      "signal",
+      "calculation"
+    ],
+    "estimatedSeconds": 90,
+    "sourceRefs": [
+      "src.ddpm-paper",
+      "src.cfg-paper",
+      "src.latent-diffusion-paper"
+    ]
+  },
+  {
+    "id": "ds.dl.diffusion.q04",
+    "moduleId": "ds.dl.diffusion",
+    "type": "single",
+    "stem": "Why is basic diffusion generation **slow**?",
+    "options": [
+      {
+        "id": "a",
+        "text": "The network is applied at many successive steps",
+        "isCorrect": true,
+        "explanation": "Each step is a forward pass."
+      },
+      {
+        "id": "b",
+        "text": "It requires retraining for each sample",
+        "isCorrect": false,
+        "explanation": "No retraining is needed."
+      },
+      {
+        "id": "c",
+        "text": "It searches the training set",
+        "isCorrect": false,
+        "explanation": "It does not retrieve."
+      },
+      {
+        "id": "d",
+        "text": "It uses two adversarial networks",
+        "isCorrect": false,
+        "explanation": "It does not."
+      }
+    ],
+    "explanation": "Many passes per sample.",
+    "difficulty": 2,
+    "tags": [
+      "sampling"
+    ],
+    "estimatedSeconds": 60,
+    "sourceRefs": [
+      "src.ddpm-paper",
+      "src.cfg-paper",
+      "src.latent-diffusion-paper"
+    ]
+  },
+  {
+    "id": "ds.dl.diffusion.q05",
+    "moduleId": "ds.dl.diffusion",
+    "type": "single",
+    "stem": "What does a larger **guidance** weight typically do?",
+    "options": [
+      {
+        "id": "a",
+        "text": "Shortens training",
+        "isCorrect": false,
+        "explanation": "It is applied at sampling."
+      },
+      {
+        "id": "b",
+        "text": "Follows the condition more closely at the cost of diversity",
+        "isCorrect": true,
+        "explanation": "Too much causes artifacts."
+      },
+      {
+        "id": "c",
+        "text": "Increases diversity without limit",
+        "isCorrect": false,
+        "explanation": "It reduces it."
+      },
+      {
+        "id": "d",
+        "text": "Removes the condition",
+        "isCorrect": false,
+        "explanation": "It strengthens it."
+      }
+    ],
+    "explanation": "Fidelity against variety.",
+    "difficulty": 3,
+    "tags": [
+      "guidance"
+    ],
+    "estimatedSeconds": 75,
+    "sourceRefs": [
+      "src.cfg-paper"
+    ]
+  },
+  {
+    "id": "ds.dl.diffusion.q06",
+    "moduleId": "ds.dl.diffusion",
+    "type": "single",
+    "stem": "Why run diffusion in a **latent** space?",
+    "options": [
+      {
+        "id": "a",
+        "text": "It is much smaller than pixel space, which cuts computation",
+        "isCorrect": true,
+        "explanation": "An autoencoder handles detail."
+      },
+      {
+        "id": "b",
+        "text": "It removes the need for training data",
+        "isCorrect": false,
+        "explanation": "Both stages need data."
+      },
+      {
+        "id": "c",
+        "text": "It guarantees perfect detail",
+        "isCorrect": false,
+        "explanation": "Detail is limited by the autoencoder."
+      },
+      {
+        "id": "d",
+        "text": "It makes sampling a single step",
+        "isCorrect": false,
+        "explanation": "Steps remain."
+      }
+    ],
+    "explanation": "Cheaper computation.",
+    "difficulty": 3,
+    "tags": [
+      "latent"
+    ],
+    "estimatedSeconds": 75,
+    "sourceRefs": [
+      "src.latent-diffusion-paper"
+    ]
+  },
+  {
+    "id": "ds.dl.diffusion.q07",
+    "moduleId": "ds.dl.diffusion",
+    "type": "ordering",
+    "stem": "Order one training step of a diffusion model.",
+    "options": [
+      {
+        "id": "a",
+        "text": "Draw a clean example and a random time step",
+        "isCorrect": true,
+        "explanation": "Choose what to noise and how much."
+      },
+      {
+        "id": "b",
+        "text": "Add noise of the corresponding level",
+        "isCorrect": true,
+        "explanation": "The closed form does this in one shot."
+      },
+      {
+        "id": "c",
+        "text": "Update the weights from the squared error",
+        "isCorrect": true,
+        "explanation": "Gradient step."
+      },
+      {
+        "id": "d",
+        "text": "Ask the network to predict the noise",
+        "isCorrect": true,
+        "explanation": "Forward pass."
+      }
+    ],
+    "correctOrder": [
+      "a",
+      "b",
+      "d",
+      "c"
+    ],
+    "explanation": "Sample, noise, predict, update.",
+    "difficulty": 2,
+    "tags": [
+      "training"
+    ],
+    "estimatedSeconds": 75,
+    "sourceRefs": [
+      "src.ddpm-paper",
+      "src.cfg-paper",
+      "src.latent-diffusion-paper"
+    ]
+  },
+  {
+    "id": "ds.dl.diffusion.q08",
+    "moduleId": "ds.dl.diffusion",
+    "type": "single",
+    "stem": "Which statement best explains a practical advantage of diffusion over adversarial training?",
+    "options": [
+      {
+        "id": "a",
+        "text": "Diffusion samples faster than a single forward pass",
+        "isCorrect": false,
+        "explanation": "It is slower in basic form."
+      },
+      {
+        "id": "b",
+        "text": "Diffusion needs no neural network",
+        "isCorrect": false,
+        "explanation": "It uses one."
+      },
+      {
+        "id": "c",
+        "text": "Diffusion cannot be conditioned",
+        "isCorrect": false,
+        "explanation": "It can."
+      },
+      {
+        "id": "d",
+        "text": "The training target is a stable regression, so optimization is better behaved and covers varied data",
+        "isCorrect": true,
+        "explanation": "The cost moves to sampling."
+      }
+    ],
+    "explanation": "Stability and coverage.",
+    "difficulty": 4,
+    "tags": [
+      "comparison"
+    ],
+    "estimatedSeconds": 90,
+    "sourceRefs": [
+      "src.ddpm-paper",
+      "src.cfg-paper",
+      "src.latent-diffusion-paper"
+    ]
+  }
+]

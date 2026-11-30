@@ -1,0 +1,172 @@
+---
+moduleId: ds.dl.vision-tasks
+title: Detection, Segmentation and Vision Transformers
+readingMinutes: 26
+updatedAt: "2026-11-30"
+---
+
+## From one label to many answers
+
+"Is there a bicycle in this photograph?" is one question. "Where is every bicycle?" is another, and "which
+pixels belong to which bicycle?" a third. Each asks for a richer output, needs more detailed labels and uses a
+different measure of success. Choosing the task correctly is the first design decision in computer vision, and
+often the most consequential for budget.
+
+## The task ladder
+
+- **Classification** assigns one or more labels to the whole image.
+- **Detection** returns a bounding box, a class and a confidence score for each object.
+- **Semantic segmentation** labels every pixel with a class, merging neighbouring objects of the same kind.
+- **Instance segmentation** gives each object its own mask.
+- **Keypoint** tasks locate specific points such as joints.
+
+Labelling cost climbs steeply along this list: a class takes seconds, boxes take longer and pixel masks can take
+many minutes per image. Ask what the application must actually do. Counting items on a shelf may need boxes;
+checking whether a shelf is empty may need only classification.
+
+## Comparing boxes
+
+To judge a detection, we need to say how well a predicted box matches a true one. **Intersection over union**
+divides the area they share by the area they cover together:
+
+$$
+\mathrm{IoU}(A,B) = \frac{|A \cap B|}{|A \cup B|}
+$$
+
+It is one for identical boxes and zero for disjoint ones, and it does not depend on the size of the image. The
+union is the sum of the two areas minus the overlap. The first worked example computes a value of 0.23, which
+would usually count as a miss.
+
+<Animation id="bbox-iou" />
+
+## Scoring a detector
+
+A prediction counts as correct when its class is right and its overlap with an unmatched true box exceeds a
+**threshold**, such as 0.5. Further predictions of the same object count as false alarms. Sorting predictions by
+confidence and sweeping a cut-off traces precision against recall; the area under that curve is the **average
+precision**, and averaging over classes gives **mean average precision**. Some benchmarks also average over
+several overlap thresholds, which rewards tight boxes. A score at 0.5 can look strong while the same model
+performs much worse at 0.75, so always state which was used.
+
+Also examine performance by object size. Small objects are usually much harder.
+
+## Candidate boxes and duplicates
+
+Many detectors predict a great number of candidate boxes, either adjustments to predefined **anchor** boxes of
+various shapes or, in anchor-free designs, boxes predicted directly from locations. Several candidates tend to
+fire on the same object. **Non-maximum suppression** sorts them by score, keeps the best, removes others of the
+same class that overlap it more than a threshold and repeats. The second worked example walks through three
+boxes.
+
+The threshold is a trade-off. Too high and duplicates survive; too low and neighbouring real objects, such as
+people in a crowd, are deleted. Softer versions reduce scores instead of removing boxes, and some newer
+detectors are trained to produce one box per object directly.
+
+## Two stages or one
+
+**Faster R-CNN**, from Ren and colleagues, works in two stages. A **region proposal network** reads features
+shared with the rest of the model and suggests likely object regions at little extra cost; a second stage
+classifies each region and refines its box. With the backbone used in the paper it ran at about five frames a
+second on a graphics processor.
+
+**YOLO**, from Redmon and colleagues, treats detection as a single regression: one network looks at the image
+once and outputs boxes and class probabilities. The original version ran at 45 frames a second, and a smaller
+one faster still. The authors noted that it made more localization errors than leading methods of the time but
+fewer false detections on background.
+
+Both families have evolved greatly. The general lesson, that proposing and refining buys accuracy while a single
+pass buys speed, is a starting expectation, not a rule. Benchmark current candidates on your own images and
+hardware.
+
+## Segmentation
+
+Segmentation networks usually **downsample** to gather context and then **upsample** to recover resolution, with
+connections that carry fine detail from early layers to late ones. Semantic segmentation is scored by mean
+intersection over union across classes, which prevents a large background class from dominating, as pixel
+accuracy would. Instance segmentation can be built by adding a mask head to a detector. Boundaries are the hard
+part and the place where annotators disagree most.
+
+## Vision transformers
+
+Dosovitskiy and colleagues applied a transformer directly to images. The image is cut into square **patches**,
+each flattened and projected to a vector, position information is added and a standard transformer processes the
+sequence. With 16 by 16 patches a 224 by 224 image yields 196 tokens. Smaller patches preserve detail but make
+the sequence longer, and attention grows with its square, as the third worked example shows.
+
+The authors found that, when pretrained on large datasets and then transferred, these models achieved
+excellent results compared with strong convolutional networks while using substantially less training compute.
+The key condition is pretraining. A convolution assumes that nearby pixels belong together and that patterns
+repeat; a transformer must learn such regularities from data. On small datasets without pretraining,
+convolutional networks usually do better. Later designs add locality back, with attention inside windows and
+multiple resolutions, which suits dense tasks such as detection.
+
+<ModelCompare ids={["vit", "cnn", "resnet"]} />
+
+## Data and labels
+
+Most gains come from data. Write annotation guidelines that settle hard cases: partly hidden objects, groups,
+reflections and tiny items. Measure agreement between annotators, since the model cannot be more consistent than
+its labels. Collect the conditions found in production, including night, rain and unusual angles. Use
+augmentation that transforms boxes and masks together with the image. And split by scene, camera or session, so
+that near-identical frames never appear on both sides.
+
+## Deployment concerns
+
+Latency includes preprocessing and suppression, not only the network. Resolution drives both accuracy on small
+objects and cost. Confidence thresholds should be chosen per class from the costs of misses and false alarms.
+Monitor changes in cameras, lighting and scene content, and keep a way to review low-confidence frames, which
+are also the most useful ones to label next. For video, tracking across frames can smooth results and reduce
+the need to detect every frame.
+
+## A worked design
+
+A warehouse wants to count boxes on pallets from a fixed camera. Start by asking whether counting needs
+detection or whether a simpler regression of the count would do; boxes give interpretable errors, so choose
+detection. Fine-tune a pretrained one-stage detector, evaluate average precision and, more importantly, the
+share of pallets counted exactly. Inspect failures: stacked boxes that suppression merges, reflections, new box
+colours. Fix labels and add data for those cases before changing architecture.
+
+## Choosing the operating point
+
+Average precision summarizes every threshold, but a deployed system uses one. Choose a confidence cut-off from
+the costs of the two errors. In a safety application, a missed person may be far worse than a false alarm, so
+the threshold is set low and alarms are reviewed. In an automated checkout, a false detection charges a
+customer wrongly, so it is set high and uncertain items are handed to staff. Plot precision and recall per
+class on a validation set that matches production, pick thresholds there and confirm them on separate data.
+Revisit them after retraining, because score scales change between model versions.
+
+Report results the way the user experiences them. "Mean average precision rose from 0.61 to 0.64" means little
+to an operator; "the share of shelves counted exactly rose from 81% to 86%, and false empty-shelf alerts fell
+by a third" can be judged against the cost of the change.
+
+## Domain-specific pitfalls
+
+Medical, satellite and industrial images differ from everyday photographs. Objects may be tiny relative to a
+huge image, which calls for tiling the image into overlapping crops and merging predictions across tile edges.
+Images may have many channels or unusual bit depths, so pretrained weights expecting three colour channels need
+adapting. Positive cases can be extremely rare, which makes accuracy meaningless and demands careful sampling.
+And images from one patient, one flight or one production batch are strongly related, so they must stay on one
+side of the split. Many disappointing deployments trace back to an optimistic evaluation that ignored one of
+these facts.
+
+A short written note on these choices, including what was ruled out and why, helps the next person repeat the
+analysis.
+
+## What an interviewer is listening for
+
+*"YOLO or Faster R-CNN?"* One pass against propose-then-refine, with the speed and accuracy expectations and a
+plan to measure.
+
+*"Explain IoU and suppression."* Overlap divided by union for matching; greedy removal of overlapping
+duplicates.
+
+*"When do vision transformers beat CNNs?"* With large pretraining data; less so from scratch on small sets.
+
+## Summary
+
+- Pick the least detailed task that answers the question.
+- Intersection over union drives matching and suppression.
+- Report average precision with its overlap thresholds.
+- One-stage and two-stage designs trade speed and accuracy.
+- Vision transformers process patches and rely on pretraining.
+- Labels, splits and resolution matter as much as architecture.

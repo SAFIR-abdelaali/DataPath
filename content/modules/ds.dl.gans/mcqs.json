@@ -1,0 +1,336 @@
+[
+  {
+    "id": "ds.dl.gans.q01",
+    "moduleId": "ds.dl.gans",
+    "type": "single",
+    "stem": "In a GAN, what does the **discriminator** do?",
+    "options": [
+      {
+        "id": "a",
+        "text": "Creates samples from noise",
+        "isCorrect": false,
+        "explanation": "That is the generator."
+      },
+      {
+        "id": "b",
+        "text": "Compresses inputs into codes",
+        "isCorrect": false,
+        "explanation": "That is an encoder."
+      },
+      {
+        "id": "c",
+        "text": "Estimates whether a sample is real or generated",
+        "isCorrect": true,
+        "explanation": "It provides the signal the generator learns from."
+      },
+      {
+        "id": "d",
+        "text": "Labels images by category",
+        "isCorrect": false,
+        "explanation": "Its task is real against fake."
+      }
+    ],
+    "explanation": "Real or fake.",
+    "difficulty": 1,
+    "tags": [
+      "roles"
+    ],
+    "estimatedSeconds": 40,
+    "sourceRefs": [
+      "src.gan-paper",
+      "src.wgan-paper"
+    ]
+  },
+  {
+    "id": "ds.dl.gans.q02",
+    "moduleId": "ds.dl.gans",
+    "type": "single",
+    "stem": "At the ideal solution of the original game, what does the discriminator output?",
+    "options": [
+      {
+        "id": "a",
+        "text": "Zero for generated samples",
+        "isCorrect": false,
+        "explanation": "Then the generator has not matched the data."
+      },
+      {
+        "id": "b",
+        "text": "One for all samples",
+        "isCorrect": false,
+        "explanation": "That would mean all look real with certainty."
+      },
+      {
+        "id": "c",
+        "text": "One half everywhere",
+        "isCorrect": true,
+        "explanation": "Generated and real samples cannot be told apart."
+      },
+      {
+        "id": "d",
+        "text": "The class label",
+        "isCorrect": false,
+        "explanation": "No classes are involved."
+      }
+    ],
+    "explanation": "D = 1/2.",
+    "difficulty": 2,
+    "tags": [
+      "optimum"
+    ],
+    "estimatedSeconds": 60,
+    "sourceRefs": [
+      "src.gan-paper"
+    ]
+  },
+  {
+    "id": "ds.dl.gans.q03",
+    "moduleId": "ds.dl.gans",
+    "type": "single",
+    "stem": "What is **mode collapse**?",
+    "options": [
+      {
+        "id": "a",
+        "text": "The generator producing only a narrow range of outputs",
+        "isCorrect": true,
+        "explanation": "It fools the discriminator without covering the data."
+      },
+      {
+        "id": "b",
+        "text": "The discriminator forgetting the real data",
+        "isCorrect": false,
+        "explanation": "It concerns generator diversity."
+      },
+      {
+        "id": "c",
+        "text": "The model running out of memory",
+        "isCorrect": false,
+        "explanation": "Unrelated."
+      },
+      {
+        "id": "d",
+        "text": "The loss becoming exactly zero",
+        "isCorrect": false,
+        "explanation": "Not the definition."
+      }
+    ],
+    "explanation": "Lost diversity.",
+    "difficulty": 2,
+    "tags": [
+      "mode-collapse"
+    ],
+    "estimatedSeconds": 60,
+    "sourceRefs": [
+      "src.gan-paper",
+      "src.wgan-paper"
+    ]
+  },
+  {
+    "id": "ds.dl.gans.q04",
+    "moduleId": "ds.dl.gans",
+    "type": "multi",
+    "stem": "Why are GANs hard to train?",
+    "options": [
+      {
+        "id": "a",
+        "text": "Losses are hard to read as a measure of sample quality",
+        "isCorrect": true,
+        "explanation": "Monitoring is difficult."
+      },
+      {
+        "id": "b",
+        "text": "Two networks chase moving objectives",
+        "isCorrect": true,
+        "explanation": "There is no single fixed loss being minimized."
+      },
+      {
+        "id": "c",
+        "text": "They cannot use backpropagation",
+        "isCorrect": false,
+        "explanation": "Both are trained with it."
+      },
+      {
+        "id": "d",
+        "text": "A much stronger discriminator can give the generator weak gradients",
+        "isCorrect": true,
+        "explanation": "Balance matters."
+      }
+    ],
+    "explanation": "A game, not a descent.",
+    "difficulty": 3,
+    "tags": [
+      "instability"
+    ],
+    "estimatedSeconds": 90,
+    "sourceRefs": [
+      "src.gan-paper",
+      "src.wgan-paper"
+    ]
+  },
+  {
+    "id": "ds.dl.gans.q05",
+    "moduleId": "ds.dl.gans",
+    "type": "single",
+    "stem": "The data density at a point is 0.2 and the generator density is 0.6. What does the optimal discriminator output?",
+    "options": [
+      {
+        "id": "a",
+        "text": "0.5",
+        "isCorrect": false,
+        "explanation": "Only when the densities are equal."
+      },
+      {
+        "id": "b",
+        "text": "0.25",
+        "isCorrect": true,
+        "explanation": "0.2 / (0.2 + 0.6)."
+      },
+      {
+        "id": "c",
+        "text": "0.75",
+        "isCorrect": false,
+        "explanation": "That uses the generator density on top."
+      },
+      {
+        "id": "d",
+        "text": "0.33",
+        "isCorrect": false,
+        "explanation": "This divides the two densities."
+      }
+    ],
+    "explanation": "p_data / (p_data + p_g).",
+    "difficulty": 3,
+    "tags": [
+      "calculation"
+    ],
+    "estimatedSeconds": 90,
+    "sourceRefs": [
+      "src.gan-paper",
+      "src.wgan-paper"
+    ]
+  },
+  {
+    "id": "ds.dl.gans.q06",
+    "moduleId": "ds.dl.gans",
+    "type": "single",
+    "stem": "What did the authors of the **Wasserstein GAN** claim to improve?",
+    "options": [
+      {
+        "id": "a",
+        "text": "Image resolution by design",
+        "isCorrect": false,
+        "explanation": "Their claims concern the objective."
+      },
+      {
+        "id": "b",
+        "text": "Training stability, with a loss that is more informative for debugging",
+        "isCorrect": true,
+        "explanation": "They also reported relief from mode collapse."
+      },
+      {
+        "id": "c",
+        "text": "The speed of inference only",
+        "isCorrect": false,
+        "explanation": "The change concerns training."
+      },
+      {
+        "id": "d",
+        "text": "The need for a generator",
+        "isCorrect": false,
+        "explanation": "It keeps one."
+      }
+    ],
+    "explanation": "A better behaved objective.",
+    "difficulty": 3,
+    "tags": [
+      "wgan"
+    ],
+    "estimatedSeconds": 75,
+    "sourceRefs": [
+      "src.wgan-paper"
+    ]
+  },
+  {
+    "id": "ds.dl.gans.q07",
+    "moduleId": "ds.dl.gans",
+    "type": "single",
+    "stem": "Compared with a variational autoencoder, a typical GAN",
+    "options": [
+      {
+        "id": "a",
+        "text": "often yields sharper images but is harder to train and gives no likelihood",
+        "isCorrect": true,
+        "explanation": "These are the usual trade-offs."
+      },
+      {
+        "id": "b",
+        "text": "is always more diverse",
+        "isCorrect": false,
+        "explanation": "Collapse can reduce diversity."
+      },
+      {
+        "id": "c",
+        "text": "gives an exact likelihood",
+        "isCorrect": false,
+        "explanation": "It gives none."
+      },
+      {
+        "id": "d",
+        "text": "needs no random input",
+        "isCorrect": false,
+        "explanation": "It samples from noise."
+      }
+    ],
+    "explanation": "Sharpness against stability.",
+    "difficulty": 3,
+    "tags": [
+      "comparison"
+    ],
+    "estimatedSeconds": 75,
+    "sourceRefs": [
+      "src.gan-paper",
+      "src.wgan-paper"
+    ]
+  },
+  {
+    "id": "ds.dl.gans.q08",
+    "moduleId": "ds.dl.gans",
+    "type": "single",
+    "stem": "A generator shows beautiful samples. What check is **most** important before claiming success?",
+    "options": [
+      {
+        "id": "a",
+        "text": "Report the final generator loss alone",
+        "isCorrect": false,
+        "explanation": "It need not reflect quality."
+      },
+      {
+        "id": "b",
+        "text": "Increase the learning rate",
+        "isCorrect": false,
+        "explanation": "That is not an evaluation."
+      },
+      {
+        "id": "c",
+        "text": "Show five more hand-picked samples",
+        "isCorrect": false,
+        "explanation": "Selection bias remains."
+      },
+      {
+        "id": "d",
+        "text": "Measure quality and diversity on many samples and look for near copies of training data",
+        "isCorrect": true,
+        "explanation": "Selected examples can hide collapse and memorization."
+      }
+    ],
+    "explanation": "Evaluate broadly.",
+    "difficulty": 4,
+    "tags": [
+      "evaluation"
+    ],
+    "estimatedSeconds": 90,
+    "sourceRefs": [
+      "src.gan-paper",
+      "src.wgan-paper"
+    ]
+  }
+]

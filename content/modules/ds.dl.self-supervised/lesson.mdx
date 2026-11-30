@@ -1,0 +1,166 @@
+---
+moduleId: ds.dl.self-supervised
+title: Self-Supervised and Contrastive Learning
+readingMinutes: 26
+updatedAt: "2026-11-30"
+---
+
+## The labelling bottleneck
+
+The world is full of raw data: text, photographs, recordings, logs. Labels are scarce, slow and expensive.
+Supervised learning can only use the small labelled part. **Self-supervised learning** asks a different
+question: can the data supply their own targets? Hide a word and predict it. Show two crops of one photograph
+and ask the model to recognize that they belong together. No annotator is needed, so the whole mountain of raw
+data becomes training material.
+
+## Pretext and purpose
+
+The task used for training is often called a **pretext task**. Nobody needs a system that fills in blanks for its
+own sake. The point is that solving it well requires understanding structure, and that understanding transfers to
+tasks we do care about. The usual pipeline has two phases: pretrain on large unlabeled data, then adapt to a
+specific task with a small labelled set. The quality of a pretext task is measured by the second phase, never by
+the pretext loss alone.
+
+## Masked prediction
+
+The most successful recipe for language is to predict hidden or upcoming text. **BERT** hides a fraction of
+tokens and recovers them from both sides. Decoder-only models predict the next token from those before it. Both
+turn ordinary text into endless supervised examples.
+
+For images, He and colleagues proposed **masked autoencoders**: hide a large share of patches, around three
+quarters, and reconstruct the missing pixels. The encoder processes only the visible patches and a light decoder
+fills in the rest, which speeds training by a factor of three or more. High masking matters because neighbouring
+pixels are so redundant that hiding a few would make the task trivial. The authors report that a large model
+pretrained this way on ImageNet alone reached the best accuracy among methods using only that data.
+
+## Contrastive learning
+
+A second family learns by comparison. Take two **views** of the same item, a **positive pair**, and require their
+representations to be similar. Treat other items as **negatives** and push them apart. With representations $z$,
+cosine similarity and a temperature $\tau$, the loss for a positive pair $(i, j)$ is
+
+$$
+\ell_{i,j} = -\log \frac{\exp(\mathrm{sim}(z_i, z_j)/\tau)}{\sum_{k \ne i} \exp(\mathrm{sim}(z_i, z_k)/\tau)}
+$$
+
+It is a classification problem: among all candidates, pick the true partner. The first worked example computes a
+small loss when the positive stands out. The second shows that a higher temperature spreads the probability and
+weakens the preference.
+
+<Animation id="contrastive-pull-push" />
+
+## SimCLR
+
+Chen and colleagues showed that a plain version of this idea could be very effective. Their findings are worth
+remembering because they generalize:
+
+- the **combination of augmentations** used to create views is critical;
+- a small **nonlinear projection** between the representation and the loss improves what is learned;
+- **larger batches** and longer training help, partly because they supply more negatives.
+
+A linear classifier on their frozen features matched a supervised network of a standard size on ImageNet, and
+fine-tuning with only one percent of the labels performed strongly.
+
+## Augmentation is the specification
+
+In contrastive learning, saying that two views are the same is saying which differences do not matter. If views
+differ in colour, the model learns to ignore colour. That is excellent for recognizing object shape and disastrous
+for judging ripeness. If crops are very small, the model may learn that parts and wholes are the same thing. The
+choice of positive pairs defines the notion of similarity, so choose it with the downstream task in mind. For
+other data, plausible pairs come from structure: consecutive windows of a signal, a title and its body, two
+sessions of one user. Each carries assumptions worth stating.
+
+## Avoiding collapse
+
+A lazy solution exists: map every input to the same vector, and positive pairs agree perfectly. This is
+**representation collapse**. Negatives prevent it by requiring different items to differ. Other methods avoid
+negatives and prevent collapse through design choices such as a slowly updated copy of the network, stopped
+gradients or penalties that keep dimensions varied. When training your own representations, monitor the spread of
+the embeddings: a variance that shrinks toward zero is the alarm.
+
+## Images and text together
+
+**CLIP**, from Radford and colleagues, applied contrastive learning across two kinds of data. An image encoder and
+a text encoder were trained on 400 million pairs of pictures and captions collected from the internet, so that
+matching pairs score higher than mismatched ones within a batch. Because text and images share a space, the model
+can classify without task-specific training: embed a short description of each class, embed the image and choose
+the closest. The authors report matching the accuracy of a standard supervised network on ImageNet in this
+**zero-shot** fashion, without using its labelled training images.
+
+The same alignment powers image search by text and conditions image generators. Its limits follow from its data:
+captions are noisy, some concepts are rare, fine-grained distinctions and counting are weak and social biases
+present in web text carry over.
+
+## Evaluating representations
+
+Three tests are common. A **linear probe** trains only a linear layer on frozen features and shows what they make
+easy. **Fine-tuning** measures how good a starting point they provide. **Nearest-neighbour** checks require no
+training at all. The ranking of methods can differ between these, so report the one that matches your use. Compare
+against supervised pretraining and against no pretraining, at several label budgets: the advantage of
+self-supervision is usually largest when labels are few.
+
+## Negatives that are not negative
+
+Two different photographs in a batch may show the same thing. The contrastive loss pushes them apart anyway. With
+many classes this is rare enough to tolerate; with a few broad ones, or near-duplicate items, it harms the
+representation. Remedies include removing duplicates, using known groupings to avoid obvious false negatives and
+choosing methods that need no negatives. Sampling matters in general: very easy negatives teach little, while very
+hard ones are often mistaken.
+
+## Doing it yourself
+
+Training from scratch needs much data and compute. Often the better route is to take a published self-supervised
+model and fine-tune it. Pretrain your own when your data differ strongly from public sources, you have plenty of
+unlabeled examples and you can measure the benefit. Keep evaluation items out of pretraining, since information
+can leak even without labels. Remember that unlabeled does not mean unrestricted: consent, privacy and licences
+apply to raw data too.
+
+## A worked story: search for a parts catalogue
+
+A distributor has two million photographs of spare parts with titles, and almost no category labels. A buyer
+should be able to upload a photo and find the matching part. The team considers three options.
+
+The first uses an image model pretrained on everyday photographs, with no further training. It is quick to try
+and does moderately well, but confuses parts that differ in thread or length. The second fine-tunes an
+image-and-text model contrastively on the catalogue's own photo and title pairs, so that the representation
+learns the distinctions that the titles mention. The third trains a masked reconstruction model on all
+photographs, then fine-tunes it on a few thousand labelled matches.
+
+They build an evaluation set of real buyer photographs, taken on phones in poor light, each linked to the
+correct part, and keep it out of every training stage. Recall among the top ten results decides. Two issues
+surface. Many catalogue entries are near duplicates, which creates false negatives in contrastive training, so
+they group duplicates before sampling batches. And buyer photographs look unlike studio shots, so augmentation
+adds clutter, blur and lighting changes while keeping scale cues that distinguish sizes. With these changes the
+contrastive route wins. The team stores one vector per part, searches it with an approximate nearest-neighbour
+index and rebuilds that index whenever the model changes.
+
+## What to monitor
+
+For a representation used in production, track the share of queries with a low top similarity, which signals
+inputs unlike the training data. Sample failed searches for labelling. Compare new model versions on a fixed
+evaluation set before switching, since an update can improve the average while breaking a product family. And
+keep the previous vectors until the new index is verified.
+
+These checks apply to any representation, however it was trained, because the people who use search or
+recommendations experience the retrieved results and never the training loss that produced the vectors. A
+small, carefully labelled evaluation set is worth far more than another week of pretraining without one.
+
+## What an interviewer is listening for
+
+*"You have much unlabeled data and few labels."* Pretrain or reuse a self-supervised model, then fine-tune or probe
+on the labels, comparing with a supervised baseline.
+
+*"Explain a contrastive loss."* A softmax over candidates that should pick the positive, with temperature
+controlling sharpness.
+
+*"How does CLIP do zero-shot classification?"* It compares the image embedding with embeddings of class
+descriptions.
+
+## Summary
+
+- Self-supervision creates targets from raw data.
+- Masked prediction hides parts and reconstructs them.
+- Contrastive learning pulls positive pairs together and pushes others apart.
+- Augmentations and pairing define what similarity means.
+- Collapse must be prevented.
+- Judge representations by downstream performance.

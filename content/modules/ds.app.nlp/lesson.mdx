@@ -1,0 +1,176 @@
+---
+moduleId: ds.app.nlp
+title: "NLP: From Bag-of-Words to Transformers"
+readingMinutes: 28
+updatedAt: "2026-11-30"
+---
+
+## Text as data
+
+Support messages, reviews, contracts, search queries and medical notes hold much of what organizations know. A
+model needs numbers, so every text method begins by turning words into vectors. The history of the field is largely
+a history of better ways to do that. Older methods remain useful, and a good practitioner can say when.
+
+## Tasks
+
+Common tasks include **classification** of a whole document, **sequence labelling** such as finding names and
+dates, **matching** and retrieval, **summarization**, **translation** and **generation**. Each has its own output,
+data needs and measure. Name the task precisely before choosing a method.
+
+## Tokenization and cleaning
+
+Text is split into **tokens**: words, parts of words or characters. Choices matter. Lower-casing merges "Apple" the
+company with "apple" the fruit. Removing punctuation may destroy product codes. Removing common "stop words" can
+delete "not" and reverse a meaning. Stemming and lemmatization reduce word forms to a common base, which helps
+small bag-of-words models and is unnecessary for modern transformers, which expect text prepared exactly as in
+their pretraining.
+
+Always read a sample of real text first. Boilerplate signatures, quoted earlier messages, automatic templates and
+mixed languages often explain surprising results.
+
+## Bag-of-words
+
+The simplest representation counts how often each vocabulary word occurs in a document. Order is lost: "the dog
+bit the man" and "the man bit the dog" look identical. Adding **n-grams**, such as pairs of words or short
+character sequences, keeps some local order and handles misspellings, at the cost of many more features. The
+vectors are very long and almost entirely zero, which sparse data structures and linear models handle efficiently.
+
+## TF-IDF
+
+Common words dominate raw counts while saying little. **TF-IDF** multiplies each term's frequency in a document by
+a measure of its rarity across documents. The smoothed form used by scikit-learn is
+
+$$
+\mathrm{idf}(t) = \ln\frac{1+n}{1+\mathrm{df}(t)} + 1
+$$
+
+and each document vector is then scaled to unit length. The first two worked examples compute weights and a
+normalized vector: a rare word that appears twice outweighs a ubiquitous one that appears three times.
+
+<Animation id="tfidf-weights" />
+
+Fit the vocabulary and the weights on **training data only**, then apply them to new documents. Building them from
+all data leaks information.
+
+## Linear models on sparse features
+
+A regularized logistic regression or linear support vector machine on TF-IDF features is a formidable baseline for
+classification. It trains in seconds, runs anywhere, needs modest data and lets you inspect which words drive each
+decision. Naive Bayes is faster still. Many production systems need nothing more.
+
+## Topic models
+
+When there are no labels and a large collection to explore, **topic models** such as latent Dirichlet allocation
+describe each document as a mixture of themes, each theme being a distribution over words. They help to survey a
+corpus and track themes over time. The number of topics must be chosen, results vary between runs and short texts
+are difficult. Topics are summaries that a person must read and name; do not treat them as facts or as a
+substitute for a classifier trained on the categories you care about.
+
+## Word embeddings
+
+**Static embeddings** such as word2vec give each word a dense vector learned from context, so that related words are
+close. Averaging the vectors of a document yields a compact representation that generalizes across synonyms, at the
+cost of order and of different meanings of one spelling.
+
+## Transformers
+
+**Contextual** models compute a vector for each token that depends on its sentence. Pretrained encoders such as BERT
+can be fine-tuned for classification and tagging with a few thousand labels and usually lead on tasks where meaning
+depends on order, negation or phrasing. Sentence encoders produce vectors suited to similarity search. Large
+language models can perform many tasks from instructions, with no training, which is excellent for prototypes and
+for low volumes, and needs care about cost, consistency, privacy and checking outputs.
+
+<ModelCompare ids={["tf-idf", "naive-bayes", "lda-topic-model", "llm"]} />
+
+## Choosing an approach
+
+Ask these in order. How many labelled examples exist? How subtle is the distinction? What latency and cost are
+allowed? Must decisions be explained? Which languages appear? Then start at the bottom: a rule or keyword list if
+the categories are nearly literal, a TF-IDF linear model next, a fine-tuned transformer if errors show that
+context matters, and a large model where the task is open-ended or labels are absent. Keep the cheaper model as a
+fallback and a comparison.
+
+## Evaluation
+
+Accuracy misleads when classes are unbalanced. Report **precision**, **recall** and **F1** per class, and a macro
+average that gives rare classes equal weight; the third worked example computes one F1. For tagging, score whole
+entities rather than single tokens. For generated text, automatic overlap scores are weak proxies, so add human
+review with a clear rubric. Split by author, customer or time so that near copies do not straddle the sets.
+
+## Error analysis
+
+Read the mistakes. Group them: ambiguous labels, sarcasm, negation, unknown terms, a language the model never saw,
+text cut off by a length limit. Each group suggests a different fix, and several are fixed by data or guidelines
+and not by a bigger model. If two annotators disagree often, the ceiling is low and the categories need rewriting.
+
+## Production concerns
+
+Language drifts: new products, slang and events appear. Monitor the share of unfamiliar tokens, the distribution of
+predicted classes and a labelled sample over time. Protect personal data, decide how long text is stored and check
+performance across dialects and groups, since models often work worse for those less represented in training. Keep
+preprocessing in one place so that training and serving cannot diverge.
+
+## A worked case
+
+For 2,000 labelled support messages in eight categories, a TF-IDF model with word and character n-grams reaches a
+good macro score in minutes and shows that two categories share most of their words. A fine-tuned encoder improves
+those two noticeably. The team deploys the linear model for the clear categories and sends uncertain cases to the
+larger one, then to a person when both are unsure, labelling those cases for the next round.
+
+## Matching and search
+
+Many language problems are about similarity: find the answer to a question already asked, match a résumé to a job
+or retrieve the right passage. Keyword scoring, a refinement of the ideas behind TF-IDF, remains strong when exact
+terms matter, such as names, codes and rare technical words. Embedding search finds paraphrases that share no words.
+Combining the two, then re-ranking the best candidates with a model that reads the query and document together,
+usually beats either alone. Evaluate with recall at a fixed number of results on real queries with known correct
+answers.
+
+## Extracting information
+
+To pull dates, amounts or names from documents, start with patterns where the format is fixed: they are exact,
+cheap and explainable. Use a trained tagger when wording varies, and a large model with a strict output format when
+layouts and phrasing are highly diverse. In every case validate the output, for example that a date parses and a
+total equals the sum of its lines, and route failures to review. Measure precision and recall of whole fields,
+because a nearly right amount is wrong.
+
+## Labelling well
+
+For supervised text tasks the labels usually limit quality more than the model. Write guidelines with examples of
+the hard cases, have two people label an overlapping sample, measure agreement and revise definitions until it is
+acceptable. **Active selection**, labelling the messages the current model is least sure about together with a
+random sample, often reaches a target with far fewer labels than labelling at random, provided the random sample
+is kept for unbiased evaluation. Revisit labels as the product changes, since categories that made sense a year ago
+may now overlap.
+
+## Multilingual text
+
+If users write in several languages, check each separately. A multilingual pretrained model can transfer from a
+language with many labels to one with few, usually with some loss. Machine translation into one language is an
+alternative that adds cost and its own errors. Mixed-language messages and transliteration need to appear in the
+evaluation set, or their failures will be found by users first.
+
+## Cost and privacy trade-offs
+
+A model run on your own machines keeps text inside your systems and costs the same whether it handles ten messages
+or ten thousand within capacity. A hosted service charges per request, improves without your effort and may change
+behaviour between versions. Decide which risk you prefer, and test each new version against your fixed evaluation
+set.
+
+## What an interviewer is listening for
+
+*"Explain TF-IDF."* Frequency in the document times rarity across documents, normalized.
+
+*"Classical or transformer?"* Depends on data, subtlety and constraints; compare against a baseline.
+
+*"Classify tickets with 2,000 labels."* Baseline, fine-tuned pretrained model, per-class metrics, sound splits and a
+route for uncertain cases.
+
+## Summary
+
+- Tokenization and cleaning choices change meaning.
+- TF-IDF with linear models is a strong baseline.
+- Topic models explore unlabeled collections.
+- Embeddings and transformers capture similarity and context.
+- Evaluate per class, split carefully and read errors.
+- Watch for drift, privacy and uneven performance.

@@ -1,0 +1,349 @@
+[
+  {
+    "id": "ds.dl.efficiency.q01",
+    "moduleId": "ds.dl.efficiency",
+    "type": "single",
+    "stem": "What does **quantization** change?",
+    "options": [
+      {
+        "id": "a",
+        "text": "The number of training examples",
+        "isCorrect": false,
+        "explanation": "Data are unchanged."
+      },
+      {
+        "id": "b",
+        "text": "The loss function only",
+        "isCorrect": false,
+        "explanation": "It concerns number formats."
+      },
+      {
+        "id": "c",
+        "text": "The vocabulary",
+        "isCorrect": false,
+        "explanation": "Not affected."
+      },
+      {
+        "id": "d",
+        "text": "The number of bits used to represent values",
+        "isCorrect": true,
+        "explanation": "Fewer bits save memory and can speed computation."
+      }
+    ],
+    "explanation": "Lower precision.",
+    "difficulty": 1,
+    "tags": [
+      "quantization"
+    ],
+    "estimatedSeconds": 40,
+    "sourceRefs": [
+      "src.distillation-paper",
+      "src.quantization-paper",
+      "src.moe-paper"
+    ]
+  },
+  {
+    "id": "ds.dl.efficiency.q02",
+    "moduleId": "ds.dl.efficiency",
+    "type": "single",
+    "stem": "How much memory do 2 billion parameters need at 16 bits?",
+    "options": [
+      {
+        "id": "a",
+        "text": "4 GB",
+        "isCorrect": true,
+        "explanation": "Two bytes each."
+      },
+      {
+        "id": "b",
+        "text": "2 GB",
+        "isCorrect": false,
+        "explanation": "That is 8 bits."
+      },
+      {
+        "id": "c",
+        "text": "8 GB",
+        "isCorrect": false,
+        "explanation": "That is 32 bits."
+      },
+      {
+        "id": "d",
+        "text": "32 GB",
+        "isCorrect": false,
+        "explanation": "Far too high."
+      }
+    ],
+    "explanation": "Parameters × bytes.",
+    "difficulty": 2,
+    "tags": [
+      "memory",
+      "calculation"
+    ],
+    "estimatedSeconds": 60,
+    "sourceRefs": [
+      "src.distillation-paper",
+      "src.quantization-paper",
+      "src.moe-paper"
+    ]
+  },
+  {
+    "id": "ds.dl.efficiency.q03",
+    "moduleId": "ds.dl.efficiency",
+    "type": "single",
+    "stem": "In distillation, what does the student learn from?",
+    "options": [
+      {
+        "id": "a",
+        "text": "Pruned weights of the teacher alone",
+        "isCorrect": false,
+        "explanation": "The student is a separate model."
+      },
+      {
+        "id": "b",
+        "text": "Random labels",
+        "isCorrect": false,
+        "explanation": "That would teach nothing useful."
+      },
+      {
+        "id": "c",
+        "text": "The teacher's training code",
+        "isCorrect": false,
+        "explanation": "Only outputs or internal signals are used."
+      },
+      {
+        "id": "d",
+        "text": "The teacher's output probabilities, often softened, possibly along with true labels",
+        "isCorrect": true,
+        "explanation": "They convey relations between classes."
+      }
+    ],
+    "explanation": "Imitate the teacher.",
+    "difficulty": 2,
+    "tags": [
+      "distillation"
+    ],
+    "estimatedSeconds": 60,
+    "sourceRefs": [
+      "src.distillation-paper"
+    ]
+  },
+  {
+    "id": "ds.dl.efficiency.q04",
+    "moduleId": "ds.dl.efficiency",
+    "type": "single",
+    "stem": "Why raise the **temperature** when producing distillation targets?",
+    "options": [
+      {
+        "id": "a",
+        "text": "To increase the model size",
+        "isCorrect": false,
+        "explanation": "Size is unaffected."
+      },
+      {
+        "id": "b",
+        "text": "To make targets one-hot",
+        "isCorrect": false,
+        "explanation": "Raising it does the opposite."
+      },
+      {
+        "id": "c",
+        "text": "To speed up inference",
+        "isCorrect": false,
+        "explanation": "It is a training device."
+      },
+      {
+        "id": "d",
+        "text": "To spread probability so that the relative ranking of other classes is visible",
+        "isCorrect": true,
+        "explanation": "This carries extra information."
+      }
+    ],
+    "explanation": "Softer targets.",
+    "difficulty": 3,
+    "tags": [
+      "temperature"
+    ],
+    "estimatedSeconds": 75,
+    "sourceRefs": [
+      "src.distillation-paper",
+      "src.quantization-paper",
+      "src.moe-paper"
+    ]
+  },
+  {
+    "id": "ds.dl.efficiency.q05",
+    "moduleId": "ds.dl.efficiency",
+    "type": "single",
+    "stem": "In a **mixture of experts**, what keeps computation low despite many parameters?",
+    "options": [
+      {
+        "id": "a",
+        "text": "All experts run on every input",
+        "isCorrect": false,
+        "explanation": "That would cost the full amount."
+      },
+      {
+        "id": "b",
+        "text": "A gate activates only a few experts for each input",
+        "isCorrect": true,
+        "explanation": "Most experts are idle for any one input."
+      },
+      {
+        "id": "c",
+        "text": "Experts share no inputs",
+        "isCorrect": false,
+        "explanation": "Each receives routed inputs."
+      },
+      {
+        "id": "d",
+        "text": "Parameters are deleted after training",
+        "isCorrect": false,
+        "explanation": "They remain."
+      }
+    ],
+    "explanation": "Sparse routing.",
+    "difficulty": 3,
+    "tags": [
+      "moe"
+    ],
+    "estimatedSeconds": 75,
+    "sourceRefs": [
+      "src.moe-paper"
+    ]
+  },
+  {
+    "id": "ds.dl.efficiency.q06",
+    "moduleId": "ds.dl.efficiency",
+    "type": "single",
+    "stem": "Why may removing individual weights not speed up a model on ordinary hardware?",
+    "options": [
+      {
+        "id": "a",
+        "text": "Pruning increases parameter count",
+        "isCorrect": false,
+        "explanation": "It reduces nonzero weights."
+      },
+      {
+        "id": "b",
+        "text": "The remaining irregular pattern may still be computed as dense operations",
+        "isCorrect": true,
+        "explanation": "Structured removal changes shapes directly."
+      },
+      {
+        "id": "c",
+        "text": "Hardware refuses sparse models",
+        "isCorrect": false,
+        "explanation": "It simply may not benefit."
+      },
+      {
+        "id": "d",
+        "text": "Zero weights cannot be stored",
+        "isCorrect": false,
+        "explanation": "They can."
+      }
+    ],
+    "explanation": "Structure matters for speed.",
+    "difficulty": 3,
+    "tags": [
+      "pruning"
+    ],
+    "estimatedSeconds": 90,
+    "sourceRefs": [
+      "src.distillation-paper",
+      "src.quantization-paper",
+      "src.moe-paper"
+    ]
+  },
+  {
+    "id": "ds.dl.efficiency.q07",
+    "moduleId": "ds.dl.efficiency",
+    "type": "multi",
+    "stem": "What should be measured after compressing a model?",
+    "options": [
+      {
+        "id": "a",
+        "text": "Memory use",
+        "isCorrect": true,
+        "explanation": "It is often the constraint."
+      },
+      {
+        "id": "b",
+        "text": "Latency and throughput on the target hardware",
+        "isCorrect": true,
+        "explanation": "Estimates can mislead."
+      },
+      {
+        "id": "c",
+        "text": "Accuracy on important segments and rare cases",
+        "isCorrect": true,
+        "explanation": "Losses can concentrate there."
+      },
+      {
+        "id": "d",
+        "text": "Only the training loss of the original model",
+        "isCorrect": false,
+        "explanation": "It says nothing about the compressed one."
+      }
+    ],
+    "explanation": "Measure what matters.",
+    "difficulty": 3,
+    "tags": [
+      "evaluation"
+    ],
+    "estimatedSeconds": 90,
+    "sourceRefs": [
+      "src.distillation-paper",
+      "src.quantization-paper",
+      "src.moe-paper"
+    ]
+  },
+  {
+    "id": "ds.dl.efficiency.q08",
+    "moduleId": "ds.dl.efficiency",
+    "type": "ordering",
+    "stem": "Order a sensible approach to making a model much cheaper to serve.",
+    "options": [
+      {
+        "id": "a",
+        "text": "Apply serving changes such as batching and caching",
+        "isCorrect": true,
+        "explanation": "Cheapest and lossless."
+      },
+      {
+        "id": "b",
+        "text": "Distill or restructure the model if still short",
+        "isCorrect": true,
+        "explanation": "Largest effort last."
+      },
+      {
+        "id": "c",
+        "text": "Define the latency, cost and quality targets and measure the current system",
+        "isCorrect": true,
+        "explanation": "Know the gap."
+      },
+      {
+        "id": "d",
+        "text": "Try lower precision and check quality",
+        "isCorrect": true,
+        "explanation": "Small effort, large saving."
+      }
+    ],
+    "correctOrder": [
+      "c",
+      "a",
+      "d",
+      "b"
+    ],
+    "explanation": "Cheapest first.",
+    "difficulty": 4,
+    "tags": [
+      "procedure"
+    ],
+    "estimatedSeconds": 90,
+    "sourceRefs": [
+      "src.distillation-paper",
+      "src.quantization-paper",
+      "src.moe-paper"
+    ]
+  }
+]

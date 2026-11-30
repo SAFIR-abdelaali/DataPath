@@ -1,0 +1,189 @@
+---
+moduleId: ds.dl.reinforcement-learning
+title: Reinforcement Learning
+readingMinutes: 30
+updatedAt: "2026-11-30"
+---
+
+## Learning from consequences
+
+Supervised learning is told the right answer for each example. Many problems offer no such teacher. A robot
+trying to walk, a program playing a game or a system deciding which step to offer a learner only discovers how
+good its choices were afterwards, sometimes much later. **Reinforcement learning** studies how to choose actions
+well from this kind of feedback.
+
+## The loop
+
+An **agent** observes a **state**, chooses an **action**, receives a **reward** and finds itself in a new state.
+This repeats. The aim is to collect as much reward as possible over time, not merely at the next step. A move in
+chess that loses a piece may be the first step of a win.
+
+The standard model is a **Markov decision process**: states, actions, probabilities of moving between states and
+rewards. Its defining assumption is that the next state depends only on the current state and action, not on the
+earlier history. When the observation omits something important, the assumption fails, and the state must be
+enlarged, for example by including recent observations.
+
+## Return and discounting
+
+The quantity to maximize is the **return**, the sum of future rewards, usually discounted:
+
+$$
+G_t = \sum_{k=0}^{\infty} \gamma^k r_{t+k+1}
+$$
+
+A **discount** $\gamma$ below one gives nearer rewards more weight and keeps infinite sums finite. Close to zero,
+the agent is short-sighted; close to one, it plans far ahead but learning becomes harder and noisier. The second
+worked example shows a delayed reward of ten worth about eight today.
+
+## Policies and values
+
+A **policy** says what to do in each state, possibly at random. The **value** of a state is the expected return
+from there when following the policy; the **action value** $Q(s,a)$ is the expected return from taking action $a$
+in state $s$ and continuing with the policy. If we knew the best action values, acting optimally would be easy:
+choose the action with the highest value.
+
+They satisfy a consistency condition, the **Bellman equation**: the value of a choice equals its immediate reward
+plus the discounted value of the best choice that follows.
+
+$$
+Q^*(s,a) = \mathbb{E}\big[r + \gamma \max_{a'} Q^*(s',a')\big]
+$$
+
+## When the model is known
+
+If transitions and rewards are known and the states are few, the equation can be solved by **dynamic
+programming**, repeatedly updating values until they stop changing. Real problems rarely supply the model, and
+their state spaces are huge, so the agent must learn from experience.
+
+## Q-learning
+
+**Q-learning** nudges the estimate toward what was just observed:
+
+$$
+Q(s,a) \leftarrow Q(s,a) + \alpha\big(r + \gamma \max_{a'}Q(s',a') - Q(s,a)\big)
+$$
+
+The bracketed term is the surprise: how the observed reward plus the estimated future differs from the old
+estimate. The first worked example performs one update. Notice that the target uses the **best** next action,
+even if the agent actually explores something else, so Q-learning is **off-policy**: it can learn about the
+greedy policy from data gathered by another.
+
+<Animation id="gridworld-q" />
+
+In a grid with a goal, only the cell beside the goal learns anything on the first visit. On later visits its
+neighbours learn from it, and value creeps backward through the grid. Delayed rewards need many experiences to
+propagate.
+
+## Exploration
+
+An agent that always takes the action it currently rates best may never try the better one. **Epsilon-greedy**
+choice acts randomly a small share of the time. Other methods favour actions with uncertain estimates. The
+multi-armed bandit, studied earlier, is the special case with a single state, where exploration is the whole
+problem.
+
+## Function approximation and deep Q-networks
+
+A table of values is impossible when states are images or long vectors. A network can approximate $Q$ instead.
+Mnih and colleagues trained a convolutional network with a variant of Q-learning directly from game screens,
+using one architecture across seven Atari games, outperforming earlier methods on most and a human expert on
+some. Combining bootstrapped targets, off-policy data and approximation can be unstable. Remedies include storing
+past transitions and replaying them in random batches, and computing targets with a slowly updated copy of the
+network.
+
+## Policy gradients
+
+Instead of learning values and choosing greedily, we can parameterize the policy and adjust it to raise expected
+return:
+
+$$
+\nabla_\theta J = \mathbb{E}\big[\nabla_\theta \log \pi_\theta(a\mid s)\,(G - b(s))\big]
+$$
+
+Actions followed by better than expected returns become more likely. This handles **continuous** actions
+naturally and optimizes the quantity we care about, but the estimates are noisy. Subtracting a **baseline**,
+typically an estimate of the state's value, reduces the noise without biasing the direction.
+
+## Actor-critic and stable updates
+
+An **actor-critic** method learns the policy (actor) and a value estimate (critic) together. A large step can
+ruin a policy, after which it gathers poor data and may not recover. **Proximal policy optimization**, from
+Schulman and colleagues, limits how far each update can move the policy by optimizing a modified objective,
+allowing several passes over each batch of experience. It is simple and widely used, including in the tuning of
+language models from preferences.
+
+## Why it is hard
+
+Reinforcement learning is often **data hungry**: millions of interactions for tasks a person learns quickly.
+Feedback is delayed, so deciding which action deserved the credit is difficult. The data depend on the current
+policy, so the training distribution shifts as it learns. Results can vary greatly between random seeds, and
+small implementation choices matter. Report several runs.
+
+## Rewards are specifications
+
+The agent optimizes exactly the reward written down. If the reward is a proxy, such as clicks or time spent, a
+capable learner will find ways to raise it that nobody intended. Define rewards with care, add penalties and
+constraints for unacceptable behaviour, watch other metrics and keep the ability to stop or override the system.
+
+## Real systems
+
+In a product, exploration affects people and mistakes cost money. Learning in a **simulator** is safer but the
+policy may exploit differences between the simulator and reality. **Offline** learning from logs avoids new risk
+but can only evaluate actions that the old policy actually tried; estimates for rarely taken actions are
+unreliable. Start with simple policies, test with limited traffic and compare against a strong non-learning
+rule.
+
+## Is it needed?
+
+Ask whether actions change the future states you will face. If not, a **bandit** or a supervised model with a
+decision rule is simpler and easier to trust. If the effect on the future is weak, a model that predicts the
+immediate outcome plus a few business rules often performs as well. Reserve full reinforcement learning for
+problems with genuine long-term consequences, plentiful safe interaction and a reward you can defend.
+
+## A worked framing
+
+An education product chooses which exercise to show next. The state might summarize recent performance, the
+action is an exercise and the reward is later mastery, not immediate success, since easy exercises would otherwise
+win. Because mastery is measured rarely and learners differ, a sensible path is to begin with a skill model and
+a rule, introduce a bandit among a few good options with a short-term proxy validated against mastery, and move
+to a sequential formulation only if evidence shows that order effects matter.
+
+## Following a small example
+
+Picture a corridor of four cells with a goal at the right end that pays 10, and a learner starting with all
+values at zero, a step size of one half and a discount of 0.9. On its first walk to the goal, only the final
+move gets a signal: its value becomes 5, half of the reward. Earlier moves see a next state whose values were
+still zero, so they remain zero. On the second walk, the move before the last now sees a best next value of 5,
+so its estimate rises to 2.25, half of 0.9 times 5, while the final move improves to 7.5. Each further walk
+pushes information one cell further back and sharpens what was already learned. With enough visits the values
+settle at 10 for the last move, 9 for the one before and 8.1 before that.
+
+The example shows three things at once. Learning is gradual because the step size averages new experience with
+old. Information travels backward one step per visit unless methods that look several steps ahead are used. And
+a learner that never reaches the goal learns nothing, which is why exploration and informative rewards matter so
+much in large problems.
+
+## Evaluating a policy before using it
+
+Training reward is a flattering measure. Evaluate with exploration turned off, across many starting conditions,
+several random seeds and, where possible, situations not seen in training. For policies learned from logs,
+**off-policy evaluation** reweights past outcomes according to how likely the new policy was to take the same
+actions; the estimate becomes very noisy when the two policies differ much. Treat such numbers as a screen,
+then confirm with a carefully limited online test that includes guardrails and an automatic stop.
+
+## What an interviewer is listening for
+
+*"Bandits or full reinforcement learning?"* Ask whether actions change future states.
+
+*"Value-based or policy-based?"* Values with greedy choice for small discrete actions; policy gradients for
+continuous or stochastic control; actor-critic combines them.
+
+*"What can go wrong?"* Reward hacking, costly exploration, instability, poor offline estimates.
+
+## Summary
+
+- An agent learns from states, actions and delayed rewards.
+- Values satisfy a recursive consistency condition.
+- Q-learning updates toward reward plus best next value.
+- Policy gradients adjust behaviour directly; critics reduce noise.
+- Exploration, stability and data cost are central difficulties.
+- Write rewards carefully and prefer simpler framings when they fit.
