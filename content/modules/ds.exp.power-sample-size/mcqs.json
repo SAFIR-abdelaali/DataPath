@@ -1,0 +1,348 @@
+[
+  {
+    "id": "ds.exp.power-sample-size.q01",
+    "moduleId": "ds.exp.power-sample-size",
+    "type": "single",
+    "stem": "What is the **power** of a test?",
+    "options": [
+      {
+        "id": "a",
+        "text": "The probability of a false positive",
+        "isCorrect": false,
+        "explanation": "That is the significance level."
+      },
+      {
+        "id": "b",
+        "text": "The size of the effect observed",
+        "isCorrect": false,
+        "explanation": "Power concerns detection probability, not magnitude."
+      },
+      {
+        "id": "c",
+        "text": "The probability of rejecting the null when a specified real effect exists",
+        "isCorrect": true,
+        "explanation": "It is one minus the false negative rate for that effect."
+      },
+      {
+        "id": "d",
+        "text": "The probability that the null hypothesis is true",
+        "isCorrect": false,
+        "explanation": "Power is a property of the procedure, not of the hypothesis."
+      }
+    ],
+    "explanation": "Power = 1 − β.",
+    "difficulty": 1,
+    "tags": [
+      "power",
+      "definitions"
+    ],
+    "estimatedSeconds": 30,
+    "sourceRefs": [
+      "src.openintro-stats",
+      "src.nist-handbook"
+    ]
+  },
+  {
+    "id": "ds.exp.power-sample-size.q02",
+    "moduleId": "ds.exp.power-sample-size",
+    "type": "single",
+    "stem": "A test needs 10,000 users per group for a given effect. To detect an effect **half** as large with the same settings, you need about:",
+    "options": [
+      {
+        "id": "a",
+        "text": "40,000 per group",
+        "isCorrect": true,
+        "explanation": "Required sample grows with the inverse square of the effect."
+      },
+      {
+        "id": "b",
+        "text": "5,000 per group",
+        "isCorrect": false,
+        "explanation": "Smaller effects need more data, not less."
+      },
+      {
+        "id": "c",
+        "text": "100,000,000 per group",
+        "isCorrect": false,
+        "explanation": "Squaring the sample size itself is not the rule."
+      },
+      {
+        "id": "d",
+        "text": "20,000 per group",
+        "isCorrect": false,
+        "explanation": "The relationship is quadratic, not linear."
+      }
+    ],
+    "explanation": "n ∝ 1/δ².",
+    "difficulty": 2,
+    "tags": [
+      "mde",
+      "square-law"
+    ],
+    "estimatedSeconds": 45,
+    "sourceRefs": [
+      "src.openintro-stats",
+      "src.nist-handbook"
+    ]
+  },
+  {
+    "id": "ds.exp.power-sample-size.q03",
+    "moduleId": "ds.exp.power-sample-size",
+    "type": "single",
+    "stem": "Using n ≈ 16σ²/δ² with σ = 10 and a minimum effect δ = 2, about how many units per group are needed?",
+    "options": [
+      {
+        "id": "a",
+        "text": "400",
+        "isCorrect": true,
+        "explanation": "16 × 100 / 4."
+      },
+      {
+        "id": "b",
+        "text": "1,600",
+        "isCorrect": false,
+        "explanation": "This divides by 1 instead of by δ²."
+      },
+      {
+        "id": "c",
+        "text": "80",
+        "isCorrect": false,
+        "explanation": "This divides by δ rather than δ²."
+      },
+      {
+        "id": "d",
+        "text": "40",
+        "isCorrect": false,
+        "explanation": "This forgets to square the standard deviation."
+      }
+    ],
+    "explanation": "16 × 10² / 2² = 400.",
+    "difficulty": 2,
+    "tags": [
+      "calculation",
+      "rule-of-thumb"
+    ],
+    "estimatedSeconds": 75,
+    "sourceRefs": [
+      "src.openintro-stats",
+      "src.nist-handbook"
+    ]
+  },
+  {
+    "id": "ds.exp.power-sample-size.q04",
+    "moduleId": "ds.exp.power-sample-size",
+    "type": "single",
+    "stem": "A test with 20% power for the effect of interest finds no significant difference. What is the right reading?",
+    "options": [
+      {
+        "id": "a",
+        "text": "The study could easily have missed a real effect of that size, so absence of significance says little",
+        "isCorrect": true,
+        "explanation": "Report the interval to show what remains possible."
+      },
+      {
+        "id": "b",
+        "text": "The change has no effect",
+        "isCorrect": false,
+        "explanation": "With low power, a null result is expected even when an effect exists."
+      },
+      {
+        "id": "c",
+        "text": "The significance level should be raised until it is significant",
+        "isCorrect": false,
+        "explanation": "Changing the threshold after the fact is not legitimate."
+      },
+      {
+        "id": "d",
+        "text": "The change has a negative effect",
+        "isCorrect": false,
+        "explanation": "Non-significance is not evidence of harm."
+      }
+    ],
+    "explanation": "Low power makes nulls uninformative.",
+    "difficulty": 3,
+    "tags": [
+      "underpowered"
+    ],
+    "estimatedSeconds": 90,
+    "sourceRefs": [
+      "src.openintro-stats",
+      "src.nist-handbook"
+    ]
+  },
+  {
+    "id": "ds.exp.power-sample-size.q05",
+    "moduleId": "ds.exp.power-sample-size",
+    "type": "multi",
+    "stem": "Which changes **reduce** the required sample size, holding the rest fixed? Select all that apply.",
+    "options": [
+      {
+        "id": "a",
+        "text": "Raising power from 80% to 95%",
+        "isCorrect": false,
+        "explanation": "Higher power requires more data."
+      },
+      {
+        "id": "b",
+        "text": "Moving from a 90/10 split to 50/50",
+        "isCorrect": true,
+        "explanation": "Equal groups are the most efficient allocation for a fixed total."
+      },
+      {
+        "id": "c",
+        "text": "Accepting a larger minimum detectable effect",
+        "isCorrect": true,
+        "explanation": "Larger effects are easier to see."
+      },
+      {
+        "id": "d",
+        "text": "Lowering the variance of the metric with pre-experiment data",
+        "isCorrect": true,
+        "explanation": "Less noise means more precision per unit."
+      },
+      {
+        "id": "e",
+        "text": "Lowering the significance level from 0.05 to 0.01",
+        "isCorrect": false,
+        "explanation": "A stricter level requires more data."
+      }
+    ],
+    "explanation": "Variance, effect and allocation are the main levers.",
+    "difficulty": 3,
+    "tags": [
+      "design-levers"
+    ],
+    "estimatedSeconds": 90,
+    "sourceRefs": [
+      "src.openintro-stats",
+      "src.nist-handbook"
+    ]
+  },
+  {
+    "id": "ds.exp.power-sample-size.q06",
+    "moduleId": "ds.exp.power-sample-size",
+    "type": "single",
+    "stem": "A design needs 70,000 users in total. About 5,000 **new** users arrive daily, and behaviour differs across weekdays. What duration is sensible?",
+    "options": [
+      {
+        "id": "a",
+        "text": "Two full weeks",
+        "isCorrect": true,
+        "explanation": "Fourteen days reach the count and cover two weekly cycles."
+      },
+      {
+        "id": "b",
+        "text": "Stop as soon as 70,000 sessions occur",
+        "isCorrect": false,
+        "explanation": "Sessions overcount unique users."
+      },
+      {
+        "id": "c",
+        "text": "Exactly 14 days only if all users visit daily",
+        "isCorrect": false,
+        "explanation": "The count uses new unique users, which already accounts for returns."
+      },
+      {
+        "id": "d",
+        "text": "Ten days, ignoring weekly patterns",
+        "isCorrect": false,
+        "explanation": "Fewer days miss part of a cycle and may not reach the sample."
+      }
+    ],
+    "explanation": "Plan in whole cycles.",
+    "difficulty": 3,
+    "tags": [
+      "duration"
+    ],
+    "estimatedSeconds": 90,
+    "sourceRefs": [
+      "src.openintro-stats",
+      "src.nist-handbook"
+    ]
+  },
+  {
+    "id": "ds.exp.power-sample-size.q07",
+    "moduleId": "ds.exp.power-sample-size",
+    "type": "single",
+    "stem": "Many small tests, each with low power, are run, and only significant results are reported. What is true of the reported effects?",
+    "options": [
+      {
+        "id": "a",
+        "text": "They are unbiased because each test is valid",
+        "isCorrect": false,
+        "explanation": "Selecting on significance biases the reported magnitudes."
+      },
+      {
+        "id": "b",
+        "text": "Their signs are always correct",
+        "isCorrect": false,
+        "explanation": "With very low power even the sign can be wrong."
+      },
+      {
+        "id": "c",
+        "text": "They tend to overstate the real effects",
+        "isCorrect": true,
+        "explanation": "Only estimates lucky enough to be large cross the threshold."
+      },
+      {
+        "id": "d",
+        "text": "They understate the real effects",
+        "isCorrect": false,
+        "explanation": "Selection favors large estimates, not small ones."
+      }
+    ],
+    "explanation": "Significance filtering exaggerates effects.",
+    "difficulty": 4,
+    "tags": [
+      "winners-curse"
+    ],
+    "estimatedSeconds": 90,
+    "sourceRefs": [
+      "src.openintro-stats",
+      "src.nist-handbook"
+    ]
+  },
+  {
+    "id": "ds.exp.power-sample-size.q08",
+    "moduleId": "ds.exp.power-sample-size",
+    "type": "single",
+    "stem": "A page with little traffic would need three years to detect the effect the team hopes for. What is the best advice?",
+    "options": [
+      {
+        "id": "a",
+        "text": "Run it for two weeks and report whatever appears",
+        "isCorrect": false,
+        "explanation": "The result would be noise presented as evidence."
+      },
+      {
+        "id": "b",
+        "text": "Set α to 0.5 so it finishes quickly",
+        "isCorrect": false,
+        "explanation": "Half of all null changes would then be declared effects."
+      },
+      {
+        "id": "c",
+        "text": "Redefine the minimum effect to whatever two weeks can detect and call it the business threshold",
+        "isCorrect": false,
+        "explanation": "The threshold must come from what matters, not from convenience."
+      },
+      {
+        "id": "d",
+        "text": "Do not run the test as designed; find a larger change, a more sensitive metric or more traffic, or decide without an experiment and monitor afterwards",
+        "isCorrect": true,
+        "explanation": "A test that cannot answer the question wastes time and invites misreading."
+      }
+    ],
+    "explanation": "Check feasibility before launching.",
+    "difficulty": 5,
+    "tags": [
+      "judgment",
+      "feasibility"
+    ],
+    "estimatedSeconds": 150,
+    "sourceRefs": [
+      "src.openintro-stats",
+      "src.kohavi-trustworthy"
+    ]
+  }
+]

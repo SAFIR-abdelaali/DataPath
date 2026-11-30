@@ -1,0 +1,254 @@
+{
+  "moduleId": "ds.exp.analysis-pitfalls",
+  "status": "drafted",
+  "definitions": [
+    {
+      "term": "Sample ratio mismatch (SRM)",
+      "definition": "A difference between the observed and intended shares of units in each variant that is too large to be chance, indicating a flaw in assignment, logging or analysis.",
+      "plain": "The groups are not the size you asked for.",
+      "related": [
+        "data quality",
+        "chi-square test"
+      ]
+    },
+    {
+      "term": "Peeking",
+      "definition": "Repeatedly checking a fixed-horizon test and stopping when it is significant, which raises the false positive rate above the nominal level.",
+      "plain": "Stopping as soon as the numbers look good.",
+      "related": [
+        "optional stopping",
+        "sequential testing"
+      ]
+    },
+    {
+      "term": "Novelty effect",
+      "definition": "A temporary change in behaviour caused by the newness of a change, which fades as users adapt.",
+      "plain": "People poke at new things.",
+      "related": [
+        "primacy effect"
+      ]
+    },
+    {
+      "term": "Primacy effect",
+      "definition": "A temporary reluctance or performance loss when familiar users face a change, which fades with experience.",
+      "plain": "Old habits make the new design look worse at first.",
+      "related": [
+        "learning effect"
+      ]
+    },
+    {
+      "term": "Unit-of-analysis mismatch",
+      "definition": "Computing uncertainty as if observations finer than the randomization unit were independent.",
+      "plain": "Counting one person's many actions as many people.",
+      "related": [
+        "clustering",
+        "delta method"
+      ]
+    },
+    {
+      "term": "Survivorship in experiments",
+      "definition": "Restricting analysis to units that remain or act after assignment, which can differ between variants.",
+      "plain": "Looking only at who stuck around.",
+      "related": [
+        "selection bias"
+      ]
+    }
+  ],
+  "formulas": [
+    {
+      "name": "Chi-square test for the sample ratio",
+      "latex": "\\chi^2 = \\sum_{v} \\frac{(O_v - E_v)^2}{E_v}",
+      "symbols": [
+        {
+          "symbol": "O_v",
+          "meaning": "observed units in variant v"
+        },
+        {
+          "symbol": "E_v",
+          "meaning": "expected units from the configured split"
+        }
+      ],
+      "intuition": "With one degree of freedom for two variants; platforms use strict thresholds such as 0.001 or 0.0005."
+    },
+    {
+      "name": "Inflation from independent repeated looks (upper intuition)",
+      "latex": "P(\\text{false positive at least once}) > \\alpha \\quad \\text{when stopping at the first } p < \\alpha \\text{ over several looks}",
+      "symbols": [
+        {
+          "symbol": "\\alpha",
+          "meaning": "nominal level of each look"
+        }
+      ],
+      "intuition": "Each look is another chance; for five equally spaced looks at 5% the overall rate is about 14%."
+    }
+  ],
+  "comparisons": [
+    {
+      "title": "Common pitfalls and how to catch them",
+      "dimensions": [
+        "Symptom",
+        "Cause",
+        "Check",
+        "Remedy"
+      ],
+      "items": [
+        {
+          "name": "Sample ratio mismatch",
+          "values": [
+            "Group sizes off the plan",
+            "Assignment, logging or filtering differences",
+            "Chi-square test on counts, segmented",
+            "Fix the cause and rerun"
+          ]
+        },
+        {
+          "name": "Peeking",
+          "values": [
+            "Wins that fade on replication",
+            "Optional stopping",
+            "Review how the stop was decided",
+            "Fixed horizon or sequential method"
+          ]
+        },
+        {
+          "name": "Novelty or primacy",
+          "values": [
+            "Effect changes over days",
+            "Learning and curiosity",
+            "Plot effect by days since first exposure",
+            "Run longer; analyze new users"
+          ]
+        },
+        {
+          "name": "Unit mismatch",
+          "values": [
+            "Suspiciously small p-values",
+            "Correlated rows treated as independent",
+            "Compare with per-unit analysis or A/A tests",
+            "Aggregate, delta method or cluster bootstrap"
+          ]
+        },
+        {
+          "name": "Simpson's paradox over time",
+          "values": [
+            "Pooled result disagrees with daily results",
+            "Split changed during the test",
+            "Look at periods with constant allocation",
+            "Analyze by period and re-weight"
+          ]
+        }
+      ],
+      "verdict": "Read health checks before effects, and treat any surprising result as a possible instrumentation problem first."
+    }
+  ],
+  "workedExamples": [
+    {
+      "title": "Is 52/48 a problem?",
+      "problem": "A 50/50 test records 5,200 users in control and 4,800 in treatment. Test for a sample ratio mismatch.",
+      "solution": "Expected 5,000 each. $\\chi^2 = 2 \\times 200^2/5000 = \\mathbf{16}$ on one degree of freedom, $p \\approx 6 \\times 10^{-5}$. This is far below common thresholds, so the results cannot be trusted until the cause is found. A split of 5,050 against 4,950 would give $\\chi^2 = 1$ ($p \\approx 0.32$), consistent with chance."
+    },
+    {
+      "title": "What peeking costs",
+      "problem": "A team plans one analysis at the end of two weeks but looks five times at equal intervals, stopping at the first p below 0.05, when there is no real effect. What happens to the false positive rate?",
+      "solution": "It rises from 5% to about **14%**. The five test statistics are correlated, so it is less than the $1 - 0.95^5 = 23\\%$ that five independent looks would give, but nearly three times the planned rate. More frequent looks raise it further, toward certainty if looking never stops. A sequential design instead uses stricter boundaries at each look so the overall rate stays 5%."
+    }
+  ],
+  "pitfalls": [
+    {
+      "title": "Reweighting away an SRM",
+      "explanation": "Equalizing counts does not restore the users who went missing, who are usually not random. Find and fix the cause.",
+      "interviewerSignal": "Treats SRM as a validity failure."
+    },
+    {
+      "title": "Slicing until something is significant",
+      "explanation": "Subgroup hunting after the fact produces false findings. Pre-specify segments or treat discoveries as hypotheses.",
+      "interviewerSignal": "Discipline under pressure."
+    },
+    {
+      "title": "Declaring victory from the first days",
+      "explanation": "Early effects include novelty, weekday mix and small samples.",
+      "interviewerSignal": "Patience and planning."
+    },
+    {
+      "title": "Ignoring a mismatch because the effect looks good",
+      "explanation": "A broken split biases the effect too, in an unknown direction.",
+      "interviewerSignal": "Integrity."
+    }
+  ],
+  "animations": [
+    {
+      "id": "peeking-false-positive",
+      "title": "Look often, find something",
+      "teaches": "Checking repeatedly and stopping at the first significant result raises the false positive rate well above the nominal level.",
+      "controls": [
+        "Slider: number of looks",
+        "Slider: nominal level",
+        "Button: simulate more experiments",
+        "Toggle: use a stricter boundary"
+      ],
+      "frames": [
+        "A test statistic wanders as data accumulate when nothing is going on.",
+        "Dots mark the looks; crossing the line counts as a false win.",
+        "Many experiments tally how often some look crossed.",
+        "A stricter boundary at each look brings the rate back near the nominal level."
+      ],
+      "takeaway": "More looks mean more chances to be fooled unless the boundary is adjusted.",
+      "reducedMotion": "False positive rates for one, five and twenty looks with and without adjustment."
+    },
+    {
+      "id": "srm-detector",
+      "title": "Counting heads in each group",
+      "teaches": "A running chi-square test on group sizes reveals assignment or logging faults.",
+      "controls": [
+        "Slider: share of treatment users lost after a day",
+        "Slider: daily users",
+        "Button: restart"
+      ],
+      "frames": [
+        "Daily counts for two variants accumulate.",
+        "With no loss the p-value wanders within chance.",
+        "With a small loss it falls steadily below the threshold.",
+        "The day the alarm trips is reported."
+      ],
+      "takeaway": "Even a small systematic loss becomes unmistakable with enough users.",
+      "reducedMotion": "A table of day of detection for several loss rates."
+    }
+  ],
+  "furtherReading": [
+    {
+      "title": "Microsoft Research: diagnosing sample ratio mismatch",
+      "url": "https://www.microsoft.com/en-us/research/articles/diagnosing-sample-ratio-mismatch-in-a-b-testing/",
+      "sourceId": "src.ms-srm-article"
+    },
+    {
+      "title": "Fabijan et al. (2019): a taxonomy of sample ratio mismatch",
+      "url": "https://exp-platform.com/Documents/2019_KDDFabijanGupchupFuptaOmhoverVermeerDmitriev.pdf",
+      "sourceId": "src.srm-paper"
+    },
+    {
+      "title": "Spotify Confidence: sample ratio mismatch",
+      "url": "https://confidence.spotify.com/glossary/sample-ratio-mismatch",
+      "sourceId": "src.spotify-srm"
+    },
+    {
+      "title": "Johari et al.: Always Valid Inference",
+      "url": "https://arxiv.org/abs/1512.04922",
+      "sourceId": "src.always-valid-paper"
+    }
+  ],
+  "versionNotes": [],
+  "needsReview": [
+    {
+      "claim": "Novelty and primacy effects and the five-look inflation figure",
+      "reason": "The figure was reproduced by simulation in this repository; no opened page states it",
+      "raisedAt": "2026-11-30"
+    }
+  ],
+  "sources": [
+    "src.ms-srm-article",
+    "src.spotify-srm",
+    "src.srm-paper",
+    "src.always-valid-paper"
+  ],
+  "lastReviewedAt": "2026-11-30"
+}

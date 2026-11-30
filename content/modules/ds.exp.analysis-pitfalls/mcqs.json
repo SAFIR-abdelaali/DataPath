@@ -1,0 +1,347 @@
+[
+  {
+    "id": "ds.exp.analysis-pitfalls.q01",
+    "moduleId": "ds.exp.analysis-pitfalls",
+    "type": "single",
+    "stem": "What is a **sample ratio mismatch**?",
+    "options": [
+      {
+        "id": "a",
+        "text": "The sample is too small to detect the effect",
+        "isCorrect": false,
+        "explanation": "That is low power."
+      },
+      {
+        "id": "b",
+        "text": "Observed group sizes differ from the configured split by more than chance would explain",
+        "isCorrect": true,
+        "explanation": "It signals a fault in assignment, logging or analysis."
+      },
+      {
+        "id": "c",
+        "text": "The metric's variance differs between groups",
+        "isCorrect": false,
+        "explanation": "Unequal variance is a different matter."
+      },
+      {
+        "id": "d",
+        "text": "The two groups have different average outcomes",
+        "isCorrect": false,
+        "explanation": "That is the effect being measured."
+      }
+    ],
+    "explanation": "SRM is about counts, and it questions validity.",
+    "difficulty": 1,
+    "tags": [
+      "srm",
+      "definitions"
+    ],
+    "estimatedSeconds": 30,
+    "sourceRefs": [
+      "src.ms-srm-article",
+      "src.spotify-srm"
+    ]
+  },
+  {
+    "id": "ds.exp.analysis-pitfalls.q02",
+    "moduleId": "ds.exp.analysis-pitfalls",
+    "type": "single",
+    "stem": "A 50/50 test shows 10,300 and 9,700 users. What is the chi-square statistic for the sample ratio?",
+    "options": [
+      {
+        "id": "a",
+        "text": "18",
+        "isCorrect": true,
+        "explanation": "Each cell deviates by 300 from 10,000, giving 2 × 90,000 / 10,000."
+      },
+      {
+        "id": "b",
+        "text": "0.06",
+        "isCorrect": false,
+        "explanation": "This is the proportional gap, not the statistic."
+      },
+      {
+        "id": "c",
+        "text": "9",
+        "isCorrect": false,
+        "explanation": "This counts only one of the two cells."
+      },
+      {
+        "id": "d",
+        "text": "600",
+        "isCorrect": false,
+        "explanation": "This is the raw difference in counts."
+      }
+    ],
+    "explanation": "χ² = Σ (O − E)² / E.",
+    "difficulty": 2,
+    "tags": [
+      "srm",
+      "calculation"
+    ],
+    "estimatedSeconds": 60,
+    "sourceRefs": [
+      "src.ms-srm-article",
+      "src.spotify-srm"
+    ]
+  },
+  {
+    "id": "ds.exp.analysis-pitfalls.q03",
+    "moduleId": "ds.exp.analysis-pitfalls",
+    "type": "single",
+    "stem": "Why does checking a fixed-horizon test daily and stopping at the first p < 0.05 cause trouble?",
+    "options": [
+      {
+        "id": "a",
+        "text": "The p-value formula changes on weekends",
+        "isCorrect": false,
+        "explanation": "The formula is the same; the decision rule is the problem."
+      },
+      {
+        "id": "b",
+        "text": "Looking at data changes users' behaviour",
+        "isCorrect": false,
+        "explanation": "Analysts viewing dashboards do not affect users."
+      },
+      {
+        "id": "c",
+        "text": "Daily data are never normally distributed",
+        "isCorrect": false,
+        "explanation": "Normality is not what breaks."
+      },
+      {
+        "id": "d",
+        "text": "Each look is another chance to cross the threshold by luck, so false positives exceed 5%",
+        "isCorrect": true,
+        "explanation": "The error guarantee holds only for the planned single analysis."
+      }
+    ],
+    "explanation": "Optional stopping inflates errors.",
+    "difficulty": 2,
+    "tags": [
+      "peeking"
+    ],
+    "estimatedSeconds": 45,
+    "sourceRefs": [
+      "src.always-valid-paper",
+      "src.spotify-srm"
+    ]
+  },
+  {
+    "id": "ds.exp.analysis-pitfalls.q04",
+    "moduleId": "ds.exp.analysis-pitfalls",
+    "type": "single",
+    "stem": "A test shows a strong gain, but the sample ratio check fails with p = 0.00001. What should happen?",
+    "options": [
+      {
+        "id": "a",
+        "text": "Delete random users from the larger group until sizes match",
+        "isCorrect": false,
+        "explanation": "This does not restore the non-random users who are missing."
+      },
+      {
+        "id": "b",
+        "text": "Raise the SRM threshold until the check passes",
+        "isCorrect": false,
+        "explanation": "Moving the threshold hides the fault."
+      },
+      {
+        "id": "c",
+        "text": "Ship, because the effect is much larger than the imbalance",
+        "isCorrect": false,
+        "explanation": "The missing users can bias the effect by any amount."
+      },
+      {
+        "id": "d",
+        "text": "Treat the results as untrustworthy, locate the cause by segmenting counts, fix it and rerun",
+        "isCorrect": true,
+        "explanation": "The groups are no longer comparable, so the gain may be an artifact."
+      }
+    ],
+    "explanation": "Fix the pipeline before reading effects.",
+    "difficulty": 3,
+    "tags": [
+      "srm-action"
+    ],
+    "estimatedSeconds": 90,
+    "sourceRefs": [
+      "src.ms-srm-article",
+      "src.spotify-srm"
+    ]
+  },
+  {
+    "id": "ds.exp.analysis-pitfalls.q05",
+    "moduleId": "ds.exp.analysis-pitfalls",
+    "type": "single",
+    "stem": "A redesign's click gain is large in the first days and shrinks steadily with each day since a user first saw it, while new users show no change. What is the most likely explanation?",
+    "options": [
+      {
+        "id": "a",
+        "text": "A novelty effect among existing users",
+        "isCorrect": true,
+        "explanation": "Curiosity fades with exposure, and new users have nothing to compare with."
+      },
+      {
+        "id": "b",
+        "text": "A sample ratio mismatch",
+        "isCorrect": false,
+        "explanation": "The pattern concerns the effect over time, not group sizes."
+      },
+      {
+        "id": "c",
+        "text": "A permanent improvement",
+        "isCorrect": false,
+        "explanation": "A permanent effect would not fade with exposure."
+      },
+      {
+        "id": "d",
+        "text": "The weekly cycle",
+        "isCorrect": false,
+        "explanation": "A weekly cycle would repeat rather than decline with each user's exposure age."
+      }
+    ],
+    "explanation": "Plot effects by days since first exposure.",
+    "difficulty": 3,
+    "tags": [
+      "novelty"
+    ],
+    "estimatedSeconds": 90,
+    "sourceRefs": [
+      "src.ms-srm-article",
+      "src.spotify-srm"
+    ]
+  },
+  {
+    "id": "ds.exp.analysis-pitfalls.q06",
+    "moduleId": "ds.exp.analysis-pitfalls",
+    "type": "multi",
+    "stem": "Which of these can **cause** a sample ratio mismatch? Select all that apply.",
+    "options": [
+      {
+        "id": "a",
+        "text": "Triggering the analysis on an event the treatment makes more likely",
+        "isCorrect": true,
+        "explanation": "Inclusion then depends on the variant."
+      },
+      {
+        "id": "b",
+        "text": "A bot filter that removes more users from one variant",
+        "isCorrect": true,
+        "explanation": "Filtering differs by variant."
+      },
+      {
+        "id": "c",
+        "text": "Using Welch's test instead of Student's",
+        "isCorrect": false,
+        "explanation": "The choice of test does not change the counts."
+      },
+      {
+        "id": "d",
+        "text": "The new variant crashes on some devices before the exposure is logged",
+        "isCorrect": true,
+        "explanation": "Users disappear from one arm only."
+      },
+      {
+        "id": "e",
+        "text": "A larger effect on revenue in one variant",
+        "isCorrect": false,
+        "explanation": "An effect on the metric does not change who is counted, unless it changes logging."
+      }
+    ],
+    "explanation": "Anything that treats who gets counted differently can cause SRM.",
+    "difficulty": 3,
+    "tags": [
+      "srm-causes"
+    ],
+    "estimatedSeconds": 90,
+    "sourceRefs": [
+      "src.srm-paper",
+      "src.ms-srm-article"
+    ]
+  },
+  {
+    "id": "ds.exp.analysis-pitfalls.q07",
+    "moduleId": "ds.exp.analysis-pitfalls",
+    "type": "single",
+    "stem": "During a test, the treatment share is raised from 5% to 50% on Saturday, and weekend users convert much more than weekday users. What is the risk in pooling all days?",
+    "options": [
+      {
+        "id": "a",
+        "text": "The sample ratio test no longer exists",
+        "isCorrect": false,
+        "explanation": "It can be applied per period."
+      },
+      {
+        "id": "b",
+        "text": "The treatment group over-represents weekend users, which can create or reverse an apparent effect",
+        "isCorrect": true,
+        "explanation": "Group composition differs by period, a Simpson-type confounding."
+      },
+      {
+        "id": "c",
+        "text": "The variance becomes zero",
+        "isCorrect": false,
+        "explanation": "Pooling does not remove variance."
+      },
+      {
+        "id": "d",
+        "text": "None, because each day was randomized",
+        "isCorrect": false,
+        "explanation": "Randomization within days does not protect a pooled comparison with changing splits."
+      }
+    ],
+    "explanation": "Analyze periods with constant allocation or weight consistently.",
+    "difficulty": 4,
+    "tags": [
+      "ramp-simpson"
+    ],
+    "estimatedSeconds": 90,
+    "sourceRefs": [
+      "src.ms-srm-article",
+      "src.spotify-srm"
+    ]
+  },
+  {
+    "id": "ds.exp.analysis-pitfalls.q08",
+    "moduleId": "ds.exp.analysis-pitfalls",
+    "type": "single",
+    "stem": "On day 4 of a planned 14, the primary metric is up 3% with p = 0.02, the sample ratio is fine, and a launch deadline looms. What is the most defensible recommendation?",
+    "options": [
+      {
+        "id": "a",
+        "text": "Change the primary metric to one already at p < 0.001",
+        "isCorrect": false,
+        "explanation": "Switching metrics after looking invalidates the inference."
+      },
+      {
+        "id": "b",
+        "text": "Keep running to the planned end unless a pre-agreed sequential boundary allows stopping, while watching guardrails; explain that an early p-value overstates the evidence and the effect may include novelty",
+        "isCorrect": true,
+        "explanation": "It preserves the error rate and still lets harm be caught early."
+      },
+      {
+        "id": "c",
+        "text": "Stop and declare no effect",
+        "isCorrect": false,
+        "explanation": "Nothing suggests the effect is absent."
+      },
+      {
+        "id": "d",
+        "text": "Ship now, since p is below 0.05",
+        "isCorrect": false,
+        "explanation": "An unadjusted early look does not carry the planned error guarantee."
+      }
+    ],
+    "explanation": "Follow the stopping rule agreed in advance.",
+    "difficulty": 5,
+    "tags": [
+      "judgment",
+      "early-result"
+    ],
+    "estimatedSeconds": 150,
+    "sourceRefs": [
+      "src.always-valid-paper",
+      "src.ms-srm-article"
+    ]
+  }
+]

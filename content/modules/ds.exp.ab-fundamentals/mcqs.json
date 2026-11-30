@@ -1,0 +1,345 @@
+[
+  {
+    "id": "ds.exp.ab-fundamentals.q01",
+    "moduleId": "ds.exp.ab-fundamentals",
+    "type": "single",
+    "stem": "What is the main reason to assign users to variants **at random**?",
+    "options": [
+      {
+        "id": "a",
+        "text": "It guarantees the two groups are identical in every experiment",
+        "isCorrect": false,
+        "explanation": "Chance imbalances still occur, especially in small samples."
+      },
+      {
+        "id": "b",
+        "text": "It makes the metric less noisy",
+        "isCorrect": false,
+        "explanation": "Randomization removes systematic differences, not noise."
+      },
+      {
+        "id": "c",
+        "text": "It removes the need for a sample size calculation",
+        "isCorrect": false,
+        "explanation": "Precision still depends on the number of units."
+      },
+      {
+        "id": "d",
+        "text": "It makes the groups comparable in expectation on all characteristics, measured or not",
+        "isCorrect": true,
+        "explanation": "Differences beyond chance can then be attributed to the treatment."
+      }
+    ],
+    "explanation": "Randomization addresses confounding.",
+    "difficulty": 1,
+    "tags": [
+      "randomization"
+    ],
+    "estimatedSeconds": 30,
+    "sourceRefs": [
+      "src.openintro-stats",
+      "src.kohavi-trustworthy"
+    ]
+  },
+  {
+    "id": "ds.exp.ab-fundamentals.q02",
+    "moduleId": "ds.exp.ab-fundamentals",
+    "type": "single",
+    "stem": "Users must see a consistent interface across visits. Which randomization unit fits best?",
+    "options": [
+      {
+        "id": "a",
+        "text": "Each page view",
+        "isCorrect": false,
+        "explanation": "The same person would flip between designs."
+      },
+      {
+        "id": "b",
+        "text": "The user (or a stable device identifier)",
+        "isCorrect": true,
+        "explanation": "Each person stays in one variant."
+      },
+      {
+        "id": "c",
+        "text": "Each session",
+        "isCorrect": false,
+        "explanation": "Consistency holds only within a visit."
+      },
+      {
+        "id": "d",
+        "text": "Each calendar day",
+        "isCorrect": false,
+        "explanation": "Everyone changes together, confounding variant with time."
+      }
+    ],
+    "explanation": "Randomize where consistency is required.",
+    "difficulty": 2,
+    "tags": [
+      "unit"
+    ],
+    "estimatedSeconds": 45,
+    "sourceRefs": [
+      "src.openintro-stats",
+      "src.kohavi-trustworthy"
+    ]
+  },
+  {
+    "id": "ds.exp.ab-fundamentals.q03",
+    "moduleId": "ds.exp.ab-fundamentals",
+    "type": "single",
+    "stem": "Control converts at 8.0% and treatment at 8.4%. What is the relative lift?",
+    "options": [
+      {
+        "id": "a",
+        "text": "0.4%",
+        "isCorrect": false,
+        "explanation": "That is the absolute difference in percentage points, mislabeled."
+      },
+      {
+        "id": "b",
+        "text": "105%",
+        "isCorrect": false,
+        "explanation": "This is the ratio of the rates, not the lift."
+      },
+      {
+        "id": "c",
+        "text": "4%",
+        "isCorrect": false,
+        "explanation": "This divides by 10 instead of by the baseline."
+      },
+      {
+        "id": "d",
+        "text": "5%",
+        "isCorrect": true,
+        "explanation": "The 0.4 point difference divided by the 8.0% baseline."
+      }
+    ],
+    "explanation": "Lift = (T − C) / C.",
+    "difficulty": 2,
+    "tags": [
+      "lift",
+      "calculation"
+    ],
+    "estimatedSeconds": 60,
+    "sourceRefs": [
+      "src.openintro-stats",
+      "src.kohavi-trustworthy"
+    ]
+  },
+  {
+    "id": "ds.exp.ab-fundamentals.q04",
+    "moduleId": "ds.exp.ab-fundamentals",
+    "type": "single",
+    "stem": "After launching a loyalty button to a random half, an analyst compares **people who clicked it** with the control group and finds they spend far more. Why is this misleading?",
+    "options": [
+      {
+        "id": "a",
+        "text": "Spending cannot be analyzed in A/B tests",
+        "isCorrect": false,
+        "explanation": "It can, as a per-user metric."
+      },
+      {
+        "id": "b",
+        "text": "The comparison is fine because assignment was random",
+        "isCorrect": false,
+        "explanation": "Randomness applies to assignment, not to who clicks."
+      },
+      {
+        "id": "c",
+        "text": "The control group should have been larger",
+        "isCorrect": false,
+        "explanation": "Size does not remove selection."
+      },
+      {
+        "id": "d",
+        "text": "Clicking is a choice made after assignment, so clickers are a self-selected group unlike the whole control group",
+        "isCorrect": true,
+        "explanation": "Compare everyone assigned to treatment with everyone assigned to control."
+      }
+    ],
+    "explanation": "Analyze by assignment, not by behaviour.",
+    "difficulty": 3,
+    "tags": [
+      "selection"
+    ],
+    "estimatedSeconds": 90,
+    "sourceRefs": [
+      "src.openintro-stats",
+      "src.kohavi-trustworthy"
+    ]
+  },
+  {
+    "id": "ds.exp.ab-fundamentals.q05",
+    "moduleId": "ds.exp.ab-fundamentals",
+    "type": "single",
+    "stem": "Users are randomized, and treatment makes them start more short sessions. Conversion **per session** drops while purchases per user rise. What should drive the decision?",
+    "options": [
+      {
+        "id": "a",
+        "text": "Average the two metrics",
+        "isCorrect": false,
+        "explanation": "Mixing them does not resolve what is being measured."
+      },
+      {
+        "id": "b",
+        "text": "Neither can be computed",
+        "isCorrect": false,
+        "explanation": "Both can be computed; one is appropriate."
+      },
+      {
+        "id": "c",
+        "text": "The per-user outcome, because the treatment changed the number of sessions that form the per-session denominator",
+        "isCorrect": true,
+        "explanation": "A metric whose denominator the treatment moves can mislead."
+      },
+      {
+        "id": "d",
+        "text": "The per-session conversion, since it has more observations",
+        "isCorrect": false,
+        "explanation": "Correlated sessions do not add that much information, and the denominator is affected."
+      }
+    ],
+    "explanation": "Match metrics to the randomization unit.",
+    "difficulty": 3,
+    "tags": [
+      "analysis-unit"
+    ],
+    "estimatedSeconds": 90,
+    "sourceRefs": [
+      "src.openintro-stats",
+      "src.kohavi-trustworthy"
+    ]
+  },
+  {
+    "id": "ds.exp.ab-fundamentals.q06",
+    "moduleId": "ds.exp.ab-fundamentals",
+    "type": "multi",
+    "stem": "Which checks belong **before** reading the results of a test? Select all that apply.",
+    "options": [
+      {
+        "id": "a",
+        "text": "Whether group sizes match the planned split",
+        "isCorrect": true,
+        "explanation": "A mismatch signals a broken assignment or logging."
+      },
+      {
+        "id": "b",
+        "text": "Whether logging works equally in both variants",
+        "isCorrect": true,
+        "explanation": "Missing data in one arm biases comparisons."
+      },
+      {
+        "id": "c",
+        "text": "Whether the result is already significant",
+        "isCorrect": false,
+        "explanation": "Looking for significance is not a health check."
+      },
+      {
+        "id": "d",
+        "text": "Whether the treatment team is happy with the numbers",
+        "isCorrect": false,
+        "explanation": "Opinions do not validate data."
+      },
+      {
+        "id": "e",
+        "text": "Whether pre-experiment metrics look similar between groups",
+        "isCorrect": true,
+        "explanation": "Large gaps suggest assignment problems."
+      }
+    ],
+    "explanation": "Trust the pipeline before trusting the effect.",
+    "difficulty": 3,
+    "tags": [
+      "health-checks"
+    ],
+    "estimatedSeconds": 75,
+    "sourceRefs": [
+      "src.ms-srm-article",
+      "src.kohavi-trustworthy"
+    ]
+  },
+  {
+    "id": "ds.exp.ab-fundamentals.q07",
+    "moduleId": "ds.exp.ab-fundamentals",
+    "type": "single",
+    "stem": "Only 5% of visitors ever reach a redesigned settings page. How should the analysis treat the others?",
+    "options": [
+      {
+        "id": "a",
+        "text": "Exclude users who left the page quickly in the treatment arm",
+        "isCorrect": false,
+        "explanation": "That filters on a behaviour the treatment can change."
+      },
+      {
+        "id": "b",
+        "text": "Include treatment users who saw the page and all control users",
+        "isCorrect": false,
+        "explanation": "The groups would be defined differently and not comparable."
+      },
+      {
+        "id": "c",
+        "text": "Include everyone only, since any restriction biases the result",
+        "isCorrect": false,
+        "explanation": "Restricting on an exposure measured equally in both arms is valid and far more sensitive."
+      },
+      {
+        "id": "d",
+        "text": "Analyze visitors who reach the page, recording that moment the same way in both arms, and translate the effect to the whole population afterwards",
+        "isCorrect": true,
+        "explanation": "This removes noise without biasing, provided exposure is defined identically."
+      }
+    ],
+    "explanation": "Trigger identically in both arms.",
+    "difficulty": 4,
+    "tags": [
+      "triggering"
+    ],
+    "estimatedSeconds": 90,
+    "sourceRefs": [
+      "src.kohavi-trustworthy"
+    ]
+  },
+  {
+    "id": "ds.exp.ab-fundamentals.q08",
+    "moduleId": "ds.exp.ab-fundamentals",
+    "type": "single",
+    "stem": "A new pricing rule must apply to **everyone in a city** at once by regulation, and there are four candidate cities. What is the soundest plan?",
+    "options": [
+      {
+        "id": "a",
+        "text": "Compare the city before and after and report a causal effect",
+        "isCorrect": false,
+        "explanation": "Time trends and events confound a before-after comparison."
+      },
+      {
+        "id": "b",
+        "text": "Randomize users anyway and ignore the regulation",
+        "isCorrect": false,
+        "explanation": "This breaks the constraint and likely contaminates groups."
+      },
+      {
+        "id": "c",
+        "text": "Do nothing, since only perfect experiments are informative",
+        "isCorrect": false,
+        "explanation": "Weaker evidence, honestly described, can still guide decisions."
+      },
+      {
+        "id": "d",
+        "text": "Acknowledge that user-level randomization is impossible, consider a staged or randomized city rollout with comparison cities and pre-period data, and state that the conclusions will be weaker",
+        "isCorrect": true,
+        "explanation": "With so few units the design carries the burden and uncertainty will be large."
+      }
+    ],
+    "explanation": "Choose the best feasible design and report its limits.",
+    "difficulty": 5,
+    "tags": [
+      "judgment",
+      "feasibility"
+    ],
+    "estimatedSeconds": 150,
+    "sourceRefs": [
+      "src.openintro-stats",
+      "src.google-rules-of-ml"
+    ]
+  }
+]

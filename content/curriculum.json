@@ -1321,7 +1321,7 @@
       ],
       "models": [],
       "batch": 4,
-      "status": "planned"
+      "status": "drafted"
     },
     {
       "id": "ds.exp.power-sample-size",
@@ -1351,7 +1351,7 @@
       ],
       "models": [],
       "batch": 4,
-      "status": "planned"
+      "status": "drafted"
     },
     {
       "id": "ds.exp.analysis-pitfalls",
@@ -1380,7 +1380,7 @@
       ],
       "models": [],
       "batch": 4,
-      "status": "planned"
+      "status": "drafted"
     },
     {
       "id": "ds.exp.metrics-guardrails",
