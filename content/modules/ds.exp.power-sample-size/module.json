@@ -109,31 +109,36 @@
         {
           "name": "Halve the minimum detectable effect",
           "values": [
-            "Four times larger"
+            "Four times larger",
+            "The effect enters squared"
           ]
         },
         {
           "name": "Halve the variance",
           "values": [
-            "Half"
+            "Half",
+            "Variance enters linearly"
           ]
         },
         {
           "name": "Raise power from 80% to 90%",
           "values": [
-            "About 34% larger"
+            "About 34% larger",
+            "A larger quantile for the power"
           ]
         },
         {
           "name": "Lower the level from 5% to 1%",
           "values": [
-            "About 49% larger at 80% power"
+            "About 49% larger at 80% power",
+            "A larger critical value"
           ]
         },
         {
           "name": "Split 90/10 instead of 50/50",
           "values": [
-            "About 2.8 times the total"
+            "About 2.8 times the total",
+            "The small arm limits precision"
           ]
         }
       ],
