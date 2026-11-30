@@ -1,0 +1,338 @@
+[
+  {
+    "id": "de.stream.architecture.q01",
+    "moduleId": "de.stream.architecture",
+    "type": "single",
+    "stem": "Which design has separate batch and speed layers?",
+    "options": [
+      {
+        "id": "a",
+        "text": "Lambda",
+        "isCorrect": true,
+        "explanation": "Results are combined for serving."
+      },
+      {
+        "id": "b",
+        "text": "Kappa",
+        "isCorrect": false,
+        "explanation": "One streaming path."
+      },
+      {
+        "id": "c",
+        "text": "Raft",
+        "isCorrect": false,
+        "explanation": "A consensus algorithm."
+      },
+      {
+        "id": "d",
+        "text": "Star schema",
+        "isCorrect": false,
+        "explanation": "A data model."
+      }
+    ],
+    "explanation": "Lambda.",
+    "difficulty": 1,
+    "tags": [
+      "lambda"
+    ],
+    "estimatedSeconds": 40,
+    "sourceRefs": [
+      "src.wiki-lambda",
+      "src.flink-state"
+    ]
+  },
+  {
+    "id": "de.stream.architecture.q02",
+    "moduleId": "de.stream.architecture",
+    "type": "single",
+    "stem": "How does a Kappa design recompute history after a logic change?",
+    "options": [
+      {
+        "id": "a",
+        "text": "By running a separate batch code base",
+        "isCorrect": false,
+        "explanation": "That is the Lambda approach."
+      },
+      {
+        "id": "b",
+        "text": "It cannot recompute",
+        "isCorrect": false,
+        "explanation": "Replay allows it."
+      },
+      {
+        "id": "c",
+        "text": "By editing results by hand",
+        "isCorrect": false,
+        "explanation": "Not a design."
+      },
+      {
+        "id": "d",
+        "text": "By replaying the retained log through a new version of the job",
+        "isCorrect": true,
+        "explanation": "Same path, earlier input."
+      }
+    ],
+    "explanation": "Replay.",
+    "difficulty": 2,
+    "tags": [
+      "kappa"
+    ],
+    "estimatedSeconds": 60,
+    "sourceRefs": [
+      "src.wiki-lambda",
+      "src.flink-state"
+    ]
+  },
+  {
+    "id": "de.stream.architecture.q03",
+    "moduleId": "de.stream.architecture",
+    "type": "single",
+    "stem": "What is the most cited drawback of Lambda?",
+    "options": [
+      {
+        "id": "a",
+        "text": "It cannot produce recent results",
+        "isCorrect": false,
+        "explanation": "The speed layer does."
+      },
+      {
+        "id": "b",
+        "text": "It forbids serving queries",
+        "isCorrect": false,
+        "explanation": "A serving layer exists."
+      },
+      {
+        "id": "c",
+        "text": "Two implementations must be kept consistent",
+        "isCorrect": true,
+        "explanation": "Duplicated logic."
+      },
+      {
+        "id": "d",
+        "text": "It cannot process old data",
+        "isCorrect": false,
+        "explanation": "The batch layer does."
+      }
+    ],
+    "explanation": "Dual code paths.",
+    "difficulty": 2,
+    "tags": [
+      "weakness"
+    ],
+    "estimatedSeconds": 60,
+    "sourceRefs": [
+      "src.wiki-lambda",
+      "src.flink-state"
+    ]
+  },
+  {
+    "id": "de.stream.architecture.q04",
+    "moduleId": "de.stream.architecture",
+    "type": "single",
+    "stem": "Replaying 12 days at arrival rate 5,000 a second with processing 25,000 takes",
+    "options": [
+      {
+        "id": "a",
+        "text": "12 days",
+        "isCorrect": false,
+        "explanation": "Ignores speed."
+      },
+      {
+        "id": "b",
+        "text": "60 days",
+        "isCorrect": false,
+        "explanation": "Inverted."
+      },
+      {
+        "id": "c",
+        "text": "3 days",
+        "isCorrect": true,
+        "explanation": "12 × 5 / 20."
+      },
+      {
+        "id": "d",
+        "text": "2.4 days",
+        "isCorrect": false,
+        "explanation": "Ignores new arrivals."
+      }
+    ],
+    "explanation": "History times rate over spare capacity.",
+    "difficulty": 3,
+    "tags": [
+      "calculation"
+    ],
+    "estimatedSeconds": 75,
+    "sourceRefs": [
+      "src.wiki-lambda",
+      "src.flink-state"
+    ]
+  },
+  {
+    "id": "de.stream.architecture.q05",
+    "moduleId": "de.stream.architecture",
+    "type": "single",
+    "stem": "How should a replayed job publish its rebuilt results?",
+    "options": [
+      {
+        "id": "a",
+        "text": "Over the live output while it rebuilds",
+        "isCorrect": false,
+        "explanation": "Readers see a mixture."
+      },
+      {
+        "id": "b",
+        "text": "Into a separate output, switching readers after verification",
+        "isCorrect": true,
+        "explanation": "Readers see consistent data."
+      },
+      {
+        "id": "c",
+        "text": "Into the input log",
+        "isCorrect": false,
+        "explanation": "That would feed itself."
+      },
+      {
+        "id": "d",
+        "text": "Nowhere",
+        "isCorrect": false,
+        "explanation": "The results are needed."
+      }
+    ],
+    "explanation": "Build aside, then switch.",
+    "difficulty": 3,
+    "tags": [
+      "safe"
+    ],
+    "estimatedSeconds": 90,
+    "sourceRefs": [
+      "src.wiki-lambda",
+      "src.flink-state"
+    ]
+  },
+  {
+    "id": "de.stream.architecture.q06",
+    "moduleId": "de.stream.architecture",
+    "type": "multi",
+    "stem": "Which affect rescaling a stateful job?",
+    "options": [
+      {
+        "id": "a",
+        "text": "A configured maximum parallelism can limit it",
+        "isCorrect": true,
+        "explanation": "Set with growth in mind."
+      },
+      {
+        "id": "b",
+        "text": "State is unnecessary after rescaling",
+        "isCorrect": false,
+        "explanation": "It is still needed."
+      },
+      {
+        "id": "c",
+        "text": "State must be redistributed among instances",
+        "isCorrect": true,
+        "explanation": "Keys move."
+      },
+      {
+        "id": "d",
+        "text": "Input order across the whole stream becomes global",
+        "isCorrect": false,
+        "explanation": "Not a consequence."
+      }
+    ],
+    "explanation": "Move state within limits.",
+    "difficulty": 3,
+    "tags": [
+      "rescale"
+    ],
+    "estimatedSeconds": 90,
+    "sourceRefs": [
+      "src.wiki-lambda",
+      "src.flink-state"
+    ]
+  },
+  {
+    "id": "de.stream.architecture.q07",
+    "moduleId": "de.stream.architecture",
+    "type": "single",
+    "stem": "A Kappa system keeps seven days of events but must rebuild a year. What is true?",
+    "options": [
+      {
+        "id": "a",
+        "text": "The log alone cannot, so an archive or longer retention is needed",
+        "isCorrect": true,
+        "explanation": "Replay needs the data."
+      },
+      {
+        "id": "b",
+        "text": "Watermarks restore history",
+        "isCorrect": false,
+        "explanation": "They track time."
+      },
+      {
+        "id": "c",
+        "text": "A year fits in seven days automatically",
+        "isCorrect": false,
+        "explanation": "No."
+      },
+      {
+        "id": "d",
+        "text": "The job can reconstruct deleted events",
+        "isCorrect": false,
+        "explanation": "It cannot."
+      }
+    ],
+    "explanation": "Keep what you must replay.",
+    "difficulty": 3,
+    "tags": [
+      "retention"
+    ],
+    "estimatedSeconds": 90,
+    "sourceRefs": [
+      "src.wiki-lambda",
+      "src.flink-state"
+    ]
+  },
+  {
+    "id": "de.stream.architecture.q08",
+    "moduleId": "de.stream.architecture",
+    "type": "single",
+    "stem": "A small team needs fraud features within seconds and daily audited totals. What is a sensible design?",
+    "options": [
+      {
+        "id": "a",
+        "text": "Streaming with no stored history",
+        "isCorrect": false,
+        "explanation": "Audits become impossible."
+      },
+      {
+        "id": "b",
+        "text": "One stream path for features and batch recomputation of audited totals from stored events, sharing definitions",
+        "isCorrect": true,
+        "explanation": "Each need is served with limited duplication."
+      },
+      {
+        "id": "c",
+        "text": "Daily batch only",
+        "isCorrect": false,
+        "explanation": "Misses the seconds requirement."
+      },
+      {
+        "id": "d",
+        "text": "Two unrelated codebases with different definitions",
+        "isCorrect": false,
+        "explanation": "Drift is guaranteed."
+      }
+    ],
+    "explanation": "Share definitions, keep history.",
+    "difficulty": 4,
+    "tags": [
+      "judgment"
+    ],
+    "estimatedSeconds": 90,
+    "sourceRefs": [
+      "src.wiki-lambda",
+      "src.flink-state"
+    ]
+  }
+]

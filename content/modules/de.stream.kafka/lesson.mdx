@@ -1,0 +1,130 @@
+---
+moduleId: de.stream.kafka
+title: Kafka Fundamentals
+readingMinutes: 32
+updatedAt: "2026-11-30"
+---
+
+## A log that many can read
+
+**Apache Kafka** stores streams of records durably and lets many independent programs read them at their own pace. Producers append; consumers read and remember how far they have come. Because reading does not remove data, a new consumer can start from the
+past, a slow one does not slow others and a failed one resumes where it stopped.
+
+## Topics and partitions
+
+Records belong to a **topic**. Each topic is split into **partitions**, and each partition is an append-only sequence. A record's position in its partition is its **offset**. Partitions are the unit of parallelism, storage and ordering.
+
+## Ordering
+
+Kafka orders records **within a partition only**. There is no order across partitions of a topic. If events for one customer must stay in sequence, give them the same **key**: the producer hashes the key to a partition, so equal keys travel the same lane.
+
+The choice of key shapes load. A key with a very frequent value sends much traffic to one partition, the streaming version of a hot spot. Changing the number of partitions later changes where keys hash, which breaks per-key order across the change, so
+plan counts with growth in mind.
+
+<Animation id="kafka-partitions-offsets" />
+
+## Producers
+
+A producer sends records, in batches for efficiency and optionally compressed. It chooses the partition through the key or explicitly. Its acknowledgment setting decides how certain it is that a write is safe.
+
+## Consumer groups
+
+Consumers with the same group identifier share a topic's work: each partition is assigned to **one member** at a time. Adding members spreads partitions; members beyond the partition count are idle. Different groups read the same data independently, so a
+warehouse loader and an alerting service do not interfere.
+
+When members join or leave, partitions are reassigned, a **rebalance**. In the older protocol consumers may pause during it. A newer protocol, generally available from version 4.0, assigns incrementally from the broker side. Giving members a stable
+identity can avoid a rebalance on a brief restart.
+
+## Offsets and commits
+
+Each group records its progress by **committing** offsets, stored in an internal topic. The committed value is the **next** record to read. After a restart or reassignment, the new owner starts there.
+
+When to commit determines the guarantee. Commit before processing and a crash loses the records in between. Process and then commit, and a crash repeats some. The second is usual, so processing should be safe to repeat.
+
+## Consumer lag
+
+**Lag** is the difference between the newest offset and the committed one. The first worked example totals 310 across three partitions with almost all in one. Rising lag means consumers are slower than producers; if lag approaches the retention limit, data
+will be lost before being read. Watch lag per partition and as time behind.
+
+## Sizing partitions
+
+Throughput needs set a minimum. The second worked example needs fifteen partitions because consumers, not writing, are the limit. Add headroom, but remember that every partition costs files, memory, replication traffic and recovery time.
+
+## Replication
+
+Each partition has a **leader**, which receives writes, and **followers**, which copy it. The **in-sync replicas** are those keeping up; only they are eligible to become leader. Consumers see records only once they have been replicated sufficiently.
+
+## Acknowledgments
+
+With **acks 0** the producer does not wait. With **acks 1** it waits for the leader. With **acks all** it waits for the in-sync replicas. Since that set can shrink to the leader alone, the **minimum in-sync replicas** setting rejects writes when too few remain.
+With three replicas and a minimum of two, one failure is tolerated and two stop writes, as the third worked example shows: availability traded for safety.
+
+## Unclean election
+
+If every in-sync replica is lost, the partition can wait for one to return or elect an out-of-date replica, losing the records it missed. This **unclean leader election** is disabled by default. Enabling it favours availability over durability.
+
+## Coordination
+
+A controller manages brokers and leader elections. Current Kafka uses its own replicated metadata quorum, called KRaft, in place of the external coordination service older versions relied on.
+
+## Retention
+
+Records are removed by **age or size**, whatever consumers have read. **Log compaction** is an alternative that keeps at least the latest value for each key, so that a new consumer can rebuild current state. A record with a key and no value marks deletion, and
+such markers are removed later. A topic can serve either history or state; choose deliberately.
+
+## Duplicates and transactions
+
+A producer retrying after a lost acknowledgment could write twice. The **idempotent producer** lets brokers detect and drop such repeats. **Transactions** allow writing to several partitions and committing offsets atomically, so that readers configured for
+committed data see all or nothing. These guarantees apply within Kafka; effects in other systems need their own care, covered next.
+
+## Schemas
+
+Kafka stores bytes. Agree formats and manage their evolution with schemas and compatibility checks, or consumers will break when producers change.
+
+## Operating
+
+Monitor lag, under-replicated partitions, request latency, disk usage and rebalances. Plan capacity for retention multiplied by throughput and replication. Secure access per topic and keep topic ownership recorded.
+
+## Designing a topic
+
+A shop publishes order events: created, paid, shipped and cancelled. Consumers include a warehouse loader, a notification service and a fraud checker. Put the events of one order in one topic and key them by order identifier, so that each consumer sees an order's changes in sequence. Estimate the peak rate and the slowest consumer's processing rate, then choose a partition count with room to grow. Replicate three times, require acknowledgment from at least two in-sync replicas and enable the idempotent producer. Retain events long enough for the slowest recovery and any replay the warehouse might need, for example several days, and archive to cheaper storage beyond that. Define a schema with compatibility checks, name an owner and document the meaning of each event type.
+
+## A consumer falls behind
+
+The notification service shows rising lag after a release. Lag grows evenly across partitions, so the problem is not one hot key. Processing time per record has increased because the new version calls an external service for each event. Adding consumers helps only up to the partition count. Better options are to batch the external calls, move slow work to a separate step with its own queue or process several records concurrently within a partition while still committing offsets safely. Check the retention margin first: if lag threatens to exceed it, extend retention before records are lost, then fix the cause.
+
+## Rebalancing in practice
+
+A member that takes too long between polls may be considered dead, triggering a rebalance that makes things worse as its work is handed to others who are equally slow. Keep processing per batch short enough, tune the limits knowingly and watch rebalance frequency. Make processing safe to repeat, because every reassignment can replay records processed since the last commit.
+
+## Replay
+
+To reprocess, reset a group's offsets to an earlier position, or start a new group, while the data are still retained. Make sure downstream writes tolerate repeats and that replay traffic will not overload systems that also serve live work.
+
+## Choosing retention from recovery
+
+Ask how long a consumer might be stopped before someone repairs it, including a weekend and a holiday. Add the time needed to catch up while new data arrive. Retention shorter than that sum invites loss. Add any replay requirement, such as rebuilding a table after a logic fix. Multiply throughput by retention and replication to estimate storage, and decide whether compaction, tiering to cheaper storage or an archive elsewhere covers longer history. Review the figure when traffic grows, since size-based limits can silently shorten the time covered. Record the chosen value and its reason with the topic's owner, and alert when the oldest unread record for any important group approaches the limit, because that alert gives time to act while the data still exist.
+
+## Naming and ownership
+
+Agree a topic naming scheme, require an owner and a description at creation and review topics with no producers or consumers. Unowned topics accumulate storage and confusion, and their retention settings are rarely what anyone intended. Deleting them needs a notice period, since a quiet consumer may still exist.
+
+## Before production
+
+Confirm key choice, partition count, replication, minimum in-sync replicas, retention, schema checks, access rules and lag alerts, each with a written reason.
+
+## What an interviewer is listening for
+
+*"How is ordering guaranteed?"* Per partition, using keys, with the limits of repartitioning and retries.
+
+*"Explain consumer groups and offsets."* One owner per partition per group, committed positions, rebalancing and delivery implications.
+
+*"Consumer lag is growing."* Find the partitions, check skew and processing time, scale consumers up to the partition count and fix the slow step.
+
+## Summary
+
+- Topics are partitioned, ordered logs addressed by offsets.
+- Keys keep related records in order and shape load.
+- Groups divide partitions and commit progress.
+- Replication, acknowledgments and the in-sync minimum set durability.
+- Retention or compaction decides what history remains.

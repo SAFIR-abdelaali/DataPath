@@ -1,0 +1,134 @@
+---
+moduleId: de.stream.processing
+title: Stream Processing
+readingMinutes: 32
+updatedAt: "2026-11-30"
+---
+
+## Computing on something that never ends
+
+A sum over a table finishes when the table has been read. A stream has no last row, so "total clicks" is a number that never stops changing. Stream processing answers questions by cutting time into pieces, remembering what it needs between events and deciding when
+a piece is complete enough to report.
+
+## Stateless and stateful
+
+Some operations judge each event alone: filtering, parsing, mapping. They are **stateless**, easy to scale and to recover. Counting, joining, deduplicating and detecting patterns require **state**: information remembered from earlier events. State is usually partitioned
+by key, so that all events of a key reach the worker holding its state.
+
+## Windows
+
+A **window** groups events for a bounded computation. A **tumbling** window has fixed size and no overlap: one result per five minutes. A **sliding** window has fixed size and starts every step, so windows overlap: the last ten minutes, updated each two. A **session**
+window groups events separated by less than a gap of inactivity, so its length depends on behaviour.
+
+<Animation id="window-types" />
+
+The first worked example places one event in five sliding windows. Overlap multiplies state and output, so choose the step no finer than consumers need. The third shows sessions splitting at gaps of seventeen and twenty-six minutes.
+
+## Event time again
+
+Windows by **event time** reflect when things happened and give the same result when replayed. They face a problem: events arrive out of order. How long should the system wait before declaring the 12:00 to 12:05 window finished?
+
+## Watermarks
+
+A **watermark** is a statement in the stream that event time has advanced to a certain point, so earlier events are no longer expected. A common rule takes the largest time seen minus an allowed delay. When the watermark passes the end of a window, the window can be
+evaluated. In multi-input operators the slowest input's watermark governs, so a silent partition can hold everything back unless it is marked idle.
+
+<Animation id="watermark-late-events" />
+
+The second worked example shows a watermark at 12:15 declaring a 12:12 event late.
+
+## Choosing the delay
+
+A short delay gives fast results that miss stragglers. A long delay includes them and postpones every result, holding more state. Measure the distribution of delays between event and arrival, decide what share may be late and set the delay accordingly.
+
+## Late data
+
+When an event arrives behind the watermark, there are choices. **Drop** it, which is the default in Flink, where allowed lateness is zero. **Allow lateness**, keeping the window for a while and emitting an updated result. **Divert** it to a side output for separate handling.
+Count late events whatever you choose; silent loss is a defect.
+
+## Triggers and output
+
+A **trigger** decides when results are emitted: at window completion, periodically for early estimates or on a condition. Spark's output modes describe what is written: **append** only finalized rows, **update** changed rows or the **complete** result each time. Consumers must handle
+revisions if updates are emitted.
+
+## Watermarks in Spark
+
+In Spark's Structured Streaming a watermark is declared on the time column before an aggregation. Data within the threshold are included; older data may be dropped, and state older than the watermark can be released. Not every combination of window type and output mode is allowed.
+
+## State management
+
+State grows with keys, open windows and retention. Expire it: windows close, idle keys time out, deduplication remembers identifiers only for a bounded period. Large state is kept in embedded stores on disk, such as RocksDB, with memory caches. Monitor its size; unbounded growth is a
+common slow failure.
+
+## Checkpoints and recovery
+
+A **checkpoint** records a consistent snapshot of state together with input positions. After a failure, the job restores it and replays input from those positions. This requires a source that can replay. Checkpoint frequency trades recovery time against overhead. In Flink, checkpointing
+must be enabled, and **savepoints**, taken on request, serve upgrades and rescaling.
+
+## Results written outside
+
+Replaying input after recovery can emit results again. Destinations should accept repeats through keyed upserts or transactions tied to checkpoints, the subject of the next lesson.
+
+## Joins
+
+Joining streams requires remembering one side until its partner arrives, bounded by a time condition. Joining a stream with a slowly changing table requires choosing the version valid at the event's time, a point-in-time join.
+
+## Backpressure
+
+When a stage cannot keep up, it slows the ones before it, and the source's lag grows. That is healthy behaviour compared with unbounded buffering, and a signal to scale, optimize or shed load deliberately.
+
+## Testing and operating
+
+Test with out-of-order, duplicate and late events, restarts and rescaling. Monitor lag, watermark progress, late event counts, state size, checkpoint duration and failures.
+
+## Working through five events
+
+Take five-minute tumbling windows by event time, a watermark allowing two minutes and late data dropped. Events arrive in this order, labelled by their own time: 12:01, 12:04, 12:06, 12:03, 12:08. After the first two, the watermark is 12:02. The third raises it to 12:04; the window ending at 12:05 is still open. The fourth, stamped 12:03, is behind the largest time seen but ahead of the watermark boundary for its window, so it is counted. The fifth raises the watermark to 12:06, which passes 12:05: the first window is emitted with three events, at 12:01, 12:04 and 12:03. The 12:06 and 12:08 events wait in the next window. An event stamped 12:02 arriving now would be late.
+
+Change the allowance to zero and the third event would immediately close the first window with two events, discarding the 12:03 arrival. Change it to ten minutes and nothing is emitted yet, although the answer would be more complete. One parameter moves the balance between speed and completeness.
+
+## Deduplication
+
+Producers and retries can deliver an event twice. To remove repeats, remember identifiers in state for a bounded time and drop those already seen. The bound is a promise: a duplicate arriving after it will pass. Choose it from observed redelivery delays and make the destination tolerant as a second line of defense.
+
+## Enrichment
+
+Streams often need reference data, such as the customer's segment. Calling a database for every event limits throughput and ties the job to that service's health. Alternatives are caching with expiry, consuming changes to the reference table as another stream held in state, or enriching later in the warehouse. Decide which version of the reference value is correct for an event, the one valid at event time or the latest, and state it.
+
+## Upgrades
+
+Changing a running job's logic may make saved state incompatible. Plan upgrades using savepoints, test restoring them with the new version and, if state cannot be reused, rebuild it by replaying retained input into a parallel job, then switch consumers.
+
+## Sizing a stateful job
+
+Estimate before building. Suppose a job keeps a count per user for five-minute windows, with two windows open at a time because of the lateness allowance, two million active users and about one hundred bytes of state for each user and window. That is roughly four hundred megabytes of state, comfortable in memory or an embedded store. Add session details of several kilobytes per user and the figure reaches many gigabytes, which changes the choice of state backend, the checkpoint duration and the recovery time. Repeat the estimate for peak periods, when active keys multiply.
+
+Then check throughput. Divide the peak event rate by what one worker sustains, add headroom for catching up after an outage and compare with the number of source partitions, which limits parallelism at the input.
+
+## Choosing correctness explicitly
+
+Write down what the consumer is promised: provisional figures within a minute, final figures after the allowed lateness and corrections from a nightly batch for anything later. State how a revised value is delivered, by overwriting a keyed row or by sending a correction record. Show the status in the product, so that nobody treats a provisional number as settled. These sentences are part of the design, not documentation written afterwards, because they determine the watermark, the output mode, the destination and the tests. A job that meets an unwritten promise cannot be verified by anyone.
+
+## Skew in streams
+
+A very frequent key sends much of the stream to one worker, which lags while others idle. Pre-aggregate under several sub-keys and combine them in a second step, or treat the heavy key separately. Monitor throughput per partition so that the imbalance is visible early.
+
+## A closing check
+
+State the window, the time used, the lateness allowed, the late data policy and the output behaviour in one sentence each before building.
+
+## What an interviewer is listening for
+
+*"Clicks per five minutes with late data."* Tumbling event-time windows, watermark with measured delay, a late data policy, state expiry, checkpoints and idempotent output.
+
+*"What is a watermark?"* A progress marker for event time that lets windows close.
+
+*"Which window type?"* Tumbling, sliding or session according to the question.
+
+## Summary
+
+- Windows make endless data computable.
+- Watermarks balance completeness against delay.
+- Late data need an explicit policy.
+- State must be partitioned, bounded and checkpointed.
+- Outputs must tolerate replay and revision.

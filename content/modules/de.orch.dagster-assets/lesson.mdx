@@ -1,0 +1,139 @@
+---
+moduleId: de.orch.dagster-assets
+title: Asset-Based Orchestration
+readingMinutes: 26
+updatedAt: "2026-11-30"
+---
+
+## Two ways to describe the same pipeline
+
+One description says: run the extraction, then the cleaning, then the aggregation. Another says: there is a raw orders table; a cleaned orders table built from it; and a daily sales table built from the
+cleaned one. The first names **steps**. The second names the **things that should exist** and how each is made. Both form a graph, and the choice of what to name shapes how people schedule, monitor and
+debug.
+
+## Task-centric orchestration
+
+Traditional orchestrators center on tasks. A workflow is a set of operations with dependencies, and a successful run means every operation finished. This is flexible: any action fits, including sending a
+message or restarting a service. The weakness appears when someone asks whether a table is current or what feeds a dashboard. The answer is hidden inside task code.
+
+## Assets
+
+An **asset** is a persistent object that a pipeline produces: a table, a file, a trained model. In Dagster, an **asset definition** is code that states which asset it produces, from which upstream assets
+and how. **Materializing** an asset means running that code and storing the result. Because each definition declares its inputs, the system knows the whole dependency graph without further configuration.
+
+<Animation id="asset-graph" />
+
+## What the graph gives
+
+With assets as the primary objects, several questions become direct. Which data depend on this source? When was each last updated? Is anything stale relative to its inputs? If this table is wrong, what is
+affected? The first worked example finds four downstream assets of a faulty raw table by following arrows.
+
+The graph records **dependencies**, not correctness. A perfectly fresh table can hold wrong values, so attach checks to assets and display their results beside freshness.
+
+## Scheduling by need
+
+Instead of assigning a clock time to every step, rules can be attached to assets. Dagster calls this **declarative automation**: conditions request a materialization when met. Common choices refresh an asset
+on a cron tick once its upstream assets have updated, eagerly whenever an upstream updates, or when partitions are missing and their inputs exist. The system works out what to run.
+
+This suits freshness requirements: a table needed each morning waits for its inputs and runs then, while one that feeds a live view updates as inputs arrive. Understand how each rule treats partitions and
+runs in progress, since defaults may consider only the latest time partition.
+
+## Data-aware scheduling elsewhere
+
+The idea is spreading. Airflow lets a producer task declare that it updates an asset and a consumer Dag be scheduled on those updates, with logical combinations of several assets. The underlying benefit is the
+same: start when data are ready instead of guessing a time.
+
+## Partitions
+
+Many assets divide naturally into **partitions**: one per day, region or customer group. A partitioned asset can have each slice materialized, checked and repaired separately. Dagster supports time-based,
+fixed-list, two-dimensional and dynamically added partitions, and advises keeping at most a hundred thousand per asset.
+
+The second worked example multiplies two years of days by forty countries into more than twenty-nine thousand partitions. Ask whether each needs to be processed alone. Fine partitions give precise repair and
+many small runs to manage.
+
+## Backfills
+
+A **backfill** materializes a set of past partitions. By default each partition gets its own run, which isolates failures and shows progress clearly, at the cost of overhead per run. Alternatively code can be
+written to handle a **range** in one run, which engines such as warehouses execute far more efficiently. The third worked example compares 730 runs with 25. Choose by the cost of start-up against the cost of
+repeating a larger failed batch.
+
+## Dependencies between partitions
+
+A weekly asset depends on seven daily partitions; a rolling measure depends on a window of earlier days. The mapping between partitions must be declared so that backfills rebuild the right slices. A change to
+one day may require recomputing several downstream periods.
+
+## Observing assets
+
+Useful views show, per asset, its last materialization, partition coverage, check results, owners and description. This overlaps with a data catalog. Alerts can then describe consumer impact, such as a stale table,
+instead of an internal task name.
+
+## Testing and local work
+
+Asset functions that take inputs and return outputs can be tested like ordinary functions, with storage supplied separately, so that tests use small local data. Separating logic from where data live is valuable in
+any orchestrator.
+
+## Other tools
+
+**Prefect** offers Python flows and tasks with retries, caching, deployments and event-driven triggers, in a style close to ordinary programming. Many cloud platforms include their own schedulers, and SQL tools
+manage the graph within the warehouse. The concepts of tasks, assets, partitions and triggers help you compare them without memorizing each product.
+
+## Choosing a style
+
+Asset orientation fits platforms whose main work is producing and maintaining data sets, where lineage and freshness matter daily. Task orientation fits workflows full of actions that produce no durable object, and
+existing platforms with large investments. Most real systems mix both, and tools increasingly offer both views.
+
+Evaluate with your own pipelines: define one realistic slice, add a partitioned backfill, break an upstream, change a schema and see how quickly a new colleague can explain the state. Consider operating effort,
+ecosystem, skills and migration cost.
+
+## Migrating gradually
+
+Moving every pipeline at once is risky. Start by modeling important data sets as assets, perhaps wrapping existing jobs, and give them owners and checks. Let new work use the new style, and migrate old workflows when
+they need changes anyway. Avoid two systems writing the same table.
+
+## Pitfalls
+
+Defining hundreds of assets nobody consumes, partitioning too finely, assuming that fresh means correct and hiding side effects such as messages inside asset code, where a backfill repeats them. Keep actions separate
+and guarded.
+
+## Designing the graph
+
+Name assets after what they mean to consumers, one per durable data set. Declare owners, descriptions and freshness needs. Choose partitioning from how data arrive and are repaired. Add checks where failure would mislead.
+Choose automation rules from consumer needs, and review what runs but is never read.
+
+## The same pipeline, rewritten
+
+A team has a nightly job with five tasks: pull orders, pull customers, clean, join and publish. Rewritten around assets, there are raw orders, raw customers, clean orders, an enriched orders table and a sales summary. The two raw assets depend on sources; each other asset declares what it is built from. Checks assert unique order identifiers and non-negative amounts. The summary carries a rule to refresh each morning after its inputs update.
+
+The practical differences show up in daily questions. A consumer asks whether the summary is current: its last materialization and the status of its inputs are visible. The customer source breaks: the graph shows that enriched orders and the summary are affected while clean orders can still refresh. A logic change in cleaning needs last month rebuilt: select the affected partitions of clean orders and everything downstream.
+
+## What stays the same
+
+The asset view does not remove the need for repeatable writes, bounded retries, sensible partitions, ownership and alerts. A materialization that appends on every run duplicates data exactly as a task would. Side effects still need their own guards. Capacity limits still protect sources.
+
+## Questions for adoption
+
+Can existing scripts be wrapped without rewriting them? How are secrets and environments handled? How does a developer run one asset against small data? What happens to history if definitions are renamed? How are permissions applied by team? How much does operating the service cost? Answer these with a prototype before deciding, and write down what would make the team reverse the decision.
+
+## Naming and granularity
+
+An asset per meaningful table is usually right. Splitting every intermediate step into its own asset clutters the graph and forces storage of data nobody reads; hiding several published tables inside one asset removes the ability to track them separately. Ask whether anyone would want to know the freshness of the thing, check it or rebuild it alone. If the answer is yes, it deserves a name.
+
+## A fair comparison
+
+Whichever style you choose, judge it by the questions your team asks at three in the morning: what is broken, what depends on it, what must be rerun and who owns it. The better tool for you is the one that answers those quickly, with the people you actually have, at an operating cost you can sustain.
+
+## What an interviewer is listening for
+
+*"Assets against tasks?"* The primary object, what questions each answers easily and where each fits.
+
+*"What are asset partitions?"* Independently materialized slices, their dependencies and backfill trade-offs.
+
+*"Airflow or Dagster?"* Compare model, team skills, existing investment and a trial, without declaring a universal winner.
+
+## Summary
+
+- Asset orchestration names the data and how it is produced.
+- Dependencies give lineage, freshness and impact.
+- Automation rules run work when inputs and needs call for it.
+- Partitions allow targeted processing at an overhead.
+- Choose and migrate based on the work you have.

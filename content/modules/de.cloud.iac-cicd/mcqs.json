@@ -1,0 +1,338 @@
+[
+  {
+    "id": "de.cloud.iac-cicd.q01",
+    "moduleId": "de.cloud.iac-cicd",
+    "type": "single",
+    "stem": "Declarative infrastructure code describes",
+    "options": [
+      {
+        "id": "a",
+        "text": "each mouse click in a console",
+        "isCorrect": false,
+        "explanation": "Not code."
+      },
+      {
+        "id": "b",
+        "text": "the desired end state",
+        "isCorrect": true,
+        "explanation": "The tool works out the steps."
+      },
+      {
+        "id": "c",
+        "text": "only the commands typed last week",
+        "isCorrect": false,
+        "explanation": "Not the model."
+      },
+      {
+        "id": "d",
+        "text": "the dashboard layout",
+        "isCorrect": false,
+        "explanation": "Unrelated."
+      }
+    ],
+    "explanation": "What, not how.",
+    "difficulty": 1,
+    "tags": [
+      "declarative"
+    ],
+    "estimatedSeconds": 40,
+    "sourceRefs": [
+      "src.terraform-intro",
+      "src.terraform-state"
+    ]
+  },
+  {
+    "id": "de.cloud.iac-cicd.q02",
+    "moduleId": "de.cloud.iac-cicd",
+    "type": "single",
+    "stem": "What does a plan show?",
+    "options": [
+      {
+        "id": "a",
+        "text": "The final invoice",
+        "isCorrect": false,
+        "explanation": "Not its purpose."
+      },
+      {
+        "id": "b",
+        "text": "The team's calendar",
+        "isCorrect": false,
+        "explanation": "Unrelated."
+      },
+      {
+        "id": "c",
+        "text": "The data stored in tables",
+        "isCorrect": false,
+        "explanation": "Not shown."
+      },
+      {
+        "id": "d",
+        "text": "The changes the tool intends to make",
+        "isCorrect": true,
+        "explanation": "Review before applying."
+      }
+    ],
+    "explanation": "Preview.",
+    "difficulty": 2,
+    "tags": [
+      "plan"
+    ],
+    "estimatedSeconds": 60,
+    "sourceRefs": [
+      "src.terraform-intro",
+      "src.terraform-state"
+    ]
+  },
+  {
+    "id": "de.cloud.iac-cicd.q03",
+    "moduleId": "de.cloud.iac-cicd",
+    "type": "single",
+    "stem": "What is the state file for?",
+    "options": [
+      {
+        "id": "a",
+        "text": "Compressing logs",
+        "isCorrect": false,
+        "explanation": "Unrelated."
+      },
+      {
+        "id": "b",
+        "text": "Mapping configuration to real resources",
+        "isCorrect": true,
+        "explanation": "The tool's record."
+      },
+      {
+        "id": "c",
+        "text": "Replacing version control",
+        "isCorrect": false,
+        "explanation": "Code is still versioned."
+      },
+      {
+        "id": "d",
+        "text": "Storing application user data",
+        "isCorrect": false,
+        "explanation": "Not its role."
+      }
+    ],
+    "explanation": "Tracks what exists.",
+    "difficulty": 2,
+    "tags": [
+      "state"
+    ],
+    "estimatedSeconds": 60,
+    "sourceRefs": [
+      "src.terraform-intro",
+      "src.terraform-state"
+    ]
+  },
+  {
+    "id": "de.cloud.iac-cicd.q04",
+    "moduleId": "de.cloud.iac-cicd",
+    "type": "single",
+    "stem": "Each change is faulty with probability 10%. Chance that a release of 5 changes contains a fault?",
+    "options": [
+      {
+        "id": "a",
+        "text": "50%",
+        "isCorrect": false,
+        "explanation": "Probabilities do not simply add."
+      },
+      {
+        "id": "b",
+        "text": "10%",
+        "isCorrect": false,
+        "explanation": "One change only."
+      },
+      {
+        "id": "c",
+        "text": "About 41%",
+        "isCorrect": true,
+        "explanation": "1 − 0.9⁵."
+      },
+      {
+        "id": "d",
+        "text": "90%",
+        "isCorrect": false,
+        "explanation": "Not the formula."
+      }
+    ],
+    "explanation": "Batches raise risk.",
+    "difficulty": 3,
+    "tags": [
+      "calculation"
+    ],
+    "estimatedSeconds": 75,
+    "sourceRefs": [
+      "src.terraform-intro",
+      "src.terraform-state"
+    ]
+  },
+  {
+    "id": "de.cloud.iac-cicd.q05",
+    "moduleId": "de.cloud.iac-cicd",
+    "type": "single",
+    "stem": "Someone edits a resource by hand in the console. What is this called?",
+    "options": [
+      {
+        "id": "a",
+        "text": "Compaction",
+        "isCorrect": false,
+        "explanation": "A storage task."
+      },
+      {
+        "id": "b",
+        "text": "Backfill",
+        "isCorrect": false,
+        "explanation": "A pipeline task."
+      },
+      {
+        "id": "c",
+        "text": "Drift",
+        "isCorrect": true,
+        "explanation": "Reality differs from the code."
+      },
+      {
+        "id": "d",
+        "text": "Sharding",
+        "isCorrect": false,
+        "explanation": "A data concept."
+      }
+    ],
+    "explanation": "Drift.",
+    "difficulty": 2,
+    "tags": [
+      "drift"
+    ],
+    "estimatedSeconds": 60,
+    "sourceRefs": [
+      "src.terraform-intro",
+      "src.terraform-state"
+    ]
+  },
+  {
+    "id": "de.cloud.iac-cicd.q06",
+    "moduleId": "de.cloud.iac-cicd",
+    "type": "multi",
+    "stem": "Which are sound practices for state?",
+    "options": [
+      {
+        "id": "a",
+        "text": "Restrict who can read it",
+        "isCorrect": true,
+        "explanation": "It may hold secrets."
+      },
+      {
+        "id": "b",
+        "text": "Store it remotely with locking",
+        "isCorrect": true,
+        "explanation": "Safe collaboration."
+      },
+      {
+        "id": "c",
+        "text": "Edit it by hand to fix problems",
+        "isCorrect": false,
+        "explanation": "Use the tool's commands."
+      },
+      {
+        "id": "d",
+        "text": "Commit it to the public repository",
+        "isCorrect": false,
+        "explanation": "Exposes data."
+      }
+    ],
+    "explanation": "Protect state.",
+    "difficulty": 3,
+    "tags": [
+      "stateprac"
+    ],
+    "estimatedSeconds": 90,
+    "sourceRefs": [
+      "src.terraform-intro",
+      "src.terraform-state"
+    ]
+  },
+  {
+    "id": "de.cloud.iac-cicd.q07",
+    "moduleId": "de.cloud.iac-cicd",
+    "type": "single",
+    "stem": "A plan proposes destroying a production database. What should happen?",
+    "options": [
+      {
+        "id": "a",
+        "text": "Apply quickly to keep the schedule",
+        "isCorrect": false,
+        "explanation": "Data would be lost."
+      },
+      {
+        "id": "b",
+        "text": "Ignore the plan output",
+        "isCorrect": false,
+        "explanation": "Its purpose is lost."
+      },
+      {
+        "id": "c",
+        "text": "Delete the state file",
+        "isCorrect": false,
+        "explanation": "Makes matters worse."
+      },
+      {
+        "id": "d",
+        "text": "Stop, understand why and prevent unintended deletion before any apply",
+        "isCorrect": true,
+        "explanation": "Review catches disasters."
+      }
+    ],
+    "explanation": "Investigate destroys.",
+    "difficulty": 3,
+    "tags": [
+      "destroy"
+    ],
+    "estimatedSeconds": 90,
+    "sourceRefs": [
+      "src.terraform-intro",
+      "src.terraform-state"
+    ]
+  },
+  {
+    "id": "de.cloud.iac-cicd.q08",
+    "moduleId": "de.cloud.iac-cicd",
+    "type": "single",
+    "stem": "How should a pipeline change that alters results be shipped?",
+    "options": [
+      {
+        "id": "a",
+        "text": "Rely on reverting code to restore written data",
+        "isCorrect": false,
+        "explanation": "Data stay changed."
+      },
+      {
+        "id": "b",
+        "text": "Edit production directly",
+        "isCorrect": false,
+        "explanation": "No checks."
+      },
+      {
+        "id": "c",
+        "text": "Test it, compare its output with current production, promote through environments and keep a recovery plan",
+        "isCorrect": true,
+        "explanation": "Evidence and reversibility."
+      },
+      {
+        "id": "d",
+        "text": "Deploy on all environments at once without tests",
+        "isCorrect": false,
+        "explanation": "Maximum exposure."
+      }
+    ],
+    "explanation": "Check, compare, promote.",
+    "difficulty": 4,
+    "tags": [
+      "ship"
+    ],
+    "estimatedSeconds": 90,
+    "sourceRefs": [
+      "src.terraform-intro",
+      "src.terraform-state"
+    ]
+  }
+]

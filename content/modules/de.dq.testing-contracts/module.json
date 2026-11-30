@@ -1,0 +1,305 @@
+{
+  "moduleId": "de.dq.testing-contracts",
+  "status": "drafted",
+  "definitions": [
+    {
+      "term": "Data contract",
+      "definition": "An explicit agreement between a producer and consumers about a data set's structure, meaning, quality and service.",
+      "plain": "What you can rely on.",
+      "related": [
+        "schema"
+      ]
+    },
+    {
+      "term": "Producer",
+      "definition": "The party that creates and delivers a data set.",
+      "plain": "The supplier.",
+      "related": [
+        "consumer"
+      ]
+    },
+    {
+      "term": "Consumer",
+      "definition": "A party that uses a data set.",
+      "plain": "The customer.",
+      "related": [
+        "producer"
+      ]
+    },
+    {
+      "term": "Expectation suite",
+      "definition": "A collection of assertions applied to data together.",
+      "plain": "A checklist for a data set.",
+      "related": [
+        "validation"
+      ]
+    },
+    {
+      "term": "Blocking check",
+      "definition": "A check whose failure stops data from moving forward.",
+      "plain": "Hold the gate.",
+      "related": [
+        "warning"
+      ]
+    },
+    {
+      "term": "Warning check",
+      "definition": "A check whose failure is reported while processing continues.",
+      "plain": "Flag and proceed.",
+      "related": [
+        "threshold"
+      ]
+    },
+    {
+      "term": "Quarantine",
+      "definition": "Holding failing records aside for review instead of passing or discarding them.",
+      "plain": "A holding area.",
+      "related": [
+        "dead letter"
+      ]
+    },
+    {
+      "term": "Breaking change",
+      "definition": "A change that can make existing consumers fail or misread data.",
+      "plain": "It breaks someone.",
+      "related": [
+        "version"
+      ]
+    }
+  ],
+  "formulas": [
+    {
+      "name": "Expected bad records published",
+      "latex": "E = n \\, p \\, (1 - s)",
+      "symbols": [
+        {
+          "symbol": "n",
+          "meaning": "records"
+        },
+        {
+          "symbol": "p",
+          "meaning": "share that are faulty"
+        },
+        {
+          "symbol": "s",
+          "meaning": "share of faults the checks detect"
+        }
+      ],
+      "intuition": "Detection rate matters as much as fault rate."
+    },
+    {
+      "name": "False alarm count",
+      "latex": "F = k \\, \\alpha",
+      "symbols": [
+        {
+          "symbol": "k",
+          "meaning": "independent checks run in a period"
+        },
+        {
+          "symbol": "\\alpha",
+          "meaning": "chance each fails with nothing wrong"
+        }
+      ],
+      "intuition": "Many sensitive checks produce regular noise."
+    },
+    {
+      "name": "Expected cost of a policy",
+      "latex": "C = P_{fail} \\, c_{delay} + P_{miss} \\, c_{bad}",
+      "symbols": [
+        {
+          "symbol": "P_{fail}",
+          "meaning": "chance the gate stops a run"
+        },
+        {
+          "symbol": "c_{delay}",
+          "meaning": "cost of delay"
+        },
+        {
+          "symbol": "P_{miss}",
+          "meaning": "chance bad data pass"
+        },
+        {
+          "symbol": "c_{bad}",
+          "meaning": "cost of publishing bad data"
+        }
+      ],
+      "intuition": "Block when bad data cost more than waiting."
+    }
+  ],
+  "comparisons": [
+    {
+      "title": "Block or warn",
+      "dimensions": [
+        "Choose when",
+        "Needs"
+      ],
+      "items": [
+        {
+          "name": "Block",
+          "values": [
+            "Wrong data would cause harm",
+            "A fast path to repair"
+          ]
+        },
+        {
+          "name": "Warn",
+          "values": [
+            "Imperfect data are still useful",
+            "Someone who reads warnings"
+          ]
+        },
+        {
+          "name": "Quarantine",
+          "values": [
+            "Few records are bad and the rest usable",
+            "Replay and an owner"
+          ]
+        }
+      ],
+      "verdict": "Decide per check with consumers, before the failure happens."
+    },
+    {
+      "title": "What a contract covers",
+      "dimensions": [
+        "Example",
+        "Failure if missing"
+      ],
+      "items": [
+        {
+          "name": "Schema",
+          "values": [
+            "Fields, types and required values",
+            "Loads break"
+          ]
+        },
+        {
+          "name": "Meaning",
+          "values": [
+            "Units, definitions and identifiers",
+            "Values are misread"
+          ]
+        },
+        {
+          "name": "Quality",
+          "values": [
+            "Uniqueness, ranges, completeness",
+            "Bad data pass unnoticed"
+          ]
+        },
+        {
+          "name": "Service",
+          "values": [
+            "Delivery time, retention, support contact",
+            "Delays have no owner"
+          ]
+        },
+        {
+          "name": "Change",
+          "values": [
+            "Notice period and versioning",
+            "Consumers are surprised"
+          ]
+        }
+      ],
+      "verdict": "Structure alone is not a contract."
+    }
+  ],
+  "workedExamples": [
+    {
+      "title": "Detection",
+      "problem": "1,000,000 records have 0.2% faults and checks catch 90%. How many faulty records are published?",
+      "solution": "$10^6 \\times 0.002 \\times 0.1 = $ **200**."
+    },
+    {
+      "title": "Alarm noise",
+      "problem": "400 checks run daily, each failing falsely with probability 0.5%. How many false alarms a day?",
+      "solution": "$400 \\times 0.005 = $ **2** a day on average, about **60** a month, enough for people to start ignoring them."
+    },
+    {
+      "title": "Blocking decision",
+      "problem": "Delaying a report costs 500; publishing wrong figures costs 20,000. A gate would stop 5% of runs and prevent a 2% chance of publishing bad data. Is blocking worthwhile?",
+      "solution": "Expected delay cost $0.05 \\times 500 = 25$; expected avoided harm $0.02 \\times 20{,}000 = 400$. **Blocking pays.**"
+    }
+  ],
+  "pitfalls": [
+    {
+      "title": "A contract nobody enforces",
+      "explanation": "It drifts from reality.",
+      "interviewerSignal": "Automate."
+    },
+    {
+      "title": "Consumers discovering renames in production",
+      "explanation": "No notice process.",
+      "interviewerSignal": "Change management."
+    },
+    {
+      "title": "Blocking on every minor deviation",
+      "explanation": "Pipelines stall and checks get disabled.",
+      "interviewerSignal": "Severity."
+    },
+    {
+      "title": "Silently dropping failing records",
+      "explanation": "Loss goes unnoticed.",
+      "interviewerSignal": "Quarantine visibly."
+    }
+  ],
+  "animations": [
+    {
+      "id": "contract-handshake",
+      "title": "Agree, check, change",
+      "teaches": "A contract is enforced at the boundary, and a breaking change must pass through notice and versions.",
+      "controls": [
+        "Send a conforming batch",
+        "Send a breaking change",
+        "Choose block, warn or quarantine"
+      ],
+      "frames": [
+        "A producer and consumer share a contract.",
+        "A batch is checked at the boundary.",
+        "A renamed column fails the check.",
+        "A new version is published and consumers migrate."
+      ],
+      "takeaway": "Catch violations at the source and change interfaces openly.",
+      "reducedMotion": "A table of batches, check results and actions."
+    }
+  ],
+  "furtherReading": [
+    {
+      "title": "Open Data Contract Standard",
+      "url": "https://bitol-io.github.io/open-data-contract-standard/latest/",
+      "sourceId": "src.odcs"
+    },
+    {
+      "title": "Great Expectations: overview",
+      "url": "https://docs.greatexpectations.io/docs/core/introduction/gx_overview",
+      "sourceId": "src.gx-overview"
+    },
+    {
+      "title": "dbt: model contracts",
+      "url": "https://docs.getdbt.com/docs/mesh/govern/model-contracts",
+      "sourceId": "src.dbt-contracts"
+    },
+    {
+      "title": "Confluent: schema evolution",
+      "url": "https://docs.confluent.io/platform/current/schema-registry/fundamentals/schema-evolution.html",
+      "sourceId": "src.confluent-schema-evolution"
+    }
+  ],
+  "versionNotes": [
+    {
+      "tool": "Open Data Contract Standard",
+      "version": "3.1.0",
+      "checkedAt": "2026-11-30",
+      "note": "A YAML structure with sections including schema, data quality, team, roles and service levels"
+    }
+  ],
+  "needsReview": [],
+  "sources": [
+    "src.odcs",
+    "src.gx-overview",
+    "src.dbt-data-tests",
+    "src.dbt-contracts",
+    "src.confluent-schema-evolution"
+  ],
+  "lastReviewedAt": "2026-11-30"
+}

@@ -1,0 +1,346 @@
+[
+  {
+    "id": "de.stream.processing.q01",
+    "moduleId": "de.stream.processing",
+    "type": "single",
+    "stem": "Windows of fixed size that never overlap are",
+    "options": [
+      {
+        "id": "a",
+        "text": "session windows",
+        "isCorrect": false,
+        "explanation": "Size follows activity."
+      },
+      {
+        "id": "b",
+        "text": "sliding windows",
+        "isCorrect": false,
+        "explanation": "These can overlap."
+      },
+      {
+        "id": "c",
+        "text": "tumbling windows",
+        "isCorrect": true,
+        "explanation": "Back to back."
+      },
+      {
+        "id": "d",
+        "text": "global windows",
+        "isCorrect": false,
+        "explanation": "One window without time bounds."
+      }
+    ],
+    "explanation": "Tumbling.",
+    "difficulty": 1,
+    "tags": [
+      "tumbling"
+    ],
+    "estimatedSeconds": 40,
+    "sourceRefs": [
+      "src.flink-windows",
+      "src.flink-time",
+      "src.spark-streaming"
+    ]
+  },
+  {
+    "id": "de.stream.processing.q02",
+    "moduleId": "de.stream.processing",
+    "type": "single",
+    "stem": "What ends a session window?",
+    "options": [
+      {
+        "id": "a",
+        "text": "A deployment",
+        "isCorrect": false,
+        "explanation": "Unrelated."
+      },
+      {
+        "id": "b",
+        "text": "A gap of inactivity longer than the configured limit",
+        "isCorrect": true,
+        "explanation": "Activity defines it."
+      },
+      {
+        "id": "c",
+        "text": "A fixed number of keys",
+        "isCorrect": false,
+        "explanation": "Not the rule."
+      },
+      {
+        "id": "d",
+        "text": "Every full hour",
+        "isCorrect": false,
+        "explanation": "That would be tumbling."
+      }
+    ],
+    "explanation": "Inactivity gap.",
+    "difficulty": 2,
+    "tags": [
+      "session"
+    ],
+    "estimatedSeconds": 60,
+    "sourceRefs": [
+      "src.flink-windows",
+      "src.flink-time",
+      "src.spark-streaming"
+    ]
+  },
+  {
+    "id": "de.stream.processing.q03",
+    "moduleId": "de.stream.processing",
+    "type": "single",
+    "stem": "Window size 15 minutes, slide 5 minutes. Each event belongs to how many windows?",
+    "options": [
+      {
+        "id": "a",
+        "text": "1",
+        "isCorrect": false,
+        "explanation": "That is tumbling."
+      },
+      {
+        "id": "b",
+        "text": "5",
+        "isCorrect": false,
+        "explanation": "The slide is not the count."
+      },
+      {
+        "id": "c",
+        "text": "20",
+        "isCorrect": false,
+        "explanation": "A sum."
+      },
+      {
+        "id": "d",
+        "text": "3",
+        "isCorrect": true,
+        "explanation": "15 / 5."
+      }
+    ],
+    "explanation": "Size over slide.",
+    "difficulty": 3,
+    "tags": [
+      "calculation"
+    ],
+    "estimatedSeconds": 75,
+    "sourceRefs": [
+      "src.flink-windows",
+      "src.flink-time",
+      "src.spark-streaming"
+    ]
+  },
+  {
+    "id": "de.stream.processing.q04",
+    "moduleId": "de.stream.processing",
+    "type": "single",
+    "stem": "What does a watermark express?",
+    "options": [
+      {
+        "id": "a",
+        "text": "A guarantee that no data are ever late",
+        "isCorrect": false,
+        "explanation": "Late data can still arrive."
+      },
+      {
+        "id": "b",
+        "text": "The current wall clock of the user",
+        "isCorrect": false,
+        "explanation": "Not event progress."
+      },
+      {
+        "id": "c",
+        "text": "The author of the data",
+        "isCorrect": false,
+        "explanation": "Unrelated."
+      },
+      {
+        "id": "d",
+        "text": "That event time has progressed to a point",
+        "isCorrect": true,
+        "explanation": "Older events are treated as late."
+      }
+    ],
+    "explanation": "Progress of event time.",
+    "difficulty": 2,
+    "tags": [
+      "watermark"
+    ],
+    "estimatedSeconds": 60,
+    "sourceRefs": [
+      "src.flink-windows",
+      "src.flink-time",
+      "src.spark-streaming"
+    ]
+  },
+  {
+    "id": "de.stream.processing.q05",
+    "moduleId": "de.stream.processing",
+    "type": "single",
+    "stem": "Allowance 10 minutes, newest event 09:45. Watermark?",
+    "options": [
+      {
+        "id": "a",
+        "text": "09:45",
+        "isCorrect": false,
+        "explanation": "Ignores the allowance."
+      },
+      {
+        "id": "b",
+        "text": "00:10",
+        "isCorrect": false,
+        "explanation": "Not a time offset from midnight."
+      },
+      {
+        "id": "c",
+        "text": "09:55",
+        "isCorrect": false,
+        "explanation": "The allowance is subtracted."
+      },
+      {
+        "id": "d",
+        "text": "09:35",
+        "isCorrect": true,
+        "explanation": "09:45 − 10 minutes."
+      }
+    ],
+    "explanation": "Max minus delay.",
+    "difficulty": 3,
+    "tags": [
+      "late"
+    ],
+    "estimatedSeconds": 75,
+    "sourceRefs": [
+      "src.flink-windows",
+      "src.flink-time",
+      "src.spark-streaming"
+    ]
+  },
+  {
+    "id": "de.stream.processing.q06",
+    "moduleId": "de.stream.processing",
+    "type": "multi",
+    "stem": "Which increase state size?",
+    "options": [
+      {
+        "id": "a",
+        "text": "A longer lateness allowance",
+        "isCorrect": true,
+        "explanation": "Windows stay open longer."
+      },
+      {
+        "id": "b",
+        "text": "More active keys",
+        "isCorrect": true,
+        "explanation": "Each holds entries."
+      },
+      {
+        "id": "c",
+        "text": "Expiring idle keys",
+        "isCorrect": false,
+        "explanation": "Their entries are released."
+      },
+      {
+        "id": "d",
+        "text": "Filtering out unused events first",
+        "isCorrect": false,
+        "explanation": "Fewer records need to be remembered."
+      }
+    ],
+    "explanation": "Keys and open time.",
+    "difficulty": 3,
+    "tags": [
+      "state"
+    ],
+    "estimatedSeconds": 90,
+    "sourceRefs": [
+      "src.flink-windows",
+      "src.flink-time",
+      "src.spark-streaming"
+    ]
+  },
+  {
+    "id": "de.stream.processing.q07",
+    "moduleId": "de.stream.processing",
+    "type": "single",
+    "stem": "How does a checkpoint help after a failure?",
+    "options": [
+      {
+        "id": "a",
+        "text": "It deletes all state",
+        "isCorrect": false,
+        "explanation": "Recovery would be impossible."
+      },
+      {
+        "id": "b",
+        "text": "It converts the stream to a batch permanently",
+        "isCorrect": false,
+        "explanation": "No."
+      },
+      {
+        "id": "c",
+        "text": "State and input positions are restored together, and input is replayed from there",
+        "isCorrect": true,
+        "explanation": "Consistent restart."
+      },
+      {
+        "id": "d",
+        "text": "It stops late events",
+        "isCorrect": false,
+        "explanation": "Unrelated."
+      }
+    ],
+    "explanation": "Restore and replay.",
+    "difficulty": 3,
+    "tags": [
+      "recovery"
+    ],
+    "estimatedSeconds": 90,
+    "sourceRefs": [
+      "src.flink-windows",
+      "src.flink-time",
+      "src.spark-streaming"
+    ]
+  },
+  {
+    "id": "de.stream.processing.q08",
+    "moduleId": "de.stream.processing",
+    "type": "single",
+    "stem": "Click counts per 5 minutes must be quick, and 1% of events arrive up to an hour late. What design fits?",
+    "options": [
+      {
+        "id": "a",
+        "text": "Wait an hour before every result",
+        "isCorrect": false,
+        "explanation": "Misses the speed need."
+      },
+      {
+        "id": "b",
+        "text": "Drop late data without telling anyone",
+        "isCorrect": false,
+        "explanation": "Silent error."
+      },
+      {
+        "id": "c",
+        "text": "Emit provisional results with a short watermark and correct them later, or reconcile late data in a batch",
+        "isCorrect": true,
+        "explanation": "Speed and completeness are both handled."
+      },
+      {
+        "id": "d",
+        "text": "Use processing time and ignore delay",
+        "isCorrect": false,
+        "explanation": "Wrong windows."
+      }
+    ],
+    "explanation": "Provisional then corrected.",
+    "difficulty": 4,
+    "tags": [
+      "judgment"
+    ],
+    "estimatedSeconds": 90,
+    "sourceRefs": [
+      "src.flink-windows",
+      "src.flink-time",
+      "src.spark-streaming"
+    ]
+  }
+]

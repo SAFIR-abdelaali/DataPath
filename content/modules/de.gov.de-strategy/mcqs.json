@@ -1,0 +1,338 @@
+[
+  {
+    "id": "de.gov.de-strategy.q01",
+    "moduleId": "de.gov.de-strategy",
+    "type": "single",
+    "stem": "Which is an outcome measure?",
+    "options": [
+      {
+        "id": "a",
+        "text": "Lines of code written",
+        "isCorrect": false,
+        "explanation": "Effort says nothing about value."
+      },
+      {
+        "id": "b",
+        "text": "Meetings held",
+        "isCorrect": false,
+        "explanation": "Gathering is not a result."
+      },
+      {
+        "id": "c",
+        "text": "Number of tables created",
+        "isCorrect": false,
+        "explanation": "It counts output, not benefit."
+      },
+      {
+        "id": "d",
+        "text": "Time from a request to trusted data in use",
+        "isCorrect": true,
+        "explanation": "It reflects user benefit."
+      }
+    ],
+    "explanation": "Effect on users.",
+    "difficulty": 1,
+    "tags": [
+      "outcome"
+    ],
+    "estimatedSeconds": 40,
+    "sourceRefs": [
+      "src.sre-slo",
+      "src.data-mesh"
+    ]
+  },
+  {
+    "id": "de.gov.de-strategy.q02",
+    "moduleId": "de.gov.de-strategy",
+    "type": "single",
+    "stem": "In the first weeks as a new platform lead, what comes first?",
+    "options": [
+      {
+        "id": "a",
+        "text": "Hire without knowing needs",
+        "isCorrect": false,
+        "explanation": "Roles cannot be chosen before the gaps are clear."
+      },
+      {
+        "id": "b",
+        "text": "Publish a three year plan",
+        "isCorrect": false,
+        "explanation": "There is no evidence to base it on yet."
+      },
+      {
+        "id": "c",
+        "text": "Replace the main tools",
+        "isCorrect": false,
+        "explanation": "The problems are not yet known."
+      },
+      {
+        "id": "d",
+        "text": "Listen to users and measure current reliability, cost and pain",
+        "isCorrect": true,
+        "explanation": "Evidence before plans."
+      }
+    ],
+    "explanation": "Understand first.",
+    "difficulty": 2,
+    "tags": [
+      "first"
+    ],
+    "estimatedSeconds": 60,
+    "sourceRefs": [
+      "src.sre-slo",
+      "src.data-mesh"
+    ]
+  },
+  {
+    "id": "de.gov.de-strategy.q03",
+    "moduleId": "de.gov.de-strategy",
+    "type": "single",
+    "stem": "Cost 30,000 for 15,000 runs, then 36,000 for 30,000 runs. Unit cost changed from",
+    "options": [
+      {
+        "id": "a",
+        "text": "0.5 to 0.8",
+        "isCorrect": false,
+        "explanation": "Inverted ratios."
+      },
+      {
+        "id": "b",
+        "text": "2.0 to 2.4",
+        "isCorrect": false,
+        "explanation": "Divides by the old volume."
+      },
+      {
+        "id": "c",
+        "text": "1.2 to 2.0",
+        "isCorrect": false,
+        "explanation": "Reversed."
+      },
+      {
+        "id": "d",
+        "text": "2.0 to 1.2",
+        "isCorrect": true,
+        "explanation": "30/15 and 36/30."
+      }
+    ],
+    "explanation": "Cost over quantity.",
+    "difficulty": 3,
+    "tags": [
+      "unit"
+    ],
+    "estimatedSeconds": 75,
+    "sourceRefs": [
+      "src.sre-slo",
+      "src.data-mesh"
+    ]
+  },
+  {
+    "id": "de.gov.de-strategy.q04",
+    "moduleId": "de.gov.de-strategy",
+    "type": "single",
+    "stem": "Value 60, confidence 0.5, effort 3. Priority score?",
+    "options": [
+      {
+        "id": "a",
+        "text": "20",
+        "isCorrect": false,
+        "explanation": "Ignores confidence."
+      },
+      {
+        "id": "b",
+        "text": "90",
+        "isCorrect": false,
+        "explanation": "Multiplies by effort."
+      },
+      {
+        "id": "c",
+        "text": "40",
+        "isCorrect": false,
+        "explanation": "Not the formula."
+      },
+      {
+        "id": "d",
+        "text": "10",
+        "isCorrect": true,
+        "explanation": "60 × 0.5 / 3."
+      }
+    ],
+    "explanation": "Value times confidence over effort.",
+    "difficulty": 3,
+    "tags": [
+      "score"
+    ],
+    "estimatedSeconds": 75,
+    "sourceRefs": [
+      "src.sre-slo",
+      "src.data-mesh"
+    ]
+  },
+  {
+    "id": "de.gov.de-strategy.q05",
+    "moduleId": "de.gov.de-strategy",
+    "type": "single",
+    "stem": "How should items far in the future appear on a roadmap?",
+    "options": [
+      {
+        "id": "a",
+        "text": "With exact delivery dates",
+        "isCorrect": false,
+        "explanation": "False precision."
+      },
+      {
+        "id": "b",
+        "text": "As completed work",
+        "isCorrect": false,
+        "explanation": "Not true."
+      },
+      {
+        "id": "c",
+        "text": "As directions with low certainty",
+        "isCorrect": true,
+        "explanation": "Evidence will refine them."
+      },
+      {
+        "id": "d",
+        "text": "Not at all, even as direction",
+        "isCorrect": false,
+        "explanation": "Direction still helps."
+      }
+    ],
+    "explanation": "Open later horizons.",
+    "difficulty": 2,
+    "tags": [
+      "horizon"
+    ],
+    "estimatedSeconds": 60,
+    "sourceRefs": [
+      "src.sre-slo",
+      "src.data-mesh"
+    ]
+  },
+  {
+    "id": "de.gov.de-strategy.q06",
+    "moduleId": "de.gov.de-strategy",
+    "type": "multi",
+    "stem": "Which are sound cost governance practices?",
+    "options": [
+      {
+        "id": "a",
+        "text": "Cut compute without watching deadlines",
+        "isCorrect": false,
+        "explanation": "Risks reliability."
+      },
+      {
+        "id": "b",
+        "text": "Set budgets and alerts",
+        "isCorrect": true,
+        "explanation": "Surprises are caught."
+      },
+      {
+        "id": "c",
+        "text": "Hide bills from teams",
+        "isCorrect": false,
+        "explanation": "Nobody can act."
+      },
+      {
+        "id": "d",
+        "text": "Attribute spend to owners",
+        "isCorrect": true,
+        "explanation": "Visibility drives action."
+      }
+    ],
+    "explanation": "Visible and owned.",
+    "difficulty": 3,
+    "tags": [
+      "cost"
+    ],
+    "estimatedSeconds": 90,
+    "sourceRefs": [
+      "src.sre-slo",
+      "src.data-mesh"
+    ]
+  },
+  {
+    "id": "de.gov.de-strategy.q07",
+    "moduleId": "de.gov.de-strategy",
+    "type": "single",
+    "stem": "A new platform feature has low adoption. What is the best response?",
+    "options": [
+      {
+        "id": "a",
+        "text": "Add more features at random",
+        "isCorrect": false,
+        "explanation": "Unfocused."
+      },
+      {
+        "id": "b",
+        "text": "Mandate it immediately without inquiry",
+        "isCorrect": false,
+        "explanation": "Resentment and workarounds."
+      },
+      {
+        "id": "c",
+        "text": "Find out from intended users what blocks them, then fix or retire it",
+        "isCorrect": true,
+        "explanation": "Use is the goal."
+      },
+      {
+        "id": "d",
+        "text": "Declare success because it shipped",
+        "isCorrect": false,
+        "explanation": "Output is not outcome."
+      }
+    ],
+    "explanation": "Learn why.",
+    "difficulty": 3,
+    "tags": [
+      "adoption"
+    ],
+    "estimatedSeconds": 90,
+    "sourceRefs": [
+      "src.sre-slo",
+      "src.data-mesh"
+    ]
+  },
+  {
+    "id": "de.gov.de-strategy.q08",
+    "moduleId": "de.gov.de-strategy",
+    "type": "single",
+    "stem": "Leadership asks to cut platform cost by 30% this quarter. What is a responsible reply?",
+    "options": [
+      {
+        "id": "a",
+        "text": "Promise any number without analysis",
+        "isCorrect": false,
+        "explanation": "Unfounded."
+      },
+      {
+        "id": "b",
+        "text": "Agree and cut backups silently",
+        "isCorrect": false,
+        "explanation": "Hidden risk."
+      },
+      {
+        "id": "c",
+        "text": "Refuse to discuss cost",
+        "isCorrect": false,
+        "explanation": "Unhelpful."
+      },
+      {
+        "id": "d",
+        "text": "Present options with their savings, risks to reliability and delivery, and guardrails, then agree a choice",
+        "isCorrect": true,
+        "explanation": "Informed decision."
+      }
+    ],
+    "explanation": "Trade-offs in the open.",
+    "difficulty": 4,
+    "tags": [
+      "tradeoff"
+    ],
+    "estimatedSeconds": 90,
+    "sourceRefs": [
+      "src.sre-slo",
+      "src.data-mesh"
+    ]
+  }
+]

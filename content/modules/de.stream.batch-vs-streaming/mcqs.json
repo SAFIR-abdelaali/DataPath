@@ -1,0 +1,338 @@
+[
+  {
+    "id": "de.stream.batch-vs-streaming.q01",
+    "moduleId": "de.stream.batch-vs-streaming",
+    "type": "single",
+    "stem": "Stream processing deals with data that are",
+    "options": [
+      {
+        "id": "a",
+        "text": "never ordered at all",
+        "isCorrect": false,
+        "explanation": "Some order may exist."
+      },
+      {
+        "id": "b",
+        "text": "unbounded and continuously arriving",
+        "isCorrect": true,
+        "explanation": "No defined end."
+      },
+      {
+        "id": "c",
+        "text": "always smaller than batch data",
+        "isCorrect": false,
+        "explanation": "Size is not the criterion."
+      },
+      {
+        "id": "d",
+        "text": "stored only on paper",
+        "isCorrect": false,
+        "explanation": "Meaningless."
+      }
+    ],
+    "explanation": "Continuous input.",
+    "difficulty": 1,
+    "tags": [
+      "unbounded"
+    ],
+    "estimatedSeconds": 40,
+    "sourceRefs": [
+      "src.flink-time",
+      "src.spark-streaming"
+    ]
+  },
+  {
+    "id": "de.stream.batch-vs-streaming.q02",
+    "moduleId": "de.stream.batch-vs-streaming",
+    "type": "single",
+    "stem": "Which time says when an event actually occurred?",
+    "options": [
+      {
+        "id": "a",
+        "text": "Query time",
+        "isCorrect": false,
+        "explanation": "When someone asked."
+      },
+      {
+        "id": "b",
+        "text": "Processing time",
+        "isCorrect": false,
+        "explanation": "When the system handled it."
+      },
+      {
+        "id": "c",
+        "text": "Event time",
+        "isCorrect": true,
+        "explanation": "Carried in the record."
+      },
+      {
+        "id": "d",
+        "text": "Deployment time",
+        "isCorrect": false,
+        "explanation": "When code shipped."
+      }
+    ],
+    "explanation": "Event time.",
+    "difficulty": 2,
+    "tags": [
+      "eventtime"
+    ],
+    "estimatedSeconds": 60,
+    "sourceRefs": [
+      "src.flink-time",
+      "src.spark-streaming"
+    ]
+  },
+  {
+    "id": "de.stream.batch-vs-streaming.q03",
+    "moduleId": "de.stream.batch-vs-streaming",
+    "type": "single",
+    "stem": "A job runs every 20 minutes and takes 2 minutes. Average delay for evenly arriving events?",
+    "options": [
+      {
+        "id": "a",
+        "text": "20 minutes",
+        "isCorrect": false,
+        "explanation": "Ignores averaging and processing."
+      },
+      {
+        "id": "b",
+        "text": "12 minutes",
+        "isCorrect": true,
+        "explanation": "10 + 2."
+      },
+      {
+        "id": "c",
+        "text": "22 minutes",
+        "isCorrect": false,
+        "explanation": "That is the worst case."
+      },
+      {
+        "id": "d",
+        "text": "2 minutes",
+        "isCorrect": false,
+        "explanation": "Ignores waiting."
+      }
+    ],
+    "explanation": "Half the interval plus processing.",
+    "difficulty": 3,
+    "tags": [
+      "calculation"
+    ],
+    "estimatedSeconds": 75,
+    "sourceRefs": [
+      "src.flink-time",
+      "src.spark-streaming"
+    ]
+  },
+  {
+    "id": "de.stream.batch-vs-streaming.q04",
+    "moduleId": "de.stream.batch-vs-streaming",
+    "type": "single",
+    "stem": "Micro-batching means",
+    "options": [
+      {
+        "id": "a",
+        "text": "storing only small files forever",
+        "isCorrect": false,
+        "explanation": "Not the definition."
+      },
+      {
+        "id": "b",
+        "text": "processing one record per year",
+        "isCorrect": false,
+        "explanation": "Not frequent."
+      },
+      {
+        "id": "c",
+        "text": "processing a stream as frequent small batches",
+        "isCorrect": true,
+        "explanation": "A middle ground."
+      },
+      {
+        "id": "d",
+        "text": "using very small computers",
+        "isCorrect": false,
+        "explanation": "Unrelated."
+      }
+    ],
+    "explanation": "Small batches often.",
+    "difficulty": 2,
+    "tags": [
+      "micro"
+    ],
+    "estimatedSeconds": 60,
+    "sourceRefs": [
+      "src.flink-time",
+      "src.spark-streaming"
+    ]
+  },
+  {
+    "id": "de.stream.batch-vs-streaming.q05",
+    "moduleId": "de.stream.batch-vs-streaming",
+    "type": "single",
+    "stem": "Which requirement most clearly justifies streaming?",
+    "options": [
+      {
+        "id": "a",
+        "text": "Blocking a fraudulent payment before it completes",
+        "isCorrect": true,
+        "explanation": "Seconds matter."
+      },
+      {
+        "id": "b",
+        "text": "A monthly finance report",
+        "isCorrect": false,
+        "explanation": "Batch suffices."
+      },
+      {
+        "id": "c",
+        "text": "A wish to use new technology",
+        "isCorrect": false,
+        "explanation": "Not a requirement."
+      },
+      {
+        "id": "d",
+        "text": "An annual audit extract",
+        "isCorrect": false,
+        "explanation": "Batch suffices easily."
+      }
+    ],
+    "explanation": "Decision speed.",
+    "difficulty": 2,
+    "tags": [
+      "need"
+    ],
+    "estimatedSeconds": 60,
+    "sourceRefs": [
+      "src.flink-time",
+      "src.spark-streaming"
+    ]
+  },
+  {
+    "id": "de.stream.batch-vs-streaming.q06",
+    "moduleId": "de.stream.batch-vs-streaming",
+    "type": "multi",
+    "stem": "Which are typical added burdens of continuous streaming?",
+    "options": [
+      {
+        "id": "a",
+        "text": "Managing state and recovery",
+        "isCorrect": true,
+        "explanation": "Long-running jobs remember."
+      },
+      {
+        "id": "b",
+        "text": "Eliminating late data",
+        "isCorrect": false,
+        "explanation": "Lateness remains."
+      },
+      {
+        "id": "c",
+        "text": "Removing the need for testing",
+        "isCorrect": false,
+        "explanation": "Testing matters more."
+      },
+      {
+        "id": "d",
+        "text": "Operating always-on capacity",
+        "isCorrect": true,
+        "explanation": "Cost and monitoring."
+      }
+    ],
+    "explanation": "State and operations.",
+    "difficulty": 3,
+    "tags": [
+      "cost"
+    ],
+    "estimatedSeconds": 90,
+    "sourceRefs": [
+      "src.flink-time",
+      "src.spark-streaming"
+    ]
+  },
+  {
+    "id": "de.stream.batch-vs-streaming.q07",
+    "moduleId": "de.stream.batch-vs-streaming",
+    "type": "single",
+    "stem": "Why do event-time aggregations give the same result when data are replayed?",
+    "options": [
+      {
+        "id": "a",
+        "text": "Grouping depends on timestamps in the records, not on when they are processed",
+        "isCorrect": true,
+        "explanation": "The input determines it."
+      },
+      {
+        "id": "b",
+        "text": "Replays always run at the same clock time",
+        "isCorrect": false,
+        "explanation": "A replay can happen at any later moment."
+      },
+      {
+        "id": "c",
+        "text": "Watermarks remove all events",
+        "isCorrect": false,
+        "explanation": "They only mark progress."
+      },
+      {
+        "id": "d",
+        "text": "State is never used",
+        "isCorrect": false,
+        "explanation": "State is used."
+      }
+    ],
+    "explanation": "Determined by data.",
+    "difficulty": 3,
+    "tags": [
+      "replay"
+    ],
+    "estimatedSeconds": 90,
+    "sourceRefs": [
+      "src.flink-time",
+      "src.spark-streaming"
+    ]
+  },
+  {
+    "id": "de.stream.batch-vs-streaming.q08",
+    "moduleId": "de.stream.batch-vs-streaming",
+    "type": "single",
+    "stem": "A manager asks for a real-time dashboard checked once each morning. What should you propose?",
+    "options": [
+      {
+        "id": "a",
+        "text": "A millisecond streaming system",
+        "isCorrect": false,
+        "explanation": "Far beyond the need."
+      },
+      {
+        "id": "b",
+        "text": "Manual copying every night",
+        "isCorrect": false,
+        "explanation": "Fragile."
+      },
+      {
+        "id": "c",
+        "text": "A scheduled load completing before the morning, with data age shown",
+        "isCorrect": true,
+        "explanation": "Meets the decision cheaply."
+      },
+      {
+        "id": "d",
+        "text": "No dashboard at all",
+        "isCorrect": false,
+        "explanation": "The need is real."
+      }
+    ],
+    "explanation": "Fit latency to use.",
+    "difficulty": 4,
+    "tags": [
+      "judgment"
+    ],
+    "estimatedSeconds": 90,
+    "sourceRefs": [
+      "src.flink-time",
+      "src.spark-streaming"
+    ]
+  }
+]

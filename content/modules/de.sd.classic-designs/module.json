@@ -1,0 +1,272 @@
+{
+  "moduleId": "de.sd.classic-designs",
+  "status": "drafted",
+  "definitions": [
+    {
+      "term": "Clickstream",
+      "definition": "The sequence of events recording what users do in an application.",
+      "plain": "A trail of clicks.",
+      "related": [
+        "event collection"
+      ]
+    },
+    {
+      "term": "Event collector",
+      "definition": "A service that receives events from clients, checks them and writes them to a durable log.",
+      "plain": "The front door for events.",
+      "related": [
+        "log"
+      ]
+    },
+    {
+      "term": "Sessionization",
+      "definition": "Grouping a user's events into visits separated by inactivity.",
+      "plain": "Cutting activity into visits.",
+      "related": [
+        "session window"
+      ]
+    },
+    {
+      "term": "CDC to lakehouse",
+      "definition": "Capturing database changes and applying them to tables in open formats.",
+      "plain": "Mirror a database into the lake.",
+      "related": [
+        "merge"
+      ]
+    },
+    {
+      "term": "Metrics platform",
+      "definition": "A system that defines business measures once and serves them consistently.",
+      "plain": "One place for numbers.",
+      "related": [
+        "semantic layer"
+      ]
+    },
+    {
+      "term": "Idempotent merge",
+      "definition": "Applying changes so that repeating them leaves the table unchanged.",
+      "plain": "Safe to replay.",
+      "related": [
+        "unique key"
+      ]
+    },
+    {
+      "term": "Backfill path",
+      "definition": "The way history is recomputed or loaded.",
+      "plain": "How to redo the past.",
+      "related": [
+        "replay"
+      ]
+    },
+    {
+      "term": "Dimension enrichment",
+      "definition": "Adding descriptive attributes to events from reference data.",
+      "plain": "Say who and what.",
+      "related": [
+        "point-in-time"
+      ]
+    }
+  ],
+  "formulas": [
+    {
+      "name": "Events per second at peak",
+      "latex": "r = \\frac{u \\times a}{86{,}400} \\times k",
+      "symbols": [
+        {
+          "symbol": "u",
+          "meaning": "daily active users"
+        },
+        {
+          "symbol": "a",
+          "meaning": "events per user per day"
+        },
+        {
+          "symbol": "k",
+          "meaning": "peak factor"
+        }
+      ],
+      "intuition": "Sizes the collector and the log."
+    },
+    {
+      "name": "Partitions for a log",
+      "latex": "n = \\left\\lceil \\frac{r_{peak}}{r_c} \\right\\rceil",
+      "symbols": [
+        {
+          "symbol": "r_c",
+          "meaning": "events per second one consumer processes"
+        }
+      ],
+      "intuition": "Then add headroom for growth and catch-up."
+    },
+    {
+      "name": "Change volume applied per batch",
+      "latex": "b = \\lambda \\, \\Delta",
+      "symbols": [
+        {
+          "symbol": "\\lambda",
+          "meaning": "changes per second"
+        },
+        {
+          "symbol": "\\Delta",
+          "meaning": "batch interval in seconds"
+        }
+      ],
+      "intuition": "Shorter intervals mean smaller, more frequent merges and files."
+    }
+  ],
+  "comparisons": [
+    {
+      "title": "Three classic designs",
+      "dimensions": [
+        "Main difficulty",
+        "Key safeguard"
+      ],
+      "items": [
+        {
+          "name": "Clickstream analytics",
+          "values": [
+            "Volume, duplicates and late events",
+            "Event identifiers and event-time processing"
+          ]
+        },
+        {
+          "name": "CDC into a lakehouse",
+          "values": [
+            "Ordering, deletes and small files",
+            "Keyed idempotent merge and compaction"
+          ]
+        },
+        {
+          "name": "Metrics platform",
+          "values": [
+            "Consistent definitions",
+            "One governed definition per metric"
+          ]
+        }
+      ],
+      "verdict": "Name the hardest problem first and design around it."
+    },
+    {
+      "title": "Where to aggregate",
+      "dimensions": [
+        "Latency",
+        "Flexibility"
+      ],
+      "items": [
+        {
+          "name": "In the stream",
+          "values": [
+            "Low",
+            "Limited to planned cuts"
+          ]
+        },
+        {
+          "name": "In the warehouse",
+          "values": [
+            "Higher",
+            "Any cut of stored detail"
+          ]
+        }
+      ],
+      "verdict": "Keep detailed events and add streaming aggregates only where latency requires them."
+    }
+  ],
+  "workedExamples": [
+    {
+      "title": "Sizing clickstream",
+      "problem": "5 million daily users send 100 events each; peak factor 3. What peak rate must be handled?",
+      "solution": "$5 \\times 10^6 \\times 100 = 5 \\times 10^8$ a day, about 5,787 a second on average, so about **17,400 a second** at peak."
+    },
+    {
+      "title": "Partition count",
+      "problem": "One consumer handles 2,000 events a second. How many partitions for the peak above?",
+      "solution": "$\\lceil 17{,}400/2{,}000 \\rceil = $ **9** at least; choose more, for example 24, to allow growth and faster catch-up."
+    },
+    {
+      "title": "Merge batches",
+      "problem": "A database changes 200 rows a second. Compare batches every 10 seconds and every 10 minutes.",
+      "solution": "**2,000** changes in 8,640 merges a day, against **120,000** changes in 144 merges. The longer interval writes far fewer small files and is staler."
+    }
+  ],
+  "pitfalls": [
+    {
+      "title": "Trusting client timestamps blindly",
+      "explanation": "Device clocks are wrong.",
+      "interviewerSignal": "Record server receipt time too."
+    },
+    {
+      "title": "Applying changes without ordering",
+      "explanation": "Stale values overwrite new ones.",
+      "interviewerSignal": "Log positions."
+    },
+    {
+      "title": "A metric computed in many places",
+      "explanation": "Numbers disagree.",
+      "interviewerSignal": "Central definitions."
+    },
+    {
+      "title": "No way to replay",
+      "explanation": "Errors become permanent.",
+      "interviewerSignal": "Keep raw data."
+    }
+  ],
+  "animations": [
+    {
+      "id": "clickstream-architecture",
+      "title": "Events from app to answer",
+      "teaches": "Events pass a collector and a log into storage, streaming features and warehouse reports.",
+      "controls": [
+        "Slider: events per second",
+        "Button: fail a stage",
+        "Toggle: late events"
+      ],
+      "frames": [
+        "Apps send events to a collector.",
+        "The log buffers them.",
+        "Raw storage and a stream job consume in parallel.",
+        "A stage fails, the log holds events and the stage catches up."
+      ],
+      "takeaway": "A durable log decouples producers from every consumer.",
+      "reducedMotion": "A table of stages with rate, backlog and delay."
+    }
+  ],
+  "furtherReading": [
+    {
+      "title": "Apache Kafka: design",
+      "url": "https://kafka.apache.org/44/design/design/",
+      "sourceId": "src.kafka-design"
+    },
+    {
+      "title": "Debezium: PostgreSQL connector",
+      "url": "https://debezium.io/documentation/reference/stable/connectors/postgresql.html",
+      "sourceId": "src.debezium-postgres"
+    },
+    {
+      "title": "Delta Lake: merge",
+      "url": "https://docs.delta.io/latest/delta-update.html",
+      "sourceId": "src.delta-merge"
+    },
+    {
+      "title": "Wikipedia: semantic layer",
+      "url": "https://en.wikipedia.org/wiki/Semantic_layer",
+      "sourceId": "src.wikipedia-semantic-layer"
+    }
+  ],
+  "versionNotes": [],
+  "needsReview": [
+    {
+      "claim": "Reference architectures",
+      "reason": "The designs are original teaching examples, not vendor-recommended architectures",
+      "raisedAt": "2026-11-30"
+    }
+  ],
+  "sources": [
+    "src.kafka-design",
+    "src.debezium-postgres",
+    "src.delta-merge",
+    "src.flink-time",
+    "src.wikipedia-semantic-layer",
+    "src.databricks-medallion"
+  ],
+  "lastReviewedAt": "2026-11-30"
+}

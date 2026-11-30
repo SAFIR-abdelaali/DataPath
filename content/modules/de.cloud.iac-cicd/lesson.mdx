@@ -1,0 +1,128 @@
+---
+moduleId: de.cloud.iac-cicd
+title: Infrastructure as Code and CI/CD
+readingMinutes: 30
+updatedAt: "2026-11-30"
+---
+
+## The environment nobody can rebuild
+
+A data platform assembled by clicking through a console works until someone must recreate it, explain why a setting exists or find what changed last week. **Infrastructure as code** describes resources in files that are versioned, reviewed and applied by a tool. **Continuous integration and delivery** apply the same discipline to pipeline code: every change is checked automatically and released in a repeatable way.
+
+## Declarative configuration
+
+Tools such as Terraform use **declarative** configuration: you state the desired end state, such as a bucket with a retention rule and a role that may read it, and the tool works out which operations achieve it. Providers connect the tool to each platform, resources are ordered by their dependencies and independent ones can be created in parallel. Reusable **modules** package common patterns.
+
+## Plan and apply
+
+The workflow is to write configuration, produce a **plan** and **apply** it. The plan lists what will be created, updated and destroyed. Read it. The first worked example would destroy a bucket because it exists in reality and not in the code, which might be intended or a disaster. A review of plans, not only of code, catches this.
+
+<Animation id="iac-plan-apply" />
+
+## State
+
+To compare desired with actual, the tool keeps **state**: a mapping from resources in the code to real objects, with metadata, refreshed before operations. By default it is a local file, which does not work for teams and is easily lost. Store it in a **remote backend** with locking, so two people cannot apply at once, and with restricted access, because state can contain sensitive values. Do not put it in version control, and change it only through the tool's commands.
+
+## Drift
+
+When someone changes a resource outside the code, reality **drifts**. The next plan shows the difference and may revert it. Detect drift regularly. After an emergency manual change, record it in code promptly, or revert it. A culture where console edits are normal makes the code fiction.
+
+## Existing resources
+
+Bringing hand-made resources under code requires importing them into state and writing matching configuration, verified by an empty plan. Do it gradually, starting with what changes most.
+
+## Protecting what matters
+
+Mark stateful resources, such as databases and buckets of record, against accidental destruction, require approval for destructive plans and keep backups. Separate state by environment and system to limit the reach of a mistake.
+
+## Environments
+
+Maintain development, test and production environments, ideally from the same modules with different parameters. Isolate them with separate accounts or projects and permissions, so that a test cannot touch production data. Use masked or synthetic data outside production.
+
+## Continuous integration
+
+**Continuous integration** runs automated checks on each proposed change: formatting and static checks, unit tests of transformation logic, validation of workflow definitions, a plan of infrastructure changes and builds of affected data models in a temporary area. Fast feedback encourages small changes. Required checks before merging protect the main branch.
+
+## Delivery and promotion
+
+**Continuous delivery** releases a checked change through environments. Build an artifact once and **promote** the same version, so that what was tested is what runs. Deployment identities need only the rights to deploy. Keep a record of what is running where.
+
+## Why small changes
+
+The second worked example shows a release of twenty changes containing a fault about two thirds of the time. Small releases fail less often, and when they do, the cause is obvious. Track the **change failure rate**, as in the third example, together with recovery time and how often you can release.
+
+## Data is the hard part
+
+Reverting application code is usually enough to undo a software release. Data pipelines leave **written data** behind. A faulty transformation that ran last night has already changed tables. Plan both: how to revert code and how to rebuild or restore affected data, using partition overwrites, table versions or backups. Schema changes need compatible steps: add, migrate, remove.
+
+## Testing data changes
+
+Compare the new output with the current production output for the same inputs: row counts, key totals and sampled rows, with differences explained in the review. Run new and old pipelines side by side for important changes and switch readers after agreement.
+
+## Secrets
+
+Never commit passwords or keys. Use a secret store, inject values at run time, prefer short-lived credentials from roles and scan for leaked secrets in the build. Rotate anything that has appeared in history.
+
+## Observability of releases
+
+Mark deployments on monitoring dashboards. After release, watch freshness, volume and error rates, with a defined point at which to roll back.
+
+## Starting small
+
+Put one new resource and one pipeline under code with a check and a deployment step. Expand from there. A perfect platform design delayed for months helps less than a modest one in use, improved after each incident.
+
+## A change, end to end
+
+An engineer needs a new bucket for partner files and a job to load them. They add the resources to the infrastructure code and the transformation to the pipeline repository, and open a change for review. Automated checks format and validate the configuration, run unit tests for the loading logic and post the infrastructure plan, which shows two creations and no destructions. The reviewer notices that the new role can read every bucket and asks for it to be narrowed to one.
+
+After approval the change is applied to the development environment, where a sample file is loaded and the output compared with expectations. The same version is promoted to test, run against a larger masked sample and then to production. Monitoring watches the first scheduled run. If it fails, the previous job version can be redeployed, and because the load replaces data by date, rerunning after a fix repairs the output.
+
+Every step left a record: what changed, who approved it, what the plan was and what is running now. Six months later the reason for the narrow role can still be read in the review.
+
+## When checks are slow
+
+Long pipelines discourage small changes. Run the quickest checks first, test only affected parts, cache dependencies and run expensive end-to-end tests on a schedule or before release. Treat a flaky check as a defect, since people learn to retry until it passes, which removes its value.
+
+## Emergencies
+
+Sometimes a manual change is the fastest way to restore service. Allow it through a documented procedure with elevated access that is logged and expires, and require the code to be reconciled the same day. A procedure that exists is followed more often than a prohibition that must be broken at three in the morning.
+
+## What code review should ask
+
+For infrastructure: what is destroyed, who gains access, what costs money and how it is reversed. For data logic: which outputs change, how that was verified, whether reruns are safe and who must be told. A short checklist in the review template makes these questions routine and spares the reviewer from remembering them each time.
+
+## Measuring delivery
+
+Useful figures are how often you release, how long a change takes from commit to production, how often releases cause problems and how long recovery takes. Improving them together is the aim; speed bought with more failures is not progress.
+
+## Testing infrastructure
+
+Static checks catch syntax and forbidden settings, such as a public bucket. Policy rules in the build can reject a change that grants broad access or removes encryption. For important modules, create them in a temporary environment, verify their behaviour and destroy them. A plan alone shows intentions, not whether the resulting system works.
+
+## Organizing the code
+
+Split configuration by system and environment so that each change plans quickly and a mistake reaches little. Share common patterns as versioned modules, and upgrade consumers deliberately instead of letting a shared change alter every environment at once. Give each state an owner. Document how to run a plan locally and how production applies happen, ideally only through the pipeline.
+
+## Migrating a manual platform
+
+Inventory what exists, starting with anything that holds data or grants access. Import resources in small groups until plans show no changes. Lock down console permissions as each group moves, so that drift does not return. Expect to discover forgotten resources; decide with their owners whether to keep or remove them. The inventory alone often pays for the effort.
+
+## What to automate first
+
+Choose the changes that are frequent, risky or painful: creating a new data source's storage and permissions, deploying transformations, rotating credentials. Automation of a task done once a year can wait. Measure the time saved and errors avoided, which helps justify the next step and shows where friction remains.
+
+## What an interviewer is listening for
+
+*"How do you ship a pipeline change safely?"* Review, automated tests, a plan for infrastructure, comparison of outputs, promotion through environments, monitoring and a recovery plan for data.
+
+*"What is state?"* The record linking code to real resources; store it remotely, locked and protected.
+
+*"Declarative or scripted?"* Desired state with plans and drift detection, against sequences of commands.
+
+## Summary
+
+- Describe infrastructure as reviewed, versioned code.
+- Read plans and guard destructive changes.
+- Protect state and handle drift.
+- Check every change and promote one artifact.
+- Plan recovery for data, not only for code.

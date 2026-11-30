@@ -1,0 +1,346 @@
+[
+  {
+    "id": "de.cloud.containers.q01",
+    "moduleId": "de.cloud.containers",
+    "type": "single",
+    "stem": "What is a container image?",
+    "options": [
+      {
+        "id": "a",
+        "text": "An immutable layered package from which containers start",
+        "isCorrect": true,
+        "explanation": "The template."
+      },
+      {
+        "id": "b",
+        "text": "A photograph of a server",
+        "isCorrect": false,
+        "explanation": "Not literal."
+      },
+      {
+        "id": "c",
+        "text": "A running process",
+        "isCorrect": false,
+        "explanation": "That is a container."
+      },
+      {
+        "id": "d",
+        "text": "A database table",
+        "isCorrect": false,
+        "explanation": "Unrelated."
+      }
+    ],
+    "explanation": "Template.",
+    "difficulty": 1,
+    "tags": [
+      "image"
+    ],
+    "estimatedSeconds": 40,
+    "sourceRefs": [
+      "src.docker-overview",
+      "src.k8s-jobs",
+      "src.k8s-resources"
+    ]
+  },
+  {
+    "id": "de.cloud.containers.q02",
+    "moduleId": "de.cloud.containers",
+    "type": "single",
+    "stem": "How do containers differ from virtual machines?",
+    "options": [
+      {
+        "id": "a",
+        "text": "Containers cannot be limited in memory",
+        "isCorrect": false,
+        "explanation": "They can."
+      },
+      {
+        "id": "b",
+        "text": "Containers only run databases",
+        "isCorrect": false,
+        "explanation": "They run many workloads."
+      },
+      {
+        "id": "c",
+        "text": "Containers share the host's kernel",
+        "isCorrect": true,
+        "explanation": "VMs run their own."
+      },
+      {
+        "id": "d",
+        "text": "Containers each run a full guest operating system",
+        "isCorrect": false,
+        "explanation": "That is a VM."
+      }
+    ],
+    "explanation": "Shared kernel.",
+    "difficulty": 2,
+    "tags": [
+      "vm"
+    ],
+    "estimatedSeconds": 60,
+    "sourceRefs": [
+      "src.docker-overview",
+      "src.k8s-jobs",
+      "src.k8s-resources"
+    ]
+  },
+  {
+    "id": "de.cloud.containers.q03",
+    "moduleId": "de.cloud.containers",
+    "type": "single",
+    "stem": "What happens when a container exceeds its memory limit in Kubernetes?",
+    "options": [
+      {
+        "id": "a",
+        "text": "It is terminated as out of memory",
+        "isCorrect": true,
+        "explanation": "Memory cannot be throttled."
+      },
+      {
+        "id": "b",
+        "text": "It is only slowed",
+        "isCorrect": false,
+        "explanation": "That is the processor case."
+      },
+      {
+        "id": "c",
+        "text": "The limit rises automatically",
+        "isCorrect": false,
+        "explanation": "Not by default."
+      },
+      {
+        "id": "d",
+        "text": "The node is deleted",
+        "isCorrect": false,
+        "explanation": "No."
+      }
+    ],
+    "explanation": "Killed.",
+    "difficulty": 2,
+    "tags": [
+      "oom"
+    ],
+    "estimatedSeconds": 60,
+    "sourceRefs": [
+      "src.docker-overview",
+      "src.k8s-jobs",
+      "src.k8s-resources"
+    ]
+  },
+  {
+    "id": "de.cloud.containers.q04",
+    "moduleId": "de.cloud.containers",
+    "type": "single",
+    "stem": "A node has 8 processors and 32 GiB. Pods request 1 processor and 8 GiB. How many fit?",
+    "options": [
+      {
+        "id": "a",
+        "text": "4",
+        "isCorrect": true,
+        "explanation": "Memory allows four."
+      },
+      {
+        "id": "b",
+        "text": "8",
+        "isCorrect": false,
+        "explanation": "Processors alone."
+      },
+      {
+        "id": "c",
+        "text": "40",
+        "isCorrect": false,
+        "explanation": "A sum."
+      },
+      {
+        "id": "d",
+        "text": "1",
+        "isCorrect": false,
+        "explanation": "Capacity allows more."
+      }
+    ],
+    "explanation": "The scarcer resource.",
+    "difficulty": 3,
+    "tags": [
+      "calculation"
+    ],
+    "estimatedSeconds": 75,
+    "sourceRefs": [
+      "src.docker-overview",
+      "src.k8s-jobs",
+      "src.k8s-resources"
+    ]
+  },
+  {
+    "id": "de.cloud.containers.q05",
+    "moduleId": "de.cloud.containers",
+    "type": "single",
+    "stem": "Which Kubernetes object runs work until it completes successfully?",
+    "options": [
+      {
+        "id": "a",
+        "text": "A namespace",
+        "isCorrect": false,
+        "explanation": "Groups objects."
+      },
+      {
+        "id": "b",
+        "text": "A label",
+        "isCorrect": false,
+        "explanation": "Metadata."
+      },
+      {
+        "id": "c",
+        "text": "A Job",
+        "isCorrect": true,
+        "explanation": "Suited to batch tasks."
+      },
+      {
+        "id": "d",
+        "text": "A permanent web service",
+        "isCorrect": false,
+        "explanation": "Runs continuously."
+      }
+    ],
+    "explanation": "Job.",
+    "difficulty": 2,
+    "tags": [
+      "job"
+    ],
+    "estimatedSeconds": 60,
+    "sourceRefs": [
+      "src.docker-overview",
+      "src.k8s-jobs",
+      "src.k8s-resources"
+    ]
+  },
+  {
+    "id": "de.cloud.containers.q06",
+    "moduleId": "de.cloud.containers",
+    "type": "multi",
+    "stem": "Which statements about resource requests and limits are correct?",
+    "options": [
+      {
+        "id": "a",
+        "text": "A processor limit throttles usage",
+        "isCorrect": true,
+        "explanation": "Not termination."
+      },
+      {
+        "id": "b",
+        "text": "Requests guide where a pod is scheduled",
+        "isCorrect": true,
+        "explanation": "Reserved capacity."
+      },
+      {
+        "id": "c",
+        "text": "Limits guarantee that capacity is reserved",
+        "isCorrect": false,
+        "explanation": "Requests do that."
+      },
+      {
+        "id": "d",
+        "text": "Unused requested capacity is free for planning other reservations",
+        "isCorrect": false,
+        "explanation": "It remains reserved."
+      }
+    ],
+    "explanation": "Requests and limits differ.",
+    "difficulty": 3,
+    "tags": [
+      "requests"
+    ],
+    "estimatedSeconds": 90,
+    "sourceRefs": [
+      "src.docker-overview",
+      "src.k8s-jobs",
+      "src.k8s-resources"
+    ]
+  },
+  {
+    "id": "de.cloud.containers.q07",
+    "moduleId": "de.cloud.containers",
+    "type": "single",
+    "stem": "What does an operator add?",
+    "options": [
+      {
+        "id": "a",
+        "text": "A controller that manages an application toward a declared desired state",
+        "isCorrect": true,
+        "explanation": "Automated operations."
+      },
+      {
+        "id": "b",
+        "text": "A faster network",
+        "isCorrect": false,
+        "explanation": "Unrelated."
+      },
+      {
+        "id": "c",
+        "text": "A replacement for images",
+        "isCorrect": false,
+        "explanation": "Images remain."
+      },
+      {
+        "id": "d",
+        "text": "A human who restarts pods manually",
+        "isCorrect": false,
+        "explanation": "Not the concept."
+      }
+    ],
+    "explanation": "Custom control loop.",
+    "difficulty": 3,
+    "tags": [
+      "operator"
+    ],
+    "estimatedSeconds": 90,
+    "sourceRefs": [
+      "src.docker-overview",
+      "src.k8s-jobs",
+      "src.k8s-resources"
+    ]
+  },
+  {
+    "id": "de.cloud.containers.q08",
+    "moduleId": "de.cloud.containers",
+    "type": "single",
+    "stem": "A production job uses the image tag \"latest\" and behaved differently today. What is the best fix?",
+    "options": [
+      {
+        "id": "a",
+        "text": "Restart until it behaves",
+        "isCorrect": false,
+        "explanation": "Not a fix."
+      },
+      {
+        "id": "b",
+        "text": "Store code in the container's writable layer",
+        "isCorrect": false,
+        "explanation": "It disappears and varies."
+      },
+      {
+        "id": "c",
+        "text": "Deploy a fixed version tag or digest and promote changes deliberately",
+        "isCorrect": true,
+        "explanation": "Reproducible runs."
+      },
+      {
+        "id": "d",
+        "text": "Remove resource limits",
+        "isCorrect": false,
+        "explanation": "Unrelated."
+      }
+    ],
+    "explanation": "Pin versions.",
+    "difficulty": 4,
+    "tags": [
+      "tag"
+    ],
+    "estimatedSeconds": 90,
+    "sourceRefs": [
+      "src.docker-overview",
+      "src.k8s-jobs",
+      "src.k8s-resources"
+    ]
+  }
+]

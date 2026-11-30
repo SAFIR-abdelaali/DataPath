@@ -1,0 +1,144 @@
+---
+moduleId: de.orch.at-scale
+title: Orchestration at Scale
+readingMinutes: 28
+updatedAt: "2026-11-30"
+---
+
+## When success creates the problem
+
+An orchestrator that serves one team well is soon asked to serve ten. A hundred workflows become a thousand. Tasks wait to start, one team's backfill delays another's morning report, a bad file breaks loading for
+everyone and nobody knows who owns a failing job. Scaling orchestration is partly capacity and mostly **boundaries**.
+
+## Where time is spent
+
+Between the moment a task's inputs are ready and the moment it runs lie several stages: the definition must be parsed and known, the scheduler must notice readiness, concurrency limits must permit the task, the
+executor must find capacity and the worker must start, possibly pulling an image. Measure each. "The scheduler is slow" is usually one of these, and each has a different remedy.
+
+## Parsing cost
+
+Workflow files are loaded repeatedly. The first worked example shows a thousand files of 0.6 seconds each, parsed every thirty seconds, requiring twenty processors, and under two once each file loads in a twentieth
+of a second. The causes of slow parsing are heavy imports, network or database calls at the top level and programs that generate thousands of workflows from one file.
+
+Keep definitions cheap, read generation inputs from a local prepared file, increase the interval between parses where changes are rare and give parsing its own resources.
+
+## Scheduler throughput
+
+Airflow supports running several schedulers that coordinate through row locks in the metadata database, for availability and throughput, on supported database versions. The database then becomes a point to watch:
+connections, slow queries and the growth of history tables. Clean old records and size the database for the write load.
+
+## Capacity
+
+The average number of running tasks equals the start rate times the average duration. The second worked example gets six hundred. Peaks, such as midnight, when many teams schedule together, can be several times
+higher. Spread start times, scale workers with the queue and set priorities so that critical pipelines run first.
+
+## Waiting wastes capacity
+
+Large platforms often fill with tasks that wait for other systems. Use deferrable or rescheduling waits, trigger on data updates and set timeouts. A platform where sensors occupy every slot can deadlock: the
+upstream work they wait for cannot start.
+
+## Isolation
+
+One group's mistake or burst should not harm others. Tools include **pools** limiting use of a shared system, per-workflow concurrency limits, priority weights, separate worker queues with their own resources,
+containers that isolate software dependencies and, for the strongest separation, separate deployments. Each step costs operating effort. Choose the level from the damage a neighbour could cause.
+
+## Dependency conflicts
+
+Teams need different library versions. Installing everything in one environment leads to conflicts and risky upgrades. Run tasks in separate containers or environments, and keep the orchestrator's own environment
+small.
+
+## Cross-team dependencies
+
+Team B needs team A's table. The common weak solutions are a **time offset**, starting later and hoping, and watching A's internal **task**. The third worked example shows an offset reading incomplete data on slow
+nights. Task watching breaks when A renames or splits its tasks.
+
+<Animation id="cross-dag-deps" />
+
+Depend instead on the **data**. The producer publishes a data set and signals its update; the consumer is triggered by it. Airflow's asset-based scheduling supports this, including combinations of several inputs.
+Agree what the signal means: complete and checked, for which period.
+
+## Contracts between pipelines
+
+Write down the interface: data set, schema, expected delivery time, quality checks, owner and how changes are announced. Version breaking changes and run old and new in parallel. With such a contract the producer may
+change internals freely.
+
+## Chains and deadlines
+
+A chain across teams accumulates durations and gaps. Compute backwards from the consumer's deadline, giving each stage a time by which it must publish, with room for one retry. Alert the responsible team when its
+own stage is late, before the final consumer notices.
+
+## Many similar pipelines
+
+Hundreds of ingestion jobs often differ only in names. Generate them from configuration through a tested template, with sensible defaults for retries, timeouts, alerts and ownership. Dynamic task mapping handles
+variable item counts within one workflow, within its configured limit. Keep generation simple enough that a failing job can be understood.
+
+## Ownership and standards
+
+Every workflow needs an owning team, a contact, a description and a criticality level. Route alerts to owners, not to a shared channel that everyone ignores. Enforce a small set of rules automatically in the
+build: owner present, timeout set, parse time below a limit, no secrets in files.
+
+## Deployment safety
+
+A broken file should not stop others. Validate imports and run tests before merging, deploy through a pipeline and be able to roll back. Test platform upgrades against all workflows in a copy of the environment.
+
+## Backfills in a shared platform
+
+Large replays need their own limits, lower priority and an announced window. Estimate duration from partitions and parallelism, and monitor the effect on routine work and on source systems.
+
+## When to split deployments
+
+Separate deployments suit groups with different security requirements, upgrade schedules or availability needs, or sheer volume. They add duplicated operations and make cross-deployment dependencies explicit, which
+then must go through data signals or interfaces. Split along ownership boundaries.
+
+## Measuring the platform
+
+Track scheduling delay at high percentiles, parse time, queue length, failure and retry rates, late deliveries against promises, cost and the share of pipelines with owners. Review with teams monthly and remove
+workflows that produce data nobody uses.
+
+## A slow platform, diagnosed
+
+Teams report that tasks start late each morning. Measurements show tasks becoming ready on time and waiting in a scheduled state for several minutes. Parsing time is high: one generator file queries a configuration database and produces four hundred workflows, taking forty seconds on each parse. The first fix writes that configuration to a local file during deployment, cutting parse time to under a second.
+
+Delays shrink but persist at midnight. Pool and slot metrics show every worker slot occupied, a third of them by sensors in poke mode waiting for partner files. Converting them to deferrable waits releases the slots. The remaining peak comes from two hundred workflows scheduled at exactly 00:00; most do not need that moment, so their owners spread them across the hour according to deadlines.
+
+Finally a standard is added to the build: parse time under a limit, no network access at load, a timeout on every wait and an owner on every workflow. Without the standard the same problems would return within months.
+
+## Planning capacity
+
+Chart tasks running and waiting through the day for several weeks. Size for the regular peak with headroom for retries and a modest backfill. Where scaling is automatic, check how long new capacity takes to arrive and whether the deadline tolerates it. Revisit the figures when teams onboard, and ask for expected volumes as part of onboarding instead of discovering them in production.
+
+## Supporting the teams
+
+A platform team serves people. Offer templates that do the right thing by default, a local way to test, short guidance with examples and a visible status page for the platform itself. Measure how long a new team takes to ship its first reliable pipeline. Friction there leads teams to build their own schedulers elsewhere, which returns the organization to the problem the shared platform was meant to solve.
+
+## Incidents on shared platforms
+
+When the orchestrator itself fails, every team is affected at once. Keep a runbook: how to confirm which component is down, how to restart safely, how to find runs that were missed and how to replay them in priority order. Rehearse it. Agree beforehand which pipelines recover first.
+
+## Keeping an inventory
+
+Maintain a generated list of workflows with owner, criticality, schedule, average duration, success rate and consumers. It answers most scaling questions with data. Workflows with no owner or no readers are candidates for removal, which is the cheapest capacity a platform can gain. Critical workflows deserve tighter alerting, reserved capacity and a rehearsed recovery. Review the list each quarter with the teams, and remove permissions, schedules and stored outputs together when a workflow is retired, so that nothing keeps running unnoticed after its purpose has gone. The same inventory makes planning an upgrade possible, since you know exactly what must be tested.
+
+## Saying no
+
+Part of running a shared platform is declining uses it serves badly, such as sub-second triggering or heavy computation inside the orchestrator, and pointing teams to a better home for them.
+
+## One metric
+
+If only one figure can be tracked, track late deliveries against promised times, because every scaling problem eventually shows there.
+
+## What an interviewer is listening for
+
+*"A thousand Dags and the scheduler is slow."* Measure stages, fix parse-time work, scale parsing and schedulers, check the database, concurrency limits and waiting tasks.
+
+*"Cross-team dependencies?"* Data-based triggers with contracts and deadlines, not offsets or internal task names.
+
+*"How do you isolate workloads?"* Pools, queues, containers, priorities and separate deployments according to risk.
+
+## Summary
+
+- Measure scheduling delay stage by stage.
+- Keep parsing light and waiting cheap.
+- Isolate according to the harm a neighbour can cause.
+- Link teams through data interfaces with deadlines.
+- Standards, ownership and review keep scale manageable.

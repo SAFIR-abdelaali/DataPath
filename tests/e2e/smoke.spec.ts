@@ -43,9 +43,10 @@ test("naive Bayes scene reproduces the lesson's worked posterior", async ({ page
   await expect(scene.getByText("same evidence was counted twice", { exact: false })).toBeVisible();
 });
 
-test("planned modules show a coming-soon page", async ({ page }) => {
+test("the last module of the roadmap has a lesson", async ({ page }) => {
   await page.goto("/data-engineer/level-4/gov.de-strategy");
-  await expect(page.getByRole("heading", { name: "Coming soon" })).toBeVisible();
+  await expect(page.getByRole("heading", { level: 1 })).toContainText("Data Engineering Strategy");
+  await expect(page.getByRole("heading", { name: "Coming soon" })).toHaveCount(0);
 });
 
 test("question bank reveals explanations", async ({ page }) => {

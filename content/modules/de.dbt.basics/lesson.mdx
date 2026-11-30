@@ -1,0 +1,145 @@
+---
+moduleId: de.dbt.basics
+title: dbt Concepts
+readingMinutes: 28
+updatedAt: "2026-11-30"
+---
+
+## Software practice for warehouse transformations
+
+Analysts have long written queries that create tables from other tables. Collected as scripts run in a remembered order, they are hard to test, review or understand. **dbt** organizes this work like software: each
+transformation is a file under version control, dependencies are declared in the code, tests and documentation sit beside it and a command builds everything in the right order inside the warehouse. dbt performs
+the transformation step of ELT; it does not extract or load data.
+
+## Models
+
+A **model** is a file containing one selection query. The file name is the model's name. When dbt runs, it wraps the query in the statement needed to create a view or table. You write what the data set should
+contain; dbt handles how it is created and replaced.
+
+## ref builds the graph
+
+A model refers to another with the **ref** function instead of a hard-coded table name. This does two things. dbt learns a **dependency**, building a directed acyclic graph of all models and running them in
+order. And the name is resolved for the current environment, so that the same code reads development tables in development and production tables in production.
+
+<Animation id="ref-dag" />
+
+Because the graph comes from the code itself, documentation of lineage cannot silently drift from what actually runs. A hard-coded name breaks that: dbt does not see the dependency and may build in the wrong
+order or read production from a test run.
+
+## Sources
+
+Raw tables loaded by other tools are declared as **sources**, with descriptions and optional freshness expectations, and referenced with the **source** function. This marks the boundary of the project, lets the
+graph start at real inputs and allows checking whether data have arrived recently.
+
+## Materializations
+
+A **materialization** states how a model is built.
+
+A **view**, the default, stores the query and computes it whenever read. It builds instantly and always reflects current inputs; each read pays the cost.
+
+A **table** is rebuilt in full on each run. Reads are cheap and the data are as old as the last build.
+
+An **incremental** model builds fully once and afterwards processes only new or changed records. It saves time on large data and requires rules for identifying changes.
+
+An **ephemeral** model creates nothing; its query is inlined into models that use it, which keeps the warehouse tidy and can make compiled queries long and harder to debug.
+
+A **materialized view** is maintained by the warehouse itself where supported, with its platform's restrictions.
+
+## Choosing
+
+The first worked example compares a forty-second computation queried two hundred times a day: as a view it costs thousands of seconds, as a daily table forty. Start with views for light transformations, make
+tables where reading is heavy or chains grow long and adopt incremental builds when full rebuilds become too slow. Revisit choices as data grow.
+
+## Layers
+
+dbt's guidance organizes projects in layers. **Staging** models, one per source table, rename, cast and do light cleaning. **Intermediate** models combine staged data into reusable steps. **Marts** present
+business entities and measures to consumers. The guidance describes moving from source-shaped to business-shaped data and applying each transformation in one place.
+
+Naming conventions that reveal layer and source make a large project navigable. Marts that reach directly into raw sources are a sign that the structure is eroding.
+
+## Parallel builds
+
+dbt builds independent models at the same time, up to a configured number of **threads**. The second worked example shows that more threads shorten a build only until the longest dependency chain dominates. Speeding
+a slow project then means shortening that chain or making its models cheaper.
+
+## Templating
+
+Model files can include **Jinja** templating: variables, conditions, loops and **macros**, reusable pieces of query text. Macros remove repetition, such as a standard currency conversion. Overuse makes the actual
+query hard to see. Inspect the compiled output when debugging, and prefer readable queries to clever generation.
+
+## Seeds
+
+A **seed** is a small file of values kept in the project and loaded as a table, suited to stable reference lists such as country codes. It is not a way to load raw or sensitive data, which belong in ingestion
+tools with proper access control.
+
+## Selecting what to build
+
+Commands accept selections: one model, everything upstream of it, everything downstream, a folder or a tag. The third worked example identifies what to test after changing an intermediate model: itself and its
+descendants. Selection keeps development fast and focused.
+
+## Environments
+
+Each developer builds into a separate schema, tests there and merges through review; a scheduled job builds production. Because references resolve per environment, no code changes between them. Protect production
+with permissions so that only the deployment process writes to it.
+
+## Documentation
+
+Descriptions of models and columns live in property files beside the code. A generated site shows them with the dependency graph. Documentation written near the code is more likely to stay current, but still
+needs review.
+
+## What dbt does not do
+
+It does not extract or load data, run general programs as a general-purpose orchestrator does or make queries efficient by itself. It is usually scheduled by its own platform or an orchestrator, after ingestion
+finishes. Warehouse cost and modeling quality remain your responsibility.
+
+## Why teams adopt it
+
+Version control and review for transformations, a visible dependency graph, tests, environments, reuse and documentation, using the query language analysts know. The price is another tool, conventions to
+maintain and the temptation to create many models without owners.
+
+## Keeping a project healthy
+
+Require owners and descriptions for marts, test keys and relationships, watch build duration and cost per model, remove unused models after checking consumers and review the graph for tangles, such as marts that
+depend on other marts in circles of convenience.
+
+## From script to project
+
+A team has twelve scripts that run in a fixed order to produce revenue tables. Moving them to dbt, each script becomes a model containing only its selection. Hard-coded table names become references, and the raw tables become declared sources. The order no longer needs to be written anywhere, because it follows from the references. Two scripts that repeated the same currency conversion now use one intermediate model. Keys receive uniqueness and not-null tests. A developer changes a rule in their own schema, builds only that model and its descendants, compares totals and opens a review.
+
+The first surprising findings are common: two scripts read the same raw table with different filters, one intermediate table has no readers and a total depends on rows duplicated by a join. The tool did not create these problems; it made them visible.
+
+## Structure that scales
+
+Group models by layer and business area. Keep one staging model per source table so that source changes have one place to be absorbed. Mark which marts are intended for others to use, give them owners and descriptions and treat their columns as an interface. Refrain from reaching across areas into another team's intermediate models; publish what should be shared.
+
+## Cost awareness
+
+Every model costs compute each time it builds. Review run time and spend per model, rebuild large tables only as often as consumers need and convert to views or incremental builds where measurements justify it. A project that grows by adding models without removing any becomes slow and expensive, and nobody can say which numbers matter.
+
+## Debugging a model
+
+When a result looks wrong, read the compiled query that dbt generated, run it directly in the warehouse and inspect the upstream models step by step. Check row counts at each reference, look for join multiplication and confirm that the environment being read is the one you think it is. Most surprises are ordinary query mistakes, made easier to find because each step is a separate, named object.
+
+## First steps in a new project
+
+Declare the sources, build one staging model for each, add key tests and create a single mart that answers a real question end to end. Get review, scheduled builds and failure alerts working on that small slice before adding more. Conventions agreed on five models are cheap to follow on five hundred; conventions introduced after five hundred models require a migration that rarely finds time. Write down how to name models, where logic belongs and who approves changes to shared marts, and keep the document short enough that new colleagues read it.
+
+## One habit
+
+Build and test the smallest affected selection while developing, then let the automated check cover the rest before anything is merged.
+
+## What an interviewer is listening for
+
+*"Why dbt?"* Transformations as tested, versioned code with dependencies, environments and documentation inside the warehouse.
+
+*"How does ref work?"* It declares a dependency and resolves the object per environment, building the graph.
+
+*"Which materialization?"* Weigh read frequency, build time, freshness and the complexity of incremental logic.
+
+## Summary
+
+- Models are queries in files; dbt builds them in the warehouse.
+- References create the dependency graph and portable names.
+- Materializations trade build cost against read cost.
+- Layer projects and apply each rule once.
+- Threads help until the longest chain dominates.

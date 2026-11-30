@@ -1,0 +1,294 @@
+{
+  "moduleId": "de.gov.governance-catalog",
+  "status": "drafted",
+  "definitions": [
+    {
+      "term": "Data governance",
+      "definition": "The roles, rules and processes that decide how data are defined, accessed, kept and used.",
+      "plain": "Who decides about data and how.",
+      "related": [
+        "policy"
+      ]
+    },
+    {
+      "term": "Data catalog",
+      "definition": "An inventory of data sets with descriptions, owners and other metadata that helps people find and understand them.",
+      "plain": "The library index.",
+      "related": [
+        "metadata"
+      ]
+    },
+    {
+      "term": "Data owner",
+      "definition": "The person or team accountable for a data set and decisions about it.",
+      "plain": "Who answers for it.",
+      "related": [
+        "steward"
+      ]
+    },
+    {
+      "term": "Retention schedule",
+      "definition": "Rules stating how long each category of data is kept and what happens afterwards.",
+      "plain": "When to let go.",
+      "related": [
+        "storage limitation"
+      ]
+    },
+    {
+      "term": "Right to erasure",
+      "definition": "Under the GDPR, a person's right to have their personal data deleted in defined circumstances, with exceptions.",
+      "plain": "Delete my data.",
+      "related": [
+        "deletion"
+      ]
+    },
+    {
+      "term": "Legal hold",
+      "definition": "An instruction to preserve data that would otherwise be deleted.",
+      "plain": "Do not delete yet.",
+      "related": [
+        "retention"
+      ]
+    },
+    {
+      "term": "Audit log",
+      "definition": "A record of who did what with data and when.",
+      "plain": "The trail of actions.",
+      "related": [
+        "accountability"
+      ]
+    },
+    {
+      "term": "Crypto-shredding",
+      "definition": "Making data unreadable by destroying the keys that encrypt them.",
+      "plain": "Throw away the key.",
+      "related": [
+        "erasure"
+      ]
+    }
+  ],
+  "formulas": [
+    {
+      "name": "Time until data are physically gone",
+      "latex": "T = t_{delete} + t_{history} + t_{clean}",
+      "symbols": [
+        {
+          "symbol": "t_{delete}",
+          "meaning": "delay until the delete is applied"
+        },
+        {
+          "symbol": "t_{history}",
+          "meaning": "retention of old table versions or snapshots"
+        },
+        {
+          "symbol": "t_{clean}",
+          "meaning": "delay until cleanup removes files"
+        }
+      ],
+      "intuition": "The deadline must exceed the sum, including every copy."
+    },
+    {
+      "name": "Catalog coverage",
+      "latex": "c = \\frac{n_{documented}}{n_{total}}",
+      "symbols": [
+        {
+          "symbol": "n_{documented}",
+          "meaning": "data sets with owner and description"
+        },
+        {
+          "symbol": "n_{total}",
+          "meaning": "all data sets"
+        }
+      ],
+      "intuition": "A measure of whether people can find and trust data."
+    },
+    {
+      "name": "Locations to erase",
+      "latex": "N = \\sum_{s} n_s",
+      "symbols": [
+        {
+          "symbol": "n_s",
+          "meaning": "copies of a person's data in system s"
+        }
+      ],
+      "intuition": "Lineage finds the copies; unknown copies cannot be erased."
+    }
+  ],
+  "comparisons": [
+    {
+      "title": "Ways to erase in analytical storage",
+      "dimensions": [
+        "Effect",
+        "Cost"
+      ],
+      "items": [
+        {
+          "name": "Delete rows and clean old files",
+          "values": [
+            "Physical removal after retention",
+            "Rewriting files"
+          ]
+        },
+        {
+          "name": "Crypto-shredding",
+          "values": [
+            "Unreadable once the key is destroyed",
+            "Key management per subject"
+          ]
+        },
+        {
+          "name": "Separate identifying data",
+          "values": [
+            "Remove the identity link in one place",
+            "Design effort up front"
+          ]
+        }
+      ],
+      "verdict": "Design erasure into the layout before data accumulate."
+    },
+    {
+      "title": "Governance roles",
+      "dimensions": [
+        "Responsibility",
+        "Example task"
+      ],
+      "items": [
+        {
+          "name": "Owner",
+          "values": [
+            "Accountable for access, quality and retention decisions",
+            "Approves an access request"
+          ]
+        },
+        {
+          "name": "Steward",
+          "values": [
+            "Maintains definitions and metadata day to day",
+            "Updates a column description"
+          ]
+        },
+        {
+          "name": "Custodian or platform team",
+          "values": [
+            "Operates the systems and controls",
+            "Configures roles and expiry"
+          ]
+        },
+        {
+          "name": "Consumer",
+          "values": [
+            "Uses data within the rules",
+            "Reports a suspected fault"
+          ]
+        }
+      ],
+      "verdict": "Name real people or teams for each role."
+    }
+  ],
+  "workedExamples": [
+    {
+      "title": "Erasure timeline",
+      "problem": "A request is applied to tables within 3 days, table history is kept 7 days and cleanup runs weekly. What is the longest time until files are removed?",
+      "solution": "Up to $3 + 7 + 7 = $ **17 days** for those tables, which must fit within the applicable deadline together with backups and other copies."
+    },
+    {
+      "title": "Coverage",
+      "problem": "180 of 600 data sets have an owner and description. What is coverage, and where should effort go first?",
+      "solution": "$180/600 = $ **30%**. Start with the most used and most sensitive data sets, not alphabetically."
+    },
+    {
+      "title": "Finding copies",
+      "problem": "A person's email is in a source database, a raw event store, two warehouse tables and an exported file. How many places, and what if only the source is cleared?",
+      "solution": "**Five** places. Clearing only the source leaves **four** copies, and some pipelines may reload them."
+    }
+  ],
+  "pitfalls": [
+    {
+      "title": "A catalog filled once and abandoned",
+      "explanation": "It misleads.",
+      "interviewerSignal": "Ownership and automation."
+    },
+    {
+      "title": "Treating a delete statement as erasure",
+      "explanation": "History, raw files and copies remain.",
+      "interviewerSignal": "Completeness."
+    },
+    {
+      "title": "Keeping everything forever",
+      "explanation": "Cost, risk and legal exposure grow.",
+      "interviewerSignal": "Retention schedules."
+    },
+    {
+      "title": "Governance as paperwork only",
+      "explanation": "Rules not enforced in systems are ignored.",
+      "interviewerSignal": "Automate."
+    }
+  ],
+  "animations": [
+    {
+      "id": "erasure-propagation",
+      "title": "Delete one person everywhere",
+      "teaches": "An erasure request must reach every copy and survive history and reloads.",
+      "controls": [
+        "Button: submit request",
+        "Toggle: lineage coverage",
+        "Slider: history retention"
+      ],
+      "frames": [
+        "A person's data exist in several stores.",
+        "The request deletes known copies.",
+        "Old versions persist until expiry and cleanup.",
+        "An unmapped export keeps a copy unless lineage finds it."
+      ],
+      "takeaway": "Know where data go before promising to delete them.",
+      "reducedMotion": "A table of locations with deletion status and date."
+    }
+  ],
+  "furtherReading": [
+    {
+      "title": "GDPR Article 17: right to erasure",
+      "url": "https://gdpr-info.eu/art-17-gdpr/",
+      "sourceId": "src.gdpr-art17"
+    },
+    {
+      "title": "OpenMetadata: data lineage",
+      "url": "https://docs.open-metadata.org/v2.1.x/how-to-guides/data-lineage.md",
+      "sourceId": "src.openmetadata-lineage"
+    },
+    {
+      "title": "Delta Lake: VACUUM and history",
+      "url": "https://docs.delta.io/latest/delta-utility.html",
+      "sourceId": "src.delta-utility"
+    }
+  ],
+  "versionNotes": [
+    {
+      "tool": "Delta Lake",
+      "version": "documentation as of the check date",
+      "checkedAt": "2026-11-30",
+      "note": "Deleted rows remain in older files until VACUUM removes files outside the retention period"
+    }
+  ],
+  "needsReview": [
+    {
+      "claim": "Legal deadlines and exceptions for a specific case",
+      "reason": "This is an engineering overview and not legal advice",
+      "raisedAt": "2026-11-30"
+    },
+    {
+      "claim": "Definition of a data catalog and crypto-shredding practice",
+      "reason": "Common definitions not checked against a reference page",
+      "raisedAt": "2026-11-30"
+    }
+  ],
+  "sources": [
+    "src.openmetadata-lineage",
+    "src.openlineage",
+    "src.gdpr-art17",
+    "src.gdpr-art5",
+    "src.delta-utility",
+    "src.iceberg-maintenance",
+    "src.kafka-design"
+  ],
+  "lastReviewedAt": "2026-11-30"
+}

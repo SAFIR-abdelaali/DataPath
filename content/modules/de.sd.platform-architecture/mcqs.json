@@ -1,0 +1,338 @@
+[
+  {
+    "id": "de.sd.platform-architecture.q01",
+    "moduleId": "de.sd.platform-architecture",
+    "type": "single",
+    "stem": "Which is one of the data mesh principles?",
+    "options": [
+      {
+        "id": "a",
+        "text": "Every domain builds its own infrastructure from nothing",
+        "isCorrect": false,
+        "explanation": "A self-serve platform is provided."
+      },
+      {
+        "id": "b",
+        "text": "Data as a product",
+        "isCorrect": true,
+        "explanation": "With owners and consumers."
+      },
+      {
+        "id": "c",
+        "text": "One central team writes every pipeline",
+        "isCorrect": false,
+        "explanation": "The opposite of domain ownership."
+      },
+      {
+        "id": "d",
+        "text": "No shared rules at all",
+        "isCorrect": false,
+        "explanation": "Governance is federated."
+      }
+    ],
+    "explanation": "Product thinking.",
+    "difficulty": 1,
+    "tags": [
+      "principles"
+    ],
+    "estimatedSeconds": 40,
+    "sourceRefs": [
+      "src.data-mesh",
+      "src.odcs"
+    ]
+  },
+  {
+    "id": "de.sd.platform-architecture.q02",
+    "moduleId": "de.sd.platform-architecture",
+    "type": "single",
+    "stem": "In federated governance, global rules are",
+    "options": [
+      {
+        "id": "a",
+        "text": "agreed jointly and enforced by the platform where possible",
+        "isCorrect": true,
+        "explanation": "Domains keep local choices."
+      },
+      {
+        "id": "b",
+        "text": "ignored in favour of speed",
+        "isCorrect": false,
+        "explanation": "Consistency is lost."
+      },
+      {
+        "id": "c",
+        "text": "enforced only by yearly meetings",
+        "isCorrect": false,
+        "explanation": "Not computational."
+      },
+      {
+        "id": "d",
+        "text": "written by each team in secret",
+        "isCorrect": false,
+        "explanation": "No common rules would exist."
+      }
+    ],
+    "explanation": "Shared and automated.",
+    "difficulty": 2,
+    "tags": [
+      "governance"
+    ],
+    "estimatedSeconds": 60,
+    "sourceRefs": [
+      "src.data-mesh",
+      "src.odcs"
+    ]
+  },
+  {
+    "id": "de.sd.platform-architecture.q03",
+    "moduleId": "de.sd.platform-architecture",
+    "type": "single",
+    "stem": "How many pairs exist among 12 teams?",
+    "options": [
+      {
+        "id": "a",
+        "text": "12",
+        "isCorrect": false,
+        "explanation": "Counts teams."
+      },
+      {
+        "id": "b",
+        "text": "132",
+        "isCorrect": false,
+        "explanation": "Counts ordered pairs."
+      },
+      {
+        "id": "c",
+        "text": "66",
+        "isCorrect": true,
+        "explanation": "12 × 11 / 2."
+      },
+      {
+        "id": "d",
+        "text": "144",
+        "isCorrect": false,
+        "explanation": "Includes self pairs."
+      }
+    ],
+    "explanation": "Quadratic growth.",
+    "difficulty": 3,
+    "tags": [
+      "pairs"
+    ],
+    "estimatedSeconds": 75,
+    "sourceRefs": [
+      "src.data-mesh",
+      "src.odcs"
+    ]
+  },
+  {
+    "id": "de.sd.platform-architecture.q04",
+    "moduleId": "de.sd.platform-architecture",
+    "type": "single",
+    "stem": "A 9,000 cost is shared by usage of 2, 3 and 4 units. What does the largest user carry?",
+    "options": [
+      {
+        "id": "a",
+        "text": "2,000",
+        "isCorrect": false,
+        "explanation": "The smallest user."
+      },
+      {
+        "id": "b",
+        "text": "9,000",
+        "isCorrect": false,
+        "explanation": "The whole cost."
+      },
+      {
+        "id": "c",
+        "text": "3,000",
+        "isCorrect": false,
+        "explanation": "An equal split."
+      },
+      {
+        "id": "d",
+        "text": "4,000",
+        "isCorrect": true,
+        "explanation": "9,000 × 4/9."
+      }
+    ],
+    "explanation": "Proportional.",
+    "difficulty": 3,
+    "tags": [
+      "chargeback"
+    ],
+    "estimatedSeconds": 75,
+    "sourceRefs": [
+      "src.data-mesh",
+      "src.odcs"
+    ]
+  },
+  {
+    "id": "de.sd.platform-architecture.q05",
+    "moduleId": "de.sd.platform-architecture",
+    "type": "single",
+    "stem": "What does multi-tenancy require besides sharing?",
+    "options": [
+      {
+        "id": "a",
+        "text": "A single table for everyone without controls",
+        "isCorrect": false,
+        "explanation": "No separation."
+      },
+      {
+        "id": "b",
+        "text": "Identical passwords",
+        "isCorrect": false,
+        "explanation": "A security risk."
+      },
+      {
+        "id": "c",
+        "text": "Removal of quotas",
+        "isCorrect": false,
+        "explanation": "Fairness suffers."
+      },
+      {
+        "id": "d",
+        "text": "Separation of tenants' data, access and resource use",
+        "isCorrect": true,
+        "explanation": "Safety and fairness."
+      }
+    ],
+    "explanation": "Isolation.",
+    "difficulty": 2,
+    "tags": [
+      "tenancy"
+    ],
+    "estimatedSeconds": 60,
+    "sourceRefs": [
+      "src.data-mesh",
+      "src.odcs"
+    ]
+  },
+  {
+    "id": "de.sd.platform-architecture.q06",
+    "moduleId": "de.sd.platform-architecture",
+    "type": "multi",
+    "stem": "Which make data usable as a product?",
+    "options": [
+      {
+        "id": "a",
+        "text": "Documentation and a stated service level",
+        "isCorrect": true,
+        "explanation": "Consumers can rely on it."
+      },
+      {
+        "id": "b",
+        "text": "An accountable owner",
+        "isCorrect": true,
+        "explanation": "Someone answers for it."
+      },
+      {
+        "id": "c",
+        "text": "No way to find it",
+        "isCorrect": false,
+        "explanation": "Cannot be used."
+      },
+      {
+        "id": "d",
+        "text": "Hidden definitions",
+        "isCorrect": false,
+        "explanation": "Cannot be trusted."
+      }
+    ],
+    "explanation": "Owned and discoverable.",
+    "difficulty": 3,
+    "tags": [
+      "product"
+    ],
+    "estimatedSeconds": 90,
+    "sourceRefs": [
+      "src.data-mesh",
+      "src.odcs"
+    ]
+  },
+  {
+    "id": "de.sd.platform-architecture.q07",
+    "moduleId": "de.sd.platform-architecture",
+    "type": "single",
+    "stem": "Which most favours buying a component?",
+    "options": [
+      {
+        "id": "a",
+        "text": "The price is unknown",
+        "isCorrect": false,
+        "explanation": "A comparison cannot be made."
+      },
+      {
+        "id": "b",
+        "text": "No product meets essential requirements",
+        "isCorrect": false,
+        "explanation": "Buying is not possible."
+      },
+      {
+        "id": "c",
+        "text": "It is the core of the company's advantage",
+        "isCorrect": false,
+        "explanation": "Building may be justified."
+      },
+      {
+        "id": "d",
+        "text": "It is not a differentiator and a product meets the need at acceptable total cost",
+        "isCorrect": true,
+        "explanation": "Effort is better spent elsewhere."
+      }
+    ],
+    "explanation": "Buy commodities.",
+    "difficulty": 3,
+    "tags": [
+      "buy"
+    ],
+    "estimatedSeconds": 90,
+    "sourceRefs": [
+      "src.data-mesh",
+      "src.odcs"
+    ]
+  },
+  {
+    "id": "de.sd.platform-architecture.q08",
+    "moduleId": "de.sd.platform-architecture",
+    "type": "single",
+    "stem": "A company of 40 people with three analysts asks for a data mesh. What is sensible advice?",
+    "options": [
+      {
+        "id": "a",
+        "text": "Create ten domain platform teams",
+        "isCorrect": false,
+        "explanation": "No capacity for it."
+      },
+      {
+        "id": "b",
+        "text": "Build every tool in house",
+        "isCorrect": false,
+        "explanation": "Disproportionate."
+      },
+      {
+        "id": "c",
+        "text": "Keep a small central setup with clear ownership, and revisit when scale creates bottlenecks",
+        "isCorrect": true,
+        "explanation": "Structure should match size."
+      },
+      {
+        "id": "d",
+        "text": "Ban shared definitions",
+        "isCorrect": false,
+        "explanation": "Causes inconsistency."
+      }
+    ],
+    "explanation": "Proportion.",
+    "difficulty": 4,
+    "tags": [
+      "judgment"
+    ],
+    "estimatedSeconds": 90,
+    "sourceRefs": [
+      "src.data-mesh",
+      "src.odcs"
+    ]
+  }
+]

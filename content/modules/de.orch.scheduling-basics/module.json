@@ -1,0 +1,273 @@
+{
+  "moduleId": "de.orch.scheduling-basics",
+  "status": "drafted",
+  "definitions": [
+    {
+      "term": "Orchestration",
+      "definition": "Coordinating the tasks of a workflow: when they run, in what order and what happens when they fail.",
+      "plain": "The conductor of pipelines.",
+      "related": [
+        "scheduler"
+      ]
+    },
+    {
+      "term": "Directed acyclic graph",
+      "definition": "A set of tasks joined by one-way dependencies with no cycles.",
+      "plain": "Steps and arrows that never loop back.",
+      "related": [
+        "dependency"
+      ]
+    },
+    {
+      "term": "Task",
+      "definition": "One unit of work in a workflow, with its own state, retries and logs.",
+      "plain": "One box in the graph.",
+      "related": [
+        "operator"
+      ]
+    },
+    {
+      "term": "Dependency",
+      "definition": "A rule that one task may start only after another reaches a required state.",
+      "plain": "This before that.",
+      "related": [
+        "trigger rule"
+      ]
+    },
+    {
+      "term": "Schedule",
+      "definition": "The rule that says when runs are created.",
+      "plain": "When it runs.",
+      "related": [
+        "cron"
+      ]
+    },
+    {
+      "term": "Data interval",
+      "definition": "The period of data that a run is responsible for processing.",
+      "plain": "Which slice this run owns.",
+      "related": [
+        "logical date"
+      ]
+    },
+    {
+      "term": "Retry",
+      "definition": "Running a failed task again, usually after a delay and up to a limit.",
+      "plain": "Try once more.",
+      "related": [
+        "backoff"
+      ]
+    },
+    {
+      "term": "Timeout",
+      "definition": "The maximum time a task or wait is allowed before it is treated as failed.",
+      "plain": "Give up after this long.",
+      "related": [
+        "retry"
+      ]
+    },
+    {
+      "term": "Critical path",
+      "definition": "The longest chain of dependent tasks, which sets the earliest possible finish.",
+      "plain": "The chain that decides the end time.",
+      "related": [
+        "parallelism"
+      ]
+    }
+  ],
+  "formulas": [
+    {
+      "name": "Earliest finish of a task",
+      "latex": "F_i = d_i + \\max_{j \\in P_i} F_j",
+      "symbols": [
+        {
+          "symbol": "d_i",
+          "meaning": "duration of task i"
+        },
+        {
+          "symbol": "P_i",
+          "meaning": "tasks that i depends on"
+        }
+      ],
+      "intuition": "A task starts when its slowest predecessor finishes."
+    },
+    {
+      "name": "Probability of success with retries",
+      "latex": "P = 1 - q^{\\,r + 1}",
+      "symbols": [
+        {
+          "symbol": "q",
+          "meaning": "chance that one attempt fails, independently"
+        },
+        {
+          "symbol": "r",
+          "meaning": "number of retries"
+        }
+      ],
+      "intuition": "Retries help with random faults and not with persistent ones."
+    },
+    {
+      "name": "Probability a chain succeeds",
+      "latex": "P_{chain} = \\prod_{i} p_i",
+      "symbols": [
+        {
+          "symbol": "p_i",
+          "meaning": "success probability of each task"
+        }
+      ],
+      "intuition": "Long chains fail more often than any single step."
+    }
+  ],
+  "comparisons": [
+    {
+      "title": "Cron and an orchestrator",
+      "dimensions": [
+        "Knows dependencies",
+        "Retries and history",
+        "Backfills"
+      ],
+      "items": [
+        {
+          "name": "Cron",
+          "values": [
+            "No",
+            "Not built in",
+            "Manual"
+          ]
+        },
+        {
+          "name": "Orchestrator",
+          "values": [
+            "Yes",
+            "Yes",
+            "Supported"
+          ]
+        }
+      ],
+      "verdict": "Cron suits independent jobs; use an orchestrator when order, recovery and visibility matter."
+    },
+    {
+      "title": "Time-based and event-based triggers",
+      "dimensions": [
+        "Starts when",
+        "Risk"
+      ],
+      "items": [
+        {
+          "name": "Time based",
+          "values": [
+            "A clock reaches a time",
+            "Data may not be ready"
+          ]
+        },
+        {
+          "name": "Event based",
+          "values": [
+            "Data or another asset updates",
+            "Missing or duplicate events"
+          ]
+        }
+      ],
+      "verdict": "Trigger on what the work truly depends on, with a deadline to notice silence."
+    }
+  ],
+  "workedExamples": [
+    {
+      "title": "Critical path",
+      "problem": "Task A takes 10 minutes. B (20) and C (5) depend on A. D (15) depends on B and C. When can D finish, and what helps most?",
+      "solution": "A ends at 10, B at 30, C at 15. D starts at 30 and ends at **45**. The critical path is **A, B, D**; speeding C changes nothing until it exceeds B."
+    },
+    {
+      "title": "Retries",
+      "problem": "A task fails randomly 10% of the time. What is the chance of success with 2 retries?",
+      "solution": "$1 - 0.1^{3} = $ **0.999**. If the failure is a wrong password, every attempt fails and the probability stays **0**."
+    },
+    {
+      "title": "A cron surprise",
+      "problem": "In cron, what does the line `30 4 1,15 * 5` do?",
+      "solution": "It runs at 04:30 on the **1st and 15th** of each month **and also every Friday**, because when both day fields are restricted a match of either one triggers the job."
+    }
+  ],
+  "pitfalls": [
+    {
+      "title": "Using clock gaps to order dependent jobs",
+      "explanation": "A slow upstream job breaks the next one.",
+      "interviewerSignal": "Model dependencies."
+    },
+    {
+      "title": "Processing \"yesterday\" from the current time",
+      "explanation": "Reruns handle the wrong day.",
+      "interviewerSignal": "Use the data interval."
+    },
+    {
+      "title": "Unlimited retries",
+      "explanation": "Persistent faults waste resources and hide problems.",
+      "interviewerSignal": "Bounded retries."
+    },
+    {
+      "title": "No timeout",
+      "explanation": "A hung task blocks everything silently.",
+      "interviewerSignal": "Limits and alerts."
+    }
+  ],
+  "animations": [
+    {
+      "id": "dag-scheduler",
+      "title": "A graph runs",
+      "teaches": "Tasks start when their dependencies succeed, and a failure holds back what depends on it.",
+      "controls": [
+        "Slider: task durations",
+        "Button: fail a task",
+        "Slider: retries"
+      ],
+      "frames": [
+        "Tasks and arrows form a graph.",
+        "Ready tasks start in parallel.",
+        "A task fails and is retried.",
+        "Downstream tasks wait or are marked upstream failed, and the critical path is highlighted."
+      ],
+      "takeaway": "The graph decides order, parallelism and the earliest finish.",
+      "reducedMotion": "A table of tasks with start, end and state."
+    }
+  ],
+  "furtherReading": [
+    {
+      "title": "crontab manual page",
+      "url": "https://man7.org/linux/man-pages/man5/crontab.5.html",
+      "sourceId": "src.crontab"
+    },
+    {
+      "title": "Airflow: Dags",
+      "url": "https://airflow.apache.org/docs/apache-airflow/stable/core-concepts/dags.html",
+      "sourceId": "src.airflow-dags"
+    },
+    {
+      "title": "Airflow: Dag runs",
+      "url": "https://airflow.apache.org/docs/apache-airflow/stable/core-concepts/dag-run.html",
+      "sourceId": "src.airflow-dag-run"
+    }
+  ],
+  "versionNotes": [
+    {
+      "tool": "cronie crontab",
+      "version": "manual page dated 2012",
+      "checkedAt": "2026-11-30",
+      "note": "When both day-of-month and day-of-week are restricted, either match runs the job"
+    },
+    {
+      "tool": "Apache Airflow",
+      "version": "3.4.0 documentation",
+      "checkedAt": "2026-11-30",
+      "note": "With the default cron timetable the data interval starts and ends at the trigger time"
+    }
+  ],
+  "needsReview": [],
+  "sources": [
+    "src.crontab",
+    "src.airflow-dags",
+    "src.airflow-dag-run",
+    "src.airflow-tasks",
+    "src.airflow-best-practices"
+  ],
+  "lastReviewedAt": "2026-11-30"
+}

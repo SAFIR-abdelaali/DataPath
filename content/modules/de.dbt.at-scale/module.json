@@ -1,0 +1,291 @@
+{
+  "moduleId": "de.dbt.at-scale",
+  "status": "drafted",
+  "definitions": [
+    {
+      "term": "State comparison",
+      "definition": "Comparing the current project with artifacts from an earlier run to find what changed.",
+      "plain": "What differs from production.",
+      "related": [
+        "manifest"
+      ]
+    },
+    {
+      "term": "Slim CI",
+      "definition": "Checking a proposed change by building and testing only modified models and what depends on them.",
+      "plain": "Test just what you touched.",
+      "related": [
+        "defer"
+      ]
+    },
+    {
+      "term": "Defer",
+      "definition": "Resolving references to unbuilt upstream models against another environment's existing objects.",
+      "plain": "Borrow production's tables.",
+      "related": [
+        "state"
+      ]
+    },
+    {
+      "term": "Model contract",
+      "definition": "A declared, enforced shape of a model's columns and types, checked when it is built.",
+      "plain": "A promised interface.",
+      "related": [
+        "breaking change"
+      ]
+    },
+    {
+      "term": "Model version",
+      "definition": "A numbered variant of a model that allows breaking changes while consumers migrate.",
+      "plain": "Old and new side by side.",
+      "related": [
+        "deprecation"
+      ]
+    },
+    {
+      "term": "Access level",
+      "definition": "The setting controlling which other models may reference a model: private, protected or public.",
+      "plain": "Who may use it.",
+      "related": [
+        "group"
+      ]
+    },
+    {
+      "term": "Group",
+      "definition": "A named set of models with an owner.",
+      "plain": "A team's corner.",
+      "related": [
+        "access"
+      ]
+    },
+    {
+      "term": "Cross-project reference",
+      "definition": "Referring to a public model in another project.",
+      "plain": "Use another team's product.",
+      "related": [
+        "mesh"
+      ]
+    },
+    {
+      "term": "Exposure",
+      "definition": "A declared downstream use, such as a dashboard, with an owner and dependencies.",
+      "plain": "Who consumes this.",
+      "related": [
+        "lineage"
+      ]
+    }
+  ],
+  "formulas": [
+    {
+      "name": "Models built in slim CI",
+      "latex": "n = |M \\cup D(M)|",
+      "symbols": [
+        {
+          "symbol": "M",
+          "meaning": "modified models"
+        },
+        {
+          "symbol": "D(M)",
+          "meaning": "models downstream of them"
+        }
+      ],
+      "intuition": "The size of the change and its reach, not the project, set the cost."
+    },
+    {
+      "name": "Check time saved",
+      "latex": "s = 1 - \\frac{t_{slim}}{t_{full}}",
+      "symbols": [
+        {
+          "symbol": "t_{slim}",
+          "meaning": "time of the selective check"
+        },
+        {
+          "symbol": "t_{full}",
+          "meaning": "time of a full build"
+        }
+      ],
+      "intuition": "The saving grows with project size for small changes."
+    },
+    {
+      "name": "Version migration progress",
+      "latex": "p = \\frac{c_{new}}{c_{total}}",
+      "symbols": [
+        {
+          "symbol": "c_{new}",
+          "meaning": "consumers on the new version"
+        },
+        {
+          "symbol": "c_{total}",
+          "meaning": "all consumers"
+        }
+      ],
+      "intuition": "The old version can be retired when this reaches one."
+    }
+  ],
+  "comparisons": [
+    {
+      "title": "Full and slim checks",
+      "dimensions": [
+        "Builds",
+        "Cost",
+        "Risk"
+      ],
+      "items": [
+        {
+          "name": "Full build",
+          "values": [
+            "Every model",
+            "High",
+            "Slow feedback"
+          ]
+        },
+        {
+          "name": "Slim check",
+          "values": [
+            "Changed models and descendants",
+            "Low",
+            "Misses effects not visible in the graph"
+          ]
+        }
+      ],
+      "verdict": "Use slim checks on each change and schedule fuller verification."
+    },
+    {
+      "title": "Access levels",
+      "dimensions": [
+        "Referenceable by",
+        "Typical use"
+      ],
+      "items": [
+        {
+          "name": "Private",
+          "values": [
+            "Models in the same group",
+            "Internal working models"
+          ]
+        },
+        {
+          "name": "Protected",
+          "values": [
+            "Models in the same project or package, the default",
+            "Shared within one project"
+          ]
+        },
+        {
+          "name": "Public",
+          "values": [
+            "Any group, package or project",
+            "Published interfaces"
+          ]
+        }
+      ],
+      "verdict": "Keep models narrow by default and publish deliberately."
+    }
+  ],
+  "workedExamples": [
+    {
+      "title": "What gets built",
+      "problem": "A project has 600 models. A change modifies 2, which have 14 distinct descendants. How many does a slim check build, and what share is skipped?",
+      "solution": "$2 + 14 = $ **16 models**; $1 - 16/600 \\approx $ **97%** of models are skipped."
+    },
+    {
+      "title": "Time saved",
+      "problem": "A full build takes 180 minutes and the slim check 9. What is the saving?",
+      "solution": "$s = 1 - 9/180 = $ **95%**, turning a three hour wait into nine minutes."
+    },
+    {
+      "title": "A breaking change",
+      "problem": "A public model must rename a column used by 8 consumers. Describe the steps and the progress after 6 migrate.",
+      "solution": "Publish **version 2** with the new name, keep version 1, announce a deprecation date and migrate consumers. After six, $p = 6/8 = $ **75%**; remove version 1 only at 100%."
+    }
+  ],
+  "pitfalls": [
+    {
+      "title": "Deferring to an environment with different data shapes",
+      "explanation": "Checks pass or fail for the wrong reasons.",
+      "interviewerSignal": "Choose the reference carefully."
+    },
+    {
+      "title": "Marking everything public",
+      "explanation": "Every internal detail becomes a promise.",
+      "interviewerSignal": "Narrow interfaces."
+    },
+    {
+      "title": "Renaming columns in a shared model without versioning",
+      "explanation": "Consumers break.",
+      "interviewerSignal": "Versions and contracts."
+    },
+    {
+      "title": "Assuming contracts check meaning",
+      "explanation": "Types can match while values are wrong.",
+      "interviewerSignal": "Add tests."
+    }
+  ],
+  "animations": [
+    {
+      "id": "slim-ci-state",
+      "title": "Only what changed",
+      "teaches": "Comparing with production state selects the changed models and their descendants and borrows the rest.",
+      "controls": [
+        "Modify a model",
+        "Toggle: defer to production",
+        "Choose full or slim"
+      ],
+      "frames": [
+        "A graph of models built in production.",
+        "A change marks some models as modified.",
+        "Downstream models are selected.",
+        "Unchanged parents are read from production and time is compared."
+      ],
+      "takeaway": "Build the change and its consequences, and reuse the rest.",
+      "reducedMotion": "A list of models marked built, deferred or skipped."
+    }
+  ],
+  "furtherReading": [
+    {
+      "title": "dbt: continuous integration",
+      "url": "https://docs.getdbt.com/docs/deploy/continuous-integration",
+      "sourceId": "src.dbt-ci"
+    },
+    {
+      "title": "dbt: defer",
+      "url": "https://docs.getdbt.com/reference/node-selection/defer",
+      "sourceId": "src.dbt-defer"
+    },
+    {
+      "title": "dbt: model contracts",
+      "url": "https://docs.getdbt.com/docs/mesh/govern/model-contracts",
+      "sourceId": "src.dbt-contracts"
+    },
+    {
+      "title": "dbt: model versions",
+      "url": "https://docs.getdbt.com/docs/mesh/govern/model-versions",
+      "sourceId": "src.dbt-versions"
+    },
+    {
+      "title": "dbt: model access",
+      "url": "https://docs.getdbt.com/docs/mesh/govern/model-access",
+      "sourceId": "src.dbt-access"
+    }
+  ],
+  "versionNotes": [
+    {
+      "tool": "dbt",
+      "version": "documentation as of the check date",
+      "checkedAt": "2026-11-30",
+      "note": "Contracts require a name and data type for each column; cross-project references require an Enterprise plan and a public upstream model"
+    }
+  ],
+  "needsReview": [],
+  "sources": [
+    "src.dbt-selectors",
+    "src.dbt-defer",
+    "src.dbt-ci",
+    "src.dbt-contracts",
+    "src.dbt-versions",
+    "src.dbt-access",
+    "src.dbt-project-deps",
+    "src.dbt-exposures"
+  ],
+  "lastReviewedAt": "2026-11-30"
+}

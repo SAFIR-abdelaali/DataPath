@@ -1,0 +1,119 @@
+---
+moduleId: de.stream.architecture
+title: Streaming Architecture
+readingMinutes: 28
+updatedAt: "2026-11-30"
+---
+
+## The tension
+
+Fast results and correct, complete results pull in different directions. A stream answers quickly using what has arrived. A recomputation over all stored data answers later with everything, including late records and corrected logic. Streaming architectures are ways of organizing a system that needs both.
+
+## Lambda
+
+The **Lambda architecture** runs two paths over the same events. A **batch layer** keeps the full immutable history and periodically recomputes accurate views from it. A **speed layer** processes new events immediately to cover the period the last batch has not reached. A **serving layer** answers queries by combining both. When the next
+batch finishes, its results replace the approximate recent ones.
+
+Its appeal is robustness: errors in the fast path are corrected by the thorough one, and reprocessing is natural. The widely cited weakness is that the logic exists **twice**, in two systems with different behaviours, which must be changed together and kept agreeing.
+
+## Kappa
+
+The **Kappa architecture**, a name associated with Jay Kreps, removes the batch path. Everything is a stream. Events are retained in a log, and to recompute after a logic change, a **new instance** of the job replays history from the beginning into a new output. When it has caught up and been verified, readers switch to it and the old one stops.
+
+There is one code path. The price is that the log, or an archive that can feed the job, must hold the history, and the streaming system must replay it fast enough.
+
+<Animation id="lambda-vs-kappa" />
+
+## Replay arithmetic
+
+Replaying competes with new arrivals. The first worked example takes five days to rebuild thirty days of history with seven times the arrival rate, and one day with much more capacity. Check that the plan fits the urgency of likely corrections, that the temporary capacity exists and that destinations can absorb the write rate.
+
+## Retention
+
+Keeping events costs storage: the second worked example estimates about 39 terabytes for a month at a moderate rate with three copies. Longer history can be moved to cheaper storage, either through tiering within the log system or by writing events to files that a job can read before switching to the live log. If an event is gone, no architecture can rebuild from it.
+
+## Publishing rebuilt results
+
+Never overwrite a live output while rebuilding it. Write to a new table or index, compare it with the current one for matching periods, switch readers atomically and keep the previous output until confidence is established.
+
+## Sharing definitions
+
+Whatever the architecture, a measure should be defined once. Some engines run the same logic over bounded and unbounded input, which reduces duplication, though late data, state and performance still differ between the modes. Test that both produce the same results on a fixed period.
+
+## State
+
+Interesting streaming work is stateful: running totals, joins, sessions, features about each user. State is partitioned by key across parallel instances, kept locally for speed and saved in checkpoints. Its size determines memory, checkpoint duration and recovery time. Expire what is no longer needed.
+
+## Rescaling
+
+Traffic grows, so parallelism must change. State is then redistributed: the third worked example halves the state per instance by doubling instances. Engines group keys into a fixed number of key groups or partitions, which sets a maximum useful parallelism. Choose it with room to grow, since raising it later may require rebuilding state. Source partition counts limit input parallelism in a similar way.
+
+## Deploying changes
+
+A running job has state tied to its structure. Plan how each change will take over: restore from a savepoint where compatible, or run the new version alongside, fed from retained input, and switch when it has caught up. Keep the ability to return to the old version.
+
+## Streaming into tables
+
+Open table formats and warehouses accept continuous writes, letting a stream maintain tables that batch queries read: sometimes called a **streaming lakehouse**. Commits make each increment visible atomically. The latency is bounded by commit frequency, and frequent commits create small files that need compaction. This design lets one stored data set serve fresh operational views and historical analysis.
+
+## Serving
+
+Results need a home suited to their readers: a key-value store for lookups by user within milliseconds, a search index, an analytical table for exploration or a topic for other services. Writes must tolerate replay. State which store is authoritative.
+
+## An example: fraud features
+
+A payments company needs counts of a card's transactions in the last ten minutes at authorization time, and training data that matches. One streaming job maintains windowed features in a fast store and appends the events and computed values to tables. Training reads the tables, using values as they were at each transaction's time. A nightly batch recomputes features from raw events and compares, reporting differences.
+
+## Choosing
+
+Start from latency, correctness, history length, team size and skills. A batch pipeline with frequent runs may suffice. If a stream is needed and its logic can recompute history in acceptable time, one path is attractive. If history is too large to replay, or batch computations differ in nature, such as heavy historical joins, a second path may be justified; contain the duplication and test agreement.
+
+## Operating cost
+
+Every additional path is code, infrastructure, monitoring and on-call knowledge. Count them honestly. The best architecture on paper fails if nobody can operate it at night.
+
+## A rule change, both ways
+
+A company changes how it defines an active session. Under Lambda, an engineer edits the batch job and the streaming job, tests both, deploys them together, lets the batch layer recompute history and checks that recent figures from the speed layer join smoothly onto recomputed ones. Any difference between the two implementations appears as a step in the chart at the boundary, which is the typical symptom of drift.
+
+Under Kappa, the engineer edits one job, starts a second instance that reads from the earliest retained event into a new table, waits for it to catch up, compares overlapping periods and switches readers. History older than retention must come from an archive that the job can read first, with care taken that the hand-over to the live log neither skips nor repeats events.
+
+## Questions that shape the design
+
+How old can the data that need recomputation be? How long may recomputation take? Which consumers need results in seconds, and which are satisfied hourly? Can late events be many hours old? How large is state per key and in total? Who operates the system at night? What happens to consumers during a switch? Written answers narrow the options quickly and often show that only a small part of the platform needs streaming at all.
+
+## Containing complexity
+
+Keep the streaming portion small: ingest events, do the work that must be immediate and store everything. Leave heavy joins, historical corrections and reporting to batch transformations over the stored data. Publish clear ownership for each output, and label which figures are provisional. If two paths exist, run an automatic daily comparison between them and treat a growing difference as an incident, because it is the earliest warning that definitions have separated.
+
+## Capacity for the bad day
+
+Size not for average traffic but for catching up after an outage at peak, with replay running alongside live processing. Rehearse that situation. Systems that can only keep pace, never gain, turn a short interruption into hours of lag, and sometimes into data loss when retention expires before the job returns to the head of the stream.
+
+## A review checklist
+
+Before approving a design, ask for answers in writing. What is the source of truth for history, and how long is it kept? How is a logic error discovered and how are past results rebuilt? Where is each metric defined? What happens to readers during a switch? What is the largest state, and how long does recovery from its checkpoint take? How far can lag grow before data are lost? Which components can the team operate without outside help? A design with clear answers can be simple or elaborate and still be sound. A design that cannot answer them will meet each question for the first time during an incident, when the cost of an unplanned answer is highest.
+
+## Evolving over time
+
+Architectures change as needs do. Begin with the path required today, keep raw events so that other paths can be added and avoid choices that destroy history, because retained data is what keeps future options open.
+
+## A note on naming
+
+Names such as Lambda and Kappa help conversations, but describe your own design by its paths, stores and rebuild procedure.
+
+## What an interviewer is listening for
+
+*"Lambda or Kappa?"* Layers against single path, reprocessing, retention and duplication, chosen from needs.
+
+*"How do you reprocess?"* Replay or recompute aside, verify and switch, with capacity and history.
+
+*"How do you scale a stateful job?"* Keys, state redistribution, parallelism limits, checkpoints and testing.
+
+## Summary
+
+- Lambda combines batch accuracy with a fast path at the price of duplication.
+- Kappa replays one path, requiring history and capacity.
+- Rebuild aside and switch.
+- Plan state, parallelism and upgrades early.
+- Define measures once and keep operations manageable.

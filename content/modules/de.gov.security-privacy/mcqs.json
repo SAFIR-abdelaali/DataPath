@@ -1,0 +1,346 @@
+[
+  {
+    "id": "de.gov.security-privacy.q01",
+    "moduleId": "de.gov.security-privacy",
+    "type": "single",
+    "stem": "Under the GDPR, personal data include",
+    "options": [
+      {
+        "id": "a",
+        "text": "only data stored on paper",
+        "isCorrect": false,
+        "explanation": "Medium does not matter."
+      },
+      {
+        "id": "b",
+        "text": "information relating to an identifiable person, even indirectly",
+        "isCorrect": true,
+        "explanation": "Broad definition."
+      },
+      {
+        "id": "c",
+        "text": "only names and passport numbers",
+        "isCorrect": false,
+        "explanation": "Far too narrow."
+      },
+      {
+        "id": "d",
+        "text": "only data about companies",
+        "isCorrect": false,
+        "explanation": "People are the subject."
+      }
+    ],
+    "explanation": "Identifiable, directly or indirectly.",
+    "difficulty": 1,
+    "tags": [
+      "personal"
+    ],
+    "estimatedSeconds": 40,
+    "sourceRefs": [
+      "src.gdpr-art4",
+      "src.postgres-rls",
+      "src.gcp-pseudonymization"
+    ]
+  },
+  {
+    "id": "de.gov.security-privacy.q02",
+    "moduleId": "de.gov.security-privacy",
+    "type": "single",
+    "stem": "Pseudonymised data are",
+    "options": [
+      {
+        "id": "a",
+        "text": "impossible to link to anyone ever",
+        "isCorrect": false,
+        "explanation": "That would be anonymisation."
+      },
+      {
+        "id": "b",
+        "text": "still linkable to a person using separately kept information",
+        "isCorrect": true,
+        "explanation": "Not anonymous."
+      },
+      {
+        "id": "c",
+        "text": "encrypted only during transport",
+        "isCorrect": false,
+        "explanation": "A different measure."
+      },
+      {
+        "id": "d",
+        "text": "always public",
+        "isCorrect": false,
+        "explanation": "No."
+      }
+    ],
+    "explanation": "Linkable with extra information.",
+    "difficulty": 2,
+    "tags": [
+      "pseudo"
+    ],
+    "estimatedSeconds": 60,
+    "sourceRefs": [
+      "src.gdpr-art4",
+      "src.postgres-rls",
+      "src.gcp-pseudonymization"
+    ]
+  },
+  {
+    "id": "de.gov.security-privacy.q03",
+    "moduleId": "de.gov.security-privacy",
+    "type": "single",
+    "stem": "Row-level security controls",
+    "options": [
+      {
+        "id": "a",
+        "text": "which columns exist",
+        "isCorrect": false,
+        "explanation": "Schema."
+      },
+      {
+        "id": "b",
+        "text": "which rows a user may see or change",
+        "isCorrect": true,
+        "explanation": "Policy per row."
+      },
+      {
+        "id": "c",
+        "text": "where files are compressed",
+        "isCorrect": false,
+        "explanation": "Storage."
+      },
+      {
+        "id": "d",
+        "text": "how fast queries run",
+        "isCorrect": false,
+        "explanation": "Performance."
+      }
+    ],
+    "explanation": "Rows.",
+    "difficulty": 2,
+    "tags": [
+      "rls"
+    ],
+    "estimatedSeconds": 60,
+    "sourceRefs": [
+      "src.gdpr-art4",
+      "src.postgres-rls",
+      "src.gcp-pseudonymization"
+    ]
+  },
+  {
+    "id": "de.gov.security-privacy.q04",
+    "moduleId": "de.gov.security-privacy",
+    "type": "single",
+    "stem": "Four-digit codes have 10,000 values. An attacker tries 1,000 hashes a second. Maximum time to find one?",
+    "options": [
+      {
+        "id": "a",
+        "text": "10 seconds",
+        "isCorrect": true,
+        "explanation": "10,000 / 1,000."
+      },
+      {
+        "id": "b",
+        "text": "Forever, since hashes cannot be reversed",
+        "isCorrect": false,
+        "explanation": "Small spaces can be searched."
+      },
+      {
+        "id": "c",
+        "text": "1,000 seconds",
+        "isCorrect": false,
+        "explanation": "Inverted."
+      },
+      {
+        "id": "d",
+        "text": "10,000 seconds",
+        "isCorrect": false,
+        "explanation": "Ignores the rate."
+      }
+    ],
+    "explanation": "Space over rate.",
+    "difficulty": 3,
+    "tags": [
+      "guess"
+    ],
+    "estimatedSeconds": 75,
+    "sourceRefs": [
+      "src.gdpr-art4",
+      "src.postgres-rls",
+      "src.gcp-pseudonymization"
+    ]
+  },
+  {
+    "id": "de.gov.security-privacy.q05",
+    "moduleId": "de.gov.security-privacy",
+    "type": "single",
+    "stem": "Analysts must join on customer identity without seeing it. Which helps?",
+    "options": [
+      {
+        "id": "a",
+        "text": "A different random token for every row",
+        "isCorrect": false,
+        "explanation": "Joins break."
+      },
+      {
+        "id": "b",
+        "text": "Showing the raw value",
+        "isCorrect": false,
+        "explanation": "Exposes identity."
+      },
+      {
+        "id": "c",
+        "text": "Deterministic tokenization with a protected key",
+        "isCorrect": true,
+        "explanation": "Equal values give equal tokens."
+      },
+      {
+        "id": "d",
+        "text": "Deleting the column",
+        "isCorrect": false,
+        "explanation": "No join possible."
+      }
+    ],
+    "explanation": "Consistent tokens.",
+    "difficulty": 2,
+    "tags": [
+      "join"
+    ],
+    "estimatedSeconds": 60,
+    "sourceRefs": [
+      "src.gdpr-art4",
+      "src.postgres-rls",
+      "src.gcp-pseudonymization"
+    ]
+  },
+  {
+    "id": "de.gov.security-privacy.q06",
+    "moduleId": "de.gov.security-privacy",
+    "type": "multi",
+    "stem": "Which apply data minimisation?",
+    "options": [
+      {
+        "id": "a",
+        "text": "Copying all data to every team",
+        "isCorrect": false,
+        "explanation": "Increases exposure."
+      },
+      {
+        "id": "b",
+        "text": "Removing identifiers from data sets that do not need them",
+        "isCorrect": true,
+        "explanation": "Reduces exposure."
+      },
+      {
+        "id": "c",
+        "text": "Not collecting fields with no stated purpose",
+        "isCorrect": true,
+        "explanation": "Less to protect."
+      },
+      {
+        "id": "d",
+        "text": "Keeping data forever by default",
+        "isCorrect": false,
+        "explanation": "Contrary to storage limitation."
+      }
+    ],
+    "explanation": "Only what is needed.",
+    "difficulty": 3,
+    "tags": [
+      "minimise"
+    ],
+    "estimatedSeconds": 90,
+    "sourceRefs": [
+      "src.gdpr-art4",
+      "src.postgres-rls",
+      "src.gcp-pseudonymization"
+    ]
+  },
+  {
+    "id": "de.gov.security-privacy.q07",
+    "moduleId": "de.gov.security-privacy",
+    "type": "single",
+    "stem": "In PostgreSQL with row security enabled but not forced, the table owner",
+    "options": [
+      {
+        "id": "a",
+        "text": "cannot query the table",
+        "isCorrect": false,
+        "explanation": "The owner can."
+      },
+      {
+        "id": "b",
+        "text": "sees no rows at all",
+        "isCorrect": false,
+        "explanation": "Owners are exempt by default."
+      },
+      {
+        "id": "c",
+        "text": "is limited exactly like others",
+        "isCorrect": false,
+        "explanation": "Not by default."
+      },
+      {
+        "id": "d",
+        "text": "bypasses the policies",
+        "isCorrect": true,
+        "explanation": "Force row security to apply them."
+      }
+    ],
+    "explanation": "Owner bypass.",
+    "difficulty": 3,
+    "tags": [
+      "owner"
+    ],
+    "estimatedSeconds": 90,
+    "sourceRefs": [
+      "src.gdpr-art4",
+      "src.postgres-rls",
+      "src.gcp-pseudonymization"
+    ]
+  },
+  {
+    "id": "de.gov.security-privacy.q08",
+    "moduleId": "de.gov.security-privacy",
+    "type": "single",
+    "stem": "Analysts need trends without exposing personal data. What is the best approach?",
+    "options": [
+      {
+        "id": "a",
+        "text": "Refuse all access",
+        "isCorrect": false,
+        "explanation": "The need is legitimate."
+      },
+      {
+        "id": "b",
+        "text": "Provide modeled data with identifiers tokenized or removed, with access enforced in the warehouse",
+        "isCorrect": true,
+        "explanation": "Useful and protected."
+      },
+      {
+        "id": "c",
+        "text": "Share raw tables and ask for discretion",
+        "isCorrect": false,
+        "explanation": "Relies on behaviour."
+      },
+      {
+        "id": "d",
+        "text": "Export raw data to spreadsheets",
+        "isCorrect": false,
+        "explanation": "Controls are lost."
+      }
+    ],
+    "explanation": "Protect by design.",
+    "difficulty": 4,
+    "tags": [
+      "judgment"
+    ],
+    "estimatedSeconds": 90,
+    "sourceRefs": [
+      "src.gdpr-art4",
+      "src.postgres-rls",
+      "src.gcp-pseudonymization"
+    ]
+  }
+]

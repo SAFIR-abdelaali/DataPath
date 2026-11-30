@@ -1,0 +1,126 @@
+---
+moduleId: de.sd.platform-architecture
+title: Data Platform Architecture
+readingMinutes: 30
+updatedAt: "2026-11-30"
+---
+
+## From pipelines to a platform
+
+A few pipelines can be built by hand. When many teams produce and use data, each solving storage, access, scheduling and quality alone, the organization pays repeatedly and gets inconsistency. A **data platform** provides these capabilities once, as services and standards that others use. Architecture at this level is as much about people and responsibility as about technology.
+
+## What a platform provides
+
+Typical capabilities are ingestion, storage and table management, processing engines, orchestration, a catalog with lineage, access control, quality tooling, observability, cost reporting and paved paths for common tasks. The test of each is whether a team can use it safely **without asking** the platform team for help.
+
+## Users first
+
+Platform users are engineers, analysts, scientists and applications. Learn what they try to do, where they wait and what they work around. Measure time from a new source to trusted data, failure rates and satisfaction. A platform built around impressive technology and unused by teams has failed.
+
+## Multi-tenancy
+
+Serving many teams on shared infrastructure saves money and creates neighbours. **Multi-tenancy** needs separation of data and permissions, limits on resource use, fair scheduling, attributable cost and containment of failures. Isolation ranges from shared compute with quotas through separate compute and separate cloud accounts to separate platforms, rising in strength and cost. Choose per requirement: regulation may demand hard separation for one tenant and not another.
+
+## Central ownership and its limit
+
+A central data team that builds every pipeline develops expertise and consistency. As demand grows it becomes a queue, and it sits far from the meaning of the data. Fully independent teams remove the queue and reproduce everything differently.
+
+## Data mesh
+
+The **data mesh** approach, set out by Zhamak Dehghani, rests on four principles. **Domain ownership**: the teams closest to the data own it. **Data as a product**: data are offered with the code, metadata and infrastructure that make them discoverable, understandable, trustworthy and secure. **Self-serve platform**: a shared platform lets domains do this without specialist effort each time. **Federated computational governance**: global rules are agreed jointly and enforced automatically by the platform, while domains decide local matters.
+
+<Animation id="data-mesh-domains" />
+
+## What it demands
+
+The model asks domains to take on engineering work, which requires skills, time and incentives. Without a strong platform each domain struggles; without shared rules data cannot be combined. The first worked example shows why interfaces matter: potential pairwise relationships rise from ten with five teams to 190 with twenty.
+
+## When it fits
+
+Large organizations with distinct domains, a central bottleneck and capable teams may benefit. A small company usually needs clear ownership within a central setup. Elements can be adopted separately: named owners and data product standards help at any size.
+
+## Interfaces between teams
+
+Define how one team offers data to another: a published table or stream, a contract with schema, meaning and service terms, versioning, discovery in the catalog and an owner to contact. Internal tables stay private. Good interfaces let teams change independently.
+
+## Governance by automation
+
+Turn rules into checks: every published data set has an owner, classification and description; sensitive columns are protected; contracts pass; retention is set. Run them in the build and at runtime. A short list of enforced rules beats a long ignored policy.
+
+## Reference layout
+
+A common arrangement keeps raw data in object storage, builds modeled layers with table formats or a warehouse, uses streams where latency requires, serves through warehouses, key-value stores and interfaces, and runs orchestration, catalog and access across all of it. Treat this as a starting sketch to adapt.
+
+## Build or buy
+
+For each capability compare total cost over years, including people, integration, upgrades and exit. The third worked example finds equal cost at five years, so strategy decides: does building create an advantage, can the organization operate it for years, what lock-in does buying create and how hard would leaving be? Revisit decisions as products mature.
+
+## Platform economics
+
+Shared costs need attribution, as in the second worked example, so that teams see the effect of their choices. Reporting alone often changes behaviour; billing internally changes it more and adds administration. Track unit costs and idle capacity. Offer defaults that are economical.
+
+## Reliability
+
+The platform is a dependency of everyone. Set objectives for its services, plan capacity, manage changes carefully, communicate incidents and rehearse recovery.
+
+## Evolution and migration
+
+Platforms change while in use. Provide migration paths, run old and new in parallel with deadlines, help the slowest teams and retire what is replaced. Every system kept "temporarily" adds permanent cost.
+
+## Organizing the platform team
+
+Treat the platform as a product with users, a backlog, documentation and support. Embed with a team occasionally to feel the friction. Say no to bespoke requests that should be solved generally or not at all.
+
+## A design for two thousand people
+
+Begin with questions: how many teams produce data, how regulated the business is, what exists, where work is slow and what skills domains have. Suppose a dozen business domains, a central data team with a long queue, personal data in several areas and a mix of nightly and near-live needs.
+
+A proportionate design provides shared object storage and a warehouse, templated ingestion that domains run themselves, a managed orchestrator, a catalog with lineage, role-based access driven by classification and quality checks built into the templates. Domains own their sources and published data products, with named owners and contracts. A small group of domain representatives and platform staff agrees shared dimensions, critical metrics and security rules, enforced by checks in the build. Compute is separated per domain so that cost is attributable and one cannot starve another, while the most sensitive data live in a separate account.
+
+Rollout starts with two willing domains. Their friction shapes the templates before others join. The central team gradually moves from building pipelines to building the means for others to build them, keeping direct ownership of a few cross-company assets.
+
+Success is measured by the time to publish a new trusted data product, the share of products meeting their objectives, incidents, unit cost and adoption. Risks are stated: domains without engineers will need help; shared definitions may stall; migration will run longer than hoped.
+
+## Signs of trouble
+
+Domains build their own side platforms, tickets for the central team keep rising, definitions diverge, costs cannot be attributed or published products have no readers. Each points to a missing capability, an unclear responsibility or a rule that costs more than it protects. Ask users before adding process.
+
+## Keeping options open
+
+Prefer open storage formats, interfaces defined by contracts and configuration held in version control. They make it possible to replace one component without rebuilding the rest, which matters over the many years that platforms tend to last.
+
+## Paved paths
+
+A platform spreads good practice most effectively by making it the easiest option. A template for a new data product that already includes ownership, tests, a contract, access rules, monitoring and cost tags is worth more than a document asking for each of them. Teams may leave the path for good reasons, accepting that they then carry the extra work. Watch how often they do and why: frequent departures show where the path does not fit real needs, and are the best source of the platform team's next improvements.
+
+## Interfaces over uniformity
+
+Insist on common behaviour at the boundaries, such as how data are published, described, secured and monitored, while allowing different tools inside a domain where that costs little. Uniformity everywhere slows teams; incompatibility at the boundaries prevents data from being combined. Draw that line deliberately and review it as the organization grows.
+
+## Writing it down
+
+Record the major platform decisions with their context, alternatives and consequences. New teams then understand the constraints, and old decisions can be revisited when their assumptions change.
+
+## Pacing change
+
+Large platform changes succeed in stages. Choose one capability, deliver it to willing teams, measure the effect and only then widen it. Publish what will be retired and when, and help the teams that need it. A platform announced all at once, with every old system due to disappear on one date, usually leaves the organization running both for years, paying twice and trusting neither. Steady, visible progress keeps support through the difficult middle part of a migration.
+
+## In short
+
+Decide who owns what, which interfaces teams must share and which capabilities the platform provides, then check those choices against the size and skills of the organization.
+
+## What an interviewer is listening for
+
+*"Design the data platform for a 2,000-person company."* Users and needs, capabilities, ownership model, isolation, governance, cost, build or buy and a migration plan.
+
+*"What is a data mesh and when not?"* Four principles, prerequisites and costs; unsuitable without scale, skills and a platform.
+
+*"Build or buy?"* Multi-year total cost, differentiation, operating ability and exit.
+
+## Summary
+
+- A platform provides shared capabilities that teams use themselves.
+- Isolate tenants according to need.
+- Ownership can be central, domain-based or mixed.
+- Interfaces and automated rules keep independence compatible with consistency.
+- Judge build or buy over years and attribute cost.

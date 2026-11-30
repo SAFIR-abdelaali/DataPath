@@ -1,0 +1,125 @@
+---
+moduleId: de.dq.testing-contracts
+title: Data Tests and Contracts
+readingMinutes: 28
+updatedAt: "2026-11-30"
+---
+
+## Assumptions made explicit
+
+Every pipeline relies on assumptions: this column exists, that identifier is unique, amounts are in euros, the file arrives by six. As long as they hold, nobody notices them. When one breaks, the discovery happens in a report, often days later. **Data tests** turn assumptions into checks that run. **Data contracts** turn them into agreements between the people who produce data and the people who use them.
+
+## Building a test suite
+
+Start from consumers and risks. For each data set, cover its **grain** with uniqueness of keys, required values, referential links, allowed categories and ranges, completeness against the source, freshness and a few business rules such as totals that must reconcile. Group them into a suite that runs together and records results.
+
+Prefer checks that fail for a clear reason and lead to a clear action. Thousands of automatically generated checks create noise that hides the real failure.
+
+## Detection and noise
+
+Tests catch only what they assert. The first worked example publishes two hundred faulty records despite 90% detection. And every test can fail when nothing is wrong, by an over-tight threshold or an unusual but real day. The second worked example produces about sixty false alarms a month, enough to teach people to ignore alerts. Review failures, remove or retune noisy checks and add checks after real incidents.
+
+## Block, warn or quarantine
+
+On failure there are choices. **Block**: stop publication, keeping the last good version. **Warn**: continue and notify. **Quarantine**: set failing records aside and process the rest. The third worked example compares expected costs and finds blocking worthwhile, because publishing wrong figures is far costlier than delay.
+
+Decide per check, with the consumer, in advance. A blocking check needs someone able to repair quickly; a warning needs someone who reads it; quarantined records need an owner and a way back.
+
+## What a data contract is
+
+A **data contract** states what a producer promises about a data set. It covers more than structure.
+
+- **Schema**: fields, types, required values, keys.
+- **Meaning**: definitions, units, currencies, time zones, identifiers.
+- **Quality**: uniqueness, ranges, completeness expectations.
+- **Service**: delivery times, freshness, retention, availability.
+- **Responsibility**: owner, contact, how problems are reported.
+- **Change**: what counts as breaking, notice periods, versions.
+
+<Animation id="contract-handshake" />
+
+## Writing it down
+
+Contracts are most useful when machine readable and kept in version control beside the producer's code. The **Open Data Contract Standard**, for example, describes a contract as a structured text file with sections for fundamentals, schema, data quality, team, roles and service levels, independent of a particular platform. Warehouse tools offer enforced model contracts for column names and types.
+
+## Enforcing it
+
+Check at the **boundary** where data change hands. In the producer's build, fail a change that violates the contract before it ships. At ingestion, validate batches and messages. A schema registry can reject incompatible message schemas. In the warehouse, enforced contracts stop a model whose shape differs. Enforcement in the producer's pipeline is best, since the person making the change learns immediately.
+
+## Structure is not meaning
+
+A type check passes when cents replace euros or when a status code is reused for a new meaning. Protect meaning with written definitions, range and distribution checks and a rule that changed meaning requires a new field or version.
+
+## Managing change
+
+Classify changes. Adding an optional field is usually safe. Removing or renaming a field, changing a type or unit, tightening what is required and changing identifiers are breaking. For these, publish a new version beside the old, announce a date, help consumers migrate, check that nobody reads the old one and then remove it.
+
+## The renamed column
+
+A classic case: an upstream team renames a column, and a morning pipeline fails or silently fills nulls. Immediate steps are to tell consumers, restore the mapping or ask the producer to revert and rebuild affected data. The lasting fix is an agreement with automated checks in the producer's build and a notice process, so that the next rename is discussed before release.
+
+## Getting producers to agree
+
+Producers have their own priorities. Start with one important data set and a short contract covering the fields that consumers actually use. Show the incidents it would have prevented. Make checks fast and the process light. Give producers visibility of who depends on them. A contract imposed by consumers alone, without the producer's agreement, is only a wish.
+
+## Testing the tests
+
+Feed known bad data to checks and confirm they fire. Verify that blocking really stops publication and that quarantined records can be replayed. Rehearse a breaking change in a test environment.
+
+## Keeping it alive
+
+Review contracts when consumers or sources change. Remove promises nobody needs, since each costs something to keep. Report adherence, such as the share of deliveries meeting the contract, and discuss misses without blame.
+
+## A contract in outline
+
+Imagine a contract for an orders feed. Fundamentals name the data set, version and owning team. The schema lists the order identifier as a required unique string, the customer identifier, the creation time in coordinated universal time, the status from a fixed list and the amount as a decimal in euros including tax. Quality rules require identifiers to be unique, amounts to be non-negative and daily counts to reconcile with the source within a tolerance. Service terms promise delivery by five in the morning on all days and ninety days of retention. A contact is named. Change terms require thirty days' notice for breaking changes, with both versions available meanwhile.
+
+Each line can be checked by a machine or settled by a named person. A line that is neither is decoration and should be rewritten or removed.
+
+## Rolling it out
+
+First run the checks in warning mode for a few weeks. This reveals where the contract describes an ideal instead of reality, such as a status the producer forgot to list. Correct the contract or the data, agree thresholds and only then let selected checks block. Introduce producer-side checks in the build so that violations are caught at the source. Publish adherence monthly.
+
+## When contracts are violated
+
+Decide in advance who is told, how quickly, what consumers do meanwhile and who repairs. A violation is not a reason for blame; it is the moment the agreement shows its worth. Review afterwards whether the contract, the process or the system should change. Repeated violations of a promise the producer cannot keep call for an honest revision of the promise, since consumers plan around what is written. Keep the history of changes with reasons, so that new members of both teams can see why each term exists and what it protects, and do not let exceptions accumulate silently beside the document.
+
+## Cost of strictness
+
+Strict contracts slow producers. Too loose, they protect nobody. Reserve the strictest terms for data feeding money, regulation or customer-facing decisions, and give exploratory data lighter ones, clearly labelled as such.
+
+## Tests at the right layer
+
+Place each assertion where its violation originates. Schema and type checks belong at the boundary with the producer, business rules after the transformation that applies them and reconciliation at publication. Repeating one check at every layer multiplies cost and alerts without adding protection, while a check placed far downstream reports a fault long after it entered.
+
+Distinguish tests of data from tests of code. A transformation test with fixed inputs shows that logic behaves as intended and runs before deployment. A data test shows that today's delivery meets expectations and runs after it. A suite that has only the second kind finds logic errors through production data, which is the most expensive place to find them.
+
+Review coverage after each incident: which assumption failed, where could it first have been detected and what is the cheapest check there? Add that one. Over a year this produces a suite shaped by real risks, with a visible reason behind every rule, and it gives new team members a record of how the data have actually failed.
+
+## Telling consumers
+
+Publish which guarantees are checked and which are only intentions, so that nobody builds on a promise that no test enforces.
+
+## Starting this week
+
+Pick the feed whose breakage caused the most recent trouble. Write down five promises consumers rely on, check them automatically at the boundary in warning mode and review the results with the producer after two weeks. That conversation, grounded in evidence, is the real beginning of a contract.
+
+## Versioning the checks
+
+Keep tests and contracts in version control with the code, so that changes to a promise are reviewed.
+
+## What an interviewer is listening for
+
+*"Upstream renamed a column."* Detection, communication, repair and a contract with producer-side checks and versioned change.
+
+*"What is a data contract?"* An enforced agreement on schema, meaning, quality, service and change.
+
+*"Block or warn?"* By consequence, with expected cost, repair ability and ownership.
+
+## Summary
+
+- Tests make assumptions executable.
+- Choose failure actions by consequence.
+- Contracts cover meaning and service as well as structure.
+- Enforce at the boundary, ideally in the producer's pipeline.
+- Version breaking changes and keep contracts maintained.

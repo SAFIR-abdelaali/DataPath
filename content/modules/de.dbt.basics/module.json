@@ -1,0 +1,294 @@
+{
+  "moduleId": "de.dbt.basics",
+  "status": "drafted",
+  "definitions": [
+    {
+      "term": "Model",
+      "definition": "In dbt, a query saved as a file that defines one transformed data set.",
+      "plain": "One table or view, as a file.",
+      "related": [
+        "materialization"
+      ]
+    },
+    {
+      "term": "ref",
+      "definition": "The function that refers to another model, creating a dependency and resolving to the right object in each environment.",
+      "plain": "Point at a model by name.",
+      "related": [
+        "DAG"
+      ]
+    },
+    {
+      "term": "Source",
+      "definition": "A declaration of a table loaded by something other than dbt, referenced with its own function.",
+      "plain": "The raw input.",
+      "related": [
+        "freshness"
+      ]
+    },
+    {
+      "term": "Materialization",
+      "definition": "How a model is built in the warehouse.",
+      "plain": "View, table or other form.",
+      "related": [
+        "incremental"
+      ]
+    },
+    {
+      "term": "View materialization",
+      "definition": "The model is created as a view that computes when queried.",
+      "plain": "Stored query.",
+      "related": [
+        "table"
+      ]
+    },
+    {
+      "term": "Incremental materialization",
+      "definition": "The model processes only new or changed records after its first build.",
+      "plain": "Add what is new.",
+      "related": [
+        "unique key"
+      ]
+    },
+    {
+      "term": "Ephemeral materialization",
+      "definition": "The model is not created in the warehouse; its query is inlined into models that use it.",
+      "plain": "A named subquery.",
+      "related": [
+        "view"
+      ]
+    },
+    {
+      "term": "Seed",
+      "definition": "A small CSV file in the project loaded into the warehouse.",
+      "plain": "A little reference table.",
+      "related": [
+        "source"
+      ]
+    },
+    {
+      "term": "Macro",
+      "definition": "A reusable piece of templated code.",
+      "plain": "A function for query text.",
+      "related": [
+        "Jinja"
+      ]
+    }
+  ],
+  "formulas": [
+    {
+      "name": "Models rebuilt downstream",
+      "latex": "D(m) = \\{ k : m \\rightarrow^{+} k \\}",
+      "symbols": [
+        {
+          "symbol": "m",
+          "meaning": "a changed model"
+        }
+      ],
+      "intuition": "The graph built from references says what depends on a change."
+    },
+    {
+      "name": "Build time bounded by the graph",
+      "latex": "T \\ge \\max\\left( L, \\ \\frac{W}{h} \\right)",
+      "symbols": [
+        {
+          "symbol": "L",
+          "meaning": "duration of the longest dependency chain"
+        },
+        {
+          "symbol": "W",
+          "meaning": "total model time"
+        },
+        {
+          "symbol": "h",
+          "meaning": "models built in parallel"
+        }
+      ],
+      "intuition": "More threads cannot shorten the longest chain."
+    },
+    {
+      "name": "Cost of a view",
+      "latex": "C = q \\, c",
+      "symbols": [
+        {
+          "symbol": "q",
+          "meaning": "queries against the view per period"
+        },
+        {
+          "symbol": "c",
+          "meaning": "cost of computing it once"
+        }
+      ],
+      "intuition": "A table pays the cost once per rebuild instead."
+    }
+  ],
+  "comparisons": [
+    {
+      "title": "Materializations",
+      "dimensions": [
+        "Built as",
+        "Query cost",
+        "Build cost"
+      ],
+      "items": [
+        {
+          "name": "View",
+          "values": [
+            "A view",
+            "Paid on each read",
+            "Almost none"
+          ]
+        },
+        {
+          "name": "Table",
+          "values": [
+            "A table",
+            "Low",
+            "Full rebuild"
+          ]
+        },
+        {
+          "name": "Incremental",
+          "values": [
+            "A table updated in part",
+            "Low",
+            "Only new data, with rules to maintain"
+          ]
+        },
+        {
+          "name": "Ephemeral",
+          "values": [
+            "Nothing",
+            "Paid inside users",
+            "None"
+          ]
+        }
+      ],
+      "verdict": "Start with views, make tables where reads are heavy and incremental where rebuilding is too slow."
+    },
+    {
+      "title": "ref and hard-coded names",
+      "dimensions": [
+        "Dependency known",
+        "Works across environments"
+      ],
+      "items": [
+        {
+          "name": "ref",
+          "values": [
+            "Yes",
+            "Yes"
+          ]
+        },
+        {
+          "name": "Hard-coded table name",
+          "values": [
+            "No",
+            "No"
+          ]
+        }
+      ],
+      "verdict": "Always refer to models and sources through the functions."
+    }
+  ],
+  "workedExamples": [
+    {
+      "title": "View or table",
+      "problem": "A model takes 40 seconds to compute and is queried 200 times a day. Compare a view with a daily table.",
+      "solution": "A view costs about $200 \\times 40 = $ **8,000 s** of compute a day; a table rebuilt once costs **40 s** plus cheap reads. Prefer the **table**, unless freshness within the day matters."
+    },
+    {
+      "title": "Threads",
+      "problem": "A project has 600 s of total model time and a longest chain of 200 s. What is the best build time with 2 and with 8 threads, ideally?",
+      "solution": "With 2: $\\max(200, 300) = $ **300 s**. With 8: $\\max(200, 75) = $ **200 s**. Beyond a point only shortening the chain helps."
+    },
+    {
+      "title": "Impact",
+      "problem": "stg_orders feeds int_orders, which feeds fct_sales and fct_refunds. Which models need testing after changing int_orders?",
+      "solution": "**int_orders, fct_sales and fct_refunds**. stg_orders is upstream and unaffected."
+    }
+  ],
+  "pitfalls": [
+    {
+      "title": "Hard-coding table names",
+      "explanation": "The dependency graph is incomplete and environments mix.",
+      "interviewerSignal": "Use ref and source."
+    },
+    {
+      "title": "Putting business logic in staging models",
+      "explanation": "Layers lose their purpose.",
+      "interviewerSignal": "Structure."
+    },
+    {
+      "title": "Making everything a table",
+      "explanation": "Build time and cost rise.",
+      "interviewerSignal": "Choose materialization."
+    },
+    {
+      "title": "Chains of nested views",
+      "explanation": "Queries become slow and hard to debug.",
+      "interviewerSignal": "Materialize at the right points."
+    }
+  ],
+  "animations": [
+    {
+      "id": "ref-dag",
+      "title": "References become a graph",
+      "teaches": "Each reference adds an edge, which fixes build order and shows impact.",
+      "controls": [
+        "Add a model",
+        "Change a materialization",
+        "Slider: threads"
+      ],
+      "frames": [
+        "Source tables on the left.",
+        "Models appear and references draw edges.",
+        "Models build in dependency order on parallel threads.",
+        "Changing one model highlights everything downstream."
+      ],
+      "takeaway": "The graph comes from the code, so it stays true.",
+      "reducedMotion": "A list of models with dependencies and build order."
+    }
+  ],
+  "furtherReading": [
+    {
+      "title": "dbt: models",
+      "url": "https://docs.getdbt.com/docs/build/models",
+      "sourceId": "src.dbt-models"
+    },
+    {
+      "title": "dbt: materializations",
+      "url": "https://docs.getdbt.com/docs/build/materializations",
+      "sourceId": "src.dbt-materializations"
+    },
+    {
+      "title": "dbt: how we structure our projects",
+      "url": "https://docs.getdbt.com/best-practices/how-we-structure/1-guide-overview",
+      "sourceId": "src.dbt-structure"
+    },
+    {
+      "title": "dbt: sources",
+      "url": "https://docs.getdbt.com/docs/build/sources",
+      "sourceId": "src.dbt-sources"
+    }
+  ],
+  "versionNotes": [
+    {
+      "tool": "dbt",
+      "version": "documentation as of the check date",
+      "checkedAt": "2026-11-30",
+      "note": "Built-in materializations are view (the default), table, incremental, ephemeral and materialized view"
+    }
+  ],
+  "needsReview": [],
+  "sources": [
+    "src.dbt-models",
+    "src.dbt-materializations",
+    "src.dbt-structure",
+    "src.dbt-sources",
+    "src.dbt-seeds",
+    "src.dbt-jinja",
+    "src.dbt-threads"
+  ],
+  "lastReviewedAt": "2026-11-30"
+}

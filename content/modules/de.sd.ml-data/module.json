@@ -1,0 +1,287 @@
+{
+  "moduleId": "de.sd.ml-data",
+  "status": "drafted",
+  "definitions": [
+    {
+      "term": "Feature",
+      "definition": "An input value used by a model, computed from data.",
+      "plain": "A model's ingredient.",
+      "related": [
+        "feature store"
+      ]
+    },
+    {
+      "term": "Feature store",
+      "definition": "A system that defines, stores and serves features consistently for training and prediction.",
+      "plain": "A shared pantry of features.",
+      "related": [
+        "online store"
+      ]
+    },
+    {
+      "term": "Offline store",
+      "definition": "The store of historical feature values used to build training data and batch predictions.",
+      "plain": "History for training.",
+      "related": [
+        "point-in-time join"
+      ]
+    },
+    {
+      "term": "Online store",
+      "definition": "A low latency store of current feature values used when predicting.",
+      "plain": "Fresh values, fast.",
+      "related": [
+        "materialization"
+      ]
+    },
+    {
+      "term": "Point-in-time join",
+      "definition": "Attaching to each training example the feature values that were available at that example's time.",
+      "plain": "Only what was known then.",
+      "related": [
+        "leakage"
+      ]
+    },
+    {
+      "term": "Leakage",
+      "definition": "Using information in training that would not be available at prediction time.",
+      "plain": "Peeking at the future.",
+      "related": [
+        "point-in-time"
+      ]
+    },
+    {
+      "term": "Training-serving skew",
+      "definition": "A difference between how feature values are produced or distributed in training and in serving.",
+      "plain": "Two versions of the same input.",
+      "related": [
+        "consistency"
+      ]
+    },
+    {
+      "term": "Time to live",
+      "definition": "The maximum age of a feature value that may still be used.",
+      "plain": "Too old to count.",
+      "related": [
+        "freshness"
+      ]
+    }
+  ],
+  "formulas": [
+    {
+      "name": "Point-in-time selection",
+      "latex": "v(e, t) = x_{e, s^{*}}, \\quad s^{*} = \\max \\{ s : s \\le t, \\ t - s \\le \\tau \\}",
+      "symbols": [
+        {
+          "symbol": "e",
+          "meaning": "the entity"
+        },
+        {
+          "symbol": "t",
+          "meaning": "time of the training example"
+        },
+        {
+          "symbol": "s",
+          "meaning": "timestamps of feature values"
+        },
+        {
+          "symbol": "\\tau",
+          "meaning": "time to live"
+        }
+      ],
+      "intuition": "Take the latest value not after the example's time and not older than the limit."
+    },
+    {
+      "name": "Share of mismatched values",
+      "latex": "m = \\frac{n_{diff}}{n}",
+      "symbols": [
+        {
+          "symbol": "n_{diff}",
+          "meaning": "examples whose offline and online values differ beyond a tolerance"
+        },
+        {
+          "symbol": "n",
+          "meaning": "examples compared"
+        }
+      ],
+      "intuition": "A direct measure of training-serving skew."
+    },
+    {
+      "name": "Online store size",
+      "latex": "S = E \\times F \\times b",
+      "symbols": [
+        {
+          "symbol": "E",
+          "meaning": "entities"
+        },
+        {
+          "symbol": "F",
+          "meaning": "features per entity"
+        },
+        {
+          "symbol": "b",
+          "meaning": "bytes per value"
+        }
+      ],
+      "intuition": "Only current values are needed online."
+    }
+  ],
+  "comparisons": [
+    {
+      "title": "Offline and online stores",
+      "dimensions": [
+        "Holds",
+        "Optimized for",
+        "Used by"
+      ],
+      "items": [
+        {
+          "name": "Offline",
+          "values": [
+            "Full history",
+            "Large scans and joins",
+            "Training and batch scoring"
+          ]
+        },
+        {
+          "name": "Online",
+          "values": [
+            "Latest values",
+            "Lookups by key in milliseconds",
+            "Live prediction"
+          ]
+        }
+      ],
+      "verdict": "Feed both from one definition so that they agree."
+    },
+    {
+      "title": "Where features are computed",
+      "dimensions": [
+        "Freshness",
+        "Complexity"
+      ],
+      "items": [
+        {
+          "name": "Batch",
+          "values": [
+            "Hours",
+            "Low"
+          ]
+        },
+        {
+          "name": "Stream",
+          "values": [
+            "Seconds",
+            "Higher"
+          ]
+        },
+        {
+          "name": "At request time",
+          "values": [
+            "Immediate",
+            "Logic must match training exactly"
+          ]
+        }
+      ],
+      "verdict": "Use the least fresh method the model's decision can tolerate."
+    }
+  ],
+  "workedExamples": [
+    {
+      "title": "Choosing the value",
+      "problem": "A feature has values 3 at 1 March, 5 at 8 March and 9 at 15 March. What is used for an example on 12 March with a 30 day limit, and with a 2 day limit?",
+      "solution": "The latest value not after 12 March is **5**, from 8 March, four days old. With 30 days it is used; with a 2 day limit **no value** qualifies."
+    },
+    {
+      "title": "Leakage",
+      "problem": "A model predicts churn on 1 April using \"support tickets in the last 30 days\", computed when the training set was built on 1 June as of that date. What is wrong?",
+      "solution": "The count uses events from **May**, after the prediction date, including complaints made while leaving. It must be computed **as of 1 April** for that example."
+    },
+    {
+      "title": "Skew measurement",
+      "problem": "Of 10,000 compared requests, 230 have online values differing from offline ones. What is the mismatch share?",
+      "solution": "$230/10{,}000 = $ **2.3%**. Investigate late data, different code paths and time zone handling."
+    }
+  ],
+  "pitfalls": [
+    {
+      "title": "Joining the latest feature values to old labels",
+      "explanation": "Information from the future inflates offline results.",
+      "interviewerSignal": "Point-in-time correctness."
+    },
+    {
+      "title": "Reimplementing a feature in the serving application",
+      "explanation": "The two drift apart.",
+      "interviewerSignal": "One definition."
+    },
+    {
+      "title": "Ignoring when data became available",
+      "explanation": "A backfilled value may not have existed then.",
+      "interviewerSignal": "Availability time."
+    },
+    {
+      "title": "Building a feature store for one small model",
+      "explanation": "Operating cost exceeds benefit.",
+      "interviewerSignal": "Proportion."
+    }
+  ],
+  "animations": [
+    {
+      "id": "feature-store-online-offline",
+      "title": "One definition, two stores",
+      "teaches": "Features computed once feed history for training and current values for serving.",
+      "controls": [
+        "Slider: training example time",
+        "Toggle: point-in-time join",
+        "Button: introduce a second code path"
+      ],
+      "frames": [
+        "Events produce feature values over time.",
+        "History goes to the offline store and the latest to the online store.",
+        "A training example picks values as of its time.",
+        "Ignoring time or splitting code makes training and serving differ."
+      ],
+      "takeaway": "Consistency in time and logic is the point.",
+      "reducedMotion": "A table of values used in training and serving for each setting."
+    }
+  ],
+  "furtherReading": [
+    {
+      "title": "Feast: point-in-time joins",
+      "url": "https://docs.feast.dev/getting-started/concepts/point-in-time-joins",
+      "sourceId": "src.feast-pit"
+    },
+    {
+      "title": "Kimball Group: versioned dimension rows",
+      "url": "https://www.kimballgroup.com/data-warehouse-business-intelligence-resources/kimball-techniques/dimensional-modeling-techniques/type-2",
+      "sourceId": "src.kimball-scd2"
+    },
+    {
+      "title": "OpenLineage documentation",
+      "url": "https://openlineage.io/docs/",
+      "sourceId": "src.openlineage"
+    }
+  ],
+  "versionNotes": [
+    {
+      "tool": "Feast",
+      "version": "documentation as of the check date",
+      "checkedAt": "2026-11-30",
+      "note": "Historical retrieval joins the latest value at or before each row's timestamp within the time to live, relative to that row"
+    }
+  ],
+  "needsReview": [
+    {
+      "claim": "Online and offline store architecture and skew causes",
+      "reason": "The page read covers only point-in-time joins; the rest is general practice",
+      "raisedAt": "2026-11-30"
+    }
+  ],
+  "sources": [
+    "src.feast-pit",
+    "src.openlineage",
+    "src.flink-time",
+    "src.kimball-scd2"
+  ],
+  "lastReviewedAt": "2026-11-30"
+}

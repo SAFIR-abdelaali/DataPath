@@ -1,0 +1,133 @@
+---
+moduleId: de.orch.scheduling-basics
+title: Scheduling and DAGs
+readingMinutes: 28
+updatedAt: "2026-11-30"
+---
+
+## From one job to many
+
+A single script that runs every night needs little ceremony: put it on a schedule and check that it worked. Then a second script depends on the first, a third needs both, one of them
+sometimes fails and last Tuesday must be rerun. At that point the problem is no longer running code but **coordinating** it: when things run, in what order, what happens on failure and
+how anyone finds out. That coordination is **orchestration**.
+
+## Cron
+
+The classic Unix scheduler, **cron**, runs a command at times described by five fields: minute, hour, day of month, month and day of week, with ranges, lists and steps. It is dependable,
+simple and present almost everywhere.
+
+Its expressions have traps. When both day fields are restricted, a job runs if **either** matches, as the third worked example shows. A step applies within its field, so "every 35
+minutes" cannot be written as a step: such an expression runs at minute 0 and 35 of each hour. Around daylight saving changes, local times that do not exist are skipped and repeated
+times run twice, which is a reason to schedule important work in a time zone without such changes.
+
+## What cron does not do
+
+Cron starts commands. It does not know that one job needs another's output, retry a failure by itself, keep a browsable history of runs, run past periods in a controlled way or limit how
+many things execute together. Teams often simulate dependencies by spacing start times, so that job B starts an hour after job A. The day A takes longer, B processes incomplete data and
+reports success.
+
+## Directed acyclic graphs
+
+Model the workflow as a graph. Each **task** is a node and each **dependency** a one-way arrow. The graph must have **no cycles**: if A waits for B and B for A, neither can start. A
+**directed acyclic graph**, or DAG, gives an order in which everything can run, shows what may run in parallel and tells exactly what a failure blocks.
+
+<Animation id="dag-scheduler" />
+
+## Tasks
+
+A good task does one coherent piece of work that can succeed or fail as a unit: extract a table, check it, transform it, publish it. Too large a task makes every retry expensive and hides
+where it failed. Too many tiny tasks add overhead and clutter. Place boundaries where you would want to restart after a failure, and where the output is durable.
+
+Tasks should pass **references**, such as a file location or table name, rather than depending on files left on a particular machine, since the next task may run elsewhere.
+
+## Dependencies and states
+
+Usually a task runs after all its upstream tasks succeed. Other rules are useful: a clean-up that runs whatever happened, an alert that runs when something failed, a join after alternative
+branches. State each rule deliberately and consider what a skipped or failed upstream means for it.
+
+## The critical path
+
+The earliest a workflow can finish is set by its longest chain of dependent work, the **critical path**. The first worked example finishes at 45 minutes because of one branch; making the
+short branch faster changes nothing. To shorten a pipeline, shorten or split tasks on that chain, or remove a dependency that is not truly needed.
+
+## Time and data intervals
+
+A scheduled run usually processes a **period**: yesterday's orders, the last hour of events. That period, the **data interval**, belongs to the run and should be passed to its tasks. A task
+that computes "yesterday" from the clock produces a different result when retried next week. Orchestrators differ in how they label runs and intervals, so read your tool's definition: in
+some configurations a run represents a window, in others a single moment.
+
+Run time and data time differ. A run for 3 March may execute on 4 March at two o'clock, or on 20 March during a repair, and must process 3 March in both cases.
+
+## Retries
+
+Many failures pass: a network interruption, a temporary lock. **Retry** a limited number of times with a delay, growing for external services. The second worked example shows two retries
+raising a 90% task to 99.9% for random faults and doing nothing for a wrong password. Retries are safe only when the task can run twice without damage, so make writes replace or merge.
+
+Note that the calculation assumes independent attempts. An outage lasting an hour defeats three attempts made within a minute.
+
+## Timeouts
+
+A task without a limit can hang for days, holding resources while downstream work waits without any error. Set a **timeout** from observed durations with margin, and a limit on how long to
+wait for external conditions. A timeout turns silence into a failure that alerts and can be retried.
+
+## Long chains
+
+If each of twenty tasks succeeds 99% of the time, the chain succeeds about 82% of the time without retries. Reliability of a workflow is lower than that of its parts, which is why retries,
+idempotent steps and the ability to resume from the failed task matter.
+
+## Triggers
+
+Work can start on a **schedule**, on an **event** such as a file arriving or a table updating, or on request. Time triggers are simple and may run before data are ready. Event triggers react
+to readiness and need protection against missing and duplicated events. Combine them with a deadline alert, so that an event that never arrives is noticed.
+
+## Concurrency
+
+Decide how many runs of one workflow may overlap, and how many tasks may use a shared resource at once. An overlapping run can corrupt output that assumes it is alone. A catch-up of thirty
+days can exhaust a source database unless limited.
+
+## Observability
+
+An orchestrator should show, for every run, each task's state, timing, logs and attempts. Alert on failures that need action and on lateness against promised delivery, with an owner and a
+first step. Monitor for runs that never started: a stopped scheduler raises no task errors.
+
+## Designing a workflow
+
+Start from the outputs consumers need and their deadlines. List the inputs and how you will know they are ready. Draw tasks and true dependencies. Parameterize by data interval. Choose retries,
+timeouts and trigger rules. Make writes repeatable. Decide how to backfill. Write the recovery instruction. Then compare the critical path with the deadline, leaving room for one retry.
+
+## When cron is enough
+
+A few independent jobs on one machine, with output that is checked, may need nothing more. Add monitoring so that failure and absence are noticed. Move to an orchestrator when dependencies,
+reruns, history, shared capacity or several owners appear. Running an orchestration platform is itself work.
+
+## A worked scenario
+
+A shop loads orders and payments at one o'clock, joins them and publishes a revenue table by six. The workflow has two parallel extraction tasks with retries and timeouts, a validation task
+for each, a transformation depending on both, a publication step that swaps tables atomically and a check against source totals. If payments are late, the transformation waits until a
+deadline and then alerts the payments owner while the dashboard keeps yesterday's figures with their date.
+
+## Reading a failed run
+
+A morning run shows one extraction task failed after three attempts, two tasks marked as blocked by it and one independent branch completed. The graph tells the story at once. Read the failed task's log from the first attempt, since later attempts may show a different, secondary error. Decide whether the cause is temporary or needs a fix. After repair, rerun the failed task and everything downstream, not the whole graph; the successful branch has already published correct results. This is only safe because each task is repeatable and its output durable.
+
+If the same failure recurs weekly, retries are hiding a problem worth solving: perhaps a source that is routinely late, which calls for waiting on readiness, or a load that exceeds a time limit, which calls for processing less per run. Record recurring failures and review them.
+
+## Choosing the schedule
+
+Start from the consumer's deadline and work backwards through the critical path with room for a retry. Then check when inputs are actually available. Scheduling earlier than the data arrive wastes runs and risks partial results; scheduling much later than necessary delays everyone. Spread unrelated workflows across the hour so that they do not all compete at midnight. State the time zone explicitly, and decide what a business day means for data that span several zones, since an orders report for one country may need a different boundary from another.
+
+## What an interviewer is listening for
+
+*"Why not cron?"* Dependencies, retries, history, backfills, concurrency limits and visibility, while acknowledging where cron suffices.
+
+*"Schedule against data interval?"* When it runs against which data it owns, and why reruns need the latter.
+
+*"How do you handle failure?"* Bounded retries, timeouts, idempotent tasks, alerts and a recovery path.
+
+## Summary
+
+- Orchestration coordinates order, timing and recovery.
+- Workflows are acyclic graphs of tasks.
+- The critical path sets the earliest finish.
+- Parameterize runs by data interval.
+- Bound retries and waits, and watch for silence.

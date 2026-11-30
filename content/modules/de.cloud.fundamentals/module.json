@@ -1,0 +1,288 @@
+{
+  "moduleId": "de.cloud.fundamentals",
+  "status": "drafted",
+  "definitions": [
+    {
+      "term": "Object storage",
+      "definition": "Storage that keeps data as objects, each with a key and metadata, in containers called buckets.",
+      "plain": "Files by name at large scale.",
+      "related": [
+        "bucket"
+      ]
+    },
+    {
+      "term": "Object",
+      "definition": "A piece of data together with its metadata, identified by a key within a bucket.",
+      "plain": "One stored item.",
+      "related": [
+        "key"
+      ]
+    },
+    {
+      "term": "Storage class",
+      "definition": "A tier of storage with its own price, availability and retrieval characteristics.",
+      "plain": "Hot, cool or archive.",
+      "related": [
+        "lifecycle"
+      ]
+    },
+    {
+      "term": "Identity and access management",
+      "definition": "The system that defines identities and what they are permitted to do.",
+      "plain": "Who may do what.",
+      "related": [
+        "role"
+      ]
+    },
+    {
+      "term": "Role",
+      "definition": "An identity with permissions that a person or workload can assume temporarily.",
+      "plain": "A hat you put on.",
+      "related": [
+        "temporary credentials"
+      ]
+    },
+    {
+      "term": "Least privilege",
+      "definition": "Granting only the permissions needed for a task, and no more.",
+      "plain": "Just enough access.",
+      "related": [
+        "policy"
+      ]
+    },
+    {
+      "term": "Virtual machine",
+      "definition": "A software-based computer with its own operating system running on shared hardware.",
+      "plain": "A rented computer.",
+      "related": [
+        "container"
+      ]
+    },
+    {
+      "term": "Serverless computing",
+      "definition": "Running code or queries without managing servers, paying roughly for use.",
+      "plain": "No machines to look after.",
+      "related": [
+        "managed service"
+      ]
+    },
+    {
+      "term": "Virtual network",
+      "definition": "An isolated network in a cloud in which resources communicate under rules you define.",
+      "plain": "Your private network.",
+      "related": [
+        "firewall"
+      ]
+    }
+  ],
+  "formulas": [
+    {
+      "name": "Monthly storage cost",
+      "latex": "C = \\sum_{k} g_k \\, p_k",
+      "symbols": [
+        {
+          "symbol": "g_k",
+          "meaning": "gigabytes in storage class k"
+        },
+        {
+          "symbol": "p_k",
+          "meaning": "price per gigabyte per month in that class"
+        }
+      ],
+      "intuition": "Moving cold data to cheaper classes lowers the sum; retrieval and request charges can offset it."
+    },
+    {
+      "name": "Transfer time",
+      "latex": "t = \\frac{D}{B}",
+      "symbols": [
+        {
+          "symbol": "D",
+          "meaning": "data to move"
+        },
+        {
+          "symbol": "B",
+          "meaning": "sustained bandwidth"
+        }
+      ],
+      "intuition": "Large transfers take real time and may cost money when leaving a region or provider."
+    },
+    {
+      "name": "Break-even usage for always-on against pay-per-use",
+      "latex": "h^{*} = \\frac{C_{fixed}}{p_{use}}",
+      "symbols": [
+        {
+          "symbol": "C_{fixed}",
+          "meaning": "monthly cost of the always-on option"
+        },
+        {
+          "symbol": "p_{use}",
+          "meaning": "price per hour of the pay-per-use option"
+        }
+      ],
+      "intuition": "Below this many busy hours, paying per use is cheaper."
+    }
+  ],
+  "comparisons": [
+    {
+      "title": "Compute options",
+      "dimensions": [
+        "You manage",
+        "Suits"
+      ],
+      "items": [
+        {
+          "name": "Virtual machines",
+          "values": [
+            "Operating system and software",
+            "Full control and steady workloads"
+          ]
+        },
+        {
+          "name": "Containers on a platform",
+          "values": [
+            "Application images and settings",
+            "Portable services and jobs"
+          ]
+        },
+        {
+          "name": "Serverless",
+          "values": [
+            "Code or queries",
+            "Spiky or occasional work"
+          ]
+        }
+      ],
+      "verdict": "Choose the least management that meets the control, performance and cost needs."
+    },
+    {
+      "title": "Object storage and a database",
+      "dimensions": [
+        "Access by",
+        "Change",
+        "Good at"
+      ],
+      "items": [
+        {
+          "name": "Object storage",
+          "values": [
+            "Whole objects by key",
+            "Replace the object",
+            "Cheap, large, durable files"
+          ]
+        },
+        {
+          "name": "Database",
+          "values": [
+            "Rows by query",
+            "Update in place with transactions",
+            "Lookups and concurrent changes"
+          ]
+        }
+      ],
+      "verdict": "Store files and history in object storage; use databases and table formats for querying and updating."
+    }
+  ],
+  "workedExamples": [
+    {
+      "title": "Storage tiers",
+      "problem": "100 TB are stored. With illustrative prices of 23 per TB-month hot and 4 cold, compare keeping all hot with moving 80 TB to cold.",
+      "solution": "All hot: $100 \\times 23 = $ **2,300** a month. Tiered: $20 \\times 23 + 80 \\times 4 = 460 + 320 = $ **780**, before retrieval charges."
+    },
+    {
+      "title": "Moving data",
+      "problem": "10 TB must be copied over a sustained 1 gigabyte per second. How long?",
+      "solution": "$10{,}000$ GB at 1 GB/s is $10{,}000$ s, about **2.8 hours**."
+    },
+    {
+      "title": "Pay per use",
+      "problem": "An always-on server costs 300 a month; a serverless option costs 2 per busy hour. When is serverless cheaper?",
+      "solution": "Below $300/2 = $ **150 busy hours** a month, assuming equal performance."
+    }
+  ],
+  "pitfalls": [
+    {
+      "title": "Public buckets by mistake",
+      "explanation": "Data are exposed.",
+      "interviewerSignal": "Default to private and audit."
+    },
+    {
+      "title": "Long-lived access keys in code",
+      "explanation": "Leaks give lasting access.",
+      "interviewerSignal": "Temporary credentials and roles."
+    },
+    {
+      "title": "Treating object storage like a file system",
+      "explanation": "Renames and small updates behave differently.",
+      "interviewerSignal": "Semantics."
+    },
+    {
+      "title": "Ignoring transfer charges",
+      "explanation": "Cross-region movement adds up.",
+      "interviewerSignal": "Data placement."
+    }
+  ],
+  "animations": [
+    {
+      "id": "cloud-building-blocks",
+      "title": "Storage, identity, compute, network",
+      "teaches": "A data job needs permission, a place to run, data to read and a network path.",
+      "controls": [
+        "Choose compute type",
+        "Toggle: permission granted",
+        "Slider: data size"
+      ],
+      "frames": [
+        "Data sit in a bucket.",
+        "A job assumes a role.",
+        "Compute starts and reads across the network.",
+        "A missing permission or distant region shows its effect."
+      ],
+      "takeaway": "Every data job combines the same four blocks.",
+      "reducedMotion": "A table of each block with its setting and effect on access, time and cost."
+    }
+  ],
+  "furtherReading": [
+    {
+      "title": "Amazon S3: overview",
+      "url": "https://docs.aws.amazon.com/AmazonS3/latest/userguide/Welcome.html",
+      "sourceId": "src.s3-intro"
+    },
+    {
+      "title": "AWS IAM: best practices",
+      "url": "https://docs.aws.amazon.com/IAM/latest/UserGuide/best-practices.html",
+      "sourceId": "src.iam-best-practices"
+    },
+    {
+      "title": "Docker: containers",
+      "url": "https://docs.docker.com/get-started/docker-overview/",
+      "sourceId": "src.docker-overview"
+    }
+  ],
+  "versionNotes": [
+    {
+      "tool": "Amazon S3",
+      "version": "documentation as of the check date",
+      "checkedAt": "2026-11-30",
+      "note": "Strong read-after-write consistency for puts and deletes; updates to a single key are atomic, with no atomic update across keys"
+    }
+  ],
+  "needsReview": [
+    {
+      "claim": "Equivalent behaviour on other providers",
+      "reason": "Only AWS pages were opened for storage and identity",
+      "raisedAt": "2026-11-30"
+    },
+    {
+      "claim": "Serverless and virtual network descriptions",
+      "reason": "General concepts not checked against a vendor page",
+      "raisedAt": "2026-11-30"
+    }
+  ],
+  "sources": [
+    "src.s3-intro",
+    "src.iam-best-practices",
+    "src.docker-overview",
+    "src.k8s-jobs"
+  ],
+  "lastReviewedAt": "2026-11-30"
+}

@@ -1,0 +1,318 @@
+{
+  "moduleId": "de.stream.processing",
+  "status": "drafted",
+  "definitions": [
+    {
+      "term": "Window",
+      "definition": "A finite grouping of stream records, usually by time, over which a result is computed.",
+      "plain": "A slice of the river.",
+      "related": [
+        "tumbling"
+      ]
+    },
+    {
+      "term": "Tumbling window",
+      "definition": "Fixed-size, non-overlapping windows.",
+      "plain": "Back-to-back boxes.",
+      "related": [
+        "sliding"
+      ]
+    },
+    {
+      "term": "Sliding window",
+      "definition": "Fixed-size windows that start at a regular step and may overlap.",
+      "plain": "Moving boxes.",
+      "related": [
+        "slide"
+      ]
+    },
+    {
+      "term": "Session window",
+      "definition": "A window that groups events separated by less than a gap of inactivity.",
+      "plain": "One burst of activity.",
+      "related": [
+        "gap"
+      ]
+    },
+    {
+      "term": "Watermark",
+      "definition": "A marker stating that event time has progressed to a point, so earlier events are no longer expected.",
+      "plain": "Time has moved on.",
+      "related": [
+        "lateness"
+      ]
+    },
+    {
+      "term": "Late event",
+      "definition": "A record whose event time is behind the current watermark when it arrives.",
+      "plain": "It missed the bus.",
+      "related": [
+        "allowed lateness"
+      ]
+    },
+    {
+      "term": "State",
+      "definition": "Information a stream operator remembers between records.",
+      "plain": "Memory of the past.",
+      "related": [
+        "checkpoint"
+      ]
+    },
+    {
+      "term": "Checkpoint",
+      "definition": "A consistent saved copy of state and input positions used to recover after failure.",
+      "plain": "A save point.",
+      "related": [
+        "recovery"
+      ]
+    },
+    {
+      "term": "Trigger",
+      "definition": "The rule deciding when a window's result is emitted.",
+      "plain": "When to answer.",
+      "related": [
+        "output mode"
+      ]
+    }
+  ],
+  "formulas": [
+    {
+      "name": "Windows containing an event",
+      "latex": "k = \\frac{S}{s}",
+      "symbols": [
+        {
+          "symbol": "S",
+          "meaning": "window size"
+        },
+        {
+          "symbol": "s",
+          "meaning": "slide step, assumed to divide the size"
+        }
+      ],
+      "intuition": "Each event is counted in that many windows, which multiplies state and output."
+    },
+    {
+      "name": "Bounded lateness watermark",
+      "latex": "W = \\max(t_{seen}) - \\delta",
+      "symbols": [
+        {
+          "symbol": "t_{seen}",
+          "meaning": "event times observed"
+        },
+        {
+          "symbol": "\\delta",
+          "meaning": "allowed delay"
+        }
+      ],
+      "intuition": "A larger delay accepts more late data and delays results."
+    },
+    {
+      "name": "State held by open windows",
+      "latex": "M \\approx K \\times w \\times b",
+      "symbols": [
+        {
+          "symbol": "K",
+          "meaning": "active keys"
+        },
+        {
+          "symbol": "w",
+          "meaning": "open windows per key"
+        },
+        {
+          "symbol": "b",
+          "meaning": "bytes per window"
+        }
+      ],
+      "intuition": "Keys, overlap and lateness drive memory."
+    }
+  ],
+  "comparisons": [
+    {
+      "title": "Window types",
+      "dimensions": [
+        "Overlap",
+        "Size",
+        "Example"
+      ],
+      "items": [
+        {
+          "name": "Tumbling",
+          "values": [
+            "No",
+            "Fixed",
+            "Orders per five minutes"
+          ]
+        },
+        {
+          "name": "Sliding",
+          "values": [
+            "Yes",
+            "Fixed, moving by a step",
+            "Errors in the last hour, updated each minute"
+          ]
+        },
+        {
+          "name": "Session",
+          "values": [
+            "No",
+            "Varies with activity",
+            "A user's visit"
+          ]
+        }
+      ],
+      "verdict": "Match the window to the question being asked."
+    },
+    {
+      "title": "Handling late data",
+      "dimensions": [
+        "Result",
+        "Cost"
+      ],
+      "items": [
+        {
+          "name": "Drop",
+          "values": [
+            "Final results never change",
+            "Lost events"
+          ]
+        },
+        {
+          "name": "Allow lateness and update",
+          "values": [
+            "Corrected results",
+            "Consumers must accept revisions"
+          ]
+        },
+        {
+          "name": "Divert to a side output",
+          "values": [
+            "Main results unchanged, late data kept",
+            "A second process"
+          ]
+        }
+      ],
+      "verdict": "Decide per product, and measure how much data arrive late."
+    }
+  ],
+  "workedExamples": [
+    {
+      "title": "Assigning windows",
+      "problem": "Sliding windows of 10 minutes advance every 2 minutes. How many contain an event at 12:07?",
+      "solution": "$k = 10/2 = $ **5** windows: those starting at 11:58, 12:00, 12:02, 12:04 and 12:06."
+    },
+    {
+      "title": "A watermark",
+      "problem": "With a 5 minute allowance, the largest event time seen is 12:20. What is the watermark, and what happens to an event stamped 12:12 for a 5 minute window ending 12:15?",
+      "solution": "$W = $ **12:15**. The window ending 12:15 can be finalized, so the 12:12 event is **late** and is dropped unless lateness or a side output is configured."
+    },
+    {
+      "title": "Session windows",
+      "problem": "Events at 10:00, 10:03, 10:20, 10:24 and 10:50 with a 10 minute gap. How many sessions?",
+      "solution": "Gaps of 3, **17**, 4 and **26** minutes. Breaks occur at the two large gaps, giving **3 sessions**."
+    }
+  ],
+  "pitfalls": [
+    {
+      "title": "Using processing time for reports",
+      "explanation": "Results change with delays and replays.",
+      "interviewerSignal": "Event time."
+    },
+    {
+      "title": "Setting a huge lateness allowance",
+      "explanation": "State grows and results arrive late.",
+      "interviewerSignal": "Measure delays."
+    },
+    {
+      "title": "Ignoring idle partitions",
+      "explanation": "A silent source can hold back the watermark.",
+      "interviewerSignal": "Watermark behaviour."
+    },
+    {
+      "title": "Unbounded state per key",
+      "explanation": "Memory grows without limit.",
+      "interviewerSignal": "Expiry."
+    }
+  ],
+  "animations": [
+    {
+      "id": "window-types",
+      "title": "Three ways to slice time",
+      "teaches": "The same events fall into different groups under tumbling, sliding and session windows.",
+      "controls": [
+        "Choose window type",
+        "Slider: size",
+        "Slider: slide or gap"
+      ],
+      "frames": [
+        "Events on a time line.",
+        "Tumbling windows group them without overlap.",
+        "Sliding windows overlap and count events several times.",
+        "Session windows follow bursts of activity."
+      ],
+      "takeaway": "The window definition changes the answer.",
+      "reducedMotion": "A table of windows with their events for each type."
+    },
+    {
+      "id": "watermark-late-events",
+      "title": "When time moves on",
+      "teaches": "The watermark closes windows, and events behind it need a policy.",
+      "controls": [
+        "Slider: lateness allowance",
+        "Send a delayed event",
+        "Choose late data policy"
+      ],
+      "frames": [
+        "Events arrive out of order.",
+        "The watermark trails the newest event.",
+        "Windows emit as the watermark passes.",
+        "A late event is dropped, updates a result or is diverted."
+      ],
+      "takeaway": "Completeness is traded against delay.",
+      "reducedMotion": "A table of events with watermark and outcome."
+    }
+  ],
+  "furtherReading": [
+    {
+      "title": "Apache Flink: timely stream processing",
+      "url": "https://nightlies.apache.org/flink/flink-docs-stable/docs/concepts/time/",
+      "sourceId": "src.flink-time"
+    },
+    {
+      "title": "Apache Flink: windows",
+      "url": "https://nightlies.apache.org/flink/flink-docs-stable/docs/dev/datastream/operators/windows/",
+      "sourceId": "src.flink-windows"
+    },
+    {
+      "title": "Apache Flink: stateful processing",
+      "url": "https://nightlies.apache.org/flink/flink-docs-stable/docs/concepts/stateful-stream-processing/",
+      "sourceId": "src.flink-state"
+    },
+    {
+      "title": "Apache Spark: Structured Streaming",
+      "url": "https://spark.apache.org/docs/latest/streaming/apis-on-dataframes-and-datasets.html",
+      "sourceId": "src.spark-streaming"
+    }
+  ],
+  "versionNotes": [
+    {
+      "tool": "Apache Flink",
+      "version": "2.3 documentation",
+      "checkedAt": "2026-11-30",
+      "note": "Allowed lateness defaults to zero and late data can be sent to a side output; checkpointing is off by default"
+    },
+    {
+      "tool": "Apache Spark",
+      "version": "4.3.0 documentation",
+      "checkedAt": "2026-11-30",
+      "note": "withWatermark applies to the aggregation column before aggregating; output modes are append, update and complete"
+    }
+  ],
+  "needsReview": [],
+  "sources": [
+    "src.flink-time",
+    "src.flink-windows",
+    "src.flink-state",
+    "src.spark-streaming"
+  ],
+  "lastReviewedAt": "2026-11-30"
+}

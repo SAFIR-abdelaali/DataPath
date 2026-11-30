@@ -1,0 +1,279 @@
+{
+  "moduleId": "de.stream.architecture",
+  "status": "drafted",
+  "definitions": [
+    {
+      "term": "Lambda architecture",
+      "definition": "A design with a batch layer recomputing results from all data, a speed layer for recent data and a serving layer combining them.",
+      "plain": "Two paths, merged at read.",
+      "related": [
+        "batch layer"
+      ]
+    },
+    {
+      "term": "Batch layer",
+      "definition": "The part that periodically recomputes accurate views from the full immutable data set.",
+      "plain": "The thorough path.",
+      "related": [
+        "speed layer"
+      ]
+    },
+    {
+      "term": "Speed layer",
+      "definition": "The part that computes low latency views of recent data until the batch layer catches up.",
+      "plain": "The fast path.",
+      "related": [
+        "serving layer"
+      ]
+    },
+    {
+      "term": "Serving layer",
+      "definition": "The part that answers queries from the computed views.",
+      "plain": "Where readers look.",
+      "related": [
+        "view"
+      ]
+    },
+    {
+      "term": "Kappa architecture",
+      "definition": "A design with a single stream processing path, reprocessing by replaying the log through a new version of the job.",
+      "plain": "One path, replay to rebuild.",
+      "related": [
+        "replay"
+      ]
+    },
+    {
+      "term": "Replay",
+      "definition": "Processing retained input again from an earlier position.",
+      "plain": "Rewind and run.",
+      "related": [
+        "retention"
+      ]
+    },
+    {
+      "term": "Rescaling",
+      "definition": "Changing the parallelism of a stateful job, which requires redistributing its state.",
+      "plain": "Move the memory with the work.",
+      "related": [
+        "key group"
+      ]
+    },
+    {
+      "term": "Streaming lakehouse",
+      "definition": "Tables in open table formats that are continuously written by streams and read by batch and streaming queries.",
+      "plain": "One table, both rhythms.",
+      "related": [
+        "table format"
+      ]
+    }
+  ],
+  "formulas": [
+    {
+      "name": "Replay duration",
+      "latex": "T = \\frac{H \\, r}{c - r}",
+      "symbols": [
+        {
+          "symbol": "H",
+          "meaning": "length of history to replay"
+        },
+        {
+          "symbol": "r",
+          "meaning": "arrival rate"
+        },
+        {
+          "symbol": "c",
+          "meaning": "processing rate, greater than r"
+        }
+      ],
+      "intuition": "Catching up with a moving target depends on spare capacity."
+    },
+    {
+      "name": "Log storage needed",
+      "latex": "S = r \\, b \\, t \\, f",
+      "symbols": [
+        {
+          "symbol": "r",
+          "meaning": "records per second"
+        },
+        {
+          "symbol": "b",
+          "meaning": "bytes per record"
+        },
+        {
+          "symbol": "t",
+          "meaning": "retention in seconds"
+        },
+        {
+          "symbol": "f",
+          "meaning": "replication factor"
+        }
+      ],
+      "intuition": "Long replay windows are a storage decision."
+    },
+    {
+      "name": "State per instance after rescaling",
+      "latex": "m = \\frac{M}{p}",
+      "symbols": [
+        {
+          "symbol": "M",
+          "meaning": "total state"
+        },
+        {
+          "symbol": "p",
+          "meaning": "parallel instances, assuming even keys"
+        }
+      ],
+      "intuition": "More instances carry less each, after paying to move it."
+    }
+  ],
+  "comparisons": [
+    {
+      "title": "Lambda and Kappa",
+      "dimensions": [
+        "Code paths",
+        "Reprocessing",
+        "Main burden"
+      ],
+      "items": [
+        {
+          "name": "Lambda",
+          "values": [
+            "Batch and streaming",
+            "Batch layer recomputes",
+            "Keeping two implementations consistent"
+          ]
+        },
+        {
+          "name": "Kappa",
+          "values": [
+            "One streaming path",
+            "Replay the log into a new job",
+            "Long retention and replay capacity"
+          ]
+        }
+      ],
+      "verdict": "Prefer one definition of each rule, however many execution paths exist."
+    },
+    {
+      "title": "Serving results from streams",
+      "dimensions": [
+        "Reader sees",
+        "Suits"
+      ],
+      "items": [
+        {
+          "name": "Keyed store updated in place",
+          "values": [
+            "Latest values",
+            "Lookups by key"
+          ]
+        },
+        {
+          "name": "Table in an analytical format",
+          "values": [
+            "History and current rows",
+            "Analysis and reprocessing"
+          ]
+        }
+      ],
+      "verdict": "Choose the store from the queries readers run."
+    }
+  ],
+  "workedExamples": [
+    {
+      "title": "Replay time",
+      "problem": "Thirty days of history must be replayed. Data arrive at 10,000 a second and the new job processes 70,000 a second. How long?",
+      "solution": "$T = 30 \\times 10{,}000/(70{,}000 - 10{,}000) = 30/6 = $ **5 days**. With capacity of 310,000 a second it would take **1 day**."
+    },
+    {
+      "title": "Retention storage",
+      "problem": "10,000 records a second of 500 bytes, 30 days, three replicas. How much storage?",
+      "solution": "$10^4 \\times 500 \\times 2{,}592{,}000 \\times 3 \\approx 3.9 \\times 10^{13}$ bytes, about **39 TB** before compression."
+    },
+    {
+      "title": "Rescaling",
+      "problem": "A job holds 600 GB of state on 20 instances. What does each hold at 40?",
+      "solution": "From **30 GB** to **15 GB** each, after redistributing about half of the state between instances."
+    }
+  ],
+  "pitfalls": [
+    {
+      "title": "Two implementations of one metric",
+      "explanation": "They drift apart.",
+      "interviewerSignal": "Single definition."
+    },
+    {
+      "title": "Assuming the log keeps everything",
+      "explanation": "Replay is limited by retention.",
+      "interviewerSignal": "Plan history."
+    },
+    {
+      "title": "Replaying into the live output",
+      "explanation": "Readers see half-rebuilt data.",
+      "interviewerSignal": "Build aside and switch."
+    },
+    {
+      "title": "Choosing low parallelism limits",
+      "explanation": "Some engines cannot rescale beyond a configured maximum.",
+      "interviewerSignal": "Plan ahead."
+    }
+  ],
+  "animations": [
+    {
+      "id": "lambda-vs-kappa",
+      "title": "Two paths or one",
+      "teaches": "Lambda merges batch and speed results, while Kappa replays one path to rebuild.",
+      "controls": [
+        "Choose architecture",
+        "Button: change a rule",
+        "Slider: history length"
+      ],
+      "frames": [
+        "Events feed processing paths.",
+        "Lambda computes in two layers and merges.",
+        "Kappa computes in one job.",
+        "A rule changes and each rebuilds history in its own way."
+      ],
+      "takeaway": "Fewer code paths mean less drift, if replay is affordable.",
+      "reducedMotion": "A table of steps and cost of changing a rule in each design."
+    }
+  ],
+  "furtherReading": [
+    {
+      "title": "Wikipedia: Lambda architecture",
+      "url": "https://en.wikipedia.org/wiki/Lambda_architecture",
+      "sourceId": "src.wiki-lambda"
+    },
+    {
+      "title": "Apache Kafka: design",
+      "url": "https://kafka.apache.org/44/design/design/",
+      "sourceId": "src.kafka-design"
+    },
+    {
+      "title": "Apache Flink: state and savepoints",
+      "url": "https://nightlies.apache.org/flink/flink-docs-stable/docs/concepts/stateful-stream-processing/",
+      "sourceId": "src.flink-state"
+    }
+  ],
+  "versionNotes": [],
+  "needsReview": [
+    {
+      "claim": "The original description of the Kappa architecture",
+      "reason": "The 2014 article could not be opened; the attribution comes from a secondary source",
+      "raisedAt": "2026-11-30"
+    },
+    {
+      "claim": "Behaviour of streaming writes into table formats",
+      "reason": "Described in general terms without product documentation",
+      "raisedAt": "2026-11-30"
+    }
+  ],
+  "sources": [
+    "src.wiki-lambda",
+    "src.kafka-design",
+    "src.flink-state",
+    "src.flink-time",
+    "src.delta-log-blog"
+  ],
+  "lastReviewedAt": "2026-11-30"
+}

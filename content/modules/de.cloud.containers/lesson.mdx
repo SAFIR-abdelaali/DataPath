@@ -1,0 +1,118 @@
+---
+moduleId: de.cloud.containers
+title: Containers and Kubernetes for Data
+readingMinutes: 28
+updatedAt: "2026-11-30"
+---
+
+## It works on my machine
+
+A pipeline needs a particular language version, libraries and system packages. Installed by hand on shared servers, they conflict and drift. A **container** packages a program with what it needs, so that it runs the same on a laptop, a test system and production. **Kubernetes** then runs many containers across many machines.
+
+## Images and containers
+
+An **image** is an immutable package built in layers from a recipe. A **container** is a running instance of an image, with a thin writable layer of its own. Removing the container discards what it wrote there, so results and state belong in external storage.
+
+Containers isolate processes: their own filesystem view, network and limits, while **sharing the host's kernel**. A virtual machine instead runs a complete guest operating system, giving stronger separation and slower start-up. Both are often combined: containers inside virtual machines.
+
+## Registries and versions
+
+Images are stored in a **registry** and named by repository and tag. Tags can be moved to point at new content, so a production job that uses a generic "latest" tag may change without any deployment of yours. Use specific version tags or content digests, and scan images for known vulnerabilities. Keep images small, build them in the pipeline and never bake secrets into them.
+
+## Kubernetes in outline
+
+Kubernetes accepts declarations of what should run and works to make it so. The unit it schedules is a **pod**, one or more containers placed together on a **node**. Controllers watch the actual state and correct differences, restarting failed pods or creating more.
+
+<Animation id="container-orchestration" />
+
+## Jobs
+
+Batch work uses a **Job**, which runs pods until the required number complete successfully. It supports a fixed count, work queues and indexed pods that each take a share. Failed pods are retried up to a backoff limit, six by default, with growing delays capped at ten minutes, as the third worked example computes. A deadline can bound the total time. Scheduled jobs create Jobs on a timetable.
+
+Retries mean that tasks must be safe to repeat, as everywhere in data engineering.
+
+## Requests and limits
+
+Each container can declare a **request**, the processor and memory reserved when it is scheduled, and a **limit**, the most it may use. The scheduler places pods using requests. The first worked example fits five pods where processors would allow eight, because memory runs out first.
+
+Exceeding a processor limit **throttles** the container: it runs slower. Exceeding a memory limit gets it **terminated**. Set memory limits with margin based on observed peaks, and remember that engines with their own memory settings, such as Spark, also need room outside the main heap.
+
+Over-requesting wastes capacity: the second worked example reserves four times what is used. Under-requesting crowds nodes and causes instability. Measure and adjust.
+
+## Isolation between teams
+
+**Namespaces** group resources, quotas bound each group's consumption and priorities decide which work yields. Separate node pools can reserve special hardware or keep batch jobs away from sensitive services.
+
+## Storage and network
+
+Pods are replaceable and move between nodes. Persistent data need volumes that outlive them, or, for most data work, object storage and databases outside the cluster. Control which pods may talk to which, and give pods cloud identities with narrow permissions instead of shared keys.
+
+## Operators
+
+Complex systems need knowledge to install, scale, upgrade and recover. An **operator** encodes it: custom resource types describe the application, and a controller continually reconciles reality with that description. One declares "a processing application with these settings", and the operator creates and watches the pods. Operators reduce manual work but are software with their own bugs and upgrades.
+
+## Spark on Kubernetes
+
+Spark can submit applications to a Kubernetes cluster: in cluster mode the driver runs in a pod, requests executor pods and removes them at the end, while the finished driver pod keeps its logs for inspection. A separate operator project offers custom resources for Spark applications. The external shuffle service is not available on this platform, so dynamic allocation relies on other methods. Similar operators exist for other engines.
+
+## Why run data work this way
+
+One platform for services and batch jobs, consistent packaging, isolation of conflicting dependencies, elastic use of shared nodes and portability across providers. The price is real: cluster operation, networking, security, upgrades and a learning curve. A managed data service may be far simpler if it meets the need.
+
+## Debugging
+
+Check the pod's status and events: waiting for resources, failing to pull an image, crashing or terminated for memory. Read logs, which should be collected centrally because pods disappear. Reproduce with the same image locally.
+
+## Cost
+
+Autoscaling adds nodes when pods cannot be placed and removes idle ones. Requests drive that behaviour, so inaccurate requests cost money. Interruptible nodes suit retryable work.
+
+## Diagnosing a crashing job
+
+A nightly job on the cluster fails repeatedly. The pod's status shows it was terminated for memory with exit code 137. Logs show processing stopped while loading one unusually large file. Raising the memory limit would work today and fail again when files grow. Better to process the file in chunks, or split work across indexed pods, and then set the request near the observed peak with a margin. Check also that the engine's own memory settings fit inside the container limit, since a runtime configured to use all of it leaves no room for other native memory.
+
+A different failure shows pods waiting and never starting. The events explain that no node can satisfy the request, either because it is larger than any node or because the namespace quota is used up. A third shows an image that cannot be pulled: a wrong tag or missing registry permission. Reading status and events before changing anything resolves most cases quickly.
+
+## Packaging a data job
+
+Build the image from a pinned base, install pinned dependency versions, copy the code last so that builds reuse earlier layers and run as an unprivileged user. Pass configuration through environment settings and secrets through the platform's secret mechanism. Write logs to standard output, exit with a clear success or failure status and handle termination signals so that partial work is not published. The same image is then tested and promoted unchanged.
+
+## Choosing job structure
+
+One large pod is simple and limited by node size. Many parallel pods scale out and need a way to divide work and to combine results. Indexed jobs suit a known number of independent shards. An engine such as Spark manages its own division of work and needs only resources. Choose the simplest structure that meets the deadline, and make each unit of work safe to repeat, because the platform will repeat it.
+
+## When not to use Kubernetes
+
+A handful of scheduled jobs may run well on a managed container or serverless service with far less to operate. Adopt a cluster when several teams and workloads benefit from sharing it and someone is responsible for its upgrades, security and capacity. Without that owner the cluster becomes the least maintained and most critical system you have.
+
+## Security basics
+
+Run containers without administrator privileges, with a read-only filesystem where possible and only the network access they need. Use minimal base images, scan them and rebuild regularly so that fixes arrive. Give each workload its own service identity mapped to narrow cloud permissions. Keep secrets in the platform's secret store or an external manager and rotate them. Restrict who can create pods, since that ability can often be turned into access to everything the cluster holds.
+
+## Autoscaling behaviour
+
+Batch jobs create sharp demand. New nodes take minutes to join, so a deadline must include that delay or keep some capacity warm. Removing nodes can interrupt running pods; mark jobs that should not be moved, or make them resume cheaply. Interruptible capacity lowers cost for work that checkpoints or retries well and is a poor home for a single long task with no saved progress.
+
+## Observability
+
+Pods vanish, taking local logs with them. Ship logs and metrics to central storage, label them with job, run and owner and alert on failed jobs and on jobs that did not start. Compare requested and used resources per job monthly and adjust requests. Without those measurements, capacity planning is guesswork and cost rises quietly as requests are only ever increased.
+
+## Upgrades
+
+Cluster versions age quickly. Plan upgrades several times a year, test workloads in a staging cluster, read removal notices for interfaces you use and keep manifests in version control. Systems that depend on a specific old version become progressively harder to move.
+
+## What an interviewer is listening for
+
+*"Image against container?"* Immutable template against running instance with a temporary writable layer.
+
+*"Requests and limits?"* Scheduling reservation against ceiling, with throttling for processor and termination for memory.
+
+*"Why Spark on Kubernetes?"* Shared platform and dependency isolation, with the operational cost and shuffle considerations.
+
+## Summary
+
+- Images package software; containers run it.
+- Kubernetes reconciles declared and actual state.
+- Jobs retry batch work; tasks must be repeatable.
+- Requests place pods, limits bound them.
+- Operators automate complex systems; weigh the operating cost.

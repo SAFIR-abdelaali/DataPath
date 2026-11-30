@@ -1,0 +1,338 @@
+[
+  {
+    "id": "de.orch.scheduling-basics.q01",
+    "moduleId": "de.orch.scheduling-basics",
+    "type": "single",
+    "stem": "Why must a workflow graph be **acyclic**?",
+    "options": [
+      {
+        "id": "a",
+        "text": "Cycles make tasks run faster",
+        "isCorrect": false,
+        "explanation": "The opposite problem arises."
+      },
+      {
+        "id": "b",
+        "text": "A cycle would leave tasks waiting on each other with no valid order",
+        "isCorrect": true,
+        "explanation": "Nothing could start."
+      },
+      {
+        "id": "c",
+        "text": "Graphs cannot be drawn with arrows",
+        "isCorrect": false,
+        "explanation": "They can."
+      },
+      {
+        "id": "d",
+        "text": "Only two tasks are allowed",
+        "isCorrect": false,
+        "explanation": "Any number is possible."
+      }
+    ],
+    "explanation": "No loops, so an order exists.",
+    "difficulty": 1,
+    "tags": [
+      "dag"
+    ],
+    "estimatedSeconds": 40,
+    "sourceRefs": [
+      "src.crontab",
+      "src.airflow-dags"
+    ]
+  },
+  {
+    "id": "de.orch.scheduling-basics.q02",
+    "moduleId": "de.orch.scheduling-basics",
+    "type": "single",
+    "stem": "What does cron lack for dependent pipelines?",
+    "options": [
+      {
+        "id": "a",
+        "text": "Support for weekly schedules",
+        "isCorrect": false,
+        "explanation": "It has that."
+      },
+      {
+        "id": "b",
+        "text": "The ability to run at a given hour",
+        "isCorrect": false,
+        "explanation": "That is its purpose."
+      },
+      {
+        "id": "c",
+        "text": "Knowledge of dependencies between jobs",
+        "isCorrect": true,
+        "explanation": "It only starts jobs at times."
+      },
+      {
+        "id": "d",
+        "text": "Any way to run a command",
+        "isCorrect": false,
+        "explanation": "Running commands is what it does."
+      }
+    ],
+    "explanation": "Time, not order.",
+    "difficulty": 2,
+    "tags": [
+      "cron"
+    ],
+    "estimatedSeconds": 60,
+    "sourceRefs": [
+      "src.crontab",
+      "src.airflow-dags"
+    ]
+  },
+  {
+    "id": "de.orch.scheduling-basics.q03",
+    "moduleId": "de.orch.scheduling-basics",
+    "type": "single",
+    "stem": "Tasks take A 5, B 12, C 3 minutes; B and C follow A, and D (4) follows both. When does D finish?",
+    "options": [
+      {
+        "id": "a",
+        "text": "16 minutes",
+        "isCorrect": false,
+        "explanation": "Uses the shorter branch plus others."
+      },
+      {
+        "id": "b",
+        "text": "21 minutes",
+        "isCorrect": true,
+        "explanation": "5 + 12 + 4."
+      },
+      {
+        "id": "c",
+        "text": "24 minutes",
+        "isCorrect": false,
+        "explanation": "Adds all durations."
+      },
+      {
+        "id": "d",
+        "text": "12 minutes",
+        "isCorrect": false,
+        "explanation": "Only task B."
+      }
+    ],
+    "explanation": "The longest chain.",
+    "difficulty": 3,
+    "tags": [
+      "path"
+    ],
+    "estimatedSeconds": 75,
+    "sourceRefs": [
+      "src.crontab",
+      "src.airflow-dags"
+    ]
+  },
+  {
+    "id": "de.orch.scheduling-basics.q04",
+    "moduleId": "de.orch.scheduling-basics",
+    "type": "single",
+    "stem": "A step fails randomly 20% of the time. With one retry, success probability is",
+    "options": [
+      {
+        "id": "a",
+        "text": "0.96",
+        "isCorrect": true,
+        "explanation": "1 − 0.2²."
+      },
+      {
+        "id": "b",
+        "text": "0.60",
+        "isCorrect": false,
+        "explanation": "Failures do not add that way."
+      },
+      {
+        "id": "c",
+        "text": "1.00",
+        "isCorrect": false,
+        "explanation": "Failure remains possible."
+      },
+      {
+        "id": "d",
+        "text": "0.80",
+        "isCorrect": false,
+        "explanation": "Without retry."
+      }
+    ],
+    "explanation": "One minus q to the attempts.",
+    "difficulty": 3,
+    "tags": [
+      "retries"
+    ],
+    "estimatedSeconds": 75,
+    "sourceRefs": [
+      "src.crontab",
+      "src.airflow-dags"
+    ]
+  },
+  {
+    "id": "de.orch.scheduling-basics.q05",
+    "moduleId": "de.orch.scheduling-basics",
+    "type": "single",
+    "stem": "Why should a task read the run's data interval instead of the current time?",
+    "options": [
+      {
+        "id": "a",
+        "text": "Reruns and backfills then process the intended period",
+        "isCorrect": true,
+        "explanation": "Results are reproducible."
+      },
+      {
+        "id": "b",
+        "text": "Intervals make tasks shorter",
+        "isCorrect": false,
+        "explanation": "Duration is unaffected."
+      },
+      {
+        "id": "c",
+        "text": "It removes the need for retries",
+        "isCorrect": false,
+        "explanation": "Failures still happen."
+      },
+      {
+        "id": "d",
+        "text": "The clock is unavailable to tasks",
+        "isCorrect": false,
+        "explanation": "It is available."
+      }
+    ],
+    "explanation": "Parameterize by period.",
+    "difficulty": 2,
+    "tags": [
+      "interval"
+    ],
+    "estimatedSeconds": 60,
+    "sourceRefs": [
+      "src.crontab",
+      "src.airflow-dags"
+    ]
+  },
+  {
+    "id": "de.orch.scheduling-basics.q06",
+    "moduleId": "de.orch.scheduling-basics",
+    "type": "multi",
+    "stem": "Which help a workflow fail safely?",
+    "options": [
+      {
+        "id": "a",
+        "text": "A timeout on each task",
+        "isCorrect": true,
+        "explanation": "Hangs are detected."
+      },
+      {
+        "id": "b",
+        "text": "Unlimited retries every second",
+        "isCorrect": false,
+        "explanation": "Persistent faults loop."
+      },
+      {
+        "id": "c",
+        "text": "A bounded number of retries with delay",
+        "isCorrect": true,
+        "explanation": "Transient faults are absorbed."
+      },
+      {
+        "id": "d",
+        "text": "Ignoring upstream failures everywhere",
+        "isCorrect": false,
+        "explanation": "Bad data flow on."
+      }
+    ],
+    "explanation": "Bound and detect.",
+    "difficulty": 3,
+    "tags": [
+      "controls"
+    ],
+    "estimatedSeconds": 90,
+    "sourceRefs": [
+      "src.crontab",
+      "src.airflow-dags"
+    ]
+  },
+  {
+    "id": "de.orch.scheduling-basics.q07",
+    "moduleId": "de.orch.scheduling-basics",
+    "type": "single",
+    "stem": "A daily workflow did not start at all and nobody was told. What would have caught it?",
+    "options": [
+      {
+        "id": "a",
+        "text": "More retries on its tasks",
+        "isCorrect": false,
+        "explanation": "Tasks never ran."
+      },
+      {
+        "id": "b",
+        "text": "Shorter task names",
+        "isCorrect": false,
+        "explanation": "Irrelevant."
+      },
+      {
+        "id": "c",
+        "text": "A larger worker",
+        "isCorrect": false,
+        "explanation": "Capacity was not the issue."
+      },
+      {
+        "id": "d",
+        "text": "An alert on missing or late output",
+        "isCorrect": true,
+        "explanation": "Absence is monitored."
+      }
+    ],
+    "explanation": "Monitor for silence.",
+    "difficulty": 3,
+    "tags": [
+      "silent"
+    ],
+    "estimatedSeconds": 90,
+    "sourceRefs": [
+      "src.crontab",
+      "src.airflow-dags"
+    ]
+  },
+  {
+    "id": "de.orch.scheduling-basics.q08",
+    "moduleId": "de.orch.scheduling-basics",
+    "type": "single",
+    "stem": "Three independent nightly clean-up scripts run on one server with no ordering needs. What is reasonable?",
+    "options": [
+      {
+        "id": "a",
+        "text": "A complex orchestration cluster is mandatory",
+        "isCorrect": false,
+        "explanation": "Overhead is not justified by itself."
+      },
+      {
+        "id": "b",
+        "text": "A simple scheduler with monitoring may be enough",
+        "isCorrect": true,
+        "explanation": "Match the tool to the need."
+      },
+      {
+        "id": "c",
+        "text": "Merge them into one endless process",
+        "isCorrect": false,
+        "explanation": "Failures become entangled."
+      },
+      {
+        "id": "d",
+        "text": "Run them by hand each night",
+        "isCorrect": false,
+        "explanation": "Error prone."
+      }
+    ],
+    "explanation": "Proportionate tooling.",
+    "difficulty": 4,
+    "tags": [
+      "judgment"
+    ],
+    "estimatedSeconds": 90,
+    "sourceRefs": [
+      "src.crontab",
+      "src.airflow-dags"
+    ]
+  }
+]

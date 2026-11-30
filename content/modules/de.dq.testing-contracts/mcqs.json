@@ -1,0 +1,338 @@
+[
+  {
+    "id": "de.dq.testing-contracts.q01",
+    "moduleId": "de.dq.testing-contracts",
+    "type": "single",
+    "stem": "A data contract is",
+    "options": [
+      {
+        "id": "a",
+        "text": "only a legal purchase order",
+        "isCorrect": false,
+        "explanation": "It describes data."
+      },
+      {
+        "id": "b",
+        "text": "a database index",
+        "isCorrect": false,
+        "explanation": "An index speeds lookups."
+      },
+      {
+        "id": "c",
+        "text": "an agreement on a data set's structure, meaning, quality and service",
+        "isCorrect": true,
+        "explanation": "Shared expectations."
+      },
+      {
+        "id": "d",
+        "text": "a compression method",
+        "isCorrect": false,
+        "explanation": "Compression changes bytes, not promises."
+      }
+    ],
+    "explanation": "Explicit agreement.",
+    "difficulty": 1,
+    "tags": [
+      "contract"
+    ],
+    "estimatedSeconds": 40,
+    "sourceRefs": [
+      "src.odcs",
+      "src.dbt-contracts"
+    ]
+  },
+  {
+    "id": "de.dq.testing-contracts.q02",
+    "moduleId": "de.dq.testing-contracts",
+    "type": "single",
+    "stem": "When is a blocking check appropriate?",
+    "options": [
+      {
+        "id": "a",
+        "text": "When nobody can repair failures",
+        "isCorrect": false,
+        "explanation": "Needs a path to fix."
+      },
+      {
+        "id": "b",
+        "text": "When publishing wrong data would cause significant harm",
+        "isCorrect": true,
+        "explanation": "Stop before consumers."
+      },
+      {
+        "id": "c",
+        "text": "For every cosmetic deviation",
+        "isCorrect": false,
+        "explanation": "Too disruptive."
+      },
+      {
+        "id": "d",
+        "text": "Only after consumers complain",
+        "isCorrect": false,
+        "explanation": "Too late."
+      }
+    ],
+    "explanation": "Block by consequence.",
+    "difficulty": 2,
+    "tags": [
+      "block"
+    ],
+    "estimatedSeconds": 60,
+    "sourceRefs": [
+      "src.odcs",
+      "src.dbt-contracts"
+    ]
+  },
+  {
+    "id": "de.dq.testing-contracts.q03",
+    "moduleId": "de.dq.testing-contracts",
+    "type": "single",
+    "stem": "2,000,000 records, 0.1% faulty, 80% detected. Faulty records published?",
+    "options": [
+      {
+        "id": "a",
+        "text": "1,600",
+        "isCorrect": false,
+        "explanation": "Those are detected."
+      },
+      {
+        "id": "b",
+        "text": "4",
+        "isCorrect": false,
+        "explanation": "Far too small."
+      },
+      {
+        "id": "c",
+        "text": "400",
+        "isCorrect": true,
+        "explanation": "2,000 × 0.2."
+      },
+      {
+        "id": "d",
+        "text": "2,000",
+        "isCorrect": false,
+        "explanation": "Ignores detection."
+      }
+    ],
+    "explanation": "Faults times miss rate.",
+    "difficulty": 3,
+    "tags": [
+      "calculation"
+    ],
+    "estimatedSeconds": 75,
+    "sourceRefs": [
+      "src.odcs",
+      "src.dbt-contracts"
+    ]
+  },
+  {
+    "id": "de.dq.testing-contracts.q04",
+    "moduleId": "de.dq.testing-contracts",
+    "type": "single",
+    "stem": "250 daily checks each raise a false alarm with probability 2%. Expected false alarms per day?",
+    "options": [
+      {
+        "id": "a",
+        "text": "0.5",
+        "isCorrect": false,
+        "explanation": "Ten times too few."
+      },
+      {
+        "id": "b",
+        "text": "50",
+        "isCorrect": false,
+        "explanation": "Ten times too many."
+      },
+      {
+        "id": "c",
+        "text": "5",
+        "isCorrect": true,
+        "explanation": "250 × 0.02."
+      },
+      {
+        "id": "d",
+        "text": "2",
+        "isCorrect": false,
+        "explanation": "A percentage, not a count."
+      }
+    ],
+    "explanation": "Checks times rate.",
+    "difficulty": 3,
+    "tags": [
+      "noise"
+    ],
+    "estimatedSeconds": 75,
+    "sourceRefs": [
+      "src.odcs",
+      "src.dbt-contracts"
+    ]
+  },
+  {
+    "id": "de.dq.testing-contracts.q05",
+    "moduleId": "de.dq.testing-contracts",
+    "type": "single",
+    "stem": "An upstream column is renamed without notice. Which control would catch it earliest?",
+    "options": [
+      {
+        "id": "a",
+        "text": "A yearly review",
+        "isCorrect": false,
+        "explanation": "Too late."
+      },
+      {
+        "id": "b",
+        "text": "A chart colour rule",
+        "isCorrect": false,
+        "explanation": "Presentation cannot detect a rename."
+      },
+      {
+        "id": "c",
+        "text": "A schema check at the boundary, backed by a change process",
+        "isCorrect": true,
+        "explanation": "It fails before transformation."
+      },
+      {
+        "id": "d",
+        "text": "Larger compute",
+        "isCorrect": false,
+        "explanation": "Speed does not reveal structural change."
+      }
+    ],
+    "explanation": "Check structure on arrival.",
+    "difficulty": 2,
+    "tags": [
+      "rename"
+    ],
+    "estimatedSeconds": 60,
+    "sourceRefs": [
+      "src.odcs",
+      "src.dbt-contracts"
+    ]
+  },
+  {
+    "id": "de.dq.testing-contracts.q06",
+    "moduleId": "de.dq.testing-contracts",
+    "type": "multi",
+    "stem": "Which belong in a data contract?",
+    "options": [
+      {
+        "id": "a",
+        "text": "Consumers' dashboard colours",
+        "isCorrect": false,
+        "explanation": "Their own concern."
+      },
+      {
+        "id": "b",
+        "text": "Units and definitions of fields",
+        "isCorrect": true,
+        "explanation": "Meaning."
+      },
+      {
+        "id": "c",
+        "text": "Delivery timing and a support contact",
+        "isCorrect": true,
+        "explanation": "Service."
+      },
+      {
+        "id": "d",
+        "text": "The producer's lunch schedule",
+        "isCorrect": false,
+        "explanation": "Irrelevant."
+      }
+    ],
+    "explanation": "Meaning and service too.",
+    "difficulty": 3,
+    "tags": [
+      "covers"
+    ],
+    "estimatedSeconds": 90,
+    "sourceRefs": [
+      "src.odcs",
+      "src.dbt-contracts"
+    ]
+  },
+  {
+    "id": "de.dq.testing-contracts.q07",
+    "moduleId": "de.dq.testing-contracts",
+    "type": "single",
+    "stem": "When is quarantining records preferable to stopping the pipeline?",
+    "options": [
+      {
+        "id": "a",
+        "text": "Most records are faulty",
+        "isCorrect": false,
+        "explanation": "The whole delivery is suspect."
+      },
+      {
+        "id": "b",
+        "text": "Nobody will ever look at them",
+        "isCorrect": false,
+        "explanation": "It becomes silent loss."
+      },
+      {
+        "id": "c",
+        "text": "A few records are faulty and the rest remain useful, with someone to handle the held ones",
+        "isCorrect": true,
+        "explanation": "Limits impact without silent loss."
+      },
+      {
+        "id": "d",
+        "text": "The totals must be complete for a legal filing",
+        "isCorrect": false,
+        "explanation": "Partial data would mislead."
+      }
+    ],
+    "explanation": "Isolate small faults.",
+    "difficulty": 3,
+    "tags": [
+      "quarantine"
+    ],
+    "estimatedSeconds": 90,
+    "sourceRefs": [
+      "src.odcs",
+      "src.dbt-contracts"
+    ]
+  },
+  {
+    "id": "de.dq.testing-contracts.q08",
+    "moduleId": "de.dq.testing-contracts",
+    "type": "single",
+    "stem": "A producer must change a field's meaning. What is the right approach?",
+    "options": [
+      {
+        "id": "a",
+        "text": "Rename the table overnight",
+        "isCorrect": false,
+        "explanation": "Breaks consumers."
+      },
+      {
+        "id": "b",
+        "text": "Change the values silently",
+        "isCorrect": false,
+        "explanation": "Consumers misread them."
+      },
+      {
+        "id": "c",
+        "text": "Delete the contract",
+        "isCorrect": false,
+        "explanation": "Removes protection."
+      },
+      {
+        "id": "d",
+        "text": "Add a new field or version, announce it, run both and migrate consumers",
+        "isCorrect": true,
+        "explanation": "Compatibility and notice."
+      }
+    ],
+    "explanation": "Evolve openly.",
+    "difficulty": 4,
+    "tags": [
+      "change"
+    ],
+    "estimatedSeconds": 90,
+    "sourceRefs": [
+      "src.odcs",
+      "src.dbt-contracts"
+    ]
+  }
+]

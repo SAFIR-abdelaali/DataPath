@@ -1,0 +1,302 @@
+{
+  "moduleId": "de.dq.basics",
+  "status": "drafted",
+  "definitions": [
+    {
+      "term": "Data quality",
+      "definition": "Fitness of data for their intended use.",
+      "plain": "Good enough for the job.",
+      "related": [
+        "dimension"
+      ]
+    },
+    {
+      "term": "Completeness",
+      "definition": "Whether expected records and values are present.",
+      "plain": "Nothing missing.",
+      "related": [
+        "null rate"
+      ]
+    },
+    {
+      "term": "Validity",
+      "definition": "Whether values conform to allowed formats, ranges and reference sets.",
+      "plain": "Allowed values.",
+      "related": [
+        "accuracy"
+      ]
+    },
+    {
+      "term": "Uniqueness",
+      "definition": "Whether each entity or event is recorded once where it should be.",
+      "plain": "No unwanted duplicates.",
+      "related": [
+        "key"
+      ]
+    },
+    {
+      "term": "Timeliness",
+      "definition": "Whether data are available recently enough for their use.",
+      "plain": "Fresh enough.",
+      "related": [
+        "freshness"
+      ]
+    },
+    {
+      "term": "Consistency",
+      "definition": "Whether related data agree across places and with each other.",
+      "plain": "No contradictions.",
+      "related": [
+        "reconciliation"
+      ]
+    },
+    {
+      "term": "Accuracy",
+      "definition": "Whether values correctly describe the real thing they represent.",
+      "plain": "True to reality.",
+      "related": [
+        "validity"
+      ]
+    },
+    {
+      "term": "Expectation",
+      "definition": "A stated, testable assertion about data.",
+      "plain": "A rule the data should meet.",
+      "related": [
+        "test"
+      ]
+    }
+  ],
+  "formulas": [
+    {
+      "name": "Completeness rate",
+      "latex": "c = \\frac{n_{present}}{n_{expected}}",
+      "symbols": [
+        {
+          "symbol": "n_{present}",
+          "meaning": "records or values present"
+        },
+        {
+          "symbol": "n_{expected}",
+          "meaning": "records or values expected"
+        }
+      ],
+      "intuition": "The expected number must come from somewhere independent."
+    },
+    {
+      "name": "Duplicate rate",
+      "latex": "d = 1 - \\frac{k}{n}",
+      "symbols": [
+        {
+          "symbol": "k",
+          "meaning": "distinct keys"
+        },
+        {
+          "symbol": "n",
+          "meaning": "rows"
+        }
+      ],
+      "intuition": "Zero when each key appears once."
+    },
+    {
+      "name": "Freshness lag",
+      "latex": "a = t_{now} - t_{latest}",
+      "symbols": [
+        {
+          "symbol": "t_{latest}",
+          "meaning": "time of the newest record"
+        }
+      ],
+      "intuition": "Compare with the promised maximum age."
+    }
+  ],
+  "comparisons": [
+    {
+      "title": "Dimensions and example checks",
+      "dimensions": [
+        "Question",
+        "Example check"
+      ],
+      "items": [
+        {
+          "name": "Completeness",
+          "values": [
+            "Is anything missing",
+            "Row count against the source"
+          ]
+        },
+        {
+          "name": "Validity",
+          "values": [
+            "Are values allowed",
+            "Status in an accepted set"
+          ]
+        },
+        {
+          "name": "Uniqueness",
+          "values": [
+            "Is anything repeated",
+            "Unique order identifier"
+          ]
+        },
+        {
+          "name": "Timeliness",
+          "values": [
+            "Is it recent",
+            "Newest record under two hours old"
+          ]
+        },
+        {
+          "name": "Consistency",
+          "values": [
+            "Do places agree",
+            "Order totals equal line sums"
+          ]
+        },
+        {
+          "name": "Accuracy",
+          "values": [
+            "Is it true",
+            "Sample compared with a trusted reference"
+          ]
+        }
+      ],
+      "verdict": "Choose checks from how a consumer would be harmed."
+    },
+    {
+      "title": "Where to check",
+      "dimensions": [
+        "Catches",
+        "Cost of fixing there"
+      ],
+      "items": [
+        {
+          "name": "At entry in the source",
+          "values": [
+            "Errors at creation",
+            "Lowest"
+          ]
+        },
+        {
+          "name": "At ingestion",
+          "values": [
+            "Delivery and structure faults",
+            "Low"
+          ]
+        },
+        {
+          "name": "After transformation",
+          "values": [
+            "Logic faults",
+            "Moderate"
+          ]
+        },
+        {
+          "name": "Before publication",
+          "values": [
+            "Anything left",
+            "High but still before consumers"
+          ]
+        }
+      ],
+      "verdict": "Check as early as the fault can be detected, and again before publishing."
+    }
+  ],
+  "workedExamples": [
+    {
+      "title": "Completeness",
+      "problem": "The source reports 50,000 orders for yesterday; the warehouse holds 49,400. What is completeness, and does a 99% threshold pass?",
+      "solution": "$49{,}400/50{,}000 = $ **98.8%**, so it **fails** a 99% threshold: 600 orders are missing."
+    },
+    {
+      "title": "Duplicates",
+      "problem": "A table has 10,200 rows and 10,000 distinct order identifiers. What is the duplicate rate?",
+      "solution": "$1 - 10{,}000/10{,}200 \\approx $ **1.96%**: 200 surplus rows."
+    },
+    {
+      "title": "Valid but inaccurate",
+      "problem": "A birth date reads 1990-01-01 for 30% of customers. It passes format and range checks. What is wrong?",
+      "solution": "The values are **valid** but probably **inaccurate**: a form's default is likely recorded when the date is unknown. A distribution check and the form's behaviour reveal it."
+    }
+  ],
+  "pitfalls": [
+    {
+      "title": "Testing only what is easy",
+      "explanation": "Real harms go unchecked.",
+      "interviewerSignal": "Start from consumers."
+    },
+    {
+      "title": "Treating validity as accuracy",
+      "explanation": "Allowed values can be false.",
+      "interviewerSignal": "Distinction."
+    },
+    {
+      "title": "Checks with no owner or action",
+      "explanation": "Failures are ignored.",
+      "interviewerSignal": "Ownership."
+    },
+    {
+      "title": "Using the data's own count as the expectation",
+      "explanation": "Missing records cannot be seen.",
+      "interviewerSignal": "Independent reference."
+    }
+  ],
+  "animations": [
+    {
+      "id": "quality-dimensions",
+      "title": "Six ways to be wrong",
+      "teaches": "Each kind of fault is caught by a different kind of check.",
+      "controls": [
+        "Inject a fault",
+        "Toggle checks",
+        "Choose where to check"
+      ],
+      "frames": [
+        "A table passes through pipeline stages.",
+        "A fault is injected: missing, invalid, duplicate or stale.",
+        "Matching checks light up.",
+        "Unchecked faults reach the report."
+      ],
+      "takeaway": "No single check covers every dimension.",
+      "reducedMotion": "A table of faults against checks that catch them."
+    }
+  ],
+  "furtherReading": [
+    {
+      "title": "Wikipedia: data quality",
+      "url": "https://en.wikipedia.org/wiki/Data_quality",
+      "sourceId": "src.wiki-data-quality"
+    },
+    {
+      "title": "Great Expectations: overview",
+      "url": "https://docs.greatexpectations.io/docs/core/introduction/gx_overview",
+      "sourceId": "src.gx-overview"
+    },
+    {
+      "title": "dbt: data tests",
+      "url": "https://docs.getdbt.com/docs/build/data-tests",
+      "sourceId": "src.dbt-data-tests"
+    },
+    {
+      "title": "dbt: source freshness",
+      "url": "https://docs.getdbt.com/docs/deploy/source-freshness",
+      "sourceId": "src.dbt-source-freshness"
+    }
+  ],
+  "versionNotes": [],
+  "needsReview": [
+    {
+      "claim": "Formal definitions of each quality dimension",
+      "reason": "The page read lists the dimensions without defining each; the definitions here are common working definitions",
+      "raisedAt": "2026-11-30"
+    }
+  ],
+  "sources": [
+    "src.wiki-data-quality",
+    "src.gx-overview",
+    "src.dbt-data-tests",
+    "src.dbt-source-freshness",
+    "src.sre-slo"
+  ],
+  "lastReviewedAt": "2026-11-30"
+}

@@ -1,0 +1,344 @@
+[
+  {
+    "id": "de.dq.observability.q01",
+    "moduleId": "de.dq.observability",
+    "type": "single",
+    "stem": "What does data lineage show?",
+    "options": [
+      {
+        "id": "a",
+        "text": "The password of each user",
+        "isCorrect": false,
+        "explanation": "Secrets are never part of it."
+      },
+      {
+        "id": "b",
+        "text": "The font of reports",
+        "isCorrect": false,
+        "explanation": "Appearance has no origin or destination."
+      },
+      {
+        "id": "c",
+        "text": "The monthly price of storage",
+        "isCorrect": false,
+        "explanation": "Billing is not data flow."
+      },
+      {
+        "id": "d",
+        "text": "Where data come from and where they flow",
+        "isCorrect": true,
+        "explanation": "Sources to uses."
+      }
+    ],
+    "explanation": "Origins and destinations.",
+    "difficulty": 1,
+    "tags": [
+      "lineage"
+    ],
+    "estimatedSeconds": 40,
+    "sourceRefs": [
+      "src.openlineage",
+      "src.openmetadata-lineage"
+    ]
+  },
+  {
+    "id": "de.dq.observability.q02",
+    "moduleId": "de.dq.observability",
+    "type": "single",
+    "stem": "A job succeeds but writes 10% of the usual rows. Which monitor catches it?",
+    "options": [
+      {
+        "id": "a",
+        "text": "A volume monitor",
+        "isCorrect": true,
+        "explanation": "Row counts are out of range."
+      },
+      {
+        "id": "b",
+        "text": "A disk temperature alarm",
+        "isCorrect": false,
+        "explanation": "Unrelated."
+      },
+      {
+        "id": "c",
+        "text": "A schema monitor",
+        "isCorrect": false,
+        "explanation": "Columns are unchanged."
+      },
+      {
+        "id": "d",
+        "text": "A job success alert",
+        "isCorrect": false,
+        "explanation": "The job succeeded."
+      }
+    ],
+    "explanation": "Watch the data.",
+    "difficulty": 2,
+    "tags": [
+      "volume"
+    ],
+    "estimatedSeconds": 60,
+    "sourceRefs": [
+      "src.openlineage",
+      "src.openmetadata-lineage"
+    ]
+  },
+  {
+    "id": "de.dq.observability.q03",
+    "moduleId": "de.dq.observability",
+    "type": "single",
+    "stem": "Median 500, median absolute deviation 10, today 560. Robust score is about",
+    "options": [
+      {
+        "id": "a",
+        "text": "4.0",
+        "isCorrect": true,
+        "explanation": "60 / 14.8."
+      },
+      {
+        "id": "b",
+        "text": "6.0",
+        "isCorrect": false,
+        "explanation": "Omits the constant."
+      },
+      {
+        "id": "c",
+        "text": "0.1",
+        "isCorrect": false,
+        "explanation": "Inverted."
+      },
+      {
+        "id": "d",
+        "text": "60",
+        "isCorrect": false,
+        "explanation": "The raw difference."
+      }
+    ],
+    "explanation": "Divide by 1.4826 times MAD.",
+    "difficulty": 3,
+    "tags": [
+      "calculation"
+    ],
+    "estimatedSeconds": 75,
+    "sourceRefs": [
+      "src.openlineage",
+      "src.openmetadata-lineage"
+    ]
+  },
+  {
+    "id": "de.dq.observability.q04",
+    "moduleId": "de.dq.observability",
+    "type": "single",
+    "stem": "Fault at 02:00, detected 06:30, fixed 07:00. How long were consumers exposed?",
+    "options": [
+      {
+        "id": "a",
+        "text": "7 hours",
+        "isCorrect": false,
+        "explanation": "Counts from midnight."
+      },
+      {
+        "id": "b",
+        "text": "30 minutes",
+        "isCorrect": false,
+        "explanation": "Only the repair."
+      },
+      {
+        "id": "c",
+        "text": "5 hours",
+        "isCorrect": true,
+        "explanation": "From start to resolution."
+      },
+      {
+        "id": "d",
+        "text": "4.5 hours",
+        "isCorrect": false,
+        "explanation": "Only detection."
+      }
+    ],
+    "explanation": "Detection plus resolution.",
+    "difficulty": 3,
+    "tags": [
+      "times"
+    ],
+    "estimatedSeconds": 75,
+    "sourceRefs": [
+      "src.openlineage",
+      "src.openmetadata-lineage"
+    ]
+  },
+  {
+    "id": "de.dq.observability.q05",
+    "moduleId": "de.dq.observability",
+    "type": "single",
+    "stem": "During an incident, lineage is most useful for",
+    "options": [
+      {
+        "id": "a",
+        "text": "listing affected data sets and consumers",
+        "isCorrect": true,
+        "explanation": "Impact analysis."
+      },
+      {
+        "id": "b",
+        "text": "encrypting tables",
+        "isCorrect": false,
+        "explanation": "A security control does that."
+      },
+      {
+        "id": "c",
+        "text": "reducing storage",
+        "isCorrect": false,
+        "explanation": "Lineage records do not shrink data."
+      },
+      {
+        "id": "d",
+        "text": "speeding up queries",
+        "isCorrect": false,
+        "explanation": "Not its purpose."
+      }
+    ],
+    "explanation": "Know who is affected.",
+    "difficulty": 2,
+    "tags": [
+      "radius"
+    ],
+    "estimatedSeconds": 60,
+    "sourceRefs": [
+      "src.openlineage",
+      "src.openmetadata-lineage"
+    ]
+  },
+  {
+    "id": "de.dq.observability.q06",
+    "moduleId": "de.dq.observability",
+    "type": "ordering",
+    "stem": "Order the broad steps of a data incident.",
+    "options": [
+      {
+        "id": "a",
+        "text": "Locate the cause and repair",
+        "isCorrect": true,
+        "explanation": "Restore correct data."
+      },
+      {
+        "id": "b",
+        "text": "Detect and confirm",
+        "isCorrect": true,
+        "explanation": "Establish that something is wrong."
+      },
+      {
+        "id": "c",
+        "text": "Verify and review",
+        "isCorrect": true,
+        "explanation": "Confirm and learn."
+      },
+      {
+        "id": "d",
+        "text": "Tell affected consumers",
+        "isCorrect": true,
+        "explanation": "Prevent wrong decisions."
+      }
+    ],
+    "correctOrder": [
+      "b",
+      "d",
+      "a",
+      "c"
+    ],
+    "explanation": "Detect, communicate, repair, learn.",
+    "difficulty": 2,
+    "tags": [
+      "incident"
+    ],
+    "estimatedSeconds": 75,
+    "sourceRefs": [
+      "src.openlineage",
+      "src.openmetadata-lineage"
+    ]
+  },
+  {
+    "id": "de.dq.observability.q07",
+    "moduleId": "de.dq.observability",
+    "type": "single",
+    "stem": "What is a risk of purely learned anomaly thresholds?",
+    "options": [
+      {
+        "id": "a",
+        "text": "They require no data",
+        "isCorrect": false,
+        "explanation": "They need history."
+      },
+      {
+        "id": "b",
+        "text": "They can never raise alerts",
+        "isCorrect": false,
+        "explanation": "They do."
+      },
+      {
+        "id": "c",
+        "text": "A slow deterioration can become the new normal",
+        "isCorrect": true,
+        "explanation": "The model adapts to it."
+      },
+      {
+        "id": "d",
+        "text": "They fix faults automatically",
+        "isCorrect": false,
+        "explanation": "They only detect."
+      }
+    ],
+    "explanation": "Drift can be absorbed.",
+    "difficulty": 3,
+    "tags": [
+      "learned"
+    ],
+    "estimatedSeconds": 90,
+    "sourceRefs": [
+      "src.openlineage",
+      "src.openmetadata-lineage"
+    ]
+  },
+  {
+    "id": "de.dq.observability.q08",
+    "moduleId": "de.dq.observability",
+    "type": "single",
+    "stem": "A revenue dashboard is wrong. What is the best first technical step after warning users?",
+    "options": [
+      {
+        "id": "a",
+        "text": "Rewrite the dashboard",
+        "isCorrect": false,
+        "explanation": "The data may be at fault."
+      },
+      {
+        "id": "b",
+        "text": "Compare figures stage by stage along the lineage to find where they diverge",
+        "isCorrect": true,
+        "explanation": "Localizes the fault."
+      },
+      {
+        "id": "c",
+        "text": "Adjust the number manually",
+        "isCorrect": false,
+        "explanation": "Hides the cause."
+      },
+      {
+        "id": "d",
+        "text": "Reload everything without looking",
+        "isCorrect": false,
+        "explanation": "May repeat the fault."
+      }
+    ],
+    "explanation": "Walk the lineage.",
+    "difficulty": 4,
+    "tags": [
+      "triage"
+    ],
+    "estimatedSeconds": 90,
+    "sourceRefs": [
+      "src.openlineage",
+      "src.openmetadata-lineage"
+    ]
+  }
+]

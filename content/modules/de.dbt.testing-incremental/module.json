@@ -1,0 +1,298 @@
+{
+  "moduleId": "de.dbt.testing-incremental",
+  "status": "drafted",
+  "definitions": [
+    {
+      "term": "Data test",
+      "definition": "A query that returns rows violating an expectation about built data; any returned row signals a failure.",
+      "plain": "Check the actual data.",
+      "related": [
+        "severity"
+      ]
+    },
+    {
+      "term": "Generic test",
+      "definition": "A reusable, parameterized data test such as unique, not null, accepted values or relationships.",
+      "plain": "A ready-made rule.",
+      "related": [
+        "singular test"
+      ]
+    },
+    {
+      "term": "Singular test",
+      "definition": "A custom query file expressing one specific expectation.",
+      "plain": "A one-off rule.",
+      "related": [
+        "generic test"
+      ]
+    },
+    {
+      "term": "Unit test",
+      "definition": "A check that runs a model's logic on small fixed inputs and compares the output with expected rows.",
+      "plain": "Check the logic with known examples.",
+      "related": [
+        "fixture"
+      ]
+    },
+    {
+      "term": "Snapshot",
+      "definition": "A dbt object that records changes to a mutable source over time as type 2 history.",
+      "plain": "Keep the old versions.",
+      "related": [
+        "SCD type 2"
+      ]
+    },
+    {
+      "term": "Incremental strategy",
+      "definition": "The method used to apply new records to an incremental model, such as append or merge.",
+      "plain": "How new rows go in.",
+      "related": [
+        "unique key"
+      ]
+    },
+    {
+      "term": "Unique key",
+      "definition": "The column or columns identifying a record so that new versions can replace old ones.",
+      "plain": "The row's identity.",
+      "related": [
+        "merge"
+      ]
+    },
+    {
+      "term": "Microbatch",
+      "definition": "An incremental strategy that processes data in time-based batches according to an event time column.",
+      "plain": "One time slice at a time.",
+      "related": [
+        "lookback"
+      ]
+    },
+    {
+      "term": "Severity",
+      "definition": "The setting deciding whether a failing test stops the build or only warns.",
+      "plain": "Block or warn.",
+      "related": [
+        "threshold"
+      ]
+    }
+  ],
+  "formulas": [
+    {
+      "name": "Share of failing rows",
+      "latex": "r = \\frac{n_{fail}}{n}",
+      "symbols": [
+        {
+          "symbol": "n_{fail}",
+          "meaning": "rows returned by the test"
+        },
+        {
+          "symbol": "n",
+          "meaning": "rows tested"
+        }
+      ],
+      "intuition": "Thresholds on this share separate tolerable noise from a real fault."
+    },
+    {
+      "name": "Incremental filter with lookback",
+      "latex": "t_{from} = \\max(t_{loaded}) - \\ell",
+      "symbols": [
+        {
+          "symbol": "t_{loaded}",
+          "meaning": "event times already in the table"
+        },
+        {
+          "symbol": "\\ell",
+          "meaning": "lookback duration"
+        }
+      ],
+      "intuition": "Rereading a margin catches late rows."
+    },
+    {
+      "name": "Missed late records",
+      "latex": "m = n \\, P(D > \\ell)",
+      "symbols": [
+        {
+          "symbol": "n",
+          "meaning": "records"
+        },
+        {
+          "symbol": "D",
+          "meaning": "delay between event and arrival"
+        }
+      ],
+      "intuition": "The tail of the delay distribution decides what a lookback misses."
+    }
+  ],
+  "comparisons": [
+    {
+      "title": "Incremental strategies",
+      "dimensions": [
+        "Effect",
+        "Duplicates on rerun"
+      ],
+      "items": [
+        {
+          "name": "Append",
+          "values": [
+            "Adds rows without checking",
+            "Yes"
+          ]
+        },
+        {
+          "name": "Merge",
+          "values": [
+            "Updates matches and inserts the rest",
+            "No, with a correct unique key"
+          ]
+        },
+        {
+          "name": "Delete and insert",
+          "values": [
+            "Removes matching rows then inserts",
+            "No, with a correct key"
+          ]
+        },
+        {
+          "name": "Insert overwrite",
+          "values": [
+            "Replaces whole partitions",
+            "No, within replaced partitions"
+          ]
+        },
+        {
+          "name": "Microbatch",
+          "values": [
+            "Processes time batches that can be rerun",
+            "No, each batch is idempotent"
+          ]
+        }
+      ],
+      "verdict": "Choose from the data's update pattern and what your warehouse supports."
+    },
+    {
+      "title": "Data tests and unit tests",
+      "dimensions": [
+        "Checks",
+        "Input",
+        "Runs"
+      ],
+      "items": [
+        {
+          "name": "Data test",
+          "values": [
+            "The produced data",
+            "Real tables",
+            "In builds, including production"
+          ]
+        },
+        {
+          "name": "Unit test",
+          "values": [
+            "The transformation logic",
+            "Fixed small examples",
+            "In development and automated checks"
+          ]
+        }
+      ],
+      "verdict": "Use both: one finds bad data, the other finds wrong code."
+    }
+  ],
+  "workedExamples": [
+    {
+      "title": "A failure threshold",
+      "problem": "A test returns 120 failing rows of 400,000. The team warns above 0 and fails above 0.1%. What happens?",
+      "solution": "$r = 120/400{,}000 = $ **0.03%**, below 0.1%, so the build **warns** and continues. At 500 failing rows, 0.125%, it would **fail**."
+    },
+    {
+      "title": "Late data",
+      "problem": "An incremental model keeps rows newer than the latest loaded event time minus 1 day. Rows arrive up to 3 days late, 0.4% of them more than 1 day late, with 1,000,000 rows a day. How many are missed daily?",
+      "solution": "$1{,}000{,}000 \\times 0.004 = $ **4,000 rows** a day. A 3 day lookback captures them, at the cost of reprocessing three days each run."
+    },
+    {
+      "title": "Snapshot history",
+      "problem": "A customer's tier is silver on 1 March, gold on 10 March and platinum on 12 March. A snapshot runs daily. How many versions are recorded, and what if it ran monthly?",
+      "solution": "Daily runs capture **three** versions. A monthly run on 1 March and 1 April sees only **silver and platinum**: the gold period is lost."
+    }
+  ],
+  "pitfalls": [
+    {
+      "title": "Appending in a model that should update",
+      "explanation": "Duplicates accumulate.",
+      "interviewerSignal": "Unique keys."
+    },
+    {
+      "title": "Filtering strictly after the maximum time",
+      "explanation": "Late and tied rows are lost.",
+      "interviewerSignal": "Lookback."
+    },
+    {
+      "title": "Testing only row counts",
+      "explanation": "Wrong values pass.",
+      "interviewerSignal": "Targeted tests."
+    },
+    {
+      "title": "Expecting snapshots to see every change",
+      "explanation": "Only the state at each run is captured.",
+      "interviewerSignal": "Frequency."
+    }
+  ],
+  "animations": [
+    {
+      "id": "incremental-merge",
+      "title": "New rows meet old ones",
+      "teaches": "The strategy and the filter decide whether late and changed records are handled correctly.",
+      "controls": [
+        "Choose strategy",
+        "Slider: lookback",
+        "Send a late or updated row"
+      ],
+      "frames": [
+        "A table holds earlier rows.",
+        "A run selects new rows with the filter.",
+        "The strategy appends or merges them.",
+        "A late row falls inside or outside the window."
+      ],
+      "takeaway": "Keys prevent duplicates, and the window decides what is seen.",
+      "reducedMotion": "A table of rows before and after for each strategy."
+    }
+  ],
+  "furtherReading": [
+    {
+      "title": "dbt: data tests",
+      "url": "https://docs.getdbt.com/docs/build/data-tests",
+      "sourceId": "src.dbt-data-tests"
+    },
+    {
+      "title": "dbt: unit tests",
+      "url": "https://docs.getdbt.com/docs/build/unit-tests",
+      "sourceId": "src.dbt-unit-tests"
+    },
+    {
+      "title": "dbt: snapshots",
+      "url": "https://docs.getdbt.com/docs/build/snapshots",
+      "sourceId": "src.dbt-snapshots"
+    },
+    {
+      "title": "dbt: incremental strategies",
+      "url": "https://docs.getdbt.com/docs/build/incremental-strategy",
+      "sourceId": "src.dbt-incremental-strategy"
+    }
+  ],
+  "versionNotes": [
+    {
+      "tool": "dbt",
+      "version": "documentation as of the check date",
+      "checkedAt": "2026-11-30",
+      "note": "Unit tests are available from version 1.8; built-in generic tests are unique, not_null, accepted_values and relationships; merge without a unique_key behaves like append"
+    }
+  ],
+  "needsReview": [],
+  "sources": [
+    "src.dbt-data-tests",
+    "src.dbt-unit-tests",
+    "src.dbt-snapshots",
+    "src.dbt-incremental",
+    "src.dbt-incremental-strategy",
+    "src.dbt-microbatch"
+  ],
+  "lastReviewedAt": "2026-11-30"
+}

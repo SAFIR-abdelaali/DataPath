@@ -1,0 +1,135 @@
+---
+moduleId: de.dq.basics
+title: Data Quality Basics
+readingMinutes: 28
+updatedAt: "2026-11-30"
+---
+
+## Good enough for what?
+
+"Is the data good?" has no answer until you add "for what?". A customer list with outdated addresses may serve a count of customers and ruin a mailing. A feed that arrives at noon may be fine for a weekly report and useless for a morning decision. **Data quality** is **fitness for use**: the data correctly represent what they claim to, well enough for the purpose at hand.
+
+## Dimensions
+
+Quality is discussed through **dimensions**, each a different way to fail. Lists differ between authors; six appear often.
+
+- **Completeness**: are the expected records and values present?
+- **Validity**: do values follow allowed formats, ranges and lists?
+- **Uniqueness**: is each thing recorded once where it should be?
+- **Timeliness**: is the data recent enough?
+- **Consistency**: do related data agree?
+- **Accuracy**: do values describe reality?
+
+Others, such as accessibility or plausibility, are also named. Use the list as a prompt for finding risks, not as a scoring ritual.
+
+<Animation id="quality-dimensions" />
+
+## Completeness
+
+Completeness needs an **expectation** from outside the data being checked: a count reported by the source, a known schedule or a reference list. The first worked example finds 600 orders missing and a rate of 98.8%. Counting your own rows cannot reveal what never arrived. For values, measure the share of nulls in columns that matter, and watch it change.
+
+## Validity
+
+Validity rules are mechanical and cheap: types, formats, ranges, accepted categories, references to existing keys. They catch entry errors and structural changes. A value can satisfy every rule and still be false.
+
+## Uniqueness
+
+Duplicates inflate counts and sums and break joins. Define what should be unique, often a business key and not only a generated identifier, and measure surplus rows, as the second worked example does. Decide how to choose among duplicates before removing any.
+
+## Timeliness
+
+Measure **freshness** as the age of the newest data, or the time by which a delivery must complete. Compare with the consumer's need. A table can update on time and contain old events, so check both update time and event time.
+
+## Consistency
+
+Totals of order lines should equal order totals. The same customer should have the same country in two systems, or the difference should be explained. Reconciliation between source and destination for a closed period is among the most valuable checks there is.
+
+## Accuracy
+
+Accuracy is the hardest, because reality is outside the database. Estimate it by sampling and comparing with a trusted source, by asking the people concerned or by looking for implausible patterns. The third worked example finds a valid birth date shared by 30% of customers, which signals a default entered for unknown values.
+
+## Turning dimensions into checks
+
+For each important data set ask who uses it, for what and what failure would harm them. Write checks for those harms, with a threshold and an action. Tools express such assertions as expectations or tests and run them on batches of data, producing results that can be reviewed. A short list of meaningful checks beats hundreds of automatic ones.
+
+## Where to check
+
+The earlier a fault is caught, the cheaper it is. **At entry**, the application can refuse bad input and explain why. **At ingestion**, check delivery, structure and counts. **After transformation**, check logic: keys, joins and totals. **Before publication**, a final gate protects consumers. Checks in dashboards come too late and in too many places.
+
+## What happens on failure
+
+A check without a consequence is decoration. Decide for each: stop the pipeline, set aside the failing records, warn and continue or open a ticket. Name an owner. Make sure failures are visible to consumers when published data are affected.
+
+## Measuring over time
+
+Track rates, not only pass or fail: completeness, duplicate rate, null share, freshness. Trends show slow decay. Set objectives with consumers, such as completeness of at least 99.9% by seven in the morning on 99% of days, and review them.
+
+## Fixing causes
+
+Cleaning downstream treats symptoms repeatedly. Trace recurring faults to their origin: a form without validation, a service that retries without identifiers, a manual spreadsheet. Fix them there with the owning team. Keep a temporary downstream rule documented, with an end date.
+
+## Ownership
+
+Quality needs someone accountable for each data set, usually near where it is produced, with consumers saying what matters. A central team can provide tools and standards, but cannot know every meaning.
+
+## Cost and proportion
+
+Perfect data are neither achievable nor needed. Spend effort where errors are expensive: financial reporting, decisions about people, regulatory submissions. Accept and document known limits elsewhere.
+
+## Communicating limits
+
+Publish what is known: coverage, delays, known gaps and the date of the last check. Consumers who know a limitation can work with it; those who discover it themselves stop trusting everything.
+
+## A worked assessment
+
+A company wants to use delivery data to measure whether parcels arrive on time. Start with the use: a weekly rate by region, which will influence payments to carriers. Completeness matters, because missing deliveries from one carrier would bias the rate; compare counts with each carrier's own report. Uniqueness matters, because a parcel scanned twice must count once. Validity covers allowed status codes and dates not in the future. Consistency checks that delivery does not precede dispatch. Timeliness requires that scans arrive before the weekly calculation, with late ones handled by a stated rule. Accuracy is the hardest: sample parcels and compare scan times with customer confirmations, since a driver may mark parcels delivered before leaving them.
+
+Each risk now has a check, a threshold, an owner and an action. Missing carrier data blocks publication; a few invalid statuses are quarantined; late scans are counted and reported. The published rate carries its coverage, the share of dispatched parcels with a known outcome, so that readers can judge it.
+
+## Missing is not random
+
+Before excluding incomplete records, ask why they are incomplete. If scans fail mostly in rural areas, dropping them improves the rural rate artificially. Report the missing share by the same groups as the result. This habit prevents a large class of confident and wrong conclusions.
+
+## Quality of definitions
+
+Many disputes blamed on bad data come from unclear definitions. "On time" might mean before the promised date, within a window or before the end of the day. Write the definition, with an example at the boundary, and test it like any rule.
+
+## Starting from nothing
+
+With no checks at all, begin with four on the most used table: it updated today, its row count is within the usual range, its key is unique and its most important column has no unexpected nulls. Add reconciliation with the source next. These take little effort and catch a large share of ordinary failures. Expand from incidents and consumer complaints, which show where real harm occurs.
+
+## Quality and trust
+
+Consumers judge a platform by the surprises it gives them. Announcing a known problem early, with its scope and expected repair, preserves trust far better than silence followed by a correction. Publish check results where users can see them, keep a short history of incidents and say plainly when data should not be used for a purpose they were never collected to serve.
+
+## Who pays
+
+Producers often bear the cost of better quality while consumers receive the benefit. Make that visible: record time lost to bad data and decisions affected, share it with the producing team and its leadership, and agree priorities together.
+
+## Scorecards with care
+
+Combining dimensions into one quality score is tempting for leadership reports. The single number hides which failure occurred and invites optimizing the average. A table could score well while missing every record from one region. Prefer a short list of named measures for each critical data set, each with its threshold, trend and owner. Where a summary is demanded, report how many critical data sets met all their objectives in the period and list the ones that did not, with the consequence for users. That summary is honest, actionable and difficult to improve without improving the data itself. Revisit which data sets count as critical every few months, since usage shifts and yesterday's experiment may now feed an important decision.
+
+## Revisiting checks
+
+Data and their uses change. Each quarter, ask the consumers of critical data sets what surprised them, compare their answers with the checks in place and adjust thresholds, owners and actions. A check that has never fired may still be valuable, but confirm that it can fire by testing it with known bad data.
+
+## Naming the user
+
+Every check should be traceable to a named user who would be harmed if it failed.
+
+## What an interviewer is listening for
+
+*"How do you know your data are right?"* Dimensions tied to consumer needs, checks at several stages, reconciliation with independent references, monitoring over time and ownership.
+
+*"Name quality dimensions."* The common six with an example check each.
+
+*"Where should checks live?"* As early as detectable and again before publication.
+
+## Summary
+
+- Quality is fitness for a purpose.
+- Dimensions suggest the ways data fail.
+- Completeness and accuracy need independent references.
+- Checks need thresholds, actions and owners.
+- Fix recurring faults at their source.

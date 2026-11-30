@@ -1,0 +1,346 @@
+[
+  {
+    "id": "de.dbt.testing-incremental.q01",
+    "moduleId": "de.dbt.testing-incremental",
+    "type": "single",
+    "stem": "When does a dbt data test fail?",
+    "options": [
+      {
+        "id": "a",
+        "text": "When its query returns rows that violate the expectation",
+        "isCorrect": true,
+        "explanation": "Returned rows are the failures."
+      },
+      {
+        "id": "b",
+        "text": "Whenever the model has more than one row",
+        "isCorrect": false,
+        "explanation": "Not the rule."
+      },
+      {
+        "id": "c",
+        "text": "Only when the warehouse restarts",
+        "isCorrect": false,
+        "explanation": "Unrelated."
+      },
+      {
+        "id": "d",
+        "text": "When its query returns nothing",
+        "isCorrect": false,
+        "explanation": "That means success."
+      }
+    ],
+    "explanation": "Failing rows are returned.",
+    "difficulty": 1,
+    "tags": [
+      "test"
+    ],
+    "estimatedSeconds": 40,
+    "sourceRefs": [
+      "src.dbt-data-tests",
+      "src.dbt-snapshots",
+      "src.dbt-incremental-strategy"
+    ]
+  },
+  {
+    "id": "de.dbt.testing-incremental.q02",
+    "moduleId": "de.dbt.testing-incremental",
+    "type": "multi",
+    "stem": "Which are built-in generic tests?",
+    "options": [
+      {
+        "id": "a",
+        "text": "fast",
+        "isCorrect": false,
+        "explanation": "Performance is not a built-in data test."
+      },
+      {
+        "id": "b",
+        "text": "unique",
+        "isCorrect": true,
+        "explanation": "No duplicate values."
+      },
+      {
+        "id": "c",
+        "text": "profitable",
+        "isCorrect": false,
+        "explanation": "A business judgment, not built in."
+      },
+      {
+        "id": "d",
+        "text": "relationships",
+        "isCorrect": true,
+        "explanation": "Referential check."
+      }
+    ],
+    "explanation": "Four built-ins include these.",
+    "difficulty": 2,
+    "tags": [
+      "generic"
+    ],
+    "estimatedSeconds": 75,
+    "sourceRefs": [
+      "src.dbt-data-tests",
+      "src.dbt-snapshots",
+      "src.dbt-incremental-strategy"
+    ]
+  },
+  {
+    "id": "de.dbt.testing-incremental.q03",
+    "moduleId": "de.dbt.testing-incremental",
+    "type": "single",
+    "stem": "What does a unit test check?",
+    "options": [
+      {
+        "id": "a",
+        "text": "The freshness of production sources",
+        "isCorrect": false,
+        "explanation": "A source check."
+      },
+      {
+        "id": "b",
+        "text": "The warehouse's price",
+        "isCorrect": false,
+        "explanation": "A unit test runs logic, not billing."
+      },
+      {
+        "id": "c",
+        "text": "The model's logic on fixed small inputs against expected output",
+        "isCorrect": true,
+        "explanation": "Code correctness."
+      },
+      {
+        "id": "d",
+        "text": "The number of users of a dashboard",
+        "isCorrect": false,
+        "explanation": "Usage is measured elsewhere."
+      }
+    ],
+    "explanation": "Logic with fixtures.",
+    "difficulty": 2,
+    "tags": [
+      "unit"
+    ],
+    "estimatedSeconds": 60,
+    "sourceRefs": [
+      "src.dbt-data-tests",
+      "src.dbt-snapshots",
+      "src.dbt-incremental-strategy"
+    ]
+  },
+  {
+    "id": "de.dbt.testing-incremental.q04",
+    "moduleId": "de.dbt.testing-incremental",
+    "type": "single",
+    "stem": "A test returns 300 failing rows of 200,000. The failure share is",
+    "options": [
+      {
+        "id": "a",
+        "text": "15%",
+        "isCorrect": false,
+        "explanation": "A hundred times too large."
+      },
+      {
+        "id": "b",
+        "text": "1.5%",
+        "isCorrect": false,
+        "explanation": "Ten times too large."
+      },
+      {
+        "id": "c",
+        "text": "0.15%",
+        "isCorrect": true,
+        "explanation": "300 / 200,000."
+      },
+      {
+        "id": "d",
+        "text": "0.015%",
+        "isCorrect": false,
+        "explanation": "Ten times too small."
+      }
+    ],
+    "explanation": "Failing over tested.",
+    "difficulty": 3,
+    "tags": [
+      "calculation"
+    ],
+    "estimatedSeconds": 75,
+    "sourceRefs": [
+      "src.dbt-data-tests",
+      "src.dbt-snapshots",
+      "src.dbt-incremental-strategy"
+    ]
+  },
+  {
+    "id": "de.dbt.testing-incremental.q05",
+    "moduleId": "de.dbt.testing-incremental",
+    "type": "single",
+    "stem": "An incremental model with append reruns the same day. What happens?",
+    "options": [
+      {
+        "id": "a",
+        "text": "They replace the earlier rows",
+        "isCorrect": false,
+        "explanation": "That needs a key based strategy."
+      },
+      {
+        "id": "b",
+        "text": "The run is skipped automatically",
+        "isCorrect": false,
+        "explanation": "No such check."
+      },
+      {
+        "id": "c",
+        "text": "The rows are added again",
+        "isCorrect": true,
+        "explanation": "Append does not check for duplicates."
+      },
+      {
+        "id": "d",
+        "text": "The table is emptied",
+        "isCorrect": false,
+        "explanation": "Nothing is removed."
+      }
+    ],
+    "explanation": "Append duplicates.",
+    "difficulty": 2,
+    "tags": [
+      "append"
+    ],
+    "estimatedSeconds": 60,
+    "sourceRefs": [
+      "src.dbt-data-tests",
+      "src.dbt-snapshots",
+      "src.dbt-incremental-strategy"
+    ]
+  },
+  {
+    "id": "de.dbt.testing-incremental.q06",
+    "moduleId": "de.dbt.testing-incremental",
+    "type": "single",
+    "stem": "An incremental model filters rows strictly newer than the maximum loaded time and misses data. Why?",
+    "options": [
+      {
+        "id": "a",
+        "text": "The test severity is warn",
+        "isCorrect": false,
+        "explanation": "Severity does not select rows."
+      },
+      {
+        "id": "b",
+        "text": "Timestamps cannot be compared",
+        "isCorrect": false,
+        "explanation": "They can."
+      },
+      {
+        "id": "c",
+        "text": "Merge always deletes late rows",
+        "isCorrect": false,
+        "explanation": "It does not."
+      },
+      {
+        "id": "d",
+        "text": "Late arrivals have older timestamps than the maximum",
+        "isCorrect": true,
+        "explanation": "A lookback and merge are needed."
+      }
+    ],
+    "explanation": "Reread a window.",
+    "difficulty": 3,
+    "tags": [
+      "late"
+    ],
+    "estimatedSeconds": 90,
+    "sourceRefs": [
+      "src.dbt-data-tests",
+      "src.dbt-snapshots",
+      "src.dbt-incremental-strategy"
+    ]
+  },
+  {
+    "id": "de.dbt.testing-incremental.q07",
+    "moduleId": "de.dbt.testing-incremental",
+    "type": "single",
+    "stem": "A dbt snapshot records history in which form?",
+    "options": [
+      {
+        "id": "a",
+        "text": "Type 2 versions with validity timestamps",
+        "isCorrect": true,
+        "explanation": "Each change adds a version."
+      },
+      {
+        "id": "b",
+        "text": "Only the first value ever seen",
+        "isCorrect": false,
+        "explanation": "Changes are tracked."
+      },
+      {
+        "id": "c",
+        "text": "Overwriting the previous value",
+        "isCorrect": false,
+        "explanation": "History would be lost."
+      },
+      {
+        "id": "d",
+        "text": "A screenshot image",
+        "isCorrect": false,
+        "explanation": "Not meant literally."
+      }
+    ],
+    "explanation": "Versioned rows.",
+    "difficulty": 2,
+    "tags": [
+      "snapshot"
+    ],
+    "estimatedSeconds": 60,
+    "sourceRefs": [
+      "src.dbt-data-tests",
+      "src.dbt-snapshots",
+      "src.dbt-incremental-strategy"
+    ]
+  },
+  {
+    "id": "de.dbt.testing-incremental.q08",
+    "moduleId": "de.dbt.testing-incremental",
+    "type": "single",
+    "stem": "A source updates rows in place and the history of status changes matters minute by minute. What is the best approach?",
+    "options": [
+      {
+        "id": "a",
+        "text": "Snapshot once a week",
+        "isCorrect": false,
+        "explanation": "Most changes are lost."
+      },
+      {
+        "id": "b",
+        "text": "Use append on the current table daily",
+        "isCorrect": false,
+        "explanation": "Intermediate states remain unseen."
+      },
+      {
+        "id": "c",
+        "text": "Delete old rows to save space",
+        "isCorrect": false,
+        "explanation": "History disappears."
+      },
+      {
+        "id": "d",
+        "text": "Capture changes from the source's log or events, since periodic snapshots miss intermediate states",
+        "isCorrect": true,
+        "explanation": "Completeness requires every change."
+      }
+    ],
+    "explanation": "Capture changes as they happen.",
+    "difficulty": 4,
+    "tags": [
+      "judgment"
+    ],
+    "estimatedSeconds": 90,
+    "sourceRefs": [
+      "src.dbt-data-tests",
+      "src.dbt-snapshots",
+      "src.dbt-incremental-strategy"
+    ]
+  }
+]

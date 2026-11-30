@@ -1,0 +1,346 @@
+[
+  {
+    "id": "de.dbt.basics.q01",
+    "moduleId": "de.dbt.basics",
+    "type": "single",
+    "stem": "A dbt model is",
+    "options": [
+      {
+        "id": "a",
+        "text": "a trained predictor",
+        "isCorrect": false,
+        "explanation": "Different meaning of the word."
+      },
+      {
+        "id": "b",
+        "text": "a query in a file that defines a transformed data set",
+        "isCorrect": true,
+        "explanation": "One model per file."
+      },
+      {
+        "id": "c",
+        "text": "a database server",
+        "isCorrect": false,
+        "explanation": "dbt uses an existing one."
+      },
+      {
+        "id": "d",
+        "text": "a dashboard",
+        "isCorrect": false,
+        "explanation": "Consumers sit downstream."
+      }
+    ],
+    "explanation": "A saved transformation.",
+    "difficulty": 1,
+    "tags": [
+      "model"
+    ],
+    "estimatedSeconds": 40,
+    "sourceRefs": [
+      "src.dbt-models",
+      "src.dbt-materializations",
+      "src.dbt-structure"
+    ]
+  },
+  {
+    "id": "de.dbt.basics.q02",
+    "moduleId": "de.dbt.basics",
+    "type": "single",
+    "stem": "What does using ref() provide?",
+    "options": [
+      {
+        "id": "a",
+        "text": "A dependency edge and the correct object name for the environment",
+        "isCorrect": true,
+        "explanation": "Order and portability."
+      },
+      {
+        "id": "b",
+        "text": "Removal of the warehouse",
+        "isCorrect": false,
+        "explanation": "dbt runs in it."
+      },
+      {
+        "id": "c",
+        "text": "Automatic data correctness",
+        "isCorrect": false,
+        "explanation": "Tests are separate."
+      },
+      {
+        "id": "d",
+        "text": "Encryption of results",
+        "isCorrect": false,
+        "explanation": "Unrelated."
+      }
+    ],
+    "explanation": "Dependencies from code.",
+    "difficulty": 2,
+    "tags": [
+      "ref"
+    ],
+    "estimatedSeconds": 60,
+    "sourceRefs": [
+      "src.dbt-models",
+      "src.dbt-materializations",
+      "src.dbt-structure"
+    ]
+  },
+  {
+    "id": "de.dbt.basics.q03",
+    "moduleId": "de.dbt.basics",
+    "type": "single",
+    "stem": "Which materialization is the default?",
+    "options": [
+      {
+        "id": "a",
+        "text": "incremental",
+        "isCorrect": false,
+        "explanation": "It needs rules for identifying new data."
+      },
+      {
+        "id": "b",
+        "text": "table",
+        "isCorrect": false,
+        "explanation": "It rebuilds a stored table only when chosen."
+      },
+      {
+        "id": "c",
+        "text": "view",
+        "isCorrect": true,
+        "explanation": "Computed when queried."
+      },
+      {
+        "id": "d",
+        "text": "ephemeral",
+        "isCorrect": false,
+        "explanation": "It creates no object and is opted into."
+      }
+    ],
+    "explanation": "Views by default.",
+    "difficulty": 2,
+    "tags": [
+      "view"
+    ],
+    "estimatedSeconds": 60,
+    "sourceRefs": [
+      "src.dbt-models",
+      "src.dbt-materializations",
+      "src.dbt-structure"
+    ]
+  },
+  {
+    "id": "de.dbt.basics.q04",
+    "moduleId": "de.dbt.basics",
+    "type": "single",
+    "stem": "A view costing 15 s is queried 120 times a day. Daily compute?",
+    "options": [
+      {
+        "id": "a",
+        "text": "15 s",
+        "isCorrect": false,
+        "explanation": "One query only."
+      },
+      {
+        "id": "b",
+        "text": "8 s",
+        "isCorrect": false,
+        "explanation": "A quotient."
+      },
+      {
+        "id": "c",
+        "text": "135 s",
+        "isCorrect": false,
+        "explanation": "A sum."
+      },
+      {
+        "id": "d",
+        "text": "1,800 s",
+        "isCorrect": true,
+        "explanation": "120 × 15."
+      }
+    ],
+    "explanation": "Queries times cost.",
+    "difficulty": 3,
+    "tags": [
+      "calculation"
+    ],
+    "estimatedSeconds": 75,
+    "sourceRefs": [
+      "src.dbt-models",
+      "src.dbt-materializations",
+      "src.dbt-structure"
+    ]
+  },
+  {
+    "id": "de.dbt.basics.q05",
+    "moduleId": "de.dbt.basics",
+    "type": "single",
+    "stem": "What happens with an ephemeral model?",
+    "options": [
+      {
+        "id": "a",
+        "text": "It deletes its sources",
+        "isCorrect": false,
+        "explanation": "Never."
+      },
+      {
+        "id": "b",
+        "text": "It runs every second",
+        "isCorrect": false,
+        "explanation": "No schedule is implied."
+      },
+      {
+        "id": "c",
+        "text": "Its query is inlined into models that reference it",
+        "isCorrect": true,
+        "explanation": "No object is created."
+      },
+      {
+        "id": "d",
+        "text": "It is stored twice",
+        "isCorrect": false,
+        "explanation": "It is not stored."
+      }
+    ],
+    "explanation": "Inlined.",
+    "difficulty": 2,
+    "tags": [
+      "ephemeral"
+    ],
+    "estimatedSeconds": 60,
+    "sourceRefs": [
+      "src.dbt-models",
+      "src.dbt-materializations",
+      "src.dbt-structure"
+    ]
+  },
+  {
+    "id": "de.dbt.basics.q06",
+    "moduleId": "de.dbt.basics",
+    "type": "multi",
+    "stem": "Which belong to a sound layered project?",
+    "options": [
+      {
+        "id": "a",
+        "text": "Staging models tidy one source each",
+        "isCorrect": true,
+        "explanation": "Light cleanup."
+      },
+      {
+        "id": "b",
+        "text": "Dashboards read raw sources directly for every metric",
+        "isCorrect": false,
+        "explanation": "Logic is duplicated."
+      },
+      {
+        "id": "c",
+        "text": "Each mart repeats the same cleaning",
+        "isCorrect": false,
+        "explanation": "It should happen once."
+      },
+      {
+        "id": "d",
+        "text": "Marts present business-shaped data",
+        "isCorrect": true,
+        "explanation": "For consumers."
+      }
+    ],
+    "explanation": "One place per transformation.",
+    "difficulty": 3,
+    "tags": [
+      "layers"
+    ],
+    "estimatedSeconds": 90,
+    "sourceRefs": [
+      "src.dbt-models",
+      "src.dbt-materializations",
+      "src.dbt-structure"
+    ]
+  },
+  {
+    "id": "de.dbt.basics.q07",
+    "moduleId": "de.dbt.basics",
+    "type": "single",
+    "stem": "Adding threads stops improving build time. What is likely?",
+    "options": [
+      {
+        "id": "a",
+        "text": "Threads delete models",
+        "isCorrect": false,
+        "explanation": "They do not."
+      },
+      {
+        "id": "b",
+        "text": "Views cannot be built in parallel at all",
+        "isCorrect": false,
+        "explanation": "Independent ones can."
+      },
+      {
+        "id": "c",
+        "text": "The longest dependency chain now sets the duration",
+        "isCorrect": true,
+        "explanation": "Shorten or speed that chain."
+      },
+      {
+        "id": "d",
+        "text": "The project has no references",
+        "isCorrect": false,
+        "explanation": "Then threads would help fully."
+      }
+    ],
+    "explanation": "Critical path.",
+    "difficulty": 3,
+    "tags": [
+      "threads"
+    ],
+    "estimatedSeconds": 90,
+    "sourceRefs": [
+      "src.dbt-models",
+      "src.dbt-materializations",
+      "src.dbt-structure"
+    ]
+  },
+  {
+    "id": "de.dbt.basics.q08",
+    "moduleId": "de.dbt.basics",
+    "type": "single",
+    "stem": "A large model takes an hour to rebuild although only 1% of rows change daily. What is a reasonable step?",
+    "options": [
+      {
+        "id": "a",
+        "text": "Run it more often",
+        "isCorrect": false,
+        "explanation": "Cost rises."
+      },
+      {
+        "id": "b",
+        "text": "Turn it into an ephemeral model",
+        "isCorrect": false,
+        "explanation": "Its cost moves into every user."
+      },
+      {
+        "id": "c",
+        "text": "Remove its tests",
+        "isCorrect": false,
+        "explanation": "Quality falls without saving much."
+      },
+      {
+        "id": "d",
+        "text": "Make it incremental with a unique key and plan for late data and full rebuilds",
+        "isCorrect": true,
+        "explanation": "Process changes safely."
+      }
+    ],
+    "explanation": "Incremental with care.",
+    "difficulty": 4,
+    "tags": [
+      "choice"
+    ],
+    "estimatedSeconds": 90,
+    "sourceRefs": [
+      "src.dbt-models",
+      "src.dbt-materializations",
+      "src.dbt-structure"
+    ]
+  }
+]

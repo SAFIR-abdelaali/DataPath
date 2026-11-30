@@ -1,0 +1,338 @@
+[
+  {
+    "id": "de.dq.basics.q01",
+    "moduleId": "de.dq.basics",
+    "type": "single",
+    "stem": "Data quality is best described as",
+    "options": [
+      {
+        "id": "a",
+        "text": "the number of columns",
+        "isCorrect": false,
+        "explanation": "Unrelated."
+      },
+      {
+        "id": "b",
+        "text": "the size of the data set",
+        "isCorrect": false,
+        "explanation": "Size is not quality."
+      },
+      {
+        "id": "c",
+        "text": "fitness for the intended use",
+        "isCorrect": true,
+        "explanation": "It depends on the purpose."
+      },
+      {
+        "id": "d",
+        "text": "the speed of the database",
+        "isCorrect": false,
+        "explanation": "A performance matter."
+      }
+    ],
+    "explanation": "Fit for use.",
+    "difficulty": 1,
+    "tags": [
+      "fitness"
+    ],
+    "estimatedSeconds": 40,
+    "sourceRefs": [
+      "src.wiki-data-quality",
+      "src.dbt-source-freshness"
+    ]
+  },
+  {
+    "id": "de.dq.basics.q02",
+    "moduleId": "de.dq.basics",
+    "type": "single",
+    "stem": "An age of 250 mainly violates",
+    "options": [
+      {
+        "id": "a",
+        "text": "validity",
+        "isCorrect": true,
+        "explanation": "Outside the allowed range."
+      },
+      {
+        "id": "b",
+        "text": "completeness",
+        "isCorrect": false,
+        "explanation": "A value is present."
+      },
+      {
+        "id": "c",
+        "text": "timeliness",
+        "isCorrect": false,
+        "explanation": "Not about delay."
+      },
+      {
+        "id": "d",
+        "text": "uniqueness",
+        "isCorrect": false,
+        "explanation": "Not about repetition."
+      }
+    ],
+    "explanation": "Range rule.",
+    "difficulty": 2,
+    "tags": [
+      "validity"
+    ],
+    "estimatedSeconds": 60,
+    "sourceRefs": [
+      "src.wiki-data-quality",
+      "src.dbt-source-freshness"
+    ]
+  },
+  {
+    "id": "de.dq.basics.q03",
+    "moduleId": "de.dq.basics",
+    "type": "single",
+    "stem": "A phone number has a correct format but belongs to someone else. Which dimension fails?",
+    "options": [
+      {
+        "id": "a",
+        "text": "Validity",
+        "isCorrect": false,
+        "explanation": "The format is allowed."
+      },
+      {
+        "id": "b",
+        "text": "Accuracy",
+        "isCorrect": true,
+        "explanation": "It does not describe reality."
+      },
+      {
+        "id": "c",
+        "text": "Timeliness alone",
+        "isCorrect": false,
+        "explanation": "Not necessarily late."
+      },
+      {
+        "id": "d",
+        "text": "Completeness",
+        "isCorrect": false,
+        "explanation": "It is present."
+      }
+    ],
+    "explanation": "Valid but false.",
+    "difficulty": 2,
+    "tags": [
+      "accuracy"
+    ],
+    "estimatedSeconds": 60,
+    "sourceRefs": [
+      "src.wiki-data-quality",
+      "src.dbt-source-freshness"
+    ]
+  },
+  {
+    "id": "de.dq.basics.q04",
+    "moduleId": "de.dq.basics",
+    "type": "single",
+    "stem": "Expected 20,000 records, received 19,900. Completeness?",
+    "options": [
+      {
+        "id": "a",
+        "text": "100%",
+        "isCorrect": false,
+        "explanation": "Records are missing."
+      },
+      {
+        "id": "b",
+        "text": "95%",
+        "isCorrect": false,
+        "explanation": "Wrong ratio."
+      },
+      {
+        "id": "c",
+        "text": "0.5%",
+        "isCorrect": false,
+        "explanation": "That is the missing share."
+      },
+      {
+        "id": "d",
+        "text": "99.5%",
+        "isCorrect": true,
+        "explanation": "19,900 / 20,000."
+      }
+    ],
+    "explanation": "Present over expected.",
+    "difficulty": 3,
+    "tags": [
+      "calculation"
+    ],
+    "estimatedSeconds": 75,
+    "sourceRefs": [
+      "src.wiki-data-quality",
+      "src.dbt-source-freshness"
+    ]
+  },
+  {
+    "id": "de.dq.basics.q05",
+    "moduleId": "de.dq.basics",
+    "type": "single",
+    "stem": "5,100 rows contain 5,000 distinct keys. Duplicate rate?",
+    "options": [
+      {
+        "id": "a",
+        "text": "About 2%",
+        "isCorrect": true,
+        "explanation": "100 / 5,100."
+      },
+      {
+        "id": "b",
+        "text": "98%",
+        "isCorrect": false,
+        "explanation": "The distinct share."
+      },
+      {
+        "id": "c",
+        "text": "0%",
+        "isCorrect": false,
+        "explanation": "There are surplus rows."
+      },
+      {
+        "id": "d",
+        "text": "51%",
+        "isCorrect": false,
+        "explanation": "Wrong ratio."
+      }
+    ],
+    "explanation": "One minus distinct share.",
+    "difficulty": 3,
+    "tags": [
+      "duplicates"
+    ],
+    "estimatedSeconds": 75,
+    "sourceRefs": [
+      "src.wiki-data-quality",
+      "src.dbt-source-freshness"
+    ]
+  },
+  {
+    "id": "de.dq.basics.q06",
+    "moduleId": "de.dq.basics",
+    "type": "multi",
+    "stem": "Which check timeliness or completeness?",
+    "options": [
+      {
+        "id": "a",
+        "text": "Format of an email address",
+        "isCorrect": false,
+        "explanation": "It asks whether the text is well formed."
+      },
+      {
+        "id": "b",
+        "text": "Row count against the source",
+        "isCorrect": true,
+        "explanation": "Completeness."
+      },
+      {
+        "id": "c",
+        "text": "Status in an accepted list",
+        "isCorrect": false,
+        "explanation": "It asks whether a value is allowed."
+      },
+      {
+        "id": "d",
+        "text": "Age of the newest record",
+        "isCorrect": true,
+        "explanation": "Timeliness."
+      }
+    ],
+    "explanation": "Late or missing.",
+    "difficulty": 3,
+    "tags": [
+      "checks"
+    ],
+    "estimatedSeconds": 90,
+    "sourceRefs": [
+      "src.wiki-data-quality",
+      "src.dbt-source-freshness"
+    ]
+  },
+  {
+    "id": "de.dq.basics.q07",
+    "moduleId": "de.dq.basics",
+    "type": "single",
+    "stem": "Where is a typing error in a customer form best prevented?",
+    "options": [
+      {
+        "id": "a",
+        "text": "In the dashboard colour rules",
+        "isCorrect": false,
+        "explanation": "Cannot fix data."
+      },
+      {
+        "id": "b",
+        "text": "In each report that shows it",
+        "isCorrect": false,
+        "explanation": "Repeated and late."
+      },
+      {
+        "id": "c",
+        "text": "After the annual audit",
+        "isCorrect": false,
+        "explanation": "Far too late."
+      },
+      {
+        "id": "d",
+        "text": "At entry in the source application",
+        "isCorrect": true,
+        "explanation": "Cheapest and closest to the cause."
+      }
+    ],
+    "explanation": "Fix at the source.",
+    "difficulty": 3,
+    "tags": [
+      "where"
+    ],
+    "estimatedSeconds": 90,
+    "sourceRefs": [
+      "src.wiki-data-quality",
+      "src.dbt-source-freshness"
+    ]
+  },
+  {
+    "id": "de.dq.basics.q08",
+    "moduleId": "de.dq.basics",
+    "type": "single",
+    "stem": "All pipeline tests pass, but a consumer says revenue is wrong. What should the team do?",
+    "options": [
+      {
+        "id": "a",
+        "text": "Ask the consumer to adjust the figure",
+        "isCorrect": false,
+        "explanation": "Hides the fault."
+      },
+      {
+        "id": "b",
+        "text": "Remove the tests",
+        "isCorrect": false,
+        "explanation": "Reduces safety."
+      },
+      {
+        "id": "c",
+        "text": "Reply that passing tests prove correctness",
+        "isCorrect": false,
+        "explanation": "They do not."
+      },
+      {
+        "id": "d",
+        "text": "Reconcile with a trusted reference and add checks for the dimension that was missed",
+        "isCorrect": true,
+        "explanation": "Tests cover only what they assert."
+      }
+    ],
+    "explanation": "Investigate, then extend coverage.",
+    "difficulty": 4,
+    "tags": [
+      "judgment"
+    ],
+    "estimatedSeconds": 90,
+    "sourceRefs": [
+      "src.wiki-data-quality",
+      "src.dbt-source-freshness"
+    ]
+  }
+]
