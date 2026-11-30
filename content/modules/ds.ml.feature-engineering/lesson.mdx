@@ -1,0 +1,195 @@
+---
+moduleId: ds.ml.feature-engineering
+title: Feature Engineering
+readingMinutes: 22
+updatedAt: "2026-11-30"
+---
+
+## The model only sees what you show it
+
+A churn model is given each customer's signup date and last login date. It performs poorly. Someone adds
+one column, "days since last login", and performance jumps. No new data was collected. The information
+was there all along, in a form the model could not easily use.
+
+**Feature engineering** is the work of turning raw records into inputs that express what matters. On
+tabular problems it often moves results more than the choice of algorithm. It is also where most
+**leakage** is born.
+
+## Start from the prediction moment
+
+Before creating any column, fix three things: the **unit** (one prediction per customer per week), the
+**prediction time**, and the **label window** after it. Every feature must be computable from
+information available at the prediction time. This is **point-in-time correctness**.
+
+The classic violations are quiet:
+
+- A "total lifetime spend" computed today and joined to examples from last year.
+- A status field that is updated when the outcome happens ("account closed reason").
+- A table that records when an event **occurred** but not when it **arrived**; late data looks available
+  when it was not.
+
+## Numeric features
+
+### Scaling
+
+**Standardization** gives mean 0 and standard deviation 1. **Min-max** scaling maps to a fixed range and
+is sensitive to extreme values. **Robust** scaling uses the median and interquartile range. Learn the
+statistics from training data and apply them unchanged afterwards.
+
+Which models need it? Those that compare features with one another: distance methods (kNN, k-means,
+kernel SVMs), penalized linear models, neural networks and PCA. Tree-based models split on one feature at
+a time and care only about the order of values, so rescaling leaves them unchanged.
+
+### Reshaping
+
+- A **log** (or log of one plus) tames long right tails and turns multiplicative effects into additive
+  ones.
+- **Binning** lets a linear model follow a nonlinear shape, at the cost of information within bins and
+  jumps at the edges. Splines are a smoother alternative.
+- **Ratios and differences** (spend per visit, change from last month) express relationships that models
+  find hard to construct, trees especially.
+- **Interactions** multiply or combine features whose effect depends on each other. Linear models need
+  them spelled out; trees discover some through successive splits.
+- **Outliers** can be clipped at a training-set percentile, flagged, or investigated.
+
+### Missing values
+
+Ask why a value is missing. If missingness itself carries information, add an **indicator** column.
+Impute with a median, a group statistic or a model, fitted on training data. Some tree libraries handle
+missing values natively. Avoid magic numbers such as −999 in models that read numbers as magnitudes.
+
+## Categorical features
+
+<Animation id="encoding-gallery" />
+
+**One-hot** encoding is clear and safe for a handful of levels. With thousands, it creates a wide sparse
+matrix; group rare levels into "other", with the grouping learned on training data. Trees split one-hot
+columns inefficiently when levels are many.
+
+**Ordinal** encoding is right when categories are ordered (small, medium, large). For unordered ones, a
+linear or distance model will read meaning into arbitrary numbers. Trees can cope, though they must make
+several splits to isolate a group of codes.
+
+**Frequency** encoding replaces a category with how often it occurs, useful when popularity matters.
+
+**Hashing** maps values to a fixed number of buckets. No dictionary is stored and new values work
+automatically; collisions merge unrelated categories and make the features hard to interpret.
+
+**Embeddings** learn a short vector per category as part of a neural network, so that categories that
+behave alike end up close. They need data, and can be reused as features elsewhere.
+
+### High cardinality and target encoding
+
+For a column like postcode or merchant, **target encoding** replaces each category by the average outcome
+observed for it. It is compact and powerful, and dangerous.
+
+Two safeguards:
+
+1. **Smoothing.** Blend the category mean with the overall mean, trusting the category more as it has
+   more rows: $\lambda = n/(n+m)$.
+2. **Cross-fitting.** Encode each training row using statistics computed on **other** folds, so its own
+   label never contributes. For time-ordered data, use only earlier rows. Test rows use statistics from
+   all training data.
+
+Without them, a category with a single row is encoded as exactly that row's label. The model learns to
+trust the column completely, validation inside the same data agrees, and production performance
+collapses. Some libraries do this safely for you: CatBoost computes ordered statistics, and
+scikit-learn's TargetEncoder cross-fits when you call its fit-and-transform step on training data.
+
+## Time features
+
+- **Calendar parts**: hour, day of week, month, holiday flags.
+- **Cyclical encoding**: sine and cosine, so that 23:00 sits next to 00:00. Trees can manage with the raw
+  number; linear and distance models benefit.
+- **Elapsed time**: days since signup, since last purchase.
+- **Windowed aggregates**: counts and sums over the last 7, 30 and 90 days, and ratios between windows
+  to capture trend.
+- **Lags** for forecasting: the value one step and one season ago.
+
+Every window must **end** at the prediction time.
+
+## Text, briefly
+
+A **bag of words** counts terms; **TF-IDF** down-weights terms that appear in most documents; n-grams
+keep some word order. These pair well with linear models and naive Bayes. Pretrained **embeddings** turn
+text into dense vectors that capture meaning, and usually win when context matters. Vocabularies and
+document frequencies are learned from training text only.
+
+## Features for churn: an example
+
+For "will this subscriber cancel in the next 30 days?", brainstorm by theme, all computed up to the
+prediction date:
+
+| Theme | Examples |
+|---|---|
+| Recency | Days since last login, since last key action |
+| Frequency | Sessions in the last 7 and 30 days |
+| Trend | Ratio of last-7-day to last-30-day activity |
+| Value | Plan, spend in the window, discounts expiring soon |
+| Friction | Failed payments, support contacts, errors seen |
+| Tenure and context | Account age, acquisition channel, device |
+
+Then audit each: available at prediction time? A consequence of the decision to leave (a cancellation
+page visit)? Stable enough to compute in production?
+
+## Aggregates across related tables
+
+Much of the signal in real systems lives in **event tables**: orders, clicks, payments, messages. A model
+needs one row per prediction unit, so events must be summarized. Useful summaries follow a pattern of
+**what**, **over which window** and **how combined**.
+
+| What | Window | Combination |
+|---|---|---|
+| Orders | 7, 30, 365 days | Count, total, average value |
+| Payments | 90 days | Number failed, share failed |
+| Sessions | 14 days | Distinct active days, longest gap |
+| Support messages | 30 days | Count, time since the last one |
+
+Multiplying these choices quickly produces hundreds of columns, so start from hypotheses about behavior
+and add systematically only where they help. Normalize by exposure: five orders in a first week mean
+something different from five in a year. Handle the empty case explicitly. A customer with no orders has
+a count of zero but an **undefined** average value, and filling that with zero tells the model they
+placed worthless orders. Use a missing value plus the count.
+
+Statistics computed from **other customers**, such as the recent return rate of the products a person
+bought, are powerful and need the same time discipline: only outcomes already known at the prediction
+moment may be counted.
+
+## Interactions and domain knowledge
+
+The best features often encode something a domain expert would say. "A drop in usage matters more for
+heavy users" suggests a ratio and its product with the usage level. "Invoices are paid at month end"
+suggests days until month end. A model could discover some of these given enough data, but each one you
+state directly saves it the examples it would need to learn it. Write down the reasoning next to the
+feature definition; it is how others will judge whether it still makes sense a year later.
+
+Also note what the feature costs to compute. A beautiful aggregate that needs a nightly join over years
+of history may be too slow or too fragile for the service that has to produce it.
+
+## Select, check, ship
+
+- More features raise variance and cost. Remove ones that add nothing on held-out data, using methods
+  applied **inside** the folds.
+- Importance scores suggest where to look; correlated features share and hide importance.
+- Compute features with the **same code** in training and serving, to avoid training-serving skew, and
+  monitor their distributions after launch.
+- Put every learned step in a pipeline with the model.
+
+<ModelCompare ids={["logistic-regression", "knn", "svm", "random-forest", "gradient-boosting"]} />
+
+## The interview angle
+
+*"How do you handle a categorical feature with 100,000 values?"* Offer options with their risks:
+frequency and cross-fitted smoothed target encoding, hashing, learned embeddings, native handling in a
+boosting library, and a hierarchy (postcode to region). Say how you would treat unseen values.
+
+*"What features would you build for churn?"* Start with the prediction time and label, then themes, then
+the leakage audit.
+
+## Summary
+
+- Features must reflect only what is known at prediction time.
+- Scale for distance, penalty and gradient methods; trees do not need it.
+- Choose encodings by cardinality, model and leakage risk; smooth and cross-fit target encodings.
+- Encode time with elapsed values, windows, lags and cycles.
+- Learn every transformation on training data, inside a pipeline, and match it in production.

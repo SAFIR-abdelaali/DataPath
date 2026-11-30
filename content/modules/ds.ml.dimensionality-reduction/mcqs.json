@@ -1,0 +1,350 @@
+[
+  {
+    "id": "ds.ml.dimensionality-reduction.q01",
+    "moduleId": "ds.ml.dimensionality-reduction",
+    "type": "single",
+    "stem": "What does the **first principal component** maximize?",
+    "options": [
+      {
+        "id": "a",
+        "text": "The separation between known classes",
+        "isCorrect": false,
+        "explanation": "That is the aim of linear discriminant analysis."
+      },
+      {
+        "id": "b",
+        "text": "The variance of the data projected onto it",
+        "isCorrect": true,
+        "explanation": "It is the unit direction with the largest spread."
+      },
+      {
+        "id": "c",
+        "text": "The correlation with the target variable",
+        "isCorrect": false,
+        "explanation": "PCA does not look at any target."
+      },
+      {
+        "id": "d",
+        "text": "The number of points close to the origin",
+        "isCorrect": false,
+        "explanation": "PCA is defined through variance, not counts."
+      }
+    ],
+    "explanation": "The first component is the direction of maximum variance.",
+    "difficulty": 1,
+    "tags": [
+      "pca",
+      "definitions"
+    ],
+    "estimatedSeconds": 30,
+    "sourceRefs": [
+      "src.islp",
+      "src.sklearn-docs"
+    ]
+  },
+  {
+    "id": "ds.ml.dimensionality-reduction.q02",
+    "moduleId": "ds.ml.dimensionality-reduction",
+    "type": "single",
+    "stem": "A dataset mixes salary in euros with a satisfaction score from 1 to 5. PCA is run **without** scaling. What happens?",
+    "options": [
+      {
+        "id": "a",
+        "text": "The two features get equal weight automatically",
+        "isCorrect": false,
+        "explanation": "PCA centers data but does not equalize variances."
+      },
+      {
+        "id": "b",
+        "text": "PCA fails because the units differ",
+        "isCorrect": false,
+        "explanation": "It runs without complaint and gives a unit-driven answer."
+      },
+      {
+        "id": "c",
+        "text": "The satisfaction score dominates because it has fewer distinct values",
+        "isCorrect": false,
+        "explanation": "The count of distinct values does not drive the components."
+      },
+      {
+        "id": "d",
+        "text": "The first component is essentially the salary axis, because its numeric variance is vastly larger",
+        "isCorrect": true,
+        "explanation": "Variance depends on units, so the large-unit feature dominates."
+      }
+    ],
+    "explanation": "Standardize features with different units before PCA.",
+    "difficulty": 2,
+    "tags": [
+      "pca",
+      "scaling"
+    ],
+    "estimatedSeconds": 45,
+    "sourceRefs": [
+      "src.islp",
+      "src.sklearn-docs"
+    ]
+  },
+  {
+    "id": "ds.ml.dimensionality-reduction.q03",
+    "moduleId": "ds.ml.dimensionality-reduction",
+    "type": "single",
+    "stem": "Four components have variances 6, 3, 0.7 and 0.3. What share of total variance do the first **two** keep?",
+    "options": [
+      {
+        "id": "a",
+        "text": "60%",
+        "isCorrect": false,
+        "explanation": "That is the first component alone."
+      },
+      {
+        "id": "b",
+        "text": "75%",
+        "isCorrect": false,
+        "explanation": "This does not correspond to the given variances."
+      },
+      {
+        "id": "c",
+        "text": "50%",
+        "isCorrect": false,
+        "explanation": "Keeping half of the components does not keep half of the variance."
+      },
+      {
+        "id": "d",
+        "text": "90%",
+        "isCorrect": true,
+        "explanation": "Nine of a total of ten."
+      }
+    ],
+    "explanation": "(6 + 3) / (6 + 3 + 0.7 + 0.3) = 0.9.",
+    "difficulty": 2,
+    "tags": [
+      "explained-variance",
+      "calculation"
+    ],
+    "estimatedSeconds": 60,
+    "sourceRefs": [
+      "src.islp",
+      "src.sklearn-docs"
+    ]
+  },
+  {
+    "id": "ds.ml.dimensionality-reduction.q04",
+    "moduleId": "ds.ml.dimensionality-reduction",
+    "type": "multi",
+    "stem": "Which conclusions are **not** safe to draw from a single t-SNE plot? Select all that apply.",
+    "options": [
+      {
+        "id": "a",
+        "text": "The plot is a starting point to be checked against the original features",
+        "isCorrect": false,
+        "explanation": "This is the appropriate use of the plot."
+      },
+      {
+        "id": "b",
+        "text": "Some points drawn next to each other may be worth inspecting as neighbors",
+        "isCorrect": false,
+        "explanation": "Local neighborhoods are what the method tries to preserve, so checking them is reasonable."
+      },
+      {
+        "id": "c",
+        "text": "Cluster A is more spread out than cluster B in the original data",
+        "isCorrect": true,
+        "explanation": "The method adapts to local density and evens out apparent sizes."
+      },
+      {
+        "id": "d",
+        "text": "Cluster A is twice as far from C as from B in the original data",
+        "isCorrect": true,
+        "explanation": "Gaps between separated clusters may carry no meaning."
+      },
+      {
+        "id": "e",
+        "text": "Three visible clumps prove that the data contain three groups",
+        "isCorrect": true,
+        "explanation": "Noise can appear clumped, depending on perplexity."
+      }
+    ],
+    "explanation": "Treat t-SNE as exploratory evidence about neighborhoods only.",
+    "difficulty": 3,
+    "tags": [
+      "tsne",
+      "interpretation"
+    ],
+    "estimatedSeconds": 90,
+    "sourceRefs": [
+      "src.tsne-distill"
+    ]
+  },
+  {
+    "id": "ds.ml.dimensionality-reduction.q05",
+    "moduleId": "ds.ml.dimensionality-reduction",
+    "type": "single",
+    "stem": "PCA keeps components explaining 95% of the variance, and a classifier on them performs far **worse** than on the raw features. What is the most likely reason?",
+    "options": [
+      {
+        "id": "a",
+        "text": "Information about the target lies in discarded low-variance directions",
+        "isCorrect": true,
+        "explanation": "PCA ranks directions by variance, not by usefulness for the target."
+      },
+      {
+        "id": "b",
+        "text": "PCA always reduces accuracy by the share of variance dropped",
+        "isCorrect": false,
+        "explanation": "There is no such fixed relationship."
+      },
+      {
+        "id": "c",
+        "text": "The components are correlated with each other",
+        "isCorrect": false,
+        "explanation": "Principal components are uncorrelated by construction."
+      },
+      {
+        "id": "d",
+        "text": "Ninety-five percent is too much variance to keep",
+        "isCorrect": false,
+        "explanation": "Keeping more variance would retain more information, not less."
+      }
+    ],
+    "explanation": "Variance is not relevance; choose the count by validating the downstream task.",
+    "difficulty": 3,
+    "tags": [
+      "pca",
+      "supervised"
+    ],
+    "estimatedSeconds": 90,
+    "sourceRefs": [
+      "src.islp",
+      "src.sklearn-docs"
+    ]
+  },
+  {
+    "id": "ds.ml.dimensionality-reduction.q06",
+    "moduleId": "ds.ml.dimensionality-reduction",
+    "type": "single",
+    "stem": "In UMAP, what is the main effect of increasing **n_neighbors**?",
+    "options": [
+      {
+        "id": "a",
+        "text": "The method becomes linear",
+        "isCorrect": false,
+        "explanation": "It stays a nonlinear neighborhood method."
+      },
+      {
+        "id": "b",
+        "text": "Points are allowed to pack more tightly",
+        "isCorrect": false,
+        "explanation": "Packing is controlled mainly by min_dist."
+      },
+      {
+        "id": "c",
+        "text": "The layout reflects broader structure at the expense of fine local detail",
+        "isCorrect": true,
+        "explanation": "Each point's graph neighborhood becomes larger."
+      },
+      {
+        "id": "d",
+        "text": "The number of output dimensions increases",
+        "isCorrect": false,
+        "explanation": "That is set by the number of components."
+      }
+    ],
+    "explanation": "n_neighbors trades local detail against global structure.",
+    "difficulty": 3,
+    "tags": [
+      "umap",
+      "parameters"
+    ],
+    "estimatedSeconds": 75,
+    "sourceRefs": [
+      "src.umap-docs"
+    ]
+  },
+  {
+    "id": "ds.ml.dimensionality-reduction.q07",
+    "moduleId": "ds.ml.dimensionality-reduction",
+    "type": "single",
+    "stem": "A production service must map **new** records into the same two-dimensional space every minute. Which is the most suitable choice?",
+    "options": [
+      {
+        "id": "a",
+        "text": "A fitted PCA projection, or a method with an explicit transform such as UMAP, with its stability monitored",
+        "isCorrect": true,
+        "explanation": "Both can place new points without recomputing the whole layout."
+      },
+      {
+        "id": "b",
+        "text": "Standard t-SNE's transform method",
+        "isCorrect": false,
+        "explanation": "Standard implementations provide no transform for unseen points."
+      },
+      {
+        "id": "c",
+        "text": "Rounding the first two raw features",
+        "isCorrect": false,
+        "explanation": "This ignores nearly all the information in the record."
+      },
+      {
+        "id": "d",
+        "text": "Re-running standard t-SNE on each new record alone",
+        "isCorrect": false,
+        "explanation": "A single point has no neighbors to preserve, and the map would not be shared."
+      }
+    ],
+    "explanation": "Production use needs a reusable mapping.",
+    "difficulty": 4,
+    "tags": [
+      "tsne",
+      "new-points"
+    ],
+    "estimatedSeconds": 90,
+    "sourceRefs": [
+      "src.sklearn-docs",
+      "src.umap-docs"
+    ]
+  },
+  {
+    "id": "ds.ml.dimensionality-reduction.q08",
+    "moduleId": "ds.ml.dimensionality-reduction",
+    "type": "single",
+    "stem": "A scientist runs UMAP on gene data, then k-means on the 2-D map, finds seven crisp groups and wants to announce seven new cell types. What is the best advice?",
+    "options": [
+      {
+        "id": "a",
+        "text": "Increase k until every cell has its own type",
+        "isCorrect": false,
+        "explanation": "This destroys the meaning of a type."
+      },
+      {
+        "id": "b",
+        "text": "Replace UMAP with PCA and announce whatever groups it shows",
+        "isCorrect": false,
+        "explanation": "Changing the picture does not validate a claim."
+      },
+      {
+        "id": "c",
+        "text": "Publish, since two different algorithms were used and agree",
+        "isCorrect": false,
+        "explanation": "They were chained, so the second cannot independently confirm the first."
+      },
+      {
+        "id": "d",
+        "text": "Check that the groups are stable across settings and seeds and are distinguishable in the original features or on independent evidence before claiming anything",
+        "isCorrect": true,
+        "explanation": "The two-dimensional layout can exaggerate separation, and clustering it inherits that."
+      }
+    ],
+    "explanation": "Structure seen in an embedding is a hypothesis to be tested in the original space.",
+    "difficulty": 5,
+    "tags": [
+      "judgment",
+      "validation"
+    ],
+    "estimatedSeconds": 150,
+    "sourceRefs": [
+      "src.tsne-distill",
+      "src.umap-docs"
+    ]
+  }
+]

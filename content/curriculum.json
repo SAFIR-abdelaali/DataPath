@@ -2274,7 +2274,7 @@
       ],
       "models": [],
       "batch": 2,
-      "status": "planned"
+      "status": "drafted"
     },
     {
       "id": "ds.ml.clustering",
@@ -2310,7 +2310,7 @@
         "gaussian-mixture"
       ],
       "batch": 2,
-      "status": "planned"
+      "status": "drafted"
     },
     {
       "id": "ds.ml.dimensionality-reduction",
@@ -2344,7 +2344,7 @@
         "umap"
       ],
       "batch": 2,
-      "status": "planned"
+      "status": "drafted"
     },
     {
       "id": "ds.ml.choosing-a-model",
@@ -6132,37 +6132,37 @@
       "id": "encoding-gallery",
       "moduleId": "ds.ml.feature-engineering",
       "engine": "table",
-      "status": "planned"
+      "status": "built"
     },
     {
       "id": "kmeans-iterations",
       "moduleId": "ds.ml.clustering",
       "engine": "plot2d",
-      "status": "planned"
+      "status": "built"
     },
     {
       "id": "dbscan-density",
       "moduleId": "ds.ml.clustering",
       "engine": "plot2d",
-      "status": "planned"
+      "status": "built"
     },
     {
       "id": "dendrogram-cut",
       "moduleId": "ds.ml.clustering",
       "engine": "graph",
-      "status": "planned"
+      "status": "built"
     },
     {
       "id": "pca-projection",
       "moduleId": "ds.ml.dimensionality-reduction",
       "engine": "linalg",
-      "status": "planned"
+      "status": "built"
     },
     {
       "id": "tsne-vs-pca",
       "moduleId": "ds.ml.dimensionality-reduction",
       "engine": "plot2d",
-      "status": "planned"
+      "status": "built"
     },
     {
       "id": "model-decision-tree",

@@ -1,0 +1,352 @@
+[
+  {
+    "id": "ds.ml.feature-engineering.q01",
+    "moduleId": "ds.ml.feature-engineering",
+    "type": "single",
+    "stem": "What does **one-hot encoding** produce for a categorical column?",
+    "options": [
+      {
+        "id": "a",
+        "text": "A fixed number of buckets filled by a hash function",
+        "isCorrect": false,
+        "explanation": "That is feature hashing."
+      },
+      {
+        "id": "b",
+        "text": "A single column of integers numbering the categories",
+        "isCorrect": false,
+        "explanation": "That is ordinal encoding."
+      },
+      {
+        "id": "c",
+        "text": "An indicator column for each category level",
+        "isCorrect": true,
+        "explanation": "Each row has a one in the column of its level and zeros elsewhere (one level may be dropped)."
+      },
+      {
+        "id": "d",
+        "text": "The average target value of each category",
+        "isCorrect": false,
+        "explanation": "That is target encoding."
+      }
+    ],
+    "explanation": "One-hot represents categories as separate binary columns.",
+    "difficulty": 1,
+    "tags": [
+      "encoding",
+      "one-hot"
+    ],
+    "estimatedSeconds": 30,
+    "sourceRefs": [
+      "src.sklearn-docs",
+      "src.esl"
+    ]
+  },
+  {
+    "id": "ds.ml.feature-engineering.q02",
+    "moduleId": "ds.ml.feature-engineering",
+    "type": "single",
+    "stem": "Which model is essentially **unaffected** by standardizing its numeric features?",
+    "options": [
+      {
+        "id": "a",
+        "text": "A random forest",
+        "isCorrect": true,
+        "explanation": "Its splits depend only on the order of values, which scaling preserves."
+      },
+      {
+        "id": "b",
+        "text": "Ridge regression",
+        "isCorrect": false,
+        "explanation": "The penalty acts on coefficient sizes, which depend on units."
+      },
+      {
+        "id": "c",
+        "text": "k-means clustering",
+        "isCorrect": false,
+        "explanation": "Cluster assignments follow distances, which depend on scale."
+      },
+      {
+        "id": "d",
+        "text": "k-nearest neighbors",
+        "isCorrect": false,
+        "explanation": "Distances change with the units of each feature."
+      }
+    ],
+    "explanation": "Tree splits are invariant to monotone rescaling of a single feature.",
+    "difficulty": 2,
+    "tags": [
+      "scaling",
+      "trees"
+    ],
+    "estimatedSeconds": 45,
+    "sourceRefs": [
+      "src.sklearn-docs",
+      "src.esl"
+    ]
+  },
+  {
+    "id": "ds.ml.feature-engineering.q03",
+    "moduleId": "ds.ml.feature-engineering",
+    "type": "single",
+    "stem": "The overall target mean is 0.20. A category has 10 rows with mean 0.80. Using λ = n/(n + m) with m = 10, what is its smoothed encoding?",
+    "options": [
+      {
+        "id": "a",
+        "text": "0.50",
+        "isCorrect": true,
+        "explanation": "λ is one half, so the result is halfway between 0.80 and 0.20."
+      },
+      {
+        "id": "b",
+        "text": "0.20",
+        "isCorrect": false,
+        "explanation": "That ignores the category's own data."
+      },
+      {
+        "id": "c",
+        "text": "0.65",
+        "isCorrect": false,
+        "explanation": "This corresponds to λ of three quarters, which these counts do not give."
+      },
+      {
+        "id": "d",
+        "text": "0.80",
+        "isCorrect": false,
+        "explanation": "That ignores smoothing and trusts ten rows completely."
+      }
+    ],
+    "explanation": "S = 0.5 × 0.80 + 0.5 × 0.20 = 0.50.",
+    "difficulty": 2,
+    "tags": [
+      "calculation",
+      "target-encoding"
+    ],
+    "estimatedSeconds": 60,
+    "sourceRefs": [
+      "src.sklearn-docs",
+      "src.esl"
+    ]
+  },
+  {
+    "id": "ds.ml.feature-engineering.q04",
+    "moduleId": "ds.ml.feature-engineering",
+    "type": "single",
+    "stem": "A `user_id` column is target-encoded with each user's mean label over **all training rows**, most users having one row. Cross-validation on the encoded table looks near perfect. Why?",
+    "options": [
+      {
+        "id": "a",
+        "text": "High-cardinality columns are the most informative features by nature",
+        "isCorrect": false,
+        "explanation": "The apparent power comes from the labels placed in the feature."
+      },
+      {
+        "id": "b",
+        "text": "For single-row users the feature equals the row's own label, so the answer is leaked into the input",
+        "isCorrect": true,
+        "explanation": "The encoding must exclude each row's target, for example through cross-fitting."
+      },
+      {
+        "id": "c",
+        "text": "Target encoding always produces perfect models",
+        "isCorrect": false,
+        "explanation": "Done correctly it gives realistic and often modest gains."
+      },
+      {
+        "id": "d",
+        "text": "Cross-validation cannot be used with categorical data",
+        "isCorrect": false,
+        "explanation": "It can, provided the encoding is computed inside the folds."
+      }
+    ],
+    "explanation": "An encoding that includes a row's own target is leakage.",
+    "difficulty": 3,
+    "tags": [
+      "target-encoding",
+      "leakage"
+    ],
+    "estimatedSeconds": 90,
+    "sourceRefs": [
+      "src.sklearn-docs",
+      "src.esl"
+    ]
+  },
+  {
+    "id": "ds.ml.feature-engineering.q05",
+    "moduleId": "ds.ml.feature-engineering",
+    "type": "multi",
+    "stem": "You predict, each Monday, whether a customer will cancel in the following 30 days. Which features are **safe**? Select all that apply.",
+    "options": [
+      {
+        "id": "a",
+        "text": "The cancellation reason code",
+        "isCorrect": false,
+        "explanation": "It exists only once the outcome has happened."
+      },
+      {
+        "id": "b",
+        "text": "Days since signup as of the scoring date",
+        "isCorrect": true,
+        "explanation": "It is fully determined at prediction time."
+      },
+      {
+        "id": "c",
+        "text": "Number of logins in the 14 days up to Sunday night",
+        "isCorrect": true,
+        "explanation": "The window ends before the prediction time."
+      },
+      {
+        "id": "d",
+        "text": "Number of support contacts in the following week",
+        "isCorrect": false,
+        "explanation": "It uses events after the prediction time."
+      },
+      {
+        "id": "e",
+        "text": "The plan the customer was on at the time of scoring, taken from a history table",
+        "isCorrect": true,
+        "explanation": "It reflects the value known at that moment."
+      }
+    ],
+    "explanation": "Only information available at the prediction moment may be used.",
+    "difficulty": 3,
+    "tags": [
+      "point-in-time",
+      "leakage"
+    ],
+    "estimatedSeconds": 90,
+    "sourceRefs": [
+      "src.google-rules-of-ml",
+      "src.sklearn-docs"
+    ]
+  },
+  {
+    "id": "ds.ml.feature-engineering.q06",
+    "moduleId": "ds.ml.feature-engineering",
+    "type": "single",
+    "stem": "Why encode the hour of day with both a sine and a cosine?",
+    "options": [
+      {
+        "id": "a",
+        "text": "To remove the daily pattern from the data",
+        "isCorrect": false,
+        "explanation": "The encoding preserves the pattern in a form models can use."
+      },
+      {
+        "id": "b",
+        "text": "Together they place neighboring hours, including 23:00 and 00:00, close on a circle and give each hour a unique position",
+        "isCorrect": true,
+        "explanation": "One of the two alone would assign the same value to different hours."
+      },
+      {
+        "id": "c",
+        "text": "Because tree models cannot use integer inputs",
+        "isCorrect": false,
+        "explanation": "Trees handle integers well."
+      },
+      {
+        "id": "d",
+        "text": "Because the hour is a categorical variable without order",
+        "isCorrect": false,
+        "explanation": "Hours have a circular order, which the encoding expresses."
+      }
+    ],
+    "explanation": "A cycle needs two coordinates.",
+    "difficulty": 3,
+    "tags": [
+      "cyclical",
+      "time-features"
+    ],
+    "estimatedSeconds": 75,
+    "sourceRefs": [
+      "src.sklearn-docs",
+      "src.esl"
+    ]
+  },
+  {
+    "id": "ds.ml.feature-engineering.q07",
+    "moduleId": "ds.ml.feature-engineering",
+    "type": "single",
+    "stem": "A linear regression receives `color` encoded as red = 1, green = 2, blue = 3. What is the main problem?",
+    "options": [
+      {
+        "id": "a",
+        "text": "The model is forced to treat the colors as ordered and equally spaced, with one slope for all",
+        "isCorrect": true,
+        "explanation": "Green's predicted effect must lie halfway between red's and blue's."
+      },
+      {
+        "id": "b",
+        "text": "Linear regression cannot accept integers",
+        "isCorrect": false,
+        "explanation": "It accepts them and misreads them."
+      },
+      {
+        "id": "c",
+        "text": "The intercept becomes impossible to estimate",
+        "isCorrect": false,
+        "explanation": "The intercept can still be estimated."
+      },
+      {
+        "id": "d",
+        "text": "The encoding creates more columns than one-hot",
+        "isCorrect": false,
+        "explanation": "It creates fewer; the issue is the structure it imposes."
+      }
+    ],
+    "explanation": "Arbitrary integer codes impose false order and spacing.",
+    "difficulty": 4,
+    "tags": [
+      "ordinal",
+      "linear-models"
+    ],
+    "estimatedSeconds": 90,
+    "sourceRefs": [
+      "src.sklearn-docs",
+      "src.esl"
+    ]
+  },
+  {
+    "id": "ds.ml.feature-engineering.q08",
+    "moduleId": "ds.ml.feature-engineering",
+    "type": "single",
+    "stem": "A fraud model must use `merchant_id` with 400,000 values, new merchants appearing daily, and a 10 ms latency budget. Which design is most robust?",
+    "options": [
+      {
+        "id": "a",
+        "text": "One-hot encoding of every merchant",
+        "isCorrect": false,
+        "explanation": "The matrix is enormous and new merchants have no column."
+      },
+      {
+        "id": "b",
+        "text": "Ordinal codes assigned alphabetically, fed to a logistic regression",
+        "isCorrect": false,
+        "explanation": "The numbers carry no meaning for a linear model."
+      },
+      {
+        "id": "c",
+        "text": "Target means computed over the full history including the transaction being scored",
+        "isCorrect": false,
+        "explanation": "This leaks the label in training and cannot be reproduced at serving time."
+      },
+      {
+        "id": "d",
+        "text": "Time-ordered, smoothed statistics per merchant and merchant category, precomputed for lookup, with a defined fallback for unseen merchants",
+        "isCorrect": true,
+        "explanation": "It is compact and fast, uses only past data and degrades gracefully for new merchants."
+      }
+    ],
+    "explanation": "Choose an encoding that is leak-free, serveable and defined for the unseen.",
+    "difficulty": 5,
+    "tags": [
+      "judgment",
+      "high-cardinality"
+    ],
+    "estimatedSeconds": 150,
+    "sourceRefs": [
+      "src.google-rules-of-ml",
+      "src.catboost-docs"
+    ]
+  }
+]

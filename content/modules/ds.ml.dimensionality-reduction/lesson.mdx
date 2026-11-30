@@ -1,0 +1,208 @@
+---
+moduleId: ds.ml.dimensionality-reduction
+title: "Dimensionality Reduction: PCA, t-SNE and UMAP"
+readingMinutes: 24
+updatedAt: "2026-11-30"
+---
+
+## Five hundred columns, one screen
+
+You have 500 measurements per machine. You cannot look at them, many say nearly the same thing, and a
+model trained on all of them overfits. Can a handful of numbers carry what matters?
+
+That depends on what "matters". Keep overall spread, and you get **PCA**. Keep who is near whom, and you
+get **t-SNE** or **UMAP**. Each preserves something and destroys something else. Knowing which is the
+whole subject.
+
+## Why reduce dimensions
+
+- **Visualization** of structure in two or three dimensions.
+- **Compression** for storage and speed.
+- **Decorrelation and denoising** before another model.
+- **Fighting the curse of dimensionality** in distance-based methods.
+
+Reduction is different from **feature selection**, which keeps a subset of original columns and so stays
+directly interpretable.
+
+## Principal component analysis
+
+Center the data. Find the unit direction along which the projected data vary most. That is the first
+**principal component**. Then find the direction of greatest remaining variance **orthogonal** to it, and
+so on.
+
+<Animation id="pca-projection" />
+
+### Two descriptions of the same thing
+
+PCA can be derived as:
+
+1. **Maximum variance**: the directions in which the data spread most.
+2. **Best reconstruction**: the $k$-dimensional flat surface for which the sum of squared distances from
+   the points to their projections is smallest.
+
+They coincide because, for each point, squared distance from the center splits into the part along the
+surface (variance kept) and the part away from it (error), by the Pythagorean theorem.
+
+### Computing it
+
+The components are the eigenvectors of the covariance matrix, and each eigenvalue is the variance along
+its direction. In practice one uses the **singular value decomposition** of the centered data,
+$X = UDV^\top$: the columns of $V$ are the directions, $XV$ gives the **scores**, and
+$d_j^2/(n-1)$ is the variance of component $j$. Randomized and incremental versions handle large data.
+For very sparse matrices, such as word counts, centering destroys sparsity, so a truncated SVD without
+centering is used instead.
+
+### Scaling
+
+PCA is entirely about variance, and variance depends on units. Measure one length in millimetres instead
+of metres and it dominates the first component. **Standardize** when features have different units. Keep
+original scales when they share units and their differing variances are real information. Outliers also
+pull components strongly toward themselves.
+
+### Reading components
+
+**Loadings** show which original features make up a component. Large loadings of the same sign often
+suggest an overall "size" factor; contrasts of signs suggest a trade-off. Two cautions: the sign of a
+component is arbitrary, and components are mixtures chosen for variance, so they need not correspond to
+any real cause. Closely spaced eigenvalues make the individual directions unstable.
+
+### How many components?
+
+The **explained variance ratio** $\lambda_k / \sum_j \lambda_j$ and its running total guide the choice.
+Common rules (a variance threshold, the bend in the scree plot, eigenvalues above 1 on standardized
+data) often disagree, as the worked example shows. Decide by purpose: for a downstream model, treat the
+count as a hyperparameter and validate it; for compression, set an acceptable error; for a plot, use two
+and **say how much variance they keep**.
+
+### Limits
+
+PCA is linear: a spiral or a curved surface needs more components than its true dimension. It ignores
+the target, so a low-variance direction that predicts the outcome can be discarded. Its supervised
+cousin for classes is linear discriminant analysis, and partial least squares plays a similar role for
+regression.
+
+### A reading routine
+
+Faced with a PCA result, work through it in this order.
+
+1. **Check the scaling decision** and look for rows far from the rest. A handful of extreme values can
+   define a whole component.
+2. **Read the explained-variance curve.** A steep start means strong correlation among features; a flat
+   curve means little to compress.
+3. **Name components from loadings**, cautiously. For machine sensors, one component with similar weights
+   on all temperature readings is an overall heat level; another contrasting inlet with outlet
+   temperature reflects the difference across the machine.
+4. **Plot the scores** colored by variables you did not feed in, such as site or date. A component that
+   separates sites often reveals a calibration difference rather than anything physical.
+5. **Look at reconstruction errors.** Rows that the retained components describe badly are unusual in a
+   way worth inspecting. This is a simple, effective anomaly detector.
+6. **Refit on new periods** and compare. If directions change a lot, downstream models built on the
+   scores will drift too.
+
+Rotations such as varimax, from factor analysis, can make loadings easier to read. Factor analysis is a
+different model: it posits hidden factors that explain the correlations, plus noise specific to each
+feature, whereas PCA is simply a re-expression of the total variance.
+
+Whitening, which rescales each score to unit variance, helps some downstream methods but amplifies noisy
+low-variance components, so apply it only to the components you keep.
+
+## t-SNE: keep the neighbors
+
+t-SNE turns distances into probabilities. In the original space, each point spreads probability over
+others with a Gaussian whose width is set so that its **perplexity**, roughly an effective number of
+neighbors, matches a chosen value. In the two-dimensional map, similarities follow a **Student-t**
+distribution with heavy tails. Gradient descent moves the map points to reduce the Kullback-Leibler
+divergence between the two sets of probabilities.
+
+Two design choices explain its look:
+
+- The divergence punishes putting true neighbors far apart much more than putting strangers moderately
+  close. So **local** structure is protected.
+- There is far more room around a point in high dimensions than in two. The heavy-tailed kernel lets
+  moderately distant points sit far apart in the map, relieving the **crowding** that would otherwise
+  collapse everything.
+
+<Animation id="tsne-vs-pca" />
+
+### Reading a t-SNE plot honestly
+
+The article "How to Use t-SNE Effectively" demonstrates the traps:
+
+- **Cluster sizes mean nothing.** Dense groups are expanded and sparse ones contracted.
+- **Distances between clusters may mean nothing.**
+- **Random noise can look clustered**, especially at low perplexity.
+- **Settings matter.** Perplexity is usually between 5 and 50 and must be smaller than the number of
+  points; runs stopped early look pinched; different starts differ.
+
+So: try several perplexities and seeds, believe what is stable, and confirm groups in the original
+space. Standard t-SNE learns positions, not a function, so it cannot place new points.
+
+## UMAP
+
+UMAP builds a weighted graph connecting each point to its nearest neighbors, then optimizes a
+low-dimensional layout whose graph resembles it. Compared with t-SNE it is usually faster on large data,
+often keeps more of the broad arrangement, works in more than two dimensions, and can **transform new
+points** approximately.
+
+Its main settings:
+
+- **n_neighbors** (default 15): small values focus on fine local detail, larger values on broader
+  structure.
+- **min_dist** (default 0.1): small values pack points tightly into clumps, larger values spread them out.
+
+The same cautions apply: apparent sizes, densities and gaps depend on settings and should not be read as
+measurements.
+
+<ModelCompare ids={["pca", "tsne", "umap", "lda"]} />
+
+## Choosing between them
+
+Ask what the output will be used for.
+
+- **Feeding a model or storing compactly**: PCA first. It is deterministic, cheap, invertible up to the
+  discarded variance and easy to apply to new data. Validate the number of components.
+- **Explaining which measurements move together**: PCA loadings, or factor analysis if you want a model
+  of hidden causes.
+- **Exploring whether groups exist**: look at PCA, then t-SNE or UMAP with several settings. Agreement
+  across methods and settings is more persuasive than any single picture.
+- **Showing a map of embeddings to colleagues**: UMAP or t-SNE, with the settings written on the figure
+  and a sentence saying that distances between clumps are not to scale.
+- **Preserving all pairwise distances**: neither of the neighborhood methods; consider multidimensional
+  scaling, or random projections when speed matters and approximate distances suffice.
+
+Whatever you pick, state what was preserved and what was given up. A two-dimensional picture of
+high-dimensional data always discards most of the geometry.
+
+## Using reductions in models
+
+- PCA before a model reduces variance and cost; fit it **inside** cross-validation.
+- UMAP is sometimes used before clustering. Remember that it can create separations, so validate the
+  clusters independently.
+- Avoid using t-SNE coordinates as model features.
+- **Autoencoders** are the neural-network route: a nonlinear compression learned by reconstructing the
+  input. With linear layers and squared error, an autoencoder spans the same subspace as PCA.
+
+## The interview angle
+
+*"How do you choose the number of principal components?"* By purpose: validation for modeling, variance
+or reconstruction error for compression; explain why the common rules are heuristics.
+
+*"Can you trust distances in t-SNE?"* Only local neighborhoods, and only after checking stability.
+Cluster sizes and between-cluster gaps are not reliable.
+
+Likely follow-ups:
+
+- *Why center before PCA?* Otherwise the first direction points toward the mean instead of describing
+  spread.
+- *Does PCA require normality?* No. It is defined by variance; normality only affects some
+  interpretations.
+- *PCA or LDA before a classifier?* LDA uses labels and gives few directions; PCA is unsupervised.
+  Compare both inside the folds.
+
+## Summary
+
+- Each method preserves something: PCA variance, t-SNE and UMAP neighborhoods.
+- PCA is linear, fast and reusable; scale features first and fit it on training data.
+- Choose the number of components by purpose.
+- t-SNE and UMAP are exploratory maps; sizes and gaps can mislead.
+- Verify any structure seen in a map against the original data.
