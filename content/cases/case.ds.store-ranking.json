@@ -1,0 +1,321 @@
+{
+  "id": "case.ds.store-ranking",
+  "track": "data-scientist",
+  "level": 3,
+  "moduleIds": [
+    "ds.inf.likelihood-mle-map",
+    "ds.inf.bayesian",
+    "ds.inf.bayesian-computation"
+  ],
+  "title": "Which Store Is Really Best?",
+  "role": "You are the data scientist who has to rank stores by sign-up rate for a bonus.",
+  "scenario": "Managers will be rewarded for the highest **membership sign-up rate**. Stores differ enormously in visitor numbers. From last year, you describe a typical store's rate with a **Beta(30, 70)** prior: mean 0.30, worth 100 visits.",
+  "exhibits": [
+    {
+      "id": "stores",
+      "title": "Exhibit 1: this month",
+      "kind": "table",
+      "description": "Visitors asked to sign up, and how many did.",
+      "columns": [
+        {
+          "name": "store",
+          "type": "TEXT",
+          "description": "Store"
+        },
+        {
+          "name": "visits",
+          "type": "INTEGER",
+          "description": "Visitors asked"
+        },
+        {
+          "name": "signups",
+          "type": "INTEGER",
+          "description": "Sign-ups"
+        }
+      ],
+      "rows": [
+        [
+          "A",
+          5,
+          3
+        ],
+        [
+          "B",
+          60,
+          24
+        ],
+        [
+          "C",
+          1000,
+          380
+        ],
+        [
+          "D",
+          8,
+          0
+        ]
+      ]
+    },
+    {
+      "id": "diagnostics",
+      "title": "Exhibit 2: diagnostics from a first hierarchical model of 120 stores",
+      "kind": "table",
+      "description": "Four chains. The spread parameter tau describes how much true store rates differ.",
+      "columns": [
+        {
+          "name": "quantity",
+          "type": "TEXT",
+          "description": "Parameter or check"
+        },
+        {
+          "name": "r_hat",
+          "type": "REAL",
+          "description": "R-hat"
+        },
+        {
+          "name": "ess",
+          "type": "INTEGER",
+          "description": "Effective sample size"
+        },
+        {
+          "name": "note",
+          "type": "TEXT",
+          "description": "Note"
+        }
+      ],
+      "rows": [
+        [
+          "Overall mean",
+          1,
+          2100,
+          "fine"
+        ],
+        [
+          "tau",
+          1.08,
+          90,
+          "chains disagree"
+        ],
+        [
+          "Divergent transitions",
+          null,
+          null,
+          "37"
+        ]
+      ]
+    }
+  ],
+  "steps": [
+    {
+      "id": "s1",
+      "type": "numeric",
+      "prompt": "What is the **maximum likelihood** estimate of store A's sign-up rate?",
+      "hints": [
+        "Treat each visit as an independent trial.",
+        "Maximize the binomial likelihood."
+      ],
+      "numeric": {
+        "answer": 0.6,
+        "tolerance": 0.001,
+        "unit": "rate"
+      },
+      "modelAnswer": "$\\hat p = 3/5 = 0.60$, the highest of all stores, from five visits.",
+      "rubric": [
+        {
+          "id": "r1",
+          "criterion": "Correct estimate",
+          "points": 2,
+          "level": "must"
+        }
+      ]
+    },
+    {
+      "id": "s2",
+      "type": "numeric",
+      "prompt": "Using the Beta(30, 70) prior, what is store A's **posterior mean**?",
+      "hints": [
+        "Add successes to the first parameter and failures to the second.",
+        "The mean is the first parameter over the sum."
+      ],
+      "numeric": {
+        "answer": 0.314,
+        "tolerance": 0.002,
+        "unit": "rate"
+      },
+      "modelAnswer": "The posterior is Beta(33, 72), with mean $33/105 = 0.314$.",
+      "rubric": [
+        {
+          "id": "r1",
+          "criterion": "Correct posterior mean for A",
+          "points": 3,
+          "level": "must"
+        }
+      ]
+    },
+    {
+      "id": "s3",
+      "type": "numeric",
+      "prompt": "What is store C's posterior mean?",
+      "hints": [
+        "Use the same prior.",
+        "C has 380 sign-ups in 1,000 visits."
+      ],
+      "numeric": {
+        "answer": 0.373,
+        "tolerance": 0.002,
+        "unit": "rate"
+      },
+      "modelAnswer": "Beta(410, 690) has mean $410/1100 = 0.373$. C now ranks first: B is $54/160 = 0.338$, A is 0.314 and D is $30/108 = 0.278$.",
+      "rubric": [
+        {
+          "id": "r1",
+          "criterion": "Correct posterior mean for C",
+          "points": 3,
+          "level": "must"
+        }
+      ]
+    },
+    {
+      "id": "s4",
+      "type": "choice",
+      "prompt": "Store D has no sign-ups. Which statement is best?",
+      "hints": [
+        "What does maximum likelihood say with zero successes?",
+        "How much can eight visits tell you?"
+      ],
+      "options": [
+        {
+          "id": "a",
+          "text": "Its likelihood is highest at zero, but with a sensible prior the estimate stays near the typical rate with wide uncertainty",
+          "isCorrect": true,
+          "explanation": "Eight visits move a prior worth 100 visits only a little."
+        },
+        {
+          "id": "b",
+          "text": "Its true rate is zero, since the maximum likelihood estimate is zero",
+          "isCorrect": false,
+          "explanation": "A point estimate at the boundary from eight trials is no proof that sign-ups are impossible."
+        },
+        {
+          "id": "c",
+          "text": "It must be removed because no estimate exists",
+          "isCorrect": false,
+          "explanation": "Both maximum likelihood and the posterior give estimates; they differ in how they treat sparse data."
+        },
+        {
+          "id": "d",
+          "text": "A uniform prior would remove any influence of assumptions",
+          "isCorrect": false,
+          "explanation": "A uniform prior is also an assumption, and it pulls toward one half."
+        }
+      ],
+      "modelAnswer": "Small samples need information from elsewhere; the prior states where it comes from.",
+      "rubric": [
+        {
+          "id": "r1",
+          "criterion": "Handles sparse data sensibly",
+          "points": 3,
+          "level": "must"
+        }
+      ]
+    },
+    {
+      "id": "s5",
+      "type": "design",
+      "prompt": "You replace the fixed prior with a hierarchical model that learns it from all stores, and get Exhibit 2. Can you use the results? What do you try next?",
+      "hints": [
+        "Compare R-hat with the usual recommendation.",
+        "Divergences cluster where tau is small."
+      ],
+      "modelAnswer": "No. R-hat of 1.08 is far above the recommended 1.01, the effective sample for tau is low, and divergences mean parts of the posterior were not explored, which can bias results.\n\nUse a **non-centered parameterization** (write store effects as the mean plus tau times a standard normal), raise the target acceptance rate so steps shrink, run longer, and check that priors on tau are sensible. Then confirm R-hat, effective sample sizes, divergences and trace plots across all parameters, and check that simulated data from the fitted model resemble the real data.",
+      "rubric": [
+        {
+          "id": "r1",
+          "criterion": "Rejects the fit and cites R-hat or divergences",
+          "points": 3,
+          "level": "must"
+        },
+        {
+          "id": "r2",
+          "criterion": "Proposes reparameterization or smaller steps",
+          "points": 2,
+          "level": "strong"
+        },
+        {
+          "id": "r3",
+          "criterion": "Rechecks diagnostics and predictive fit afterwards",
+          "points": 2,
+          "level": "strong"
+        }
+      ]
+    },
+    {
+      "id": "s6",
+      "type": "design",
+      "prompt": "Propose how the bonus should be decided and explained to managers.",
+      "hints": [
+        "A ranking hides uncertainty.",
+        "What behavior will the rule encourage?"
+      ],
+      "modelAnswer": "Rank on shrunk estimates, or reward stores whose **probability of beating a stated threshold** is high, and publish intervals. Explain in plain words that stores with few visits are judged cautiously until they show more. Say which prior or hierarchy is used and show how sensitive the winners are to it. Watch incentives: a rule based on rates may discourage staff from asking visitors who seem unlikely to join, so define who counts as asked.",
+      "rubric": [
+        {
+          "id": "r1",
+          "criterion": "Uses shrunk estimates or probabilities with uncertainty",
+          "points": 2,
+          "level": "must"
+        },
+        {
+          "id": "r2",
+          "criterion": "Explains the treatment of small stores",
+          "points": 1,
+          "level": "strong"
+        },
+        {
+          "id": "r3",
+          "criterion": "Shows sensitivity to the prior",
+          "points": 2,
+          "level": "strong"
+        },
+        {
+          "id": "r4",
+          "criterion": "Considers how the rule could be gamed",
+          "points": 2,
+          "level": "exceptional"
+        }
+      ]
+    }
+  ],
+  "modelAnswer": "Raw rates crown a store with five visits. With a prior worth 100 visits, estimates become 0.373 (C), 0.338 (B), 0.314 (A) and 0.278 (D). A hierarchical model learns the amount of shrinkage from the data, but only once its sampler diagnostics are clean. Decide with probabilities and intervals, and define the metric so it cannot be gamed.",
+  "strongAnswerStructure": [
+    "Show why raw rates are unreliable for small stores",
+    "State the prior and update it correctly",
+    "Learn the shrinkage hierarchically when many groups exist",
+    "Verify the computation before using it",
+    "Turn posterior uncertainty into a fair decision rule"
+  ],
+  "commonMistakes": [
+    "Ranking by raw proportions",
+    "Choosing a prior after seeing which store it favors",
+    "Using draws from chains that have not converged",
+    "Presenting a ranking without uncertainty"
+  ],
+  "interviewerFollowUps": [
+    "How is the MAP estimate related to adding a penalty to the likelihood?",
+    "What would you do if stores came in two clearly different formats?",
+    "When would variational inference be acceptable here?"
+  ],
+  "estimatedMinutes": 40,
+  "sourceRefs": [
+    "src.rhat-paper",
+    "src.hmc-paper",
+    "src.mit-ocw-18-05"
+  ],
+  "needsReview": [
+    {
+      "claim": "The statistical and product claims in every step, model answer and rubric",
+      "reason": "The scenario and numbers are invented; the claims have not been checked line by line against the cited sources",
+      "raisedAt": "2026-11-30"
+    }
+  ]
+}
