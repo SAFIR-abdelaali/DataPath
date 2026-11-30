@@ -1,0 +1,172 @@
+---
+moduleId: ds.dl.optimizers
+title: "Optimizers: SGD to Adam"
+readingMinutes: 24
+updatedAt: "2026-11-30"
+---
+
+## Knowing the slope is not enough
+
+Backpropagation tells you which way is downhill for every parameter, here and now. It does not say how far
+to step, how to treat a direction that keeps changing its mind, or what to do when one parameter's gradients
+are a thousand times larger than another's. **Optimizers** answer those questions. They differ mainly in what
+they remember about earlier gradients.
+
+## Stochastic gradient descent
+
+The loss is an average over the training set. Computing its exact gradient means touching every example for a
+single step. **Mini-batch stochastic gradient descent** instead draws a few dozen to a few thousand examples,
+computes their average gradient and moves against it:
+$\theta \leftarrow \theta - \eta g$. The estimate is noisy but cheap, so many imperfect steps replace a few
+exact ones. The noise shrinks as the batch grows, roughly with the square root of its size, so doubling the
+batch does not halve it. Noise also has a useful side: it jostles the parameters out of narrow or flat spots.
+
+The **learning rate** $\eta$ is usually the most important setting. Too small and training crawls. Too large
+and the loss oscillates or diverges. Search it on a logarithmic scale before tuning anything else.
+
+## The trouble with narrow valleys
+
+Picture a long, narrow valley: the surface is steep across it and gently sloped along it. The gradient points
+mostly across, so plain descent bounces from wall to wall while creeping along the floor. A learning rate
+small enough to stop the bouncing makes progress along the floor painfully slow. This mismatch between
+directions is called poor **conditioning**.
+
+<Animation id="optimizer-race" />
+
+## Momentum
+
+**Momentum** keeps a running buffer of gradients and steps along it. In the form PyTorch documents,
+$b_t = \mu b_{t-1} + g_t$ and $\theta_t = \theta_{t-1} - \eta b_t$. Across the valley, successive gradients
+point opposite ways and cancel in the buffer. Along the floor they agree and add up. The second worked
+example shows that with $\mu = 0.9$ a steady gradient is effectively multiplied by ten, which also means that
+changing momentum changes the effective step size.
+
+**Nesterov momentum** evaluates the correction after looking ahead along the momentum direction, which often
+dampens overshooting. Conventions differ between libraries: some multiply the learning rate into the buffer,
+others apply it afterwards. The results differ when the rate changes during training, so check the formula
+before copying settings from another framework.
+
+## A step size per parameter
+
+Some parameters receive large, frequent gradients; others, such as the weights of rare words, receive tiny or
+occasional ones. A single rate cannot suit both.
+
+- **AdaGrad** divides each parameter's step by the square root of the **sum** of its past squared gradients.
+  Rarely updated parameters keep large steps. Because the sum only grows, all steps eventually become very
+  small.
+- **RMSProp** replaces the sum with a **moving average**, so old gradients are forgotten and the step size
+  can recover.
+
+## Adam
+
+**Adam** combines both ideas. It keeps a moving average $m$ of the gradient, like momentum, and a moving
+average $v$ of its square, like RMSProp. The update is the ratio $m / (\sqrt v + \epsilon)$ times the
+learning rate. Since both averages start at zero, they are too small during the first steps; Adam divides each
+by $1 - \beta^t$ to correct this. The first worked example shows the consequence: the very first step has a
+size close to the learning rate whatever the raw gradient was. Adam is therefore insensitive to the overall
+scale of the gradients, which is why one default rate works tolerably across many problems.
+
+PyTorch 2.15 documents defaults of a learning rate of 0.001, decay rates of 0.9 and 0.999 and
+$\epsilon = 10^{-8}$. Treat them as starting points.
+
+## Weight decay and AdamW
+
+**Weight decay** pulls parameters toward zero, a form of regularization. For plain gradient descent, adding a
+squared penalty to the loss and shrinking the weights directly are equivalent after rescaling. For adaptive
+methods they are not. A penalty added to the loss enters the gradient and is then divided by the adaptive
+denominator, so parameters with large gradient history are regularized less. **AdamW**, proposed by
+Loshchilov and Hutter, applies the shrinkage to the weights directly, outside the moment estimates. The
+authors report that this decouples the choice of decay from the learning rate and improves generalization.
+It is the usual choice for transformer training. Many practitioners also exclude biases and normalization
+parameters from decay.
+
+## Which one to choose
+
+A study by Wilson and colleagues found cases, including a constructed problem and several deep models, where
+adaptive methods reached lower training error yet generalized worse than stochastic gradient descent. Later
+practice shows the picture depends heavily on tuning. A reasonable policy:
+
+- Start with **AdamW** for quick, dependable progress, especially with transformers.
+- Try **SGD with momentum** and a good schedule when you can afford tuning and final accuracy matters, as in
+  many image models.
+- Compare fairly: tune the learning rate separately for each optimizer.
+
+## Schedules
+
+The best step size changes during training. Early on, large steps move quickly toward good regions. Later,
+smaller steps let the parameters settle.
+
+<Animation id="lr-schedules" />
+
+Common shapes are **step decay** (drop by a factor at milestones), **cosine decay** (a smooth fall toward a
+small value), linear decay and **cyclical** or one-cycle policies that raise and then lower the rate. Smith
+also proposed the **learning-rate range test**: increase the rate steadily for a short run, plot the loss and
+pick a value in the region where it falls fastest, before it blows up.
+
+## Warmup and large batches
+
+At the start of training, weights are random, gradients can be large and adaptive statistics are based on very
+few samples. **Warmup** raises the rate from near zero to its target over the first steps. It became standard
+for large-batch training: Goyal and colleagues scaled the learning rate in proportion to the batch size and
+added warmup to train an ImageNet model with batches of 8,192 without losing accuracy. The third worked
+example applies their **linear scaling rule**. It is a heuristic that holds over a range, not a law; very
+large batches need further care.
+
+## Practical safeguards
+
+**Gradient clipping** rescales the gradient when its norm exceeds a threshold, preventing a single bad batch
+from throwing the weights far away. **Gradient accumulation** adds gradients over several small batches before
+stepping, which imitates a larger batch when memory is limited. Save the optimizer's state with the model
+checkpoint: resuming Adam with empty averages behaves like a new run for many steps.
+
+## Reading the symptoms
+
+Optimizer settings leave recognizable traces in the training curves, and learning to read them saves many
+experiments. A loss that jumps upward, oscillates widely or turns into "not a number" usually means the step
+is too large; lower the rate or add warmup and clipping. A loss that falls in a nearly straight, shallow
+line from the very beginning suggests the step is too small. A loss that drops quickly and then flattens at a
+disappointing level often responds to decay, since smaller steps let the parameters settle into the region
+they have found. A curve that is smooth for thousands of steps and then spikes points to a rare batch or an
+interaction with adaptive statistics, and clipping or a larger epsilon can help.
+
+Look at the update size too. The ratio between the size of an update and the size of the parameters it
+changes should be small; course notes from Stanford suggest a rough value near one thousandth. A much larger
+ratio means weights are being rewritten at each step, and a much smaller one means little is happening.
+
+## Why noise and batch size interact
+
+Changing the batch size changes more than speed. Larger batches give steadier gradients, so each step is more
+accurate, but an epoch then contains fewer steps. To cover the same distance with fewer steps, each step must
+be longer, which is the intuition behind scaling the rate with the batch. The argument assumes the gradient
+does not change much over the distance travelled in several small steps, which fails when the rate becomes
+very large or training has only just begun. Warmup protects exactly that fragile period.
+
+Smaller batches add noise that can act as mild regularization, but they use parallel hardware poorly and make
+batch statistics, discussed in the next module, unreliable. In practice choose the batch size for hardware
+efficiency within a range that trains stably, then tune the learning rate for that size.
+
+## A tuning order
+
+When time is short, spend it in this order. First find a workable learning rate with a range test or a few
+short runs spaced by factors of three. Second choose a schedule and total length. Third tune weight decay.
+Only then revisit momentum, the adaptive decay rates or a different optimizer. Record every run with its
+settings, since comparisons made from memory are rarely reliable.
+
+## What an interviewer is listening for
+
+*"Adam or SGD?"* Adam adapts per parameter and progresses quickly; tuned SGD with momentum can generalize
+better on some tasks. Say you would compare both.
+
+*"Why warmup?"* Early gradients and statistics are unreliable; ramping avoids divergence, especially with
+large batches.
+
+*"Why AdamW?"* Decay applied directly to weights is not distorted by adaptive scaling.
+
+## Summary
+
+- Mini-batch descent trades exactness for many cheap steps.
+- Momentum cancels oscillation and accumulates consistent directions.
+- Adaptive methods give each parameter its own scale; Adam adds momentum and bias correction.
+- Decoupled weight decay behaves differently from an L2 penalty under Adam.
+- Schedules and warmup often matter as much as the optimizer.
+- Tune the learning rate first.

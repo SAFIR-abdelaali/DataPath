@@ -1,0 +1,343 @@
+[
+  {
+    "id": "ds.dl.training-diagnostics.q01",
+    "moduleId": "ds.dl.training-diagnostics",
+    "type": "single",
+    "stem": "A balanced 10-class classifier is untrained. About what cross-entropy should it report?",
+    "options": [
+      {
+        "id": "a",
+        "text": "0.1",
+        "isCorrect": false,
+        "explanation": "That is the probability per class, not the loss."
+      },
+      {
+        "id": "b",
+        "text": "0",
+        "isCorrect": false,
+        "explanation": "That would mean perfect confident predictions."
+      },
+      {
+        "id": "c",
+        "text": "2.30",
+        "isCorrect": true,
+        "explanation": "−ln(0.1)."
+      },
+      {
+        "id": "d",
+        "text": "10",
+        "isCorrect": false,
+        "explanation": "The loss is the logarithm of the class count, not the count."
+      }
+    ],
+    "explanation": "ln 10 ≈ 2.303.",
+    "difficulty": 2,
+    "tags": [
+      "initial-loss",
+      "calculation"
+    ],
+    "estimatedSeconds": 45,
+    "sourceRefs": [
+      "src.cs231n",
+      "src.d2l"
+    ]
+  },
+  {
+    "id": "ds.dl.training-diagnostics.q02",
+    "moduleId": "ds.dl.training-diagnostics",
+    "type": "single",
+    "stem": "A model **cannot** drive the loss near zero on ten examples with regularization off. What should you suspect first?",
+    "options": [
+      {
+        "id": "a",
+        "text": "A test set that is too small",
+        "isCorrect": false,
+        "explanation": "No test set is involved."
+      },
+      {
+        "id": "b",
+        "text": "A bug or an optimization problem",
+        "isCorrect": true,
+        "explanation": "A working model can memorize a handful of examples."
+      },
+      {
+        "id": "c",
+        "text": "Too little training data",
+        "isCorrect": false,
+        "explanation": "The test uses little data on purpose."
+      },
+      {
+        "id": "d",
+        "text": "Overfitting",
+        "isCorrect": false,
+        "explanation": "Overfitting is what we are trying to produce here."
+      }
+    ],
+    "explanation": "Fix the pipeline before scaling up.",
+    "difficulty": 2,
+    "tags": [
+      "overfit-batch"
+    ],
+    "estimatedSeconds": 60,
+    "sourceRefs": [
+      "src.cs231n",
+      "src.d2l"
+    ]
+  },
+  {
+    "id": "ds.dl.training-diagnostics.q03",
+    "moduleId": "ds.dl.training-diagnostics",
+    "type": "single",
+    "stem": "Training loss keeps falling while validation loss has started to **rise**. What is happening?",
+    "options": [
+      {
+        "id": "a",
+        "text": "Underfitting",
+        "isCorrect": false,
+        "explanation": "Training loss would stay high."
+      },
+      {
+        "id": "b",
+        "text": "Divergence of the optimizer",
+        "isCorrect": false,
+        "explanation": "Training loss would rise too."
+      },
+      {
+        "id": "c",
+        "text": "Overfitting",
+        "isCorrect": true,
+        "explanation": "The model is fitting details that do not carry over."
+      },
+      {
+        "id": "d",
+        "text": "The learning rate is zero",
+        "isCorrect": false,
+        "explanation": "Nothing would change."
+      }
+    ],
+    "explanation": "A widening gap.",
+    "difficulty": 2,
+    "tags": [
+      "curves"
+    ],
+    "estimatedSeconds": 60,
+    "sourceRefs": [
+      "src.cs231n",
+      "src.d2l"
+    ]
+  },
+  {
+    "id": "ds.dl.training-diagnostics.q04",
+    "moduleId": "ds.dl.training-diagnostics",
+    "type": "multi",
+    "stem": "The loss does not decrease at all. Which are sensible early checks?",
+    "options": [
+      {
+        "id": "a",
+        "text": "That inputs and labels are correct and aligned",
+        "isCorrect": true,
+        "explanation": "Shuffled labels cannot be learned."
+      },
+      {
+        "id": "b",
+        "text": "Adding stronger dropout",
+        "isCorrect": false,
+        "explanation": "Regularization makes fitting harder."
+      },
+      {
+        "id": "c",
+        "text": "That the learning rate is in a reasonable range",
+        "isCorrect": true,
+        "explanation": "Far too small or large prevents progress."
+      },
+      {
+        "id": "d",
+        "text": "That parameters receive nonzero gradients and are passed to the optimizer",
+        "isCorrect": true,
+        "explanation": "A broken connection stops learning."
+      }
+    ],
+    "explanation": "Verify the pipeline and step size.",
+    "difficulty": 3,
+    "tags": [
+      "not-learning"
+    ],
+    "estimatedSeconds": 90,
+    "sourceRefs": [
+      "src.cs231n",
+      "src.d2l"
+    ]
+  },
+  {
+    "id": "ds.dl.training-diagnostics.q05",
+    "moduleId": "ds.dl.training-diagnostics",
+    "type": "single",
+    "stem": "Validation accuracy is 99.9% on a problem where experts reach about 80%. What is the best first reaction?",
+    "options": [
+      {
+        "id": "a",
+        "text": "Remove the validation set",
+        "isCorrect": false,
+        "explanation": "That destroys the evidence."
+      },
+      {
+        "id": "b",
+        "text": "Ship immediately",
+        "isCorrect": false,
+        "explanation": "The result is not credible yet."
+      },
+      {
+        "id": "c",
+        "text": "Look for leakage or a flaw in the split and preprocessing",
+        "isCorrect": true,
+        "explanation": "Implausibly good results usually have a mundane cause."
+      },
+      {
+        "id": "d",
+        "text": "Increase the model size to raise it further",
+        "isCorrect": false,
+        "explanation": "The measurement itself is suspect."
+      }
+    ],
+    "explanation": "Audit before celebrating.",
+    "difficulty": 3,
+    "tags": [
+      "leakage"
+    ],
+    "estimatedSeconds": 75,
+    "sourceRefs": [
+      "src.cs231n",
+      "src.d2l"
+    ]
+  },
+  {
+    "id": "ds.dl.training-diagnostics.q06",
+    "moduleId": "ds.dl.training-diagnostics",
+    "type": "single",
+    "stem": "In a learning-rate range test, which region is usually chosen?",
+    "options": [
+      {
+        "id": "a",
+        "text": "The largest rate tried",
+        "isCorrect": false,
+        "explanation": "The loss has typically diverged there."
+      },
+      {
+        "id": "b",
+        "text": "Where the loss is falling most steeply, before it starts to blow up",
+        "isCorrect": true,
+        "explanation": "Steps are large enough to make progress and still stable."
+      },
+      {
+        "id": "c",
+        "text": "The point of highest loss",
+        "isCorrect": false,
+        "explanation": "That marks instability."
+      },
+      {
+        "id": "d",
+        "text": "The smallest rate tried",
+        "isCorrect": false,
+        "explanation": "Progress there is very slow."
+      }
+    ],
+    "explanation": "Pick from the steep, stable part.",
+    "difficulty": 3,
+    "tags": [
+      "range-test"
+    ],
+    "estimatedSeconds": 75,
+    "sourceRefs": [
+      "src.cyclical-lr-paper"
+    ]
+  },
+  {
+    "id": "ds.dl.training-diagnostics.q07",
+    "moduleId": "ds.dl.training-diagnostics",
+    "type": "ordering",
+    "stem": "Order these steps for starting a new training project.",
+    "options": [
+      {
+        "id": "a",
+        "text": "Inspect examples and labels by eye",
+        "isCorrect": true,
+        "explanation": "Data problems are cheapest to find first."
+      },
+      {
+        "id": "b",
+        "text": "Train on the full data and monitor both curves",
+        "isCorrect": true,
+        "explanation": "Scale up once the basics hold."
+      },
+      {
+        "id": "c",
+        "text": "Check the loss of the untrained model against its expected value",
+        "isCorrect": true,
+        "explanation": "This tests outputs and loss."
+      },
+      {
+        "id": "d",
+        "text": "Overfit a handful of examples",
+        "isCorrect": true,
+        "explanation": "This tests the learning loop."
+      }
+    ],
+    "correctOrder": [
+      "a",
+      "c",
+      "d",
+      "b"
+    ],
+    "explanation": "Data, initial loss, small batch, full run.",
+    "difficulty": 3,
+    "tags": [
+      "procedure"
+    ],
+    "estimatedSeconds": 90,
+    "sourceRefs": [
+      "src.cs231n",
+      "src.d2l"
+    ]
+  },
+  {
+    "id": "ds.dl.training-diagnostics.q08",
+    "moduleId": "ds.dl.training-diagnostics",
+    "type": "single",
+    "stem": "Validation loss is much worse than expected only for a model with batch normalization, evaluated one example at a time in **training mode**. What is the cause?",
+    "options": [
+      {
+        "id": "a",
+        "text": "The learning rate is too small",
+        "isCorrect": false,
+        "explanation": "Evaluation applies no updates."
+      },
+      {
+        "id": "b",
+        "text": "The layer computes statistics from the single example when it should use running averages",
+        "isCorrect": true,
+        "explanation": "Switching to evaluation mode fixes it."
+      },
+      {
+        "id": "c",
+        "text": "Batch normalization cannot be used for classification",
+        "isCorrect": false,
+        "explanation": "It is widely used for it."
+      },
+      {
+        "id": "d",
+        "text": "The validation set is too large",
+        "isCorrect": false,
+        "explanation": "Size does not cause this."
+      }
+    ],
+    "explanation": "Evaluate in evaluation mode.",
+    "difficulty": 4,
+    "tags": [
+      "mode"
+    ],
+    "estimatedSeconds": 90,
+    "sourceRefs": [
+      "src.pytorch-docs"
+    ]
+  }
+]

@@ -48,6 +48,7 @@ Link health is checked by `npm run validate:content -- --links` (401/403/406/429
 | `src.statsmodels-docs` | [statsmodels Documentation](https://www.statsmodels.org/stable/index.html) (statsmodels developers) | BSD-3-Clause | facts | 2026-11-30 | Primary reference for statistical models such as negative binomial regression. |
 | `src.r-p-adjust` | [R documentation: p.adjust](https://stat.ethz.ch/R-manual/R-devel/library/stats/html/p.adjust.html) (R Core Team) | GPL-2 \| GPL-3 | facts | 2026-11-30 | Primary reference for multiplicity corrections and their dependence conditions. |
 | `src.stan-docs` | [Stan Documentation (reference manual and user guide)](https://mc-stan.org/docs/) (Stan Development Team) | CC BY-ND 4.0 (facts only) | facts | 2026-11-30 | Primary reference for MCMC diagnostics and hierarchical modeling. |
+| `src.pytorch-docs` | [PyTorch documentation (2.15)](https://docs.pytorch.org/docs/2.15/) (PyTorch Foundation) | BSD-3-Clause (facts only) | facts | 2026-11-30 | Primary reference for layer and optimizer behaviour and defaults. |
 
 ## Open textbooks
 
@@ -74,6 +75,7 @@ Link health is checked by `npm run validate:content -- --links` (401/403/406/429
 | `src.mit-ocw-18-05` | [MIT OCW 18.05 Introduction to Probability and Statistics](https://ocw.mit.edu/courses/18-05-introduction-to-probability-and-statistics-spring-2022/) (MIT OpenCourseWare) | CC BY-NC-SA 4.0 | facts | 2026-11-29 | University course; cross-check for probability and Bayesian content. |
 | `src.missing-semester` | [MIT: The Missing Semester of Your CS Education](https://missing.csail.mit.edu/) (MIT CSAIL) | CC BY-NC-SA 4.0 | facts | 2026-11-29 | University material for shell, git and tooling. |
 | `src.google-ml-crash-course` | [Google Machine Learning Crash Course](https://developers.google.com/machine-learning/crash-course) (Google) | CC BY 4.0 (text) | facts | 2026-11-29 | Open course; cross-check for ML fundamentals. |
+| `src.cs231n` | [CS231n course notes: Neural Networks Part 3](https://cs231n.github.io/neural-networks-3/) (Stanford CS231n) | No licence shown on the page (facts only) | facts | 2026-11-30 | Widely used course notes on training and sanity checks. |
 
 ## References and standards
 
@@ -114,6 +116,35 @@ Link health is checked by `npm run validate:content -- --links` (401/403/406/429
 | `src.hmc-paper` | [Betancourt: A Conceptual Introduction to Hamiltonian Monte Carlo](https://arxiv.org/abs/1701.02434) (arXiv) | arXiv license (facts only; nothing copied) | facts | 2026-11-30 | Widely used explanation by a Stan developer. |
 | `src.vi-review` | [Blei, Kucukelbir & McAuliffe: Variational Inference: A Review for Statisticians](https://arxiv.org/abs/1601.00670) (arXiv) | arXiv license (facts only; nothing copied) | facts | 2026-11-30 | Standard review of variational inference. |
 | `src.rhat-paper` | [Vehtari et al.: Rank-normalization, folding, and localization: an improved R-hat](https://arxiv.org/abs/1903.08008) (arXiv) | arXiv license (facts only; nothing copied) | facts | 2026-11-30 | Source of current convergence recommendations. |
+| `src.dropout-paper` | [Srivastava et al. (2014): Dropout](https://jmlr.org/papers/v15/srivastava14a.html) (JMLR) | JMLR (facts only) | facts | 2026-11-30 | Original dropout paper. |
+| `src.adam-paper` | [Kingma & Ba: Adam, a Method for Stochastic Optimization](https://arxiv.org/abs/1412.6980) (arXiv) | arXiv license (facts only; nothing copied) | facts | 2026-11-30 | Original Adam paper. |
+| `src.adamw-paper` | [Loshchilov & Hutter: Decoupled Weight Decay Regularization](https://arxiv.org/abs/1711.05101) (arXiv) | arXiv license (facts only; nothing copied) | facts | 2026-11-30 | Original AdamW paper. |
+| `src.batchnorm-paper` | [Ioffe & Szegedy: Batch Normalization](https://arxiv.org/abs/1502.03167) (arXiv) | arXiv license (facts only; nothing copied) | facts | 2026-11-30 | Original batch normalization paper. |
+| `src.layernorm-paper` | [Ba, Kiros & Hinton: Layer Normalization](https://arxiv.org/abs/1607.06450) (arXiv) | arXiv license (facts only; nothing copied) | facts | 2026-11-30 | Original layer normalization paper. |
+| `src.batchnorm-smoothing-paper` | [Santurkar et al.: How Does Batch Normalization Help Optimization?](https://arxiv.org/abs/1805.11604) (arXiv) | arXiv license (facts only; nothing copied) | facts | 2026-11-30 | Influential re-examination of why batch normalization works. |
+| `src.he-init-paper` | [He et al.: Delving Deep into Rectifiers](https://arxiv.org/abs/1502.01852) (arXiv) | arXiv license (facts only; nothing copied) | facts | 2026-11-30 | Source of He initialization and PReLU. |
+| `src.adaptive-methods-paper` | [Wilson et al.: The Marginal Value of Adaptive Gradient Methods](https://arxiv.org/abs/1705.08292) (arXiv) | arXiv license (facts only; nothing copied) | facts | 2026-11-30 | Study of generalization with adaptive optimizers. |
+| `src.gelu-paper` | [Hendrycks & Gimpel: Gaussian Error Linear Units](https://arxiv.org/abs/1606.08415) (arXiv) | arXiv license (facts only; nothing copied) | facts | 2026-11-30 | Original GELU paper. |
+| `src.large-minibatch-paper` | [Goyal et al.: Accurate, Large Minibatch SGD](https://arxiv.org/abs/1706.02677) (arXiv) | arXiv license (facts only; nothing copied) | facts | 2026-11-30 | Linear scaling rule and warmup. |
+| `src.cyclical-lr-paper` | [Smith: Cyclical Learning Rates](https://arxiv.org/abs/1506.01186) (arXiv) | arXiv license (facts only; nothing copied) | facts | 2026-11-30 | Introduces the learning-rate range test. |
+| `src.random-labels-paper` | [Zhang et al.: Understanding Deep Learning Requires Rethinking Generalization](https://arxiv.org/abs/1611.03530) (arXiv) | arXiv license (facts only; nothing copied) | facts | 2026-11-30 | Shows that networks can fit random labels. |
+| `src.resnet-paper` | [He et al.: Deep Residual Learning for Image Recognition](https://arxiv.org/abs/1512.03385) (arXiv) | arXiv license (facts only; nothing copied) | facts | 2026-11-30 | Original residual network paper. |
+| `src.densenet-paper` | [Huang et al.: Densely Connected Convolutional Networks](https://arxiv.org/abs/1608.06993) (arXiv) | arXiv license (facts only; nothing copied) | facts | 2026-11-30 | Original DenseNet paper. |
+| `src.mobilenet-paper` | [Howard et al.: MobileNets](https://arxiv.org/abs/1704.04861) (arXiv) | arXiv license (facts only; nothing copied) | facts | 2026-11-30 | Depthwise separable convolutions for small models. |
+| `src.efficientnet-paper` | [Tan & Le: EfficientNet](https://arxiv.org/abs/1905.11946) (arXiv) | arXiv license (facts only; nothing copied) | facts | 2026-11-30 | Compound scaling. |
+| `src.vgg-paper` | [Simonyan & Zisserman: Very Deep Convolutional Networks](https://arxiv.org/abs/1409.1556) (arXiv) | arXiv license (facts only; nothing copied) | facts | 2026-11-30 | Original VGG paper. |
+| `src.inception-paper` | [Szegedy et al.: Going Deeper with Convolutions](https://arxiv.org/abs/1409.4842) (arXiv) | arXiv license (facts only; nothing copied) | facts | 2026-11-30 | Original Inception paper. |
+| `src.word2vec-paper` | [Mikolov et al.: Efficient Estimation of Word Representations](https://arxiv.org/abs/1301.3781) (arXiv) | arXiv license (facts only; nothing copied) | facts | 2026-11-30 | Introduces CBOW and skip-gram. |
+| `src.negative-sampling-paper` | [Mikolov et al.: Distributed Representations of Words and Phrases](https://arxiv.org/abs/1310.4546) (arXiv) | arXiv license (facts only; nothing copied) | facts | 2026-11-30 | Negative sampling and subsampling. |
+| `src.entity-embeddings-paper` | [Guo & Berkhahn: Entity Embeddings of Categorical Variables](https://arxiv.org/abs/1604.06737) (arXiv) | arXiv license (facts only; nothing copied) | facts | 2026-11-30 | Embeddings for tabular categories. |
+| `src.bahdanau-paper` | [Bahdanau, Cho & Bengio: Jointly Learning to Align and Translate](https://arxiv.org/abs/1409.0473) (arXiv) | arXiv license (facts only; nothing copied) | facts | 2026-11-30 | Original additive attention. |
+| `src.gru-paper` | [Cho et al.: RNN Encoder-Decoder](https://arxiv.org/abs/1406.1078) (arXiv) | arXiv license (facts only; nothing copied) | facts | 2026-11-30 | Introduces the gated recurrent unit. |
+| `src.rnn-difficulty-paper` | [Pascanu et al.: On the Difficulty of Training Recurrent Neural Networks](https://arxiv.org/abs/1211.5063) (arXiv) | arXiv license (facts only; nothing copied) | facts | 2026-11-30 | Vanishing and exploding gradients; clipping. |
+| `src.transformer-paper` | [Vaswani et al.: Attention Is All You Need](https://arxiv.org/abs/1706.03762) (arXiv) | arXiv license (facts only; nothing copied) | facts | 2026-11-30 | Original transformer paper. |
+| `src.bert-paper` | [Devlin et al.: BERT](https://arxiv.org/abs/1810.04805) (arXiv) | arXiv license (facts only; nothing copied) | facts | 2026-11-30 | Original BERT paper. |
+| `src.t5-paper` | [Raffel et al.: Exploring the Limits of Transfer Learning (T5)](https://arxiv.org/abs/1910.10683) (arXiv) | arXiv license (facts only; nothing copied) | facts | 2026-11-30 | Original T5 paper. |
+| `src.gpt3-paper` | [Brown et al.: Language Models are Few-Shot Learners](https://arxiv.org/abs/2005.14165) (arXiv) | arXiv license (facts only; nothing copied) | facts | 2026-11-30 | GPT-3 paper. |
+| `src.prenorm-paper` | [Xiong et al.: On Layer Normalization in the Transformer Architecture](https://arxiv.org/abs/2002.04745) (arXiv) | arXiv license (facts only; nothing copied) | facts | 2026-11-30 | Pre- against post-normalization. |
 
 ## Engineering blogs
 

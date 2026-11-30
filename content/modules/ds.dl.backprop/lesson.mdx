@@ -1,0 +1,162 @@
+---
+moduleId: ds.dl.backprop
+title: Backpropagation and Computational Graphs
+readingMinutes: 22
+updatedAt: "2026-11-30"
+---
+
+## The blame question
+
+A network produces a wrong answer. It has millions of weights. For each one we need to know: if this weight
+were slightly larger, would the error go up or down, and by how much? Answering that question separately for
+every weight would take millions of runs of the network. **Backpropagation** answers it for all of them at
+roughly the cost of running the network once more. That efficiency is why large networks can be trained at
+all.
+
+## Programs as graphs
+
+Any calculation can be drawn as a **computational graph**: inputs and parameters enter on one side, each node
+applies a simple operation, and the loss comes out at the end. A one-neuron model with squared error becomes
+three nodes: multiply the weight by the input, add the bias, then square the difference from the target.
+
+Breaking a model into small operations has one purpose. Each operation is easy to differentiate on its own.
+The chain rule then assembles those small derivatives into the derivative of the whole.
+
+## Two passes
+
+The **forward pass** evaluates the graph from inputs to loss and keeps the intermediate values. The
+**backward pass** starts at the loss, whose derivative with respect to itself is one, and moves toward the
+inputs. At every node it receives the **upstream gradient**, how much the loss changes per unit change of
+this node's output, multiplies it by the node's **local gradient**, how much the output changes per unit
+change of each input, and hands the product to that input.
+
+<Animation id="backprop-graph" />
+
+The first worked example carries this out by hand. The squared-error node sends back twice the difference
+between prediction and target. The addition node passes that value to both of its inputs. The multiplication
+node sends each input the upstream value times the **other** input. Four small rules give every derivative.
+
+## Patterns worth memorizing
+
+A few node types cover much of what happens in a network, and their backward behaviour is easy to picture.
+
+- **Addition** copies the upstream gradient to every input. It is a distributor.
+- **Multiplication** swaps the inputs: each receives the upstream gradient times its partner. A large input
+  therefore gives a large gradient to the other side, which is one reason input scale matters.
+- **Maximum** routes the whole gradient to the winning input and nothing to the rest. The rectified linear
+  unit is a maximum with zero, so a negative input receives no gradient.
+- **Matrix multiplication**, $z = Wx$, sends $\delta x^\top$ to the weights and $W^\top \delta$ to the
+  input, where $\delta$ is the upstream gradient. Checking that shapes match is the quickest way to recall
+  which term is transposed.
+
+## When a value is used twice
+
+Parameters and activations are often reused: a weight shared across positions in a convolution, a hidden
+state fed into two branches, a skip connection. The multivariable chain rule says the total derivative is
+the **sum** of the contributions along every path. The second worked example shows a number that enters a
+product twice and a scaled branch once, with three contributions that add up to the familiar derivative.
+
+This is why automatic differentiation libraries **accumulate** gradients: each use adds to a stored total.
+The same behaviour means that, in some libraries, gradients from the previous training step remain until you
+clear them. Forgetting to do so silently mixes old and new gradients.
+
+## Why backward and not forward
+
+Derivatives can also be carried forward. In **forward mode** you pick one input, set its derivative to one
+and push derivatives through the graph alongside the values. At the end you know how every output depends on
+that one input. To learn about another input you repeat the pass.
+
+In **reverse mode** you pick one output and pull derivatives backward. One sweep tells you how that output
+depends on every input. Training has one scalar output, the loss, and an enormous number of inputs, the
+parameters. Reverse mode matches this shape. Forward mode would suit the opposite case: few inputs, many
+outputs.
+
+A third option, **numerical differences**, perturbs one parameter and measures the change in the loss. It
+needs no calculus but costs one or two full evaluations per parameter and loses accuracy to rounding when the
+step is too small or to curvature when it is too large. It remains valuable as a test: compare it with the
+computed gradient on a few parameters. This is a **gradient check**, and a large relative disagreement
+usually means a mistake in a derivative, provided you avoid points where the function has a kink and
+disable sources of randomness.
+
+## The efficiency argument
+
+Why is one backward pass enough? Consider a chain of operations. The derivative of the loss with respect to
+an early value is a product of many local gradients. Computing that product from scratch for each parameter
+would repeat the later factors again and again. Backpropagation computes the shared tail once, stores it as
+the upstream gradient at each node, and reuses it for everything earlier. It is dynamic programming applied
+to the chain rule.
+
+For a dense layer the backward pass performs matrix products of the same size as the forward pass, so total
+cost is a small multiple of evaluating the network.
+
+## The price in memory
+
+Local gradients depend on values from the forward pass: a multiplication needs its inputs, an activation
+needs to know where it was evaluated. Those activations must therefore be kept until the backward pass uses
+them. In deep networks and long sequences this memory, which grows with batch size and depth, is often the
+binding limit, more than the parameters themselves. Two common remedies trade something for space:
+
+- **Gradient checkpointing** stores only some activations and recomputes the rest during the backward pass,
+  spending extra time to save memory.
+- **Smaller batches or lower precision** shrink each stored tensor.
+
+During inference no backward pass follows, so frameworks can be told not to record the graph, which saves
+memory and time.
+
+## Backpropagation is not learning
+
+Keep two ideas apart. Backpropagation computes **gradients**. An **optimizer** such as stochastic gradient
+descent or Adam decides how to change the parameters using them. A complete training step clears old
+gradients, runs the forward pass, computes the loss, runs the backward pass and lets the optimizer update.
+Saying that backpropagation updates the weights is a common slip in interviews.
+
+## What the gradients reveal
+
+Following gradients backward also explains training problems. Each layer multiplies the signal by its local
+gradient. If those factors are typically smaller than one, the product shrinks exponentially with depth and
+early layers barely learn: **vanishing gradients**. If they are larger than one, the product blows up:
+**exploding gradients**. A saturated sigmoid has a local gradient near zero; a rectified unit that always
+receives negative input passes nothing back. The next module turns these observations into design choices
+about activations and initial weights, and later modules show how normalization and skip connections keep
+the products healthy.
+
+## A short mental check
+
+When asked to differentiate a new operation, ask three questions. What values does it receive? How does its
+output change when each one moves a little? What is arriving from above? Multiply the last two answers and
+add up over every path. Then check shapes: the gradient of a parameter always has the same shape as the
+parameter. If it does not, a transpose or a sum over a broadcast dimension is missing.
+
+## Where mistakes hide
+
+Most bugs in gradients are not errors of calculus. They come from the plumbing around it. An operation that
+modifies a tensor in place can overwrite a value the backward pass still needs. Detaching a value from the
+graph, or converting it to a plain number and back, cuts the path so that everything upstream receives no
+gradient, usually without any error message. Broadcasting can silently stretch a vector against a matrix, so
+the loss is computed over the wrong pairs while every shape looks acceptable. A parameter that was never
+passed to the optimizer will receive gradients and never move.
+
+The habits that catch these are simple. After one backward pass, check that every parameter has a gradient
+and that none is exactly zero everywhere without reason. Watch the size of gradients layer by layer. And try
+to fit a handful of examples: a correct model with correct gradients can drive the loss on a tiny batch close
+to zero, while a broken connection usually cannot.
+
+## What an interviewer is listening for
+
+*"Explain backpropagation to a new graduate."* It is the chain rule organized on a graph: compute values
+forward, then pass derivatives backward, multiplying by local derivatives and adding where paths meet.
+
+*"Why is it efficient?"* Shared later factors are computed once and reused; one backward pass serves all
+parameters.
+
+*"How is it related to automatic differentiation?"* It is reverse-mode automatic differentiation applied to
+a network's loss.
+
+## Summary
+
+- A computational graph splits a model into operations with simple derivatives.
+- The backward pass multiplies upstream gradients by local ones and sums over paths.
+- Reverse mode fits many parameters and one loss.
+- Stored activations make memory a key cost.
+- Backpropagation computes gradients; optimizers apply them.
+- Products of local gradients explain vanishing and exploding signals.

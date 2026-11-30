@@ -1,0 +1,272 @@
+{
+  "moduleId": "ds.dl.embeddings",
+  "status": "drafted",
+  "definitions": [
+    {
+      "term": "Embedding",
+      "definition": "A learned dense vector that represents a discrete item or a complex object.",
+      "plain": "Coordinates that place similar things near each other.",
+      "related": [
+        "representation"
+      ]
+    },
+    {
+      "term": "One-hot encoding",
+      "definition": "A vector with a single one at the position of an item and zeros elsewhere.",
+      "plain": "A label with no notion of similarity.",
+      "related": [
+        "sparse"
+      ]
+    },
+    {
+      "term": "Embedding table",
+      "definition": "A matrix with one learned row per item, from which rows are looked up.",
+      "plain": "A dictionary of vectors.",
+      "related": [
+        "lookup"
+      ]
+    },
+    {
+      "term": "Skip-gram",
+      "definition": "A word2vec task that predicts surrounding words from a centre word.",
+      "plain": "Guess the neighbours.",
+      "related": [
+        "context window"
+      ]
+    },
+    {
+      "term": "Continuous bag of words",
+      "definition": "A word2vec task that predicts a word from the average of its surrounding words.",
+      "plain": "Fill in the blank.",
+      "related": [
+        "CBOW"
+      ]
+    },
+    {
+      "term": "Negative sampling",
+      "definition": "Training to distinguish observed pairs from randomly drawn ones instead of normalizing over the whole vocabulary.",
+      "plain": "Learn what goes together by contrast with random pairs.",
+      "related": [
+        "contrastive learning"
+      ]
+    },
+    {
+      "term": "Cosine similarity",
+      "definition": "The cosine of the angle between two vectors.",
+      "plain": "How aligned two vectors are, ignoring length.",
+      "related": [
+        "dot product"
+      ]
+    },
+    {
+      "term": "Cold start",
+      "definition": "The lack of a useful vector for an item never or rarely seen in training.",
+      "plain": "Nothing learned yet about a newcomer.",
+      "related": [
+        "fallback"
+      ]
+    }
+  ],
+  "formulas": [
+    {
+      "name": "Lookup as a linear layer",
+      "latex": "e_i = E^\\top o_i",
+      "symbols": [
+        {
+          "symbol": "E",
+          "meaning": "embedding table with one row per item"
+        },
+        {
+          "symbol": "o_i",
+          "meaning": "one-hot vector for item i"
+        }
+      ],
+      "intuition": "An embedding layer is a matrix multiplication done efficiently by indexing."
+    },
+    {
+      "name": "Cosine similarity",
+      "latex": "\\cos(a, b) = \\frac{a^\\top b}{\\lVert a \\rVert\\, \\lVert b \\rVert}",
+      "symbols": [
+        {
+          "symbol": "a, b",
+          "meaning": "two embedding vectors"
+        }
+      ],
+      "intuition": "Direction matters, length is divided out."
+    },
+    {
+      "name": "Skip-gram with negative sampling",
+      "latex": "\\log \\sigma(v_c^\\top v_w) + \\sum_{k=1}^{K} \\mathbb{E}_{n \\sim P_n}\\big[\\log \\sigma(-v_n^\\top v_w)\\big]",
+      "symbols": [
+        {
+          "symbol": "v_w, v_c",
+          "meaning": "vectors of the centre and context words"
+        },
+        {
+          "symbol": "v_n",
+          "meaning": "vector of a sampled negative word"
+        },
+        {
+          "symbol": "K",
+          "meaning": "number of negatives per observed pair"
+        }
+      ],
+      "intuition": "Pull observed pairs together and push random pairs apart."
+    },
+    {
+      "name": "Noise distribution",
+      "latex": "P_n(w) \\propto U(w)^{3/4}",
+      "symbols": [
+        {
+          "symbol": "U(w)",
+          "meaning": "unigram frequency of word w"
+        }
+      ],
+      "intuition": "Rare words are sampled more often than their frequency alone would suggest."
+    }
+  ],
+  "comparisons": [
+    {
+      "title": "One-hot and embeddings",
+      "dimensions": [
+        "Dimension",
+        "Similarity between items",
+        "Parameters in the next layer"
+      ],
+      "items": [
+        {
+          "name": "One-hot",
+          "values": [
+            "Number of items",
+            "All pairs equally different",
+            "Grows with items"
+          ]
+        },
+        {
+          "name": "Embedding",
+          "values": [
+            "Chosen, usually far smaller",
+            "Learned from data",
+            "Grows with the chosen dimension"
+          ]
+        }
+      ],
+      "verdict": "Embeddings share statistical strength between related items; one-hot suits a handful of unrelated categories."
+    },
+    {
+      "title": "CBOW and skip-gram",
+      "dimensions": [
+        "Predicts",
+        "Reported behaviour in the original study"
+      ],
+      "items": [
+        {
+          "name": "CBOW",
+          "values": [
+            "The centre word from its context",
+            "Faster to train"
+          ]
+        },
+        {
+          "name": "Skip-gram",
+          "values": [
+            "Context words from the centre word",
+            "Slower, with higher scores on semantic analogy questions"
+          ]
+        }
+      ],
+      "verdict": "Both learn from co-occurrence; choose by data size and task, then evaluate on your downstream use."
+    }
+  ],
+  "workedExamples": [
+    {
+      "title": "Parameters saved",
+      "problem": "A product identifier takes 50,000 values and feeds a layer of 128 units. Compare weights with one-hot input and with a 32-dimensional embedding.",
+      "solution": "One-hot: $50{,}000 \\times 128 = \\mathbf{6{,}400{,}000}$. Embedding: $50{,}000 \\times 32 = 1{,}600{,}000$ for the table plus $32 \\times 128 = 4{,}096$, in total $\\mathbf{1{,}604{,}096}$, about a quarter."
+    },
+    {
+      "title": "Cosine similarity",
+      "problem": "Find the cosine similarity of $a = (3, 4)$ and $b = (4, 3)$, and of $a$ and $2a$.",
+      "solution": "$a^\\top b = 24$ and both norms are 5, so $\\cos = 24/25 = \\mathbf{0.96}$. For $a$ and $2a$ the cosine is $\\mathbf{1}$: length is ignored."
+    },
+    {
+      "title": "Dot product and length",
+      "problem": "With query $q = (1, 0)$, compare items $x = (2, 0)$ and $y = (1, 0.1)$ by dot product and by cosine.",
+      "solution": "Dot products: $q^\\top x = \\mathbf{2}$ and $q^\\top y = \\mathbf{1}$. Cosines: $x$ gives **1.00** and $y$ gives $1/\\sqrt{1.01} = \\mathbf{0.995}$. The dot product rewards length as well as direction; cosine barely separates them."
+    }
+  ],
+  "pitfalls": [
+    {
+      "title": "Treating individual dimensions as meaningful",
+      "explanation": "The space can be rotated without changing similarities that depend on angles.",
+      "interviewerSignal": "Understands what is identified."
+    },
+    {
+      "title": "Assuming nearby means synonymous",
+      "explanation": "Words that share contexts, including opposites, can be close.",
+      "interviewerSignal": "Knows what co-occurrence captures."
+    },
+    {
+      "title": "Ignoring bias in learned vectors",
+      "explanation": "Associations in the training data are reproduced.",
+      "interviewerSignal": "Responsible use."
+    },
+    {
+      "title": "Mixing vectors from different training runs",
+      "explanation": "Their coordinate systems do not correspond.",
+      "interviewerSignal": "Practical pitfall."
+    }
+  ],
+  "animations": [
+    {
+      "id": "embedding-space",
+      "title": "Neighbours in vector space",
+      "teaches": "Items used in similar contexts end up near one another.",
+      "controls": [
+        "Choose a query item",
+        "Choose similarity: cosine or dot product",
+        "Slider: training progress"
+      ],
+      "frames": [
+        "Items start at random positions.",
+        "Related items drift together as training proceeds.",
+        "A query highlights its nearest neighbours.",
+        "Switching the similarity changes the ranking."
+      ],
+      "takeaway": "Geometry is learned from which items appear together.",
+      "reducedMotion": "A table of the nearest neighbours of the chosen item."
+    }
+  ],
+  "furtherReading": [
+    {
+      "title": "Mikolov et al.: Efficient Estimation of Word Representations",
+      "url": "https://arxiv.org/abs/1301.3781",
+      "sourceId": "src.word2vec-paper"
+    },
+    {
+      "title": "Mikolov et al.: Distributed Representations of Words and Phrases",
+      "url": "https://arxiv.org/abs/1310.4546",
+      "sourceId": "src.negative-sampling-paper"
+    },
+    {
+      "title": "Guo and Berkhahn: Entity Embeddings of Categorical Variables",
+      "url": "https://arxiv.org/abs/1604.06737",
+      "sourceId": "src.entity-embeddings-paper"
+    }
+  ],
+  "versionNotes": [],
+  "needsReview": [
+    {
+      "claim": "Rotation invariance, bias, contextual embeddings and retrieval practice",
+      "reason": "Established knowledge; no page about them was opened for this batch",
+      "raisedAt": "2026-11-30"
+    }
+  ],
+  "sources": [
+    "src.word2vec-paper",
+    "src.negative-sampling-paper",
+    "src.entity-embeddings-paper",
+    "src.d2l"
+  ],
+  "lastReviewedAt": "2026-11-30"
+}

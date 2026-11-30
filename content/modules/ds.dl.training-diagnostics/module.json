@@ -1,0 +1,263 @@
+{
+  "moduleId": "ds.dl.training-diagnostics",
+  "status": "drafted",
+  "definitions": [
+    {
+      "term": "Learning curve",
+      "definition": "A plot of training and validation loss or metric against training steps.",
+      "plain": "The patient chart of a training run.",
+      "related": [
+        "overfitting"
+      ]
+    },
+    {
+      "term": "Sanity check",
+      "definition": "A cheap test with a known expected result, run before expensive training.",
+      "plain": "Make sure the basics work first.",
+      "related": [
+        "initial loss"
+      ]
+    },
+    {
+      "term": "Overfit a small batch",
+      "definition": "A test in which the model is trained on a handful of examples until it fits them almost exactly.",
+      "plain": "If it cannot memorize ten examples, something is broken.",
+      "related": [
+        "debugging"
+      ]
+    },
+    {
+      "term": "Learning-rate range test",
+      "definition": "A short run in which the learning rate increases steadily while the loss is recorded.",
+      "plain": "Sweep the step size to find a good region.",
+      "related": [
+        "cyclical schedules"
+      ]
+    },
+    {
+      "term": "Gradient norm",
+      "definition": "The length of the gradient vector, overall or per layer.",
+      "plain": "How strong the learning signal is.",
+      "related": [
+        "clipping"
+      ]
+    },
+    {
+      "term": "Data leakage",
+      "definition": "Information available during training or validation that will not be available at prediction time.",
+      "plain": "The model peeks at the answer.",
+      "related": [
+        "validation"
+      ]
+    },
+    {
+      "term": "Loss spike",
+      "definition": "A sudden large increase in the loss during otherwise normal training.",
+      "plain": "A stumble that may or may not recover.",
+      "related": [
+        "instability"
+      ]
+    }
+  ],
+  "formulas": [
+    {
+      "name": "Expected initial cross-entropy",
+      "latex": "L_0 \\approx -\\ln\\frac{1}{K} = \\ln K",
+      "symbols": [
+        {
+          "symbol": "K",
+          "meaning": "number of classes, assumed balanced"
+        }
+      ],
+      "intuition": "An untrained classifier should spread probability evenly."
+    },
+    {
+      "name": "Update-to-parameter ratio",
+      "latex": "r = \\frac{\\lVert \\Delta \\theta \\rVert}{\\lVert \\theta \\rVert}",
+      "symbols": [
+        {
+          "symbol": "\\Delta \\theta",
+          "meaning": "change applied in one step"
+        }
+      ],
+      "intuition": "A rough measure of how fast weights are being rewritten."
+    },
+    {
+      "name": "Gradient clipping by norm",
+      "latex": "g \\leftarrow g \\cdot \\min\\left(1, \\frac{c}{\\lVert g \\rVert}\\right)",
+      "symbols": [
+        {
+          "symbol": "c",
+          "meaning": "threshold"
+        }
+      ],
+      "intuition": "Keeps the direction and caps the length."
+    }
+  ],
+  "comparisons": [
+    {
+      "title": "Reading the curves",
+      "dimensions": [
+        "Training loss",
+        "Validation loss",
+        "Likely cause",
+        "First action"
+      ],
+      "items": [
+        {
+          "name": "Underfitting",
+          "values": [
+            "High",
+            "High and close",
+            "Too little capacity or poor optimization",
+            "Check the learning rate; enlarge or train longer"
+          ]
+        },
+        {
+          "name": "Overfitting",
+          "values": [
+            "Low",
+            "Rising or far above",
+            "Memorization",
+            "More data, augmentation, regularization"
+          ]
+        },
+        {
+          "name": "Divergence",
+          "values": [
+            "Rising or not a number",
+            "Rising",
+            "Step too large or numerical fault",
+            "Lower the rate; clip; inspect inputs"
+          ]
+        },
+        {
+          "name": "Suspiciously good",
+          "values": [
+            "Very low",
+            "Very low, even below training",
+            "Leakage or an evaluation mismatch",
+            "Audit the split and preprocessing"
+          ]
+        }
+      ],
+      "verdict": "Classify the pattern before changing anything."
+    },
+    {
+      "title": "Optimization problem and generalization problem",
+      "dimensions": [
+        "Symptom",
+        "Remedies that help"
+      ],
+      "items": [
+        {
+          "name": "Optimization",
+          "values": [
+            "The model cannot fit the training data",
+            "Learning rate, initialization, normalization, architecture, bugs"
+          ]
+        },
+        {
+          "name": "Generalization",
+          "values": [
+            "It fits training data but not new data",
+            "Data, augmentation, regularization, simpler model"
+          ]
+        }
+      ],
+      "verdict": "Fix optimization first; regularization cannot rescue a model that does not learn."
+    }
+  ],
+  "workedExamples": [
+    {
+      "title": "Checking the starting loss",
+      "problem": "A balanced classifier with 100 classes reports an initial cross-entropy of 9.2. Is that expected?",
+      "solution": "Expected: $\\ln 100 = \\mathbf{4.61}$. A value of 9.2 means the untrained model is confidently wrong, for example because the output weights are too large or inputs are unscaled. Fix this before training."
+    },
+    {
+      "title": "Is the update size reasonable?",
+      "problem": "A layer's weights have norm 20 and one step changes them by a vector of norm 0.5. What is the ratio, and how does it compare with a guide value near 0.001?",
+      "solution": "$0.5/20 = \\mathbf{0.025}$, twenty-five times the guide. The learning rate is probably too high for this layer."
+    },
+    {
+      "title": "Clipping a large gradient",
+      "problem": "A gradient has norm 50 and the threshold is 5. By what factor is it scaled?",
+      "solution": "$\\min(1, 5/50) = \\mathbf{0.1}$. Every component is multiplied by 0.1, keeping its direction."
+    }
+  ],
+  "pitfalls": [
+    {
+      "title": "Launching a long run without a single-batch test",
+      "explanation": "Hours are lost to a bug visible in a minute.",
+      "interviewerSignal": "Efficient debugging."
+    },
+    {
+      "title": "Changing several settings at once",
+      "explanation": "The effect cannot be attributed.",
+      "interviewerSignal": "Scientific method."
+    },
+    {
+      "title": "Trusting a validation score that beats training by a wide margin",
+      "explanation": "Leakage, easier validation data or training-time noise may explain it.",
+      "interviewerSignal": "Skepticism."
+    },
+    {
+      "title": "Reading only the loss",
+      "explanation": "The task metric and per-segment errors can tell a different story.",
+      "interviewerSignal": "Product awareness."
+    }
+  ],
+  "animations": [
+    {
+      "id": "loss-curve-doctor",
+      "title": "Diagnose the run",
+      "teaches": "Typical curve shapes point to different causes and remedies.",
+      "controls": [
+        "Choose a case",
+        "Toggle: show the diagnosis",
+        "Slider: training progress"
+      ],
+      "frames": [
+        "Training and validation curves appear for a case.",
+        "The learner inspects their shape.",
+        "The diagnosis names the likely cause.",
+        "A first action is suggested."
+      ],
+      "takeaway": "The shape of two curves narrows the search.",
+      "reducedMotion": "A table of cases with their curve pattern, cause and first action."
+    }
+  ],
+  "furtherReading": [
+    {
+      "title": "CS231n notes: sanity checks and monitoring training",
+      "url": "https://cs231n.github.io/neural-networks-3/",
+      "sourceId": "src.cs231n"
+    },
+    {
+      "title": "Smith: Cyclical Learning Rates (range test)",
+      "url": "https://arxiv.org/abs/1506.01186",
+      "sourceId": "src.cyclical-lr-paper"
+    },
+    {
+      "title": "Pascanu et al.: gradient clipping",
+      "url": "https://arxiv.org/abs/1211.5063",
+      "sourceId": "src.rnn-difficulty-paper"
+    }
+  ],
+  "versionNotes": [],
+  "needsReview": [
+    {
+      "claim": "Curve diagnosis rules, common bug list and debugging order",
+      "reason": "Established practice; only the course notes and paper abstracts or sections were opened",
+      "raisedAt": "2026-11-30"
+    }
+  ],
+  "sources": [
+    "src.cs231n",
+    "src.cyclical-lr-paper",
+    "src.rnn-difficulty-paper",
+    "src.pytorch-docs",
+    "src.d2l"
+  ],
+  "lastReviewedAt": "2026-11-30"
+}

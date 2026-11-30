@@ -1,0 +1,299 @@
+{
+  "moduleId": "ds.dl.activations-init",
+  "status": "drafted",
+  "definitions": [
+    {
+      "term": "Saturation",
+      "definition": "A region where an activation function is nearly flat, so its derivative is close to zero.",
+      "plain": "The unit is stuck at an extreme and barely reacts.",
+      "related": [
+        "sigmoid",
+        "tanh"
+      ]
+    },
+    {
+      "term": "Rectified linear unit",
+      "definition": "The function that returns its input when positive and zero otherwise.",
+      "plain": "Pass positives, block negatives.",
+      "related": [
+        "ReLU"
+      ]
+    },
+    {
+      "term": "Dead unit",
+      "definition": "A rectified unit whose input is negative for all the data, so it outputs zero and receives no gradient.",
+      "plain": "A neuron that has switched off for good.",
+      "related": [
+        "dying ReLU"
+      ]
+    },
+    {
+      "term": "GELU",
+      "definition": "The input multiplied by the standard normal cumulative probability of that input.",
+      "plain": "A smooth gate that weighs inputs by how large they are.",
+      "related": [
+        "Gaussian error linear unit"
+      ]
+    },
+    {
+      "term": "Softmax",
+      "definition": "A function turning a vector of scores into positive numbers that sum to one.",
+      "plain": "Scores become shares.",
+      "related": [
+        "logits",
+        "cross-entropy"
+      ]
+    },
+    {
+      "term": "Vanishing and exploding gradients",
+      "definition": "Gradients that shrink or grow roughly geometrically as they pass backward through many layers.",
+      "plain": "The learning signal fades away or blows up on the way back.",
+      "related": [
+        "depth"
+      ]
+    },
+    {
+      "term": "Variance-preserving initialization",
+      "definition": "Choosing the scale of random weights so that signal variance stays roughly constant from layer to layer.",
+      "plain": "Start with weights sized so signals neither die nor explode.",
+      "related": [
+        "Xavier",
+        "He"
+      ]
+    }
+  ],
+  "formulas": [
+    {
+      "name": "Sigmoid and its slope",
+      "latex": "\\sigma(z) = \\frac{1}{1 + e^{-z}}, \\qquad \\sigma'(z) = \\sigma(z)\\big(1 - \\sigma(z)\\big)",
+      "symbols": [
+        {
+          "symbol": "z",
+          "meaning": "weighted sum entering the unit"
+        }
+      ],
+      "intuition": "The slope is at most one quarter and nearly zero at the extremes."
+    },
+    {
+      "name": "Softmax",
+      "latex": "p_k = \\frac{e^{z_k}}{\\sum_j e^{z_j}}",
+      "symbols": [
+        {
+          "symbol": "z_k",
+          "meaning": "score of class k"
+        }
+      ],
+      "intuition": "Adding the same constant to every score leaves the result unchanged."
+    },
+    {
+      "name": "Xavier (Glorot) normal initialization",
+      "latex": "\\operatorname{Var}(w) = \\text{gain}^2 \\cdot \\frac{2}{n_\\text{in} + n_\\text{out}}",
+      "symbols": [
+        {
+          "symbol": "n_\\text{in}, n_\\text{out}",
+          "meaning": "number of inputs and outputs of the layer"
+        }
+      ],
+      "intuition": "A compromise between keeping forward and backward variance, suited to roughly symmetric activations."
+    },
+    {
+      "name": "He (Kaiming) normal initialization",
+      "latex": "\\operatorname{Var}(w) = \\frac{2}{n_\\text{in}}",
+      "symbols": [
+        {
+          "symbol": "n_\\text{in}",
+          "meaning": "number of inputs feeding each unit"
+        }
+      ],
+      "intuition": "The factor two compensates for a rectifier discarding the negative half."
+    }
+  ],
+  "comparisons": [
+    {
+      "title": "Common activations",
+      "dimensions": [
+        "Range",
+        "Slope behaviour",
+        "Typical use"
+      ],
+      "items": [
+        {
+          "name": "Sigmoid",
+          "values": [
+            "0 to 1",
+            "At most 0.25, vanishes at the extremes",
+            "Binary output; gates"
+          ]
+        },
+        {
+          "name": "Tanh",
+          "values": [
+            "-1 to 1",
+            "At most 1, vanishes at the extremes",
+            "Recurrent cells"
+          ]
+        },
+        {
+          "name": "ReLU",
+          "values": [
+            "0 to infinity",
+            "1 for positive, 0 for negative",
+            "Default hidden layer"
+          ]
+        },
+        {
+          "name": "Leaky ReLU",
+          "values": [
+            "All reals",
+            "Small nonzero slope for negatives",
+            "When units die"
+          ]
+        },
+        {
+          "name": "GELU",
+          "values": [
+            "Smooth, slightly below zero to infinity",
+            "Smooth transition near zero",
+            "Transformers"
+          ]
+        }
+      ],
+      "verdict": "Start with a rectifier or a smooth relative in hidden layers and choose the output function from the task."
+    },
+    {
+      "title": "Xavier and He initialization",
+      "dimensions": [
+        "Variance",
+        "Designed for"
+      ],
+      "items": [
+        {
+          "name": "Xavier",
+          "values": [
+            "2 over inputs plus outputs, times a gain squared",
+            "Sigmoid, tanh and linear layers"
+          ]
+        },
+        {
+          "name": "He",
+          "values": [
+            "2 over inputs",
+            "ReLU family"
+          ]
+        }
+      ],
+      "verdict": "Match the initialization to the activation; a mismatch changes the signal scale at every layer."
+    }
+  ],
+  "workedExamples": [
+    {
+      "title": "Signal through ten sigmoid layers",
+      "problem": "Ignoring the weights, what is the largest factor a gradient keeps after passing backward through 10 sigmoid activations?",
+      "solution": "Each sigmoid slope is at most 0.25, so the product is at most $0.25^{10} \\approx \\mathbf{9.5 \\times 10^{-7}}$. Weights would have to grow the signal by about a million to compensate. A rectifier passing positive inputs has slope 1 along that path."
+    },
+    {
+      "title": "Choosing the spread of weights",
+      "problem": "A ReLU layer has 512 inputs. What standard deviation does He normal initialization use?",
+      "solution": "$\\sqrt{2/512} = \\sqrt{0.00390625} = \\mathbf{0.0625}$. With 2,048 inputs it would be half that, 0.03125."
+    }
+  ],
+  "pitfalls": [
+    {
+      "title": "Using a sigmoid in deep hidden layers",
+      "explanation": "Its slope shrinks gradients at every layer.",
+      "interviewerSignal": "Explains why rectifiers took over."
+    },
+    {
+      "title": "Applying softmax before a loss that expects raw scores",
+      "explanation": "The function is applied twice and training weakens.",
+      "interviewerSignal": "Library awareness."
+    },
+    {
+      "title": "Initializing all weights to zero",
+      "explanation": "Units stay identical and learn the same thing.",
+      "interviewerSignal": "Symmetry breaking."
+    },
+    {
+      "title": "Blaming every dead unit on the activation",
+      "explanation": "A too-large learning rate or a bad bias often drives units off.",
+      "interviewerSignal": "Diagnosis rather than substitution."
+    }
+  ],
+  "animations": [
+    {
+      "id": "activation-gallery",
+      "title": "Shapes and slopes",
+      "teaches": "Each activation reshapes its input differently and passes gradients differently.",
+      "controls": [
+        "Choose activation",
+        "Slider: input value",
+        "Toggle: show the derivative"
+      ],
+      "frames": [
+        "The curve of the chosen function.",
+        "A point shows the output for the chosen input.",
+        "The derivative curve shows how much gradient passes.",
+        "Flat regions are marked."
+      ],
+      "takeaway": "The slope decides how learning signals travel.",
+      "reducedMotion": "A table of outputs and slopes at several inputs for every activation."
+    },
+    {
+      "id": "vanishing-gradients",
+      "title": "Signal through depth",
+      "teaches": "Activation and weight scale decide whether gradients survive many layers.",
+      "controls": [
+        "Slider: number of layers",
+        "Choose activation: sigmoid, tanh or ReLU",
+        "Slider: weight scale"
+      ],
+      "frames": [
+        "Bars show the gradient size at each layer.",
+        "With sigmoid the bars shrink toward the input.",
+        "Large weights make them grow instead.",
+        "A matched initialization keeps them level."
+      ],
+      "takeaway": "Products over many layers are stable only when each factor is near one.",
+      "reducedMotion": "A table of gradient size by layer for the chosen settings."
+    }
+  ],
+  "furtherReading": [
+    {
+      "title": "PyTorch documentation: initialization functions and activations",
+      "url": "https://docs.pytorch.org/docs/2.15/",
+      "sourceId": "src.pytorch-docs"
+    },
+    {
+      "title": "He et al. (2015): Delving Deep into Rectifiers",
+      "url": "https://arxiv.org/abs/1502.01852",
+      "sourceId": "src.he-init-paper"
+    },
+    {
+      "title": "Hendrycks and Gimpel: Gaussian Error Linear Units",
+      "url": "https://arxiv.org/abs/1606.08415",
+      "sourceId": "src.gelu-paper"
+    }
+  ],
+  "versionNotes": [
+    {
+      "tool": "PyTorch",
+      "version": "2.15",
+      "checkedAt": "2026-11-30",
+      "note": "calculate_gain gives 1 for linear and sigmoid, 5/3 for tanh and the square root of 2 for ReLU; kaiming functions default to fan_in with a leaky ReLU gain"
+    }
+  ],
+  "needsReview": [
+    {
+      "claim": "Saturation bounds, dead unit causes and the Xavier derivation",
+      "reason": "Established analysis; the Glorot and Bengio paper and the textbook chapter were not opened",
+      "raisedAt": "2026-11-30"
+    }
+  ],
+  "sources": [
+    "src.pytorch-docs",
+    "src.he-init-paper",
+    "src.gelu-paper",
+    "src.d2l"
+  ],
+  "lastReviewedAt": "2026-11-30"
+}

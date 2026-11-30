@@ -1,0 +1,335 @@
+{
+  "moduleId": "ds.dl.optimizers",
+  "status": "drafted",
+  "definitions": [
+    {
+      "term": "Stochastic gradient descent",
+      "definition": "An optimizer that updates parameters against a gradient estimated from a random mini-batch.",
+      "plain": "Take a step downhill using a quick, noisy estimate of the slope.",
+      "related": [
+        "mini-batch"
+      ]
+    },
+    {
+      "term": "Momentum",
+      "definition": "A running accumulation of past gradients that is used as the update direction.",
+      "plain": "A rolling ball that keeps some of its speed.",
+      "related": [
+        "Nesterov"
+      ]
+    },
+    {
+      "term": "Adaptive learning rate",
+      "definition": "A step size that differs per parameter and depends on the history of that parameter's gradients.",
+      "plain": "Quiet directions get bigger steps, loud ones smaller.",
+      "related": [
+        "AdaGrad",
+        "RMSProp"
+      ]
+    },
+    {
+      "term": "Adam",
+      "definition": "An optimizer that keeps running averages of the gradient and of its square, corrects their start-up bias and divides one by the square root of the other.",
+      "plain": "Momentum and per-parameter scaling together.",
+      "related": [
+        "AdamW"
+      ]
+    },
+    {
+      "term": "Weight decay",
+      "definition": "Shrinking parameters toward zero by a small fraction at every update.",
+      "plain": "A steady pull toward small weights.",
+      "related": [
+        "L2 regularization"
+      ]
+    },
+    {
+      "term": "Learning-rate schedule",
+      "definition": "A rule that changes the learning rate during training.",
+      "plain": "Different step sizes at different stages.",
+      "related": [
+        "warmup",
+        "decay"
+      ]
+    },
+    {
+      "term": "Warmup",
+      "definition": "A short initial phase in which the learning rate rises from a small value to its target.",
+      "plain": "Start gently, then speed up.",
+      "related": [
+        "large batches"
+      ]
+    }
+  ],
+  "formulas": [
+    {
+      "name": "Momentum update (PyTorch form)",
+      "latex": "b_t = \\mu\\, b_{t-1} + g_t, \\qquad \\theta_t = \\theta_{t-1} - \\eta\\, b_t",
+      "symbols": [
+        {
+          "symbol": "g_t",
+          "meaning": "gradient at step t"
+        },
+        {
+          "symbol": "\\mu",
+          "meaning": "momentum coefficient"
+        },
+        {
+          "symbol": "\\eta",
+          "meaning": "learning rate"
+        }
+      ],
+      "intuition": "The buffer remembers recent directions and damps zigzags."
+    },
+    {
+      "name": "Adam moments",
+      "latex": "m_t = \\beta_1 m_{t-1} + (1 - \\beta_1) g_t, \\qquad v_t = \\beta_2 v_{t-1} + (1 - \\beta_2) g_t^2",
+      "symbols": [
+        {
+          "symbol": "\\beta_1, \\beta_2",
+          "meaning": "decay rates of the two averages"
+        },
+        {
+          "symbol": "g_t^2",
+          "meaning": "element-wise square"
+        }
+      ],
+      "intuition": "An average direction and an average squared size for every parameter."
+    },
+    {
+      "name": "Adam step",
+      "latex": "\\theta_t = \\theta_{t-1} - \\eta\\, \\frac{m_t / (1 - \\beta_1^t)}{\\sqrt{v_t / (1 - \\beta_2^t)} + \\epsilon}",
+      "symbols": [
+        {
+          "symbol": "\\epsilon",
+          "meaning": "small constant preventing division by zero"
+        },
+        {
+          "symbol": "t",
+          "meaning": "step number"
+        }
+      ],
+      "intuition": "Dividing by the start-up correction removes the bias toward zero of young averages."
+    },
+    {
+      "name": "Decoupled weight decay (AdamW)",
+      "latex": "\\theta \\leftarrow \\theta - \\eta \\lambda \\theta \\quad \\text{(then the Adam step)}",
+      "symbols": [
+        {
+          "symbol": "\\lambda",
+          "meaning": "weight decay coefficient"
+        }
+      ],
+      "intuition": "Decay acts directly on the weights and never enters the gradient averages."
+    }
+  ],
+  "comparisons": [
+    {
+      "title": "Optimizers",
+      "dimensions": [
+        "Keeps",
+        "Per-parameter step",
+        "Typical use"
+      ],
+      "items": [
+        {
+          "name": "SGD",
+          "values": [
+            "Nothing",
+            "No",
+            "Baseline; convex or well-conditioned problems"
+          ]
+        },
+        {
+          "name": "SGD with momentum",
+          "values": [
+            "Direction history",
+            "No",
+            "Vision training with tuned schedules"
+          ]
+        },
+        {
+          "name": "AdaGrad",
+          "values": [
+            "Sum of squared gradients",
+            "Yes, only shrinking",
+            "Sparse features"
+          ]
+        },
+        {
+          "name": "RMSProp",
+          "values": [
+            "Recent squared gradients",
+            "Yes",
+            "Recurrent networks, older practice"
+          ]
+        },
+        {
+          "name": "Adam",
+          "values": [
+            "Direction and squared averages",
+            "Yes",
+            "General default"
+          ]
+        },
+        {
+          "name": "AdamW",
+          "values": [
+            "Same, with decoupled decay",
+            "Yes",
+            "Transformers"
+          ]
+        }
+      ],
+      "verdict": "Start with AdamW for fast progress; consider SGD with momentum when final generalization matters and you can afford tuning."
+    },
+    {
+      "title": "L2 penalty and decoupled weight decay",
+      "dimensions": [
+        "Where it enters",
+        "Effect under adaptive scaling"
+      ],
+      "items": [
+        {
+          "name": "L2 penalty in the loss",
+          "values": [
+            "Added to the gradient",
+            "Divided by the adaptive denominator, so decay differs per parameter"
+          ]
+        },
+        {
+          "name": "Decoupled decay",
+          "values": [
+            "Applied to the weights directly",
+            "Same proportional shrinkage for every parameter"
+          ]
+        }
+      ],
+      "verdict": "The two coincide for plain SGD after rescaling and differ for Adam."
+    }
+  ],
+  "workedExamples": [
+    {
+      "title": "The first Adam step",
+      "problem": "With $\\beta_1 = 0.9$, $\\beta_2 = 0.999$ and zero initial averages, what is the first update for a gradient $g = 0.002$? Ignore $\\epsilon$.",
+      "solution": "$m_1 = 0.1 g = 0.0002$ and $v_1 = 0.001 g^2 = 4 \\times 10^{-9}$. Corrected: $\\hat m = 0.0002/0.1 = 0.002$ and $\\hat v = 4 \\times 10^{-9}/0.001 = 4 \\times 10^{-6}$. The step is $\\eta \\cdot 0.002/0.002 = \\mathbf{\\eta}$. Whatever the gradient's size, the first step has magnitude close to the learning rate."
+    },
+    {
+      "title": "Momentum on a steady slope",
+      "problem": "With momentum 0.9 and a constant gradient of 1, what does the buffer approach?",
+      "solution": "$b = 1 + 0.9 + 0.9^2 + \\dots = 1/(1 - 0.9) = \\mathbf{10}$. In a consistent direction momentum makes the effective step up to ten times larger."
+    },
+    {
+      "title": "Scaling the learning rate with batch size",
+      "problem": "Training used learning rate 0.1 with batches of 256. Under the linear scaling rule, what rate corresponds to batches of 8,192?",
+      "solution": "The batch is $8192/256 = 32$ times larger, so the rate is $0.1 \\times 32 = \\mathbf{3.2}$, reached through a warmup so that early steps remain stable."
+    }
+  ],
+  "pitfalls": [
+    {
+      "title": "Tuning everything except the learning rate",
+      "explanation": "It usually has the largest effect. Search it first, on a logarithmic scale.",
+      "interviewerSignal": "Priorities."
+    },
+    {
+      "title": "Expecting Adam to need no schedule",
+      "explanation": "Adaptive scaling does not remove the benefit of warmup and decay.",
+      "interviewerSignal": "Practical training knowledge."
+    },
+    {
+      "title": "Comparing optimizers with one shared learning rate",
+      "explanation": "Each needs its own tuning for a fair comparison.",
+      "interviewerSignal": "Experimental fairness."
+    },
+    {
+      "title": "Assuming momentum formulas match across libraries",
+      "explanation": "Conventions differ in where the learning rate enters.",
+      "interviewerSignal": "Implementation awareness."
+    }
+  ],
+  "animations": [
+    {
+      "id": "optimizer-race",
+      "title": "Four ways downhill",
+      "teaches": "Optimizers take different paths on the same surface depending on memory and scaling.",
+      "controls": [
+        "Choose surface",
+        "Slider: learning rate",
+        "Button: step or run",
+        "Toggle: show each optimizer"
+      ],
+      "frames": [
+        "All optimizers start at one point.",
+        "Plain descent zigzags across a narrow valley.",
+        "Momentum smooths the path and speeds along the floor.",
+        "Adaptive methods rescale each direction."
+      ],
+      "takeaway": "The surface and the settings decide which path is quickest.",
+      "reducedMotion": "A table of loss after a fixed number of steps for each optimizer."
+    },
+    {
+      "id": "lr-schedules",
+      "title": "Step size over time",
+      "teaches": "A schedule raises the learning rate at the start and lowers it toward the end.",
+      "controls": [
+        "Choose schedule: constant, step, cosine or one cycle",
+        "Slider: warmup steps",
+        "Slider: peak learning rate"
+      ],
+      "frames": [
+        "A curve of learning rate against step.",
+        "Warmup rises linearly.",
+        "Decay lowers the rate toward the end.",
+        "A readout gives the rate at a chosen step."
+      ],
+      "takeaway": "Large steps explore, small steps settle.",
+      "reducedMotion": "A table of the rate at several steps for the chosen schedule."
+    }
+  ],
+  "furtherReading": [
+    {
+      "title": "PyTorch documentation: optimizers",
+      "url": "https://docs.pytorch.org/docs/2.15/",
+      "sourceId": "src.pytorch-docs"
+    },
+    {
+      "title": "Kingma and Ba: Adam",
+      "url": "https://arxiv.org/abs/1412.6980",
+      "sourceId": "src.adam-paper"
+    },
+    {
+      "title": "Loshchilov and Hutter: Decoupled Weight Decay Regularization",
+      "url": "https://arxiv.org/abs/1711.05101",
+      "sourceId": "src.adamw-paper"
+    },
+    {
+      "title": "Wilson et al.: The Marginal Value of Adaptive Gradient Methods",
+      "url": "https://arxiv.org/abs/1705.08292",
+      "sourceId": "src.adaptive-methods-paper"
+    }
+  ],
+  "versionNotes": [
+    {
+      "tool": "PyTorch",
+      "version": "2.15",
+      "checkedAt": "2026-11-30",
+      "note": "Adam and AdamW default to lr 0.001, betas 0.9 and 0.999 and eps 1e-8; weight_decay is 0 in Adam and 0.01 in AdamW; SGD applies the learning rate after the momentum buffer"
+    }
+  ],
+  "needsReview": [
+    {
+      "claim": "AdaGrad and RMSProp descriptions, schedule shapes and advice on choosing",
+      "reason": "Established practice; only abstracts were read for the optimizer papers",
+      "raisedAt": "2026-11-30"
+    }
+  ],
+  "sources": [
+    "src.pytorch-docs",
+    "src.adam-paper",
+    "src.adamw-paper",
+    "src.adaptive-methods-paper",
+    "src.large-minibatch-paper",
+    "src.cyclical-lr-paper"
+  ],
+  "lastReviewedAt": "2026-11-30"
+}

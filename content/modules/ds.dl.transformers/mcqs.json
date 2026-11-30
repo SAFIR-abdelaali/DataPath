@@ -1,0 +1,348 @@
+[
+  {
+    "id": "ds.dl.transformers.q01",
+    "moduleId": "ds.dl.transformers",
+    "type": "single",
+    "stem": "Which two sublayers make up a standard transformer **encoder** block?",
+    "options": [
+      {
+        "id": "a",
+        "text": "Two dropout layers only",
+        "isCorrect": false,
+        "explanation": "Dropout is a regularizer, not the substance."
+      },
+      {
+        "id": "b",
+        "text": "A recurrent cell and a softmax",
+        "isCorrect": false,
+        "explanation": "There is no recurrence."
+      },
+      {
+        "id": "c",
+        "text": "Self-attention and a position-wise feedforward network",
+        "isCorrect": true,
+        "explanation": "Each has a residual connection and normalization."
+      },
+      {
+        "id": "d",
+        "text": "Convolution and pooling",
+        "isCorrect": false,
+        "explanation": "Those belong to convolutional networks."
+      }
+    ],
+    "explanation": "Attention then feedforward.",
+    "difficulty": 1,
+    "tags": [
+      "block"
+    ],
+    "estimatedSeconds": 40,
+    "sourceRefs": [
+      "src.transformer-paper",
+      "src.bert-paper",
+      "src.t5-paper"
+    ]
+  },
+  {
+    "id": "ds.dl.transformers.q02",
+    "moduleId": "ds.dl.transformers",
+    "type": "single",
+    "stem": "Why does a transformer need **positional** information?",
+    "options": [
+      {
+        "id": "a",
+        "text": "To reduce the number of parameters",
+        "isCorrect": false,
+        "explanation": "It does not reduce them."
+      },
+      {
+        "id": "b",
+        "text": "To normalize the attention weights",
+        "isCorrect": false,
+        "explanation": "The softmax does that."
+      },
+      {
+        "id": "c",
+        "text": "Self-attention by itself does not depend on token order",
+        "isCorrect": true,
+        "explanation": "Without it the input is treated as a set."
+      },
+      {
+        "id": "d",
+        "text": "To make the model recurrent",
+        "isCorrect": false,
+        "explanation": "It remains non-recurrent."
+      }
+    ],
+    "explanation": "Order must be supplied.",
+    "difficulty": 2,
+    "tags": [
+      "positions"
+    ],
+    "estimatedSeconds": 45,
+    "sourceRefs": [
+      "src.transformer-paper",
+      "src.bert-paper",
+      "src.t5-paper"
+    ]
+  },
+  {
+    "id": "ds.dl.transformers.q03",
+    "moduleId": "ds.dl.transformers",
+    "type": "single",
+    "stem": "What does a **causal mask** prevent?",
+    "options": [
+      {
+        "id": "a",
+        "text": "A position attending to later positions",
+        "isCorrect": true,
+        "explanation": "The next token stays hidden during training."
+      },
+      {
+        "id": "b",
+        "text": "Gradients from flowing",
+        "isCorrect": false,
+        "explanation": "They still flow through allowed connections."
+      },
+      {
+        "id": "c",
+        "text": "The use of padding",
+        "isCorrect": false,
+        "explanation": "Padding has its own mask."
+      },
+      {
+        "id": "d",
+        "text": "A position attending to itself",
+        "isCorrect": false,
+        "explanation": "It may attend to itself."
+      }
+    ],
+    "explanation": "No access to the future.",
+    "difficulty": 2,
+    "tags": [
+      "causal-mask"
+    ],
+    "estimatedSeconds": 45,
+    "sourceRefs": [
+      "src.transformer-paper",
+      "src.bert-paper",
+      "src.t5-paper"
+    ]
+  },
+  {
+    "id": "ds.dl.transformers.q04",
+    "moduleId": "ds.dl.transformers",
+    "type": "single",
+    "stem": "How was **BERT** pretrained to learn representations, as the original paper describes?",
+    "options": [
+      {
+        "id": "a",
+        "text": "By predicting only the next token from the left",
+        "isCorrect": false,
+        "explanation": "That is the decoder-only objective."
+      },
+      {
+        "id": "b",
+        "text": "By classifying images",
+        "isCorrect": false,
+        "explanation": "It is a text model."
+      },
+      {
+        "id": "c",
+        "text": "By translating sentence pairs only",
+        "isCorrect": false,
+        "explanation": "Its pretraining used unlabeled text."
+      },
+      {
+        "id": "d",
+        "text": "By predicting masked tokens using context on both sides",
+        "isCorrect": true,
+        "explanation": "A share of tokens is hidden or replaced."
+      }
+    ],
+    "explanation": "Masked language modelling.",
+    "difficulty": 2,
+    "tags": [
+      "bert"
+    ],
+    "estimatedSeconds": 60,
+    "sourceRefs": [
+      "src.bert-paper"
+    ]
+  },
+  {
+    "id": "ds.dl.transformers.q05",
+    "moduleId": "ds.dl.transformers",
+    "type": "single",
+    "stem": "Which architecture is the natural fit for **translating** a sentence with the original transformer design?",
+    "options": [
+      {
+        "id": "a",
+        "text": "Encoder-decoder with cross-attention",
+        "isCorrect": true,
+        "explanation": "The decoder consults the encoded source while generating."
+      },
+      {
+        "id": "b",
+        "text": "A single feedforward network",
+        "isCorrect": false,
+        "explanation": "It cannot handle sequences this way."
+      },
+      {
+        "id": "c",
+        "text": "A decoder with no access to any input",
+        "isCorrect": false,
+        "explanation": "The source must be visible."
+      },
+      {
+        "id": "d",
+        "text": "Encoder-only with no generation",
+        "isCorrect": false,
+        "explanation": "It builds representations but does not write output."
+      }
+    ],
+    "explanation": "Read then write.",
+    "difficulty": 3,
+    "tags": [
+      "families"
+    ],
+    "estimatedSeconds": 75,
+    "sourceRefs": [
+      "src.transformer-paper",
+      "src.bert-paper",
+      "src.t5-paper"
+    ]
+  },
+  {
+    "id": "ds.dl.transformers.q06",
+    "moduleId": "ds.dl.transformers",
+    "type": "single",
+    "stem": "A model's context grows from 2,000 to 6,000 tokens. How does the number of attention scores per head change?",
+    "options": [
+      {
+        "id": "a",
+        "text": "It is unchanged",
+        "isCorrect": false,
+        "explanation": "More tokens mean more pairs."
+      },
+      {
+        "id": "b",
+        "text": "It grows about nine times",
+        "isCorrect": true,
+        "explanation": "The count scales with the square of length."
+      },
+      {
+        "id": "c",
+        "text": "It triples",
+        "isCorrect": false,
+        "explanation": "That would be linear."
+      },
+      {
+        "id": "d",
+        "text": "It grows about 27 times",
+        "isCorrect": false,
+        "explanation": "The growth is quadratic, not cubic."
+      }
+    ],
+    "explanation": "(6/2)² = 9.",
+    "difficulty": 3,
+    "tags": [
+      "quadratic"
+    ],
+    "estimatedSeconds": 90,
+    "sourceRefs": [
+      "src.transformer-paper",
+      "src.bert-paper",
+      "src.t5-paper"
+    ]
+  },
+  {
+    "id": "ds.dl.transformers.q07",
+    "moduleId": "ds.dl.transformers",
+    "type": "single",
+    "stem": "What advantage is reported for **pre-normalization** over the original post-normalization?",
+    "options": [
+      {
+        "id": "a",
+        "text": "It guarantees higher final accuracy on every task",
+        "isCorrect": false,
+        "explanation": "The reported results were comparable."
+      },
+      {
+        "id": "b",
+        "text": "It makes attention linear in length",
+        "isCorrect": false,
+        "explanation": "Complexity is unchanged."
+      },
+      {
+        "id": "c",
+        "text": "Better behaved gradients at the start, so that warmup is less necessary",
+        "isCorrect": true,
+        "explanation": "One study analyzed this."
+      },
+      {
+        "id": "d",
+        "text": "It removes the need for residual connections",
+        "isCorrect": false,
+        "explanation": "Residual connections remain."
+      }
+    ],
+    "explanation": "More stable training.",
+    "difficulty": 4,
+    "tags": [
+      "prenorm"
+    ],
+    "estimatedSeconds": 90,
+    "sourceRefs": [
+      "src.prenorm-paper"
+    ]
+  },
+  {
+    "id": "ds.dl.transformers.q08",
+    "moduleId": "ds.dl.transformers",
+    "type": "ordering",
+    "stem": "Order the stages a token sequence passes through in a decoder-only language model.",
+    "options": [
+      {
+        "id": "a",
+        "text": "Turn scores into probabilities for the next token",
+        "isCorrect": true,
+        "explanation": "A softmax finishes."
+      },
+      {
+        "id": "b",
+        "text": "Apply a stack of blocks with masked attention",
+        "isCorrect": true,
+        "explanation": "Context is built layer by layer."
+      },
+      {
+        "id": "c",
+        "text": "Project the final vectors to vocabulary scores",
+        "isCorrect": true,
+        "explanation": "One score per word at each position."
+      },
+      {
+        "id": "d",
+        "text": "Look up token vectors and add position information",
+        "isCorrect": true,
+        "explanation": "The input representation comes first."
+      }
+    ],
+    "correctOrder": [
+      "d",
+      "b",
+      "c",
+      "a"
+    ],
+    "explanation": "Embed, process, project, normalize.",
+    "difficulty": 2,
+    "tags": [
+      "forward-pass"
+    ],
+    "estimatedSeconds": 75,
+    "sourceRefs": [
+      "src.transformer-paper",
+      "src.bert-paper",
+      "src.t5-paper"
+    ]
+  }
+]

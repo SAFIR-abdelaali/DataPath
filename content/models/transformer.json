@@ -1,0 +1,125 @@
+{
+  "aliases": [
+    "self-attention network"
+  ],
+  "needsReview": [
+    {
+      "claim": "Ratings, strengths, weaknesses and guidance in this profile",
+      "reason": "Editorial judgment based on established practice; not measured or checked against an opened comparison study",
+      "raisedAt": "2026-11-30"
+    }
+  ],
+  "family": "neural",
+  "id": "transformer",
+  "name": "Transformer",
+  "moduleId": "ds.dl.transformers",
+  "tasks": [
+    "classification",
+    "regression",
+    "generation",
+    "representation",
+    "forecasting"
+  ],
+  "paradigm": "self-supervised",
+  "type": "parametric",
+  "approach": "neither",
+  "oneLiner": "Stacks self-attention and position-wise feedforward layers with residual connections to model sequences or sets.",
+  "intuition": "Every token looks at the others, decides which matter, and updates itself accordingly.",
+  "howItWorks": "1. Embed tokens and add position information.\n2. In each block apply multi-head self-attention, then a feedforward network, each with a residual connection and layer normalization.\n3. Mask future positions for autoregressive models.\n4. Map the final states to outputs.",
+  "objective": {
+    "name": "Scaled dot-product attention",
+    "latex": "\\mathrm{Attention}(Q, K, V) = \\mathrm{softmax}\\!\\left(\\frac{QK^\\top}{\\sqrt{d_k}}\\right) V",
+    "symbols": [
+      {
+        "symbol": "Q, K, V",
+        "meaning": "queries, keys and values"
+      },
+      {
+        "symbol": "d_k",
+        "meaning": "dimension of each key"
+      }
+    ],
+    "intuition": "A weighted average of values, with weights from query-key similarity."
+  },
+  "decisionBoundary": "Very flexible functions of the whole input.",
+  "assumptions": [
+    "Enough data or a pretrained model is available",
+    "Order is supplied through position information"
+  ],
+  "hyperparameters": [
+    {
+      "name": "layers and model width",
+      "effect": "Capacity",
+      "whenIncreased": "Better with data; much more compute"
+    },
+    {
+      "name": "attention heads",
+      "effect": "Parallel relation types",
+      "whenIncreased": "More views, each narrower at fixed width"
+    },
+    {
+      "name": "context length",
+      "effect": "How much is visible",
+      "whenIncreased": "Quadratic growth in attention cost"
+    }
+  ],
+  "strengths": [
+    "Direct long-range interactions",
+    "Parallel training",
+    "Pretrained models transfer widely"
+  ],
+  "weaknesses": [
+    "Attention cost grows with the square of length",
+    "Data and compute hungry when trained from scratch"
+  ],
+  "whenToUse": [
+    "Language, code and long sequences",
+    "When a suitable pretrained model exists"
+  ],
+  "whenToAvoid": [
+    "Small tabular problems",
+    "Tight latency budgets without a compact model"
+  ],
+  "ratings": {
+    "interpretability": 1,
+    "accuracyOnTabular": 1,
+    "trainingSpeed": 1,
+    "predictionSpeed": 2,
+    "smallDataFriendliness": 1,
+    "highDimensionality": 5,
+    "robustnessToOutliers": 3,
+    "easeOfTuning": 2
+  },
+  "practical": {
+    "needsFeatureScaling": false,
+    "handlesMissingNatively": false,
+    "handlesCategoricalNatively": false,
+    "outputsCalibratedProbabilities": "roughly",
+    "canExtrapolate": false,
+    "trainingComplexity": "O(length² × width) per layer for attention plus O(length × width²) for projections",
+    "predictionComplexity": "Same per forward pass; generation repeats it token by token"
+  },
+  "comparesWith": [
+    {
+      "modelId": "lstm",
+      "difference": "An LSTM passes information step by step; attention connects positions directly."
+    },
+    {
+      "modelId": "cnn",
+      "difference": "Convolutions see local windows and share them; attention weighs all positions by content."
+    },
+    {
+      "modelId": "llm",
+      "difference": "Large language models are transformers pretrained at scale on text."
+    }
+  ],
+  "interviewQuestions": [
+    "Why divide by the square root of the key dimension?",
+    "Encoder-only or decoder-only: which for what?",
+    "Why are positions needed?"
+  ],
+  "sourceRefs": [
+    "src.transformer-paper",
+    "src.d2l"
+  ]
+}

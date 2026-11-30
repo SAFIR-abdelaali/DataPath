@@ -1,0 +1,126 @@
+{
+  "aliases": [
+    "CNN",
+    "ConvNet"
+  ],
+  "needsReview": [
+    {
+      "claim": "Ratings, strengths, weaknesses and guidance in this profile",
+      "reason": "Editorial judgment based on established practice; not measured or checked against an opened comparison study",
+      "raisedAt": "2026-11-30"
+    }
+  ],
+  "family": "neural",
+  "id": "cnn",
+  "name": "Convolutional Neural Network",
+  "moduleId": "ds.dl.cnn",
+  "tasks": [
+    "classification",
+    "regression",
+    "representation"
+  ],
+  "paradigm": "supervised",
+  "type": "parametric",
+  "approach": "discriminative",
+  "oneLiner": "Applies small shared filters across grid-like inputs to detect local patterns and combine them.",
+  "intuition": "Slide the same pattern detector everywhere, then build bigger patterns out of smaller ones.",
+  "howItWorks": "1. Convolve learned filters over the input to make feature maps.\n2. Apply a nonlinearity and, often, normalization.\n3. Downsample with strides or pooling so later units see wider regions.\n4. Pool the final maps and map them to outputs.",
+  "objective": {
+    "name": "Convolution (cross-correlation) at one position",
+    "latex": "z_{i,j} = \\sum_{u,v,c} K_{u,v,c}\\, x_{i+u,\\, j+v,\\, c} + b",
+    "symbols": [
+      {
+        "symbol": "K",
+        "meaning": "filter weights"
+      },
+      {
+        "symbol": "x",
+        "meaning": "input feature map with channels c"
+      }
+    ],
+    "intuition": "One shared weighted sum applied at every position."
+  },
+  "decisionBoundary": "Flexible nonlinear functions with built-in locality and translation structure.",
+  "assumptions": [
+    "Nearby values are related",
+    "The same pattern is useful at different positions"
+  ],
+  "hyperparameters": [
+    {
+      "name": "filters per layer",
+      "effect": "Capacity",
+      "whenIncreased": "More features; more compute"
+    },
+    {
+      "name": "kernel size",
+      "effect": "Local context",
+      "whenIncreased": "Wider view per layer; more parameters"
+    },
+    {
+      "name": "stride",
+      "effect": "Downsampling",
+      "whenIncreased": "Smaller maps; less spatial detail"
+    }
+  ],
+  "strengths": [
+    "Far fewer parameters than dense layers on images",
+    "Strong inductive bias for images and signals",
+    "Transfers well from pretrained weights"
+  ],
+  "weaknesses": [
+    "Needs substantial data or pretraining",
+    "Limited global context in shallow stacks",
+    "Not naturally suited to unordered tabular features"
+  ],
+  "whenToUse": [
+    "Images, spectrograms and other grids",
+    "Local patterns in sequences"
+  ],
+  "whenToAvoid": [
+    "Tabular data whose column order is arbitrary",
+    "Very small datasets with no suitable pretrained model"
+  ],
+  "ratings": {
+    "interpretability": 1,
+    "accuracyOnTabular": 1,
+    "trainingSpeed": 2,
+    "predictionSpeed": 4,
+    "smallDataFriendliness": 2,
+    "highDimensionality": 5,
+    "robustnessToOutliers": 3,
+    "easeOfTuning": 3
+  },
+  "practical": {
+    "needsFeatureScaling": true,
+    "handlesMissingNatively": false,
+    "handlesCategoricalNatively": false,
+    "outputsCalibratedProbabilities": "roughly",
+    "canExtrapolate": false,
+    "trainingComplexity": "Proportional to positions × filters × kernel size × channels, per example",
+    "predictionComplexity": "Same order as one forward pass"
+  },
+  "comparesWith": [
+    {
+      "modelId": "mlp",
+      "difference": "A dense layer learns separate weights per position; a convolution shares them."
+    },
+    {
+      "modelId": "resnet",
+      "difference": "ResNet is a convolutional design with skip connections that allows much greater depth."
+    },
+    {
+      "modelId": "vit",
+      "difference": "A vision transformer relates all patches through attention and relies more on data or pretraining."
+    }
+  ],
+  "interviewQuestions": [
+    "What does weight sharing buy?",
+    "Compute the output size of a convolution.",
+    "What is a 1×1 convolution for?"
+  ],
+  "sourceRefs": [
+    "src.d2l",
+    "src.pytorch-docs",
+    "src.mobilenet-paper"
+  ]
+}

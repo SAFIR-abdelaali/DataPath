@@ -1,0 +1,169 @@
+---
+moduleId: ds.dl.attention
+title: Attention
+readingMinutes: 26
+updatedAt: "2026-11-30"
+---
+
+## The bottleneck
+
+An early neural translation system read a whole sentence into one fixed-length vector and then wrote the
+translation from that vector alone. Short sentences worked. Long ones lost detail, because everything had to
+squeeze through the same narrow passage. Bahdanau, Cho and Bengio asked why the writer should rely on a
+single summary at all. While producing each word, let it **look back** at every source word and draw on those
+that matter now. That is attention.
+
+## Soft lookup
+
+Think of a dictionary lookup: a query is compared with keys, and the value of the matching key is returned.
+Attention makes this soft. Instead of one winner, every value is returned in proportion to how well its key
+matches the query. The output is a weighted average:
+
+1. compare the **query** with each **key** to get a score;
+2. turn the scores into positive weights that sum to one with a softmax;
+3. add up the **values** using those weights.
+
+Because every step is smooth, the whole lookup can be learned by gradient descent. The model learns what to
+ask for, what to advertise and what to hand over, through three learned projections of its vectors.
+
+## Scoring functions
+
+The original translation model computed each score with a small neural network applied to the decoder state
+and a source state, now called **additive** attention. The transformer uses the **scaled dot product**:
+
+$$
+\mathrm{Attention}(Q, K, V) = \mathrm{softmax}\!\left(\frac{QK^\top}{\sqrt{d_k}}\right)V
+$$
+
+Rows of $Q$ are queries, rows of $K$ and $V$ are keys and values. One matrix multiplication produces all the
+scores at once, which suits modern hardware. The first two worked examples compute the weights and the output
+for three items by hand.
+
+<Animation id="attention-heatmap" />
+
+## Why divide by the square root
+
+Suppose the components of a query and a key are independent with mean zero and variance one. Their dot product
+sums $d_k$ such terms, so its variance is $d_k$. In 64 dimensions the typical size of a score is eight, and
+in larger spaces more. A softmax applied to widely spread scores puts nearly all the weight on one item, and
+its gradient there is close to zero, so learning stalls. Dividing by $\sqrt{d_k}$ brings the variance back to
+one, as the third worked example shows. This is the explanation given in the transformer paper, and
+interviewers ask for it often.
+
+The same idea appears as a **temperature** elsewhere: dividing scores by a larger number spreads the weights,
+by a smaller one concentrates them.
+
+## Self-attention and cross-attention
+
+In **cross-attention** the queries come from one sequence and the keys and values from another, as when a
+translator consults the source. In **self-attention** all three come from the same sequence: each word updates
+its representation by gathering information from the words around it, however far away. A pronoun can take
+information from the noun it refers to; a verb can collect its subject. Nothing forces these linguistic roles.
+They can emerge because they help the training objective.
+
+Self-attention replaces the step-by-step passing of a recurrent network with direct connections between all
+pairs of positions, computed in parallel.
+
+## Multiple heads
+
+A single attention operation produces one pattern of weights per query. Language needs several kinds of
+relationship at once: agreement, reference, nearby context, topic. **Multi-head attention** projects the
+queries, keys and values into several smaller spaces, runs attention in each, concatenates the results and
+applies a final projection. With model width 512 and eight heads, the original transformer used 64 dimensions
+per head, so the total cost is similar to one full-width head while allowing eight different patterns.
+
+## Masks
+
+Sometimes a position must not look at another. A **padding mask** hides filler tokens added to make sequences
+in a batch the same length. A **causal mask** hides later positions, so that a model trained to predict the
+next token cannot simply read it. Masks are applied by setting the forbidden scores to negative infinity
+before the softmax, which gives them zero weight while the remaining weights still sum to one.
+
+## Order is not included
+
+Attention compares contents. If you shuffle the input, the outputs are shuffled in the same way and are
+otherwise identical: the operation sees a **set**. For text, audio and time series, position must be added to
+the vectors or built into the scores. The next module covers the common ways.
+
+## What it costs
+
+With $n$ positions there are $n^2$ query-key scores. The transformer paper lists self-attention's cost per
+layer as proportional to $n^2 d$, against $n d^2$ for a recurrent layer, with the advantage that the work
+requires a constant number of sequential steps rather than $n$. For short and medium inputs this is a good
+trade. For very long ones the quadratic term and the memory for the score matrix dominate. Remedies include
+restricting attention to a window, using sparse patterns, approximating the matrix and computing it in
+memory-efficient chunks. Each gives up something, either exactness or the ability to connect any two
+positions.
+
+## A small example in words
+
+Consider the sentence "the trophy did not fit in the case because it was too big". To represent "it", a model
+benefits from attending to "trophy" more than to "case". A query formed from "it" matches keys of candidate
+nouns; context from "too big" influences which wins. In a trained model such behaviour may be spread over
+several heads and layers, and no single head need show it cleanly.
+
+## Are the weights explanations?
+
+Attention maps are attractive because they look like reasons. Treat them as clues. A weight shows how much one
+value was mixed into one output at one layer, in one head. The final prediction depends on many layers, on the
+values themselves and on the feedforward networks between them. Different weight patterns can sometimes
+produce the same output. To claim that an input mattered, intervene: remove or alter it and measure the
+change.
+
+## From attention to systems
+
+Attention is now a general tool. It connects text to images in captioning, lets a question consult retrieved
+documents, mixes information across time series and operates over the atoms of a molecule or the nodes of a
+graph, where the mask encodes which pairs are connected. Pooling a variable number of items into one vector
+with a learned query is another everyday use, often better than a plain average when some items matter more
+than others. In every case ask the same three questions: what are the queries, what do they look at, and what
+is forbidden.
+
+## Reading and debugging an attention layer
+
+When an implementation misbehaves, check shapes first: scores should have one row per query and one column per
+key, with an extra dimension for heads. Confirm that each row of weights sums to one after masking. Verify the
+direction of the causal mask on a tiny example, since an inverted mask lets the model read the future and
+produces suspiciously low training loss. Make sure padding is masked in both self-attention and
+cross-attention. Finally, watch for rows in which every position is masked, which yields invalid numbers.
+
+## Cost during generation
+
+A model that produces text one token at a time would repeat almost all of its work at every step if nothing
+were saved. For each earlier position the keys and values do not change under a causal mask, so they can be
+**cached**. A new step then computes one query, compares it with all stored keys and appends its own key and
+value. The work per step grows linearly with the length so far, and memory for the cache grows with length,
+layers and heads. For long conversations this cache, not the model's weights, can decide how many users one
+machine serves. Designs that share keys and values among several heads, or that keep only a window of recent
+positions, reduce it at some cost in quality.
+
+This also explains a difference between training and generation that surprises people. In training the whole
+target sequence is known, so every position is computed at once under the mask. In generation each token
+depends on the one just chosen, so the steps run in order. The same weights serve both, with very different
+performance profiles, and a latency budget should be estimated from the second.
+
+## A design question
+
+Suppose you must summarize reports far longer than the model's window. Options include splitting the text and
+summarizing in stages, retrieving the passages relevant to a question and attending only to those, or using a
+model with sparse or windowed attention. Each trades completeness, cost and the chance of missing a link
+between distant parts. State which links matter for the task before choosing.
+
+## What an interviewer is listening for
+
+*"Explain attention to a product manager."* For each word, the model decides which other words to consult and
+blends their information, with more weight on the more relevant ones.
+
+*"Why divide by root d?"* Dot products grow with dimension; large scores saturate the softmax and kill
+gradients.
+
+*"What is the complexity?"* Quadratic in sequence length, with high parallelism.
+
+## Summary
+
+- Attention is a soft lookup: scores, softmax, weighted sum of values.
+- Scaling by the root of the key dimension keeps gradients useful.
+- Self-attention relates positions within a sequence; cross-attention consults another.
+- Heads give several patterns at once.
+- Masks forbid connections; order must be supplied separately.
+- Weights are clues, not proofs, of what mattered.

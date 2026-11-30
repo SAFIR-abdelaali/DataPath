@@ -1,0 +1,298 @@
+{
+  "moduleId": "ds.dl.regularization",
+  "status": "drafted",
+  "definitions": [
+    {
+      "term": "Dropout",
+      "definition": "Randomly setting a fraction of activations to zero during training and using the full network at prediction time.",
+      "plain": "Train with random units missing so none becomes indispensable.",
+      "related": [
+        "co-adaptation"
+      ]
+    },
+    {
+      "term": "Batch normalization",
+      "definition": "Normalizing each feature using the mean and variance over the current mini-batch during training, followed by a learned scale and shift.",
+      "plain": "Re-center each feature using its batch.",
+      "related": [
+        "running statistics"
+      ]
+    },
+    {
+      "term": "Layer normalization",
+      "definition": "Normalizing across the features of a single example, followed by a learned scale and shift.",
+      "plain": "Re-center each example by itself.",
+      "related": [
+        "transformers"
+      ]
+    },
+    {
+      "term": "Running statistics",
+      "definition": "Averages of batch means and variances collected during training and used by batch normalization at prediction time.",
+      "plain": "What the layer remembers for later.",
+      "related": [
+        "inference mode"
+      ]
+    },
+    {
+      "term": "Data augmentation",
+      "definition": "Creating altered copies of training examples that keep the label correct.",
+      "plain": "Show the same thing in new ways.",
+      "related": [
+        "invariance"
+      ]
+    },
+    {
+      "term": "Early stopping",
+      "definition": "Ending training when performance on held-out data stops improving.",
+      "plain": "Quit before memorizing.",
+      "related": [
+        "validation"
+      ]
+    },
+    {
+      "term": "Label smoothing",
+      "definition": "Replacing hard targets with a mixture of the target and a uniform distribution.",
+      "plain": "Do not ask for total certainty.",
+      "related": [
+        "calibration"
+      ]
+    }
+  ],
+  "formulas": [
+    {
+      "name": "Inverted dropout",
+      "latex": "\\tilde h = \\frac{m \\odot h}{1 - p}, \\qquad m_j \\sim \\mathrm{Bernoulli}(1 - p)",
+      "symbols": [
+        {
+          "symbol": "p",
+          "meaning": "probability of dropping a unit"
+        },
+        {
+          "symbol": "m",
+          "meaning": "random mask drawn on every training step"
+        }
+      ],
+      "intuition": "Dividing during training keeps the expected activation unchanged, so prediction needs no rescaling."
+    },
+    {
+      "name": "Normalization with learned scale and shift",
+      "latex": "y = \\gamma\\, \\frac{x - \\mu}{\\sqrt{\\sigma^2 + \\epsilon}} + \\beta",
+      "symbols": [
+        {
+          "symbol": "\\mu, \\sigma^2",
+          "meaning": "mean and variance over the chosen set of values"
+        },
+        {
+          "symbol": "\\gamma, \\beta",
+          "meaning": "learned parameters"
+        }
+      ],
+      "intuition": "Batch and layer normalization differ only in which values the statistics are taken over."
+    },
+    {
+      "name": "Running mean update (PyTorch convention)",
+      "latex": "\\hat\\mu \\leftarrow (1 - \\alpha)\\, \\hat\\mu + \\alpha\\, \\mu_\\text{batch}",
+      "symbols": [
+        {
+          "symbol": "\\alpha",
+          "meaning": "the layer's momentum argument, 0.1 by default"
+        }
+      ],
+      "intuition": "A moving average of batch statistics; this momentum is unrelated to optimizer momentum."
+    }
+  ],
+  "comparisons": [
+    {
+      "title": "Batch normalization and layer normalization",
+      "dimensions": [
+        "Statistics over",
+        "Depends on batch size",
+        "Train and prediction",
+        "Common home"
+      ],
+      "items": [
+        {
+          "name": "Batch normalization",
+          "values": [
+            "The batch, separately for each feature",
+            "Yes",
+            "Differ: batch statistics, then running averages",
+            "Convolutional networks"
+          ]
+        },
+        {
+          "name": "Layer normalization",
+          "values": [
+            "The features of one example",
+            "No",
+            "Identical",
+            "Transformers and recurrent networks"
+          ]
+        }
+      ],
+      "verdict": "Use layer normalization when batches are small or sequences vary; batch normalization remains a strong choice for vision with adequate batches."
+    },
+    {
+      "title": "Regularizers",
+      "dimensions": [
+        "What it changes",
+        "Cost"
+      ],
+      "items": [
+        {
+          "name": "Weight decay",
+          "values": [
+            "Pulls weights toward zero",
+            "One setting to tune"
+          ]
+        },
+        {
+          "name": "Dropout",
+          "values": [
+            "Injects noise into activations",
+            "Often longer training"
+          ]
+        },
+        {
+          "name": "Augmentation",
+          "values": [
+            "Enlarges the variety of inputs",
+            "Needs domain judgment"
+          ]
+        },
+        {
+          "name": "Early stopping",
+          "values": [
+            "Limits training length",
+            "Needs a validation set"
+          ]
+        }
+      ],
+      "verdict": "Start with more or better data and augmentation, then weight decay, then dropout, checking each against validation performance."
+    }
+  ],
+  "workedExamples": [
+    {
+      "title": "Dropout arithmetic",
+      "problem": "With $p = 0.2$, a unit's activation is 5. What values can it take during training, and what is its expectation?",
+      "solution": "It becomes $5/0.8 = \\mathbf{6.25}$ with probability 0.8 and **0** with probability 0.2. Expectation: $0.8 \\times 6.25 = \\mathbf{5}$, equal to the value used at prediction time."
+    },
+    {
+      "title": "Normalizing a small batch",
+      "problem": "One feature has values 2, 4, 6 and 8 in a batch. With $\\gamma = 1$, $\\beta = 0$ and ignoring $\\epsilon$, what does batch normalization output for the value 8?",
+      "solution": "Mean 5. The variance used for normalizing divides by the batch size: $(9 + 1 + 1 + 9)/4 = 5$. Output $= (8 - 5)/\\sqrt 5 = \\mathbf{1.342}$."
+    },
+    {
+      "title": "Updating a running mean",
+      "problem": "The running mean is 10 and the new batch mean is 14, with the default momentum 0.1. What is the new running mean?",
+      "solution": "$0.9 \\times 10 + 0.1 \\times 14 = \\mathbf{10.4}$."
+    }
+  ],
+  "pitfalls": [
+    {
+      "title": "Leaving the model in training mode when predicting",
+      "explanation": "Dropout stays random and batch statistics replace running ones.",
+      "interviewerSignal": "A very common production bug."
+    },
+    {
+      "title": "Using batch normalization with tiny batches",
+      "explanation": "Noisy statistics hurt training and prediction.",
+      "interviewerSignal": "Knows the dependence on batch size."
+    },
+    {
+      "title": "Augmentations that change the label",
+      "explanation": "Flipping digits or text can make the target wrong.",
+      "interviewerSignal": "Domain judgment."
+    },
+    {
+      "title": "Adding every regularizer at once",
+      "explanation": "Underfitting results and the cause is unclear.",
+      "interviewerSignal": "Disciplined experimentation."
+    }
+  ],
+  "animations": [
+    {
+      "id": "dropout-mask",
+      "title": "A different network each step",
+      "teaches": "Dropout silences random units while training and uses all of them at prediction.",
+      "controls": [
+        "Slider: drop probability",
+        "Button: draw a new mask",
+        "Toggle: training or prediction mode"
+      ],
+      "frames": [
+        "A small network with all units active.",
+        "A random mask removes some units and rescales the rest.",
+        "Each new step uses another mask.",
+        "Prediction mode uses every unit without rescaling."
+      ],
+      "takeaway": "The same weights must work under many random subsets.",
+      "reducedMotion": "A table of activations with and without the mask."
+    },
+    {
+      "id": "batchnorm-shift",
+      "title": "Re-centering a drifting layer",
+      "teaches": "Normalization holds a layer's inputs at a stable scale, using batch statistics in training and stored ones later.",
+      "controls": [
+        "Slider: shift of incoming values",
+        "Slider: batch size",
+        "Toggle: training or prediction mode"
+      ],
+      "frames": [
+        "A histogram of incoming values drifts and spreads.",
+        "Normalization re-centers and re-scales it.",
+        "Small batches make the statistics jump.",
+        "Prediction mode applies the stored averages."
+      ],
+      "takeaway": "Statistics depend on the batch while training, which is why mode matters.",
+      "reducedMotion": "A table of means and variances before and after."
+    }
+  ],
+  "furtherReading": [
+    {
+      "title": "Srivastava et al. (2014): Dropout",
+      "url": "https://jmlr.org/papers/v15/srivastava14a.html",
+      "sourceId": "src.dropout-paper"
+    },
+    {
+      "title": "Ioffe and Szegedy: Batch Normalization",
+      "url": "https://arxiv.org/abs/1502.03167",
+      "sourceId": "src.batchnorm-paper"
+    },
+    {
+      "title": "Ba, Kiros and Hinton: Layer Normalization",
+      "url": "https://arxiv.org/abs/1607.06450",
+      "sourceId": "src.layernorm-paper"
+    },
+    {
+      "title": "Santurkar et al.: How Does Batch Normalization Help Optimization?",
+      "url": "https://arxiv.org/abs/1805.11604",
+      "sourceId": "src.batchnorm-smoothing-paper"
+    }
+  ],
+  "versionNotes": [
+    {
+      "tool": "PyTorch",
+      "version": "2.15",
+      "checkedAt": "2026-11-30",
+      "note": "Dropout scales by 1/(1-p) during training and is the identity in evaluation; BatchNorm1d defaults to eps 1e-5 and momentum 0.1, normalizes with the biased batch variance and stores an unbiased running variance"
+    }
+  ],
+  "needsReview": [
+    {
+      "claim": "Augmentation, early stopping and label smoothing guidance",
+      "reason": "Established practice; no page about them was opened for this batch",
+      "raisedAt": "2026-11-30"
+    }
+  ],
+  "sources": [
+    "src.pytorch-docs",
+    "src.dropout-paper",
+    "src.batchnorm-paper",
+    "src.layernorm-paper",
+    "src.batchnorm-smoothing-paper",
+    "src.random-labels-paper"
+  ],
+  "lastReviewedAt": "2026-11-30"
+}

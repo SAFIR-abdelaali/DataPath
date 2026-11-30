@@ -1,0 +1,351 @@
+[
+  {
+    "id": "ds.dl.optimizers.q01",
+    "moduleId": "ds.dl.optimizers",
+    "type": "single",
+    "stem": "Why is the gradient in **mini-batch** gradient descent noisy?",
+    "options": [
+      {
+        "id": "a",
+        "text": "The loss function changes between steps",
+        "isCorrect": false,
+        "explanation": "The loss definition stays the same."
+      },
+      {
+        "id": "b",
+        "text": "It is estimated from a random subset of the training data",
+        "isCorrect": true,
+        "explanation": "Different batches give different estimates."
+      },
+      {
+        "id": "c",
+        "text": "Backpropagation is approximate",
+        "isCorrect": false,
+        "explanation": "It computes the batch gradient exactly up to rounding."
+      },
+      {
+        "id": "d",
+        "text": "The weights are re-initialized each step",
+        "isCorrect": false,
+        "explanation": "They are carried over."
+      }
+    ],
+    "explanation": "A batch is a sample, so its gradient varies.",
+    "difficulty": 1,
+    "tags": [
+      "sgd"
+    ],
+    "estimatedSeconds": 40,
+    "sourceRefs": [
+      "src.pytorch-docs",
+      "src.adam-paper",
+      "src.adamw-paper"
+    ]
+  },
+  {
+    "id": "ds.dl.optimizers.q02",
+    "moduleId": "ds.dl.optimizers",
+    "type": "single",
+    "stem": "With momentum 0.5 and a constant gradient of 2, what value does the buffer $b_t = 0.5 b_{t-1} + g_t$ approach?",
+    "options": [
+      {
+        "id": "a",
+        "text": "4",
+        "isCorrect": true,
+        "explanation": "2 / (1 − 0.5)."
+      },
+      {
+        "id": "b",
+        "text": "It grows without bound",
+        "isCorrect": false,
+        "explanation": "The geometric series converges."
+      },
+      {
+        "id": "c",
+        "text": "1",
+        "isCorrect": false,
+        "explanation": "Multiplying by the momentum alone is wrong."
+      },
+      {
+        "id": "d",
+        "text": "2",
+        "isCorrect": false,
+        "explanation": "That is a single gradient."
+      }
+    ],
+    "explanation": "g / (1 − μ).",
+    "difficulty": 2,
+    "tags": [
+      "momentum",
+      "calculation"
+    ],
+    "estimatedSeconds": 60,
+    "sourceRefs": [
+      "src.pytorch-docs",
+      "src.adam-paper",
+      "src.adamw-paper"
+    ]
+  },
+  {
+    "id": "ds.dl.optimizers.q03",
+    "moduleId": "ds.dl.optimizers",
+    "type": "single",
+    "stem": "What does Adam divide the averaged gradient by?",
+    "options": [
+      {
+        "id": "a",
+        "text": "The number of parameters",
+        "isCorrect": false,
+        "explanation": "Scaling is per parameter."
+      },
+      {
+        "id": "b",
+        "text": "The current loss",
+        "isCorrect": false,
+        "explanation": "The loss does not enter the denominator."
+      },
+      {
+        "id": "c",
+        "text": "The square root of an average of squared gradients, plus a small constant",
+        "isCorrect": true,
+        "explanation": "This rescales each parameter."
+      },
+      {
+        "id": "d",
+        "text": "The batch size",
+        "isCorrect": false,
+        "explanation": "Batch averaging happens in the loss."
+      }
+    ],
+    "explanation": "Per-parameter normalization by recent magnitude.",
+    "difficulty": 2,
+    "tags": [
+      "adam"
+    ],
+    "estimatedSeconds": 60,
+    "sourceRefs": [
+      "src.pytorch-docs",
+      "src.adam-paper",
+      "src.adamw-paper"
+    ]
+  },
+  {
+    "id": "ds.dl.optimizers.q04",
+    "moduleId": "ds.dl.optimizers",
+    "type": "single",
+    "stem": "Why does Adam apply **bias correction**?",
+    "options": [
+      {
+        "id": "a",
+        "text": "To make the learning rate decay",
+        "isCorrect": false,
+        "explanation": "The correction factor tends to one and is not a schedule."
+      },
+      {
+        "id": "b",
+        "text": "To adjust the bias parameters of the network",
+        "isCorrect": false,
+        "explanation": "The name refers to estimation bias."
+      },
+      {
+        "id": "c",
+        "text": "To remove statistical bias from the training data",
+        "isCorrect": false,
+        "explanation": "It concerns the optimizer's own averages."
+      },
+      {
+        "id": "d",
+        "text": "Its running averages start at zero and are therefore too small in early steps",
+        "isCorrect": true,
+        "explanation": "Dividing by 1 − β^t compensates."
+      }
+    ],
+    "explanation": "Young averages are biased toward their zero start.",
+    "difficulty": 3,
+    "tags": [
+      "bias-correction"
+    ],
+    "estimatedSeconds": 75,
+    "sourceRefs": [
+      "src.pytorch-docs",
+      "src.adam-paper",
+      "src.adamw-paper"
+    ]
+  },
+  {
+    "id": "ds.dl.optimizers.q05",
+    "moduleId": "ds.dl.optimizers",
+    "type": "single",
+    "stem": "What is different about **AdamW** compared with Adam using an L2 penalty?",
+    "options": [
+      {
+        "id": "a",
+        "text": "Weight decay is applied directly to the parameters and does not pass through the moment estimates",
+        "isCorrect": true,
+        "explanation": "So its strength is not rescaled per parameter."
+      },
+      {
+        "id": "b",
+        "text": "It removes momentum",
+        "isCorrect": false,
+        "explanation": "The first moment is kept."
+      },
+      {
+        "id": "c",
+        "text": "It uses no weight decay at all",
+        "isCorrect": false,
+        "explanation": "Its PyTorch default is nonzero."
+      },
+      {
+        "id": "d",
+        "text": "It only changes the learning-rate schedule",
+        "isCorrect": false,
+        "explanation": "The change concerns regularization."
+      }
+    ],
+    "explanation": "Decoupled decay.",
+    "difficulty": 3,
+    "tags": [
+      "adamw"
+    ],
+    "estimatedSeconds": 75,
+    "sourceRefs": [
+      "src.pytorch-docs",
+      "src.adam-paper",
+      "src.adamw-paper"
+    ]
+  },
+  {
+    "id": "ds.dl.optimizers.q06",
+    "moduleId": "ds.dl.optimizers",
+    "type": "single",
+    "stem": "What is the purpose of learning-rate **warmup**?",
+    "options": [
+      {
+        "id": "a",
+        "text": "To replace validation data",
+        "isCorrect": false,
+        "explanation": "It has nothing to do with evaluation."
+      },
+      {
+        "id": "b",
+        "text": "To reduce the number of parameters",
+        "isCorrect": false,
+        "explanation": "It changes step sizes only."
+      },
+      {
+        "id": "c",
+        "text": "To end training early",
+        "isCorrect": false,
+        "explanation": "It applies at the beginning."
+      },
+      {
+        "id": "d",
+        "text": "To avoid unstable updates at the start, when gradients and adaptive statistics are unreliable",
+        "isCorrect": true,
+        "explanation": "The rate rises gradually to its target."
+      }
+    ],
+    "explanation": "Gentle early steps.",
+    "difficulty": 2,
+    "tags": [
+      "warmup"
+    ],
+    "estimatedSeconds": 45,
+    "sourceRefs": [
+      "src.pytorch-docs",
+      "src.adam-paper",
+      "src.adamw-paper"
+    ]
+  },
+  {
+    "id": "ds.dl.optimizers.q07",
+    "moduleId": "ds.dl.optimizers",
+    "type": "multi",
+    "stem": "Which statements are supported by common experience and research?",
+    "options": [
+      {
+        "id": "a",
+        "text": "On some tasks, well-tuned SGD with momentum generalizes better",
+        "isCorrect": true,
+        "explanation": "A study of several deep models reported this."
+      },
+      {
+        "id": "b",
+        "text": "Adam always reaches lower test error than SGD",
+        "isCorrect": false,
+        "explanation": "Results depend on the task and tuning."
+      },
+      {
+        "id": "c",
+        "text": "Adaptive methods often make fast early progress",
+        "isCorrect": true,
+        "explanation": "Per-parameter scaling helps before much tuning."
+      },
+      {
+        "id": "d",
+        "text": "The optimizer cannot affect generalization",
+        "isCorrect": false,
+        "explanation": "It can change which solution is found."
+      }
+    ],
+    "explanation": "Compare both with proper tuning when it matters.",
+    "difficulty": 3,
+    "tags": [
+      "adam-vs-sgd"
+    ],
+    "estimatedSeconds": 90,
+    "sourceRefs": [
+      "src.adaptive-methods-paper"
+    ]
+  },
+  {
+    "id": "ds.dl.optimizers.q08",
+    "moduleId": "ds.dl.optimizers",
+    "type": "ordering",
+    "stem": "Order the operations of one Adam update.",
+    "options": [
+      {
+        "id": "a",
+        "text": "Correct both averages for their zero start",
+        "isCorrect": true,
+        "explanation": "Divide by one minus the decay powers."
+      },
+      {
+        "id": "b",
+        "text": "Update the averages of the gradient and of its square",
+        "isCorrect": true,
+        "explanation": "Both moments absorb the new value."
+      },
+      {
+        "id": "c",
+        "text": "Move the parameters by the learning rate times the ratio",
+        "isCorrect": true,
+        "explanation": "The step uses the corrected values."
+      },
+      {
+        "id": "d",
+        "text": "Compute the gradient on the batch",
+        "isCorrect": true,
+        "explanation": "Everything starts from it."
+      }
+    ],
+    "correctOrder": [
+      "d",
+      "b",
+      "a",
+      "c"
+    ],
+    "explanation": "Gradient, moments, correction, update.",
+    "difficulty": 3,
+    "tags": [
+      "adam-step"
+    ],
+    "estimatedSeconds": 75,
+    "sourceRefs": [
+      "src.pytorch-docs",
+      "src.adam-paper",
+      "src.adamw-paper"
+    ]
+  }
+]

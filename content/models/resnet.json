@@ -1,0 +1,119 @@
+{
+  "aliases": [
+    "ResNet",
+    "residual CNN"
+  ],
+  "needsReview": [
+    {
+      "claim": "Ratings, strengths, weaknesses and guidance in this profile",
+      "reason": "Editorial judgment based on established practice; not measured or checked against an opened comparison study",
+      "raisedAt": "2026-11-30"
+    }
+  ],
+  "family": "neural",
+  "id": "resnet",
+  "name": "Residual Network",
+  "moduleId": "ds.dl.cnn-architectures",
+  "tasks": [
+    "classification",
+    "regression",
+    "representation"
+  ],
+  "paradigm": "supervised",
+  "type": "parametric",
+  "approach": "discriminative",
+  "oneLiner": "A deep convolutional network whose blocks add a learned correction to their input.",
+  "intuition": "Each block only has to learn what to change, because the input is carried forward unchanged.",
+  "howItWorks": "1. Stack blocks computing $y = F(x) + x$.\n2. Use a projection on the shortcut when shapes differ.\n3. Downsample between stages while increasing channels.\n4. Pool globally and classify.",
+  "objective": {
+    "name": "Residual block",
+    "latex": "y = F(x, \\{W_i\\}) + x",
+    "symbols": [
+      {
+        "symbol": "F",
+        "meaning": "the block's convolutional layers"
+      },
+      {
+        "symbol": "x",
+        "meaning": "block input carried by the shortcut"
+      }
+    ],
+    "intuition": "Learning zero change is easy, so extra depth need not hurt."
+  },
+  "decisionBoundary": "Same flexibility as deep convolutional networks.",
+  "assumptions": [
+    "Local spatial structure matters",
+    "Input and block output can be added, directly or after projection"
+  ],
+  "hyperparameters": [
+    {
+      "name": "depth",
+      "effect": "Capacity",
+      "whenIncreased": "Higher accuracy at more compute, with diminishing returns"
+    },
+    {
+      "name": "width",
+      "effect": "Channels per stage",
+      "whenIncreased": "More features; compute grows quickly"
+    },
+    {
+      "name": "input resolution",
+      "effect": "Detail",
+      "whenIncreased": "Better accuracy at higher cost"
+    }
+  ],
+  "strengths": [
+    "Trains reliably at great depth",
+    "A strong and widely pretrained backbone"
+  ],
+  "weaknesses": [
+    "Heavier than mobile-oriented designs",
+    "Local receptive fields grow gradually"
+  ],
+  "whenToUse": [
+    "Image tasks with transfer learning",
+    "A dependable baseline before newer backbones"
+  ],
+  "whenToAvoid": [
+    "Tight latency or memory budgets that favour compact models",
+    "Non-grid data"
+  ],
+  "ratings": {
+    "interpretability": 1,
+    "accuracyOnTabular": 1,
+    "trainingSpeed": 2,
+    "predictionSpeed": 3,
+    "smallDataFriendliness": 2,
+    "highDimensionality": 5,
+    "robustnessToOutliers": 3,
+    "easeOfTuning": 4
+  },
+  "practical": {
+    "needsFeatureScaling": true,
+    "handlesMissingNatively": false,
+    "handlesCategoricalNatively": false,
+    "outputsCalibratedProbabilities": "no",
+    "canExtrapolate": false,
+    "trainingComplexity": "Grows with depth, width and resolution",
+    "predictionComplexity": "One forward pass; billions of operations for large variants"
+  },
+  "comparesWith": [
+    {
+      "modelId": "cnn",
+      "difference": "Plain convolutional stacks become harder to optimize with depth; shortcuts fix this."
+    },
+    {
+      "modelId": "vit",
+      "difference": "Vision transformers replace convolutions with attention and tend to need more pretraining data."
+    }
+  ],
+  "interviewQuestions": [
+    "What problem do residual connections solve?",
+    "Why is it not simply overfitting?",
+    "What is a bottleneck block?"
+  ],
+  "sourceRefs": [
+    "src.resnet-paper",
+    "src.d2l"
+  ]
+}

@@ -1,0 +1,253 @@
+{
+  "moduleId": "ds.dl.backprop",
+  "status": "drafted",
+  "definitions": [
+    {
+      "term": "Computational graph",
+      "definition": "A directed graph in which nodes are values or operations and edges show which values feed which operations.",
+      "plain": "A recipe drawn as a diagram.",
+      "related": [
+        "node",
+        "edge"
+      ]
+    },
+    {
+      "term": "Backpropagation",
+      "definition": "An algorithm that computes the gradient of a scalar loss with respect to every parameter by applying the chain rule backward through the computational graph, reusing intermediate results.",
+      "plain": "Pass the blame backward, one step at a time.",
+      "related": [
+        "chain rule"
+      ]
+    },
+    {
+      "term": "Local gradient",
+      "definition": "The derivative of one operation's output with respect to one of its inputs.",
+      "plain": "How much this step reacts to that input.",
+      "related": [
+        "Jacobian"
+      ]
+    },
+    {
+      "term": "Upstream gradient",
+      "definition": "The derivative of the loss with respect to an operation's output, received from later operations.",
+      "plain": "How much the loss cares about this result.",
+      "related": [
+        "adjoint"
+      ]
+    },
+    {
+      "term": "Reverse-mode automatic differentiation",
+      "definition": "A technique that records operations during evaluation and then computes derivatives from outputs back to inputs.",
+      "plain": "Run forward while taking notes, then walk the notes backward.",
+      "related": [
+        "autograd"
+      ]
+    },
+    {
+      "term": "Forward-mode differentiation",
+      "definition": "A technique that carries derivatives along with values from inputs to outputs, one input direction per pass.",
+      "plain": "Follow one knob's effect all the way through.",
+      "related": [
+        "tangent"
+      ]
+    },
+    {
+      "term": "Gradient check",
+      "definition": "A comparison of computed gradients with numerical differences to detect mistakes.",
+      "plain": "Nudge and measure to confirm the formula.",
+      "related": [
+        "finite differences"
+      ]
+    }
+  ],
+  "formulas": [
+    {
+      "name": "Chain rule on a graph",
+      "latex": "\\frac{\\partial L}{\\partial x} = \\sum_{y \\in \\text{children}(x)} \\frac{\\partial L}{\\partial y}\\,\\frac{\\partial y}{\\partial x}",
+      "symbols": [
+        {
+          "symbol": "L",
+          "meaning": "scalar loss"
+        },
+        {
+          "symbol": "y",
+          "meaning": "each value computed directly from x"
+        }
+      ],
+      "intuition": "A value's gradient is the sum of what flows back from every place it was used."
+    },
+    {
+      "name": "Gradients of a dense layer",
+      "latex": "\\frac{\\partial L}{\\partial W} = \\delta\\, x^\\top, \\qquad \\frac{\\partial L}{\\partial x} = W^\\top \\delta",
+      "symbols": [
+        {
+          "symbol": "\\delta",
+          "meaning": "upstream gradient with respect to the layer output z = W x"
+        },
+        {
+          "symbol": "x",
+          "meaning": "layer input"
+        }
+      ],
+      "intuition": "Weight gradients pair the incoming activation with the outgoing blame."
+    },
+    {
+      "name": "Central difference",
+      "latex": "\\frac{f(x + h) - f(x - h)}{2h}",
+      "symbols": [
+        {
+          "symbol": "h",
+          "meaning": "a small step"
+        }
+      ],
+      "intuition": "A numerical estimate for checking an analytic derivative."
+    }
+  ],
+  "comparisons": [
+    {
+      "title": "Ways to obtain derivatives",
+      "dimensions": [
+        "How",
+        "Cost for many parameters",
+        "Accuracy"
+      ],
+      "items": [
+        {
+          "name": "Numerical differences",
+          "values": [
+            "Perturb each input",
+            "One or two evaluations per parameter",
+            "Approximate, sensitive to step size"
+          ]
+        },
+        {
+          "name": "Forward mode",
+          "values": [
+            "Carry derivatives forward",
+            "One pass per input direction",
+            "Exact up to floating point"
+          ]
+        },
+        {
+          "name": "Reverse mode",
+          "values": [
+            "Record, then propagate backward",
+            "About one backward pass for a scalar loss",
+            "Exact up to floating point"
+          ]
+        }
+      ],
+      "verdict": "A network has many inputs to the loss and one scalar output, which is the case reverse mode handles cheaply."
+    },
+    {
+      "title": "Backpropagation and gradient descent",
+      "dimensions": [
+        "Role",
+        "Output"
+      ],
+      "items": [
+        {
+          "name": "Backpropagation",
+          "values": [
+            "Computes derivatives",
+            "A gradient for every parameter"
+          ]
+        },
+        {
+          "name": "Gradient descent",
+          "values": [
+            "Uses derivatives",
+            "Updated parameters"
+          ]
+        }
+      ],
+      "verdict": "Keep them separate: the same gradients can feed any optimizer."
+    }
+  ],
+  "workedExamples": [
+    {
+      "title": "A graph by hand",
+      "problem": "Let $a = wx$, $z = a + b$ and $L = (z - t)^2$ with $w = 2$, $x = 3$, $b = 1$ and $t = 10$. Compute the loss and the gradients for $w$, $x$ and $b$.",
+      "solution": "Forward: $a = 6$, $z = 7$, $L = (7 - 10)^2 = \\mathbf{9}$.\n\nBackward: $\\partial L/\\partial z = 2(z - t) = -6$. Addition passes it on unchanged: $\\partial L/\\partial a = -6$ and $\\partial L/\\partial b = \\mathbf{-6}$. Multiplication multiplies by the other input: $\\partial L/\\partial w = -6 \\times 3 = \\mathbf{-18}$ and $\\partial L/\\partial x = -6 \\times 2 = \\mathbf{-12}$."
+    },
+    {
+      "title": "A value used twice",
+      "problem": "Let $y = u \\cdot u + 3u$ at $u = 4$. Find $dy/du$ by summing over paths.",
+      "solution": "The product node receives $u$ on both inputs, each with local gradient 4, and the scaled branch contributes 3. Summing: $4 + 4 + 3 = \\mathbf{11}$, which matches $2u + 3$."
+    }
+  ],
+  "pitfalls": [
+    {
+      "title": "Overwriting a gradient when a value is reused",
+      "explanation": "Contributions from every use must be added.",
+      "interviewerSignal": "Knows the multivariable chain rule."
+    },
+    {
+      "title": "Forgetting to reset accumulated gradients between steps",
+      "explanation": "Libraries that accumulate by default add new gradients to old ones until cleared.",
+      "interviewerSignal": "Practical framework knowledge."
+    },
+    {
+      "title": "Saying backpropagation updates the weights",
+      "explanation": "It computes gradients; the optimizer updates.",
+      "interviewerSignal": "Precision."
+    },
+    {
+      "title": "Assuming backpropagation costs one pass per parameter",
+      "explanation": "Reverse mode obtains all gradients in a cost comparable to the forward pass.",
+      "interviewerSignal": "Explains why training is feasible."
+    }
+  ],
+  "animations": [
+    {
+      "id": "backprop-graph",
+      "title": "Values forward, gradients backward",
+      "teaches": "Each operation multiplies the incoming gradient by its local derivative and passes it to its inputs.",
+      "controls": [
+        "Slider: weight",
+        "Slider: input",
+        "Slider: target",
+        "Button: step through the passes"
+      ],
+      "frames": [
+        "The graph shows inputs and operations.",
+        "Values fill in from left to right.",
+        "The loss gradient starts at one at the output.",
+        "Gradients flow back, multiplied by local derivatives, to every input."
+      ],
+      "takeaway": "One backward sweep yields every gradient by reusing intermediate results.",
+      "reducedMotion": "A table of values and gradients at each node."
+    }
+  ],
+  "furtherReading": [
+    {
+      "title": "Dive into Deep Learning: forward propagation, backward propagation and computational graphs",
+      "url": "https://d2l.ai/",
+      "sourceId": "src.d2l"
+    },
+    {
+      "title": "CS231n notes: gradient checks",
+      "url": "https://cs231n.github.io/neural-networks-3/",
+      "sourceId": "src.cs231n"
+    },
+    {
+      "title": "PyTorch documentation (2.15)",
+      "url": "https://docs.pytorch.org/docs/2.15/",
+      "sourceId": "src.pytorch-docs"
+    }
+  ],
+  "versionNotes": [],
+  "needsReview": [
+    {
+      "claim": "Automatic differentiation modes, memory costs and framework behaviour such as gradient accumulation",
+      "reason": "Established practice; no page describing them was opened for this batch",
+      "raisedAt": "2026-11-30"
+    }
+  ],
+  "sources": [
+    "src.d2l",
+    "src.pytorch-docs",
+    "src.cs231n"
+  ],
+  "lastReviewedAt": "2026-11-30"
+}

@@ -1,0 +1,350 @@
+[
+  {
+    "id": "ds.dl.cnn-architectures.q01",
+    "moduleId": "ds.dl.cnn-architectures",
+    "type": "single",
+    "stem": "What observation motivated **residual** networks?",
+    "options": [
+      {
+        "id": "a",
+        "text": "Convolutions could not process colour images",
+        "isCorrect": false,
+        "explanation": "They could."
+      },
+      {
+        "id": "b",
+        "text": "Softmax losses were numerically unstable",
+        "isCorrect": false,
+        "explanation": "Unrelated to the motivation."
+      },
+      {
+        "id": "c",
+        "text": "Deeper plain networks always overfit",
+        "isCorrect": false,
+        "explanation": "Training error itself was higher, which is not overfitting."
+      },
+      {
+        "id": "d",
+        "text": "Deeper plain networks had higher training error than shallower ones",
+        "isCorrect": true,
+        "explanation": "The extra layers made optimization harder."
+      }
+    ],
+    "explanation": "The degradation problem.",
+    "difficulty": 2,
+    "tags": [
+      "resnet",
+      "degradation"
+    ],
+    "estimatedSeconds": 60,
+    "sourceRefs": [
+      "src.resnet-paper",
+      "src.mobilenet-paper",
+      "src.efficientnet-paper"
+    ]
+  },
+  {
+    "id": "ds.dl.cnn-architectures.q02",
+    "moduleId": "ds.dl.cnn-architectures",
+    "type": "single",
+    "stem": "What does a residual block compute?",
+    "options": [
+      {
+        "id": "a",
+        "text": "The average of all earlier blocks",
+        "isCorrect": false,
+        "explanation": "It uses its own input."
+      },
+      {
+        "id": "b",
+        "text": "Only the block's layers, with the input discarded",
+        "isCorrect": false,
+        "explanation": "The input is carried forward."
+      },
+      {
+        "id": "c",
+        "text": "The input multiplied by the block's output",
+        "isCorrect": false,
+        "explanation": "The shortcut adds."
+      },
+      {
+        "id": "d",
+        "text": "The block's layers applied to the input, plus the input itself",
+        "isCorrect": true,
+        "explanation": "y = F(x) + x."
+      }
+    ],
+    "explanation": "Learn the residual.",
+    "difficulty": 1,
+    "tags": [
+      "residual"
+    ],
+    "estimatedSeconds": 40,
+    "sourceRefs": [
+      "src.resnet-paper",
+      "src.mobilenet-paper",
+      "src.efficientnet-paper"
+    ]
+  },
+  {
+    "id": "ds.dl.cnn-architectures.q03",
+    "moduleId": "ds.dl.cnn-architectures",
+    "type": "single",
+    "stem": "How does **DenseNet** combine earlier features, unlike ResNet?",
+    "options": [
+      {
+        "id": "a",
+        "text": "It discards all but the last",
+        "isCorrect": false,
+        "explanation": "It keeps them all."
+      },
+      {
+        "id": "b",
+        "text": "It multiplies them",
+        "isCorrect": false,
+        "explanation": "No such combination is used."
+      },
+      {
+        "id": "c",
+        "text": "It concatenates the feature maps of earlier layers",
+        "isCorrect": true,
+        "explanation": "Channels accumulate within a block."
+      },
+      {
+        "id": "d",
+        "text": "It adds them element by element",
+        "isCorrect": false,
+        "explanation": "That is the residual approach."
+      }
+    ],
+    "explanation": "Concatenation for reuse.",
+    "difficulty": 3,
+    "tags": [
+      "densenet"
+    ],
+    "estimatedSeconds": 75,
+    "sourceRefs": [
+      "src.densenet-paper"
+    ]
+  },
+  {
+    "id": "ds.dl.cnn-architectures.q04",
+    "moduleId": "ds.dl.cnn-architectures",
+    "type": "single",
+    "stem": "With 3×3 kernels and many output channels, a depthwise separable convolution needs roughly what fraction of a standard convolution's computation?",
+    "options": [
+      {
+        "id": "a",
+        "text": "About one eighth to one ninth",
+        "isCorrect": true,
+        "explanation": "The ratio 1/N + 1/9 approaches 1/9."
+      },
+      {
+        "id": "b",
+        "text": "The same amount",
+        "isCorrect": false,
+        "explanation": "Separating the operation reduces cost."
+      },
+      {
+        "id": "c",
+        "text": "About one hundredth",
+        "isCorrect": false,
+        "explanation": "The 1/9 term sets a floor."
+      },
+      {
+        "id": "d",
+        "text": "About one half",
+        "isCorrect": false,
+        "explanation": "The saving is much larger."
+      }
+    ],
+    "explanation": "1/N + 1/D_K².",
+    "difficulty": 3,
+    "tags": [
+      "mobilenet",
+      "calculation"
+    ],
+    "estimatedSeconds": 90,
+    "sourceRefs": [
+      "src.resnet-paper",
+      "src.mobilenet-paper",
+      "src.efficientnet-paper"
+    ]
+  },
+  {
+    "id": "ds.dl.cnn-architectures.q05",
+    "moduleId": "ds.dl.cnn-architectures",
+    "type": "single",
+    "stem": "What does **compound scaling** change together?",
+    "options": [
+      {
+        "id": "a",
+        "text": "Kernel values and labels",
+        "isCorrect": false,
+        "explanation": "Neither is scaled."
+      },
+      {
+        "id": "b",
+        "text": "Depth, width and input resolution",
+        "isCorrect": true,
+        "explanation": "In fixed ratios for a given compute budget."
+      },
+      {
+        "id": "c",
+        "text": "Only the number of classes",
+        "isCorrect": false,
+        "explanation": "That does not scale the network."
+      },
+      {
+        "id": "d",
+        "text": "Learning rate, batch size and epochs",
+        "isCorrect": false,
+        "explanation": "Those are training settings."
+      }
+    ],
+    "explanation": "Three dimensions in balance.",
+    "difficulty": 2,
+    "tags": [
+      "efficientnet"
+    ],
+    "estimatedSeconds": 60,
+    "sourceRefs": [
+      "src.resnet-paper",
+      "src.mobilenet-paper",
+      "src.efficientnet-paper"
+    ]
+  },
+  {
+    "id": "ds.dl.cnn-architectures.q06",
+    "moduleId": "ds.dl.cnn-architectures",
+    "type": "single",
+    "stem": "What characterizes an **Inception** module?",
+    "options": [
+      {
+        "id": "a",
+        "text": "A shortcut that adds the input",
+        "isCorrect": false,
+        "explanation": "That is residual."
+      },
+      {
+        "id": "b",
+        "text": "No convolutions at all",
+        "isCorrect": false,
+        "explanation": "It is built from them."
+      },
+      {
+        "id": "c",
+        "text": "Parallel branches with different filter sizes whose outputs are concatenated",
+        "isCorrect": true,
+        "explanation": "Several scales are processed at once."
+      },
+      {
+        "id": "d",
+        "text": "A single very large filter",
+        "isCorrect": false,
+        "explanation": "It uses several sizes."
+      }
+    ],
+    "explanation": "Multi-scale branches.",
+    "difficulty": 2,
+    "tags": [
+      "inception"
+    ],
+    "estimatedSeconds": 45,
+    "sourceRefs": [
+      "src.inception-paper"
+    ]
+  },
+  {
+    "id": "ds.dl.cnn-architectures.q07",
+    "moduleId": "ds.dl.cnn-architectures",
+    "type": "ordering",
+    "stem": "Order these ideas as they appeared.",
+    "options": [
+      {
+        "id": "a",
+        "text": "VGG and Inception (2014)",
+        "isCorrect": true,
+        "explanation": "Greater depth and multi-scale blocks."
+      },
+      {
+        "id": "b",
+        "text": "AlexNet's deep network on graphics processors (2012)",
+        "isCorrect": true,
+        "explanation": "The earliest of these."
+      },
+      {
+        "id": "c",
+        "text": "EfficientNet (2019)",
+        "isCorrect": true,
+        "explanation": "Compound scaling."
+      },
+      {
+        "id": "d",
+        "text": "ResNet (2015)",
+        "isCorrect": true,
+        "explanation": "Residual learning."
+      }
+    ],
+    "correctOrder": [
+      "b",
+      "a",
+      "d",
+      "c"
+    ],
+    "explanation": "2012, 2014, 2015, 2019.",
+    "difficulty": 2,
+    "tags": [
+      "history"
+    ],
+    "estimatedSeconds": 60,
+    "sourceRefs": [
+      "src.resnet-paper",
+      "src.mobilenet-paper",
+      "src.efficientnet-paper"
+    ]
+  },
+  {
+    "id": "ds.dl.cnn-architectures.q08",
+    "moduleId": "ds.dl.cnn-architectures",
+    "type": "single",
+    "stem": "A phone application needs image classification within a tight latency and memory budget. What is the best approach?",
+    "options": [
+      {
+        "id": "a",
+        "text": "Choose the model with the fewest layers regardless of accuracy",
+        "isCorrect": false,
+        "explanation": "Accuracy still has to meet the need."
+      },
+      {
+        "id": "b",
+        "text": "Use the deepest residual network available",
+        "isCorrect": false,
+        "explanation": "It is likely too slow and large."
+      },
+      {
+        "id": "c",
+        "text": "Compare compact backbones such as MobileNet variants, measuring latency on the target device",
+        "isCorrect": true,
+        "explanation": "Design for the constraint and measure it."
+      },
+      {
+        "id": "d",
+        "text": "Select by parameter count alone",
+        "isCorrect": false,
+        "explanation": "Parameters do not determine latency."
+      }
+    ],
+    "explanation": "Measure on the target hardware.",
+    "difficulty": 4,
+    "tags": [
+      "selection"
+    ],
+    "estimatedSeconds": 90,
+    "sourceRefs": [
+      "src.resnet-paper",
+      "src.mobilenet-paper",
+      "src.efficientnet-paper"
+    ]
+  }
+]

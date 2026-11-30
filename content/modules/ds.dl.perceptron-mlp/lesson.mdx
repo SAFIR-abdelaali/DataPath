@@ -1,0 +1,186 @@
+---
+moduleId: ds.dl.perceptron-mlp
+title: Perceptrons and Multilayer Networks
+readingMinutes: 22
+updatedAt: "2026-11-30"
+---
+
+## When a straight line is not enough
+
+A logistic regression draws a straight boundary through the features you give it. If the classes are
+arranged so that no straight line separates them, you have two choices: invent better features by hand, or
+let the model invent them. A neural network takes the second route. It is a chain of simple operations
+whose middle stages are features that nobody designed.
+
+This lesson builds the idea from a single unit upward, explains why the bends between layers matter, and
+says what the famous approximation theorem does and does not promise.
+
+## One neuron
+
+An artificial neuron takes a vector of inputs $x$, multiplies each by a weight, adds a bias and passes the
+result through an **activation function** $\phi$:
+
+$$
+a = \phi\Big(\sum_j w_j x_j + b\Big)
+$$
+
+The weighted sum measures evidence: positive weights push the sum up when their input is large, negative
+weights push it down, and the bias sets how much evidence is needed before the unit responds. The
+activation then reshapes the sum. With a step function the unit answers yes or no. With a sigmoid it
+returns a number between zero and one, which makes a single neuron identical to logistic regression. With
+the **rectified linear unit**, $\max(0, z)$, it passes positive sums through and silences negative ones.
+
+## The perceptron
+
+The oldest version uses a threshold: predict one class if $w^\top x + b > 0$ and the other otherwise. Its
+learning rule is simple. Look at one example. If the prediction is right, change nothing. If it is wrong,
+nudge the weights toward the example when it should have been positive and away from it when it should have
+been negative. When a separating line exists, this procedure finds one after finitely many corrections.
+When none exists, it keeps moving without settling.
+
+That limitation is structural. Consider **exclusive or**: the output is one when exactly one of two binary
+inputs is one. The two positive points sit on opposite corners of a square, as do the two negative ones. No
+line puts one pair on each side. No learning rule can fix this, because the model family does not contain
+the answer.
+
+## Adding a hidden layer
+
+Place a layer of units between input and output. Each hidden unit computes its own weighted sum and
+activation, and the output unit then combines the hidden values. In matrix form a layer is
+$h = \phi(Wx + b)$, and a network with one hidden layer predicts $y = W_2 h + b_2$, followed by whatever
+output function suits the task.
+
+<Animation id="mlp-forward-pass" />
+
+The first worked example shows two rectified units solving exclusive or. One unit counts how many inputs are
+on; the other responds only when both are. Subtracting twice the second from the first gives exactly the
+required pattern. Seen another way, the hidden layer moves the four points into a new coordinate system in
+which a straight line does separate them. This is the central idea of deep learning: **learn a
+representation in which the final step is easy**.
+
+Computing the output from the input in this way is the **forward pass**. It is a sequence of matrix
+multiplications and element-wise functions, which is why graphics processors, built for such arithmetic,
+run networks quickly.
+
+## Why the activation matters
+
+Remove the activation and the two layers combine into one:
+
+$$
+W_2 (W_1 x + b_1) + b_2 = (W_2 W_1) x + (W_2 b_1 + b_2)
+$$
+
+The right side is a single affine map. A hundred linear layers are no more expressive than one. They have
+more parameters and a stranger optimization surface, but the set of functions they can represent is the
+same, and may even be smaller if some middle layer is narrow. Every gain from depth comes from the
+nonlinearity between layers. This is a standard interview question, and a good answer shows the algebra.
+
+## Counting parameters
+
+A dense layer connects every input to every unit and gives each unit a bias, so it holds
+$(d_\text{in} + 1) \times d_\text{out}$ parameters. The second worked example counts a small image
+classifier at about 109,000 parameters, with more than nine in ten in the first layer. Two consequences
+follow. Wide layers next to high-dimensional inputs dominate memory. And a dense network on images spends
+parameters learning the same edge detector separately at every position, which is the motivation for
+convolutional layers later in this area.
+
+## Choosing the output and the loss
+
+The last layer is chosen to match the task:
+
+- **Regression**: a linear output with squared or absolute error.
+- **Binary classification**: one unit with a sigmoid and the log loss.
+- **Several exclusive classes**: one unit per class with a softmax and cross-entropy.
+- **Several independent labels**: one sigmoid per label.
+
+In practice libraries compute the loss from the raw outputs, called logits, because combining the final
+function and the logarithm in one step is numerically safer. Applying a softmax yourself and then passing
+the result to such a loss is a classic bug.
+
+## Universal approximation
+
+A network with one hidden layer, a suitable nonlinear activation and **enough** units can approximate any
+continuous function on a bounded region to any chosen accuracy. The picture for rectified units is
+intuitive: each unit adds one bend to a piecewise linear curve, and with enough bends the pieces follow any
+smooth shape closely.
+
+<Animation id="universal-approx" />
+
+Read the theorem carefully, because it is often oversold.
+
+- It says weights **exist**. It does not say gradient descent will find them.
+- It says nothing about **how many** units are needed; the number can be impractically large.
+- It concerns approximating a known function on a region, not **generalizing** from a finite noisy sample.
+- It does not make a network the best choice for a problem.
+
+## Depth against width
+
+If one hidden layer can approximate anything, why stack many? Because many useful functions are
+**compositional**: edges combine into textures, textures into parts, parts into objects. A deep network can
+reuse an intermediate feature in many later computations, so it may express such structure with far fewer
+units than a very wide shallow one. Depth has a cost. Signals and gradients pass through many layers and
+can shrink or grow along the way, so deep stacks need careful initialization, normalization and often skip
+connections. When a deeper model fits the training data worse than a shallower one, suspect optimization
+rather than capacity: the deeper network could, in principle, copy the shallow solution.
+
+## A look at what the hidden layer learned
+
+It helps to inspect a trained network rather than treating it as magic. For a two-input problem you can draw
+the line on which each rectified unit switches from silent to active. These lines cut the plane into
+regions, and inside each region the network is linear, because every unit is either passing its sum through
+or contributing nothing. Training moves and rotates the lines until the linear pieces fit together into the
+boundary the data require. More units give more lines and therefore finer pieces; more layers let later
+lines bend where earlier ones switch, which creates many more regions for the same number of units.
+
+This view explains several behaviours. Far outside the training data the network continues linearly in
+whatever pieces happen to extend there, so predictions can be confidently wrong. A unit whose line lies
+entirely beyond the data is either always off, contributing nothing and receiving no gradient, or always
+on, adding only a linear term. And two units with nearly identical lines waste capacity.
+
+## Symmetry and initialization
+
+Suppose every hidden unit started with the same weights. They would compute the same value, receive the same
+gradient and stay identical forever, so a layer of a hundred units would behave like one. Random initial
+weights **break the symmetry**. The scale of that randomness matters too, and a later module derives how to
+set it. Library defaults are sensible starting points; PyTorch, for instance, draws the weights of a linear
+layer uniformly within a range that shrinks as the number of inputs grows.
+
+## Where multilayer networks fit
+
+A multilayer perceptron is flexible and works for many tasks, but flexibility is not free.
+
+<ModelCompare ids={["mlp", "logistic-regression", "gradient-boosting"]} />
+
+On small and medium tabular data, gradient boosted trees are usually at least as accurate, need less
+preprocessing and are easier to tune. Networks need scaled inputs, have no native handling of missing
+values, require choices about architecture and training, and can be confidently wrong far from the training
+data. They shine when there is a lot of data, when inputs are images, text or audio and the architecture can
+reflect their structure, when categorical features with many levels benefit from embeddings, or when several
+outputs share a representation.
+
+## Practical starting recipe
+
+Standardize the inputs. Begin with one or two hidden layers of modest width and rectified activations. Pick
+the output and loss from the list above. Use an adaptive optimizer with its default learning rate as a first
+attempt, monitor loss on a validation set and stop when it no longer improves. Then compare against a linear
+model and a tree ensemble on the same split. If the network does not win by a meaningful margin, the
+simpler model is the better engineering decision.
+
+## What an interviewer is listening for
+
+*"Why do we need activation functions?"* Without them the layers collapse into one linear map; show it.
+
+*"What does universal approximation guarantee?"* Existence of an approximating network, not trainability,
+efficiency or generalization.
+
+*"When would you not use a neural network?"* Small tabular data, strict interpretability requirements, or
+when a baseline already meets the need.
+
+## Summary
+
+- A neuron is a weighted sum, a bias and an activation; one sigmoid neuron is logistic regression.
+- A single threshold unit can only separate linearly separable data.
+- Hidden layers learn representations in which the final step is easy.
+- Without nonlinearities, depth adds nothing.
+- Universal approximation is about existence, not about learning.
+- Compare networks against strong baselines before adopting them.
