@@ -1,0 +1,345 @@
+[
+  {
+    "id": "fnd.stats.descriptive.q01",
+    "moduleId": "fnd.stats.descriptive",
+    "type": "single",
+    "stem": "Which summary is the middle value of the sorted data?",
+    "options": [
+      {
+        "id": "a",
+        "text": "The range",
+        "isCorrect": false,
+        "explanation": "The range is the difference between the largest and smallest values."
+      },
+      {
+        "id": "b",
+        "text": "The mode",
+        "isCorrect": false,
+        "explanation": "The mode is the most frequent value."
+      },
+      {
+        "id": "c",
+        "text": "The median",
+        "isCorrect": true,
+        "explanation": "Half of the observations lie on each side of it."
+      },
+      {
+        "id": "d",
+        "text": "The mean",
+        "isCorrect": false,
+        "explanation": "The mean is the sum divided by the count, which need not be a middle value."
+      }
+    ],
+    "explanation": "The median splits the sorted data into halves.",
+    "difficulty": 1,
+    "tags": [
+      "median"
+    ],
+    "estimatedSeconds": 20,
+    "sourceRefs": [
+      "src.nist-handbook",
+      "src.openintro-stats"
+    ]
+  },
+  {
+    "id": "fnd.stats.descriptive.q02",
+    "moduleId": "fnd.stats.descriptive",
+    "type": "single",
+    "stem": "What does the interquartile range measure?",
+    "options": [
+      {
+        "id": "a",
+        "text": "The average distance from the mean",
+        "isCorrect": false,
+        "explanation": "That describes the mean absolute deviation."
+      },
+      {
+        "id": "b",
+        "text": "The distance between the largest and smallest values",
+        "isCorrect": false,
+        "explanation": "That is the range, which extremes control completely."
+      },
+      {
+        "id": "c",
+        "text": "The distance between the mean and the median",
+        "isCorrect": false,
+        "explanation": "That gap hints at asymmetry and is not a spread measure."
+      },
+      {
+        "id": "d",
+        "text": "The width of the middle half of the data",
+        "isCorrect": true,
+        "explanation": "Q3 − Q1 covers the central 50%."
+      }
+    ],
+    "explanation": "It is the distance from the first to the third quartile.",
+    "difficulty": 1,
+    "tags": [
+      "iqr",
+      "spread"
+    ],
+    "estimatedSeconds": 25,
+    "sourceRefs": [
+      "src.nist-handbook",
+      "src.openintro-stats"
+    ]
+  },
+  {
+    "id": "fnd.stats.descriptive.q03",
+    "moduleId": "fnd.stats.descriptive",
+    "type": "single",
+    "stem": "For the data 3, 5, 7, 9, 101, what are the mean and median?",
+    "options": [
+      {
+        "id": "a",
+        "text": "Mean $25$, median $9$",
+        "isCorrect": false,
+        "explanation": "The middle of five sorted values is the third, not the fourth."
+      },
+      {
+        "id": "b",
+        "text": "Mean $25$, median $7$",
+        "isCorrect": true,
+        "explanation": "The single large value lifts the mean far above the middle value."
+      },
+      {
+        "id": "c",
+        "text": "Mean $6$, median $7$",
+        "isCorrect": false,
+        "explanation": "This drops the extreme value from the mean without saying so."
+      },
+      {
+        "id": "d",
+        "text": "Mean $7$, median $25$",
+        "isCorrect": false,
+        "explanation": "The two have been swapped."
+      }
+    ],
+    "explanation": "Sum $= 125$, mean $25$; the middle value is $7$.",
+    "difficulty": 2,
+    "tags": [
+      "mean",
+      "median",
+      "outlier"
+    ],
+    "estimatedSeconds": 45,
+    "sourceRefs": [
+      "src.nist-handbook",
+      "src.openintro-stats"
+    ]
+  },
+  {
+    "id": "fnd.stats.descriptive.q04",
+    "moduleId": "fnd.stats.descriptive",
+    "type": "single",
+    "stem": "A dashboard reports house prices in a city. A few mansions sell for many times the typical price. Which pair best describes a typical sale and its spread?",
+    "options": [
+      {
+        "id": "a",
+        "text": "Maximum and variance",
+        "isCorrect": false,
+        "explanation": "Neither describes a typical sale."
+      },
+      {
+        "id": "b",
+        "text": "Mode and range",
+        "isCorrect": false,
+        "explanation": "The range is set entirely by the most extreme sales, and the mode of prices is unstable."
+      },
+      {
+        "id": "c",
+        "text": "Mean and standard deviation",
+        "isCorrect": false,
+        "explanation": "Both are pulled strongly by the extreme sales."
+      },
+      {
+        "id": "d",
+        "text": "Median and interquartile range",
+        "isCorrect": true,
+        "explanation": "Both depend on ranks near the middle, so the mansions do not dominate."
+      }
+    ],
+    "explanation": "Median and IQR are barely affected by the few very large values.",
+    "difficulty": 2,
+    "tags": [
+      "robust",
+      "reporting"
+    ],
+    "estimatedSeconds": 45,
+    "sourceRefs": [
+      "src.nist-handbook",
+      "src.openintro-stats"
+    ]
+  },
+  {
+    "id": "fnd.stats.descriptive.q05",
+    "moduleId": "fnd.stats.descriptive",
+    "type": "single",
+    "stem": "Every value in a dataset is increased by 10. What happens to the mean and the standard deviation?",
+    "options": [
+      {
+        "id": "a",
+        "text": "Both rise by 10",
+        "isCorrect": false,
+        "explanation": "Spread depends on differences between values, which a shift does not change."
+      },
+      {
+        "id": "b",
+        "text": "The mean rises by 10; the standard deviation rises by the square root of 10",
+        "isCorrect": false,
+        "explanation": "Adding a constant has no effect on spread at all."
+      },
+      {
+        "id": "c",
+        "text": "The mean rises by 10; the standard deviation is unchanged",
+        "isCorrect": true,
+        "explanation": "Deviations from the new mean are identical to the old ones."
+      },
+      {
+        "id": "d",
+        "text": "The mean is unchanged; the standard deviation rises by 10",
+        "isCorrect": false,
+        "explanation": "The effects are reversed."
+      }
+    ],
+    "explanation": "Shifting moves the location and leaves distances between values unchanged.",
+    "difficulty": 2,
+    "tags": [
+      "linear-transform"
+    ],
+    "estimatedSeconds": 45,
+    "sourceRefs": [
+      "src.nist-handbook",
+      "src.openintro-stats"
+    ]
+  },
+  {
+    "id": "fnd.stats.descriptive.q06",
+    "moduleId": "fnd.stats.descriptive",
+    "type": "multi",
+    "stem": "Which statements about the sample variance are correct?",
+    "options": [
+      {
+        "id": "a",
+        "text": "NumPy's default divides by n, so it differs from the sample variance unless ddof is set to 1",
+        "isCorrect": true,
+        "explanation": "numpy.var uses ddof=0 unless specified."
+      },
+      {
+        "id": "b",
+        "text": "It is expressed in the squared units of the data",
+        "isCorrect": true,
+        "explanation": "Deviations are squared before averaging."
+      },
+      {
+        "id": "c",
+        "text": "Dividing by $n-1$ corrects for measuring deviations from the sample mean",
+        "isCorrect": true,
+        "explanation": "Deviations from the sample's own mean are on average too small."
+      },
+      {
+        "id": "d",
+        "text": "It can be negative when most values are below the mean",
+        "isCorrect": false,
+        "explanation": "Squares are never negative, so the sum cannot be."
+      }
+    ],
+    "explanation": "It uses squared deviations from the sample mean, usually divided by n − 1, and is expressed in squared units.",
+    "difficulty": 3,
+    "tags": [
+      "variance",
+      "degrees-of-freedom"
+    ],
+    "estimatedSeconds": 60,
+    "sourceRefs": [
+      "src.nist-handbook",
+      "src.numpy-docs"
+    ]
+  },
+  {
+    "id": "fnd.stats.descriptive.q07",
+    "moduleId": "fnd.stats.descriptive",
+    "type": "single",
+    "stem": "A box plot of response times shows a short box near 100 ms and many points far above the upper fence. What is the best reading?",
+    "options": [
+      {
+        "id": "a",
+        "text": "The median must be above the upper fence",
+        "isCorrect": false,
+        "explanation": "The median lies inside the box by construction."
+      },
+      {
+        "id": "b",
+        "text": "The flagged points are measurement errors and should be removed",
+        "isCorrect": false,
+        "explanation": "Nothing about the fence rule shows a value is wrong."
+      },
+      {
+        "id": "c",
+        "text": "The distribution has a long right tail; investigate the slow requests rather than assuming they are errors",
+        "isCorrect": true,
+        "explanation": "Fences are a flagging rule; many legitimate values exceed them in skewed data."
+      },
+      {
+        "id": "d",
+        "text": "The data are normally distributed with a few random flukes",
+        "isCorrect": false,
+        "explanation": "Normal data would flag only a small, roughly symmetric share on both sides."
+      }
+    ],
+    "explanation": "A long right tail naturally produces many points beyond the fences.",
+    "difficulty": 4,
+    "tags": [
+      "box-plot",
+      "outlier"
+    ],
+    "estimatedSeconds": 60,
+    "sourceRefs": [
+      "src.nist-handbook",
+      "src.openintro-stats"
+    ]
+  },
+  {
+    "id": "fnd.stats.descriptive.q08",
+    "moduleId": "fnd.stats.descriptive",
+    "type": "single",
+    "stem": "A team wants to track delivery times. Most arrive in about 30 minutes, but a few take hours, and the contract penalizes the share of late orders. Which metric should lead the report?",
+    "options": [
+      {
+        "id": "a",
+        "text": "The mean delivery time, because it uses every observation",
+        "isCorrect": false,
+        "explanation": "A mean mixes typical and very slow orders and does not say how many breach the limit."
+      },
+      {
+        "id": "b",
+        "text": "The share of orders beyond the contractual limit, supported by a high percentile",
+        "isCorrect": true,
+        "explanation": "It measures exactly what is penalized and shows how bad the tail is."
+      },
+      {
+        "id": "c",
+        "text": "The mode, because it shows the most common experience",
+        "isCorrect": false,
+        "explanation": "The most common time says nothing about breaches."
+      },
+      {
+        "id": "d",
+        "text": "The median, because it ignores outliers",
+        "isCorrect": false,
+        "explanation": "Ignoring the slow orders hides the quantity that matters here."
+      }
+    ],
+    "explanation": "The decision concerns the tail, so the share beyond the limit or a high percentile answers it; a centre alone cannot.",
+    "difficulty": 5,
+    "tags": [
+      "metric-choice",
+      "quantile"
+    ],
+    "estimatedSeconds": 75,
+    "sourceRefs": [
+      "src.nist-handbook",
+      "src.openintro-stats"
+    ]
+  }
+]

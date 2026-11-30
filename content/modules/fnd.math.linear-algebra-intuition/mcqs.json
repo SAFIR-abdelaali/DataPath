@@ -1,0 +1,345 @@
+[
+  {
+    "id": "fnd.math.linear-algebra-intuition.q01",
+    "moduleId": "fnd.math.linear-algebra-intuition",
+    "type": "single",
+    "stem": "What does the **dot product** of $(1, 2, 3)$ and $(4, 0, -1)$ equal?",
+    "options": [
+      {
+        "id": "a",
+        "text": "$12$",
+        "isCorrect": false,
+        "explanation": "This is not the sum of the three products; check each pair of matching entries."
+      },
+      {
+        "id": "b",
+        "text": "$1$",
+        "isCorrect": true,
+        "explanation": "Matching entries are multiplied and summed: 4 + 0 − 3."
+      },
+      {
+        "id": "c",
+        "text": "$(4, 0, -3)$",
+        "isCorrect": false,
+        "explanation": "That is the element-wise product. The dot product sums it into one number."
+      },
+      {
+        "id": "d",
+        "text": "$7$",
+        "isCorrect": false,
+        "explanation": "This adds the absolute value of the last product instead of subtracting it."
+      }
+    ],
+    "explanation": "$1\\cdot4 + 2\\cdot0 + 3\\cdot(-1) = 4 + 0 - 3 = 1$.",
+    "difficulty": 1,
+    "tags": [
+      "dot-product",
+      "arithmetic"
+    ],
+    "estimatedSeconds": 30,
+    "sourceRefs": [
+      "src.d2l",
+      "src.mml-book"
+    ]
+  },
+  {
+    "id": "fnd.math.linear-algebra-intuition.q02",
+    "moduleId": "fnd.math.linear-algebra-intuition",
+    "type": "single",
+    "stem": "The columns of a $2 \\times 2$ matrix $A$ tell you which of the following?",
+    "options": [
+      {
+        "id": "a",
+        "text": "Where the two basis vectors land after the transformation",
+        "isCorrect": true,
+        "explanation": "Multiplying A by a basis vector picks out the matching column."
+      },
+      {
+        "id": "b",
+        "text": "The lengths of the sides of any input shape",
+        "isCorrect": false,
+        "explanation": "A matrix acts on all inputs; its columns do not describe an input's sides."
+      },
+      {
+        "id": "c",
+        "text": "The two vectors that the transformation leaves unchanged",
+        "isCorrect": false,
+        "explanation": "Unchanged directions are eigenvectors, which generally are not the columns."
+      },
+      {
+        "id": "d",
+        "text": "Which inputs are mapped to zero",
+        "isCorrect": false,
+        "explanation": "Inputs mapped to zero form the null space, which is found by solving Ax = 0."
+      }
+    ],
+    "explanation": "$Ae_1$ is the first column and $Ae_2$ the second, so the columns are the images of the basis vectors.",
+    "difficulty": 1,
+    "tags": [
+      "matrix",
+      "linear-map"
+    ],
+    "estimatedSeconds": 30,
+    "sourceRefs": [
+      "src.d2l",
+      "src.mml-book"
+    ]
+  },
+  {
+    "id": "fnd.math.linear-algebra-intuition.q03",
+    "moduleId": "fnd.math.linear-algebra-intuition",
+    "type": "single",
+    "stem": "Two product embeddings are $x$ and $y = 3x$ with $x \\neq 0$. What are their cosine similarity and the relation between their distances to the origin?",
+    "options": [
+      {
+        "id": "a",
+        "text": "Cosine similarity $3$; $y$ is three times as far from the origin",
+        "isCorrect": false,
+        "explanation": "Cosine similarity cannot exceed 1; the factor cancels in the ratio."
+      },
+      {
+        "id": "b",
+        "text": "Cosine similarity $0$ because the vectors differ",
+        "isCorrect": false,
+        "explanation": "Zero cosine means right angles, not merely different vectors."
+      },
+      {
+        "id": "c",
+        "text": "Cosine similarity $1/3$; both are equally far from the origin",
+        "isCorrect": false,
+        "explanation": "Lengths are divided out of cosine similarity, and y is longer than x."
+      },
+      {
+        "id": "d",
+        "text": "Cosine similarity $1$; $y$ is three times as far from the origin",
+        "isCorrect": true,
+        "explanation": "Direction is identical and the norm scales with the factor."
+      }
+    ],
+    "explanation": "Scaling by a positive number keeps the direction, so the cosine is 1, while the length triples.",
+    "difficulty": 2,
+    "tags": [
+      "cosine",
+      "norm"
+    ],
+    "estimatedSeconds": 45,
+    "sourceRefs": [
+      "src.d2l",
+      "src.mml-book"
+    ]
+  },
+  {
+    "id": "fnd.math.linear-algebra-intuition.q04",
+    "moduleId": "fnd.math.linear-algebra-intuition",
+    "type": "single",
+    "stem": "A search system ranks documents by the dot product with a query vector. Long documents keep winning although they are no more relevant. What is the most direct fix?",
+    "options": [
+      {
+        "id": "a",
+        "text": "Add a constant to every query entry",
+        "isCorrect": false,
+        "explanation": "This changes the query's direction without removing the effect of document length."
+      },
+      {
+        "id": "b",
+        "text": "Normalize document vectors to unit length, which makes the score proportional to cosine similarity",
+        "isCorrect": true,
+        "explanation": "With equal lengths, only the angle to the query can change the ranking."
+      },
+      {
+        "id": "c",
+        "text": "Multiply every document score by the same constant",
+        "isCorrect": false,
+        "explanation": "A common factor leaves the ranking exactly as it was."
+      },
+      {
+        "id": "d",
+        "text": "Use the squared dot product",
+        "isCorrect": false,
+        "explanation": "Squaring keeps the length advantage and also rewards strongly opposite vectors."
+      }
+    ],
+    "explanation": "The dot product grows with length. Normalizing the vectors to unit length ranks by direction only.",
+    "difficulty": 3,
+    "tags": [
+      "retrieval",
+      "normalization"
+    ],
+    "estimatedSeconds": 60,
+    "sourceRefs": [
+      "src.d2l",
+      "src.mml-book"
+    ]
+  },
+  {
+    "id": "fnd.math.linear-algebra-intuition.q05",
+    "moduleId": "fnd.math.linear-algebra-intuition",
+    "type": "single",
+    "stem": "$a = (2, 2)$ is projected onto $b = (3, 0)$. What is the projection?",
+    "options": [
+      {
+        "id": "a",
+        "text": "$(6, 0)$",
+        "isCorrect": false,
+        "explanation": "This multiplies b by the coefficient 2 instead of dividing the dot product by b·b."
+      },
+      {
+        "id": "b",
+        "text": "$(3, 0)$",
+        "isCorrect": false,
+        "explanation": "The projection depends on a; it is not simply b."
+      },
+      {
+        "id": "c",
+        "text": "$(2, 0)$",
+        "isCorrect": true,
+        "explanation": "The coefficient 6/9 times (3, 0) gives (2, 0): the shadow on the horizontal axis."
+      },
+      {
+        "id": "d",
+        "text": "$(0, 2)$",
+        "isCorrect": false,
+        "explanation": "That is the leftover at right angles to b, not the part along b."
+      }
+    ],
+    "explanation": "$\\tfrac{a^\\top b}{b^\\top b} b = \\tfrac{6}{9}(3, 0) = (2, 0)$.",
+    "difficulty": 2,
+    "tags": [
+      "projection"
+    ],
+    "estimatedSeconds": 45,
+    "sourceRefs": [
+      "src.d2l",
+      "src.mml-book"
+    ]
+  },
+  {
+    "id": "fnd.math.linear-algebra-intuition.q06",
+    "moduleId": "fnd.math.linear-algebra-intuition",
+    "type": "single",
+    "stem": "The matrix $\\begin{pmatrix} 2 & 4 \\\\ 1 & 2 \\end{pmatrix}$ is applied to the plane. What happens?",
+    "options": [
+      {
+        "id": "a",
+        "text": "Areas are multiplied by 4",
+        "isCorrect": false,
+        "explanation": "The determinant is 0, not 4; the unit square becomes a segment."
+      },
+      {
+        "id": "b",
+        "text": "The plane is flattened onto a line, so the transformation cannot be undone",
+        "isCorrect": true,
+        "explanation": "The columns are parallel, the determinant is zero and many inputs share an output."
+      },
+      {
+        "id": "c",
+        "text": "Only the first coordinate changes",
+        "isCorrect": false,
+        "explanation": "Both output coordinates depend on the input; they are tied to each other."
+      },
+      {
+        "id": "d",
+        "text": "The plane is rotated without changing lengths",
+        "isCorrect": false,
+        "explanation": "A rotation has determinant 1 and keeps columns at right angles."
+      }
+    ],
+    "explanation": "The second column is twice the first and $\\det = 2\\cdot2 - 4\\cdot1 = 0$, so every output lies on one line.",
+    "difficulty": 3,
+    "tags": [
+      "determinant",
+      "rank"
+    ],
+    "estimatedSeconds": 60,
+    "sourceRefs": [
+      "src.d2l",
+      "src.mml-book"
+    ]
+  },
+  {
+    "id": "fnd.math.linear-algebra-intuition.q07",
+    "moduleId": "fnd.math.linear-algebra-intuition",
+    "type": "multi",
+    "stem": "Which statements about matrix multiplication are correct?",
+    "options": [
+      {
+        "id": "a",
+        "text": "The product $AB$ needs the number of columns of $A$ to equal the number of rows of $B$",
+        "isCorrect": true,
+        "explanation": "The output of B must be a valid input of A."
+      },
+      {
+        "id": "b",
+        "text": "$AB$ applied to $x$ means apply $B$ first, then $A$",
+        "isCorrect": true,
+        "explanation": "ABx = A(Bx), so B acts on x first."
+      },
+      {
+        "id": "c",
+        "text": "$AB = BA$ for any two square matrices of the same size",
+        "isCorrect": false,
+        "explanation": "Rotation and stretching along one axis are a counterexample."
+      },
+      {
+        "id": "d",
+        "text": "Multiplying by the identity matrix leaves every vector unchanged",
+        "isCorrect": true,
+        "explanation": "The identity maps each basis vector to itself."
+      }
+    ],
+    "explanation": "Multiplication composes transformations: order matters, shapes must agree, and the identity changes nothing.",
+    "difficulty": 3,
+    "tags": [
+      "composition",
+      "matrix"
+    ],
+    "estimatedSeconds": 60,
+    "sourceRefs": [
+      "src.d2l",
+      "src.mml-book"
+    ]
+  },
+  {
+    "id": "fnd.math.linear-algebra-intuition.q08",
+    "moduleId": "fnd.math.linear-algebra-intuition",
+    "type": "single",
+    "stem": "You must compare customers described by yearly spend (in tens of thousands) and visit frequency (a fraction between 0 and 1) using Euclidean distance. Which judgment is best?",
+    "options": [
+      {
+        "id": "a",
+        "text": "Use the distance as is, because Euclidean distance is independent of units",
+        "isCorrect": false,
+        "explanation": "Changing units changes every distance and often the nearest neighbour."
+      },
+      {
+        "id": "b",
+        "text": "Rescale the features first, choosing the scaling to reflect how much a difference in each should count",
+        "isCorrect": true,
+        "explanation": "Distance depends on units; the analyst has to make that choice explicit."
+      },
+      {
+        "id": "c",
+        "text": "Switch to cosine similarity, which always removes the effect of units",
+        "isCorrect": false,
+        "explanation": "Cosine removes overall length, not the imbalance between individual coordinates."
+      },
+      {
+        "id": "d",
+        "text": "Drop the visit frequency, because small numbers carry less information",
+        "isCorrect": false,
+        "explanation": "Magnitude of the unit says nothing about how informative a feature is."
+      }
+    ],
+    "explanation": "The spend column dominates the sum of squares. Decide the scaling deliberately, based on how much each feature should matter.",
+    "difficulty": 4,
+    "tags": [
+      "scaling",
+      "distance"
+    ],
+    "estimatedSeconds": 75,
+    "sourceRefs": [
+      "src.d2l",
+      "src.mml-book"
+    ]
+  }
+]

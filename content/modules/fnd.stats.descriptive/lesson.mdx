@@ -1,0 +1,220 @@
+---
+moduleId: fnd.stats.descriptive
+title: Descriptive Statistics
+readingMinutes: 22
+updatedAt: "2026-11-30"
+---
+
+## "The average user spends 88 a month"
+
+Eight users spend 38, 40, 41, 43, 45, 47, 52 and 400. The average is 88.25. Seven of the eight spend
+far less than that, and the eighth spends far more. Nobody is average.
+
+The arithmetic is correct and the sentence is misleading. Descriptive statistics is the craft of
+compressing many numbers into a few **without hiding what matters**. That means choosing summaries
+according to the shape of the data and the question being asked.
+
+## Three questions about a column of numbers
+
+1. **Where is it?** The centre or location.
+2. **How wide is it?** The spread.
+3. **What does it look like?** The shape: symmetry, tails, peaks, gaps.
+
+Answer them with numbers **and** a picture. Numbers alone can be identical for very different data.
+
+## Centre
+
+### Mean
+
+$$
+\bar x = \frac{1}{n}\sum_{i=1}^{n} x_i
+$$
+
+Picture the values as equal weights on a ruler; the mean is where the ruler balances. Distance from the
+balance point matters, so one weight far out has a large effect. The mean is also the value that makes
+the sum of **squared** deviations smallest.
+
+Its great virtue is arithmetic: the mean times the count gives the total. If you need to budget the
+cost of all orders, you want the mean.
+
+### Median
+
+Sort the values and take the middle one; with an even count, average the two middle values. The median
+minimizes the sum of **absolute** deviations. Only the order of values matters, so moving the largest
+value from 52 to 400 leaves it untouched. Statistics with this property are called **robust**.
+
+### Mode
+
+The mode is the most frequent value. It is the only one of the three that applies to unordered
+categories, such as the most common device type. For continuous measurements, exact repeats are rare
+and one usually speaks of the **peaks** of a histogram. Two clear peaks (**bimodal** data) often mean
+two different groups have been mixed.
+
+<Animation id="skew-mean-median" />
+
+### A compromise
+
+A **trimmed mean** drops a fixed share from each end before averaging. A 10% trimmed mean keeps much of
+the mean's efficiency while limiting the pull of extremes.
+
+## Spread
+
+### Variance and standard deviation
+
+Average the squared deviations from the mean:
+
+$$
+s^2 = \frac{1}{n-1}\sum_{i=1}^{n} (x_i - \bar x)^2, \qquad s = \sqrt{s^2}.
+$$
+
+The variance is in squared units, which is awkward to read, so the **standard deviation** $s$ is
+usually reported. It answers "how far from the mean is a typical value", roughly.
+
+Why $n - 1$? Deviations are measured from the sample's **own** mean, which sits as close to those
+points as any number can, so they come out slightly too small compared with deviations from the true
+population mean. Dividing by $n - 1$ compensates and makes $s^2$ unbiased for the population variance
+(the square root, $s$, is still slightly biased). If your values are the entire population, divide by
+$n$.
+
+Software defaults differ. NumPy's `var` divides by $n$ unless the `ddof` argument is set to 1. For 2,
+4, 4, 4, 5, 5, 7, 9 the two conventions give 4 and 4.57.
+
+### Robust spread
+
+- **Range**: largest minus smallest. Determined entirely by the two most extreme values.
+- **Interquartile range**: $Q_3 - Q_1$, the width of the middle half.
+- **Median absolute deviation**: the median of $|x_i - \text{median}|$.
+
+The standard deviation squares deviations, so a single far value can dominate it. The IQR and MAD stay
+calm. For data with very heavy tails the sample standard deviation can be enormous and unstable while
+the MAD barely changes.
+
+## Quantiles
+
+The $q$-**quantile** is a value with roughly a fraction $q$ of the data below it. The median is the 0.5
+quantile; quartiles cut at 0.25, 0.5 and 0.75; the 95th percentile is the 0.95 quantile.
+
+With a finite sample the cut often falls between two observations, and there are several accepted
+interpolation rules. NumPy's default takes position $(n-1)q$ counting from zero. The NIST handbook
+describes position $(n+1)q$ counting from one. For ten values they disagree slightly. Neither is
+wrong; say which you used when numbers need to match.
+
+Percentiles are the natural language of **service levels**: "95% of requests finish within 300 ms" is
+more useful than any average. Remember that percentiles do not combine like means: you cannot average
+the 95th percentiles of ten servers to obtain the overall 95th percentile.
+
+## Shape
+
+### Skewness
+
+A distribution with a long right tail is **right-skewed** (positive skew): incomes, waiting times,
+purchase amounts. A long left tail is left-skewed. A common moment-based coefficient is
+
+$$
+g_1 = \frac{\frac1n\sum (x_i - \bar x)^3}{\left(\frac1n\sum (x_i - \bar x)^2\right)^{3/2}}.
+$$
+
+Cubing preserves the sign, so the side with the far values wins.
+
+In smooth single-peaked data a right skew usually puts the mean above the median. Treat this as a
+tendency. It can fail, especially with discrete or multi-peaked data, so check the plot instead of
+inferring shape from two numbers.
+
+### Heavy tails
+
+**Kurtosis** describes tail weight. Software often reports **excess** kurtosis, which subtracts 3 so
+that a normal distribution scores zero. Heavy tails mean that rare, large values carry much of the
+variance, and that averages converge slowly.
+
+### Transforms
+
+For positive, right-skewed values a logarithm often makes the shape nearly symmetric. The mean of the
+logs, exponentiated, is the **geometric mean**, which is not the arithmetic mean. State which you
+report.
+
+## Pictures
+
+### Histogram
+
+Cut the range into bins and draw the count in each. The picture shows peaks, gaps, skew and impossible
+values at a glance. Bin width changes the story: too wide hides structure, too narrow shows noise. Try
+more than one.
+
+### Box plot
+
+A **box plot** draws the first quartile, median and third quartile as a box. Fences sit 1.5 IQR beyond
+each end of the box. Whiskers extend to the most extreme observations inside the fences, and points
+outside are drawn individually. Some variants add outer fences at 3 IQR.
+
+<Animation id="box-plot-builder" />
+
+For 2, 4, 4, 5, 7, 8, 9, 10, 12, 30 with NumPy's rule the quartiles are 4.25 and 9.75, the IQR is 5.5
+and the upper fence is 18, so 30 is drawn separately.
+
+Being outside a fence is **not** proof of an error. In skewed data, many honest observations exceed the
+upper fence. Investigate: is it a unit mistake, a different population, or simply the tail? Remove
+values only for a stated reason, and report that you did.
+
+Box plots excel at comparing many groups side by side. Their weakness: two humps and one broad hump can
+produce the same box.
+
+## Choosing summaries
+
+| Situation | Centre | Spread |
+|---|---|---|
+| Roughly symmetric, no extremes | Mean | Standard deviation |
+| Skewed or with outliers | Median | IQR or MAD |
+| Totals matter (revenue, cost) | Mean, plus the median for context | Quantiles |
+| Service levels | High percentiles and share over limit | Same |
+| Categories | Mode and shares | Counts |
+
+## Changing units
+
+Adding a constant $c$ to every value adds $c$ to the mean and median and leaves spread unchanged.
+Multiplying by $k$ multiplies location by $k$, standard deviation and IQR by $|k|$ and variance by
+$k^2$. **Standardizing**, $z = (x - \bar x)/s$, yields mean 0 and standard deviation 1. It changes the
+scale, not the shape: skewed data stay skewed.
+
+## Summaries of groups
+
+Real reports slice data: by country, device or week. Two rules keep the slices consistent.
+
+**Means combine with weights.** If group A has 90 users averaging 10 and group B has 10 users averaging
+50, the overall mean is $(90 \times 10 + 10 \times 50)/100 = 14$, not the simple average of 30. An
+"average of averages" silently gives a small group the same voice as a large one. That may be what you
+want (each market counts equally), but it should be a choice.
+
+**Medians and percentiles do not combine.** Knowing the median of each group and its size does not
+determine the overall median. You need the underlying values, or a summary designed for merging, such as
+a histogram with shared bins.
+
+A change in the overall mean can come from changes **within** groups or from a change in the **mix** of
+groups. If nobody's spending moves but more users come from the low-spending group, the average falls.
+Before explaining why a metric moved, check the group sizes next to the group means.
+
+Finally, look at counts. A group of five with a striking average tells you little; small groups produce
+the highest and the lowest averages simply because they are noisy. Showing the number of observations
+beside every summary is the cheapest protection against over-reading a table.
+
+## The interview angle
+
+*"Mean or median for income?"* Ask what the number is for. For a typical person, the median, because
+income is right-skewed and a few very large values raise the mean. For total tax base, the mean (or the
+total). Offer both and note the gap.
+
+*"What does one outlier do?"* It shifts the mean by its deviation divided by $n$, inflates the
+standard deviation, and barely moves the median or IQR. Then ask whether the value is genuine.
+
+Likely follow-ups:
+
+- *Why divide by $n-1$?* Deviations around the sample mean are too small on average.
+- *What does a box plot hide?* Multiple modes and gaps.
+- *Can the standard deviation be larger than the mean?* Yes, easily, for skewed positive data.
+
+## Summary
+
+- Describe location, spread and shape, with a plot.
+- The mean balances distances; the median splits counts and resists extremes.
+- Standard deviation suits symmetric data; IQR and MAD resist outliers.
+- Quantile rules differ between tools.
+- Box plot fences flag points to examine, not to delete.

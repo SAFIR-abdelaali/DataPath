@@ -1,0 +1,328 @@
+{
+  "moduleId": "fnd.math.linear-algebra-intuition",
+  "status": "drafted",
+  "definitions": [
+    {
+      "term": "Vector",
+      "definition": "An ordered list of numbers $x = (x_1, \\dots, x_d)$, which can be read as a point in $d$-dimensional space or as an arrow from the origin to that point.",
+      "plain": "A row of measurements about one thing, which can also be drawn as an arrow.",
+      "related": [
+        "feature vector",
+        "dimension"
+      ]
+    },
+    {
+      "term": "Dot product",
+      "definition": "For vectors of the same length, $x^\\top y = \\sum_{i=1}^{d} x_i y_i$. Geometrically it equals $\\|x\\|\\,\\|y\\|\\cos\\theta$, where $\\theta$ is the angle between them.",
+      "plain": "Multiply matching entries and add them up; the result is large when the arrows point the same way.",
+      "related": [
+        "cosine similarity",
+        "projection"
+      ]
+    },
+    {
+      "term": "Norm",
+      "definition": "A function measuring the length of a vector. The Euclidean norm is $\\|x\\|_2 = \\sqrt{x^\\top x}$; the $L_1$ norm is $\\|x\\|_1 = \\sum_i |x_i|$.",
+      "plain": "How long the arrow is, by a chosen ruler.",
+      "related": [
+        "distance",
+        "regularization"
+      ]
+    },
+    {
+      "term": "Cosine similarity",
+      "definition": "$\\cos\\theta = \\dfrac{x^\\top y}{\\|x\\|\\,\\|y\\|}$ for non-zero vectors; it lies between $-1$ and $1$ and ignores length.",
+      "plain": "A score for whether two arrows point in the same direction, whatever their size.",
+      "related": [
+        "dot product",
+        "embeddings"
+      ]
+    },
+    {
+      "term": "Matrix",
+      "definition": "A rectangular array $A \\in \\mathbb{R}^{m \\times n}$; multiplying it by a vector in $\\mathbb{R}^n$ produces a vector in $\\mathbb{R}^m$.",
+      "plain": "A grid of numbers that turns one list of numbers into another.",
+      "related": [
+        "linear map",
+        "data table"
+      ]
+    },
+    {
+      "term": "Linear transformation",
+      "definition": "A map $T$ with $T(x + y) = T(x) + T(y)$ and $T(cx) = cT(x)$; every such map between finite-dimensional spaces can be written as $T(x) = Ax$.",
+      "plain": "A reshaping of space that keeps the origin fixed and keeps straight, evenly spaced grid lines straight and evenly spaced.",
+      "related": [
+        "matrix",
+        "basis"
+      ]
+    },
+    {
+      "term": "Determinant",
+      "definition": "A number $\\det A$ attached to a square matrix whose absolute value is the factor by which areas (volumes) are scaled; it is zero exactly when the matrix collapses space onto a lower dimension.",
+      "plain": "How much the transformation stretches area, with a minus sign if it also flips orientation.",
+      "related": [
+        "invertibility",
+        "rank"
+      ]
+    },
+    {
+      "term": "Orthogonal vectors",
+      "definition": "Vectors with $x^\\top y = 0$; for non-zero vectors this means they are at right angles.",
+      "plain": "Arrows that share no direction.",
+      "related": [
+        "projection",
+        "uncorrelated"
+      ]
+    }
+  ],
+  "formulas": [
+    {
+      "name": "Dot product, two views",
+      "latex": "x^\\top y = \\sum_{i=1}^{d} x_i y_i = \\|x\\|_2 \\, \\|y\\|_2 \\cos\\theta",
+      "symbols": [
+        {
+          "symbol": "x_i, y_i",
+          "meaning": "the i-th entries of the two vectors"
+        },
+        {
+          "symbol": "\\|x\\|_2",
+          "meaning": "Euclidean length of x"
+        },
+        {
+          "symbol": "\\theta",
+          "meaning": "angle between the two arrows"
+        }
+      ],
+      "intuition": "The arithmetic on the left measures the geometry on the right: length times length times alignment."
+    },
+    {
+      "name": "Projection of x onto y",
+      "latex": "\\operatorname{proj}_y x = \\frac{x^\\top y}{y^\\top y}\\, y",
+      "symbols": [
+        {
+          "symbol": "x",
+          "meaning": "the vector being projected"
+        },
+        {
+          "symbol": "y",
+          "meaning": "a non-zero vector giving the line"
+        },
+        {
+          "symbol": "x^\\top y / y^\\top y",
+          "meaning": "how many copies of y get closest to x"
+        }
+      ],
+      "intuition": "The shadow of x on the line through y; what is left over is at right angles to y."
+    },
+    {
+      "name": "Matrix times vector",
+      "latex": "(Ax)_i = \\sum_{j=1}^{n} A_{ij} x_j, \\qquad Ax = x_1 a_1 + x_2 a_2 + \\dots + x_n a_n",
+      "symbols": [
+        {
+          "symbol": "A_{ij}",
+          "meaning": "entry in row i and column j"
+        },
+        {
+          "symbol": "a_j",
+          "meaning": "the j-th column of A"
+        },
+        {
+          "symbol": "x_j",
+          "meaning": "the j-th entry of x"
+        }
+      ],
+      "intuition": "Each output entry is a dot product with a row; the whole output is a mix of the columns."
+    },
+    {
+      "name": "Determinant of a 2 by 2 matrix",
+      "latex": "\\det \\begin{pmatrix} a & b \\\\ c & d \\end{pmatrix} = ad - bc",
+      "symbols": [
+        {
+          "symbol": "a, b, c, d",
+          "meaning": "entries of the matrix"
+        }
+      ],
+      "intuition": "The signed area of the parallelogram that the unit square turns into."
+    }
+  ],
+  "comparisons": [
+    {
+      "title": "Dot product vs cosine similarity vs Euclidean distance",
+      "dimensions": [
+        "What it measures",
+        "Effect of doubling one vector",
+        "Range",
+        "Typical use"
+      ],
+      "items": [
+        {
+          "name": "Dot product",
+          "values": [
+            "Alignment weighted by both lengths",
+            "Doubles",
+            "Any real number",
+            "Linear model scores, attention scores"
+          ]
+        },
+        {
+          "name": "Cosine similarity",
+          "values": [
+            "Alignment only",
+            "Unchanged",
+            "-1 to 1",
+            "Comparing text or item embeddings where length is noise"
+          ]
+        },
+        {
+          "name": "Euclidean distance",
+          "values": [
+            "Straight-line gap between the points",
+            "Changes, usually grows",
+            "0 upwards",
+            "Nearest neighbours and clustering on scaled features"
+          ]
+        }
+      ],
+      "verdict": "Use cosine when only direction carries meaning, the dot product when magnitude is part of the signal, and distance when positions themselves matter. On unit-length vectors the three give the same ranking."
+    },
+    {
+      "title": "L1 vs L2 norm",
+      "dimensions": [
+        "Formula",
+        "Shape of the unit ball in 2-D",
+        "Sensitivity to one large entry",
+        "Where it appears"
+      ],
+      "items": [
+        {
+          "name": "L1",
+          "values": [
+            "Sum of absolute values",
+            "Diamond",
+            "Grows linearly",
+            "Lasso penalty, absolute error"
+          ]
+        },
+        {
+          "name": "L2",
+          "values": [
+            "Square root of the sum of squares",
+            "Circle",
+            "Large entries dominate the sum of squares",
+            "Ridge penalty, squared error, distances"
+          ]
+        }
+      ],
+      "verdict": "L2 is the ordinary length. L1 treats every unit of every coordinate the same, which is why it behaves differently as a penalty."
+    }
+  ],
+  "workedExamples": [
+    {
+      "title": "Similarity of two preference vectors",
+      "problem": "Two users rate three genres: $u = (2, 1, 0)$ and $v = (4, 2, 0)$. A third user is $w = (0, 1, 3)$. Who is most like $u$, by cosine similarity and by distance?",
+      "solution": "$u^\\top v = 8 + 2 + 0 = 10$, $\\|u\\| = \\sqrt{5}$, $\\|v\\| = \\sqrt{20}$, so $\\cos = 10 / \\sqrt{100} = 1.00$. $v$ points in exactly the same direction as $u$.\n\n$u^\\top w = 1$, $\\|w\\| = \\sqrt{10}$, so $\\cos = 1/\\sqrt{50} \\approx 0.14$.\n\nDistances: $\\|u - v\\| = \\sqrt{4 + 1} \\approx 2.24$ and $\\|u - w\\| = \\sqrt{4 + 0 + 9} \\approx 3.61$. Both rank $v$ first here, but cosine calls $u$ and $v$ identical while distance still sees that $v$ rates everything twice as high."
+    },
+    {
+      "title": "Projection and its leftover",
+      "problem": "Project $a = (3, 4)$ onto $b = (4, 3)$.",
+      "solution": "$a^\\top b = 12 + 12 = 24$ and $b^\\top b = 25$, so the projection is $\\tfrac{24}{25}(4, 3) = (3.84,\\ 2.88)$.\n\nThe leftover is $a - \\text{proj} = (-0.84,\\ 1.12)$. Check: $(-0.84)(4) + (1.12)(3) = -3.36 + 3.36 = 0$, so the leftover is at right angles to $b$. The angle between $a$ and $b$ satisfies $\\cos\\theta = 24/25 = 0.96$, about $16.3^\\circ$."
+    },
+    {
+      "title": "Reading a matrix as a transformation",
+      "problem": "What does $A = \\begin{pmatrix} 2 & 1 \\\\ 0 & 1 \\end{pmatrix}$ do to the plane, and where does $(1, 2)$ go?",
+      "solution": "The columns are the images of the basis vectors: $(1, 0)$ goes to $(2, 0)$ and $(0, 1)$ goes to $(1, 1)$. So the grid is stretched along the horizontal and sheared.\n\n$(1, 2) = 1 \\cdot (1,0) + 2 \\cdot (0,1)$ must therefore go to $1 \\cdot (2, 0) + 2 \\cdot (1, 1) = (4, 2)$. The determinant is $2 \\cdot 1 - 1 \\cdot 0 = 2$: every area doubles."
+    }
+  ],
+  "pitfalls": [
+    {
+      "title": "Comparing raw distances on unscaled features",
+      "explanation": "If one coordinate is measured in the thousands and another between 0 and 1, the large one decides every distance and dot product. Put features on comparable scales first, when their scales are arbitrary.",
+      "interviewerSignal": "Shows whether the candidate connects geometry to data preparation."
+    },
+    {
+      "title": "Assuming matrix multiplication commutes",
+      "explanation": "$AB$ means apply $B$ first and then $A$. Rotating and then stretching is generally different from stretching and then rotating, and one of the two products may not even be defined.",
+      "interviewerSignal": "A quick check of whether matrices are understood as operations."
+    },
+    {
+      "title": "Reading cosine similarity as a probability",
+      "explanation": "A cosine of 0.8 is not an 80% chance of anything. It is the cosine of an angle, and what counts as high depends on how the vectors were produced.",
+      "interviewerSignal": "Careful interpretation of similarity scores."
+    },
+    {
+      "title": "Treating the dot product as pure similarity",
+      "explanation": "A long vector can have a larger dot product with a query than a shorter, better aligned one. If magnitude reflects popularity or document length, ranking by dot product rewards it.",
+      "interviewerSignal": "A common follow-up in retrieval and recommendation questions."
+    }
+  ],
+  "animations": [
+    {
+      "id": "vector-transform-playground",
+      "title": "What a matrix does to the plane",
+      "teaches": "The columns of a matrix are where the basis vectors land, and the rest of the grid follows.",
+      "controls": [
+        "Sliders for the four matrix entries",
+        "Choose a preset: identity, rotate, stretch, shear, reflect, collapse",
+        "Drag the test vector"
+      ],
+      "frames": [
+        "A square grid with the two basis vectors and one test vector.",
+        "Changing the first column moves where the first basis vector lands.",
+        "Every grid line moves with the basis vectors, staying straight and evenly spaced.",
+        "The unit square becomes a parallelogram whose signed area is the determinant.",
+        "When the columns line up, the whole plane collapses onto one line and the determinant is zero."
+      ],
+      "takeaway": "A matrix is a movement of space; read its columns to see where the axes go.",
+      "reducedMotion": "A static before and after grid for the chosen matrix, with the images of both basis vectors, the test vector and the determinant printed."
+    },
+    {
+      "id": "dot-product-projection",
+      "title": "Dot products as shadows",
+      "teaches": "The dot product is the length of one vector's shadow on the other, times the other's length.",
+      "controls": [
+        "Drag vector a",
+        "Drag vector b",
+        "Toggle: rescale both vectors to length one"
+      ],
+      "frames": [
+        "Two arrows from the origin with the angle between them.",
+        "A perpendicular from the tip of a drops onto the line through b.",
+        "The shadow shortens as the arrows separate and vanishes at a right angle.",
+        "Past a right angle the shadow points backwards and the dot product is negative.",
+        "With both vectors rescaled to length one, the dot product equals the cosine of the angle."
+      ],
+      "takeaway": "Sign shows agreement, size mixes alignment with length; cosine removes the length.",
+      "reducedMotion": "A static drawing of both vectors, the projection and the right angle, with the dot product, lengths, angle and cosine listed."
+    }
+  ],
+  "furtherReading": [
+    {
+      "title": "Dive into Deep Learning: Linear Algebra",
+      "url": "https://d2l.ai/chapter_preliminaries/linear-algebra.html",
+      "sourceId": "src.d2l"
+    },
+    {
+      "title": "Mathematics for Machine Learning, chapters 2 and 3",
+      "url": "https://mml-book.github.io/",
+      "sourceId": "src.mml-book"
+    },
+    {
+      "title": "Boyd and Vandenberghe: Introduction to Applied Linear Algebra",
+      "url": "https://web.stanford.edu/~boyd/vmls/",
+      "sourceId": "src.boyd-vmls"
+    }
+  ],
+  "sources": [
+    "src.d2l",
+    "src.mml-book"
+  ],
+  "versionNotes": [],
+  "needsReview": [
+    {
+      "claim": "Statements about determinants, composition of transformations and the equivalence of rankings on unit vectors",
+      "reason": "The D2L linear algebra page was opened; the Mathematics for ML and VMLS PDFs were not, so these standard facts were checked against one opened source at most",
+      "raisedAt": "2026-11-30"
+    }
+  ],
+  "lastReviewedAt": "2026-11-30"
+}
