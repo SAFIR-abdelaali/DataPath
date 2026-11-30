@@ -13,6 +13,8 @@ interface Question {
 const KNN = "ds.ml.knn";
 const words = (html: string) =>
   html
+    // the app names options from the visual copy of a formula, not KaTeX's MathML
+    .replace(/<math[\s\S]*?<\/math>/g, "")
     .replace(/<[^>]*>/g, "")
     .replace(/&#x3C;/g, "<")
     .replace(/&#x26;/g, "&")
@@ -30,7 +32,8 @@ async function answer(page: Page, bank: Question[], correct: boolean) {
       const text = words(q.options.find((o) => o.id === optionId)!.html);
       const up = page.getByRole("button", { name: `Move up: ${text}`, exact: true });
       const rows = page.locator("form li");
-      while ((await rows.nth(target).innerText()).replace(/\s+/g, " ").indexOf(text) < 0) await up.click();
+      const here = rows.nth(target).getByRole("button", { name: `Move up: ${text}`, exact: true });
+      while ((await here.count()) === 0) await up.click();
     }
     return;
   }
