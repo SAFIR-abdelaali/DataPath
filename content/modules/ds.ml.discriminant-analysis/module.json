@@ -6,37 +6,56 @@
       "term": "Linear discriminant analysis (LDA)",
       "definition": "A generative classifier that models each class as multivariate Gaussian with its own mean and a covariance matrix shared by all classes, then applies Bayes' rule; its decision boundaries are linear.",
       "plain": "Assume every class is a cloud of the same shape in a different place, and ask which cloud a point most likely came from.",
-      "related": ["QDA", "Fisher's discriminant", "Bayes' rule"]
+      "related": [
+        "QDA",
+        "Fisher's discriminant",
+        "Bayes' rule"
+      ]
     },
     {
       "term": "Quadratic discriminant analysis (QDA)",
       "definition": "The same Gaussian model with a separate covariance matrix per class, which gives quadratic decision boundaries.",
       "plain": "Each class cloud may have its own size and tilt, so the dividing line can curve.",
-      "related": ["LDA", "Gaussian naive Bayes"]
+      "related": [
+        "LDA",
+        "Gaussian naive Bayes"
+      ]
     },
     {
       "term": "Discriminant function",
       "definition": "A score $\\delta_k(x)$ for each class, equal to the log of prior times density up to a term common to all classes; the predicted class has the highest score.",
       "plain": "A scorecard per class; the best score wins.",
-      "related": ["posterior probability", "decision boundary"]
+      "related": [
+        "posterior probability",
+        "decision boundary"
+      ]
     },
     {
       "term": "Pooled covariance",
       "definition": "A single covariance estimate computed from deviations of each observation about its own class mean, combined over classes.",
       "plain": "The typical shape of a class cloud, learned from all classes together.",
-      "related": ["within-class scatter", "shrinkage"]
+      "related": [
+        "within-class scatter",
+        "shrinkage"
+      ]
     },
     {
       "term": "Fisher's criterion",
       "definition": "The choice of projection direction that maximizes the separation between class means relative to the spread within classes.",
       "plain": "Find the viewing angle where the groups look most apart compared with how wide each one looks.",
-      "related": ["dimensionality reduction", "between-class scatter"]
+      "related": [
+        "dimensionality reduction",
+        "between-class scatter"
+      ]
     },
     {
       "term": "Covariance shrinkage",
       "definition": "Replacing an estimated covariance matrix by a weighted average of it and a simpler target, such as a multiple of the identity, to reduce variance and keep it invertible.",
       "plain": "Blending a shaky estimate with a simple, stable one.",
-      "related": ["Ledoit-Wolf", "regularized discriminant analysis"]
+      "related": [
+        "Ledoit-Wolf",
+        "regularized discriminant analysis"
+      ]
     }
   ],
   "formulas": [
@@ -44,9 +63,18 @@
       "name": "LDA discriminant function",
       "latex": "\\delta_k(x) = x^\\top \\Sigma^{-1} \\mu_k - \\tfrac{1}{2}\\, \\mu_k^\\top \\Sigma^{-1} \\mu_k + \\log \\pi_k",
       "symbols": [
-        { "symbol": "\\mu_k", "meaning": "mean vector of class k" },
-        { "symbol": "\\Sigma", "meaning": "covariance matrix shared by all classes" },
-        { "symbol": "\\pi_k", "meaning": "prior probability of class k" }
+        {
+          "symbol": "\\mu_k",
+          "meaning": "mean vector of class k"
+        },
+        {
+          "symbol": "\\Sigma",
+          "meaning": "covariance matrix shared by all classes"
+        },
+        {
+          "symbol": "\\pi_k",
+          "meaning": "prior probability of class k"
+        }
       ],
       "intuition": "The term quadratic in x is the same for every class and cancels, leaving a linear score."
     },
@@ -54,8 +82,14 @@
       "name": "QDA discriminant function",
       "latex": "\\delta_k(x) = -\\tfrac{1}{2}\\log|\\Sigma_k| - \\tfrac{1}{2}(x - \\mu_k)^\\top \\Sigma_k^{-1} (x - \\mu_k) + \\log \\pi_k",
       "symbols": [
-        { "symbol": "\\Sigma_k", "meaning": "covariance matrix of class k" },
-        { "symbol": "|\\Sigma_k|", "meaning": "its determinant, a measure of the cloud's volume" }
+        {
+          "symbol": "\\Sigma_k",
+          "meaning": "covariance matrix of class k"
+        },
+        {
+          "symbol": "|\\Sigma_k|",
+          "meaning": "its determinant, a measure of the cloud's volume"
+        }
       ],
       "intuition": "Distance to the class center measured in that class's own shape, with a penalty for spread-out classes."
     },
@@ -63,9 +97,18 @@
       "name": "One-dimensional LDA boundary, two classes",
       "latex": "x^\\star = \\frac{\\mu_0 + \\mu_1}{2} + \\frac{\\sigma^2}{\\mu_1 - \\mu_0}\\log\\frac{\\pi_0}{\\pi_1}",
       "symbols": [
-        { "symbol": "\\sigma^2", "meaning": "shared variance" },
-        { "symbol": "\\mu_0, \\mu_1", "meaning": "class means, with the second larger" },
-        { "symbol": "\\pi_0, \\pi_1", "meaning": "class priors" }
+        {
+          "symbol": "\\sigma^2",
+          "meaning": "shared variance"
+        },
+        {
+          "symbol": "\\mu_0, \\mu_1",
+          "meaning": "class means, with the second larger"
+        },
+        {
+          "symbol": "\\pi_0, \\pi_1",
+          "meaning": "class priors"
+        }
       ],
       "intuition": "Midway between the means, pushed toward the rarer class."
     },
@@ -73,9 +116,18 @@
       "name": "Fisher's criterion",
       "latex": "J(w) = \\frac{w^\\top S_B\\, w}{w^\\top S_W\\, w}",
       "symbols": [
-        { "symbol": "w", "meaning": "projection direction" },
-        { "symbol": "S_B", "meaning": "between-class scatter of the means" },
-        { "symbol": "S_W", "meaning": "within-class scatter" }
+        {
+          "symbol": "w",
+          "meaning": "projection direction"
+        },
+        {
+          "symbol": "S_B",
+          "meaning": "between-class scatter of the means"
+        },
+        {
+          "symbol": "S_W",
+          "meaning": "within-class scatter"
+        }
       ],
       "intuition": "With K classes at most K minus 1 directions carry any between-class separation."
     }
@@ -83,21 +135,84 @@
   "comparisons": [
     {
       "title": "LDA vs QDA vs Gaussian naive Bayes vs logistic regression",
-      "dimensions": ["Models", "Covariance assumption", "Boundary", "Parameters (K classes, p features)", "Fails when"],
+      "dimensions": [
+        "Models",
+        "Covariance assumption",
+        "Boundary",
+        "Parameters (K classes, p features)",
+        "Fails when"
+      ],
       "items": [
-        { "name": "LDA", "values": ["Class densities and priors", "One shared full matrix", "Linear", "K·p means, p(p+1)/2 covariances, K−1 priors", "Class shapes differ a lot or features are far from Gaussian"] },
-        { "name": "QDA", "values": ["Class densities and priors", "One full matrix per class", "Quadratic", "K·p means, K·p(p+1)/2 covariances, K−1 priors", "Too few examples per class"] },
-        { "name": "Gaussian naive Bayes", "values": ["Class densities and priors", "Diagonal per class", "Quadratic, axis-aligned", "2·K·p plus K−1 priors", "Features are strongly correlated"] },
-        { "name": "Logistic regression", "values": ["Only the probability of the class given x", "None", "Linear", "(K−1)(p+1) free coefficients", "The boundary is not linear, or classes are perfectly separable without a penalty"] }
+        {
+          "name": "LDA",
+          "values": [
+            "Class densities and priors",
+            "One shared full matrix",
+            "Linear",
+            "K·p means, p(p+1)/2 covariances, K−1 priors",
+            "Class shapes differ a lot or features are far from Gaussian"
+          ]
+        },
+        {
+          "name": "QDA",
+          "values": [
+            "Class densities and priors",
+            "One full matrix per class",
+            "Quadratic",
+            "K·p means, K·p(p+1)/2 covariances, K−1 priors",
+            "Too few examples per class"
+          ]
+        },
+        {
+          "name": "Gaussian naive Bayes",
+          "values": [
+            "Class densities and priors",
+            "Diagonal per class",
+            "Quadratic, axis-aligned",
+            "2·K·p plus K−1 priors",
+            "Features are strongly correlated"
+          ]
+        },
+        {
+          "name": "Logistic regression",
+          "values": [
+            "Only the probability of the class given x",
+            "None",
+            "Linear",
+            "(K−1)(p+1) free coefficients",
+            "The boundary is not linear, or classes are perfectly separable without a penalty"
+          ]
+        }
       ],
       "verdict": "Use LDA for small samples with roughly elliptical classes of similar shape, or when you also want a supervised projection. Use QDA when each class has plenty of data and visibly different spread. Use logistic regression when features are skewed, binary or otherwise far from Gaussian."
     },
     {
       "title": "LDA vs PCA for reducing dimensions",
-      "dimensions": ["Uses labels", "Objective", "Maximum components", "Risk"],
+      "dimensions": [
+        "Uses labels",
+        "Objective",
+        "Maximum components",
+        "Risk"
+      ],
       "items": [
-        { "name": "LDA", "values": ["Yes", "Separate classes relative to within-class spread", "Number of classes minus 1", "Overfits separation when features outnumber examples"] },
-        { "name": "PCA", "values": ["No", "Keep the most variance", "Up to the number of features or examples", "Can discard a low-variance direction that separates the classes"] }
+        {
+          "name": "LDA",
+          "values": [
+            "Yes",
+            "Separate classes relative to within-class spread",
+            "Number of classes minus 1",
+            "Overfits separation when features outnumber examples"
+          ]
+        },
+        {
+          "name": "PCA",
+          "values": [
+            "No",
+            "Keep the most variance",
+            "Up to the number of features or examples",
+            "Can discard a low-variance direction that separates the classes"
+          ]
+        }
       ],
       "verdict": "If the goal is to separate known classes, a supervised projection can keep what PCA throws away. Fit either one on training data only."
     }
@@ -146,7 +261,13 @@
       "id": "lda-qda-boundaries",
       "title": "One covariance or two?",
       "teaches": "Sharing a covariance gives a straight boundary; separate covariances let it curve, at the price of estimating more.",
-      "controls": ["Choose LDA or QDA", "Slider: spread of class B", "Slider: tilt of class B", "Slider: points per class", "Button: new sample"],
+      "controls": [
+        "Choose LDA or QDA",
+        "Slider: spread of class B",
+        "Slider: tilt of class B",
+        "Slider: points per class",
+        "Button: new sample"
+      ],
       "frames": [
         "Two clouds of points with their estimated covariance ellipses.",
         "With LDA both ellipses have the same shape and the boundary is a straight line.",
@@ -158,11 +279,27 @@
     }
   ],
   "furtherReading": [
-    { "title": "An Introduction to Statistical Learning, ch. 4.4: Generative Models for Classification", "url": "https://www.statlearning.com/", "sourceId": "src.islp" },
-    { "title": "The Elements of Statistical Learning, ch. 4.3", "url": "https://hastie.su.domains/ElemStatLearn/", "sourceId": "src.esl" },
-    { "title": "scikit-learn: Linear and Quadratic Discriminant Analysis", "url": "https://scikit-learn.org/stable/modules/lda_qda.html", "sourceId": "src.sklearn-docs" }
+    {
+      "title": "An Introduction to Statistical Learning, ch. 4.4: Generative Models for Classification",
+      "url": "https://www.statlearning.com/",
+      "sourceId": "src.islp"
+    },
+    {
+      "title": "The Elements of Statistical Learning, ch. 4.3",
+      "url": "https://hastie.su.domains/ElemStatLearn/",
+      "sourceId": "src.esl"
+    },
+    {
+      "title": "scikit-learn: Linear and Quadratic Discriminant Analysis",
+      "url": "https://scikit-learn.org/stable/modules/lda_qda.html",
+      "sourceId": "src.sklearn-docs"
+    }
   ],
-  "sources": ["src.islp", "src.esl", "src.sklearn-docs"],
+  "sources": [
+    "src.islp",
+    "src.esl",
+    "src.sklearn-docs"
+  ],
   "versionNotes": [
     {
       "tool": "scikit-learn",
@@ -171,6 +308,12 @@
       "note": "LinearDiscriminantAnalysis defaults to the svd solver, which cannot use shrinkage; shrinkage needs the lsqr or eigen solver. The documentation limits the transform to at most one fewer dimension than there are classes."
     }
   ],
-  "needsReview": [],
+  "needsReview": [
+    {
+      "claim": "Comparisons of efficiency with logistic regression, regularized discriminant analysis and the reading of LDA coefficients",
+      "reason": "Textbook-attributed statements (ISLP, ESL) were written from established knowledge and were not re-read in the source for this batch.",
+      "raisedAt": "2026-11-30"
+    }
+  ],
   "lastReviewedAt": "2026-11-30"
 }

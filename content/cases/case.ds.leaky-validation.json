@@ -1,0 +1,314 @@
+{
+  "id": "case.ds.leaky-validation",
+  "track": "data-scientist",
+  "level": 2,
+  "moduleIds": [
+    "ds.ml.validation-tuning",
+    "ds.ml.feature-engineering",
+    "ds.ml.bias-variance",
+    "ds.ml.regularization"
+  ],
+  "title": "The Score That Vanished",
+  "role": "You are asked to review a churn model whose offline results did not survive launch.",
+  "scenario": "The model predicts whether a business customer cancels in the next 60 days. Cross-validation showed a ROC-AUC of **0.93**. In its first months live it measured **0.68**. The training table has **one row per customer per month**, about 40,000 rows from 3,500 customers.",
+  "exhibits": [
+    {
+      "id": "pipeline",
+      "title": "Exhibit 1: how the model was built",
+      "kind": "table",
+      "description": "The steps in the order they were run.",
+      "columns": [
+        {
+          "name": "step",
+          "type": "INTEGER",
+          "description": "Order"
+        },
+        {
+          "name": "what_was_done",
+          "type": "TEXT",
+          "description": "Description"
+        }
+      ],
+      "rows": [
+        [
+          1,
+          "Filled missing values with medians computed on all 40,000 rows"
+        ],
+        [
+          2,
+          "Replaced account_manager (600 values) by the mean churn label of each manager over all rows"
+        ],
+        [
+          3,
+          "Kept the 50 of 2,000 usage features most correlated with the label over all rows"
+        ],
+        [
+          4,
+          "Added total_support_tickets, counted from the full ticket table as of today"
+        ],
+        [
+          5,
+          "Split rows at random into 5 folds"
+        ],
+        [
+          6,
+          "Tried 400 hyperparameter settings and reported the best fold average"
+        ]
+      ]
+    },
+    {
+      "id": "curve",
+      "title": "Exhibit 2: log loss after the pipeline was rebuilt correctly",
+      "kind": "chart",
+      "description": "Training and validation log loss by number of training rows, with one fixed model.",
+      "columns": [
+        {
+          "name": "training_rows",
+          "type": "INTEGER",
+          "description": "Rows used for training"
+        },
+        {
+          "name": "training_loss",
+          "type": "REAL",
+          "description": "Log loss on the training rows"
+        },
+        {
+          "name": "validation_loss",
+          "type": "REAL",
+          "description": "Log loss on later, unseen rows"
+        }
+      ],
+      "rows": [
+        [
+          5000,
+          0.21,
+          0.41
+        ],
+        [
+          10000,
+          0.24,
+          0.36
+        ],
+        [
+          20000,
+          0.26,
+          0.32
+        ],
+        [
+          30000,
+          0.27,
+          0.3
+        ]
+      ]
+    }
+  ],
+  "steps": [
+    {
+      "id": "s1",
+      "type": "choice",
+      "prompt": "Which step puts a row's **own label** directly into its input features?",
+      "hints": [
+        "Look for a feature computed from the label.",
+        "Some managers have very few rows."
+      ],
+      "options": [
+        {
+          "id": "a",
+          "text": "Step 1, the median imputation",
+          "isCorrect": false,
+          "explanation": "It leaks a little information about other rows' feature values, but no labels."
+        },
+        {
+          "id": "b",
+          "text": "Step 2, the account manager encoding",
+          "isCorrect": true,
+          "explanation": "Each manager's mean includes the row's own outcome; for managers with few rows the feature nearly reveals it."
+        },
+        {
+          "id": "c",
+          "text": "Step 5, the random fold assignment",
+          "isCorrect": false,
+          "explanation": "It causes another leak, between rows of one customer and across time, but does not write a row's label into its features."
+        },
+        {
+          "id": "d",
+          "text": "Step 6, the hyperparameter search",
+          "isCorrect": false,
+          "explanation": "It makes the reported score optimistic through selection, without changing any feature."
+        }
+      ],
+      "modelAnswer": "Step 2. A target encoding computed over all rows contains each row's own outcome. It must be cross-fitted, and here computed only from outcomes known before each row's date.",
+      "rubric": [
+        {
+          "id": "r1",
+          "criterion": "Identifies the target encoding",
+          "points": 2,
+          "level": "must"
+        }
+      ]
+    },
+    {
+      "id": "s2",
+      "type": "written",
+      "prompt": "List the **other** problems in Exhibit 1 and give the fix for each.",
+      "hints": [
+        "Ask of every step: what did it learn from rows it should not have seen?",
+        "Ask of every feature: was it known at prediction time?"
+      ],
+      "modelAnswer": "- **Imputation on all rows**: fit the medians on each training portion only.\n- **Feature selection on all rows using the label**: with 2,000 candidates, chance correlations are chosen with the validation labels in view. Select inside each training fold.\n- **Ticket count as of today**: it includes events after the prediction date, possibly the cancellation process itself. Count only tickets up to each row's date.\n- **Random folds**: the same customer appears on both sides, and later months inform earlier ones. Split by time, and also by customer if the model will face new customers.\n- **Best of 400 settings reported as performance**: selection inflates it. Report on an untouched later period or use nested validation.\n- Put every step in one pipeline fitted per fold.",
+      "rubric": [
+        {
+          "id": "r1",
+          "criterion": "Feature selection and imputation must happen inside the folds",
+          "points": 2,
+          "level": "must"
+        },
+        {
+          "id": "r2",
+          "criterion": "The ticket count looks into the future",
+          "points": 2,
+          "level": "must"
+        },
+        {
+          "id": "r3",
+          "criterion": "Random row splits break time order and customer grouping",
+          "points": 2,
+          "level": "must"
+        },
+        {
+          "id": "r4",
+          "criterion": "The best searched score is optimistic",
+          "points": 1,
+          "level": "strong"
+        }
+      ]
+    },
+    {
+      "id": "s3",
+      "type": "numeric",
+      "prompt": "Suppose you use nested cross-validation with **5 outer** folds, **5 inner** folds and all **400** settings. How many model fits does that need?",
+      "hints": [
+        "Each outer fold runs a full inner search.",
+        "After each search, the winner is refitted once on the outer training data."
+      ],
+      "numeric": {
+        "answer": 10005,
+        "tolerance": 0
+      },
+      "modelAnswer": "$5 \\times (400 \\times 5 + 1) = $ **10,005** fits. A smaller random search, or one later holdout period for the final report, may be a better use of the budget.",
+      "rubric": [
+        {
+          "id": "r1",
+          "criterion": "Counts inner fits and the refit in every outer fold",
+          "points": 2,
+          "level": "must"
+        }
+      ]
+    },
+    {
+      "id": "s4",
+      "type": "choice",
+      "prompt": "What does Exhibit 2 suggest as the most promising next step?",
+      "hints": [
+        "Look at the gap between the two curves and how it changes.",
+        "Is the validation loss still falling?"
+      ],
+      "options": [
+        {
+          "id": "a",
+          "text": "The model mainly has high bias, so use a far more flexible model",
+          "isCorrect": false,
+          "explanation": "High bias would show two curves close together at a poor level. Here a gap remains and training loss is well below validation loss."
+        },
+        {
+          "id": "b",
+          "text": "Variance still matters: stronger regularization is worth testing, and more history is likely to help",
+          "isCorrect": true,
+          "explanation": "The gap is narrowing and validation loss keeps falling with data, the pattern of a variance-limited model."
+        },
+        {
+          "id": "c",
+          "text": "The curves prove no further improvement is possible",
+          "isCorrect": false,
+          "explanation": "Validation loss is still falling at the largest size, and the curves have not met."
+        },
+        {
+          "id": "d",
+          "text": "Training loss rises with data, so the pipeline is broken",
+          "isCorrect": false,
+          "explanation": "Training loss normally rises as more rows become harder to fit all at once."
+        }
+      ],
+      "modelAnswer": "The gap shrinks from 0.20 to 0.03 as rows grow and validation loss is still improving, so variance has been the main limit. Check stronger penalties on validation data and add more history, keeping an eye on whether older periods still resemble today. Further gains will increasingly need new information.",
+      "rubric": [
+        {
+          "id": "r1",
+          "criterion": "Reads the closing gap as a variance problem with returns from data and regularization",
+          "points": 2,
+          "level": "must"
+        }
+      ]
+    },
+    {
+      "id": "s5",
+      "type": "design",
+      "prompt": "Design the validation scheme and the release checks so that this does not happen again.",
+      "hints": [
+        "Rehearse deployment: what is new when the model runs?",
+        "Which checks would have caught the gap before launch?"
+      ],
+      "modelAnswer": "- **Rolling time splits**: train on months up to a cut-off, leave a 60-day gap so labels are complete, evaluate on the following month; repeat for several cut-offs. Report separately for customers unseen in training.\n- **One pipeline** containing imputation, encoding, selection and model, fitted inside each split, with target encodings built from earlier outcomes only.\n- **Point-in-time features** from tables that record when each value became known.\n- **A final untouched period** for the number that is quoted.\n- **Release checks**: inspect the most important features for availability and plausibility, compare with a simple baseline, compare training and serving feature distributions, and run the model silently on live data before it drives actions.\n- **Monitoring**: performance by cohort once labels arrive, and feature drift immediately.",
+      "rubric": [
+        {
+          "id": "r1",
+          "criterion": "Time-ordered evaluation with a label gap",
+          "points": 3,
+          "level": "must"
+        },
+        {
+          "id": "r2",
+          "criterion": "All fitted steps inside the pipeline with point-in-time features",
+          "points": 3,
+          "level": "must"
+        },
+        {
+          "id": "r3",
+          "criterion": "Final holdout, baseline and silent run before launch",
+          "points": 2,
+          "level": "strong"
+        }
+      ]
+    }
+  ],
+  "modelAnswer": "The offline score was inflated by several leaks: a target encoding containing each row's label, preprocessing and feature selection fitted on all rows, a ticket count from the future, random splits across customers and months, and reporting the best of 400 trials. Rebuild with a single pipeline, point-in-time features and rolling time splits with a label gap, report on an untouched period, and then work on the remaining variance with regularization and more history.",
+  "strongAnswerStructure": [
+    "Assume leakage when offline and live results diverge, and trace every step",
+    "Check features for availability at prediction time",
+    "Match the splits to deployment",
+    "Separate tuning from reporting",
+    "Diagnose the honest model before improving it"
+  ],
+  "commonMistakes": [
+    "Blaming the algorithm or adding capacity before fixing the evaluation",
+    "Fixing one leak and keeping the others",
+    "Using a random split because it gives more stable numbers"
+  ],
+  "interviewerFollowUps": [
+    "How would you test for leakage without knowing the pipeline?",
+    "The honest score is 0.70. How do you tell stakeholders?",
+    "Which features would you remove first, and why?"
+  ],
+  "estimatedMinutes": 40,
+  "sourceRefs": [
+    "src.sklearn-docs",
+    "src.esl",
+    "src.islp"
+  ],
+  "needsReview": [
+    {
+      "claim": "Model answers and rubrics",
+      "reason": "Numbers were recomputed; the judgments have not had a second reviewer",
+      "raisedAt": "2026-11-30"
+    }
+  ]
+}

@@ -6,49 +6,77 @@
       "term": "Clustering",
       "definition": "Partitioning or organizing unlabeled observations into groups so that members of a group are more similar to one another than to members of other groups, under a chosen notion of similarity.",
       "plain": "Sorting things into natural-looking piles without being told what the piles are.",
-      "related": ["unsupervised learning", "distance metric", "segmentation"]
+      "related": [
+        "unsupervised learning",
+        "distance metric",
+        "segmentation"
+      ]
     },
     {
       "term": "k-means",
       "definition": "A clustering method that seeks k centroids minimizing the total squared Euclidean distance from each point to its nearest centroid, by alternating assignment and centroid updates.",
       "plain": "Pick k centers, attach every point to the closest one, move each center to the middle of its points, repeat.",
-      "related": ["inertia", "k-means++", "Lloyd's algorithm"]
+      "related": [
+        "inertia",
+        "k-means++",
+        "Lloyd's algorithm"
+      ]
     },
     {
       "term": "k-means++",
       "definition": "An initialization that chooses starting centroids one at a time, favoring points far from those already chosen, in proportion to squared distance.",
       "plain": "Start with centers that are spread out.",
-      "related": ["initialization", "local minimum"]
+      "related": [
+        "initialization",
+        "local minimum"
+      ]
     },
     {
       "term": "Hierarchical (agglomerative) clustering",
       "definition": "A method that starts with every point as its own cluster and repeatedly merges the two closest clusters under a linkage rule, producing a tree of nested clusterings.",
       "plain": "Join the closest pair again and again until everything is one family tree.",
-      "related": ["dendrogram", "linkage"]
+      "related": [
+        "dendrogram",
+        "linkage"
+      ]
     },
     {
       "term": "Linkage",
       "definition": "The rule defining the distance between two clusters, for example the minimum (single), maximum (complete) or average pairwise distance, or the increase in within-cluster variance (Ward).",
       "plain": "How you measure the gap between two groups.",
-      "related": ["chaining", "Ward"]
+      "related": [
+        "chaining",
+        "Ward"
+      ]
     },
     {
       "term": "DBSCAN",
       "definition": "Density-based clustering that grows clusters from core points (those with at least a minimum number of points within radius eps), attaches nearby border points and labels the rest as noise.",
       "plain": "Clusters are crowded areas; loners in empty space belong to none.",
-      "related": ["core point", "noise", "HDBSCAN"]
+      "related": [
+        "core point",
+        "noise",
+        "HDBSCAN"
+      ]
     },
     {
       "term": "Gaussian mixture model",
       "definition": "A probabilistic model in which data come from a weighted sum of Gaussian components; fitted by expectation-maximization, it gives each point a probability of belonging to each component.",
       "plain": "Overlapping bell-shaped groups, with each point sharing membership between them.",
-      "related": ["EM algorithm", "soft clustering", "BIC"]
+      "related": [
+        "EM algorithm",
+        "soft clustering",
+        "BIC"
+      ]
     },
     {
       "term": "Silhouette coefficient",
       "definition": "For one point, $(b - a)/\\max(a, b)$, where $a$ is its mean distance to its own cluster and $b$ the smallest mean distance to another cluster; ranges from −1 to 1.",
       "plain": "Is this point closer to its own group than to the next best one?",
-      "related": ["cluster validity", "elbow method"]
+      "related": [
+        "cluster validity",
+        "elbow method"
+      ]
     }
   ],
   "formulas": [
@@ -56,8 +84,14 @@
       "name": "k-means objective",
       "latex": "\\min_{C_1,\\dots,C_k} \\sum_{j=1}^{k} \\sum_{x \\in C_j} \\lVert x - \\mu_j \\rVert^2",
       "symbols": [
-        { "symbol": "C_j", "meaning": "the points assigned to cluster j" },
-        { "symbol": "\\mu_j", "meaning": "the mean of cluster j" }
+        {
+          "symbol": "C_j",
+          "meaning": "the points assigned to cluster j"
+        },
+        {
+          "symbol": "\\mu_j",
+          "meaning": "the mean of cluster j"
+        }
       ],
       "intuition": "Total squared distance to the centers, called inertia. It never rises when k increases, if each solution is optimal."
     },
@@ -65,8 +99,14 @@
       "name": "Silhouette",
       "latex": "s(i) = \\frac{b(i) - a(i)}{\\max\\{a(i),\\, b(i)\\}}",
       "symbols": [
-        { "symbol": "a(i)", "meaning": "mean distance from point i to the other points of its cluster" },
-        { "symbol": "b(i)", "meaning": "lowest mean distance from point i to the points of any other cluster" }
+        {
+          "symbol": "a(i)",
+          "meaning": "mean distance from point i to the other points of its cluster"
+        },
+        {
+          "symbol": "b(i)",
+          "meaning": "lowest mean distance from point i to the points of any other cluster"
+        }
       ],
       "intuition": "Near 1 is well placed, near 0 is on a border, negative suggests the wrong cluster."
     },
@@ -74,8 +114,14 @@
       "name": "Mixture responsibility (E-step)",
       "latex": "r_{ik} = \\frac{\\pi_k\\, \\mathcal{N}(x_i \\mid \\mu_k, \\Sigma_k)}{\\sum_j \\pi_j\\, \\mathcal{N}(x_i \\mid \\mu_j, \\Sigma_j)}",
       "symbols": [
-        { "symbol": "r_{ik}", "meaning": "probability that point i came from component k" },
-        { "symbol": "\\pi_k, \\mu_k, \\Sigma_k", "meaning": "weight, mean and covariance of component k" }
+        {
+          "symbol": "r_{ik}",
+          "meaning": "probability that point i came from component k"
+        },
+        {
+          "symbol": "\\pi_k, \\mu_k, \\Sigma_k",
+          "meaning": "weight, mean and covariance of component k"
+        }
       ],
       "intuition": "Bayes' rule with the current parameters. The M-step then re-estimates the parameters using these soft memberships."
     },
@@ -83,9 +129,18 @@
       "name": "Bayesian information criterion",
       "latex": "\\mathrm{BIC} = -2 \\log \\hat L + m \\log n",
       "symbols": [
-        { "symbol": "\\hat L", "meaning": "maximized likelihood" },
-        { "symbol": "m", "meaning": "number of free parameters" },
-        { "symbol": "n", "meaning": "number of observations" }
+        {
+          "symbol": "\\hat L",
+          "meaning": "maximized likelihood"
+        },
+        {
+          "symbol": "m",
+          "meaning": "number of free parameters"
+        },
+        {
+          "symbol": "n",
+          "meaning": "number of observations"
+        }
       ],
       "intuition": "Lower is better: fit is rewarded and parameters are charged."
     }
@@ -93,23 +148,102 @@
   "comparisons": [
     {
       "title": "Four clustering methods",
-      "dimensions": ["Cluster shape", "Number of clusters", "Noise points", "Membership", "Scales to large data", "Main settings"],
+      "dimensions": [
+        "Cluster shape",
+        "Number of clusters",
+        "Noise points",
+        "Membership",
+        "Scales to large data",
+        "Main settings"
+      ],
       "items": [
-        { "name": "k-means", "values": ["Compact, roughly spherical, similar size", "Chosen in advance", "None: every point assigned", "Hard", "Very well", "k, initialization"] },
-        { "name": "Hierarchical", "values": ["Depends on linkage", "Chosen afterwards by cutting the tree", "None by default", "Hard, nested", "Poorly (quadratic memory)", "Linkage, distance, cut"] },
-        { "name": "DBSCAN", "values": ["Arbitrary, of similar density", "Found from the data", "Yes", "Hard", "Well with a spatial index in low dimensions", "eps, minimum samples"] },
-        { "name": "Gaussian mixture", "values": ["Ellipses, may overlap", "Chosen in advance, compared by BIC", "None, though low density can be flagged", "Probabilities", "Moderately", "Components, covariance type"] }
+        {
+          "name": "k-means",
+          "values": [
+            "Compact, roughly spherical, similar size",
+            "Chosen in advance",
+            "None: every point assigned",
+            "Hard",
+            "Very well",
+            "k, initialization"
+          ]
+        },
+        {
+          "name": "Hierarchical",
+          "values": [
+            "Depends on linkage",
+            "Chosen afterwards by cutting the tree",
+            "None by default",
+            "Hard, nested",
+            "Poorly (quadratic memory)",
+            "Linkage, distance, cut"
+          ]
+        },
+        {
+          "name": "DBSCAN",
+          "values": [
+            "Arbitrary, of similar density",
+            "Found from the data",
+            "Yes",
+            "Hard",
+            "Well with a spatial index in low dimensions",
+            "eps, minimum samples"
+          ]
+        },
+        {
+          "name": "Gaussian mixture",
+          "values": [
+            "Ellipses, may overlap",
+            "Chosen in advance, compared by BIC",
+            "None, though low density can be flagged",
+            "Probabilities",
+            "Moderately",
+            "Components, covariance type"
+          ]
+        }
       ],
       "verdict": "Start with k-means for a fast baseline on scaled numeric data. Use DBSCAN or HDBSCAN for irregular shapes with noise, a Gaussian mixture when groups overlap and uncertainty matters, and hierarchical clustering to explore nested structure in smaller data."
     },
     {
       "title": "Linkage rules",
-      "dimensions": ["Distance between clusters", "Tendency", "Sensitivity to noise"],
+      "dimensions": [
+        "Distance between clusters",
+        "Tendency",
+        "Sensitivity to noise"
+      ],
       "items": [
-        { "name": "Single", "values": ["Closest pair", "Long chains; can follow curved shapes", "High: one bridge point merges groups"] },
-        { "name": "Complete", "values": ["Farthest pair", "Compact clusters of similar diameter", "Sensitive to outliers"] },
-        { "name": "Average", "values": ["Mean of all pairs", "In between", "Moderate"] },
-        { "name": "Ward", "values": ["Increase in within-cluster variance", "Compact, similar sizes; Euclidean only", "Moderate to high"] }
+        {
+          "name": "Single",
+          "values": [
+            "Closest pair",
+            "Long chains; can follow curved shapes",
+            "High: one bridge point merges groups"
+          ]
+        },
+        {
+          "name": "Complete",
+          "values": [
+            "Farthest pair",
+            "Compact clusters of similar diameter",
+            "Sensitive to outliers"
+          ]
+        },
+        {
+          "name": "Average",
+          "values": [
+            "Mean of all pairs",
+            "In between",
+            "Moderate"
+          ]
+        },
+        {
+          "name": "Ward",
+          "values": [
+            "Increase in within-cluster variance",
+            "Compact, similar sizes; Euclidean only",
+            "Moderate to high"
+          ]
+        }
       ],
       "verdict": "Ward or average are common starting points; single linkage is useful when clusters are well separated but irregular."
     }
@@ -158,7 +292,13 @@
       "id": "kmeans-iterations",
       "title": "Assign, move, repeat",
       "teaches": "k-means alternates assigning points to the nearest center and moving centers to their points' mean, and its result depends on shape and starting positions.",
-      "controls": ["Slider: number of clusters", "Choose data: blobs, uneven blobs, rings", "Choose start: spread out or random", "Button: next half-step", "Button: new start"],
+      "controls": [
+        "Slider: number of clusters",
+        "Choose data: blobs, uneven blobs, rings",
+        "Choose start: spread out or random",
+        "Button: next half-step",
+        "Button: new start"
+      ],
       "frames": [
         "Unlabeled points with k starting centroids.",
         "Each point takes the shape of its nearest centroid.",
@@ -173,7 +313,12 @@
       "id": "dbscan-density",
       "title": "Crowds and loners",
       "teaches": "DBSCAN grows clusters through dense neighborhoods and leaves isolated points as noise; eps and the minimum count define what dense means.",
-      "controls": ["Choose data: moons, rings, blobs with noise", "Slider: radius eps", "Slider: minimum samples", "Slider: highlighted point"],
+      "controls": [
+        "Choose data: moons, rings, blobs with noise",
+        "Slider: radius eps",
+        "Slider: minimum samples",
+        "Slider: highlighted point"
+      ],
       "frames": [
         "Points with a circle of radius eps around the highlighted one.",
         "Points with enough neighbors are marked as core.",
@@ -188,7 +333,10 @@
       "id": "dendrogram-cut",
       "title": "Cutting the family tree",
       "teaches": "Agglomerative clustering builds one tree; the linkage shapes it and the cut height chooses the number of clusters.",
-      "controls": ["Choose linkage: single, complete, average", "Slider: cut height"],
+      "controls": [
+        "Choose linkage: single, complete, average",
+        "Slider: cut height"
+      ],
       "frames": [
         "Points on a plane, each its own cluster.",
         "The closest clusters merge one pair at a time, drawn as joins in a tree whose height is the merge distance.",
@@ -200,11 +348,27 @@
     }
   ],
   "furtherReading": [
-    { "title": "scikit-learn: Clustering", "url": "https://scikit-learn.org/stable/modules/clustering.html", "sourceId": "src.sklearn-docs" },
-    { "title": "An Introduction to Statistical Learning, ch. 12.4: Clustering Methods", "url": "https://www.statlearning.com/", "sourceId": "src.islp" },
-    { "title": "The Elements of Statistical Learning, ch. 14.3", "url": "https://hastie.su.domains/ElemStatLearn/", "sourceId": "src.esl" }
+    {
+      "title": "scikit-learn: Clustering",
+      "url": "https://scikit-learn.org/stable/modules/clustering.html",
+      "sourceId": "src.sklearn-docs"
+    },
+    {
+      "title": "An Introduction to Statistical Learning, ch. 12.4: Clustering Methods",
+      "url": "https://www.statlearning.com/",
+      "sourceId": "src.islp"
+    },
+    {
+      "title": "The Elements of Statistical Learning, ch. 14.3",
+      "url": "https://hastie.su.domains/ElemStatLearn/",
+      "sourceId": "src.esl"
+    }
   ],
-  "sources": ["src.sklearn-docs", "src.islp", "src.esl"],
+  "sources": [
+    "src.sklearn-docs",
+    "src.islp",
+    "src.esl"
+  ],
   "versionNotes": [
     {
       "tool": "scikit-learn",
@@ -213,6 +377,12 @@
       "note": "KMeans defaults to n_clusters=8, k-means++ and n_init='auto', which means a single run with k-means++ (the default changed from 10 runs in 1.4). DBSCAN defaults to eps=0.5 and min_samples=5, counting the point itself. HDBSCAN is available since 1.3."
     }
   ],
-  "needsReview": [],
+  "needsReview": [
+    {
+      "claim": "EM variance floors, k-medoids and k-prototypes, the adjusted Rand index and Gower dissimilarity",
+      "reason": "No opened source covers them",
+      "raisedAt": "2026-11-30"
+    }
+  ],
   "lastReviewedAt": "2026-11-30"
 }

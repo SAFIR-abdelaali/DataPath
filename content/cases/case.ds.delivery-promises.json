@@ -1,0 +1,245 @@
+{
+  "id": "case.ds.delivery-promises",
+  "track": "data-scientist",
+  "level": 2,
+  "moduleIds": [
+    "ds.ml.eval-regression",
+    "ds.ml.loss-functions",
+    "ds.ml.glms"
+  ],
+  "title": "Promising a Delivery Time",
+  "role": "You are the data scientist choosing how a meal delivery service promises arrival times.",
+  "scenario": "Customers see a promised delivery time. Finance estimates that **each minute late** costs about **8** in refunds and lost orders, while **each minute of padding** (promising later than needed) costs about **2** in orders not placed.\n\nThree models were trained on the same features with different loss functions. Operations also tracks **complaints per courier**.",
+  "exhibits": [
+    {
+      "id": "models",
+      "title": "Exhibit 1: held-out month",
+      "kind": "table",
+      "description": "Errors are actual minutes minus predicted minutes.",
+      "columns": [
+        {
+          "name": "model",
+          "type": "TEXT",
+          "description": "Training loss"
+        },
+        {
+          "name": "mae",
+          "type": "REAL",
+          "description": "Mean absolute error, minutes"
+        },
+        {
+          "name": "rmse",
+          "type": "REAL",
+          "description": "Root mean squared error, minutes"
+        },
+        {
+          "name": "over_10_min_late",
+          "type": "TEXT",
+          "description": "Share of orders more than 10 minutes late"
+        }
+      ],
+      "rows": [
+        [
+          "Squared error",
+          6.1,
+          9,
+          "14%"
+        ],
+        [
+          "Absolute error",
+          5.7,
+          9.4,
+          "18%"
+        ],
+        [
+          "Pinball, one quantile",
+          7.8,
+          10.9,
+          "6%"
+        ]
+      ]
+    },
+    {
+      "id": "complaints",
+      "title": "Exhibit 2: Poisson model for complaints per courier",
+      "kind": "text",
+      "description": "Log of expected complaints = log(weeks worked) − 1.60 + 0.35 × evening (1 for evening couriers). The Pearson dispersion of the fit is 3.4."
+    }
+  ],
+  "steps": [
+    {
+      "id": "s1",
+      "type": "numeric",
+      "prompt": "Given the two costs, which **quantile** of delivery time should the promise target? Answer between 0 and 1.",
+      "hints": [
+        "This is the newsvendor problem.",
+        "Divide the cost of being late by the sum of both costs."
+      ],
+      "numeric": {
+        "answer": 0.8,
+        "tolerance": 0.005
+      },
+      "modelAnswer": "$\\tau = c_u / (c_u + c_o) = 8/(8+2) = $ **0.8**: promise the time that 80% of such deliveries beat. The pinball loss at 0.8 trains exactly that quantity.",
+      "rubric": [
+        {
+          "id": "r1",
+          "criterion": "Quantile of 0.8 from the cost ratio",
+          "points": 2,
+          "level": "must"
+        }
+      ]
+    },
+    {
+      "id": "s2",
+      "type": "choice",
+      "prompt": "Why does the absolute-error model have a **lower MAE but higher RMSE** than the squared-error model?",
+      "hints": [
+        "Which quantity does each loss estimate?",
+        "Delivery times have a long right tail."
+      ],
+      "options": [
+        {
+          "id": "a",
+          "text": "It estimates the median, which suits typical deliveries but sits below the long tail, so its few large misses are bigger",
+          "isCorrect": true,
+          "explanation": "With right-skewed times the median is lower than the mean: average absolute error improves while large late misses cost more under squaring."
+        },
+        {
+          "id": "b",
+          "text": "It overfits, which always lowers MAE and raises RMSE",
+          "isCorrect": false,
+          "explanation": "Overfitting has no such signature; the pattern follows from what each loss estimates."
+        },
+        {
+          "id": "c",
+          "text": "RMSE is computed on a different set of orders",
+          "isCorrect": false,
+          "explanation": "All three models were evaluated on the same month."
+        },
+        {
+          "id": "d",
+          "text": "Absolute error ignores every order that arrives late",
+          "isCorrect": false,
+          "explanation": "It counts late and early errors with equal weight per minute."
+        }
+      ],
+      "modelAnswer": "Each model wins on the metric closest to its own loss. The absolute-error model targets the conditional median and the squared-error model the conditional mean; for skewed durations these differ, mostly in how they treat the long tail.",
+      "rubric": [
+        {
+          "id": "r1",
+          "criterion": "Connects the losses to median and mean under skew",
+          "points": 2,
+          "level": "must"
+        }
+      ]
+    },
+    {
+      "id": "s3",
+      "type": "design",
+      "prompt": "Which model should set the promise, and how would you judge it? Say what the exhibit cannot tell you.",
+      "hints": [
+        "MAE and RMSE do not know about the 8 to 2 cost ratio.",
+        "A model that always promises very late would never be late."
+      ],
+      "modelAnswer": "Use the **quantile model** at 0.8 for the promise, because the cost is asymmetric; its higher MAE and RMSE are expected, since it aims high on purpose. Judge it by **pinball loss at 0.8** (equivalently the expected cost at 8 per late minute and 2 per padded minute), check **coverage** (about 80% of orders at or before the promise) overall and by area, hour and weather, and report promise length so that it cannot win by padding.\n\nExhibit 1 lacks the average promise length, the cost measure itself, coverage, and uncertainty. The effect of longer promises on ordering is a causal question that an experiment should answer. A mean estimate may still be needed for scheduling couriers.",
+      "rubric": [
+        {
+          "id": "r1",
+          "criterion": "Chooses the quantile estimate because costs are asymmetric",
+          "points": 3,
+          "level": "must"
+        },
+        {
+          "id": "r2",
+          "criterion": "Evaluates with pinball loss or cost and checks coverage by segment",
+          "points": 3,
+          "level": "must"
+        },
+        {
+          "id": "r3",
+          "criterion": "Guards against padding and proposes an experiment for the behavior effect",
+          "points": 2,
+          "level": "exceptional"
+        }
+      ]
+    },
+    {
+      "id": "s4",
+      "type": "numeric",
+      "prompt": "Using Exhibit 2, how many complaints are expected from an **evening** courier over **6 weeks**?",
+      "hints": [
+        "Compute the linear predictor without the exposure first.",
+        "Exponentiate, then multiply by the number of weeks."
+      ],
+      "numeric": {
+        "answer": 1.72,
+        "tolerance": 0.04,
+        "unit": "complaints"
+      },
+      "modelAnswer": "Weekly rate $e^{-1.60 + 0.35} = e^{-1.25} \\approx 0.2865$. Over 6 weeks, $6 \\times 0.2865 \\approx$ **1.72**. The coefficient 0.35 means evening couriers have about $e^{0.35} \\approx 1.42$ times the weekly rate.",
+      "rubric": [
+        {
+          "id": "r1",
+          "criterion": "Applies the log link and exposure correctly",
+          "points": 2,
+          "level": "must"
+        }
+      ]
+    },
+    {
+      "id": "s5",
+      "type": "written",
+      "prompt": "A manager wants to discipline couriers whose complaint count is above the model's expectation. The dispersion is **3.4**. What does that change, and what would you advise?",
+      "hints": [
+        "What does a Poisson model assume about the variance?",
+        "What else differs between couriers that the model leaves out?"
+      ],
+      "modelAnswer": "The counts vary far more than Poisson allows (variance about 3.4 times the mean on average), so Poisson intervals are roughly $\\sqrt{3.4} \\approx 1.8$ times too narrow and many couriers will look unusual by chance. Use a negative binomial model or at least inflate the standard errors, and judge couriers against the wider predictive range. The overdispersion also suggests omitted causes (areas, restaurants, distance, weather) outside a courier's control, and the evening effect is an association, not blame. Do not act on single periods: pool over time, shrink small samples toward the average and have a person review context before any action.",
+      "rubric": [
+        {
+          "id": "r1",
+          "criterion": "Explains that uncertainty is understated and suggests negative binomial or corrected errors",
+          "points": 3,
+          "level": "must"
+        },
+        {
+          "id": "r2",
+          "criterion": "Raises omitted factors and small-sample noise before judging individuals",
+          "points": 2,
+          "level": "strong"
+        }
+      ]
+    }
+  ],
+  "modelAnswer": "The costs point to the 0.8 quantile, so the promise should come from the quantile model, judged by pinball loss or expected cost, coverage and promise length rather than MAE or RMSE. The mean and median models differ because delivery times are skewed. In the complaint model an evening courier is expected to draw about 1.7 complaints in six weeks, but strong overdispersion means individual couriers cannot be judged from Poisson intervals.",
+  "strongAnswerStructure": [
+    "Translate costs into the quantity to predict",
+    "Pick the loss and metric consistent with that quantity",
+    "Check calibration of the promise and guard against padding",
+    "Read the count model with its exposure and its uncertainty",
+    "Separate association from responsibility"
+  ],
+  "commonMistakes": [
+    "Choosing the model with the lowest MAE although costs are asymmetric",
+    "Reading a log-link coefficient as an additive effect",
+    "Trusting Poisson intervals despite overdispersion"
+  ],
+  "interviewerFollowUps": [
+    "How would you produce both an expected time and a promise?",
+    "Quantile models can cross. How would you handle that?",
+    "What would a zero-heavy complaint distribution change?"
+  ],
+  "estimatedMinutes": 35,
+  "sourceRefs": [
+    "src.gneiting-paper",
+    "src.sklearn-docs",
+    "src.statsmodels-docs"
+  ],
+  "needsReview": [
+    {
+      "claim": "Model answers and rubrics",
+      "reason": "Numbers were recomputed; the judgments have not had a second reviewer",
+      "raisedAt": "2026-11-30"
+    }
+  ]
+}

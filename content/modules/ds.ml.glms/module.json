@@ -6,43 +6,66 @@
       "term": "Generalized linear model (GLM)",
       "definition": "A model in which the response follows a distribution from an exponential family with mean $\\mu$, and a link function of the mean is linear in the features: $g(\\mu) = x^\\top\\beta$.",
       "plain": "Linear regression extended to counts, yes/no outcomes and positive amounts, by choosing the right kind of noise and the right scale.",
-      "related": ["linear regression", "logistic regression", "link function"]
+      "related": [
+        "linear regression",
+        "logistic regression",
+        "link function"
+      ]
     },
     {
       "term": "Link function",
       "definition": "A monotone function $g$ connecting the mean of the response to the linear predictor: $g(\\mu) = \\eta$; its inverse maps the predictor back to the mean.",
       "plain": "The translator between the model's straight-line scale and the outcome's natural scale.",
-      "related": ["logit", "log link", "identity link"]
+      "related": [
+        "logit",
+        "log link",
+        "identity link"
+      ]
     },
     {
       "term": "Linear predictor",
       "definition": "The weighted sum $\\eta = x^\\top\\beta$ on which feature effects are additive.",
       "plain": "The straight-line score before it is converted into a prediction.",
-      "related": ["coefficients", "offset"]
+      "related": [
+        "coefficients",
+        "offset"
+      ]
     },
     {
       "term": "Variance function",
       "definition": "The function $V(\\mu)$ describing how the variance of the response depends on its mean, up to a dispersion factor: $\\mathrm{Var}(y) = \\phi\\, V(\\mu)$.",
       "plain": "The rule for how much the noise grows as the expected value grows.",
-      "related": ["dispersion", "heteroscedasticity"]
+      "related": [
+        "dispersion",
+        "heteroscedasticity"
+      ]
     },
     {
       "term": "Deviance",
       "definition": "Twice the difference in log-likelihood between a model that fits every observation exactly and the fitted model, scaled by the dispersion; the GLM analogue of the residual sum of squares.",
       "plain": "How far the fitted model is from a perfect fit, measured in the right units for the outcome.",
-      "related": ["likelihood", "goodness of fit"]
+      "related": [
+        "likelihood",
+        "goodness of fit"
+      ]
     },
     {
       "term": "Overdispersion",
       "definition": "Variation in the response larger than the assumed distribution allows, for count data typically a variance clearly above the mean.",
       "plain": "The counts jump around more than the model believes they should.",
-      "related": ["negative binomial", "quasi-Poisson"]
+      "related": [
+        "negative binomial",
+        "quasi-Poisson"
+      ]
     },
     {
       "term": "Offset",
       "definition": "A term in the linear predictor with its coefficient fixed at one, used with a log link to model rates, as in $\\log \\mu = \\log t + x^\\top\\beta$ for exposure $t$.",
       "plain": "A way of saying that twice the observation time should mean twice the expected count.",
-      "related": ["exposure", "rate"]
+      "related": [
+        "exposure",
+        "rate"
+      ]
     }
   ],
   "formulas": [
@@ -50,10 +73,22 @@
       "name": "The GLM structure",
       "latex": "g(\\mu_i) = x_i^\\top \\beta, \\qquad \\mu_i = \\mathbb{E}[y_i \\mid x_i], \\qquad \\mathrm{Var}(y_i \\mid x_i) = \\phi\\, V(\\mu_i)",
       "symbols": [
-        { "symbol": "g", "meaning": "link function" },
-        { "symbol": "\\beta", "meaning": "coefficients, fitted by maximum likelihood" },
-        { "symbol": "\\phi", "meaning": "dispersion parameter (1 for Poisson and Bernoulli)" },
-        { "symbol": "V", "meaning": "variance function of the chosen family" }
+        {
+          "symbol": "g",
+          "meaning": "link function"
+        },
+        {
+          "symbol": "\\beta",
+          "meaning": "coefficients, fitted by maximum likelihood"
+        },
+        {
+          "symbol": "\\phi",
+          "meaning": "dispersion parameter (1 for Poisson and Bernoulli)"
+        },
+        {
+          "symbol": "V",
+          "meaning": "variance function of the chosen family"
+        }
       ],
       "intuition": "Choose a noise distribution, then say on which scale the features add up."
     },
@@ -61,8 +96,14 @@
       "name": "Poisson regression with exposure",
       "latex": "\\log \\mu_i = \\log t_i + x_i^\\top \\beta \\quad\\Longleftrightarrow\\quad \\mu_i = t_i\\, e^{x_i^\\top \\beta}",
       "symbols": [
-        { "symbol": "t_i", "meaning": "exposure, such as weeks observed" },
-        { "symbol": "e^{\\beta_j}", "meaning": "the factor by which the rate is multiplied when feature j rises by one" }
+        {
+          "symbol": "t_i",
+          "meaning": "exposure, such as weeks observed"
+        },
+        {
+          "symbol": "e^{\\beta_j}",
+          "meaning": "the factor by which the rate is multiplied when feature j rises by one"
+        }
       ],
       "intuition": "Effects multiply the rate, and the rate multiplies the exposure."
     },
@@ -70,7 +111,10 @@
       "name": "Negative binomial variance (NB2)",
       "latex": "\\mathrm{Var}(y) = \\mu + \\alpha \\mu^2",
       "symbols": [
-        { "symbol": "\\alpha", "meaning": "extra-variation parameter; as it approaches 0 the model approaches Poisson" }
+        {
+          "symbol": "\\alpha",
+          "meaning": "extra-variation parameter; as it approaches 0 the model approaches Poisson"
+        }
       ],
       "intuition": "Unexplained differences between units add variance that grows with the square of the mean."
     },
@@ -78,8 +122,14 @@
       "name": "Pearson dispersion estimate",
       "latex": "\\hat\\phi = \\frac{1}{n - p} \\sum_{i=1}^{n} \\frac{(y_i - \\hat\\mu_i)^2}{V(\\hat\\mu_i)}",
       "symbols": [
-        { "symbol": "n", "meaning": "number of observations" },
-        { "symbol": "p", "meaning": "number of fitted coefficients" }
+        {
+          "symbol": "n",
+          "meaning": "number of observations"
+        },
+        {
+          "symbol": "p",
+          "meaning": "number of fitted coefficients"
+        }
       ],
       "intuition": "Near 1 for a well specified Poisson model; far above 1 signals overdispersion."
     }
@@ -87,23 +137,104 @@
   "comparisons": [
     {
       "title": "Common GLM families",
-      "dimensions": ["Response", "Usual link", "Variance function", "Coefficient reading", "Example"],
+      "dimensions": [
+        "Response",
+        "Usual link",
+        "Variance function",
+        "Coefficient reading",
+        "Example"
+      ],
       "items": [
-        { "name": "Gaussian", "values": ["Any real number", "Identity", "Constant", "Additive change", "Temperature"] },
-        { "name": "Bernoulli / binomial", "values": ["Yes/no, or successes out of trials", "Logit", "μ(1 − μ)", "Odds ratio", "Conversion"] },
-        { "name": "Poisson", "values": ["Counts", "Log", "μ", "Rate ratio", "Purchases per week"] },
-        { "name": "Negative binomial", "values": ["Overdispersed counts", "Log", "μ + αμ²", "Rate ratio", "Visits with very different user habits"] },
-        { "name": "Gamma", "values": ["Positive, right-skewed amounts", "Log (the canonical link is the inverse)", "μ²", "Ratio of means", "Claim size"] },
-        { "name": "Tweedie (power between 1 and 2)", "values": ["Zeros plus positive amounts", "Log", "μ^p", "Ratio of means", "Insurance cost per policy"] }
+        {
+          "name": "Gaussian",
+          "values": [
+            "Any real number",
+            "Identity",
+            "Constant",
+            "Additive change",
+            "Temperature"
+          ]
+        },
+        {
+          "name": "Bernoulli / binomial",
+          "values": [
+            "Yes/no, or successes out of trials",
+            "Logit",
+            "μ(1 − μ)",
+            "Odds ratio",
+            "Conversion"
+          ]
+        },
+        {
+          "name": "Poisson",
+          "values": [
+            "Counts",
+            "Log",
+            "μ",
+            "Rate ratio",
+            "Purchases per week"
+          ]
+        },
+        {
+          "name": "Negative binomial",
+          "values": [
+            "Overdispersed counts",
+            "Log",
+            "μ + αμ²",
+            "Rate ratio",
+            "Visits with very different user habits"
+          ]
+        },
+        {
+          "name": "Gamma",
+          "values": [
+            "Positive, right-skewed amounts",
+            "Log (the canonical link is the inverse)",
+            "μ²",
+            "Ratio of means",
+            "Claim size"
+          ]
+        },
+        {
+          "name": "Tweedie (power between 1 and 2)",
+          "values": [
+            "Zeros plus positive amounts",
+            "Log",
+            "μ^p",
+            "Ratio of means",
+            "Insurance cost per policy"
+          ]
+        }
       ],
       "verdict": "Pick the family from the nature of the outcome and how its spread grows with its mean, and the link from how effects should combine. Then check residuals and dispersion."
     },
     {
       "title": "Log-link GLM vs regression on a logged target",
-      "dimensions": ["Models", "Zeros in the target", "Back-transformed prediction", "Noise assumption"],
+      "dimensions": [
+        "Models",
+        "Zeros in the target",
+        "Back-transformed prediction",
+        "Noise assumption"
+      ],
       "items": [
-        { "name": "GLM with log link", "values": ["The log of the mean", "Allowed for Poisson and Tweedie", "Estimates the mean", "Set by the chosen family"] },
-        { "name": "Least squares on log(y)", "values": ["The mean of the log", "Not defined; needs a workaround", "Roughly the median or geometric mean", "Constant variance on the log scale"] }
+        {
+          "name": "GLM with log link",
+          "values": [
+            "The log of the mean",
+            "Allowed for Poisson and Tweedie",
+            "Estimates the mean",
+            "Set by the chosen family"
+          ]
+        },
+        {
+          "name": "Least squares on log(y)",
+          "values": [
+            "The mean of the log",
+            "Not defined; needs a workaround",
+            "Roughly the median or geometric mean",
+            "Constant variance on the log scale"
+          ]
+        }
       ],
       "verdict": "When totals and means matter, model the mean directly with a log link. A log transform is reasonable when relative errors matter and the log-scale residuals look well behaved."
     }
@@ -147,7 +278,12 @@
       "id": "link-function",
       "title": "From straight line to prediction",
       "teaches": "The model is linear on the link scale; the inverse link and the family determine the shape of the mean and the size of the noise.",
-      "controls": ["Choose family: Gaussian, Bernoulli, Poisson, Gamma", "Slider: intercept", "Slider: slope", "Button: new sample"],
+      "controls": [
+        "Choose family: Gaussian, Bernoulli, Poisson, Gamma",
+        "Slider: intercept",
+        "Slider: slope",
+        "Button: new sample"
+      ],
       "frames": [
         "A straight line shows the linear predictor against one feature.",
         "Below it, the inverse link turns that line into the expected outcome: unchanged, S-shaped or exponential.",
@@ -160,11 +296,27 @@
     }
   ],
   "furtherReading": [
-    { "title": "An Introduction to Statistical Learning, ch. 4.6: Generalized Linear Models", "url": "https://www.statlearning.com/", "sourceId": "src.islp" },
-    { "title": "scikit-learn: Generalized Linear Models", "url": "https://scikit-learn.org/stable/modules/linear_model.html", "sourceId": "src.sklearn-docs" },
-    { "title": "statsmodels documentation", "url": "https://www.statsmodels.org/stable/index.html", "sourceId": "src.statsmodels-docs" }
+    {
+      "title": "An Introduction to Statistical Learning, ch. 4.6: Generalized Linear Models",
+      "url": "https://www.statlearning.com/",
+      "sourceId": "src.islp"
+    },
+    {
+      "title": "scikit-learn: Generalized Linear Models",
+      "url": "https://scikit-learn.org/stable/modules/linear_model.html",
+      "sourceId": "src.sklearn-docs"
+    },
+    {
+      "title": "statsmodels documentation",
+      "url": "https://www.statsmodels.org/stable/index.html",
+      "sourceId": "src.statsmodels-docs"
+    }
   ],
-  "sources": ["src.islp", "src.sklearn-docs", "src.statsmodels-docs"],
+  "sources": [
+    "src.islp",
+    "src.sklearn-docs",
+    "src.statsmodels-docs"
+  ],
   "versionNotes": [
     {
       "tool": "scikit-learn",
@@ -179,6 +331,12 @@
       "note": "NegativeBinomial offers the nb2 (default), nb1 and geometric variance forms."
     }
   ],
-  "needsReview": [],
+  "needsReview": [
+    {
+      "claim": "Exponential-family identities, zero-inflated and hurdle models, and quasi-Poisson standard errors",
+      "reason": "Only the scikit-learn guide and the statsmodels negative binomial page were opened",
+      "raisedAt": "2026-11-30"
+    }
+  ],
   "lastReviewedAt": "2026-11-30"
 }

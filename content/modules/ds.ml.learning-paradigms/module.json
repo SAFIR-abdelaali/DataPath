@@ -6,55 +6,88 @@
       "term": "Supervised learning",
       "definition": "Learning a function from inputs $x$ to a target $y$ using examples in which $y$ is known, so that the function predicts $y$ for new inputs.",
       "plain": "Learning from examples that come with the right answer.",
-      "related": ["classification", "regression", "labels"]
+      "related": [
+        "classification",
+        "regression",
+        "labels"
+      ]
     },
     {
       "term": "Unsupervised learning",
       "definition": "Finding structure in inputs $x$ that have no target, such as groups, low-dimensional representations, densities or unusual points.",
       "plain": "Looking for patterns when nobody has told you what the answers are.",
-      "related": ["clustering", "dimensionality reduction", "density estimation"]
+      "related": [
+        "clustering",
+        "dimensionality reduction",
+        "density estimation"
+      ]
     },
     {
       "term": "Semi-supervised learning",
       "definition": "Learning a predictive model from a small labeled set together with a larger unlabeled set, by assuming that the structure of the inputs says something about the labels.",
       "plain": "A few answered examples plus a pile of unanswered ones, used together.",
-      "related": ["pseudo-labeling", "label propagation"]
+      "related": [
+        "pseudo-labeling",
+        "label propagation"
+      ]
     },
     {
       "term": "Self-supervised learning",
       "definition": "Learning representations from unlabeled data by solving a prediction task whose targets are created from the data itself, for example predicting a hidden word from its context.",
       "plain": "The data writes its own quiz, and the model learns by answering it.",
-      "related": ["pretraining", "representation learning", "fine-tuning"]
+      "related": [
+        "pretraining",
+        "representation learning",
+        "fine-tuning"
+      ]
     },
     {
       "term": "Reinforcement learning",
       "definition": "Learning a policy that chooses actions in an environment to maximize cumulative reward, where the actions affect which states and rewards are observed next.",
       "plain": "Learning by trying things and seeing what pays off over time.",
-      "related": ["policy", "reward", "bandits", "exploration"]
+      "related": [
+        "policy",
+        "reward",
+        "bandits",
+        "exploration"
+      ]
     },
     {
       "term": "Parametric model",
       "definition": "A model described by a fixed number of parameters chosen before seeing how large the data is, such as linear or logistic regression.",
       "plain": "A model whose size stays the same however much data you feed it.",
-      "related": ["non-parametric model", "inductive bias"]
+      "related": [
+        "non-parametric model",
+        "inductive bias"
+      ]
     },
     {
       "term": "Non-parametric model",
       "definition": "A model whose effective complexity can grow with the amount of training data, such as k-nearest neighbors or an unpruned decision tree. It still has settings to tune.",
       "plain": "A model that can get more detailed as it sees more examples.",
-      "related": ["parametric model", "instance-based learning"]
+      "related": [
+        "parametric model",
+        "instance-based learning"
+      ]
     },
     {
       "term": "Discriminative model",
       "definition": "A model of the conditional distribution $P(y \\mid x)$, or of the decision rule directly, without modeling how the inputs are distributed.",
       "plain": "It learns to tell the classes apart.",
-      "related": ["logistic regression", "generative model"]
+      "related": [
+        "logistic regression",
+        "generative model"
+      ]
     },
     {
       "term": "Generative model",
       "definition": "A model of the joint distribution $P(x, y)$, usually as $P(x \\mid y)\\,P(y)$, or of $P(x)$ when there are no labels. It can be used to classify through Bayes' rule and to produce new samples.",
       "plain": "It learns what each kind of thing looks like.",
-      "related": ["naive Bayes", "Bayes' rule", "discriminative model"]
+      "related": [
+        "naive Bayes",
+        "Bayes' rule",
+        "discriminative model"
+      ]
     }
   ],
   "formulas": [
@@ -62,10 +95,22 @@
       "name": "Supervised learning as risk minimization",
       "latex": "\\hat f = \\arg\\min_{f \\in \\mathcal{F}} \\; \\frac{1}{n} \\sum_{i=1}^{n} L\\big(y_i, f(x_i)\\big) + \\lambda\\, \\Omega(f)",
       "symbols": [
-        { "symbol": "\\mathcal{F}", "meaning": "the family of functions the model can represent" },
-        { "symbol": "L", "meaning": "the loss: the cost of predicting f(x) when the truth is y" },
-        { "symbol": "\\Omega(f)", "meaning": "a penalty on complexity" },
-        { "symbol": "\\lambda", "meaning": "how strongly complexity is penalized (zero for no penalty)" }
+        {
+          "symbol": "\\mathcal{F}",
+          "meaning": "the family of functions the model can represent"
+        },
+        {
+          "symbol": "L",
+          "meaning": "the loss: the cost of predicting f(x) when the truth is y"
+        },
+        {
+          "symbol": "\\Omega(f)",
+          "meaning": "a penalty on complexity"
+        },
+        {
+          "symbol": "\\lambda",
+          "meaning": "how strongly complexity is penalized (zero for no penalty)"
+        }
       ],
       "intuition": "Most supervised models are a choice of three things: which functions are allowed, what counts as an error, and how much simplicity is rewarded."
     },
@@ -73,8 +118,14 @@
       "name": "Classifying with a generative model",
       "latex": "P(y = k \\mid x) = \\frac{P(x \\mid y = k)\\, P(y = k)}{\\sum_j P(x \\mid y = j)\\, P(y = j)}",
       "symbols": [
-        { "symbol": "P(x \\mid y = k)", "meaning": "how likely these inputs are among members of class k" },
-        { "symbol": "P(y = k)", "meaning": "the prior: how common class k is" }
+        {
+          "symbol": "P(x \\mid y = k)",
+          "meaning": "how likely these inputs are among members of class k"
+        },
+        {
+          "symbol": "P(y = k)",
+          "meaning": "the prior: how common class k is"
+        }
       ],
       "intuition": "Ask how well each class explains the observation, weigh by how common the class is, and normalize."
     }
@@ -82,31 +133,127 @@
   "comparisons": [
     {
       "title": "Learning paradigms",
-      "dimensions": ["What the data contains", "What is learned", "Typical question", "Main difficulty"],
+      "dimensions": [
+        "What the data contains",
+        "What is learned",
+        "Typical question",
+        "Main difficulty"
+      ],
       "items": [
-        { "name": "Supervised", "values": ["Inputs with targets", "A map from inputs to targets", "Will this customer churn?", "Getting enough correct labels"] },
-        { "name": "Unsupervised", "values": ["Inputs only", "Structure: groups, axes, densities", "What kinds of customers are there?", "No ground truth to score against"] },
-        { "name": "Semi-supervised", "values": ["Few labels, many unlabeled inputs", "A map from inputs to targets", "Label 500 tickets, use 100,000", "Wrong assumptions can spread wrong labels"] },
-        { "name": "Self-supervised", "values": ["Unlabeled inputs; targets derived from them", "A reusable representation", "Predict the hidden part of this text", "Large data and compute needs"] },
-        { "name": "Reinforcement", "values": ["States, actions and rewards gathered by acting", "A policy", "Which action maximizes long-run reward?", "Exploration, delayed reward, safety"] }
+        {
+          "name": "Supervised",
+          "values": [
+            "Inputs with targets",
+            "A map from inputs to targets",
+            "Will this customer churn?",
+            "Getting enough correct labels"
+          ]
+        },
+        {
+          "name": "Unsupervised",
+          "values": [
+            "Inputs only",
+            "Structure: groups, axes, densities",
+            "What kinds of customers are there?",
+            "No ground truth to score against"
+          ]
+        },
+        {
+          "name": "Semi-supervised",
+          "values": [
+            "Few labels, many unlabeled inputs",
+            "A map from inputs to targets",
+            "Label 500 tickets, use 100,000",
+            "Wrong assumptions can spread wrong labels"
+          ]
+        },
+        {
+          "name": "Self-supervised",
+          "values": [
+            "Unlabeled inputs; targets derived from them",
+            "A reusable representation",
+            "Predict the hidden part of this text",
+            "Large data and compute needs"
+          ]
+        },
+        {
+          "name": "Reinforcement",
+          "values": [
+            "States, actions and rewards gathered by acting",
+            "A policy",
+            "Which action maximizes long-run reward?",
+            "Exploration, delayed reward, safety"
+          ]
+        }
       ],
       "verdict": "Start with the question and the data you actually have. If you have reliable labels for the thing you want to predict, supervised learning is the default. Unsupervised methods help you explore or compress. Use reinforcement learning only when actions change what happens next and you can experiment safely."
     },
     {
       "title": "Generative vs discriminative classifiers",
-      "dimensions": ["Models", "Example", "With little data", "With much data", "Missing inputs", "Can sample new inputs"],
+      "dimensions": [
+        "Models",
+        "Example",
+        "With little data",
+        "With much data",
+        "Missing inputs",
+        "Can sample new inputs"
+      ],
       "items": [
-        { "name": "Generative", "values": ["P(x | y) and P(y)", "Naive Bayes, LDA", "Often reaches its best error sooner", "Limited by wrong distributional assumptions", "Can be integrated out", "Yes"] },
-        { "name": "Discriminative", "values": ["P(y | x) or the boundary", "Logistic regression, SVM, trees", "May lag behind", "Often lower error", "Needs imputation or special handling", "No"] }
+        {
+          "name": "Generative",
+          "values": [
+            "P(x | y) and P(y)",
+            "Naive Bayes, LDA",
+            "Often reaches its best error sooner",
+            "Limited by wrong distributional assumptions",
+            "Can be integrated out",
+            "Yes"
+          ]
+        },
+        {
+          "name": "Discriminative",
+          "values": [
+            "P(y | x) or the boundary",
+            "Logistic regression, SVM, trees",
+            "May lag behind",
+            "Often lower error",
+            "Needs imputation or special handling",
+            "No"
+          ]
+        }
       ],
       "verdict": "Ng and Jordan (2001) showed that for naive Bayes against logistic regression, the generative model can approach its higher asymptotic error with less data, while the discriminative one wins once data is plentiful. It is a tendency, not a law for every pair."
     },
     {
       "title": "Parametric vs non-parametric",
-      "dimensions": ["Number of parameters", "Assumptions about shape", "Data needed", "Prediction cost", "Examples"],
+      "dimensions": [
+        "Number of parameters",
+        "Assumptions about shape",
+        "Data needed",
+        "Prediction cost",
+        "Examples"
+      ],
       "items": [
-        { "name": "Parametric", "values": ["Fixed in advance", "Strong", "Less, if the shape is right", "Usually small and constant", "Linear and logistic regression, naive Bayes"] },
-        { "name": "Non-parametric", "values": ["Grows with the data", "Weak", "More", "Often grows with the data", "kNN, decision trees, kernel SVM"] }
+        {
+          "name": "Parametric",
+          "values": [
+            "Fixed in advance",
+            "Strong",
+            "Less, if the shape is right",
+            "Usually small and constant",
+            "Linear and logistic regression, naive Bayes"
+          ]
+        },
+        {
+          "name": "Non-parametric",
+          "values": [
+            "Grows with the data",
+            "Weak",
+            "More",
+            "Often grows with the data",
+            "kNN, decision trees, kernel SVM"
+          ]
+        }
       ],
       "verdict": "Parametric models trade flexibility for stability. Choose them when data is scarce or the relationship is close to the assumed form."
     }
@@ -167,12 +314,35 @@
     }
   ],
   "furtherReading": [
-    { "title": "An Introduction to Statistical Learning, ch. 2: Statistical Learning", "url": "https://www.statlearning.com/", "sourceId": "src.islp" },
-    { "title": "Google: What is machine learning?", "url": "https://developers.google.com/machine-learning/intro-to-ml/what-is-ml", "sourceId": "src.google-ml-crash-course" },
-    { "title": "Ng and Jordan (2001): On Discriminative vs. Generative Classifiers", "url": "https://papers.nips.cc/paper_files/paper/2001/hash/7b7a53e239400a13bd6be6c91c4f6c4e-Abstract.html", "sourceId": "src.ng-jordan-2001" }
+    {
+      "title": "An Introduction to Statistical Learning, ch. 2: Statistical Learning",
+      "url": "https://www.statlearning.com/",
+      "sourceId": "src.islp"
+    },
+    {
+      "title": "Google: What is machine learning?",
+      "url": "https://developers.google.com/machine-learning/intro-to-ml/what-is-ml",
+      "sourceId": "src.google-ml-crash-course"
+    },
+    {
+      "title": "Ng and Jordan (2001): On Discriminative vs. Generative Classifiers",
+      "url": "https://papers.nips.cc/paper_files/paper/2001/hash/7b7a53e239400a13bd6be6c91c4f6c4e-Abstract.html",
+      "sourceId": "src.ng-jordan-2001"
+    }
   ],
-  "sources": ["src.islp", "src.esl", "src.google-ml-crash-course", "src.ng-jordan-2001"],
+  "sources": [
+    "src.islp",
+    "src.esl",
+    "src.google-ml-crash-course",
+    "src.ng-jordan-2001"
+  ],
   "versionNotes": [],
-  "needsReview": [],
+  "needsReview": [
+    {
+      "claim": "Descriptions of semi-supervised and self-supervised learning, bandits and selective labels",
+      "reason": "No opened source covers them; a second source is needed",
+      "raisedAt": "2026-11-30"
+    }
+  ],
   "lastReviewedAt": "2026-11-30"
 }
