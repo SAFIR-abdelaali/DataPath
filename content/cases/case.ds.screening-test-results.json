@@ -1,0 +1,356 @@
+{
+  "id": "case.ds.screening-test-results",
+  "track": "data-scientist",
+  "level": 2,
+  "moduleIds": [
+    "fnd.stats.confidence-intervals",
+    "fnd.stats.hypothesis-testing",
+    "fnd.stats.joint-multivariate",
+    "fnd.math.information-theory",
+    "fnd.stats.conditional-bayes"
+  ],
+  "title": "Reading a Screening Test",
+  "role": "You are the data scientist advising a clinic network on whether to adopt a new screening test.",
+  "scenario": "A clinic network is considering a new test, **Test A**, for a condition that affects about **1.5%** of the adults it would screen. (The condition, tests and numbers are invented for this case.)\n\nThe vendor ran Test A on people whose true status had been established by a slower reference procedure. A second, cheaper **Test B** was run on the same people with the condition. The vendor's brochure leads with the sentence \"95% accurate\".",
+  "exhibits": [
+    {
+      "id": "validation",
+      "title": "Exhibit 1: Test A validation study",
+      "kind": "table",
+      "description": "Counts by true status from the vendor's study. The study deliberately enrolled far more affected people than a screening population contains.",
+      "columns": [
+        {
+          "name": "true_status",
+          "type": "TEXT",
+          "description": "Reference result"
+        },
+        {
+          "name": "test_positive",
+          "type": "INTEGER",
+          "description": "Test A positive"
+        },
+        {
+          "name": "test_negative",
+          "type": "INTEGER",
+          "description": "Test A negative"
+        }
+      ],
+      "rows": [
+        [
+          "Has the condition",
+          180,
+          20
+        ],
+        [
+          "Does not have it",
+          100,
+          1900
+        ]
+      ]
+    },
+    {
+      "id": "paired",
+      "title": "Exhibit 2: both tests on the 200 affected people",
+      "kind": "table",
+      "description": "Joint results among people who have the condition.",
+      "columns": [
+        {
+          "name": "test_a",
+          "type": "TEXT",
+          "description": "Test A result"
+        },
+        {
+          "name": "b_positive",
+          "type": "INTEGER",
+          "description": "Test B positive"
+        },
+        {
+          "name": "b_negative",
+          "type": "INTEGER",
+          "description": "Test B negative"
+        }
+      ],
+      "rows": [
+        [
+          "A positive",
+          170,
+          10
+        ],
+        [
+          "A negative",
+          4,
+          16
+        ]
+      ]
+    }
+  ],
+  "steps": [
+    {
+      "id": "s1",
+      "type": "numeric",
+      "prompt": "In the screening population, what is the probability that a person with a **positive** Test A result has the condition? Answer as a number between 0 and 1.",
+      "hints": [
+        "Take sensitivity and specificity from the study, but the base rate from the screening population.",
+        "Picture 10,000 screened adults and count true and false positives."
+      ],
+      "numeric": {
+        "answer": 0.215,
+        "tolerance": 0.006
+      },
+      "modelAnswer": "Sensitivity $= 180/200 = 0.90$ and specificity $= 1900/2000 = 0.95$. Of 10,000 adults, 150 are affected: 135 true positives. Of 9,850 others, $0.05 \\times 9850 = 492.5$ false positives. So $135 / 627.5 \\approx$ **0.215**.\n\nThe share of positives inside the study, $180/280 = 0.64$, is not the answer, because the study's mix of affected and unaffected people was set by design.",
+      "rubric": [
+        {
+          "id": "r1",
+          "criterion": "Combines study sensitivity and specificity with the 1.5% base rate",
+          "points": 3,
+          "level": "must"
+        }
+      ]
+    },
+    {
+      "id": "s2",
+      "type": "choice",
+      "prompt": "A manager reads \"95% accurate\" as \"a positive result is 95% certain\". Which reply is best?",
+      "hints": [
+        "Which conditional probability is 95%?",
+        "What would the accuracy be of a test that always says negative?"
+      ],
+      "options": [
+        {
+          "id": "a",
+          "text": "The manager is right, because the vendor's study measured accuracy directly",
+          "isCorrect": false,
+          "explanation": "The study measured behaviour within each true group, not the probability of disease given a positive result."
+        },
+        {
+          "id": "b",
+          "text": "A positive result is 90% certain, since the sensitivity is 90%",
+          "isCorrect": false,
+          "explanation": "Sensitivity is the chance of a positive given the condition, again the reverse direction."
+        },
+        {
+          "id": "c",
+          "text": "95% is how often unaffected people test negative; among screened positives only about one in five is affected, and overall accuracy is a poor summary when a condition is rare",
+          "isCorrect": true,
+          "explanation": "It separates specificity from predictive value and notes that always answering negative would be 98.5% accurate."
+        },
+        {
+          "id": "d",
+          "text": "A positive result is 64% certain, as the study shows",
+          "isCorrect": false,
+          "explanation": "That share reflects the enriched study sample, not the screening population."
+        }
+      ],
+      "modelAnswer": "Specificity conditions on **not** having the condition. The manager wants the condition given a positive, about 0.215 here. \"Accuracy\" also hides the rarity: a rule that always says negative is right 98.5% of the time and detects nobody.",
+      "rubric": [
+        {
+          "id": "r1",
+          "criterion": "Distinguishes the two directions of conditioning",
+          "points": 2,
+          "level": "must"
+        }
+      ]
+    },
+    {
+      "id": "s3",
+      "type": "numeric",
+      "prompt": "Give the **lower limit** of a 95% **Wilson** interval for the sensitivity of Test A (180 of 200).",
+      "hints": [
+        "Use $z = 1.96$. The Wilson centre is $(\\hat p + z^2/2n)/(1 + z^2/n)$.",
+        "The half-width is $z\\sqrt{\\hat p(1-\\hat p)/n + z^2/4n^2}/(1+z^2/n)$."
+      ],
+      "numeric": {
+        "answer": 0.851,
+        "tolerance": 0.004
+      },
+      "modelAnswer": "With $\\hat p = 0.9$, $n = 200$: denominator $1.0192$, centre $0.8925$, half-width $0.0419$, so the interval is about **(0.851, 0.934)**. Sensitivity could plausibly be anywhere from the mid 80s to the low 90s. The Wald interval $(0.858, 0.942)$ is similar here but would be worse nearer 1 or with fewer cases.",
+      "rubric": [
+        {
+          "id": "r1",
+          "criterion": "Applies the Wilson formula correctly",
+          "points": 2,
+          "level": "must"
+        },
+        {
+          "id": "r2",
+          "criterion": "Notes that the uncertainty comes from the 200 affected cases, not all 2,200 people",
+          "points": 1,
+          "level": "strong"
+        }
+      ]
+    },
+    {
+      "id": "s4",
+      "type": "written",
+      "prompt": "The test now in use is quoted at **84%** sensitivity. The vendor computes a test of $H_0$: sensitivity of A $= 0.84$ and reports $p \\approx 0.02$, \"proving A is better\". What does the result say, what does it not say, and what comparison would you ask for?",
+      "hints": [
+        "What is the p-value conditional on?",
+        "Where did the 84% come from, and were the same people tested?",
+        "What size of improvement would matter?"
+      ],
+      "modelAnswer": "The statistic is $z = (0.90 - 0.84)/\\sqrt{0.84 \\cdot 0.16/200} \\approx 2.31$, two-sided $p \\approx 0.021$: if A's true sensitivity were 84% and the cases independent, a gap this large would be unusual. It does **not** give the probability that A is better, nor show a useful size of improvement: the interval (0.85, 0.93) includes gains of only about one point.\n\nThe weak part is the benchmark. 84% comes from another study with another case mix (severity changes sensitivity), and it has its own uncertainty that this test ignores. Ask for **both tests on the same people**, drawn from the intended screening population with the reference applied to all, analysed as paired data, with specificity compared too, a pre-specified smallest worthwhile gain and a sample sized for it. Check that cases were not selected after seeing results.",
+      "rubric": [
+        {
+          "id": "r1",
+          "criterion": "Interprets the p-value conditionally and does not call it the probability A is better",
+          "points": 3,
+          "level": "must"
+        },
+        {
+          "id": "r2",
+          "criterion": "Questions the external benchmark and asks for a paired head-to-head comparison",
+          "points": 3,
+          "level": "must"
+        },
+        {
+          "id": "r3",
+          "criterion": "Discusses effect size with the interval, specificity and a planned sample size",
+          "points": 2,
+          "level": "strong"
+        }
+      ]
+    },
+    {
+      "id": "s5",
+      "type": "numeric",
+      "prompt": "Using Exhibit 2, what is the sensitivity of the rule \"positive if **either** test is positive\"? Answer between 0 and 1.",
+      "hints": [
+        "Who is missed by that rule?",
+        "Do not multiply the two miss rates; read the joint count."
+      ],
+      "numeric": {
+        "answer": 0.92,
+        "tolerance": 0.002
+      },
+      "modelAnswer": "Only the 16 missed by both are missed: $1 - 16/200 =$ **0.92**.\n\nIf misses were independent, the joint miss rate would be $0.10 \\times 0.13 = 0.013$ and sensitivity $0.987$. The observed $0.08$ is six times larger: among A's misses, B also misses 16 of 20. The two miss indicators have correlation about $0.66$, so the tests tend to fail on the same people, and combining them adds little (2 points) while lowering specificity.",
+      "rubric": [
+        {
+          "id": "r1",
+          "criterion": "Uses the joint table",
+          "points": 2,
+          "level": "must"
+        },
+        {
+          "id": "r2",
+          "criterion": "Contrasts the observed joint miss rate with the independent prediction and draws the conclusion",
+          "points": 2,
+          "level": "strong"
+        }
+      ]
+    },
+    {
+      "id": "s6",
+      "type": "choice",
+      "prompt": "In the screening population the uncertainty about status is about $0.112$ bits before testing. After a **positive** result it is about $0.751$ bits, and after a negative result about $0.017$ bits. Positive results occur 6.3% of the time. What is correct?",
+      "hints": [
+        "Average the two conditional entropies with their probabilities.",
+        "Can entropy after one particular observation exceed the prior entropy?"
+      ],
+      "options": [
+        {
+          "id": "a",
+          "text": "The mutual information is 0.751 bits",
+          "isCorrect": false,
+          "explanation": "That is the entropy after one outcome, not the average reduction."
+        },
+        {
+          "id": "b",
+          "text": "On average the test removes about 0.049 bits of uncertainty, even though a positive result leaves you less sure than before",
+          "isCorrect": true,
+          "explanation": "0.0628 × 0.751 + 0.9372 × 0.017 ≈ 0.063 bits remain, compared with 0.112 before."
+        },
+        {
+          "id": "c",
+          "text": "The test is harmful, because uncertainty rises after a positive result",
+          "isCorrect": false,
+          "explanation": "Conditioning lowers entropy on average; a particular outcome may raise it, here from nearly certain-negative to a real possibility."
+        },
+        {
+          "id": "d",
+          "text": "The mutual information is negative, since entropy went up",
+          "isCorrect": false,
+          "explanation": "Mutual information is never negative."
+        }
+      ],
+      "modelAnswer": "Expected remaining entropy is $0.0628 \\times 0.751 + 0.9372 \\times 0.017 \\approx 0.063$ bits. The reduction, the mutual information between result and status, is about $0.112 - 0.063 = 0.049$ bits, roughly 44% of the initial uncertainty. A positive result moves a person from 1.5% to 21.5%, which is nearer to a coin flip and therefore higher in entropy, yet far more useful for deciding who needs follow-up.",
+      "rubric": [
+        {
+          "id": "r1",
+          "criterion": "Averages conditional entropies and separates average from single-outcome behaviour",
+          "points": 2,
+          "level": "must"
+        }
+      ]
+    },
+    {
+      "id": "s7",
+      "type": "design",
+      "prompt": "Write your recommendation: how Test A should be used, what to tell people with a positive result, and what to measure before and after rollout.",
+      "hints": [
+        "A screening test usually leads to a second step rather than a diagnosis.",
+        "What are the costs of a missed case and of a false alarm?",
+        "Which numbers could differ from the vendor's study in your clinics?"
+      ],
+      "modelAnswer": "Use Test A as a **first stage**, never as a diagnosis: confirm positives with the reference procedure, since about four in five positives are false. Tell people a positive result means roughly a **1 in 5** chance, and a negative result roughly 1 in 600, with no promise of certainty. Plan capacity for about 630 confirmations per 10,000 screened, to find about 135 of 150 cases.\n\nBefore rollout, run a **prospective study in the target population**, both tests on the same people, reference applied to all (or to a random sample of negatives with correct weighting), with sample size driven by the number of affected cases needed for the sensitivity interval. Report sensitivity and specificity with intervals, overall and by age and other relevant groups. Do not rely on adding Test B for confirmation: its errors overlap strongly with A's among affected people, and its behaviour among unaffected people is unknown.\n\nAfter rollout monitor the positive rate, confirmed share of positives (it moves with prevalence), cases found later after a negative result, and drift by site. Decide thresholds by the costs of misses against follow-ups, with clinicians.",
+      "rubric": [
+        {
+          "id": "r1",
+          "criterion": "Two-stage use with confirmation and honest communication of predictive values",
+          "points": 3,
+          "level": "must"
+        },
+        {
+          "id": "r2",
+          "criterion": "Local prospective validation with intervals and paired comparison",
+          "points": 3,
+          "level": "must"
+        },
+        {
+          "id": "r3",
+          "criterion": "Monitoring after rollout, including missed cases and subgroup performance",
+          "points": 2,
+          "level": "strong"
+        },
+        {
+          "id": "r4",
+          "criterion": "Weighs costs and workload quantitatively",
+          "points": 1,
+          "level": "exceptional"
+        }
+      ]
+    }
+  ],
+  "modelAnswer": "Test A's 90% sensitivity and 95% specificity translate into a positive predictive value of only about 0.215 at 1.5% prevalence. Its sensitivity is uncertain (Wilson 0.85 to 0.93), and the claim of superiority rests on an outside benchmark. Test B misses many of the same people, so combining the two gains little. The test is informative, removing about 0.049 of 0.112 bits on average, and is suitable as a screening step followed by confirmation, after a paired local validation.",
+  "strongAnswerStructure": [
+    "Convert test characteristics into predictive values with the right base rate",
+    "Quantify uncertainty with an interval suited to proportions",
+    "Interrogate the comparison: benchmark, design, p-value meaning and effect size",
+    "Check dependence between tests using the joint results",
+    "Recommend a use, a validation plan and monitoring"
+  ],
+  "commonMistakes": [
+    "Reading specificity or accuracy as the chance that a positive is correct",
+    "Using the study's share of affected people as the base rate",
+    "Treating the p-value as the probability that the new test is better",
+    "Multiplying error rates of tests whose mistakes are correlated"
+  ],
+  "interviewerFollowUps": [
+    "How would the predictive value change in a clinic where 10% of patients are affected?",
+    "The reference procedure is only given to test positives. What bias does that create?",
+    "How would you choose a threshold if Test A produced a continuous score?"
+  ],
+  "estimatedMinutes": 40,
+  "sourceRefs": [
+    "src.mit-ocw-18-05",
+    "src.nist-handbook",
+    "src.asa-pvalues",
+    "src.d2l"
+  ],
+  "needsReview": [
+    {
+      "claim": "Model answers, rubrics and the recommended study design",
+      "reason": "Numbers were recomputed; the judgments, and the statement about verification bias in follow-ups, have not had a second reviewer or a clinical source",
+      "raisedAt": "2026-11-30"
+    }
+  ]
+}
