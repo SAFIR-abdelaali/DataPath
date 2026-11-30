@@ -1,0 +1,287 @@
+{
+  "moduleId": "ds.exp.bandits",
+  "status": "drafted",
+  "definitions": [
+    {
+      "term": "Multi-armed bandit",
+      "definition": "A sequential decision problem in which one repeatedly chooses among options with unknown reward distributions, observing only the reward of the chosen option.",
+      "plain": "Pick, see what happens, learn, pick again.",
+      "related": [
+        "exploration",
+        "exploitation"
+      ]
+    },
+    {
+      "term": "Exploration and exploitation",
+      "definition": "Choosing uncertain options to learn about them versus choosing the option that currently looks best to collect reward.",
+      "plain": "Try something new or stick with the favorite.",
+      "related": [
+        "regret"
+      ]
+    },
+    {
+      "term": "Regret",
+      "definition": "The expected reward lost by not always choosing the best option, accumulated over rounds.",
+      "plain": "What indecision and learning cost.",
+      "related": [
+        "cumulative regret"
+      ]
+    },
+    {
+      "term": "Epsilon-greedy",
+      "definition": "Choose the currently best option with probability one minus epsilon and a random option otherwise.",
+      "plain": "Mostly follow the leader, sometimes gamble.",
+      "related": [
+        "decaying epsilon"
+      ]
+    },
+    {
+      "term": "Upper confidence bound (UCB)",
+      "definition": "Choose the option with the largest estimate plus an uncertainty bonus that shrinks as the option is tried more.",
+      "plain": "Give the benefit of the doubt to the little tried.",
+      "related": [
+        "optimism under uncertainty"
+      ]
+    },
+    {
+      "term": "Thompson sampling",
+      "definition": "Sample a plausible value for each option from its posterior and choose the largest, so options are picked in proportion to the probability they are best.",
+      "plain": "Act as if a random draw from your belief were true.",
+      "related": [
+        "posterior sampling"
+      ]
+    },
+    {
+      "term": "Contextual bandit",
+      "definition": "A bandit in which the best choice depends on observed features of the situation.",
+      "plain": "Different visitors, different best options.",
+      "related": [
+        "personalization"
+      ]
+    }
+  ],
+  "formulas": [
+    {
+      "name": "UCB1 index",
+      "latex": "\\mathrm{UCB}_a(t) = \\hat\\mu_a + \\sqrt{\\frac{2 \\ln t}{n_a}}",
+      "symbols": [
+        {
+          "symbol": "\\hat\\mu_a",
+          "meaning": "average reward of option a so far"
+        },
+        {
+          "symbol": "n_a",
+          "meaning": "times option a has been chosen"
+        },
+        {
+          "symbol": "t",
+          "meaning": "current round"
+        }
+      ],
+      "intuition": "The bonus is large for rarely tried options and shrinks with evidence."
+    },
+    {
+      "name": "Thompson sampling for yes/no rewards",
+      "latex": "\\theta_a \\sim \\mathrm{Beta}(\\alpha_a, \\beta_a), \\quad \\text{choose } \\arg\\max_a \\theta_a, \\quad (\\alpha_a, \\beta_a) \\leftarrow (\\alpha_a + r,\\; \\beta_a + 1 - r)",
+      "symbols": [
+        {
+          "symbol": "r",
+          "meaning": "reward 0 or 1 from the chosen option"
+        }
+      ],
+      "intuition": "Sample a rate for each option, play the highest, update only that one."
+    },
+    {
+      "name": "Cumulative regret",
+      "latex": "R(T) = T\\,\\mu^\\star - \\mathbb{E}\\Big[\\sum_{t=1}^{T} \\mu_{a_t}\\Big]",
+      "symbols": [
+        {
+          "symbol": "\\mu^\\star",
+          "meaning": "mean reward of the best option"
+        },
+        {
+          "symbol": "a_t",
+          "meaning": "option chosen at round t"
+        }
+      ],
+      "intuition": "Good algorithms make regret grow much more slowly than linearly."
+    }
+  ],
+  "comparisons": [
+    {
+      "title": "Epsilon-greedy vs UCB vs Thompson sampling",
+      "dimensions": [
+        "How it explores",
+        "Randomized",
+        "Behaviour with delayed feedback",
+        "Tuning"
+      ],
+      "items": [
+        {
+          "name": "Epsilon-greedy",
+          "values": [
+            "Uniformly at random a fixed or decaying share of the time",
+            "Yes",
+            "Keeps exploring, stale estimates",
+            "Epsilon schedule"
+          ]
+        },
+        {
+          "name": "UCB",
+          "values": [
+            "Optimistic bonus for uncertain options",
+            "No (deterministic given data)",
+            "Repeats the same choice until feedback arrives",
+            "Bonus scale"
+          ]
+        },
+        {
+          "name": "Thompson sampling",
+          "values": [
+            "Samples from posterior beliefs",
+            "Yes",
+            "Spreads choices naturally across plausible options",
+            "Prior"
+          ]
+        }
+      ],
+      "verdict": "Thompson sampling is a strong default for simple reward models; UCB suits settings that want determinism; epsilon-greedy is easy to explain and a reasonable baseline."
+    },
+    {
+      "title": "Bandit vs A/B test",
+      "dimensions": [
+        "Goal",
+        "Allocation",
+        "Estimate quality",
+        "Best when"
+      ],
+      "items": [
+        {
+          "name": "A/B test",
+          "values": [
+            "Learn the effect to decide",
+            "Fixed",
+            "Unbiased with a clean interval",
+            "A durable decision, several metrics, a lasting product change"
+          ]
+        },
+        {
+          "name": "Bandit",
+          "values": [
+            "Earn reward while learning",
+            "Adapts toward winners",
+            "Biased for poorly chosen options; harder to analyze",
+            "Short-lived content, many options, one clear reward"
+          ]
+        }
+      ],
+      "verdict": "Use a bandit when the cost of showing a weaker option matters more than a precise estimate, and the reward arrives quickly."
+    }
+  ],
+  "workedExamples": [
+    {
+      "title": "One UCB decision",
+      "problem": "At round 12, option 1 has average 0.5 from 10 tries and option 2 average 0.4 from 2 tries. Which does UCB1 choose?",
+      "solution": "Option 1: $0.5 + \\sqrt{2\\ln 12/10} = 0.5 + 0.705 = 1.205$.\n\nOption 2: $0.4 + \\sqrt{2\\ln 12/2} = 0.4 + 1.576 = \\mathbf{1.976}$.\n\n**Option 2**: its average is lower, but it has been tried so little that it might still be better."
+    },
+    {
+      "title": "What equal allocation costs",
+      "problem": "Two ads have click rates 0.10 and 0.12. Showing them equally for 10,000 impressions, what is the regret?",
+      "solution": "Half the impressions, 5,000, go to the weaker ad, each losing $0.12 - 0.10 = 0.02$ expected clicks: regret $= 5{,}000 \\times 0.02 = \\mathbf{100}$ clicks. A bandit that shifts traffic to the better ad as evidence arrives loses fewer, at the price of knowing less precisely how bad the weaker one is."
+    }
+  ],
+  "pitfalls": [
+    {
+      "title": "Using a bandit when you need a precise effect",
+      "explanation": "Adaptive allocation starves weak options of data and biases naive estimates.",
+      "interviewerSignal": "Knows what bandits optimize."
+    },
+    {
+      "title": "Ignoring delayed rewards",
+      "explanation": "If purchases arrive days later, the algorithm updates on stale or partial feedback and can chase early signals.",
+      "interviewerSignal": "Practical realism."
+    },
+    {
+      "title": "Assuming rewards are stationary",
+      "explanation": "Preferences and seasons change; an algorithm that stopped exploring cannot notice.",
+      "interviewerSignal": "Maintenance thinking."
+    },
+    {
+      "title": "Comparing arms with naive averages after adaptive allocation",
+      "explanation": "The data are not independent of the outcomes that drove allocation; use appropriate corrections or a fixed holdout.",
+      "interviewerSignal": "Statistical care."
+    }
+  ],
+  "animations": [
+    {
+      "id": "thompson-sampling",
+      "title": "Choosing by drawing from belief",
+      "teaches": "Thompson sampling plays each option in proportion to the chance it is best, shifting traffic as the posteriors sharpen.",
+      "controls": [
+        "Slider: true rate of each option",
+        "Button: one round",
+        "Button: a hundred rounds",
+        "Button: restart"
+      ],
+      "frames": [
+        "A posterior curve for each option.",
+        "One draw from each curve picks the option to play.",
+        "The result updates only that curve.",
+        "Traffic shares concentrate on the best option over time."
+      ],
+      "takeaway": "Uncertainty drives exploration, and it fades as evidence accumulates.",
+      "reducedMotion": "Posteriors and traffic shares after 10, 100 and 1,000 rounds."
+    },
+    {
+      "id": "regret-curves",
+      "title": "The price of learning",
+      "teaches": "Different strategies accumulate regret at different rates.",
+      "controls": [
+        "Slider: gap between the best and second option",
+        "Slider: epsilon",
+        "Slider: rounds",
+        "Button: new runs"
+      ],
+      "frames": [
+        "Cumulative regret is plotted against rounds for each strategy.",
+        "Uniform allocation grows in a straight line.",
+        "Fixed epsilon keeps a linear tail.",
+        "UCB and Thompson sampling bend and flatten."
+      ],
+      "takeaway": "Strategies that reduce exploration as they learn lose less.",
+      "reducedMotion": "A table of average regret at several horizons."
+    }
+  ],
+  "furtherReading": [
+    {
+      "title": "Slivkins: Introduction to Multi-Armed Bandits",
+      "url": "https://arxiv.org/abs/1904.07272",
+      "sourceId": "src.slivkins-bandits"
+    },
+    {
+      "title": "Russo et al.: A Tutorial on Thompson Sampling",
+      "url": "https://arxiv.org/abs/1707.02038",
+      "sourceId": "src.thompson-tutorial"
+    },
+    {
+      "title": "Dive into Deep Learning: reinforcement learning basics",
+      "url": "https://d2l.ai/",
+      "sourceId": "src.d2l"
+    }
+  ],
+  "versionNotes": [],
+  "needsReview": [
+    {
+      "claim": "Delayed feedback, non-stationarity and bias of adaptive estimates",
+      "reason": "Only parts of the bandit book and tutorial were read",
+      "raisedAt": "2026-11-30"
+    }
+  ],
+  "sources": [
+    "src.slivkins-bandits",
+    "src.thompson-tutorial",
+    "src.kohavi-trustworthy",
+    "src.d2l"
+  ],
+  "lastReviewedAt": "2026-11-30"
+}

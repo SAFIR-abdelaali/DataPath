@@ -121,6 +121,51 @@ compute the spending at the actual fraction. Estimate the variance from data, wh
 in very early looks, and avoid declaring results from a handful of observations. Verify the whole pipeline by
 simulating A/A experiments and counting how often success is declared.
 
+## Comparing the options on one experiment
+
+Imagine a test sized for 20,000 users per arm at a 5% level and 80% power. A team can analyze it in
+three ways.
+
+With a **fixed horizon**, it waits for all 40,000 users, then tests once. This gives the most power for
+that sample and the cleanest estimate, but a large effect visible after a week cannot be acted on until the
+end.
+
+With a **group sequential** plan of four looks under an O'Brien-Fleming type rule, the first looks demand
+very strong evidence, so a true effect of the planned size usually stops at the third or fourth look. A
+much larger effect stops earlier. The maximum sample grows only slightly to keep power, and the final
+threshold is close to the ordinary one.
+
+With an **always-valid** procedure, the team watches continuously and stops whenever the interval
+excludes zero. Large effects stop quickly. An effect of exactly the planned size may need more users than
+the fixed design to reach a conclusion, which is the cost of being allowed to look at any moment. If the
+team fixes a maximum duration, some runs end undecided.
+
+No option dominates. The right one depends on how much early decisions are worth, how often people will
+look, and how costly a longer test is. Simulating all three on historical data, with the effect sizes the
+team cares about, turns the debate into numbers: average days to decision, chance of success, and false
+success rate when nothing changes.
+
+## Writing the monitoring plan
+
+A usable plan fits in a paragraph. For example: the primary metric is orders per user; the maximum duration
+is 21 days and the minimum 7; looks occur at days 7, 14 and 21 with an O'Brien-Fleming type spending
+function based on the fraction of planned users enrolled; the test stops for success at a boundary
+crossing, for futility when the conditional chance of success falls below a stated level at day 14, and for
+harm under separate rules checked daily; the final report gives the adjusted estimate and interval; any
+change to this plan after launch must be recorded with its reason.
+
+The plan also names who decides when the statistics and common sense disagree, for instance when a
+boundary is crossed the day a marketing campaign distorts traffic. Rules cannot anticipate everything, but
+they can make exceptions visible.
+
+## Why this matters beyond experiments
+
+The same reasoning appears in model monitoring, clinical trials, quality control and security alerts:
+any process that tests repeatedly must decide how many false alarms it will accept over its whole life,
+not only per check. A detector that evaluates a threshold every minute at a one percent false positive
+rate raises about fourteen false alarms a day. Budgeting error across time is the idea that keeps such
+systems usable.
+
 ## The interview angle
 
 Explain why unadjusted looks inflate errors, offer group sequential boundaries with spending functions or

@@ -1492,7 +1492,7 @@
       ],
       "models": [],
       "batch": 4,
-      "status": "planned"
+      "status": "drafted"
     },
     {
       "id": "ds.exp.bandits",
@@ -1521,7 +1521,7 @@
       ],
       "models": [],
       "batch": 4,
-      "status": "planned"
+      "status": "drafted"
     },
     {
       "id": "ds.exp.platform-at-scale",
@@ -1550,7 +1550,7 @@
       ],
       "models": [],
       "batch": 4,
-      "status": "planned"
+      "status": "drafted"
     },
     {
       "id": "ds.causal.foundations",
