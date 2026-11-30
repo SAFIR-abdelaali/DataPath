@@ -1,0 +1,215 @@
+{
+  "moduleId": "ds.ml.eval-classification",
+  "status": "drafted",
+  "definitions": [
+    {
+      "term": "Confusion matrix",
+      "definition": "A table counting examples by actual class and predicted class; for two classes its cells are true positives, false positives, false negatives and true negatives.",
+      "plain": "A scorecard of every kind of right and wrong answer.",
+      "related": ["precision", "recall"]
+    },
+    {
+      "term": "Precision",
+      "definition": "$TP / (TP + FP)$: among the examples predicted positive, the share that are actually positive.",
+      "plain": "When the model raises an alarm, how often is it right?",
+      "related": ["positive predictive value", "recall"]
+    },
+    {
+      "term": "Recall",
+      "definition": "$TP / (TP + FN)$: among the actual positives, the share the model predicts as positive. Also called sensitivity or true positive rate.",
+      "plain": "Of everything that should have been caught, how much was?",
+      "related": ["sensitivity", "false negative"]
+    },
+    {
+      "term": "Specificity and false positive rate",
+      "definition": "Specificity is $TN / (TN + FP)$, the share of actual negatives predicted negative; the false positive rate is one minus specificity.",
+      "plain": "How often innocent cases are left alone, or wrongly flagged.",
+      "related": ["ROC curve"]
+    },
+    {
+      "term": "F-score",
+      "definition": "A weighted harmonic mean of precision and recall; $F_\\beta$ treats recall as $\\beta$ times as important as precision, and $F_1$ weighs them equally.",
+      "plain": "One number that is high only when precision and recall are both reasonable.",
+      "related": ["harmonic mean", "threshold"]
+    },
+    {
+      "term": "ROC curve and ROC-AUC",
+      "definition": "The ROC curve plots true positive rate against false positive rate over all thresholds; the area under it equals the probability that a random positive receives a higher score than a random negative, counting ties as half.",
+      "plain": "How well the scores put positives above negatives.",
+      "related": ["ranking", "discrimination"]
+    },
+    {
+      "term": "Precision-recall curve and average precision",
+      "definition": "The curve of precision against recall over all thresholds; average precision summarizes it as the mean precision weighted by each increase in recall.",
+      "plain": "How clean the alarm list stays as you try to catch more.",
+      "related": ["PR-AUC", "prevalence"]
+    },
+    {
+      "term": "Decision threshold",
+      "definition": "The score above which an example is predicted positive. It is a choice about actions and costs, separate from fitting the model.",
+      "plain": "How sure the model must be before you act.",
+      "related": ["cost-sensitive decision", "calibration"]
+    },
+    {
+      "term": "Prevalence",
+      "definition": "The share of examples that are actually positive.",
+      "plain": "How common the thing you are looking for is.",
+      "related": ["base rate", "class imbalance"]
+    }
+  ],
+  "formulas": [
+    {
+      "name": "F-beta score",
+      "latex": "F_\\beta = (1 + \\beta^2)\\,\\frac{P \\cdot R}{\\beta^2 P + R}",
+      "symbols": [
+        { "symbol": "P", "meaning": "precision" },
+        { "symbol": "R", "meaning": "recall" },
+        { "symbol": "\\beta", "meaning": "relative weight of recall; 1 gives the F1 score" }
+      ],
+      "intuition": "The harmonic mean is dragged down by whichever of the two is small."
+    },
+    {
+      "name": "Precision from rates and prevalence",
+      "latex": "P = \\frac{\\mathrm{TPR} \\cdot \\pi}{\\mathrm{TPR} \\cdot \\pi + \\mathrm{FPR} \\cdot (1 - \\pi)}",
+      "symbols": [
+        { "symbol": "\\pi", "meaning": "prevalence" },
+        { "symbol": "\\mathrm{TPR}, \\mathrm{FPR}", "meaning": "true and false positive rates at the chosen threshold" }
+      ],
+      "intuition": "The same detector yields very different precision when positives become rarer."
+    },
+    {
+      "name": "Cost-minimizing threshold",
+      "latex": "\\text{predict positive if } \\; p > t^\\star = \\frac{c_{FP}}{c_{FP} + c_{FN}}",
+      "symbols": [
+        { "symbol": "p", "meaning": "calibrated probability of the positive class" },
+        { "symbol": "c_{FP}", "meaning": "cost of a false positive" },
+        { "symbol": "c_{FN}", "meaning": "cost of a false negative; correct decisions are taken to cost nothing" }
+      ],
+      "intuition": "Act when the expected cost of ignoring the case exceeds the expected cost of acting."
+    },
+    {
+      "name": "Matthews correlation coefficient",
+      "latex": "\\mathrm{MCC} = \\frac{TP \\cdot TN - FP \\cdot FN}{\\sqrt{(TP+FP)(TP+FN)(TN+FP)(TN+FN)}}",
+      "symbols": [
+        { "symbol": "TP, TN, FP, FN", "meaning": "the four confusion-matrix counts" }
+      ],
+      "intuition": "A correlation between predicted and actual labels that uses all four cells: 1 is perfect, 0 is no better than chance."
+    }
+  ],
+  "comparisons": [
+    {
+      "title": "Precision vs recall",
+      "dimensions": ["Question answered", "Denominator", "Raising the threshold usually", "Prioritize when"],
+      "items": [
+        { "name": "Precision", "values": ["How trustworthy is a flag?", "Predicted positives", "Raises it", "Each false alarm is expensive"] },
+        { "name": "Recall", "values": ["How many positives are caught?", "Actual positives", "Lowers it (never raises it)", "Each miss is expensive"] }
+      ],
+      "verdict": "State the costs, then pick an operating point: often 'the highest recall at precision of at least X' or the reverse."
+    },
+    {
+      "title": "ROC curve vs precision-recall curve",
+      "dimensions": ["Axes", "Chance baseline", "Effect of changing prevalence", "Most informative when"],
+      "items": [
+        { "name": "ROC", "values": ["True positive rate against false positive rate", "Diagonal, area 0.5", "Unchanged if the score distributions per class are unchanged", "Comparing ranking ability independently of the class mix"] },
+        { "name": "Precision-recall", "values": ["Precision against recall", "Horizontal line at the prevalence", "Changes, because precision depends on prevalence", "Positives are rare and the quality of the flagged list matters"] }
+      ],
+      "verdict": "With rare positives, report precision-recall performance at the prevalence you will face. A high ROC-AUC can coexist with poor precision."
+    },
+    {
+      "title": "Ranking metrics vs probability metrics vs threshold metrics",
+      "dimensions": ["Examples", "Depends on a threshold", "Sensitive to miscalibration"],
+      "items": [
+        { "name": "Ranking", "values": ["ROC-AUC, average precision", "No", "No (any order-preserving rescaling leaves them unchanged)"] },
+        { "name": "Probability", "values": ["Log loss, Brier score", "No", "Yes"] },
+        { "name": "Threshold", "values": ["Precision, recall, F1, accuracy", "Yes", "Only through where the threshold falls"] }
+      ],
+      "verdict": "Match the metric family to how the score will be used: to order a queue, to price a risk, or to trigger an action."
+    }
+  ],
+  "workedExamples": [
+    {
+      "title": "Reading a fraud confusion matrix",
+      "problem": "Of 10,000 transactions, 100 are fraud. The model flags 200 and 70 of those are fraud. Compute accuracy, precision, recall, specificity, F1, F2 and MCC, and compare with flagging nothing.",
+      "solution": "$TP = 70$, $FP = 130$, $FN = 30$, $TN = 9{,}770$.\n\n- Accuracy $= 9{,}840/10{,}000 = 98.4\\%$. **Flagging nothing scores 99.0%.**\n- Precision $= 70/200 = 0.35$\n- Recall $= 70/100 = 0.70$\n- Specificity $= 9{,}770/9{,}900 = 0.987$\n- $F_1 = 2(0.35)(0.70)/1.05 = 0.467$\n- $F_2 = 5(0.245)/(4 \\times 0.35 + 0.70) = 0.583$\n- MCC $= (70 \\times 9770 - 130 \\times 30)/\\sqrt{200 \\times 100 \\times 9900 \\times 9800} \\approx 0.49$\n\nAccuracy ranks a useless model above this one. The other measures do not."
+    },
+    {
+      "title": "Same detector, different prevalence",
+      "problem": "At its threshold a detector has true positive rate 0.70 and false positive rate 0.0131. What is its precision when 50%, 1% and 0.1% of cases are positive?",
+      "solution": "$P = \\dfrac{0.7\\pi}{0.7\\pi + 0.0131(1-\\pi)}$\n\n| Prevalence | Precision |\n|---|---|\n| 50% | 0.98 |\n| 1% | 0.35 |\n| 0.1% | 0.05 |\n\nThe ROC point (0.0131, 0.70) is identical in all three. At 0.1% prevalence, about 19 of every 20 alarms are false."
+    },
+    {
+      "title": "AUC and average precision by hand",
+      "problem": "Positives score 0.9, 0.7 and 0.4. Negatives score 0.8, 0.6, 0.3 and 0.2. Compute ROC-AUC and average precision.",
+      "solution": "**AUC**: of the $3 \\times 4 = 12$ positive-negative pairs, 0.9 wins 4, 0.7 wins 3 and 0.4 wins 2, so AUC $= 9/12 = 0.75$.\n\n**Average precision**: rank all seven: P, N, P, N, P, N, N. Precision at each positive is $1/1$, $2/3$ and $3/5$. Their mean is $(1 + 0.667 + 0.6)/3 = \\mathbf{0.756}$.\n\nA threshold from costs, with $c_{FP} = 5$ and $c_{FN} = 200$ and calibrated probabilities, would be $5/205 = 0.024$."
+    }
+  ],
+  "pitfalls": [
+    {
+      "title": "Reporting accuracy on imbalanced data",
+      "explanation": "With 1% positives, predicting the majority class scores 99%. Compare with that baseline and use measures that look at the rare class.",
+      "interviewerSignal": "The first thing an interviewer listens for."
+    },
+    {
+      "title": "Using 0.5 as the threshold by default",
+      "explanation": "One half is right only when both errors cost the same and the probabilities are calibrated. Choose the threshold on validation data from costs or an operating requirement.",
+      "interviewerSignal": "Separates modeling from decision making."
+    },
+    {
+      "title": "Choosing the threshold on the test set",
+      "explanation": "A threshold is a fitted quantity. Selecting it on test data makes the reported precision and recall optimistic.",
+      "interviewerSignal": "Evaluation hygiene."
+    },
+    {
+      "title": "Comparing average precision across datasets with different prevalence",
+      "explanation": "Its baseline is the prevalence, so a value of 0.3 is excellent at 0.1% prevalence and poor at 50%. State the prevalence beside the score.",
+      "interviewerSignal": "Understands what the curve depends on."
+    }
+  ],
+  "animations": [
+    {
+      "id": "confusion-threshold",
+      "title": "Move the threshold, move the errors",
+      "teaches": "A threshold trades false positives against false negatives, and the best place depends on their costs and on how common positives are.",
+      "controls": ["Slider: decision threshold", "Slider: prevalence", "Slider: cost of a miss relative to a false alarm", "Button: jump to the lowest-cost threshold"],
+      "frames": [
+        "Score distributions for negatives and positives overlap, with a threshold line through them.",
+        "The confusion matrix counts the four outcomes for 10,000 cases.",
+        "Moving the threshold right removes false alarms and adds misses.",
+        "Precision, recall, accuracy and expected cost update together.",
+        "Making positives rare lowers precision while recall stays the same."
+      ],
+      "takeaway": "The model gives scores; costs and prevalence decide where to cut.",
+      "reducedMotion": "Static confusion matrices at a low, middle and lowest-cost threshold."
+    },
+    {
+      "id": "roc-pr-curves",
+      "title": "Two curves, one detector",
+      "teaches": "Changing prevalence leaves the ROC curve unchanged but moves the precision-recall curve.",
+      "controls": ["Slider: how well the model separates the classes", "Slider: prevalence", "Slider: threshold"],
+      "frames": [
+        "A ROC curve and a precision-recall curve are drawn side by side with their areas.",
+        "A dot on each marks the current threshold.",
+        "Better separation pushes both curves toward their ideal corners.",
+        "Lowering prevalence leaves the ROC curve fixed while the precision-recall curve sinks toward its new baseline."
+      ],
+      "takeaway": "With rare positives, a fine-looking ROC curve can hide a noisy alarm list.",
+      "reducedMotion": "Static curves at 50% and 1% prevalence for the same model."
+    }
+  ],
+  "furtherReading": [
+    { "title": "scikit-learn: Metrics and scoring", "url": "https://scikit-learn.org/stable/modules/model_evaluation.html", "sourceId": "src.sklearn-docs" },
+    { "title": "Saito and Rehmsmeier: Precision-recall versus ROC on imbalanced data", "url": "https://journals.plos.org/plosone/article?id=10.1371/journal.pone.0118432", "sourceId": "src.pr-roc-paper" },
+    { "title": "An Introduction to Statistical Learning, ch. 4.4.2", "url": "https://www.statlearning.com/", "sourceId": "src.islp" }
+  ],
+  "sources": ["src.sklearn-docs", "src.pr-roc-paper", "src.islp"],
+  "versionNotes": [
+    {
+      "tool": "scikit-learn",
+      "version": "1.9.1",
+      "checkedAt": "2026-11-30",
+      "note": "average_precision_score does not interpolate the curve. TunedThresholdClassifierCV tunes a decision threshold by internal cross-validation, using balanced accuracy and 5 stratified folds unless told otherwise."
+    }
+  ],
+  "needsReview": [],
+  "lastReviewedAt": "2026-11-30"
+}

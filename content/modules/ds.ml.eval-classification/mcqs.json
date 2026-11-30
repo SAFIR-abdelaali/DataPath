@@ -1,0 +1,352 @@
+[
+  {
+    "id": "ds.ml.eval-classification.q01",
+    "moduleId": "ds.ml.eval-classification",
+    "type": "single",
+    "stem": "Which question does **precision** answer?",
+    "options": [
+      {
+        "id": "a",
+        "text": "Of the actual positive cases, what share did the model flag?",
+        "isCorrect": false,
+        "explanation": "That is recall."
+      },
+      {
+        "id": "b",
+        "text": "Of the cases the model flagged as positive, what share really are positive?",
+        "isCorrect": true,
+        "explanation": "Its denominator is everything predicted positive."
+      },
+      {
+        "id": "c",
+        "text": "Of all cases, what share did the model classify correctly?",
+        "isCorrect": false,
+        "explanation": "That is accuracy."
+      },
+      {
+        "id": "d",
+        "text": "Of the actual negative cases, what share did the model leave unflagged?",
+        "isCorrect": false,
+        "explanation": "That is specificity."
+      }
+    ],
+    "explanation": "Precision = TP / (TP + FP).",
+    "difficulty": 1,
+    "tags": [
+      "precision",
+      "definitions"
+    ],
+    "estimatedSeconds": 30,
+    "sourceRefs": [
+      "src.sklearn-docs",
+      "src.islp"
+    ]
+  },
+  {
+    "id": "ds.ml.eval-classification.q02",
+    "moduleId": "ds.ml.eval-classification",
+    "type": "single",
+    "stem": "A test has 40 true positives, 10 false negatives, 60 false positives and 890 true negatives. What is its **recall**?",
+    "options": [
+      {
+        "id": "a",
+        "text": "0.40",
+        "isCorrect": false,
+        "explanation": "This is the precision, 40 out of 100 flagged cases."
+      },
+      {
+        "id": "b",
+        "text": "0.93",
+        "isCorrect": false,
+        "explanation": "This is the accuracy, 930 out of 1,000."
+      },
+      {
+        "id": "c",
+        "text": "0.94",
+        "isCorrect": false,
+        "explanation": "This is the specificity, 890 out of 950 negatives."
+      },
+      {
+        "id": "d",
+        "text": "0.80",
+        "isCorrect": true,
+        "explanation": "40 of the 50 actual positives were found."
+      }
+    ],
+    "explanation": "Recall = TP / (TP + FN) = 40 / 50.",
+    "difficulty": 2,
+    "tags": [
+      "recall",
+      "calculation"
+    ],
+    "estimatedSeconds": 60,
+    "sourceRefs": [
+      "src.sklearn-docs",
+      "src.islp"
+    ]
+  },
+  {
+    "id": "ds.ml.eval-classification.q03",
+    "moduleId": "ds.ml.eval-classification",
+    "type": "single",
+    "stem": "Missing a failing machine costs 900. A needless inspection costs 100. Failure probabilities are calibrated. Above which probability should an inspection be ordered?",
+    "options": [
+      {
+        "id": "a",
+        "text": "0.10",
+        "isCorrect": true,
+        "explanation": "The threshold is 100 divided by (100 + 900)."
+      },
+      {
+        "id": "b",
+        "text": "0.90",
+        "isCorrect": false,
+        "explanation": "This inverts the costs and would let most failures happen."
+      },
+      {
+        "id": "c",
+        "text": "0.11",
+        "isCorrect": false,
+        "explanation": "This divides the false-alarm cost by the miss cost instead of by their sum."
+      },
+      {
+        "id": "d",
+        "text": "0.50",
+        "isCorrect": false,
+        "explanation": "One half is optimal only when both errors cost the same."
+      }
+    ],
+    "explanation": "Act when p exceeds c_FP / (c_FP + c_FN) = 0.1.",
+    "difficulty": 2,
+    "tags": [
+      "threshold",
+      "costs"
+    ],
+    "estimatedSeconds": 60,
+    "sourceRefs": [
+      "src.sklearn-docs",
+      "src.islp"
+    ]
+  },
+  {
+    "id": "ds.ml.eval-classification.q04",
+    "moduleId": "ds.ml.eval-classification",
+    "type": "single",
+    "stem": "What does a ROC-AUC of 0.85 mean?",
+    "options": [
+      {
+        "id": "a",
+        "text": "The predicted probabilities are within 15% of the truth",
+        "isCorrect": false,
+        "explanation": "AUC ignores the scale of the scores, so it says nothing about calibration."
+      },
+      {
+        "id": "b",
+        "text": "The model classifies 85% of cases correctly",
+        "isCorrect": false,
+        "explanation": "AUC is not accuracy and involves no single threshold."
+      },
+      {
+        "id": "c",
+        "text": "A randomly chosen positive gets a higher score than a randomly chosen negative 85% of the time (counting ties as half)",
+        "isCorrect": true,
+        "explanation": "This is the ranking interpretation of the area."
+      },
+      {
+        "id": "d",
+        "text": "85% of flagged cases are positive",
+        "isCorrect": false,
+        "explanation": "That would be precision, which depends on the threshold and prevalence."
+      }
+    ],
+    "explanation": "AUC measures discrimination through ordering alone.",
+    "difficulty": 3,
+    "tags": [
+      "roc-auc",
+      "interpretation"
+    ],
+    "estimatedSeconds": 90,
+    "sourceRefs": [
+      "src.sklearn-docs",
+      "src.islp"
+    ]
+  },
+  {
+    "id": "ds.ml.eval-classification.q05",
+    "moduleId": "ds.ml.eval-classification",
+    "type": "multi",
+    "stem": "A detector's score distributions within each class stay the same, but positives become ten times **rarer**. Which statements are correct? Select all that apply.",
+    "options": [
+      {
+        "id": "a",
+        "text": "The chance baseline of the precision-recall curve drops",
+        "isCorrect": true,
+        "explanation": "A random score's precision equals the prevalence."
+      },
+      {
+        "id": "b",
+        "text": "The ROC curve stays essentially the same",
+        "isCorrect": true,
+        "explanation": "Both of its rates are computed within a class."
+      },
+      {
+        "id": "c",
+        "text": "Recall at a fixed threshold falls tenfold",
+        "isCorrect": false,
+        "explanation": "Recall is computed among positives only and is unaffected."
+      },
+      {
+        "id": "d",
+        "text": "Specificity at a fixed threshold falls",
+        "isCorrect": false,
+        "explanation": "It is computed among negatives only and is unaffected."
+      },
+      {
+        "id": "e",
+        "text": "Precision at a fixed threshold falls",
+        "isCorrect": true,
+        "explanation": "False positives now outnumber true positives by more."
+      }
+    ],
+    "explanation": "Prevalence moves precision, not the within-class rates.",
+    "difficulty": 3,
+    "tags": [
+      "roc-vs-pr",
+      "prevalence"
+    ],
+    "estimatedSeconds": 90,
+    "sourceRefs": [
+      "src.pr-roc-paper",
+      "src.sklearn-docs"
+    ]
+  },
+  {
+    "id": "ds.ml.eval-classification.q06",
+    "moduleId": "ds.ml.eval-classification",
+    "type": "single",
+    "stem": "You replace every predicted probability p with p squared. Which measures **cannot** change?",
+    "options": [
+      {
+        "id": "a",
+        "text": "Precision and recall at the threshold 0.5",
+        "isCorrect": false,
+        "explanation": "Different cases now fall above 0.5, so these change."
+      },
+      {
+        "id": "b",
+        "text": "ROC-AUC and average precision",
+        "isCorrect": true,
+        "explanation": "Squaring preserves the order of non-negative scores, and both depend only on the order."
+      },
+      {
+        "id": "c",
+        "text": "Log loss and Brier score",
+        "isCorrect": false,
+        "explanation": "Both compare the numbers themselves with outcomes, so rescaling changes them."
+      },
+      {
+        "id": "d",
+        "text": "Accuracy at the threshold 0.5",
+        "isCorrect": false,
+        "explanation": "The set of cases above the threshold changes."
+      }
+    ],
+    "explanation": "Ranking metrics are invariant to increasing transformations; probability and fixed-threshold metrics are not.",
+    "difficulty": 4,
+    "tags": [
+      "calibration",
+      "ranking-metrics"
+    ],
+    "estimatedSeconds": 120,
+    "sourceRefs": [
+      "src.sklearn-docs",
+      "src.islp"
+    ]
+  },
+  {
+    "id": "ds.ml.eval-classification.q07",
+    "moduleId": "ds.ml.eval-classification",
+    "type": "single",
+    "stem": "A 5-class model is excellent on the four common classes and fails on a rare but important fifth. Which summary exposes this most clearly?",
+    "options": [
+      {
+        "id": "a",
+        "text": "A support-weighted average F1",
+        "isCorrect": false,
+        "explanation": "Weighting by frequency again lets common classes dominate."
+      },
+      {
+        "id": "b",
+        "text": "Macro-averaged recall or F1, with the per-class values shown",
+        "isCorrect": true,
+        "explanation": "Each class counts equally, so the failing class pulls the average down visibly."
+      },
+      {
+        "id": "c",
+        "text": "Overall accuracy",
+        "isCorrect": false,
+        "explanation": "The rare class contributes very few examples."
+      },
+      {
+        "id": "d",
+        "text": "Micro-averaged F1",
+        "isCorrect": false,
+        "explanation": "For single-label problems it equals accuracy, which the common classes dominate."
+      }
+    ],
+    "explanation": "Use macro averages and per-class results when rare classes matter.",
+    "difficulty": 4,
+    "tags": [
+      "multiclass",
+      "averaging"
+    ],
+    "estimatedSeconds": 90,
+    "sourceRefs": [
+      "src.sklearn-docs",
+      "src.islp"
+    ]
+  },
+  {
+    "id": "ds.ml.eval-classification.q08",
+    "moduleId": "ds.ml.eval-classification",
+    "type": "single",
+    "stem": "Investigators can review exactly 200 alerts a day out of 100,000 transactions. Model A has the higher ROC-AUC; model B finds more fraud among its 200 highest scores on several held-out days. Which should you deploy, and why?",
+    "options": [
+      {
+        "id": "a",
+        "text": "A, because AUC is independent of prevalence",
+        "isCorrect": false,
+        "explanation": "Independence from prevalence does not make it the quantity the business depends on."
+      },
+      {
+        "id": "b",
+        "text": "B, because performance in the reviewed top 200 is what determines the outcome; confirm the gap is stable across days",
+        "isCorrect": true,
+        "explanation": "The operating point is fixed by capacity, and AUC averages over regions that will never be used."
+      },
+      {
+        "id": "c",
+        "text": "Neither until both reach 99% accuracy",
+        "isCorrect": false,
+        "explanation": "Accuracy is uninformative for such a rare class."
+      },
+      {
+        "id": "d",
+        "text": "A, because a higher AUC means it is better at every threshold",
+        "isCorrect": false,
+        "explanation": "Curves can cross, so a larger area does not imply superiority at a particular operating point."
+      }
+    ],
+    "explanation": "Evaluate where you will operate, and check that the advantage holds up across samples.",
+    "difficulty": 5,
+    "tags": [
+      "judgment",
+      "capacity"
+    ],
+    "estimatedSeconds": 150,
+    "sourceRefs": [
+      "src.pr-roc-paper",
+      "src.sklearn-docs"
+    ]
+  }
+]

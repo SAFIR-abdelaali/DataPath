@@ -1,0 +1,192 @@
+{
+  "moduleId": "ds.ml.imbalance-calibration",
+  "status": "drafted",
+  "definitions": [
+    {
+      "term": "Class imbalance",
+      "definition": "A classification setting in which some classes are far rarer than others in the data the model will face.",
+      "plain": "The thing you are looking for hardly ever happens.",
+      "related": ["prevalence", "rare events"]
+    },
+    {
+      "term": "Class weighting",
+      "definition": "Multiplying each example's loss by a weight that depends on its class, so errors on rare classes count more during training.",
+      "plain": "Tell the model that missing a rare case costs more.",
+      "related": ["cost-sensitive learning"]
+    },
+    {
+      "term": "Resampling",
+      "definition": "Changing the class mix of the training data by dropping majority examples (undersampling) or by repeating or synthesizing minority examples (oversampling).",
+      "plain": "Rebalancing the study material.",
+      "related": ["SMOTE", "random undersampling"]
+    },
+    {
+      "term": "SMOTE",
+      "definition": "Synthetic Minority Over-sampling Technique: creates new minority examples at random points on the line segment between a minority example and one of its nearest minority neighbors.",
+      "plain": "Invent new rare cases in between real ones.",
+      "related": ["oversampling", "ADASYN"]
+    },
+    {
+      "term": "Calibration",
+      "definition": "The property that among cases given predicted probability $p$, the event occurs with relative frequency $p$.",
+      "plain": "When it says 30%, it happens about 30 times in 100.",
+      "related": ["reliability diagram", "proper scoring rule"]
+    },
+    {
+      "term": "Reliability diagram",
+      "definition": "A plot of the observed event frequency against the mean predicted probability within bins of predictions; a calibrated model follows the diagonal.",
+      "plain": "A chart comparing what was promised with what happened.",
+      "related": ["calibration curve"]
+    },
+    {
+      "term": "Platt scaling",
+      "definition": "Recalibration that fits a logistic (sigmoid) function with two parameters to a model's scores on held-out data.",
+      "plain": "Bend the scores through one S-shaped curve so they read as probabilities.",
+      "related": ["sigmoid calibration"]
+    },
+    {
+      "term": "Isotonic regression",
+      "definition": "A non-parametric recalibration that fits the best non-decreasing step function from scores to outcomes.",
+      "plain": "Any correction is allowed as long as higher scores never mean lower probability.",
+      "related": ["pool adjacent violators"]
+    }
+  ],
+  "formulas": [
+    {
+      "name": "SMOTE sample",
+      "latex": "x_{\\text{new}} = x_i + \\lambda\\,(x_{zi} - x_i), \\qquad \\lambda \\sim \\mathrm{Uniform}[0, 1]",
+      "symbols": [
+        { "symbol": "x_i", "meaning": "a minority-class example" },
+        { "symbol": "x_{zi}", "meaning": "one of its k nearest minority-class neighbors" },
+        { "symbol": "\\lambda", "meaning": "a random position along the segment" }
+      ],
+      "intuition": "New points fill the space between existing rare cases; they add no new information about where the classes truly lie."
+    },
+    {
+      "name": "Correcting probabilities after undersampling negatives",
+      "latex": "p = \\frac{\\beta\\, p_s}{\\beta\\, p_s + (1 - p_s)}",
+      "symbols": [
+        { "symbol": "p_s", "meaning": "probability predicted by the model trained on the undersampled data" },
+        { "symbol": "\\beta", "meaning": "fraction of negatives that were kept" },
+        { "symbol": "p", "meaning": "probability at the original class mix" }
+      ],
+      "intuition": "Dropping negatives multiplies the odds by one over beta, so multiply the odds back by beta."
+    },
+    {
+      "name": "Expected calibration error",
+      "latex": "\\mathrm{ECE} = \\sum_{b=1}^{B} \\frac{n_b}{n}\\,\\big|\\,\\mathrm{obs}_b - \\mathrm{pred}_b\\,\\big|",
+      "symbols": [
+        { "symbol": "n_b", "meaning": "number of cases in bin b" },
+        { "symbol": "\\mathrm{obs}_b", "meaning": "observed event frequency in the bin" },
+        { "symbol": "\\mathrm{pred}_b", "meaning": "mean predicted probability in the bin" }
+      ],
+      "intuition": "The average gap between promise and outcome. It depends on the binning."
+    },
+    {
+      "name": "Brier score",
+      "latex": "\\mathrm{BS} = \\frac{1}{n} \\sum_{i=1}^{n} (p_i - y_i)^2",
+      "symbols": [
+        { "symbol": "p_i", "meaning": "predicted probability" },
+        { "symbol": "y_i", "meaning": "outcome, 0 or 1" }
+      ],
+      "intuition": "Rewards both calibration and sharp separation, so it does not isolate calibration."
+    }
+  ],
+  "comparisons": [
+    {
+      "title": "Ways to handle imbalance",
+      "dimensions": ["What changes", "Training cost", "Effect on probabilities", "Main risk"],
+      "items": [
+        { "name": "Do nothing but move the threshold", "values": ["The decision rule only", "Unchanged", "Preserved", "Needs reasonably calibrated scores"] },
+        { "name": "Class weights", "values": ["The loss", "Unchanged", "Shifted toward the rare class", "Probabilities need correction"] },
+        { "name": "Random undersampling", "values": ["Majority rows removed", "Much lower", "Shifted; correctable", "Information thrown away"] },
+        { "name": "Random oversampling", "values": ["Minority rows repeated", "Higher", "Shifted", "Overfitting repeated rows"] },
+        { "name": "SMOTE", "values": ["Synthetic minority rows", "Higher", "Shifted", "Unrealistic points, especially with overlap, categories or many dimensions"] }
+      ],
+      "verdict": "Start with a proper loss on the natural mix and choose the threshold from costs. Undersample when training cost is the problem, and correct the probabilities. Use resampling or weights only if held-out results at the natural mix improve."
+    },
+    {
+      "title": "Platt scaling vs isotonic regression",
+      "dimensions": ["Shape", "Parameters", "Data needed", "Fixes", "Preserves ranking"],
+      "items": [
+        { "name": "Platt (sigmoid)", "values": ["S-shaped curve", "Two", "Little", "Sigmoid-shaped distortions", "Yes, strictly, when the fitted slope is positive"] },
+        { "name": "Isotonic", "values": ["Non-decreasing step function", "Many", "More; the scikit-learn guide suggests over about 1,000 samples", "Any monotone distortion", "Not strictly: it creates ties"] }
+      ],
+      "verdict": "Use the sigmoid with little calibration data or a sigmoid-shaped reliability curve, and isotonic when data is plentiful. Fit either on data the model did not train on."
+    }
+  ],
+  "workedExamples": [
+    {
+      "title": "Undoing undersampling",
+      "problem": "To train quickly, 1% of non-fraud transactions are kept along with all fraud. The model outputs 0.50 for a transaction. What is the probability at the real class mix?",
+      "solution": "$p = \\dfrac{0.01 \\times 0.50}{0.01 \\times 0.50 + 0.50} = \\dfrac{0.005}{0.505} \\approx \\mathbf{0.0099}$.\n\nAn apparent coin flip is about a 1% risk. The ranking of transactions is unchanged by this formula, so precision at a fixed review capacity is the same, but any expected-loss calculation would be wrong by a factor of about 50 without it."
+    },
+    {
+      "title": "Measuring calibration",
+      "problem": "Predictions fall in three bins: mean 0.1 (500 cases, observed 4%), mean 0.5 (300 cases, observed 45%), mean 0.9 (200 cases, observed 70%). Compute the expected calibration error and describe the pattern.",
+      "solution": "Gaps: 0.06, 0.05, 0.20. Weights: 0.5, 0.3, 0.2.\n\nECE $= 0.5 \\times 0.06 + 0.3 \\times 0.05 + 0.2 \\times 0.20 = 0.030 + 0.015 + 0.040 = \\mathbf{0.085}$.\n\nObserved rates are lower than predicted in every bin, most at the top: the model **overestimates** risk, and badly so for its most confident cases. A monotone recalibration fitted on held-out data can correct this without changing the order of cases."
+    }
+  ],
+  "pitfalls": [
+    {
+      "title": "Resampling before splitting",
+      "explanation": "Duplicated or synthetic rows derived from validation data end up in training, and the test set no longer has the real class mix. Resample inside the training folds only.",
+      "interviewerSignal": "A very common leakage bug."
+    },
+    {
+      "title": "Reading probabilities from a rebalanced model",
+      "explanation": "Resampling and class weights change the base rate the model learns, so its probabilities are inflated for the rare class. Correct or recalibrate on data with the natural mix.",
+      "interviewerSignal": "Shows understanding beyond the resampling recipe."
+    },
+    {
+      "title": "Assuming imbalance always needs fixing",
+      "explanation": "For models trained with a proper loss, a low base rate is not by itself an error. Often a threshold change achieves the same sensitivity and specificity without distorting probabilities.",
+      "interviewerSignal": "Judgment over habit."
+    },
+    {
+      "title": "Calibrating on the training data",
+      "explanation": "Training scores are overconfident in ways new scores are not, so the correction learned from them is wrong. Use held-out or cross-validated predictions.",
+      "interviewerSignal": "Evaluation hygiene."
+    }
+  ],
+  "animations": [
+    {
+      "id": "calibration-reliability",
+      "title": "Promises versus outcomes",
+      "teaches": "Calibration compares predicted probabilities with observed frequencies, and a monotone recalibration can repair it without changing the ranking.",
+      "controls": ["Choose distortion: calibrated, overconfident, underconfident, shifted by rebalancing", "Choose correction: none, sigmoid, isotonic", "Slider: calibration sample size"],
+      "frames": [
+        "A reliability diagram plots observed frequency against predicted probability in ten bins, with a histogram of predictions.",
+        "A calibrated model's points follow the diagonal.",
+        "Overconfident, underconfident and rebalanced models bend away in recognizable shapes.",
+        "A fitted correction maps predictions back toward the diagonal while the area under the ROC curve stays about the same.",
+        "With a small calibration sample the flexible correction becomes jagged."
+      ],
+      "takeaway": "Ranking quality and probability quality are separate; each can be fixed or broken alone.",
+      "reducedMotion": "Static reliability diagrams for a distorted model before and after each correction, with calibration error printed."
+    }
+  ],
+  "furtherReading": [
+    { "title": "scikit-learn: Probability calibration", "url": "https://scikit-learn.org/stable/modules/calibration.html", "sourceId": "src.sklearn-docs" },
+    { "title": "imbalanced-learn: Common pitfalls", "url": "https://imbalanced-learn.org/stable/common_pitfalls.html", "sourceId": "src.imblearn-docs" },
+    { "title": "Chawla et al.: SMOTE", "url": "https://arxiv.org/abs/1106.1813", "sourceId": "src.smote-paper" },
+    { "title": "van den Goorbergh et al.: The harm of class imbalance corrections", "url": "https://arxiv.org/abs/2202.09101", "sourceId": "src.imbalance-harm-paper" }
+  ],
+  "sources": ["src.sklearn-docs", "src.imblearn-docs", "src.smote-paper", "src.imbalance-harm-paper"],
+  "versionNotes": [
+    {
+      "tool": "scikit-learn",
+      "version": "1.9.1",
+      "checkedAt": "2026-11-30",
+      "note": "CalibratedClassifierCV offers sigmoid, isotonic and temperature methods."
+    },
+    {
+      "tool": "imbalanced-learn",
+      "version": "0.14.2",
+      "checkedAt": "2026-11-30",
+      "note": "Provides SMOTE and variants, including SMOTE-NC for mixed numeric and categorical features, and pipelines that resample only during fitting."
+    }
+  ],
+  "needsReview": [],
+  "lastReviewedAt": "2026-11-30"
+}

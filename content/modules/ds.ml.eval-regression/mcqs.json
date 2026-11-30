@@ -1,0 +1,351 @@
+[
+  {
+    "id": "ds.ml.eval-regression.q01",
+    "moduleId": "ds.ml.eval-regression",
+    "type": "single",
+    "stem": "Compared with MAE, **RMSE** gives relatively more weight to what?",
+    "options": [
+      {
+        "id": "a",
+        "text": "Cases with large actual values only",
+        "isCorrect": false,
+        "explanation": "It responds to the size of the error, not of the target."
+      },
+      {
+        "id": "b",
+        "text": "Small errors",
+        "isCorrect": false,
+        "explanation": "Small errors shrink when squared, so they matter relatively less."
+      },
+      {
+        "id": "c",
+        "text": "Positive errors",
+        "isCorrect": false,
+        "explanation": "Squaring treats both signs the same."
+      },
+      {
+        "id": "d",
+        "text": "Large errors",
+        "isCorrect": true,
+        "explanation": "Squaring before averaging makes big misses count disproportionately."
+      }
+    ],
+    "explanation": "RMSE penalizes large residuals more than MAE does.",
+    "difficulty": 1,
+    "tags": [
+      "rmse",
+      "outliers"
+    ],
+    "estimatedSeconds": 30,
+    "sourceRefs": [
+      "src.fpp3",
+      "src.sklearn-docs"
+    ]
+  },
+  {
+    "id": "ds.ml.eval-regression.q02",
+    "moduleId": "ds.ml.eval-regression",
+    "type": "single",
+    "stem": "Four predictions have errors 1, 1, 1 and 5. What are MAE and RMSE?",
+    "options": [
+      {
+        "id": "a",
+        "text": "MAE 2.0 and RMSE about 2.65",
+        "isCorrect": true,
+        "explanation": "The absolute errors average 8/4, and the squares average 28/4 = 7, whose root is 2.65."
+      },
+      {
+        "id": "b",
+        "text": "MAE 2.65 and RMSE 2.0",
+        "isCorrect": false,
+        "explanation": "The two are swapped; RMSE can never be smaller than MAE."
+      },
+      {
+        "id": "c",
+        "text": "MAE 2.0 and RMSE 2.0",
+        "isCorrect": false,
+        "explanation": "They are equal only when every error has the same size."
+      },
+      {
+        "id": "d",
+        "text": "MAE 2.0 and RMSE 7.0",
+        "isCorrect": false,
+        "explanation": "Seven is the mean squared error; the square root is still needed."
+      }
+    ],
+    "explanation": "MAE = 2, MSE = 7, RMSE = √7.",
+    "difficulty": 2,
+    "tags": [
+      "calculation",
+      "mae-rmse"
+    ],
+    "estimatedSeconds": 60,
+    "sourceRefs": [
+      "src.fpp3",
+      "src.sklearn-docs"
+    ]
+  },
+  {
+    "id": "ds.ml.eval-regression.q03",
+    "moduleId": "ds.ml.eval-regression",
+    "type": "single",
+    "stem": "On a test set a model has R² = −0.2. What does that mean?",
+    "options": [
+      {
+        "id": "a",
+        "text": "The model explains 20% of the variance",
+        "isCorrect": false,
+        "explanation": "A negative value indicates the opposite of explaining variance."
+      },
+      {
+        "id": "b",
+        "text": "Its squared error is 20% larger than that of always predicting the test-set mean",
+        "isCorrect": true,
+        "explanation": "R² compares with the mean prediction, and a negative value means worse than it."
+      },
+      {
+        "id": "c",
+        "text": "The predictions and the outcomes have a correlation of −0.2",
+        "isCorrect": false,
+        "explanation": "R² is not a correlation coefficient."
+      },
+      {
+        "id": "d",
+        "text": "There has been an arithmetic error, since R² lies between 0 and 1",
+        "isCorrect": false,
+        "explanation": "Out of sample it has no lower bound."
+      }
+    ],
+    "explanation": "R² = 1 − SSE/SST, which falls below zero when SSE exceeds SST.",
+    "difficulty": 2,
+    "tags": [
+      "r-squared"
+    ],
+    "estimatedSeconds": 45,
+    "sourceRefs": [
+      "src.fpp3",
+      "src.sklearn-docs"
+    ]
+  },
+  {
+    "id": "ds.ml.eval-regression.q04",
+    "moduleId": "ds.ml.eval-regression",
+    "type": "single",
+    "stem": "A retailer selects forecasting models by **MAPE**. What systematic tendency should you expect in the winner?",
+    "options": [
+      {
+        "id": "a",
+        "text": "No tendency, because percentages are symmetric",
+        "isCorrect": false,
+        "explanation": "The same absolute miss gives different percentages depending on which side is the actual value."
+      },
+      {
+        "id": "b",
+        "text": "Forecasts that equal the mean demand",
+        "isCorrect": false,
+        "explanation": "The mean minimizes squared error, not absolute percentage error."
+      },
+      {
+        "id": "c",
+        "text": "Forecasts that lean low",
+        "isCorrect": true,
+        "explanation": "Under-forecasts are capped at 100% error while over-forecasts are not, so lower predictions are rewarded."
+      },
+      {
+        "id": "d",
+        "text": "Forecasts that lean high",
+        "isCorrect": false,
+        "explanation": "High forecasts are the ones that can incur unlimited percentage error."
+      }
+    ],
+    "explanation": "Optimizing absolute percentage error shifts forecasts downward.",
+    "difficulty": 3,
+    "tags": [
+      "mape",
+      "bias"
+    ],
+    "estimatedSeconds": 90,
+    "sourceRefs": [
+      "src.gneiting-paper",
+      "src.fpp3"
+    ]
+  },
+  {
+    "id": "ds.ml.eval-regression.q05",
+    "moduleId": "ds.ml.eval-regression",
+    "type": "multi",
+    "stem": "You must compare forecast accuracy across thousands of items, many with occasional zero sales. Which measures are reasonable? Select all that apply.",
+    "options": [
+      {
+        "id": "a",
+        "text": "Mean absolute scaled error per item",
+        "isCorrect": true,
+        "explanation": "It is scale-free and handles zeros as long as the naive error is not zero."
+      },
+      {
+        "id": "b",
+        "text": "Plain MAPE per item, averaged",
+        "isCorrect": false,
+        "explanation": "It is undefined for the zero observations."
+      },
+      {
+        "id": "c",
+        "text": "Pinball loss at the stocking quantile, normalized by total demand",
+        "isCorrect": true,
+        "explanation": "It scores the quantity the stocking decision uses and can be made comparable."
+      },
+      {
+        "id": "d",
+        "text": "A single RMSE pooled across all items",
+        "isCorrect": false,
+        "explanation": "Items with large volumes would dominate completely."
+      },
+      {
+        "id": "e",
+        "text": "Total absolute error divided by total actual demand",
+        "isCorrect": true,
+        "explanation": "Individual zeros cause no division problem."
+      }
+    ],
+    "explanation": "Use scaled or weighted errors that survive zeros.",
+    "difficulty": 3,
+    "tags": [
+      "metric-choice",
+      "scale"
+    ],
+    "estimatedSeconds": 90,
+    "sourceRefs": [
+      "src.fpp3",
+      "src.sklearn-docs"
+    ]
+  },
+  {
+    "id": "ds.ml.eval-regression.q06",
+    "moduleId": "ds.ml.eval-regression",
+    "type": "single",
+    "stem": "Model A has R² = 0.80 on data from all property types. Model B has R² = 0.55 on apartments only. Which conclusion is justified?",
+    "options": [
+      {
+        "id": "a",
+        "text": "Nothing about which is more accurate, because the target spread differs between the two datasets",
+        "isCorrect": true,
+        "explanation": "The denominator of R² depends on the variation in the evaluated targets."
+      },
+      {
+        "id": "b",
+        "text": "B overfits more than A",
+        "isCorrect": false,
+        "explanation": "R² on different data says nothing about overfitting."
+      },
+      {
+        "id": "c",
+        "text": "A would score 0.80 on apartments too",
+        "isCorrect": false,
+        "explanation": "Performance on a narrower segment is usually quite different."
+      },
+      {
+        "id": "d",
+        "text": "A makes smaller errors than B",
+        "isCorrect": false,
+        "explanation": "A can have larger absolute errors and a higher R² if its targets vary more."
+      }
+    ],
+    "explanation": "Compare models on the same data, and report errors in target units.",
+    "difficulty": 4,
+    "tags": [
+      "r-squared",
+      "comparison"
+    ],
+    "estimatedSeconds": 90,
+    "sourceRefs": [
+      "src.fpp3",
+      "src.sklearn-docs"
+    ]
+  },
+  {
+    "id": "ds.ml.eval-regression.q07",
+    "moduleId": "ds.ml.eval-regression",
+    "type": "single",
+    "stem": "A demand model has a small overall mean error near zero, but warehouses in one region run out repeatedly. What should you check first?",
+    "options": [
+      {
+        "id": "a",
+        "text": "The mean residual and high error percentiles by region and period",
+        "isCorrect": true,
+        "explanation": "Positive and negative biases in different segments can cancel overall."
+      },
+      {
+        "id": "b",
+        "text": "Nothing, since the overall mean error proves the model unbiased",
+        "isCorrect": false,
+        "explanation": "Unbiased on average is not unbiased within each segment."
+      },
+      {
+        "id": "c",
+        "text": "Whether the overall R² is above 0.9",
+        "isCorrect": false,
+        "explanation": "A high global value can coexist with a badly biased segment."
+      },
+      {
+        "id": "d",
+        "text": "Whether MAPE and sMAPE agree",
+        "isCorrect": false,
+        "explanation": "Their agreement does not reveal segment-level bias."
+      }
+    ],
+    "explanation": "Slice residuals; aggregates hide offsetting errors.",
+    "difficulty": 4,
+    "tags": [
+      "residuals",
+      "bias"
+    ],
+    "estimatedSeconds": 120,
+    "sourceRefs": [
+      "src.fpp3",
+      "src.sklearn-docs"
+    ]
+  },
+  {
+    "id": "ds.ml.eval-regression.q08",
+    "moduleId": "ds.ml.eval-regression",
+    "type": "single",
+    "stem": "Lateness beyond 15 minutes triggers a refund; smaller errors cost almost nothing. Which evaluation fits best?",
+    "options": [
+      {
+        "id": "a",
+        "text": "The refund share alone, with no other constraint",
+        "isCorrect": false,
+        "explanation": "A model could minimize it by promising absurdly late arrivals and lose customers."
+      },
+      {
+        "id": "b",
+        "text": "MAE alone, since it is the easiest to explain",
+        "isCorrect": false,
+        "explanation": "It treats errors well below the refund line as important and says little about the tail."
+      },
+      {
+        "id": "c",
+        "text": "The share of orders more than 15 minutes late against the promised time, alongside the promise length, measured on held-out periods",
+        "isCorrect": true,
+        "explanation": "It measures the event that costs money and guards against winning by promising very long times."
+      },
+      {
+        "id": "d",
+        "text": "R² on the training data",
+        "isCorrect": false,
+        "explanation": "It measures fit to past data and ignores the refund rule."
+      }
+    ],
+    "explanation": "Measure the costly event, and pair it with a guard metric that blocks the trivial solution.",
+    "difficulty": 5,
+    "tags": [
+      "judgment",
+      "metric-business"
+    ],
+    "estimatedSeconds": 150,
+    "sourceRefs": [
+      "src.gneiting-paper",
+      "src.sklearn-docs"
+    ]
+  }
+]

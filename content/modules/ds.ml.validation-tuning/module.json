@@ -1,0 +1,189 @@
+{
+  "moduleId": "ds.ml.validation-tuning",
+  "status": "drafted",
+  "definitions": [
+    {
+      "term": "k-fold cross-validation",
+      "definition": "An evaluation procedure that splits the data into k parts, trains k times on all parts but one, scores each model on the part left out, and averages the scores.",
+      "plain": "Every example takes one turn as a test question.",
+      "related": ["holdout", "leave-one-out"]
+    },
+    {
+      "term": "Stratified cross-validation",
+      "definition": "Cross-validation whose folds each keep approximately the class proportions of the whole dataset.",
+      "plain": "Make sure every fold has its fair share of rare cases.",
+      "related": ["class imbalance"]
+    },
+    {
+      "term": "Grouped cross-validation",
+      "definition": "Cross-validation that places all rows sharing a group identifier in the same fold, so that no group appears in both training and validation.",
+      "plain": "A patient's records never sit on both sides of the exam.",
+      "related": ["leakage", "group split"]
+    },
+    {
+      "term": "Time-series cross-validation",
+      "definition": "Evaluation in which each validation period follows the data used to train, with the forecast origin rolling forward through time.",
+      "plain": "Always learn from the past and be tested on what came next.",
+      "related": ["rolling origin", "expanding window"]
+    },
+    {
+      "term": "Hyperparameter",
+      "definition": "A setting chosen outside the fitting procedure, such as a penalty strength or tree depth, that affects what the fitting procedure produces.",
+      "plain": "A dial you set before the model learns.",
+      "related": ["parameter", "tuning"]
+    },
+    {
+      "term": "Nested cross-validation",
+      "definition": "An outer cross-validation that estimates performance, within each of whose training sets an inner cross-validation performs all model selection and tuning.",
+      "plain": "Tune inside, judge outside, and never let the judge help with the tuning.",
+      "related": ["selection bias", "unbiased estimate"]
+    },
+    {
+      "term": "Bayesian optimization",
+      "definition": "A search method that fits a probabilistic surrogate of the validation score as a function of the hyperparameters and uses it to choose which setting to try next.",
+      "plain": "Learn from earlier trials where it is worth looking next.",
+      "related": ["surrogate model", "acquisition function"]
+    },
+    {
+      "term": "Successive halving",
+      "definition": "A search that evaluates many configurations with a small budget, keeps the best fraction, and repeats with a larger budget.",
+      "plain": "A knockout tournament in which survivors get more training.",
+      "related": ["Hyperband", "early stopping"]
+    }
+  ],
+  "formulas": [
+    {
+      "name": "Cross-validation estimate",
+      "latex": "\\mathrm{CV} = \\frac{1}{k} \\sum_{j=1}^{k} E_j",
+      "symbols": [
+        { "symbol": "E_j", "meaning": "error of the model trained without fold j, measured on fold j" },
+        { "symbol": "k", "meaning": "number of folds" }
+      ],
+      "intuition": "It estimates how well the procedure, not one particular fitted model, performs at about this data size."
+    },
+    {
+      "name": "Chance that random search finds a good setting",
+      "latex": "P(\\text{at least one of } n \\text{ trials is in the best fraction } q) = 1 - (1 - q)^n",
+      "symbols": [
+        { "symbol": "q", "meaning": "share of the search space that counts as good" },
+        { "symbol": "n", "meaning": "number of independent random trials" }
+      ],
+      "intuition": "Sixty trials give better than a 95% chance of landing in the best 5%, whatever the number of dimensions, provided the good region really is 5% of the space."
+    },
+    {
+      "name": "Cost of nested cross-validation",
+      "latex": "\\text{fits} = K_{\\text{outer}} \\times (C \\times K_{\\text{inner}} + 1)",
+      "symbols": [
+        { "symbol": "C", "meaning": "number of configurations tried" },
+        { "symbol": "K_{\\text{outer}}, K_{\\text{inner}}", "meaning": "fold counts of the two loops" }
+      ],
+      "intuition": "Each outer fold runs a full search and then refits the winner."
+    }
+  ],
+  "comparisons": [
+    {
+      "title": "Choosing a cross-validation scheme",
+      "dimensions": ["Use when", "Prevents", "Watch out for"],
+      "items": [
+        { "name": "k-fold, shuffled", "values": ["Rows are independent and exchangeable", "Dependence on one lucky split", "Sorted data used without shuffling"] },
+        { "name": "Stratified", "values": ["Rare or uneven classes", "Folds with few or no positives", "Does nothing about groups or time"] },
+        { "name": "Grouped", "values": ["Several rows per entity, new entities in production", "Recognizing entities", "Uneven group sizes make uneven folds"] },
+        { "name": "Time-series", "values": ["Predicting the future", "Training on later data", "Early folds have little history; a gap may be needed"] },
+        { "name": "Leave-one-out", "values": ["Very small datasets", "Wasting training data", "Expensive; the estimate can be noisy"] }
+      ],
+      "verdict": "Pick the scheme that mimics deployment. When data is both grouped and temporal, honor both."
+    },
+    {
+      "title": "Grid vs random vs Bayesian search",
+      "dimensions": ["How points are chosen", "Distinct values per dimension", "Parallelism", "Overhead", "Best for"],
+      "items": [
+        { "name": "Grid", "values": ["Every combination of listed values", "Few", "Full", "None", "One or two hyperparameters with known ranges"] },
+        { "name": "Random", "values": ["Sampled from distributions", "As many as trials", "Full", "None", "Several hyperparameters, unequal importance"] },
+        { "name": "Bayesian", "values": ["Guided by a surrogate of earlier results", "As many as trials", "Limited, since choices depend on results", "Fitting the surrogate", "Expensive training runs with a modest number of settings"] }
+      ],
+      "verdict": "Start with random search as the baseline. Use Bayesian optimization when each trial is costly, and halving methods when partial training already ranks configurations well."
+    }
+  ],
+  "workedExamples": [
+    {
+      "title": "Reading five fold scores",
+      "problem": "Five-fold accuracy is 0.81, 0.78, 0.84, 0.80, 0.77. Summarize it.",
+      "solution": "Mean $= 4.00/5 = 0.80$.\n\nDeviations: 0.01, −0.02, 0.04, 0.00, −0.03. Sample variance $= (0.0001 + 0.0004 + 0.0016 + 0 + 0.0009)/4 = 0.00075$, standard deviation $0.027$, naive standard error $0.027/\\sqrt{5} = 0.012$.\n\nReport 0.80 with fold-to-fold spread of about 0.027. The naive standard error is likely **too small**, because the training sets overlap and the fold scores are not independent. A rival scoring 0.81 on the same folds is not clearly better; compare the two fold by fold."
+    },
+    {
+      "title": "Budgeting a search",
+      "problem": "You can afford 60 training runs. What is the chance random search hits a configuration in the best 5% of the space? And how many fits does nested CV need with 5 outer folds, 5 inner folds and 20 configurations?",
+      "solution": "Random search: $1 - 0.95^{60} = 1 - 0.046 = \\mathbf{0.954}$.\n\nA grid over 3 hyperparameters with 4 values each uses 64 runs but tries only 4 distinct values of each. If only one of the three matters, the grid effectively tested 4 settings; random search tested 60.\n\nNested CV: $5 \\times (20 \\times 5 + 1) = \\mathbf{505}$ fits. To build the final model, run the inner search once more on all the data (101 fits)."
+    }
+  ],
+  "pitfalls": [
+    {
+      "title": "Reporting the best cross-validation score as the expected performance",
+      "explanation": "The winner of a search is partly the luckiest. Estimate performance with nested cross-validation or an untouched test set.",
+      "interviewerSignal": "The heart of 'why does tuning on the test set lie?'"
+    },
+    {
+      "title": "Preprocessing outside the folds",
+      "explanation": "Scalers, imputers, encoders, feature selection and resampling must be fitted inside each training fold, which a pipeline does automatically.",
+      "interviewerSignal": "Leakage awareness."
+    },
+    {
+      "title": "Shuffled k-fold on time series",
+      "explanation": "The model trains on observations that come after the ones it predicts, which is information it will never have in production.",
+      "interviewerSignal": "Expected answer to 'CV for time series?'"
+    },
+    {
+      "title": "Searching on a linear scale",
+      "explanation": "Penalty strengths and learning rates matter across orders of magnitude, so sample them on a logarithmic scale, and widen the range if the best value is at an edge.",
+      "interviewerSignal": "Practical experience."
+    }
+  ],
+  "animations": [
+    {
+      "id": "kfold-rotation",
+      "title": "Whose turn to be tested?",
+      "teaches": "The splitting scheme decides what each model is allowed to see, and a wrong scheme puts related rows on both sides.",
+      "controls": ["Choose scheme: plain, stratified, grouped", "Slider: number of folds", "Step through the folds"],
+      "frames": [
+        "Rows are shown as blocks marked with their class and group.",
+        "In plain k-fold each fold takes one turn as validation while the rest train.",
+        "Without shuffling, sorted data gives folds with very different class mixes.",
+        "Stratified folds keep the class share steady.",
+        "Grouped folds keep every group on one side; a counter shows how many groups would otherwise leak."
+      ],
+      "takeaway": "Choose folds that imitate the new data the model will face.",
+      "reducedMotion": "A static table showing, for each fold, class share and number of groups split across training and validation."
+    },
+    {
+      "id": "timeseries-cv",
+      "title": "Rolling forward through time",
+      "teaches": "Time-series validation always trains on the past and tests on what follows, optionally with a gap.",
+      "controls": ["Choose expanding or sliding window", "Slider: forecast horizon", "Slider: gap between training and validation"],
+      "frames": [
+        "A timeline with a first training window followed by a validation block.",
+        "The origin rolls forward and the next block is predicted.",
+        "An expanding window keeps all history; a sliding window drops the oldest data.",
+        "A gap leaves out the periods whose information would not yet be available."
+      ],
+      "takeaway": "Never let the future into training.",
+      "reducedMotion": "All splits drawn at once as rows on a shared time axis."
+    }
+  ],
+  "furtherReading": [
+    { "title": "scikit-learn: Cross-validation", "url": "https://scikit-learn.org/stable/modules/cross_validation.html", "sourceId": "src.sklearn-docs" },
+    { "title": "Bergstra and Bengio: Random Search for Hyper-Parameter Optimization", "url": "https://www.jmlr.org/papers/v13/bergstra12a.html", "sourceId": "src.random-search-paper" },
+    { "title": "Forecasting: Principles and Practice, 5.10: Time series cross-validation", "url": "https://otexts.com/fpp3/tscv.html", "sourceId": "src.fpp3" },
+    { "title": "An Introduction to Statistical Learning, ch. 5.1", "url": "https://www.statlearning.com/", "sourceId": "src.islp" }
+  ],
+  "sources": ["src.sklearn-docs", "src.islp", "src.random-search-paper", "src.fpp3"],
+  "versionNotes": [
+    {
+      "tool": "scikit-learn",
+      "version": "1.9.1",
+      "checkedAt": "2026-11-30",
+      "note": "HalvingGridSearchCV and HalvingRandomSearchCV are documented as experimental and need an explicit enabling import. Search objects score with the estimator's default score (accuracy or R squared) unless a scoring argument is given."
+    }
+  ],
+  "needsReview": [],
+  "lastReviewedAt": "2026-11-30"
+}
