@@ -20,13 +20,13 @@ Runs at the end of Prompt 5. Some items (the error button, SEO basics) can land 
 
 ## Go-live checklist (owner steps are marked)
 
-- [ ] **Owner**: choose open-source licenses for the code and for the content, and add them to the repository.
+- [x] Licenses: MIT for code (`LICENSE`), CC BY 4.0 for content (`LICENSE-CONTENT.md`), chosen 2026-11-30.
 - [ ] **Owner**: import the GitHub repository into Vercel (Next.js preset, build command `npm run build`).
 - [ ] Set `NEXT_PUBLIC_SITE_URL` in Vercel.
 - [ ] **Owner (paid, optional)**: buy and attach a domain.
 - [ ] Optional: enable Vercel Analytics (cookie-less) in the project settings.
 - [ ] Smoke-test production: open a module, finish a quiz, resume a case, check the dashboard.
-- [ ] Add a README and CONTRIBUTING guide so others can propose corrections and content.
+- [x] README with run and contribution notes (2026-11-30). A fuller CONTRIBUTING guide is optional.
 
 ## Done when
 

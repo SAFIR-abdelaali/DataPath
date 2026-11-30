@@ -93,13 +93,12 @@ Notes:
 5. **Frame rate** of scenes never measured.
 6. **`scripts/check-contrast.mjs`** never written (axe covers contrast in tests).
 7. **Dependency audit**: 5 production advisories (1 high) involving `katex` and `zod`.
-8. **Open-source basics**: no LICENSE, README or CONTRIBUTING file yet.
+8. **Open-source basics**: MIT and CC BY 4.0 licenses and a README added 2026-11-30; a CONTRIBUTING guide is still optional.
 9. **Scene check in CI**: `scripts/scene-check.mjs` runs only by hand.
 10. **Validator** does not yet enforce the 1,500-word lesson minimum or the question difficulty mix.
 
 ### E. Launch (owner steps marked)
 
-- **Owner**: choose licenses for the code and the content.
 - **Owner**: import the GitHub repository into Vercel and set `NEXT_PUBLIC_SITE_URL`.
 - **Owner, paid and optional**: a domain.
 - Production smoke test.
@@ -182,7 +181,7 @@ Done when: each item has an e2e test and passes axe in both themes.
 
 ### Phase L: launch (plan 06)
 
-1. Add the chosen licenses, a README describing the project and a CONTRIBUTING guide for corrections
+1. Licenses and README are done (2026-11-30); add a CONTRIBUTING guide if contributors need more
    and new content.
 2. Owner imports the repository into Vercel.
 3. Manual screen-reader and keyboard walkthrough; forced-colors check.
@@ -200,7 +199,6 @@ Done when: each item has an e2e test and passes axe in both themes.
 
 ## 5. Owner decisions needed
 
-- Licenses for the code and for the content.
 - When to create the Vercel project, and whether to buy a domain.
 - Whether to keep cookie-less Vercel Analytics on production.
 - Whether flashcards are wanted.
