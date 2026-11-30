@@ -1,0 +1,351 @@
+[
+  {
+    "id": "ds.ml.regularization.q01",
+    "moduleId": "ds.ml.regularization",
+    "type": "single",
+    "stem": "Which penalty can set coefficients **exactly** to zero?",
+    "options": [
+      {
+        "id": "a",
+        "text": "Neither; a penalty can only shrink coefficients",
+        "isCorrect": false,
+        "explanation": "The lasso routinely returns exact zeros."
+      },
+      {
+        "id": "b",
+        "text": "The L1 penalty, the sum of absolute values",
+        "isCorrect": true,
+        "explanation": "Its slope stays constant near zero, so weak features are pushed all the way to zero."
+      },
+      {
+        "id": "c",
+        "text": "The L2 penalty, the sum of squares",
+        "isCorrect": false,
+        "explanation": "Its slope fades near zero, so coefficients shrink but do not reach it."
+      },
+      {
+        "id": "d",
+        "text": "A penalty on the intercept alone",
+        "isCorrect": false,
+        "explanation": "Penalizing the intercept does not select among features."
+      }
+    ],
+    "explanation": "The lasso's L1 penalty produces sparse solutions.",
+    "difficulty": 1,
+    "tags": [
+      "regularization",
+      "lasso"
+    ],
+    "estimatedSeconds": 30,
+    "sourceRefs": [
+      "src.islp",
+      "src.esl"
+    ]
+  },
+  {
+    "id": "ds.ml.regularization.q02",
+    "moduleId": "ds.ml.regularization",
+    "type": "single",
+    "stem": "What happens to a ridge model as the penalty strength grows very large?",
+    "options": [
+      {
+        "id": "a",
+        "text": "Coefficients grow to compensate for the penalty",
+        "isCorrect": false,
+        "explanation": "A larger penalty makes large coefficients more expensive, not less."
+      },
+      {
+        "id": "b",
+        "text": "Penalized coefficients approach zero and predictions approach the target mean",
+        "isCorrect": true,
+        "explanation": "With an unpenalized intercept, the model collapses toward predicting the average."
+      },
+      {
+        "id": "c",
+        "text": "Variance rises sharply while bias vanishes",
+        "isCorrect": false,
+        "explanation": "Stronger shrinkage lowers variance and raises bias."
+      },
+      {
+        "id": "d",
+        "text": "The solution becomes ordinary least squares",
+        "isCorrect": false,
+        "explanation": "Least squares is the other extreme, with no penalty."
+      }
+    ],
+    "explanation": "Very strong regularization underfits: low variance, high bias.",
+    "difficulty": 2,
+    "tags": [
+      "ridge",
+      "bias-variance"
+    ],
+    "estimatedSeconds": 45,
+    "sourceRefs": [
+      "src.islp",
+      "src.esl"
+    ]
+  },
+  {
+    "id": "ds.ml.regularization.q03",
+    "moduleId": "ds.ml.regularization",
+    "type": "single",
+    "stem": "Why should features usually be **standardized** before fitting a lasso?",
+    "options": [
+      {
+        "id": "a",
+        "text": "It makes the penalty strength unnecessary",
+        "isCorrect": false,
+        "explanation": "The strength still has to be chosen."
+      },
+      {
+        "id": "b",
+        "text": "The penalty acts on coefficient size, which depends on each feature's units",
+        "isCorrect": true,
+        "explanation": "Without scaling, a feature in small units needs a big coefficient and is penalized unfairly."
+      },
+      {
+        "id": "c",
+        "text": "Standardizing removes correlation between features",
+        "isCorrect": false,
+        "explanation": "Rescaling single columns leaves their correlations unchanged."
+      },
+      {
+        "id": "d",
+        "text": "The lasso has no solution unless every feature has mean zero",
+        "isCorrect": false,
+        "explanation": "It has a solution either way; the issue is that the solution depends on units."
+      }
+    ],
+    "explanation": "Comparable scales make the penalty treat features even-handedly.",
+    "difficulty": 2,
+    "tags": [
+      "scaling",
+      "preprocessing"
+    ],
+    "estimatedSeconds": 45,
+    "sourceRefs": [
+      "src.islp",
+      "src.esl"
+    ]
+  },
+  {
+    "id": "ds.ml.regularization.q04",
+    "moduleId": "ds.ml.regularization",
+    "type": "single",
+    "stem": "With orthonormal features, least squares gives a coefficient of 0.7. Under the lasso objective (squared error plus λ times the absolute value) with λ = 2, what is the fitted coefficient?",
+    "options": [
+      {
+        "id": "a",
+        "text": "About 0.23",
+        "isCorrect": false,
+        "explanation": "That is the ridge result, 0.7 divided by 3."
+      },
+      {
+        "id": "b",
+        "text": "0.7",
+        "isCorrect": false,
+        "explanation": "That would ignore the penalty entirely."
+      },
+      {
+        "id": "c",
+        "text": "0",
+        "isCorrect": true,
+        "explanation": "The threshold is λ/2 = 1, which exceeds 0.7, so the coefficient is removed."
+      },
+      {
+        "id": "d",
+        "text": "−0.3",
+        "isCorrect": false,
+        "explanation": "Soft thresholding clips at zero; it does not push a coefficient past zero."
+      }
+    ],
+    "explanation": "Lasso returns sign(b)·max(|b| − λ/2, 0).",
+    "difficulty": 3,
+    "tags": [
+      "calculation",
+      "soft-thresholding"
+    ],
+    "estimatedSeconds": 90,
+    "sourceRefs": [
+      "src.islp",
+      "src.esl"
+    ]
+  },
+  {
+    "id": "ds.ml.regularization.q05",
+    "moduleId": "ds.ml.regularization",
+    "type": "multi",
+    "stem": "A model has groups of highly correlated, useful features, and you want to **select** among features. Which statements are right? Select all that apply.",
+    "options": [
+      {
+        "id": "a",
+        "text": "Elastic net tends to give correlated features similar coefficients",
+        "isCorrect": true,
+        "explanation": "Its ridge component rewards sharing the weight."
+      },
+      {
+        "id": "b",
+        "text": "Correlation among features has no effect on any penalized method",
+        "isCorrect": false,
+        "explanation": "It strongly affects which solutions the data can distinguish."
+      },
+      {
+        "id": "c",
+        "text": "The lasso may keep one member of a group and drop the others, changing its choice between samples",
+        "isCorrect": true,
+        "explanation": "When features carry the same signal, the L1 penalty is nearly indifferent about how to split the weight."
+      },
+      {
+        "id": "d",
+        "text": "Ridge will set all but one member of each group to zero",
+        "isCorrect": false,
+        "explanation": "Ridge does not create exact zeros."
+      },
+      {
+        "id": "e",
+        "text": "Predictions can be stable even while the selected set is unstable",
+        "isCorrect": true,
+        "explanation": "Interchangeable features lead to similar fitted values whichever is chosen."
+      }
+    ],
+    "explanation": "For correlated groups with selection, elastic net is usually the steadier choice.",
+    "difficulty": 3,
+    "tags": [
+      "correlated-features",
+      "elastic-net"
+    ],
+    "estimatedSeconds": 75,
+    "sourceRefs": [
+      "src.islp",
+      "src.esl"
+    ]
+  },
+  {
+    "id": "ds.ml.regularization.q06",
+    "moduleId": "ds.ml.regularization",
+    "type": "single",
+    "stem": "Which statement about the **Bayesian reading** of penalized regression is correct?",
+    "options": [
+      {
+        "id": "a",
+        "text": "A wider Gaussian prior corresponds to a stronger ridge penalty",
+        "isCorrect": false,
+        "explanation": "A wider prior expresses less belief in small coefficients, so the penalty is weaker."
+      },
+      {
+        "id": "b",
+        "text": "The lasso proves that the zeroed effects are exactly zero with certainty",
+        "isCorrect": false,
+        "explanation": "A zero at the mode is not a statement of certainty about the effect."
+      },
+      {
+        "id": "c",
+        "text": "Ridge corresponds to a uniform prior on the coefficients",
+        "isCorrect": false,
+        "explanation": "A flat prior gives no penalty; ridge corresponds to a Gaussian prior."
+      },
+      {
+        "id": "d",
+        "text": "The lasso solution is the posterior mode under independent Laplace priors, but the posterior mean there is generally not sparse",
+        "isCorrect": true,
+        "explanation": "Exact zeros come from taking the most probable point of the posterior."
+      }
+    ],
+    "explanation": "Ridge and lasso are maximum a posteriori estimates under Gaussian and Laplace priors.",
+    "difficulty": 4,
+    "tags": [
+      "bayesian",
+      "priors"
+    ],
+    "estimatedSeconds": 90,
+    "sourceRefs": [
+      "src.esl",
+      "src.islp"
+    ]
+  },
+  {
+    "id": "ds.ml.regularization.q07",
+    "moduleId": "ds.ml.regularization",
+    "type": "single",
+    "stem": "In scikit-learn's `LogisticRegression`, a colleague increases `C` from 0.01 to 100 to \"regularize more strongly\". What actually happens?",
+    "options": [
+      {
+        "id": "a",
+        "text": "Nothing, because logistic regression is never penalized by default",
+        "isCorrect": false,
+        "explanation": "By default an L2 penalty is applied with C equal to 1."
+      },
+      {
+        "id": "b",
+        "text": "The penalty switches from L2 to L1",
+        "isCorrect": false,
+        "explanation": "The type of penalty is set separately from C."
+      },
+      {
+        "id": "c",
+        "text": "Regularization becomes much stronger, as intended",
+        "isCorrect": false,
+        "explanation": "The relationship is inverse."
+      },
+      {
+        "id": "d",
+        "text": "Regularization becomes much weaker, because C is the inverse of the penalty strength",
+        "isCorrect": true,
+        "explanation": "A larger C puts more weight on fitting the data relative to the penalty."
+      }
+    ],
+    "explanation": "In this parameterization a smaller C means more regularization.",
+    "difficulty": 4,
+    "tags": [
+      "library-conventions"
+    ],
+    "estimatedSeconds": 90,
+    "sourceRefs": [
+      "src.sklearn-docs",
+      "src.islp"
+    ]
+  },
+  {
+    "id": "ds.ml.regularization.q08",
+    "moduleId": "ds.ml.regularization",
+    "type": "single",
+    "stem": "A team has 400 patients and 3,000 gene features. Biologists expect many genes in the same pathways to move together, and they want a shortlist to investigate. Which plan is most defensible?",
+    "options": [
+      {
+        "id": "a",
+        "text": "Ordinary least squares on all genes, ranked by p-value",
+        "isCorrect": false,
+        "explanation": "With far more features than patients, ordinary least squares has no unique solution."
+      },
+      {
+        "id": "b",
+        "text": "Ridge regression, reporting the genes it set to zero as irrelevant",
+        "isCorrect": false,
+        "explanation": "Ridge sets no coefficient to zero, so it yields no shortlist in that sense."
+      },
+      {
+        "id": "c",
+        "text": "Lasso at one penalty value, reporting the selected genes as the causal ones",
+        "isCorrect": false,
+        "explanation": "Selection among correlated genes is unstable, and selection does not establish causation."
+      },
+      {
+        "id": "d",
+        "text": "Elastic net tuned inside cross-validation, with selection stability checked by resampling before the shortlist is reported",
+        "isCorrect": true,
+        "explanation": "It selects while keeping correlated genes together, and the resampling shows which choices can be trusted."
+      }
+    ],
+    "explanation": "Match the penalty to the structure of the features, and quantify how stable the selection is before acting on it.",
+    "difficulty": 5,
+    "tags": [
+      "judgment",
+      "model-choice"
+    ],
+    "estimatedSeconds": 150,
+    "sourceRefs": [
+      "src.islp",
+      "src.esl"
+    ]
+  }
+]

@@ -1,0 +1,191 @@
+---
+moduleId: ds.ml.regularization
+title: "Regularization: Ridge, Lasso and Elastic Net"
+readingMinutes: 24
+updatedAt: "2026-11-30"
+---
+
+## The model that explained too much
+
+You fit a linear model with 200 features on 250 customers. It explains the training data beautifully.
+One coefficient says each extra support call is worth +\$4,000 in revenue; a near-duplicate feature says
+−\$3,900. Refit on next month's sample and both flip sign. The model is not wrong in an obvious way. It
+simply has far more freedom than the data can pin down.
+
+You could collect more data or throw features away by hand. **Regularization** offers a third choice:
+keep the features but make large coefficients expensive.
+
+## A penalty on size
+
+Ordinary least squares minimizes the squared error. A penalized fit minimizes squared error plus a cost
+for coefficient size:
+
+$$
+\min_\beta \; \lVert y - X\beta\rVert_2^2 \; + \; \lambda \cdot \mathrm{penalty}(\beta)
+$$
+
+The strength $\lambda$ sets the exchange rate. At zero you get ordinary least squares. As it grows, the
+fit moves toward all-zero coefficients (the intercept is normally left unpenalized, so predictions
+move toward the mean). In bias-variance terms, you accept some bias to remove a larger amount of
+variance.
+
+Three penalties cover most practice:
+
+| Name | Penalty | Behaviour |
+|---|---|---|
+| Ridge (L2) | $\sum_j \beta_j^2$ | Shrinks everything, zeroes nothing |
+| Lasso (L1) | $\sum_j \lvert\beta_j\rvert$ | Shrinks and sets some coefficients exactly to zero |
+| Elastic net | A mix of both | Sparse, and steadier with correlated features |
+
+## Ridge: stability
+
+Ridge has a closed-form solution, $(X^\top X + \lambda I)^{-1}X^\top y$. Compare it with least squares,
+$(X^\top X)^{-1}X^\top y$. When features are collinear, $X^\top X$ is close to singular: some
+combinations of coefficients barely change the predictions, so the data cannot decide among them and
+tiny changes in $y$ swing them wildly. Adding $\lambda$ to the diagonal removes that ambiguity. The
+solution exists even with more features than rows.
+
+The singular value decomposition shows where the shrinkage goes. Along a direction where the data
+varies a lot, the fit is hardly touched. Along a direction where the data barely varies, which is
+exactly where estimates are unreliable, it is shrunk hard. The **effective degrees of freedom**,
+$\sum_j d_j^2/(d_j^2+\lambda)$, count how much freedom is left, sliding smoothly from $p$ to 0.
+
+Ridge never produces exact zeros. With two similar features, it prefers to split the weight between
+them, since two coefficients of 2 cost $4 + 4 = 8$ while one coefficient of 4 costs 16.
+
+## Lasso: selection
+
+Replace squares with absolute values and something qualitatively new happens: some coefficients become
+exactly zero. The lasso fits the model and chooses features in one step.
+
+<Animation id="l1-l2-geometry" />
+
+The picture uses an equivalent form: minimize the squared error subject to the penalty staying below a
+budget. The error contours are ellipses around the least-squares solution. The allowed region is a
+**circle** for L2 and a **diamond** for L1. The solution is the first point where an expanding ellipse
+touches the region. A circle has no preferred points, so contact generically happens where both
+coefficients are nonzero. A diamond has corners sticking out along the axes, and contact often happens
+at a corner, where one coefficient is zero. In many dimensions there are many more corners and edges,
+and the effect is stronger.
+
+The algebra says the same thing. When the features are orthonormal, each coefficient can be solved by
+itself. Ridge returns $b_j/(1+\lambda)$, a proportional cut that never reaches zero. Lasso returns
+$\mathrm{sign}(b_j)(\lvert b_j\rvert - \lambda/2)_+$, a fixed cut that removes any coefficient smaller
+than $\lambda/2$. This operation is called **soft thresholding**, and coordinate descent applies it to
+one coefficient at a time until nothing changes.
+
+The reason is the slope of the penalty near zero. The slope of $\beta^2$ vanishes as $\beta$ approaches
+zero, so there is almost no pressure to finish the job. The slope of $\lvert\beta\rvert$ stays at one,
+so a feature must improve the fit enough to pay that constant price or be dropped.
+
+### Where lasso struggles
+
+- **Correlated features.** If several features carry the same signal, lasso tends to keep one and drop
+  the rest, and which one can change from sample to sample.
+- **More features than rows.** It selects at most as many features as there are observations.
+- **Bias on large effects.** Coefficients that survive are still pulled toward zero by the fixed cut.
+
+## Elastic net: both
+
+Elastic net adds the two penalties. The L1 part produces zeros; the L2 part makes the objective
+strictly convex, so correlated features tend to enter together with similar coefficients, and the limit
+on the number of selected features disappears. The price is a second setting to tune. Libraries usually
+express it as an overall strength and a **mixing ratio** between 0 (ridge) and 1 (lasso).
+
+<ModelCompare ids={["linear-regression", "ridge-regression", "lasso-regression", "elastic-net"]} />
+
+## Watching the path
+
+Fitting at one $\lambda$ hides how fragile the answer is. A **regularization path** plots every
+coefficient across the whole range.
+
+<Animation id="coefficient-paths" />
+
+Read it from the strong-penalty end. Under lasso, the first features to leave zero are those most
+useful on their own. Correlated features can swap places: one enters, then fades as its twin takes
+over. Under ridge, all curves move together and the twins track each other. Algorithms such as
+coordinate descent with warm starts, or LARS for the lasso, compute whole paths for little more than
+the cost of one fit.
+
+## The Bayesian view
+
+A penalty is a prior belief written as an objective. Assume Gaussian noise with variance $\sigma^2$.
+
+- A **Gaussian prior** $\beta_j \sim \mathcal{N}(0, \tau^2)$ gives a posterior whose mode is the ridge
+  solution with $\lambda = \sigma^2/\tau^2$. A tight prior (small $\tau$) means a strong penalty.
+- A **Laplace prior** with scale $b$ gives the lasso as the posterior mode, with $\lambda = 2\sigma^2/b$.
+  The Laplace density has a sharp peak at zero and heavier tails.
+
+Note the word **mode**. The posterior mean under a Laplace prior is not sparse, so lasso's zeros are a
+property of picking the most probable point, not a statement that those effects are certainly zero. The
+view also explains why $\lambda$ should shrink in relative importance as data grows: the likelihood
+accumulates evidence while the prior stays put.
+
+## Doing it properly
+
+1. **Standardize** numeric features, fitting the scaler on training data only. Otherwise the penalty
+   depends on units.
+2. **Leave the intercept unpenalized.**
+3. **Search $\lambda$ on a logarithmic grid** with cross-validation. If the best value sits at the edge
+   of the grid, widen it.
+4. Consider the **one-standard-error rule**: take the strongest penalty within one standard error of the
+   best, for a simpler and steadier model.
+5. **Check the convention.** In scikit-learn, Ridge's objective is not divided by the sample size while
+   Lasso's is, so the same number means different strengths. LogisticRegression uses `C`, the inverse
+   strength, and penalizes by default.
+6. Do not report ordinary p-values for features that the penalty selected using the same data.
+
+A worry worth naming: if one feature must not be shrunk (a treatment indicator, say), penalizing it
+biases the very quantity you care about. Many tools allow per-feature penalties; otherwise handle it
+separately.
+
+## Reading a tuned model
+
+After cross-validation has chosen a strength, look at three things before trusting the result.
+
+- **Where the optimum fell.** If the best value is the weakest penalty tried, regularization may not
+  be needed or the grid is too narrow. If it is the strongest, the features may carry little signal.
+- **How flat the curve is.** A wide flat bottom means many models perform alike, and the selected
+  features should not be over-interpreted.
+- **The gain over a baseline.** Compare with the unpenalized fit where it exists, and with predicting
+  the mean.
+
+## Beyond linear models
+
+The same idea appears throughout machine learning:
+
+- **Trees**: depth limits, minimum leaf size, cost-complexity pruning.
+- **Boosting**: a small learning rate, few rounds, penalties on leaf weights.
+- **Neural networks**: weight decay (an L2 penalty), dropout, early stopping, data augmentation.
+- **Support vector machines**: the parameter that trades margin width against violations.
+
+Early stopping is a good example of regularization without a penalty term: for linear models trained by
+gradient descent, stopping early has an effect similar to ridge shrinkage.
+
+## The interview angle
+
+*"Ridge versus lasso?"* State the penalties, the behaviour (shrink against select), the geometry or the
+soft-thresholding argument for why zeros appear, and when you would choose each. Mention scaling and
+cross-validation without being asked.
+
+*"What does lasso do with two highly correlated features?"* It tends to keep one, the choice is
+unstable, and ridge or elastic net would share the weight. Add that predictions may be stable even
+though the selected set is not.
+
+Likely follow-ups:
+
+- *Can regularization help when there is no overfitting?* It mostly adds bias then; validation error
+  will say so.
+- *Why is ridge useful for multicollinearity?* It adds to the diagonal of $X^\top X$, stabilizing the
+  inverse.
+- *What happens as $\lambda$ goes to infinity?* All penalized coefficients go to zero and the model
+  predicts roughly the mean.
+
+## Summary
+
+- A penalty trades a little bias for a larger drop in variance.
+- Ridge shrinks proportionally and stabilizes correlated features; it never selects.
+- Lasso soft-thresholds, producing exact zeros, but picks unstably among correlated features.
+- Elastic net combines the two.
+- Standardize, leave the intercept free, and choose the strength by cross-validation.
+- Penalties correspond to priors, and many other techniques are regularization in another form.

@@ -1,0 +1,200 @@
+{
+  "moduleId": "ds.ml.loss-functions",
+  "status": "drafted",
+  "definitions": [
+    {
+      "term": "Loss function",
+      "definition": "A function $L(y, \\hat y)$ that assigns a cost to predicting $\\hat y$ when the truth is $y$; training minimizes its average, possibly with a penalty.",
+      "plain": "The rule that says how much each kind of mistake hurts.",
+      "related": ["objective function", "evaluation metric"]
+    },
+    {
+      "term": "Evaluation metric",
+      "definition": "The quantity used to judge a model for the task, which need not be differentiable or equal to the training loss.",
+      "plain": "The scoreboard you actually care about.",
+      "related": ["loss function", "business objective"]
+    },
+    {
+      "term": "Huber loss",
+      "definition": "A regression loss that is quadratic for residuals within a threshold $\\delta$ and linear beyond it, with a continuous derivative.",
+      "plain": "Gentle on small errors like squared loss, forgiving of outliers like absolute loss.",
+      "related": ["robust regression", "squared error", "absolute error"]
+    },
+    {
+      "term": "Quantile (pinball) loss",
+      "definition": "An asymmetric absolute loss that weights under-prediction by $\\tau$ and over-prediction by $1-\\tau$; its expected value is minimized by the conditional $\\tau$-quantile.",
+      "plain": "A loss that makes the model aim high or low on purpose.",
+      "related": ["prediction intervals", "newsvendor problem"]
+    },
+    {
+      "term": "Log loss (cross-entropy)",
+      "definition": "The negative log-likelihood of the observed class under predicted probabilities, $-\\log \\hat p_{\\text{true class}}$, averaged over examples.",
+      "plain": "How surprised the model was by what actually happened.",
+      "related": ["maximum likelihood", "calibration"]
+    },
+    {
+      "term": "Hinge loss",
+      "definition": "$\\max(0, 1 - y f(x))$ for labels $y \\in \\{-1, +1\\}$ and score $f(x)$: zero only when the example is on the correct side with a margin of at least one.",
+      "plain": "No penalty once you are right by a comfortable distance.",
+      "related": ["support vector machine", "margin"]
+    },
+    {
+      "term": "Focal loss",
+      "definition": "Cross-entropy multiplied by $(1 - p_t)^\\gamma$, where $p_t$ is the predicted probability of the true class, which down-weights examples that are already classified confidently and correctly.",
+      "plain": "Stop spending effort on the easy cases.",
+      "related": ["class imbalance", "object detection"]
+    },
+    {
+      "term": "Proper scoring rule",
+      "definition": "A loss for probability forecasts whose expected value is minimized by reporting the true probability; it is strictly proper if only the true probability minimizes it.",
+      "plain": "A score that rewards honesty about uncertainty.",
+      "related": ["log loss", "Brier score", "calibration"]
+    }
+  ],
+  "formulas": [
+    {
+      "name": "Squared and absolute error",
+      "latex": "L_2(r) = r^2, \\qquad L_1(r) = |r|, \\qquad r = y - \\hat y",
+      "symbols": [
+        { "symbol": "r", "meaning": "the residual: truth minus prediction" }
+      ],
+      "intuition": "The constant that minimizes expected squared error is the mean; for absolute error it is the median."
+    },
+    {
+      "name": "Huber loss",
+      "latex": "L_\\delta(r) = \\begin{cases} \\tfrac{1}{2} r^2 & |r| \\le \\delta \\\\ \\delta\\,\\big(|r| - \\tfrac{1}{2}\\delta\\big) & |r| > \\delta \\end{cases}",
+      "symbols": [
+        { "symbol": "\\delta", "meaning": "the residual size at which the loss turns from quadratic to linear, in the units of the target" }
+      ],
+      "intuition": "The gradient grows with the error up to delta and then stays capped, so one wild point has limited pull."
+    },
+    {
+      "name": "Pinball loss",
+      "latex": "L_\\tau(y, \\hat q) = \\max\\big(\\tau\\,(y - \\hat q),\\; (1 - \\tau)\\,(\\hat q - y)\\big)",
+      "symbols": [
+        { "symbol": "\\tau", "meaning": "target quantile between 0 and 1" },
+        { "symbol": "\\hat q", "meaning": "predicted quantile" }
+      ],
+      "intuition": "With tau = 0.9, falling short costs nine times as much as overshooting, so the prediction settles where 90% of outcomes lie below."
+    },
+    {
+      "name": "Binary cross-entropy",
+      "latex": "L = -\\big[y \\log \\hat p + (1 - y) \\log(1 - \\hat p)\\big]",
+      "symbols": [
+        { "symbol": "y", "meaning": "true label, 0 or 1" },
+        { "symbol": "\\hat p", "meaning": "predicted probability of class 1" }
+      ],
+      "intuition": "The cost grows without limit as a confident prediction turns out wrong."
+    },
+    {
+      "name": "Focal loss (alpha-balanced)",
+      "latex": "\\mathrm{FL}(p_t) = -\\alpha_t\\,(1 - p_t)^{\\gamma} \\log p_t",
+      "symbols": [
+        { "symbol": "p_t", "meaning": "predicted probability of the true class" },
+        { "symbol": "\\gamma", "meaning": "focusing strength; 0 recovers weighted cross-entropy" },
+        { "symbol": "\\alpha_t", "meaning": "class weight: alpha for positives, 1 minus alpha for negatives" }
+      ],
+      "intuition": "The original paper found gamma = 2 with alpha = 0.25 worked best on its object detection task."
+    },
+    {
+      "name": "Newsvendor quantile",
+      "latex": "\\tau^\\star = \\frac{c_u}{c_u + c_o}",
+      "symbols": [
+        { "symbol": "c_u", "meaning": "cost per unit of ordering too little" },
+        { "symbol": "c_o", "meaning": "cost per unit of ordering too much" }
+      ],
+      "intuition": "The best order quantity is the demand quantile set by the ratio of the two costs."
+    }
+  ],
+  "comparisons": [
+    {
+      "title": "Regression losses",
+      "dimensions": ["Optimal constant", "Sensitivity to outliers", "Gradient", "Typical use"],
+      "items": [
+        { "name": "Squared", "values": ["Mean", "High", "Proportional to the error", "Totals matter; roughly symmetric noise"] },
+        { "name": "Absolute", "values": ["Median", "Low", "Constant size; undefined at zero", "Typical error matters; heavy tails"] },
+        { "name": "Huber", "values": ["Between median and mean", "Limited", "Proportional, then capped", "Mostly clean data with some outliers"] },
+        { "name": "Pinball", "values": ["Chosen quantile", "Low", "Two constant sizes", "Asymmetric costs; intervals"] }
+      ],
+      "verdict": "Choose by what the prediction is used for. If sums or averages feed a budget, estimate the mean. If you care about the typical case, the median. If one direction of error costs more, a quantile."
+    },
+    {
+      "title": "Classification losses",
+      "dimensions": ["Input", "Optimal output", "Penalty for confident mistakes", "Probabilities", "Used by"],
+      "items": [
+        { "name": "Log loss", "values": ["Probability", "True probability", "Unbounded", "Yes", "Logistic regression, neural nets, boosting"] },
+        { "name": "Brier (squared)", "values": ["Probability", "True probability", "At most 1", "Yes", "Probability scoring"] },
+        { "name": "Hinge", "values": ["Signed score", "Sign of the more likely class", "Grows linearly", "No", "Support vector machines"] },
+        { "name": "Focal", "values": ["Probability", "Not the true probability", "Close to log loss", "Distorted", "Dense detection, extreme imbalance"] },
+        { "name": "0-1", "values": ["Hard label", "More likely class", "Flat", "No", "Evaluation only; cannot be optimized by gradients"] }
+      ],
+      "verdict": "Default to log loss. It gives probabilities you can threshold later. Use hinge when only the decision matters and a margin model suits the data; consider focal loss when a huge number of easy negatives drowns the learning signal, and recalibrate if you need probabilities."
+    }
+  ],
+  "workedExamples": [
+    {
+      "title": "The loss chooses the prediction",
+      "problem": "Delivery delays (minutes) for five orders: 2, 3, 3, 4, 18. You must predict one constant. Compare predicting 3 (the median) and 6 (the mean) under squared and absolute error. Where does Huber loss with $\\delta = 1$ put the constant?",
+      "solution": "Squared errors, total: for 6, $16+9+9+4+144 = 182$ (MSE 36.4); for 3, $1+0+0+1+225 = 227$ (MSE 45.4). **Squared error prefers 6.**\n\nAbsolute errors, total: for 6, $4+3+3+2+12 = 24$ (MAE 4.8); for 3, $1+0+0+1+15 = 17$ (MAE 3.4). **Absolute error prefers 3.**\n\nFor Huber with $\\delta = 1$ the minimum is at about **3.33**: close to the median, nudged upward because the large delay still pulls with a capped force."
+    },
+    {
+      "title": "Stock for a perishable product",
+      "problem": "A bakery loses 6 in margin for every loaf it could have sold but did not bake, and 2 for every unsold loaf. Which demand quantile should its forecast target, and what loss trains it?",
+      "solution": "$\\tau^\\star = c_u/(c_u + c_o) = 6/(6+2) = 0.75$.\n\nTrain a **pinball loss with $\\tau = 0.75$**: under-forecasting is penalized three times as heavily as over-forecasting. The result is the quantity that demand stays below on 75% of days. A mean forecast would be optimal only for a different cost structure."
+    },
+    {
+      "title": "What focal loss does to the weight of examples",
+      "problem": "With $\\gamma = 2$ and no class weight, compare cross-entropy and focal loss for $p_t = 0.9$, 0.5 and 0.1. If the true probability of the positive class for some input is 0.10, what prediction minimizes expected focal loss?",
+      "solution": "| $p_t$ | Cross-entropy | Focal | Reduced by |\n|---|---|---|---|\n| 0.9 | 0.105 | 0.0011 | 100 times |\n| 0.5 | 0.693 | 0.173 | 4 times |\n| 0.1 | 2.303 | 1.865 | 1.2 times |\n\nEasy examples almost disappear from the objective while hard ones keep most of their weight.\n\nMinimizing $-0.1(1-q)^2\\log q - 0.9\\, q^2 \\log(1-q)$ over $q$ numerically gives $q \\approx 0.31$, not 0.10. Focal loss is **not a proper scoring rule**, so its outputs must be recalibrated before they are read as probabilities."
+    }
+  ],
+  "pitfalls": [
+    {
+      "title": "Confusing the loss with the metric",
+      "explanation": "You may train with log loss and report precision at the top of the list. Check that improving the loss actually improves the metric, and choose thresholds separately.",
+      "interviewerSignal": "Clear separation of training and decision."
+    },
+    {
+      "title": "Using squared error by habit on skewed targets",
+      "explanation": "A few very large values dominate the fit. Decide whether you need the mean (then keep squared error or a log-link model) or the typical value (absolute or Huber loss).",
+      "interviewerSignal": "Shows the candidate knows what each loss estimates."
+    },
+    {
+      "title": "Predicting the log and exponentiating",
+      "explanation": "Squared error on log(y), then exponentiating, estimates something close to the median or geometric mean, not the mean. Totals will be too low for right-skewed data unless corrected.",
+      "interviewerSignal": "A subtle, common production bug."
+    },
+    {
+      "title": "Reading focal-loss or heavily reweighted outputs as probabilities",
+      "explanation": "Changing the weights of examples changes what the minimizer is. Recalibrate on data with the natural class mix.",
+      "interviewerSignal": "Connects loss design to calibration."
+    }
+  ],
+  "animations": [
+    {
+      "id": "loss-shapes",
+      "title": "How hard does each mistake push?",
+      "teaches": "The shape of a loss sets how strongly errors of each size and direction pull the model, and therefore what it estimates.",
+      "controls": ["Choose regression or classification losses", "Slider: Huber threshold, quantile or focusing strength", "Slider: your constant prediction on five data points"],
+      "frames": [
+        "Squared, absolute, Huber and pinball losses are plotted against the residual.",
+        "Changing the threshold or quantile bends or tilts the curves.",
+        "On five data points with one outlier, moving a constant prediction shows each loss's total and its best value.",
+        "For classification, log, hinge, focal and zero-one losses are plotted against the score for a positive example.",
+        "Focusing strength flattens the focal curve for confident correct predictions."
+      ],
+      "takeaway": "Pick the loss whose best answer is the quantity you need.",
+      "reducedMotion": "Static loss curves with a table of the best constant prediction under each regression loss."
+    }
+  ],
+  "furtherReading": [
+    { "title": "scikit-learn: Metrics and scoring", "url": "https://scikit-learn.org/stable/modules/model_evaluation.html", "sourceId": "src.sklearn-docs" },
+    { "title": "Gneiting: Making and Evaluating Point Forecasts", "url": "https://arxiv.org/abs/0912.0902", "sourceId": "src.gneiting-paper" },
+    { "title": "Lin et al.: Focal Loss for Dense Object Detection", "url": "https://arxiv.org/abs/1708.02002", "sourceId": "src.focal-loss-paper" },
+    { "title": "The Elements of Statistical Learning, ch. 10.6: Loss Functions and Robustness", "url": "https://hastie.su.domains/ElemStatLearn/", "sourceId": "src.esl" }
+  ],
+  "sources": ["src.esl", "src.sklearn-docs", "src.gneiting-paper", "src.focal-loss-paper"],
+  "versionNotes": [],
+  "needsReview": [],
+  "lastReviewedAt": "2026-11-30"
+}

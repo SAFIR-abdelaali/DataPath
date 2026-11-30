@@ -1878,7 +1878,7 @@
         "elastic-net"
       ],
       "batch": 2,
-      "status": "planned"
+      "status": "drafted"
     },
     {
       "id": "ds.ml.loss-functions",
@@ -1907,7 +1907,7 @@
       ],
       "models": [],
       "batch": 2,
-      "status": "planned"
+      "status": "drafted"
     },
     {
       "id": "ds.ml.naive-bayes",
@@ -1970,7 +1970,7 @@
         "qda"
       ],
       "batch": 2,
-      "status": "planned"
+      "status": "drafted"
     },
     {
       "id": "ds.ml.glms",
@@ -2001,7 +2001,7 @@
         "poisson-regression"
       ],
       "batch": 2,
-      "status": "planned"
+      "status": "drafted"
     },
     {
       "id": "ds.ml.svm",
@@ -6018,19 +6018,19 @@
       "id": "l1-l2-geometry",
       "moduleId": "ds.ml.regularization",
       "engine": "landscape",
-      "status": "planned"
+      "status": "built"
     },
     {
       "id": "coefficient-paths",
       "moduleId": "ds.ml.regularization",
       "engine": "curve",
-      "status": "planned"
+      "status": "built"
     },
     {
       "id": "loss-shapes",
       "moduleId": "ds.ml.loss-functions",
       "engine": "curve",
-      "status": "planned"
+      "status": "built"
     },
     {
       "id": "naive-bayes-evidence",
@@ -6042,13 +6042,13 @@
       "id": "lda-qda-boundaries",
       "moduleId": "ds.ml.discriminant-analysis",
       "engine": "plot2d",
-      "status": "planned"
+      "status": "built"
     },
     {
       "id": "link-function",
       "moduleId": "ds.ml.glms",
       "engine": "curve",
-      "status": "planned"
+      "status": "built"
     },
     {
       "id": "svm-margin",

@@ -1,0 +1,201 @@
+---
+moduleId: ds.ml.discriminant-analysis
+title: Linear and Quadratic Discriminant Analysis
+readingMinutes: 20
+updatedAt: "2026-11-30"
+---
+
+## Which cloud did it come from?
+
+You have measurements from two kinds of machine, healthy and faulty. Plot two sensor readings and you
+see two elongated clouds. A new machine lands between them. Which kind is it?
+
+One way to answer is to describe each cloud, note how common each kind is, and compute which one more
+plausibly produced the new point. That is **discriminant analysis**: a generative classifier built on
+the Gaussian distribution. It is old, has closed-form solutions, and remains a sharp tool for small
+datasets. It also shows, more clearly than almost any other model, how an assumption turns into the
+shape of a decision boundary.
+
+## The model
+
+Assume that within class $k$ the features follow a multivariate Gaussian with mean $\mu_k$ and
+covariance $\Sigma_k$, and that class $k$ has prior probability $\pi_k$. Bayes' rule gives
+
+$$
+P(y = k \mid x) \propto \pi_k \, \mathcal{N}(x \mid \mu_k, \Sigma_k).
+$$
+
+Predict the class with the largest value. Taking logarithms and dropping what is shared by all classes
+yields a **discriminant function** $\delta_k(x)$ per class. The boundary between two classes is where
+their discriminants are equal.
+
+Training is estimation, with no iteration:
+
+- $\hat\pi_k$: the share of training examples in class $k$.
+- $\hat\mu_k$: the average of the class's feature vectors.
+- $\hat\Sigma_k$ (QDA) or a single pooled $\hat\Sigma$ (LDA): covariance of deviations from the class
+  mean.
+
+## LDA: one shared covariance, straight boundaries
+
+Write the Gaussian log density: it contains $-\tfrac12 (x-\mu_k)^\top\Sigma^{-1}(x-\mu_k)$. Expanding
+gives a term $-\tfrac12 x^\top\Sigma^{-1}x$ that does not depend on $k$ when $\Sigma$ is shared. It
+cancels between classes, and what remains is linear in $x$:
+
+$$
+\delta_k(x) = x^\top\Sigma^{-1}\mu_k - \tfrac12\mu_k^\top\Sigma^{-1}\mu_k + \log\pi_k
+$$
+
+So every boundary is a hyperplane. In one dimension with two classes it sits at the midpoint of the
+means, shifted by $\frac{\sigma^2}{\mu_1-\mu_0}\log\frac{\pi_0}{\pi_1}$ toward the rarer class. The
+shift grows when the classes overlap (large $\sigma^2$, close means), because the prior then carries
+more of the decision.
+
+The quantity $(x-\mu)^\top\Sigma^{-1}(x-\mu)$ is the squared **Mahalanobis distance**: distance
+measured in units of the cloud's spread, accounting for correlation. With equal priors, LDA assigns a
+point to the class whose mean is nearest in this sense. If $\Sigma$ were a multiple of the identity,
+that would be ordinary nearest-centroid classification. The covariance tells the model which
+directions are cheap to travel in.
+
+## QDA: a covariance per class, curved boundaries
+
+Give each class its own $\Sigma_k$ and the quadratic terms no longer cancel:
+
+$$
+\delta_k(x) = -\tfrac12\log|\Sigma_k| - \tfrac12 (x-\mu_k)^\top\Sigma_k^{-1}(x-\mu_k) + \log\pi_k
+$$
+
+Boundaries become conic sections: ellipses, parabolas, hyperbolas. The determinant term matters: a
+spread-out class spreads its probability thinly, so near the center of a tight class the tight one wins.
+
+<Animation id="lda-qda-boundaries" />
+
+The second worked example is the extreme case. Two classes share a mean and differ only in spread. LDA
+is helpless, because its picture of the world contains no difference between them. QDA draws a ring (in
+one dimension, two cut points) around the tight class.
+
+## The price of flexibility
+
+A covariance matrix over $p$ features has $p(p+1)/2$ free numbers. LDA estimates one such matrix from
+all the data. QDA estimates one per class, each from only that class's examples. With 20 features and
+three classes, that is 272 parameters against 692.
+
+This is the bias-variance trade-off in its plainest form:
+
+- If the true covariances are similar, QDA pays variance for flexibility it does not need.
+- If they differ a lot and classes are large, LDA's bias dominates.
+- If a class has fewer examples than features, its covariance estimate is singular and cannot be
+  inverted at all.
+
+**Shrinkage** is the usual remedy. Blend the estimated covariance with something simpler:
+
+$$
+\hat\Sigma_{\text{shrunk}} = (1-\alpha)\,\hat\Sigma + \alpha\, \bar{\sigma}^2 I
+$$
+
+where $\bar\sigma^2$ is the average variance. The Ledoit-Wolf method picks $\alpha$ analytically. For
+QDA, one can also blend each class matrix toward the pooled one, a bridge between the two methods known
+as regularized discriminant analysis.
+
+## Relatives
+
+**Gaussian naive Bayes** is the same generative recipe with diagonal covariances: each class has its
+own variances but features are treated as uncorrelated within a class. It estimates far fewer numbers,
+and it counts correlated evidence more than once.
+
+**Logistic regression** shares LDA's form. Under LDA's assumptions, the log-odds between two classes is
+exactly linear in $x$, which is the logistic model. The difference is how the coefficients are found:
+
+- LDA estimates means and covariance, and derives coefficients. It uses information in the
+  distribution of $x$, so it is more efficient when the Gaussian assumption is right.
+- Logistic regression fits coefficients to maximize the likelihood of the labels given $x$. It makes no
+  assumption about how $x$ is distributed, so it holds up better with skewed features, binary
+  indicators or outliers.
+- With perfectly separable classes, unpenalized logistic regression has no finite solution, while LDA's
+  estimates stay well defined.
+
+<ModelCompare ids={["lda", "qda", "naive-bayes", "logistic-regression", "gaussian-mixture"]} />
+
+## LDA as dimensionality reduction
+
+Fisher approached the problem without a distribution: find a direction $w$ such that, after projecting
+onto it, class means are far apart relative to the spread within classes.
+
+$$
+J(w) = \frac{w^\top S_B w}{w^\top S_W w}
+$$
+
+With $K$ classes, the class means lie in a space of at most $K-1$ dimensions, so there are at most
+$K-1$ useful directions: one for two classes, two for three. Those directions give a compact,
+label-aware view for plotting or as input to another model.
+
+Contrast with principal component analysis, which ignores labels and keeps the directions of largest
+variance. If the classes differ along a quiet direction while some irrelevant direction is noisy, PCA
+keeps the noise and discards the separation. LDA does the opposite. The flip side: because LDA uses
+labels, it can overfit them, so it must be fitted inside the cross-validation loop.
+
+## Using it well
+
+A practical routine for discriminant analysis takes only a few minutes.
+
+1. **Look at each feature by class.** Strong skew suggests a log or similar transformation, which often
+   makes the Gaussian picture far more reasonable. Heavy outliers deserve attention first, because one
+   extreme row can rotate a covariance estimate.
+2. **Compare class spreads and correlations.** If one class has several times the variance of another,
+   or a correlation of the opposite sign, a shared covariance is a poor summary. Formal tests of equal
+   covariance exist, but they are very sensitive to non-normality and, with large samples, flag trivial
+   differences. Let held-out performance settle the question.
+3. **Count examples per class** against the number of features. Plenty of data favours trying QDA;
+   scarcity favours LDA with shrinkage.
+4. **Set the priors** to the frequencies the model will meet in use.
+5. **Compare against logistic regression** on the same folds. If logistic regression is clearly better,
+   a distributional assumption is probably being violated, and the residual pattern can show which.
+6. **Check calibration** if the posterior probabilities will be used. They are only as good as the
+   Gaussian model behind them, and when that model is wrong they tend to be more extreme than they
+   should be.
+
+### Reading the fitted model
+
+LDA's linear coefficients are $\Sigma^{-1}(\mu_1 - \mu_0)$ for two classes. A feature's coefficient
+therefore depends not only on how far apart the class means are on that feature, but also on how it
+correlates with the others. A feature whose means are identical in both classes can still receive a
+large weight, because it helps subtract noise shared with a useful feature. For example, if two sensors
+are disturbed by the same room temperature and only one responds to the fault, the other acts as a
+reference. Reading coefficients one at a time misses this, and a one-feature-at-a-time screen would
+discard the reference sensor.
+
+## When it fails
+
+- **Non-elliptical classes**, such as rings or multiple clusters per class. A single Gaussian cannot
+  describe them. Mixture-based variants or flexible discriminative models can.
+- **Heavy skew and outliers**, which distort means and covariances. Transformations or robust
+  estimates help.
+- **Binary or categorical features**, which are far from Gaussian.
+- **High dimensions with few examples.** Use shrinkage, a diagonal covariance, or another method.
+- **Wrong priors.** If you balanced the training sample, reset the priors to real-world frequencies.
+
+## The interview angle
+
+*"LDA versus logistic regression?"* Both give linear boundaries. LDA is generative with Gaussian,
+equal-covariance assumptions; logistic regression is discriminative. LDA can be more data-efficient
+when the assumptions hold and remains stable under separation; logistic regression is more robust when
+they do not.
+
+*"When is QDA worth it?"* When class covariances clearly differ and each class has many more examples
+than features. Otherwise the extra variance costs more than the reduced bias, and shrinkage offers a
+middle way.
+
+Likely follow-ups:
+
+- *Why is the LDA boundary linear?* The quadratic term is common to all classes and cancels.
+- *How many discriminant components can you get with 5 classes?* At most 4.
+- *Is feature scaling needed?* The model's predictions account for scale through the covariance, though
+  some shrinkage targets are scale-sensitive, so standardizing is still sensible when shrinking.
+
+## Summary
+
+- Discriminant analysis models each class as Gaussian and applies Bayes' rule.
+- A shared covariance gives linear boundaries (LDA); separate ones give quadratic boundaries (QDA).
+- QDA needs far more data; shrinkage stabilizes either.
+- LDA has the same linear form as logistic regression but earns it from assumptions about the features.
+- LDA also projects data onto at most one fewer dimensions than there are classes.

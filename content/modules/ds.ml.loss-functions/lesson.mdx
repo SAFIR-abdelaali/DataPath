@@ -1,0 +1,196 @@
+---
+moduleId: ds.ml.loss-functions
+title: Loss Functions
+readingMinutes: 21
+updatedAt: "2026-11-30"
+---
+
+## The model did exactly what you asked
+
+A delivery company predicts arrival times and trains with squared error. Customers complain that the
+estimates are pessimistic: most orders arrive earlier than promised. Nothing is broken. A few very late
+orders drag the mean upward, and squared error asks for the mean.
+
+A **loss function** is the model's definition of a mistake. It decides which errors matter, how much,
+and in which direction. Choose it carelessly and a model can be excellent at the wrong job.
+
+## Loss, objective, metric
+
+Three terms are often blurred:
+
+- The **loss** scores one prediction.
+- The **objective** is what training minimizes: usually the average loss plus a penalty.
+- The **evaluation metric** is how you judge the result. It may not be differentiable (precision at the
+  top 100) or may describe a decision (profit at a threshold).
+
+The loss should be chosen so that its best answer is the quantity your decision needs, and so that it
+can be optimized well.
+
+## What does each loss want?
+
+A useful test: suppose you could only predict one number for a set of outcomes. Which number would the
+loss choose?
+
+- **Squared error** chooses the **mean**.
+- **Absolute error** chooses the **median**.
+- **Pinball loss** at level $\tau$ chooses the **$\tau$-quantile**.
+- **Log loss** on a binary outcome chooses the **true probability**.
+
+With features, the same statements hold conditionally: squared error estimates the mean of $y$ given
+$x$, and so on. This is the most important idea in the module. Gneiting calls a scoring function
+**consistent** for a quantity when its expected value is minimized by reporting that quantity, and
+choosing a loss amounts to choosing which quantity you will get.
+
+<Animation id="loss-shapes" />
+
+## Regression losses
+
+### Squared error
+
+$L = (y-\hat y)^2$. The gradient is proportional to the error, so a residual of 20 pulls twenty times
+as hard as a residual of 1. That is efficient when noise is roughly Gaussian (it is maximum likelihood
+under that assumption) and fragile when a few points are wild.
+
+Use it when totals and averages matter: expected revenue, expected demand across stores. Means add up;
+medians do not.
+
+### Absolute error
+
+$L = \lvert y-\hat y\rvert$. Every residual pulls with the same strength in its direction, so a point
+ten times farther away has no extra influence. It is robust to outliers in the target. The costs: the
+gradient jumps at zero, which makes optimization a little harder, and the estimate is the median, which
+can be far below the mean for skewed targets.
+
+### Huber loss
+
+Quadratic for residuals smaller than $\delta$, linear beyond. It behaves like squared error where the
+data is well behaved and like absolute error in the tails, with a smooth derivative. The threshold
+$\delta$ is in the units of the target, so it must be chosen with the scale of typical residuals in
+mind. The first worked example shows Huber's best constant sitting between the median and the mean,
+near the median.
+
+### Quantile loss
+
+Weight the two directions differently:
+
+$$
+L_\tau = \max\big(\tau (y-\hat q),\ (1-\tau)(\hat q - y)\big)
+$$
+
+At $\tau = 0.5$ this is half the absolute error. At $\tau = 0.9$, being short costs nine times as much
+as being long, and the minimizer is the value that 90% of outcomes fall below. Train two quantile
+models, at 0.1 and 0.9, and you have an 80% prediction interval without assuming a distribution
+(check its coverage on held-out data, and be aware that separately fitted quantiles can cross).
+
+This is the natural tool for asymmetric costs. If shortage costs $c_u$ per unit and excess costs $c_o$,
+the best quantity to stock is the demand quantile $c_u/(c_u+c_o)$.
+
+### Percentage and log-scale errors
+
+Relative accuracy is tempting: a 10-unit miss on a demand of 20 is worse than on 2,000. Percentage
+losses break near zero, and the forecast that minimizes absolute percentage error is neither the mean
+nor the median but a value pulled **downward**, because under-forecasts are capped at 100% error while
+over-forecasts are not. Squared error on $\log y$ treats errors proportionally, but exponentiating the
+prediction gives roughly the median, not the mean, for right-skewed data. If you need the mean of a
+positive, skewed target, a model with a log **link** (such as a Gamma or Tweedie regression) estimates
+it directly.
+
+## Classification losses
+
+For labels $y \in \{0,1\}$, the quantity you would like to minimize is the number of mistakes, the
+**0-1 loss**. It is flat almost everywhere, so gradients carry no information. Training uses a smooth
+or convex **surrogate**.
+
+### Log loss
+
+$L = -\log(\hat p_{\text{true}})$. A correct prediction at 0.99 costs 0.01; at 0.5 it costs 0.69;
+a confident miss at 0.01 costs 4.6, and a prediction of exactly zero for what happens costs infinity.
+
+Why punish confident mistakes so hard? Log loss is the negative log-likelihood: the probability the
+model assigned to the whole dataset is the product of the probabilities it gave each outcome, and one
+"impossible" event makes that product zero. The same quantity is the cross-entropy between the observed
+labels and the predicted distribution. It is **strictly proper**: the only way to minimize its
+expectation is to report the true probability. Its sensitivity also means that mislabeled examples can
+dominate it.
+
+The **Brier score**, the squared difference between probability and outcome, is also strictly proper but
+bounded, so it forgives a confident miss more readily.
+
+### Hinge loss
+
+With labels $\pm 1$ and a score $f(x)$, the loss is $\max(0, 1 - y f(x))$. Examples beyond the margin
+cost nothing and therefore do not influence the solution, which is why a support vector machine depends
+only on its support vectors. The price: the score is not a probability, and recovering one needs a
+separate calibration step.
+
+### Class weights and focal loss
+
+When positives are rare, multiply the loss of each class by a weight. That shifts effort toward the
+minority and, as a side effect, shifts predicted probabilities upward.
+
+**Focal loss** goes further. It multiplies cross-entropy by $(1-p_t)^\gamma$, so examples already
+predicted well contribute very little. It was designed for object detectors, where the vast majority of
+candidate boxes are easy background and swamp the gradient. With $\gamma = 2$, an example predicted at
+0.9 for its true class has its loss cut a hundredfold, and one at 0.5 fourfold. The paper reported
+$\gamma = 2$ with $\alpha = 0.25$ as its best setting. Note that focal loss targets **easy** examples,
+which is not the same as the majority class.
+
+Its minimizer is not the true probability. Where the truth is 0.10, the best focal-loss prediction is
+about 0.31. Recalibrate if probabilities will be used.
+
+## Multiclass, ranking and others
+
+- **Categorical cross-entropy** with a softmax output extends log loss to many classes.
+- **Label smoothing** replaces hard targets by slightly softened ones to curb overconfidence.
+- **Ranking losses** compare pairs of items, or whole lists, rather than scoring each in isolation.
+- **Deviance losses** (Poisson, Gamma, Tweedie) suit counts and positive amounts, and are covered with
+  generalized linear models.
+- **Contrastive and triplet losses** learn embeddings by pulling similar items together.
+
+## Optimization matters too
+
+A loss must also give the training method something to follow. Convex losses applied to linear models
+have a single best solution. Boosting libraries use the first and second derivatives of the loss, so
+losses with flat or jumping derivatives (absolute and pinball loss) need approximations. Before writing
+a custom loss, check that its gradient is informative where the model starts.
+
+## Matching a loss to a business objective
+
+Work backwards from the decision.
+
+1. What action follows the prediction, and what does each kind of error cost?
+2. Which quantity makes that action optimal: a mean, a quantile, a probability?
+3. Choose a loss consistent for that quantity.
+4. Make the decision afterwards (a threshold, an order quantity) using the costs.
+
+Separating steps 3 and 4 matters. If the cost of a false alarm changes next quarter, a model that
+predicts calibrated probabilities needs only a new threshold, while a model whose loss encoded the old
+costs must be retrained.
+
+<ModelCompare ids={["linear-regression", "logistic-regression", "svm", "gradient-boosting"]} />
+
+## The interview angle
+
+*"Median or mean: how would you make a model predict one or the other?"* Absolute error gives the
+median, squared error the mean; say why with the optimal-constant argument, and say which the business
+needs.
+
+*"What loss for imbalanced detection?"* Start with log loss and choose the threshold from costs.
+Consider class weights if optimization struggles, and focal loss when easy negatives dominate training,
+as in dense detection. Mention the effect on calibration.
+
+Likely follow-ups:
+
+- *Why not optimize accuracy directly?* The 0-1 loss has no useful gradient and ignores confidence.
+- *Why does log loss blow up?* It is a likelihood; assigning zero probability to an observed event
+  makes the data impossible under the model.
+- *Why is Huber popular in boosting?* Its capped gradient limits how much outliers drive new trees.
+
+## Summary
+
+- A loss defines what a mistake costs and, through its minimizer, what the model estimates.
+- Squared error gives means, absolute error medians, pinball loss quantiles, log loss probabilities.
+- Huber limits the influence of outliers; percentage and log-scale errors shift the target quantity.
+- Hinge loss yields margins without probabilities; focal loss down-weights easy cases and distorts
+  probabilities.
+- Prefer predicting a well-defined quantity and applying business costs in the decision step.
