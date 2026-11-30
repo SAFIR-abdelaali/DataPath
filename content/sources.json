@@ -713,5 +713,104 @@
     "accessedAt": "2026-11-29",
     "trust": "Original UMAP paper.",
     "usage": "facts"
+  },
+  {
+    "id": "src.focal-loss-paper",
+    "title": "Lin et al. (2017): Focal Loss for Dense Object Detection",
+    "url": "https://arxiv.org/abs/1708.02002",
+    "publisher": "arXiv",
+    "type": "paper",
+    "license": "arXiv non-exclusive distribution license (facts only; nothing copied)",
+    "accessedAt": "2026-11-30",
+    "trust": "The paper that introduced focal loss.",
+    "usage": "facts"
+  },
+  {
+    "id": "src.smote-paper",
+    "title": "Chawla et al. (2002): SMOTE: Synthetic Minority Over-sampling Technique",
+    "url": "https://arxiv.org/abs/1106.1813",
+    "publisher": "Journal of Artificial Intelligence Research",
+    "type": "paper",
+    "license": "arXiv non-exclusive distribution license (facts only; nothing copied)",
+    "accessedAt": "2026-11-30",
+    "trust": "The paper that introduced SMOTE.",
+    "usage": "facts"
+  },
+  {
+    "id": "src.imbalance-harm-paper",
+    "title": "van den Goorbergh et al. (2022): The harm of class imbalance corrections for risk prediction models",
+    "url": "https://arxiv.org/abs/2202.09101",
+    "publisher": "arXiv",
+    "type": "paper",
+    "license": "arXiv non-exclusive distribution license (facts only; nothing copied)",
+    "accessedAt": "2026-11-30",
+    "trust": "Simulation and case study on resampling and calibration for logistic regression.",
+    "usage": "facts"
+  },
+  {
+    "id": "src.imblearn-docs",
+    "title": "imbalanced-learn User Guide",
+    "url": "https://imbalanced-learn.org/stable/user_guide.html",
+    "publisher": "imbalanced-learn developers",
+    "type": "official-docs",
+    "license": "MIT",
+    "accessedAt": "2026-11-30",
+    "trust": "Primary reference for resampling methods and their pitfalls.",
+    "usage": "facts"
+  },
+  {
+    "id": "src.random-search-paper",
+    "title": "Bergstra & Bengio (2012): Random Search for Hyper-Parameter Optimization",
+    "url": "https://www.jmlr.org/papers/v13/bergstra12a.html",
+    "publisher": "Journal of Machine Learning Research",
+    "type": "paper",
+    "license": "Open access (JMLR); facts only",
+    "accessedAt": "2026-11-30",
+    "trust": "The standard analysis of random versus grid search.",
+    "usage": "facts"
+  },
+  {
+    "id": "src.tsne-distill",
+    "title": "Wattenberg, Viegas & Johnson (2016): How to Use t-SNE Effectively",
+    "url": "https://distill.pub/2016/misread-tsne/",
+    "publisher": "Distill",
+    "type": "paper",
+    "license": "CC BY 2.0",
+    "accessedAt": "2026-11-30",
+    "trust": "Peer-reviewed interactive article on reading t-SNE plots.",
+    "usage": "facts"
+  },
+  {
+    "id": "src.pr-roc-paper",
+    "title": "Saito & Rehmsmeier (2015): The Precision-Recall Plot Is More Informative than the ROC Plot on Imbalanced Datasets",
+    "url": "https://journals.plos.org/plosone/article?id=10.1371/journal.pone.0118432",
+    "publisher": "PLOS ONE",
+    "type": "paper",
+    "license": "CC BY 4.0",
+    "accessedAt": "2026-11-30",
+    "trust": "Peer-reviewed comparison of ROC and precision-recall evaluation.",
+    "usage": "facts"
+  },
+  {
+    "id": "src.gneiting-paper",
+    "title": "Gneiting (2011): Making and Evaluating Point Forecasts",
+    "url": "https://arxiv.org/abs/0912.0902",
+    "publisher": "Journal of the American Statistical Association (preprint on arXiv)",
+    "type": "paper",
+    "license": "arXiv non-exclusive distribution license (facts only; nothing copied)",
+    "accessedAt": "2026-11-30",
+    "trust": "Authoritative treatment of which forecast each scoring function rewards.",
+    "usage": "facts"
+  },
+  {
+    "id": "src.statsmodels-docs",
+    "title": "statsmodels Documentation",
+    "url": "https://www.statsmodels.org/stable/index.html",
+    "publisher": "statsmodels developers",
+    "type": "official-docs",
+    "license": "BSD-3-Clause",
+    "accessedAt": "2026-11-30",
+    "trust": "Primary reference for statistical models such as negative binomial regression.",
+    "usage": "facts"
   }
 ]

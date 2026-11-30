@@ -1,0 +1,178 @@
+{
+  "moduleId": "ds.ml.learning-paradigms",
+  "status": "drafted",
+  "definitions": [
+    {
+      "term": "Supervised learning",
+      "definition": "Learning a function from inputs $x$ to a target $y$ using examples in which $y$ is known, so that the function predicts $y$ for new inputs.",
+      "plain": "Learning from examples that come with the right answer.",
+      "related": ["classification", "regression", "labels"]
+    },
+    {
+      "term": "Unsupervised learning",
+      "definition": "Finding structure in inputs $x$ that have no target, such as groups, low-dimensional representations, densities or unusual points.",
+      "plain": "Looking for patterns when nobody has told you what the answers are.",
+      "related": ["clustering", "dimensionality reduction", "density estimation"]
+    },
+    {
+      "term": "Semi-supervised learning",
+      "definition": "Learning a predictive model from a small labeled set together with a larger unlabeled set, by assuming that the structure of the inputs says something about the labels.",
+      "plain": "A few answered examples plus a pile of unanswered ones, used together.",
+      "related": ["pseudo-labeling", "label propagation"]
+    },
+    {
+      "term": "Self-supervised learning",
+      "definition": "Learning representations from unlabeled data by solving a prediction task whose targets are created from the data itself, for example predicting a hidden word from its context.",
+      "plain": "The data writes its own quiz, and the model learns by answering it.",
+      "related": ["pretraining", "representation learning", "fine-tuning"]
+    },
+    {
+      "term": "Reinforcement learning",
+      "definition": "Learning a policy that chooses actions in an environment to maximize cumulative reward, where the actions affect which states and rewards are observed next.",
+      "plain": "Learning by trying things and seeing what pays off over time.",
+      "related": ["policy", "reward", "bandits", "exploration"]
+    },
+    {
+      "term": "Parametric model",
+      "definition": "A model described by a fixed number of parameters chosen before seeing how large the data is, such as linear or logistic regression.",
+      "plain": "A model whose size stays the same however much data you feed it.",
+      "related": ["non-parametric model", "inductive bias"]
+    },
+    {
+      "term": "Non-parametric model",
+      "definition": "A model whose effective complexity can grow with the amount of training data, such as k-nearest neighbors or an unpruned decision tree. It still has settings to tune.",
+      "plain": "A model that can get more detailed as it sees more examples.",
+      "related": ["parametric model", "instance-based learning"]
+    },
+    {
+      "term": "Discriminative model",
+      "definition": "A model of the conditional distribution $P(y \\mid x)$, or of the decision rule directly, without modeling how the inputs are distributed.",
+      "plain": "It learns to tell the classes apart.",
+      "related": ["logistic regression", "generative model"]
+    },
+    {
+      "term": "Generative model",
+      "definition": "A model of the joint distribution $P(x, y)$, usually as $P(x \\mid y)\\,P(y)$, or of $P(x)$ when there are no labels. It can be used to classify through Bayes' rule and to produce new samples.",
+      "plain": "It learns what each kind of thing looks like.",
+      "related": ["naive Bayes", "Bayes' rule", "discriminative model"]
+    }
+  ],
+  "formulas": [
+    {
+      "name": "Supervised learning as risk minimization",
+      "latex": "\\hat f = \\arg\\min_{f \\in \\mathcal{F}} \\; \\frac{1}{n} \\sum_{i=1}^{n} L\\big(y_i, f(x_i)\\big) + \\lambda\\, \\Omega(f)",
+      "symbols": [
+        { "symbol": "\\mathcal{F}", "meaning": "the family of functions the model can represent" },
+        { "symbol": "L", "meaning": "the loss: the cost of predicting f(x) when the truth is y" },
+        { "symbol": "\\Omega(f)", "meaning": "a penalty on complexity" },
+        { "symbol": "\\lambda", "meaning": "how strongly complexity is penalized (zero for no penalty)" }
+      ],
+      "intuition": "Most supervised models are a choice of three things: which functions are allowed, what counts as an error, and how much simplicity is rewarded."
+    },
+    {
+      "name": "Classifying with a generative model",
+      "latex": "P(y = k \\mid x) = \\frac{P(x \\mid y = k)\\, P(y = k)}{\\sum_j P(x \\mid y = j)\\, P(y = j)}",
+      "symbols": [
+        { "symbol": "P(x \\mid y = k)", "meaning": "how likely these inputs are among members of class k" },
+        { "symbol": "P(y = k)", "meaning": "the prior: how common class k is" }
+      ],
+      "intuition": "Ask how well each class explains the observation, weigh by how common the class is, and normalize."
+    }
+  ],
+  "comparisons": [
+    {
+      "title": "Learning paradigms",
+      "dimensions": ["What the data contains", "What is learned", "Typical question", "Main difficulty"],
+      "items": [
+        { "name": "Supervised", "values": ["Inputs with targets", "A map from inputs to targets", "Will this customer churn?", "Getting enough correct labels"] },
+        { "name": "Unsupervised", "values": ["Inputs only", "Structure: groups, axes, densities", "What kinds of customers are there?", "No ground truth to score against"] },
+        { "name": "Semi-supervised", "values": ["Few labels, many unlabeled inputs", "A map from inputs to targets", "Label 500 tickets, use 100,000", "Wrong assumptions can spread wrong labels"] },
+        { "name": "Self-supervised", "values": ["Unlabeled inputs; targets derived from them", "A reusable representation", "Predict the hidden part of this text", "Large data and compute needs"] },
+        { "name": "Reinforcement", "values": ["States, actions and rewards gathered by acting", "A policy", "Which action maximizes long-run reward?", "Exploration, delayed reward, safety"] }
+      ],
+      "verdict": "Start with the question and the data you actually have. If you have reliable labels for the thing you want to predict, supervised learning is the default. Unsupervised methods help you explore or compress. Use reinforcement learning only when actions change what happens next and you can experiment safely."
+    },
+    {
+      "title": "Generative vs discriminative classifiers",
+      "dimensions": ["Models", "Example", "With little data", "With much data", "Missing inputs", "Can sample new inputs"],
+      "items": [
+        { "name": "Generative", "values": ["P(x | y) and P(y)", "Naive Bayes, LDA", "Often reaches its best error sooner", "Limited by wrong distributional assumptions", "Can be integrated out", "Yes"] },
+        { "name": "Discriminative", "values": ["P(y | x) or the boundary", "Logistic regression, SVM, trees", "May lag behind", "Often lower error", "Needs imputation or special handling", "No"] }
+      ],
+      "verdict": "Ng and Jordan (2001) showed that for naive Bayes against logistic regression, the generative model can approach its higher asymptotic error with less data, while the discriminative one wins once data is plentiful. It is a tendency, not a law for every pair."
+    },
+    {
+      "title": "Parametric vs non-parametric",
+      "dimensions": ["Number of parameters", "Assumptions about shape", "Data needed", "Prediction cost", "Examples"],
+      "items": [
+        { "name": "Parametric", "values": ["Fixed in advance", "Strong", "Less, if the shape is right", "Usually small and constant", "Linear and logistic regression, naive Bayes"] },
+        { "name": "Non-parametric", "values": ["Grows with the data", "Weak", "More", "Often grows with the data", "kNN, decision trees, kernel SVM"] }
+      ],
+      "verdict": "Parametric models trade flexibility for stability. Choose them when data is scarce or the relationship is close to the assumed form."
+    }
+  ],
+  "workedExamples": [
+    {
+      "title": "One business, four problem framings",
+      "problem": "A food delivery company asks for help with: (a) estimating minutes until an order arrives; (b) deciding whether a payment is fraudulent; (c) ordering the restaurants on the home screen; (d) understanding what types of customers it has. Name the task for each, the target, and one metric.",
+      "solution": "- **(a) Regression.** Target: minutes from order to arrival. A natural metric is mean absolute error in minutes.\n- **(b) Binary classification.** Target: fraud or not, known only after chargebacks arrive. With rare fraud, use precision and recall at the operating threshold, not accuracy.\n- **(c) Ranking.** The output is an order, per user and moment. Targets come from clicks or orders. A metric such as NDCG rewards putting relevant items near the top. A classifier of 'will order' can be used to rank, but it is trained and judged on single items, not on the order.\n- **(d) Clustering** (unsupervised). There is no target. Judge the result by stability and by whether the groups lead to different actions."
+    },
+    {
+      "title": "A generative classifier by hand",
+      "problem": "2% of emails are phishing. A particular link pattern appears in 30% of phishing emails and in 0.5% of legitimate ones. An email has the pattern. What is the probability it is phishing?",
+      "solution": "A generative classifier combines the class-conditional likelihoods with the priors.\n\n- Phishing: $0.30 \\times 0.02 = 0.0060$\n- Legitimate: $0.005 \\times 0.98 = 0.0049$\n\n$P(\\text{phishing} \\mid \\text{pattern}) = \\dfrac{0.0060}{0.0060 + 0.0049} \\approx 0.55$\n\nThe pattern is 60 times more common in phishing, yet the posterior is only about 55% because phishing is rare. A discriminative model would learn this probability directly from labeled emails, without ever estimating how often the pattern appears within each class."
+    }
+  ],
+  "pitfalls": [
+    {
+      "title": "Choosing the paradigm from the algorithm instead of the data",
+      "explanation": "Starting from 'let us use clustering' or 'let us use reinforcement learning' skips the questions that decide the framing: what is the decision, what is observed at prediction time, and are there labels?",
+      "interviewerSignal": "Strong candidates restate the business question as inputs, target and unit of prediction before naming a model."
+    },
+    {
+      "title": "Treating clusters as if they were labels",
+      "explanation": "A clustering algorithm returns groups even in data with no real groups. Clusters are hypotheses to be checked, not ground truth.",
+      "interviewerSignal": "Shows whether the candidate knows what unsupervised results can and cannot support."
+    },
+    {
+      "title": "Believing non-parametric means no parameters",
+      "explanation": "Non-parametric models have settings (k, tree depth) and may store many numbers. The point is that their complexity is not fixed in advance and can grow with the data.",
+      "interviewerSignal": "A precise answer distinguishes parameters learned from data and the fixed size of the model family."
+    },
+    {
+      "title": "Using reinforcement learning where a one-step prediction would do",
+      "explanation": "If an action does not change future states, the problem is a prediction or a bandit problem. Full reinforcement learning adds large data needs, exploration risk and difficult evaluation.",
+      "interviewerSignal": "Restraint about complex methods is a senior signal."
+    }
+  ],
+  "animations": [
+    {
+      "id": "paradigm-map",
+      "title": "Which kind of problem is this?",
+      "teaches": "The data you have and the decision you need, not the algorithm, determine the learning paradigm and task.",
+      "controls": [
+        "Answer: do you have a known target for past examples?",
+        "Answer: what shape is the target, or what do you want from unlabeled data?",
+        "Pick an example problem to see its path"
+      ],
+      "frames": [
+        "A decision map starts with one question: do actions change what you observe next, with a reward to maximize?",
+        "If not, it asks whether past examples carry the target you want to predict.",
+        "With labels, the target's type selects classification, regression or ranking.",
+        "With few or no labels, the goal selects semi-supervised learning, clustering, dimensionality reduction, anomaly detection or self-supervised pretraining.",
+        "The chosen path is highlighted and described with an example and a typical metric."
+      ],
+      "takeaway": "Frame the problem first: what is observed, what is wanted, and whether acting changes the data.",
+      "reducedMotion": "The full decision map shown at once, with every path labeled by an example problem."
+    }
+  ],
+  "furtherReading": [
+    { "title": "An Introduction to Statistical Learning, ch. 2: Statistical Learning", "url": "https://www.statlearning.com/", "sourceId": "src.islp" },
+    { "title": "Google: What is machine learning?", "url": "https://developers.google.com/machine-learning/intro-to-ml/what-is-ml", "sourceId": "src.google-ml-crash-course" },
+    { "title": "Ng and Jordan (2001): On Discriminative vs. Generative Classifiers", "url": "https://papers.nips.cc/paper_files/paper/2001/hash/7b7a53e239400a13bd6be6c91c4f6c4e-Abstract.html", "sourceId": "src.ng-jordan-2001" }
+  ],
+  "sources": ["src.islp", "src.esl", "src.google-ml-crash-course", "src.ng-jordan-2001"],
+  "versionNotes": [],
+  "needsReview": [],
+  "lastReviewedAt": "2026-11-30"
+}

@@ -1,0 +1,172 @@
+{
+  "moduleId": "ds.ml.bias-variance",
+  "status": "drafted",
+  "definitions": [
+    {
+      "term": "Bias (of a learning method)",
+      "definition": "The difference between the prediction averaged over many possible training sets and the true expected target at a point: $\\mathrm{Bias}(x) = \\mathbb{E}_D[\\hat f_D(x)] - f(x)$.",
+      "plain": "How wrong the method is on average, however lucky the sample.",
+      "related": ["underfitting", "model capacity"]
+    },
+    {
+      "term": "Variance (of a learning method)",
+      "definition": "How much the prediction at a point changes from one training set to another: $\\mathbb{E}_D\\big[(\\hat f_D(x) - \\mathbb{E}_D[\\hat f_D(x)])^2\\big]$.",
+      "plain": "How jumpy the model is when the data it learned from changes a little.",
+      "related": ["overfitting", "stability", "bagging"]
+    },
+    {
+      "term": "Irreducible error",
+      "definition": "The variance of the target around its conditional mean, $\\sigma^2 = \\mathrm{Var}(y \\mid x)$, which no model using the same inputs can remove.",
+      "plain": "The randomness that stays even if you knew the true relationship.",
+      "related": ["noise", "Bayes error"]
+    },
+    {
+      "term": "Model complexity (effective)",
+      "definition": "How wide a range of functions a fitting procedure can actually produce from data, governed by the model family and by constraints such as regularization, neighborhood size, depth or training time.",
+      "plain": "How much freedom the model really has to bend.",
+      "related": ["degrees of freedom", "regularization"]
+    },
+    {
+      "term": "Learning curve",
+      "definition": "A plot of training error and validation error against the number of training examples, with the model and its settings held fixed.",
+      "plain": "A chart showing what more data does for the model.",
+      "related": ["validation curve", "data collection"]
+    },
+    {
+      "term": "Validation curve",
+      "definition": "A plot of training error and validation error against one complexity setting, with the data held fixed.",
+      "plain": "A chart showing what turning one dial does.",
+      "related": ["learning curve", "hyperparameter tuning"]
+    }
+  ],
+  "formulas": [
+    {
+      "name": "Bias-variance decomposition (squared error)",
+      "latex": "\\mathbb{E}\\big[(y - \\hat f_D(x))^2\\big] = \\underbrace{\\big(\\mathbb{E}_D[\\hat f_D(x)] - f(x)\\big)^2}_{\\text{bias}^2} + \\underbrace{\\mathrm{Var}_D\\big(\\hat f_D(x)\\big)}_{\\text{variance}} + \\underbrace{\\sigma^2}_{\\text{noise}}",
+      "symbols": [
+        { "symbol": "y", "meaning": "a new observation at x, equal to f(x) plus noise with mean zero" },
+        { "symbol": "f(x)", "meaning": "the true expected target at x" },
+        { "symbol": "\\hat f_D", "meaning": "the model fitted on training set D" },
+        { "symbol": "\\mathbb{E}_D", "meaning": "average over the random draw of training sets (and of the new noise on the left side)" },
+        { "symbol": "\\sigma^2", "meaning": "variance of the noise" }
+      ],
+      "intuition": "Expected error splits into being systematically off, being unstable, and the part nobody can predict."
+    },
+    {
+      "name": "kNN regression at a point",
+      "latex": "\\mathrm{Err}(x) = \\sigma^2 + \\Big(f(x) - \\frac{1}{k}\\sum_{\\ell=1}^{k} f(x_{(\\ell)})\\Big)^2 + \\frac{\\sigma^2}{k}",
+      "symbols": [
+        { "symbol": "x_{(\\ell)}", "meaning": "the l-th nearest training input to x, treated as fixed" },
+        { "symbol": "k", "meaning": "number of neighbors" }
+      ],
+      "intuition": "Increasing k shrinks the variance term as 1/k but pulls in neighbors whose true values differ more, which raises bias."
+    },
+    {
+      "name": "Variance of an average of correlated models",
+      "latex": "\\mathrm{Var}\\Big(\\frac{1}{B}\\sum_{b=1}^{B} \\hat f_b\\Big) = \\rho\\,\\tau^2 + \\frac{1-\\rho}{B}\\,\\tau^2",
+      "symbols": [
+        { "symbol": "B", "meaning": "number of models averaged" },
+        { "symbol": "\\tau^2", "meaning": "variance of each model's prediction" },
+        { "symbol": "\\rho", "meaning": "correlation between any two models' predictions" }
+      ],
+      "intuition": "Averaging removes the independent part of the variance. The shared part stays, which is why random forests try to decorrelate trees."
+    }
+  ],
+  "comparisons": [
+    {
+      "title": "High bias vs high variance",
+      "dimensions": ["Training error", "Validation gap", "Learning curve", "More data", "More features", "More regularization"],
+      "items": [
+        { "name": "High bias", "values": ["High", "Small", "Both curves flatten early at a high level", "Helps little", "Often helps", "Makes it worse"] },
+        { "name": "High variance", "values": ["Low", "Large", "Gap that narrows as data grows", "Usually helps", "Can make it worse", "Often helps"] }
+      ],
+      "verdict": "Diagnose with the training error and the gap before spending money: collecting data is the right investment mainly when variance dominates."
+    },
+    {
+      "title": "Where common models sit",
+      "dimensions": ["Typical bias", "Typical variance", "Main complexity control"],
+      "items": [
+        { "name": "Linear and logistic regression", "values": ["Higher if the truth is nonlinear", "Low when features are few relative to rows", "Features, penalty strength"] },
+        { "name": "kNN with small k", "values": ["Low", "High", "k"] },
+        { "name": "Deep single tree", "values": ["Low", "High", "Depth, leaf size, pruning"] },
+        { "name": "Random forest", "values": ["Low, similar to deep trees", "Much lower than one tree", "Features per split, tree size"] },
+        { "name": "Gradient boosting", "values": ["Starts high, falls with each round", "Grows with rounds and depth", "Learning rate, rounds, depth"] }
+      ],
+      "verdict": "These are tendencies for typical settings. Any of these methods can be pushed to either end by its settings and the amount of data."
+    }
+  ],
+  "workedExamples": [
+    {
+      "title": "Decomposing the error of two models",
+      "problem": "At one input the true expected value is $f(x) = 10$ and the noise variance is $\\sigma^2 = 4$. Over five training sets, model A predicts 7.0, 7.4, 6.8, 7.2, 7.1 and model B predicts 13.0, 7.5, 11.5, 8.0, 10.5. Estimate bias², variance and expected squared error for each.",
+      "solution": "**Model A.** Mean prediction $= 35.5/5 = 7.1$. Bias² $= (7.1 - 10)^2 = 8.41$. Deviations from 7.1 are −0.1, 0.3, −0.3, 0.1, 0, so variance $= 0.20/5 = 0.04$. Expected error $\\approx 8.41 + 0.04 + 4 = 12.45$.\n\n**Model B.** Mean $= 50.5/5 = 10.1$. Bias² $= 0.01$. Deviations are 2.9, −2.6, 1.4, −2.1, 0.4, with squares summing to 21.70, so variance $= 4.34$. Expected error $\\approx 0.01 + 4.34 + 4 = 8.35$.\n\nB is better here although its individual predictions scatter widely. If four **independent** copies of B could be averaged, its variance would fall to about $4.34/4 \\approx 1.09$ and the expected error to about 5.10. Real copies are correlated, so the gain is smaller."
+    },
+    {
+      "title": "Choosing k by the decomposition",
+      "problem": "For kNN regression at a point with $f(x) = 5$ and $\\sigma^2 = 1$, the average true value of the neighbors is 5.1 for $k = 1$, 5.6 for $k = 5$ and 7.0 for $k = 25$. Which k has the lowest expected error?",
+      "solution": "$\\mathrm{Err} = \\sigma^2 + \\text{bias}^2 + \\sigma^2/k$.\n\n- $k = 1$: $1 + 0.1^2 + 1 = 2.01$\n- $k = 5$: $1 + 0.6^2 + 0.2 = 1.56$\n- $k = 25$: $1 + 2.0^2 + 0.04 = 5.04$\n\n**k = 5** is best: it removes most of the variance of one neighbor without reaching far enough to bias the average badly. No choice can go below $\\sigma^2 = 1$."
+    }
+  ],
+  "pitfalls": [
+    {
+      "title": "Treating bias and variance as properties of one fitted model",
+      "explanation": "Both are averages over the training sets that could have been drawn. A single fit has an error, not a variance.",
+      "interviewerSignal": "Shows whether the candidate understands what is random in the decomposition."
+    },
+    {
+      "title": "Assuming every change trades one for the other",
+      "explanation": "The trade-off describes moving along one complexity dial. Better features or more data can lower error without raising either, and bagging lowers variance at almost no cost in bias.",
+      "interviewerSignal": "Distinguishes a slogan from an understanding."
+    },
+    {
+      "title": "Buying data to fix high bias",
+      "explanation": "If training and validation error have already converged to a poor level, more rows leave them there. The model or the features must change.",
+      "interviewerSignal": "The core of 'more data or more features?'"
+    },
+    {
+      "title": "Applying the squared-error formula to any metric",
+      "explanation": "The additive decomposition is exact for squared error. For 0-1 loss or other metrics the intuition of systematic error and instability remains, but the terms do not simply add.",
+      "interviewerSignal": "Rewards precision about assumptions."
+    }
+  ],
+  "animations": [
+    {
+      "id": "bias-variance-slider",
+      "title": "The bias-variance slider",
+      "teaches": "Raising model complexity lowers bias and raises variance; test error is lowest in between.",
+      "controls": ["Slider: polynomial degree", "Toggle: show many resampled fits", "Slider: noise", "Button: new training sample"],
+      "frames": [
+        "Noisy points are drawn around a smooth true curve.",
+        "A low-degree fit misses the curve in the same way on every sample: high bias.",
+        "A high-degree fit chases the noise and changes wildly between samples: high variance.",
+        "A chart splits expected error into bias squared, variance and noise as the degree changes."
+      ],
+      "takeaway": "Expected error is bias squared plus variance plus irreducible noise.",
+      "reducedMotion": "Static fits at the chosen degree with the error decomposition chart and its minimum marked."
+    },
+    {
+      "id": "learning-curves",
+      "title": "What will more data buy?",
+      "teaches": "Learning curves tell high bias (curves meet at a high error) from high variance (a gap that closes with data).",
+      "controls": ["Choose a model: too simple, flexible, well matched", "Slider: noise", "Slider: marked training size"],
+      "frames": [
+        "Training and validation error are plotted against the number of training points.",
+        "For the simple model both curves meet quickly, far above the noise level.",
+        "For the flexible model training error starts near zero and validation error far above it.",
+        "As data grows, the flexible model's two curves approach each other and the noise floor.",
+        "A marker reports the gap and the distance to the noise floor at the chosen size."
+      ],
+      "takeaway": "A large gap says get more data or constrain the model; two high curves say change the model or features.",
+      "reducedMotion": "Static learning curves for the simple and flexible models with the noise floor drawn."
+    }
+  ],
+  "furtherReading": [
+    { "title": "The Elements of Statistical Learning, ch. 7: Model Assessment and Selection", "url": "https://hastie.su.domains/ElemStatLearn/", "sourceId": "src.esl" },
+    { "title": "An Introduction to Statistical Learning, ch. 2.2 and 10.8", "url": "https://www.statlearning.com/", "sourceId": "src.islp" },
+    { "title": "scikit-learn: Validation and learning curves", "url": "https://scikit-learn.org/stable/modules/learning_curve.html", "sourceId": "src.sklearn-docs" }
+  ],
+  "sources": ["src.islp", "src.esl", "src.sklearn-docs"],
+  "versionNotes": [],
+  "needsReview": [],
+  "lastReviewedAt": "2026-11-30"
+}

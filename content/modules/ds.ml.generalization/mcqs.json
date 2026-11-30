@@ -1,0 +1,351 @@
+[
+  {
+    "id": "ds.ml.generalization.q01",
+    "moduleId": "ds.ml.generalization",
+    "type": "single",
+    "stem": "What is the job of the **test set**?",
+    "options": [
+      {
+        "id": "a",
+        "text": "To add more examples once the model starts to overfit",
+        "isCorrect": false,
+        "explanation": "Training on it would destroy the only independent estimate."
+      },
+      {
+        "id": "b",
+        "text": "To estimate the performance of the final model after all choices have been made",
+        "isCorrect": true,
+        "explanation": "It is held back so that its score is not influenced by any modeling decision."
+      },
+      {
+        "id": "c",
+        "text": "To choose the hyperparameters that give the best score",
+        "isCorrect": false,
+        "explanation": "That is the job of validation data; choosing on the test set makes its score optimistic."
+      },
+      {
+        "id": "d",
+        "text": "To fit preprocessing steps such as scaling",
+        "isCorrect": false,
+        "explanation": "Preprocessing is fitted on training data only."
+      }
+    ],
+    "explanation": "Train fits, validation chooses, test reports.",
+    "difficulty": 1,
+    "tags": [
+      "data-splits",
+      "test-set"
+    ],
+    "estimatedSeconds": 30,
+    "sourceRefs": [
+      "src.islp",
+      "src.google-ml-crash-course"
+    ]
+  },
+  {
+    "id": "ds.ml.generalization.q02",
+    "moduleId": "ds.ml.generalization",
+    "type": "single",
+    "stem": "A model has 31% error on the training set and 32% on the validation set. A simple benchmark reaches 12% on both. What is the most likely problem?",
+    "options": [
+      {
+        "id": "a",
+        "text": "Underfitting: the model fails to capture structure even in the data it was trained on",
+        "isCorrect": true,
+        "explanation": "High training error with a tiny gap, while better performance is demonstrably possible, points to underfitting."
+      },
+      {
+        "id": "b",
+        "text": "The test set is too small to say anything",
+        "isCorrect": false,
+        "explanation": "The symptom is visible on training data itself, which no test-set size explains."
+      },
+      {
+        "id": "c",
+        "text": "Overfitting: the model has memorized noise in the training data",
+        "isCorrect": false,
+        "explanation": "Overfitting shows as low training error with a much higher validation error."
+      },
+      {
+        "id": "d",
+        "text": "Too little regularization",
+        "isCorrect": false,
+        "explanation": "Less regularization would be a remedy for underfitting, not its cause; too much regularization is the likelier culprit."
+      }
+    ],
+    "explanation": "Compare training error with an achievable level first, then look at the gap.",
+    "difficulty": 2,
+    "tags": [
+      "underfitting",
+      "diagnosis"
+    ],
+    "estimatedSeconds": 45,
+    "sourceRefs": [
+      "src.islp",
+      "src.google-ml-crash-course"
+    ]
+  },
+  {
+    "id": "ds.ml.generalization.q03",
+    "moduleId": "ds.ml.generalization",
+    "type": "multi",
+    "stem": "A flexible model has 1% training error and 18% validation error on comparable data. Which actions are reasonable first remedies? Select all that apply.",
+    "options": [
+      {
+        "id": "a",
+        "text": "Collect more training examples from the same process",
+        "isCorrect": true,
+        "explanation": "More data makes the model's flexibility harder to spend on noise."
+      },
+      {
+        "id": "b",
+        "text": "Limit model complexity, for example the depth of a tree",
+        "isCorrect": true,
+        "explanation": "A simpler model has less capacity to memorize."
+      },
+      {
+        "id": "c",
+        "text": "Add many more engineered features of unknown value",
+        "isCorrect": false,
+        "explanation": "Extra flexibility and noisy inputs usually widen the gap."
+      },
+      {
+        "id": "d",
+        "text": "Tune settings until the test-set error is lowest",
+        "isCorrect": false,
+        "explanation": "That fits the choices to the test sample and hides the problem instead of fixing it."
+      },
+      {
+        "id": "e",
+        "text": "Strengthen regularization and choose its amount on validation data",
+        "isCorrect": true,
+        "explanation": "Constraining the model reduces its tendency to fit accidents of the sample."
+      }
+    ],
+    "explanation": "A large gap between training and validation error calls for more data or less effective flexibility.",
+    "difficulty": 2,
+    "tags": [
+      "overfitting",
+      "remedies"
+    ],
+    "estimatedSeconds": 60,
+    "sourceRefs": [
+      "src.islp",
+      "src.google-ml-crash-course"
+    ]
+  },
+  {
+    "id": "ds.ml.generalization.q04",
+    "moduleId": "ds.ml.generalization",
+    "type": "single",
+    "stem": "A model detects a disease from chest images. Each patient contributes about 8 images. Images were split **at random** into train and test, and test accuracy is excellent. What should you suspect?",
+    "options": [
+      {
+        "id": "a",
+        "text": "The model underfits and needs more parameters",
+        "isCorrect": false,
+        "explanation": "Excellent scores are not a symptom of underfitting, and capacity is not the issue."
+      },
+      {
+        "id": "b",
+        "text": "The test set should have been used for training as well",
+        "isCorrect": false,
+        "explanation": "That removes the evaluation without addressing the dependence between rows."
+      },
+      {
+        "id": "c",
+        "text": "Nothing, because random splitting is always unbiased",
+        "isCorrect": false,
+        "explanation": "Random splitting is unbiased for new rows like these, not for new patients."
+      },
+      {
+        "id": "d",
+        "text": "The same patients appear on both sides, so the model may be recognizing patients; split by patient instead",
+        "isCorrect": true,
+        "explanation": "Images from one person are highly alike, which makes random image-level splits optimistic for new patients."
+      }
+    ],
+    "explanation": "The split must mimic deployment. If the model will meet new patients, whole patients must be held out.",
+    "difficulty": 3,
+    "tags": [
+      "splitting",
+      "groups"
+    ],
+    "estimatedSeconds": 90,
+    "sourceRefs": [
+      "src.sklearn-docs",
+      "src.islp"
+    ]
+  },
+  {
+    "id": "ds.ml.generalization.q05",
+    "moduleId": "ds.ml.generalization",
+    "type": "single",
+    "stem": "Before splitting, an analyst selects the 20 features most correlated with the target from 5,000 candidates, using **all** rows. Cross-validation then reports strong accuracy. The true features are pure noise. Why can the reported accuracy still be high?",
+    "options": [
+      {
+        "id": "a",
+        "text": "Cross-validation always overestimates accuracy by a fixed amount",
+        "isCorrect": false,
+        "explanation": "Cross-validation done correctly is not systematically optimistic in this way."
+      },
+      {
+        "id": "b",
+        "text": "Twenty features are too few, which inflates accuracy",
+        "isCorrect": false,
+        "explanation": "A small number of features does not create optimism; selecting them with held-out targets does."
+      },
+      {
+        "id": "c",
+        "text": "The selection used the validation rows' targets, so chance correlations in them were built into the model",
+        "isCorrect": true,
+        "explanation": "Feature selection learns from the target and must be repeated inside each training fold."
+      },
+      {
+        "id": "d",
+        "text": "Correlation cannot be used for feature selection",
+        "isCorrect": false,
+        "explanation": "It can, provided it is computed on training data only."
+      }
+    ],
+    "explanation": "With thousands of noise features, some correlate with the target by chance. Choosing them on all data leaks those coincidences into every validation fold.",
+    "difficulty": 4,
+    "tags": [
+      "leakage",
+      "preprocessing"
+    ],
+    "estimatedSeconds": 90,
+    "sourceRefs": [
+      "src.esl",
+      "src.sklearn-docs"
+    ]
+  },
+  {
+    "id": "ds.ml.generalization.q06",
+    "moduleId": "ds.ml.generalization",
+    "type": "single",
+    "stem": "Two models are compared on **different** random test sets of 200 examples each. Model A scores 84% and model B 86%. What is the soundest conclusion?",
+    "options": [
+      {
+        "id": "a",
+        "text": "A is better because it was less likely to overfit",
+        "isCorrect": false,
+        "explanation": "Neither score says anything about which model overfits more."
+      },
+      {
+        "id": "b",
+        "text": "The difference is well within sampling noise; evaluate both on the same, larger set before preferring one",
+        "isCorrect": true,
+        "explanation": "At this size each score has a standard error of about 2.5 points, larger than the gap."
+      },
+      {
+        "id": "c",
+        "text": "B is better, since any higher test score proves higher true accuracy",
+        "isCorrect": false,
+        "explanation": "A single small sample can easily rank two models the wrong way round."
+      },
+      {
+        "id": "d",
+        "text": "Both have exactly 85% true accuracy",
+        "isCorrect": false,
+        "explanation": "Noise means the true values are uncertain, not that they are equal to the average."
+      }
+    ],
+    "explanation": "Treat scores as estimates with uncertainty, and compare models on the same examples.",
+    "difficulty": 3,
+    "tags": [
+      "evaluation-precision",
+      "sample-size"
+    ],
+    "estimatedSeconds": 90,
+    "sourceRefs": [
+      "src.islp",
+      "src.google-ml-crash-course"
+    ]
+  },
+  {
+    "id": "ds.ml.generalization.q07",
+    "moduleId": "ds.ml.generalization",
+    "type": "single",
+    "stem": "Which is the best practical reading of the **no free lunch** results?",
+    "options": [
+      {
+        "id": "a",
+        "text": "Trying several models is pointless because they will average out",
+        "isCorrect": false,
+        "explanation": "It is the reason to try several: you cannot know the best one in advance."
+      },
+      {
+        "id": "b",
+        "text": "No algorithm is best across all problems, so choose candidates whose assumptions suit the problem and test them on its data",
+        "isCorrect": true,
+        "explanation": "Advantages come from assumptions, which help only where they roughly hold."
+      },
+      {
+        "id": "c",
+        "text": "All algorithms perform equally well on any given real dataset",
+        "isCorrect": false,
+        "explanation": "The result averages over all possible problems; on a specific dataset methods differ a lot."
+      },
+      {
+        "id": "d",
+        "text": "Only deep networks escape the trade-off",
+        "isCorrect": false,
+        "explanation": "Deep networks have inductive biases too, which suit some problems and not others."
+      }
+    ],
+    "explanation": "Performance comes from matching inductive bias to the problem, which has to be checked empirically.",
+    "difficulty": 3,
+    "tags": [
+      "no-free-lunch"
+    ],
+    "estimatedSeconds": 75,
+    "sourceRefs": [
+      "src.islp",
+      "src.esl"
+    ]
+  },
+  {
+    "id": "ds.ml.generalization.q08",
+    "moduleId": "ds.ml.generalization",
+    "type": "single",
+    "stem": "Over a year, a team has evaluated 60 releases on one fixed test set and shipped each one that scored higher than the last. Offline accuracy rose 5 points; live performance barely moved. Which response is best?",
+    "options": [
+      {
+        "id": "a",
+        "text": "Move the test set into training to recover the missing gain",
+        "isCorrect": false,
+        "explanation": "This removes the evaluation entirely and leaves no way to detect the problem."
+      },
+      {
+        "id": "b",
+        "text": "Treat the test set as worn out, collect a fresh sample that reflects current traffic, and keep it out of day-to-day decisions",
+        "isCorrect": true,
+        "explanation": "Repeated selection on one sample inflates its scores, and the old sample may also no longer match live data."
+      },
+      {
+        "id": "c",
+        "text": "Switch to training accuracy, which uses far more rows",
+        "isCorrect": false,
+        "explanation": "Training accuracy is the most optimistic measure of all."
+      },
+      {
+        "id": "d",
+        "text": "Keep the test set so that all releases remain comparable, and trust the offline trend",
+        "isCorrect": false,
+        "explanation": "Comparability is worthless if the score has stopped tracking real performance."
+      }
+    ],
+    "explanation": "Every shipping decision made on a test set uses up some of its independence. Refresh it, and check that it still represents what the model sees.",
+    "difficulty": 5,
+    "tags": [
+      "judgment",
+      "test-set-reuse"
+    ],
+    "estimatedSeconds": 150,
+    "sourceRefs": [
+      "src.islp",
+      "src.google-ml-crash-course"
+    ]
+  }
+]

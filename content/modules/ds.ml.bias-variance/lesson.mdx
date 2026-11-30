@@ -1,0 +1,199 @@
+---
+moduleId: ds.ml.bias-variance
+title: The Bias-Variance Trade-off
+readingMinutes: 20
+updatedAt: "2026-11-30"
+---
+
+## Two ways to be wrong
+
+Imagine two forecasters. The first always guesses a temperature five degrees too low. The second is
+right on average, but swings fifteen degrees high one day and fifteen low the next. Both are wrong, in
+different ways, and they need different cures. The first has **bias**: a systematic error. The second
+has **variance**: instability.
+
+Learning methods fail in the same two ways. Knowing which one you are facing tells you whether to
+collect more data, add features, simplify, or regularize. This module makes the idea exact.
+
+## What is random here?
+
+You have one training set $D$ and one fitted model. But $D$ is itself a random draw: with a different
+week of data you would have fitted a different model. Picture drawing many training sets of the same
+size from the same process, fitting the same method to each, and looking at the predictions at one
+input $x$.
+
+- Their **average** may differ from the truth $f(x)$. That gap is the bias.
+- Their **spread** around their own average is the variance.
+- Even the truth cannot predict a new observation exactly, because $y = f(x) + \varepsilon$. The
+  variance of that noise, $\sigma^2$, is irreducible.
+
+Bias and variance are properties of a **method applied to a data size**, not of one fitted model.
+
+## The decomposition
+
+For squared error, the expected error at $x$ splits exactly into three non-negative parts:
+
+$$
+\mathbb{E}\big[(y - \hat f_D(x))^2\big] = \mathrm{Bias}\big[\hat f_D(x)\big]^2 + \mathrm{Var}\big[\hat f_D(x)\big] + \sigma^2
+$$
+
+The derivation is short. Write $\bar f(x) = \mathbb{E}_D[\hat f_D(x)]$ and split the error as
+
+$$
+y - \hat f_D = (y - f) + (f - \bar f) + (\bar f - \hat f_D).
+$$
+
+Square and take expectations. The cross terms vanish: the new noise $y - f$ has mean zero and is
+independent of the training data, and $\bar f - \hat f_D$ has mean zero by the definition of
+$\bar f$. What remains are the three squares.
+
+<Animation id="bias-variance-slider" />
+
+In the animation, set a low degree and show many resampled fits: they lie on top of one another and all
+miss the curve in the same places. Now raise the degree: their average follows the truth closely, but
+individual fits fan out. The lower chart adds the three parts, and the total is lowest in the middle.
+
+## The dials that move you
+
+Complexity is not one setting. Many choices move a method along the same axis.
+
+| Change | Bias | Variance |
+|---|---|---|
+| Higher polynomial degree, more features | Down | Up |
+| Larger k in kNN | Up | Down |
+| Deeper tree | Down | Up |
+| Stronger ridge or lasso penalty | Up | Down |
+| More boosting rounds | Down | Up |
+| More trees in a random forest | Unchanged | Down, then flat |
+| More training data | Roughly unchanged | Down |
+
+kNN shows the trade in one line. At a fixed point,
+
+$$
+\mathrm{Err}(x) = \sigma^2 + \Big(f(x) - \tfrac{1}{k}\textstyle\sum_{\ell} f(x_{(\ell)})\Big)^2 + \frac{\sigma^2}{k}.
+$$
+
+The last term falls like $1/k$ as you average more neighbors. The middle term grows because farther
+neighbors resemble $x$ less. The second worked example finds the sweet spot numerically.
+
+Linear regression has a similar summary: with $p$ parameters, $n$ observations and a correctly
+specified model, the variance contribution to the error at the training inputs averages
+$p\sigma^2/n$. Each extra parameter costs the same slice of variance, whether or not it helps.
+
+<ModelCompare ids={["linear-regression", "knn", "decision-tree", "random-forest", "gradient-boosting"]} />
+
+## Averaging: lowering variance without paying much bias
+
+If you could average predictions from $B$ models with variance $\tau^2$ and pairwise correlation
+$\rho$, the average would have variance
+
+$$
+\rho\,\tau^2 + \frac{1-\rho}{B}\,\tau^2 .
+$$
+
+The second term disappears as $B$ grows. The first does not. This single formula explains **bagging**
+(average trees fitted to resampled data) and **random forests** (also restrict each split to a random
+subset of features, which lowers $\rho$). The averaged model has about the same bias as one deep tree.
+
+**Boosting** works the other way round. It starts with a very simple, high-bias model and adds small
+corrections one at a time. Bias falls with each round while variance slowly rises, so the number of
+rounds is chosen on validation data.
+
+## Diagnosing with curves
+
+You never observe bias and variance directly on real data, since you have neither the truth nor many
+training sets. You observe training and validation error, and how they change.
+
+<Animation id="learning-curves" />
+
+A **learning curve** fixes the model and increases the amount of training data.
+
+- With very little data the model can fit it almost perfectly, so training error starts low and
+  validation error high.
+- As data grows, training error rises (harder to fit everything) and validation error falls.
+- **High bias**: the two curves meet soon, at an error that is still too high. More data will not move
+  them.
+- **High variance**: a wide gap remains at the largest size you have, but it is still closing. More
+  data is likely to help.
+
+A **validation curve** fixes the data and sweeps one dial. Where both errors are high, the model is too
+constrained. Where training error keeps falling and validation error turns upward, it is too flexible.
+
+### "More data or more features?"
+
+Use the curves.
+
+1. Is training error already unacceptably high? Then the model cannot express the pattern with these
+   inputs. Add informative features, interactions or a more flexible family. More rows will not help.
+2. Is there a large gap that is still shrinking? More rows are likely to pay off. So may
+   regularization, removing noisy features, or averaging.
+3. Have both curves converged near the best level you could expect? Then you are close to the noise
+   floor for these inputs. Only **new information** (a new signal, better labels) can lower it.
+
+Note the difference between the two meanings of "more features": a feature that carries new
+information lowers the noise floor itself, while a transformation of existing inputs only changes bias
+and variance.
+
+## Choosing complexity in practice
+
+The decomposition says a best setting exists. Finding it takes held-out data, and some care.
+
+1. **Pick the dial and a range.** Penalty strength on a logarithmic scale, k from 1 to a few hundred,
+   tree depth, boosting rounds.
+2. **Estimate error for each value** with a validation set or cross-validation. The estimates are noisy,
+   especially with little data.
+3. **Look at the whole curve, not only its minimum.** Validation curves are often flat near the bottom.
+   Many settings are then statistically indistinguishable.
+4. **Prefer the simpler setting among near-ties.** A common convention, the **one-standard-error
+   rule**, takes the most constrained model whose estimated error is within one standard error of the
+   best. It trades a negligible amount of estimated accuracy for stability.
+5. **Report the final error on untouched data**, because the minimum of a noisy curve is optimistic.
+
+The best setting moves with the data. When the training set grows tenfold, variance falls, so you can
+afford a smaller k relative to the data size, a deeper tree or a weaker penalty. A setting tuned on a
+sample of 5,000 rows should be retuned before training on five million. Likewise, adding hundreds of
+features raises the variance of most methods and usually calls for stronger constraints.
+
+It also depends on what you are optimizing. A model whose predictions feed an average (total demand
+across many stores) can tolerate variance that cancels in the sum, but not bias, which adds up in the
+same direction. A model used for one high-stakes decision at a time may prefer a steadier, slightly
+biased prediction.
+
+## Where the simple picture bends
+
+- **The decomposition is for squared error.** For classification accuracy, bias and variance do not add
+  in the same clean way. A method can have high variance in its probabilities and still make the same
+  decisions.
+- **The U-shape is not universal.** Very large models trained to fit the data exactly, such as some
+  neural networks, can show test error falling again beyond the point of exact fit, a pattern called
+  **double descent**. It does not break the decomposition; it shows that the number of parameters is a
+  poor measure of effective complexity, because the training method itself can prefer smooth solutions.
+- **Noise is relative to the inputs.** What looks irreducible with today's features may be predictable
+  with better ones.
+- **Distribution shift is outside the formula.** The decomposition assumes new data comes from the
+  same process as the training data.
+
+## The interview angle
+
+*"Is this high bias or high variance?"* Ask for the training error, the validation error and what level
+is achievable. High training error means bias dominates; a large gap means variance dominates. Then
+propose actions that match the diagnosis, and say how you would check that they worked.
+
+Likely follow-ups:
+
+- *How do bagging and boosting differ in bias-variance terms?* Bagging averages low-bias, high-variance
+  learners to cut variance. Boosting adds weak learners to cut bias, and needs a limit to control
+  variance.
+- *Does regularization always help?* It helps when the reduction in variance exceeds the added squared
+  bias. Too much of it causes underfitting.
+- *Can you reduce both at once?* Yes: with more informative data, or with a model whose built-in
+  assumptions match the problem better.
+
+## Summary
+
+- Expected squared error is bias squared plus variance plus noise.
+- Bias is the error of the average fit; variance is the instability across training sets.
+- Complexity dials trade one for the other; data mainly lowers variance.
+- Averaging cuts the uncorrelated part of variance; boosting cuts bias.
+- Learning curves and validation curves are the practical diagnostics.
+- The tidy decomposition belongs to squared error and to data from a stable process.

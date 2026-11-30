@@ -1,0 +1,163 @@
+{
+  "moduleId": "ds.ml.generalization",
+  "status": "drafted",
+  "definitions": [
+    {
+      "term": "Generalization",
+      "definition": "How well a fitted model performs on new data drawn from the same process as the data it will be used on, as opposed to the data it was fitted to.",
+      "plain": "Whether what the model learned still works on things it has not seen.",
+      "related": ["test error", "overfitting"]
+    },
+    {
+      "term": "Training set",
+      "definition": "The data used to fit a model's parameters.",
+      "plain": "The practice questions the model studies from.",
+      "related": ["validation set", "test set"]
+    },
+    {
+      "term": "Validation set",
+      "definition": "Data held out from fitting and used to choose between models, features and hyperparameters.",
+      "plain": "Mock exams used to decide how to study.",
+      "related": ["development set", "cross-validation"]
+    },
+    {
+      "term": "Test set",
+      "definition": "Data used once, after all choices are fixed, to estimate the performance of the final model.",
+      "plain": "The real exam, seen only at the end.",
+      "related": ["holdout", "test set wear-out"]
+    },
+    {
+      "term": "Overfitting",
+      "definition": "Fitting patterns that are specific to the training sample, including noise, so that error on new data is worse than that of a simpler or better constrained model.",
+      "plain": "Memorizing the practice questions instead of learning the subject.",
+      "related": ["variance", "regularization", "generalization gap"]
+    },
+    {
+      "term": "Underfitting",
+      "definition": "Failing to capture structure that is present, because the model is too restricted or insufficiently trained, so error is high on both training and new data.",
+      "plain": "Too simple an explanation: it is wrong even on the examples it studied.",
+      "related": ["bias", "model capacity"]
+    },
+    {
+      "term": "Generalization gap",
+      "definition": "The difference between a model's error on new data and its error on the training data.",
+      "plain": "How much worse the model does outside the classroom.",
+      "related": ["overfitting", "learning curve"]
+    },
+    {
+      "term": "Data leakage",
+      "definition": "The use, during training or evaluation, of information that would not be available when the model makes real predictions, including information from the evaluation data.",
+      "plain": "The model peeked at the answers, so its score is too good to be true.",
+      "related": ["target leakage", "pipelines"]
+    },
+    {
+      "term": "No free lunch",
+      "definition": "The result that no learning algorithm is better than all others across every possible problem; an advantage on some problems comes from assumptions that are a disadvantage on others.",
+      "plain": "There is no best model for everything.",
+      "related": ["inductive bias", "model selection"]
+    }
+  ],
+  "formulas": [
+    {
+      "name": "Training error and generalization error",
+      "latex": "\\widehat{R}_{\\text{train}}(f) = \\frac{1}{n}\\sum_{i=1}^{n} L\\big(y_i, f(x_i)\\big), \\qquad R(f) = \\mathbb{E}_{(x,y)}\\big[L\\big(y, f(x)\\big)\\big]",
+      "symbols": [
+        { "symbol": "\\widehat{R}_{\\text{train}}", "meaning": "average loss on the n training examples" },
+        { "symbol": "R(f)", "meaning": "expected loss on a new example from the same distribution" },
+        { "symbol": "L", "meaning": "the loss function" }
+      ],
+      "intuition": "We care about the right-hand quantity but can only minimize something like the left. Held-out data estimates the gap between them."
+    },
+    {
+      "name": "Standard error of a test-set accuracy",
+      "latex": "\\mathrm{SE}(\\hat p) = \\sqrt{\\frac{\\hat p\\,(1-\\hat p)}{n_{\\text{test}}}}",
+      "symbols": [
+        { "symbol": "\\hat p", "meaning": "accuracy measured on the test set" },
+        { "symbol": "n_{\\text{test}}", "meaning": "number of independent test examples" }
+      ],
+      "intuition": "A test score is an estimate. Halving its uncertainty needs four times as many test examples."
+    }
+  ],
+  "comparisons": [
+    {
+      "title": "Underfitting vs overfitting",
+      "dimensions": ["Training error", "Error on new data", "Gap", "Typical cause", "First remedies"],
+      "items": [
+        { "name": "Underfitting", "values": ["High", "High, close to training", "Small", "Model too restricted, weak features, too much regularization, stopped too early", "Richer model or features, less regularization"] },
+        { "name": "Overfitting", "values": ["Low", "Much higher than training", "Large", "Model too flexible for the amount of data, leakage-free but noisy fit", "More data, regularization, simpler model, early stopping"] }
+      ],
+      "verdict": "Compare training with validation error first. The pattern tells you which direction to move; the size of the gap tells you how far."
+    },
+    {
+      "title": "Ways to split data",
+      "dimensions": ["Use when", "What it protects against", "Risk if used wrongly"],
+      "items": [
+        { "name": "Random split", "values": ["Rows are independent and exchangeable", "Ordinary overfitting", "Leaks across related rows or from the future"] },
+        { "name": "Stratified split", "values": ["Classes are rare or uneven", "Folds with too few positives", "Does not address groups or time"] },
+        { "name": "Group split", "values": ["Several rows share a user, patient or device, and the model will meet new ones", "Recognizing the entity instead of the pattern", "Pessimistic if the model will only ever see known entities"] },
+        { "name": "Time split", "values": ["The model predicts the future from the past", "Using later information to predict earlier outcomes", "A single period may be unrepresentative"] }
+      ],
+      "verdict": "Split the way the model will be used: if production means new users, hold out users; if it means next month, hold out later months."
+    }
+  ],
+  "workedExamples": [
+    {
+      "title": "How precise is an 80% test accuracy?",
+      "problem": "A classifier scores 80% accuracy on a test set of 500 independent examples. Give an approximate 95% interval. How does it change with 5,000 examples? Can you claim it beats a model that scored 82% on another 500?",
+      "solution": "With $n = 500$:\n$\\mathrm{SE} = \\sqrt{0.8 \\times 0.2 / 500} = \\sqrt{0.00032} \\approx 0.0179$, so the interval is about $0.80 \\pm 1.96 \\times 0.0179 = 0.80 \\pm 0.035$, that is **76.5% to 83.5%**.\n\nWith $n = 5{,}000$: $\\mathrm{SE} \\approx 0.0057$, giving **78.9% to 81.1%**.\n\nA 2-point difference between two separate 500-example tests has standard error about $\\sqrt{0.0179^2 + 0.0172^2} \\approx 0.025$, larger than the difference itself, so the data cannot separate the models. Evaluating both on the **same** examples and comparing case by case is far more sensitive."
+    },
+    {
+      "title": "The price of picking the best of 20",
+      "problem": "Twenty candidate models all have a true accuracy of 80%. You evaluate each on a validation set of 500 examples and keep the highest score. Roughly what score will the winner show? Assume, for simplicity, that their errors are independent.",
+      "solution": "Each score is about normal with mean 0.80 and standard error 0.0179. The expected maximum of 20 independent standard normal values is about 1.87. So the winning score is about\n\n$0.80 + 1.87 \\times 0.0179 \\approx 0.833$.\n\nThe winner looks 3 points better than it is, although every candidate is identical. Real candidates have correlated errors, which shrinks the effect without removing it. The fix is to report the winner's score on data that played **no part** in choosing it."
+    }
+  ],
+  "pitfalls": [
+    {
+      "title": "Tuning on the test set",
+      "explanation": "Every decision made after looking at test results fits the choices to that sample. The reported score becomes optimistic and the test set stops measuring generalization.",
+      "interviewerSignal": "The most basic test of evaluation hygiene."
+    },
+    {
+      "title": "Preprocessing before splitting",
+      "explanation": "Fitting a scaler, imputer, encoder or feature selector on all rows lets information from validation and test data shape the model. Fit every data-dependent step on the training portion only.",
+      "interviewerSignal": "Separates people who have shipped models from people who have only read about them."
+    },
+    {
+      "title": "Random splits on related rows",
+      "explanation": "If the same patient, user or video appears in training and test, the model can score well by recognizing the entity. Split by group when production will see new entities.",
+      "interviewerSignal": "Expected answer to 'why did offline results not hold online?'"
+    },
+    {
+      "title": "Calling any train-test gap overfitting",
+      "explanation": "A gap can also come from a test set drawn from a different period or population, or from leakage into training. Check that the two samples are comparable before adding regularization.",
+      "interviewerSignal": "Diagnosis before treatment."
+    }
+  ],
+  "animations": [
+    {
+      "id": "overfit-polynomial",
+      "title": "Fitting too little, enough and too much",
+      "teaches": "Training error keeps falling as a model gets more flexible, while error on new data falls and then rises.",
+      "controls": ["Slider: polynomial degree", "Slider: number of training points", "Button: draw a new training sample", "Toggle: show held-out points"],
+      "frames": [
+        "A few noisy points drawn from a smooth curve, with a straight line that misses the shape.",
+        "Raising the degree lets the fit bend toward the true curve; both errors fall.",
+        "At high degree the curve threads through the training points and swings wildly between them.",
+        "Held-out points appear far from the swinging parts, and a chart shows training error near zero while held-out error climbs.",
+        "Adding training points tames the high-degree fit."
+      ],
+      "takeaway": "Judge flexibility on data the fit did not see; more data lets you afford more flexibility.",
+      "reducedMotion": "Static fits of degree 1, 3 and 12 side by side, each labeled with its training and held-out error."
+    }
+  ],
+  "furtherReading": [
+    { "title": "An Introduction to Statistical Learning, ch. 2.2 and 5.1", "url": "https://www.statlearning.com/", "sourceId": "src.islp" },
+    { "title": "Google ML Crash Course: Dividing the original dataset", "url": "https://developers.google.com/machine-learning/crash-course/overfitting/dividing-datasets", "sourceId": "src.google-ml-crash-course" },
+    { "title": "scikit-learn: Cross-validation", "url": "https://scikit-learn.org/stable/modules/cross_validation.html", "sourceId": "src.sklearn-docs" }
+  ],
+  "sources": ["src.islp", "src.esl", "src.google-ml-crash-course", "src.sklearn-docs"],
+  "versionNotes": [],
+  "needsReview": [],
+  "lastReviewedAt": "2026-11-30"
+}

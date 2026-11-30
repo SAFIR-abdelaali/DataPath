@@ -1,0 +1,223 @@
+---
+moduleId: ds.ml.learning-paradigms
+title: The Landscape of Machine Learning
+readingMinutes: 18
+updatedAt: "2026-11-30"
+---
+
+## Five requests that sound alike
+
+A product manager sends you five messages in one week. "Predict which users will cancel." "Show people
+the most relevant articles first." "Tell us what kinds of users we have." "Flag strange logins." "Decide
+which discount to offer each visitor." All five are called machine learning, yet they differ in what
+data exists, what a correct answer means, and how you would know the result is good.
+
+This module gives you the map. Before any algorithm, you need to answer three questions:
+
+1. **What is observed** at the moment a prediction or decision is made?
+2. **What is wanted**: a number, a category, an order, a grouping, an action?
+3. **Do you know the right answer** for past examples, and does acting change what you see next?
+
+The answers pick the paradigm and the task. The algorithm comes later.
+
+<Animation id="paradigm-map" />
+
+## The paradigms
+
+### Supervised learning: examples with answers
+
+You have pairs $(x_i, y_i)$: inputs and the target you want to predict. The model learns a function
+$f$ so that $f(x)$ is close to $y$ for inputs it has never seen. Churn prediction, house price
+estimation, spam filtering and demand forecasting all fit.
+
+"Close to" is made precise by a **loss function**. Training usually means choosing, from a family of
+functions, the one with the smallest average loss on the training data, often with a penalty that
+discourages complexity:
+
+$$
+\hat f = \arg\min_{f \in \mathcal{F}} \frac{1}{n}\sum_{i=1}^{n} L\big(y_i, f(x_i)\big) + \lambda\,\Omega(f)
+$$
+
+Almost every supervised model in this track is a particular choice of the family $\mathcal{F}$, the loss
+$L$ and the penalty $\Omega$. Linear regression picks weighted sums and squared error. Logistic
+regression picks weighted sums passed through a sigmoid, with log loss. A support vector machine picks
+the hinge loss with a penalty on the size of the weights. Keeping those three slots in mind turns a
+long list of algorithms into a small number of ideas.
+
+The expensive part is usually $y$. Labels may need human experts, may arrive weeks later (a loan
+defaults or not), or may only exist for cases someone already chose to act on (you learn whether a loan
+defaulted only if it was approved). That last situation, called selective labels, quietly biases a
+training set, and noticing it is worth more than any model choice.
+
+### Unsupervised learning: structure without answers
+
+You have inputs only. The goal is to describe them:
+
+- **Clustering** puts similar items into groups.
+- **Dimensionality reduction** represents many features with a few, for compression or visualization.
+- **Density estimation** models how likely different inputs are.
+- **Anomaly detection** finds points that do not look like the rest.
+
+The difficulty is that there is nothing to be right about. Two clusterings of the same customers can
+both be reasonable. You judge them by stability (do they reappear on new data?), by internal measures,
+and above all by whether they help someone decide something.
+
+### Semi-supervised learning: a few answers, many questions
+
+Labels are scarce but unlabeled data is plentiful. Semi-supervised methods use the unlabeled inputs to
+learn about the shape of the data, then let that shape guide the predictor. A simple version,
+**pseudo-labeling**, trains on the labeled set, predicts labels for confident unlabeled examples, adds
+them to the training set and repeats.
+
+This only helps if an assumption holds, for example that points in the same dense region tend to share
+a label. When the assumption is wrong, or the first model is biased, the method amplifies its own
+mistakes. Always compare against the supervised model trained on the labeled data alone.
+
+### Self-supervised learning: the data makes its own labels
+
+Hide part of an input and ask the model to predict it: the next word in a sentence, a masked patch of
+an image, whether two altered pictures came from the same original. The targets cost nothing, so the
+model can train on enormous collections.
+
+The pretraining task is rarely the thing you care about. Its value is the **representation** the model
+builds along the way, which can then be adapted to a real task with far fewer labels. Pretraining
+followed by fine-tuning is how large language models and many vision systems are built. Technically it
+looks like supervised learning (there is a target), but the target comes from the input, not from an
+annotator.
+
+### Reinforcement learning: acting and learning
+
+An agent observes a state, picks an action, receives a reward and moves to a new state. It learns a
+**policy** that maximizes reward added up over time. Two features set it apart:
+
+- The data depends on the agent's own behavior, so it must **explore** actions whose value is uncertain.
+- Rewards can be **delayed**, so credit has to be assigned to earlier actions.
+
+If the action affects only the immediate reward and not the next state, the problem is a **bandit**,
+which is much easier. Choosing which headline to show is usually a bandit. Controlling inventory over
+months, where today's order changes tomorrow's stock, is closer to full reinforcement learning.
+
+## Tasks: what shape is the answer?
+
+Within supervised learning, the form of the target decides the task.
+
+| Task | Output | Example | Typical metric family |
+|---|---|---|---|
+| Binary classification | One of two classes, often with a probability | Fraud or not | Precision, recall, AUC, log loss |
+| Multiclass | One of several classes | Route a ticket to a team | Macro or weighted F1, log loss |
+| Multilabel | Any subset of labels | Tags on an article | Per-label precision and recall |
+| Regression | A number | Delivery time | MAE, RMSE |
+| Ranking | An order of items for a query or user | Search results | NDCG, MRR |
+| Forecasting | Future values of a series | Weekly demand | MAE, scaled errors |
+
+### Classification or ranking?
+
+This is a favourite interview question because both often use the same labels. Suppose you recommend
+articles and record clicks. You can train a classifier for the probability of a click and sort by it.
+That is called **pointwise** ranking and is a strong baseline. A learning-to-rank method instead
+compares items within the same list, so it spends its effort on getting the order right, especially at
+the top.
+
+Ask: does the user consume a **list**, and is only the relative order within it important? Then judge
+the system with ranking metrics, whatever you train. Do you need a calibrated probability for each item
+on its own, for example to compute expected revenue or to apply a threshold? Then you need
+classification.
+
+### Regression or classification?
+
+"Will delivery take more than 45 minutes?" is classification. "How long will it take?" is regression,
+and it carries more information: a regression or quantile model can answer the first question for any
+threshold. Cutting a numeric target into classes throws away information and creates an arbitrary
+boundary, where 44.9 and 45.1 minutes become opposite outcomes. Do it only when the decision really is
+a threshold and the threshold will not change.
+
+## Two ways to sort models
+
+### Parametric and non-parametric
+
+A **parametric** model has a fixed set of parameters, decided before seeing how much data there is.
+Linear regression with ten features has eleven coefficients (with an intercept) for a thousand rows or
+a billion. It commits to a shape, which makes it fast, stable and easy to inspect, and wrong in a
+systematic way when the shape is wrong.
+
+A **non-parametric** model lets its complexity grow with the data. kNN keeps every training point. A
+tree grown without a depth limit adds splits as it sees more examples. The name does not mean "no
+parameters"; it means the model's capacity is not fixed in advance. These models can fit shapes you did
+not anticipate, but they need more data to do it well.
+
+### Generative and discriminative
+
+A **discriminative** classifier learns $P(y \mid x)$, or just the boundary between classes. A
+**generative** classifier learns how inputs are distributed within each class, $P(x \mid y)$, plus how
+common each class is, and then applies Bayes' rule:
+
+$$
+P(y=k \mid x) = \frac{P(x \mid y=k)\,P(y=k)}{\sum_j P(x \mid y=j)\,P(y=j)}
+$$
+
+The worked example on this page runs that calculation for a phishing filter. Naive Bayes and linear
+discriminant analysis are generative. Logistic regression, SVMs, trees and most neural classifiers are
+discriminative.
+
+<ModelCompare ids={["naive-bayes", "logistic-regression", "lda", "knn", "decision-tree"]} />
+
+Why would anyone model $P(x \mid y)$, which is a harder problem than the one asked? Because its
+assumptions act as extra information. With little data, a generative model often reaches its best
+performance sooner. It can handle missing inputs naturally, can detect inputs that look like no class,
+and can produce new samples. With plenty of data, the discriminative model usually wins, because it
+does not pay for assumptions that are not quite true. Ng and Jordan analyzed this trade-off for naive
+Bayes and logistic regression, which form a matched pair.
+
+"Generative AI" uses the same idea at a larger scale: models of how text, images or audio are
+distributed, from which new content can be sampled.
+
+## From question to framing: a short routine
+
+When a problem arrives, write down five lines before thinking about models:
+
+1. **Decision**: what will someone do differently because of the output?
+2. **Unit**: one prediction per what? Per user per week, per transaction, per query?
+3. **Inputs**: what is known at that moment (not afterwards)?
+4. **Target**: what exactly counts as the outcome, over what time window, and how is it observed?
+5. **Success**: which metric, compared with which simple baseline?
+
+"Predict churn" becomes: *each Monday, for every paying user, estimate the probability of cancellation
+in the next 30 days, using activity up to Sunday; used to choose whom to contact; judged by how many
+real cancellers are among the top 500 scores.* Most modeling mistakes, leakage included, are visible in
+those five lines.
+
+## Where framings go wrong
+
+- **No labels, so clustering "will find the churners".** Clustering groups similar rows. Nothing makes
+  those groups line up with an outcome it never saw. Get labels, even a few.
+- **A proxy target that drifts from the goal.** Optimizing clicks can reward misleading headlines.
+- **Ignoring feedback.** A model that decides what people see also decides what it learns from next.
+- **Reinforcement learning by default.** Without safe exploration and a way to evaluate policies
+  offline, a supervised model plus a simple rule is usually the better system.
+- **Skipping the non-ML baseline.** A rule such as "contact users inactive for 14 days" may be most of
+  the value.
+
+## The interview angle
+
+Expect "Is this classification or ranking?" and "Explain generative versus discriminative models." A
+good answer to the first names the unit of prediction, how the output is consumed and the metric. A
+good answer to the second says what each models, gives one example of each, and states the trade-off:
+generative models buy sample efficiency and flexibility with assumptions; discriminative models usually
+reach lower error when data is large.
+
+Likely follow-ups:
+
+- *Is kNN parametric?* No; its capacity grows with the data.
+- *Is self-supervised learning unsupervised?* It uses no human labels, but it trains on targets derived
+  from the data, so it borrows the machinery of supervised learning.
+- *When is a bandit enough?* When the action does not change the state you face next.
+
+## Summary
+
+- The paradigm follows from the data and the decision: labels, no labels, a few labels, labels made
+  from the data, or rewards from acting.
+- Supervised models are a choice of function family, loss and penalty.
+- The shape of the target selects classification, regression, ranking or forecasting.
+- Parametric models fix their capacity in advance; non-parametric ones let it grow.
+- Discriminative models learn the boundary; generative models learn what each class looks like.
+- Write down decision, unit, inputs, target and success measure before choosing an algorithm.

@@ -1693,7 +1693,7 @@
       ],
       "models": [],
       "batch": 2,
-      "status": "planned"
+      "status": "drafted"
     },
     {
       "id": "ds.ml.generalization",
@@ -1720,7 +1720,7 @@
       ],
       "models": [],
       "batch": 2,
-      "status": "planned"
+      "status": "drafted"
     },
     {
       "id": "ds.ml.linear-regression",
@@ -1844,7 +1844,7 @@
       ],
       "models": [],
       "batch": 2,
-      "status": "planned"
+      "status": "drafted"
     },
     {
       "id": "ds.ml.regularization",
@@ -5964,13 +5964,13 @@
       "id": "paradigm-map",
       "moduleId": "ds.ml.learning-paradigms",
       "engine": "graph",
-      "status": "planned"
+      "status": "built"
     },
     {
       "id": "overfit-polynomial",
       "moduleId": "ds.ml.generalization",
       "engine": "plot2d",
-      "status": "planned"
+      "status": "built"
     },
     {
       "id": "least-squares-residuals",
@@ -6012,7 +6012,7 @@
       "id": "learning-curves",
       "moduleId": "ds.ml.bias-variance",
       "engine": "curve",
-      "status": "planned"
+      "status": "built"
     },
     {
       "id": "l1-l2-geometry",
