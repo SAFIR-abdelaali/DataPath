@@ -10,7 +10,8 @@ import remarkRehype from "remark-rehype";
 import { unified } from "unified";
 import { getAllModules, getMcqs, getModule, isAuthored, moduleHref } from "./index";
 import type { PracticeQuestion, QuestionMeta } from "@/lib/practice/question";
-import type { Mcq } from "@content/schema";
+import type { Debrief, PreparedStep } from "@/lib/practice/case-view";
+import type { CaseStudy, Mcq } from "@content/schema";
 
 // raw HTML in content is dropped: remark-rehype only passes it through when explicitly asked to
 const processor = unified()
@@ -56,6 +57,10 @@ const published = () => getAllModules().filter(isAuthored);
 
 export const getQuestionIndex = (): QuestionMeta[] => published().flatMap((m) => getMcqs(m.id).map(toMeta));
 
+/** Every question's metadata with its rendered stem, for the bank browser. */
+export const getBankItems = () =>
+  published().flatMap((m) => getMcqs(m.id).map((q) => ({ ...toMeta(q), stemHtml: renderMarkdown(q.stem) })));
+
 export const getPracticeModules = () =>
   published().map((m) => ({
     id: m.id,
@@ -80,3 +85,30 @@ export const getPracticeQuestions = (moduleId: string): PracticeQuestion[] =>
       explanationHtml: renderMarkdown(o.explanation),
     })),
   }));
+
+/** A case's steps and debrief with their text rendered, for the workspace. */
+export function prepareCase(c: CaseStudy): { steps: PreparedStep[]; debrief: Debrief } {
+  return {
+    steps: c.steps.map((step) => ({
+      id: step.id,
+      type: step.type,
+      numeric: step.numeric,
+      rubric: step.rubric.map((r) => ({ ...r })),
+      promptHtml: renderMarkdown(step.prompt),
+      hints: step.hints.map(renderMarkdown),
+      options: (step.options ?? []).map((o) => ({
+        id: o.id,
+        isCorrect: o.isCorrect,
+        html: renderMarkdown(o.text),
+        explanationHtml: renderMarkdown(o.explanation),
+      })),
+      modelAnswerHtml: renderMarkdown(step.modelAnswer),
+    })),
+    debrief: {
+      modelAnswerHtml: renderMarkdown(c.modelAnswer),
+      structure: c.strongAnswerStructure.map(renderMarkdown),
+      mistakes: c.commonMistakes.map(renderMarkdown),
+      followUps: c.interviewerFollowUps.map(renderMarkdown),
+    },
+  };
+}

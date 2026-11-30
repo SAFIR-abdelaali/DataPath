@@ -214,7 +214,7 @@ export function Results({
                     </summary>
                     <div className="border-line border-t p-3">
                       <Html html={q.stemHtml} className="text-ink mb-3" />
-                      <Correction question={q} response={r} />
+                      <Correction question={q} answer={r.answer} />
                       {modules.get(q.moduleId) && (
                         <p className="m-0 mt-3 text-sm">
                           <Link href={`${modules.get(q.moduleId)!.href}#lesson`}>
