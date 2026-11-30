@@ -43,24 +43,24 @@ Order of authoring for all 170 modules. Status comes from each module's `module.
 
 ## Batch 3: Math and statistics foundations
 
-14 modules (0 authored) · 112+ MCQs · 27 animations · 4 modules at level 2+ (need case coverage)
+14 modules (14 authored) · 112+ MCQs · 27 animations · 4 modules at level 2+ (need case coverage)
 
 | Module | Level | Status | Prerequisites | Animations |
 |---|---|---|---|---|
-| `fnd.math.linear-algebra-intuition` Vectors and Matrices, Visually | 0 | planned | none | vector-transform-playground, dot-product-projection |
-| `fnd.math.calculus-intuition` Derivatives and Gradients, Visually | 0 | planned | none | tangent-slope, gradient-field |
-| `fnd.math.linear-algebra-ml` Linear Algebra for Machine Learning | 1 | planned | `fnd.math.linear-algebra-intuition` | eigen-stretch, svd-decomposition |
-| `fnd.math.optimization` Optimization | 1 | planned | `fnd.math.calculus-intuition` | gradient-descent-landscape, learning-rate-race |
-| `fnd.math.information-theory` Information Theory for ML | 2 | planned | `fnd.stats.distributions` | entropy-bits, kl-divergence-overlap |
-| `fnd.stats.descriptive` Descriptive Statistics | 0 | planned | none | skew-mean-median, box-plot-builder |
-| `fnd.stats.probability-basics` Probability Basics | 0 | planned | none | probability-tree, venn-events |
-| `fnd.stats.random-variables` Random Variables, Expectation and Variance | 1 | planned | `fnd.stats.probability-basics`, `fnd.stats.descriptive` | pdf-cdf-link, expectation-balance |
-| `fnd.stats.distributions` The Distribution Zoo | 1 | planned | `fnd.stats.random-variables` | distribution-explorer, distribution-family-map |
-| `fnd.stats.conditional-bayes` Conditional Probability and Bayes' Rule | 1 | planned | `fnd.stats.probability-basics` | bayes-grid, base-rate-population |
-| `fnd.stats.sampling-clt` Sampling, the LLN and the CLT | 1 | planned | `fnd.stats.distributions` | clt-sampler, lln-convergence |
-| `fnd.stats.joint-multivariate` Joint Distributions, Covariance and Correlation | 2 | planned | `fnd.stats.random-variables`, `fnd.stats.distributions` | correlation-scatter, bivariate-normal |
-| `fnd.stats.hypothesis-testing` Hypothesis Testing | 2 | planned | `fnd.stats.sampling-clt` | null-distribution-pvalue, type1-type2-tradeoff |
-| `fnd.stats.confidence-intervals` Confidence Intervals | 2 | planned | `fnd.stats.sampling-clt` | ci-coverage-rain |
+| `fnd.math.linear-algebra-intuition` Vectors and Matrices, Visually | 0 | drafted | none | vector-transform-playground, dot-product-projection |
+| `fnd.math.calculus-intuition` Derivatives and Gradients, Visually | 0 | drafted | none | tangent-slope, gradient-field |
+| `fnd.math.linear-algebra-ml` Linear Algebra for Machine Learning | 1 | drafted | `fnd.math.linear-algebra-intuition` | eigen-stretch, svd-decomposition |
+| `fnd.math.optimization` Optimization | 1 | drafted | `fnd.math.calculus-intuition` | gradient-descent-landscape, learning-rate-race |
+| `fnd.math.information-theory` Information Theory for ML | 2 | drafted | `fnd.stats.distributions` | entropy-bits, kl-divergence-overlap |
+| `fnd.stats.descriptive` Descriptive Statistics | 0 | drafted | none | skew-mean-median, box-plot-builder |
+| `fnd.stats.probability-basics` Probability Basics | 0 | drafted | none | probability-tree, venn-events |
+| `fnd.stats.random-variables` Random Variables, Expectation and Variance | 1 | drafted | `fnd.stats.probability-basics`, `fnd.stats.descriptive` | pdf-cdf-link, expectation-balance |
+| `fnd.stats.distributions` The Distribution Zoo | 1 | drafted | `fnd.stats.random-variables` | distribution-explorer, distribution-family-map |
+| `fnd.stats.conditional-bayes` Conditional Probability and Bayes' Rule | 1 | drafted | `fnd.stats.probability-basics` | bayes-grid, base-rate-population |
+| `fnd.stats.sampling-clt` Sampling, the LLN and the CLT | 1 | drafted | `fnd.stats.distributions` | clt-sampler, lln-convergence |
+| `fnd.stats.joint-multivariate` Joint Distributions, Covariance and Correlation | 2 | drafted | `fnd.stats.random-variables`, `fnd.stats.distributions` | correlation-scatter, bivariate-normal |
+| `fnd.stats.hypothesis-testing` Hypothesis Testing | 2 | drafted | `fnd.stats.sampling-clt` | null-distribution-pvalue, type1-type2-tradeoff |
+| `fnd.stats.confidence-intervals` Confidence Intervals | 2 | drafted | `fnd.stats.sampling-clt` | ci-coverage-rain |
 
 ## Batch 4: Statistical inference and experimentation
 
@@ -250,7 +250,7 @@ Order of authoring for all 170 modules. Status comes from each module's `module.
 |---|---|---|---|---|
 | 1 | Classical ML models | 9 | 9 | 15 |
 | 2 | ML foundations and the rest of classical ML | 14 | 14 | 21 |
-| 3 | Math and statistics foundations | 14 | 0 | 27 |
+| 3 | Math and statistics foundations | 14 | 14 | 27 |
 | 4 | Statistical inference and experimentation | 18 | 0 | 30 |
 | 5 | Deep learning core | 12 | 0 | 20 |
 | 6 | Advanced deep learning and applied domains | 17 | 0 | 21 |

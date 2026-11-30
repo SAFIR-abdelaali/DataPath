@@ -167,11 +167,20 @@ makes it a named, focusable region only while it actually overflows.
 
 ## Animations
 
-Forty scenes are built on seven engines (`plot2d`, `linalg`, `graph`, `bars`, `flow`, `table`,
-`landscape`). Curve and cluster scenes reuse `plot2d` (`plot2d/cluster-points.tsx` draws a number in
-each marker); the two timeline scenes of batch 2 draw their own SVG. The `distribution`, `grid`,
-`timeline` and `cluster` engines are not built as separate engines. Tick labels use as many decimals as
-the tick values need.
+Sixty-six scenes are built on nine engines (`plot2d`, `linalg`, `graph`, `bars`, `flow`, `table`,
+`landscape`, `distribution`, `grid`). Curve and cluster scenes reuse `plot2d`
+(`plot2d/cluster-points.tsx` draws a number in each marker); the two timeline scenes of batch 2 draw
+their own SVG. `timeline` and `cluster` are not built as separate engines.
+
+- `distribution` draws histograms, probability masses, shaded areas, reference lines and dot plots
+  inside a `Plot2D`. Highlighted bars are outlined as well as recolored.
+- `grid` draws populations of equally likely cells. Every kind has its own shape and color, and the
+  legend repeats both with a count.
+- `linalg/plane.tsx` is the 2-D view: square axes, vectors, mapped grid lines and curves.
+
+Tick labels use as many decimals as the tick values need. When the ends of an axis are not round
+values, pass `xTicks` or `yTicks`; an empty `yTicks` hides a scale that carries no meaning, such as
+the stacking height in a dot plot. Choose chart maxima with `niceMax`.
 Scenes size themselves by container width. Wide diagrams scroll inside a labelled canvas on phones
 instead of shrinking their text.
 
@@ -223,7 +232,7 @@ builds one contact sheet per page, and reports console errors and horizontal ove
 | ---------------------------------------- | ---------------------------------------------------- |
 | P3-A tokens, fonts, motion, theme toggle | Done                                                 |
 | P3-B components and `/design` showcase   | Done                                                 |
-| P3-C animation runtime and engines       | 7 engines done; 4 move to the content batches        |
-| P3-D scenes for authored modules         | Done (36), plus 4 concept previews                   |
+| P3-C animation runtime and engines       | 9 engines done; 2 move to the content batches        |
+| P3-D scenes for authored modules         | Done (63), plus 3 concept previews                   |
 | P3-E key pages, P3-F charts              | Done                                                 |
 | P3-G QA                                  | Done, with the open items above (JS budget, SR pass) |

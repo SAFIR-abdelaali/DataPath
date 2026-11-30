@@ -35,7 +35,7 @@
 | `dbscan-density` | `ds.ml.clustering` | 2 | built (storyboard written) |
 | `em-gmm-fit` | `ds.ml.probabilistic-models` | 7 | planned |
 | `lda-qda-boundaries` | `ds.ml.discriminant-analysis` | 2 | built (storyboard written) |
-| `correlation-scatter` | `fnd.stats.joint-multivariate` | 3 | planned |
+| `correlation-scatter` | `fnd.stats.joint-multivariate` | 3 | built (storyboard written) |
 | `anscombe-quartet` | `ds.eda.eda-concepts` | 7 | planned |
 | `datasaurus-morph` | `ds.eda.eda-concepts` | 7 | planned |
 | `overfit-polynomial` | `ds.ml.generalization` | 2 | built (storyboard written) |
@@ -66,8 +66,8 @@
 
 | Animation | Module | Batch | Status |
 |---|---|---|---|
-| `tangent-slope` | `fnd.math.calculus-intuition` | 3 | planned |
-| `pdf-cdf-link` | `fnd.stats.random-variables` | 3 | planned |
+| `tangent-slope` | `fnd.math.calculus-intuition` | 3 | built (storyboard written) |
+| `pdf-cdf-link` | `fnd.stats.random-variables` | 3 | built (storyboard written) |
 | `power-curve` | `ds.exp.power-sample-size` | 4 | planned |
 | `mde-sample-size` | `ds.exp.power-sample-size` | 4 | planned |
 | `loss-shapes` | `ds.ml.loss-functions` | 2 | built (storyboard written) |
@@ -85,7 +85,7 @@
 | `calibration-reliability` | `ds.ml.imbalance-calibration` | 2 | built (storyboard written) |
 | `pdp-curve` | `ds.ml.interpretability` | 7 | planned |
 | `coefficient-paths` | `ds.ml.regularization` | 2 | built (storyboard written) |
-| `type1-type2-tradeoff` | `fnd.stats.hypothesis-testing` | 3 | planned |
+| `type1-type2-tradeoff` | `fnd.stats.hypothesis-testing` | 3 | built (storyboard written) |
 | `credible-vs-confidence` | `ds.inf.bayesian` | 4 | planned |
 | `prior-pull` | `ds.inf.likelihood-mle-map` | 4 | planned |
 | `loss-curve-doctor` | `ds.dl.training-diagnostics` | 5 | planned |
@@ -96,15 +96,15 @@
 
 | Animation | Module | Batch | Status |
 |---|---|---|---|
-| `skew-mean-median` | `fnd.stats.descriptive` | 3 | planned |
-| `box-plot-builder` | `fnd.stats.descriptive` | 3 | planned |
-| `distribution-explorer` | `fnd.stats.distributions` | 3 | planned |
-| `expectation-balance` | `fnd.stats.random-variables` | 3 | planned |
-| `clt-sampler` | `fnd.stats.sampling-clt` | 3 | planned |
-| `lln-convergence` | `fnd.stats.sampling-clt` | 3 | planned |
-| `bivariate-normal` | `fnd.stats.joint-multivariate` | 3 | planned |
-| `null-distribution-pvalue` | `fnd.stats.hypothesis-testing` | 3 | planned |
-| `ci-coverage-rain` | `fnd.stats.confidence-intervals` | 3 | planned |
+| `skew-mean-median` | `fnd.stats.descriptive` | 3 | built (storyboard written) |
+| `box-plot-builder` | `fnd.stats.descriptive` | 3 | built (storyboard written) |
+| `distribution-explorer` | `fnd.stats.distributions` | 3 | built (storyboard written) |
+| `expectation-balance` | `fnd.stats.random-variables` | 3 | built (storyboard written) |
+| `clt-sampler` | `fnd.stats.sampling-clt` | 3 | built (storyboard written) |
+| `lln-convergence` | `fnd.stats.sampling-clt` | 3 | built (storyboard written) |
+| `bivariate-normal` | `fnd.stats.joint-multivariate` | 3 | built (storyboard written) |
+| `null-distribution-pvalue` | `fnd.stats.hypothesis-testing` | 3 | built (storyboard written) |
+| `ci-coverage-rain` | `fnd.stats.confidence-intervals` | 3 | built (storyboard written) |
 | `bootstrap-resample` | `ds.inf.resampling` | 4 | planned |
 | `permutation-shuffle` | `ds.inf.resampling` | 4 | planned |
 | `jelly-bean-tests` | `ds.inf.multiple-testing` | 4 | planned |
@@ -124,9 +124,9 @@
 
 | Animation | Module | Batch | Status |
 |---|---|---|---|
-| `gradient-field` | `fnd.math.calculus-intuition` | 3 | planned |
-| `gradient-descent-landscape` | `fnd.math.optimization` | 3 | built |
-| `learning-rate-race` | `fnd.math.optimization` | 3 | planned |
+| `gradient-field` | `fnd.math.calculus-intuition` | 3 | built (storyboard written) |
+| `gradient-descent-landscape` | `fnd.math.optimization` | 3 | built (storyboard written) |
+| `learning-rate-race` | `fnd.math.optimization` | 3 | built (storyboard written) |
 | `optimizer-race` | `ds.dl.optimizers` | 5 | planned |
 | `likelihood-surface` | `ds.inf.likelihood-mle-map` | 4 | planned |
 | `l1-l2-geometry` | `ds.ml.regularization` | 2 | built (storyboard written) |
@@ -135,10 +135,10 @@
 
 | Animation | Module | Batch | Status |
 |---|---|---|---|
-| `vector-transform-playground` | `fnd.math.linear-algebra-intuition` | 3 | planned |
-| `dot-product-projection` | `fnd.math.linear-algebra-intuition` | 3 | planned |
-| `eigen-stretch` | `fnd.math.linear-algebra-ml` | 3 | planned |
-| `svd-decomposition` | `fnd.math.linear-algebra-ml` | 3 | planned |
+| `vector-transform-playground` | `fnd.math.linear-algebra-intuition` | 3 | built (storyboard written) |
+| `dot-product-projection` | `fnd.math.linear-algebra-intuition` | 3 | built (storyboard written) |
+| `eigen-stretch` | `fnd.math.linear-algebra-ml` | 3 | built (storyboard written) |
+| `svd-decomposition` | `fnd.math.linear-algebra-ml` | 3 | built (storyboard written) |
 | `projection-geometry` | `ds.ml.linear-regression` | 1 | built (storyboard written) |
 | `pca-projection` | `ds.ml.dimensionality-reduction` | 2 | built (storyboard written) |
 | `kernel-lift` | `ds.ml.svm` | 1 | built (storyboard written) |
@@ -148,8 +148,8 @@
 
 | Animation | Module | Batch | Status |
 |---|---|---|---|
-| `probability-tree` | `fnd.stats.probability-basics` | 3 | planned |
-| `distribution-family-map` | `fnd.stats.distributions` | 3 | planned |
+| `probability-tree` | `fnd.stats.probability-basics` | 3 | built (storyboard written) |
+| `distribution-family-map` | `fnd.stats.distributions` | 3 | built (storyboard written) |
 | `test-chooser-tree` | `ds.inf.tests-catalog` | 4 | planned |
 | `chart-chooser` | `ds.eda.visualization-principles` | 7 | planned |
 | `paradigm-map` | `ds.ml.learning-paradigms` | 2 | built (storyboard written) |
@@ -270,9 +270,9 @@
 
 | Animation | Module | Batch | Status |
 |---|---|---|---|
-| `bayes-grid` | `fnd.stats.conditional-bayes` | 3 | planned |
-| `base-rate-population` | `fnd.stats.conditional-bayes` | 3 | planned |
-| `venn-events` | `fnd.stats.probability-basics` | 3 | planned |
+| `bayes-grid` | `fnd.stats.conditional-bayes` | 3 | built (storyboard written) |
+| `base-rate-population` | `fnd.stats.conditional-bayes` | 3 | built (storyboard written) |
+| `venn-events` | `fnd.stats.probability-basics` | 3 | built (storyboard written) |
 | `convolution-kernel-slide` | `ds.dl.cnn` | 5 | planned |
 | `receptive-field` | `ds.dl.cnn` | 5 | planned |
 | `attention-heatmap` | `ds.dl.attention` | 5 | planned |
@@ -317,7 +317,7 @@
 
 | Animation | Module | Batch | Status |
 |---|---|---|---|
-| `entropy-bits` | `fnd.math.information-theory` | 3 | planned |
-| `kl-divergence-overlap` | `fnd.math.information-theory` | 3 | planned |
+| `entropy-bits` | `fnd.math.information-theory` | 3 | built (storyboard written) |
+| `kl-divergence-overlap` | `fnd.math.information-theory` | 3 | built (storyboard written) |
 | `naive-bayes-evidence` | `ds.ml.naive-bayes` | 1 | built (storyboard written) |
 | `shap-waterfall` | `ds.ml.interpretability` | 7 | planned |

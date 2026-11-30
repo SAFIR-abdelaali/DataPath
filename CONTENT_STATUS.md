@@ -8,11 +8,11 @@ this file is the human view of what is done, pending and under review.
 |                       | Count                                                                                                                 |
 | --------------------- | --------------------------------------------------------------------------------------------------------------------- |
 | Modules in curriculum | 170                                                                                                                   |
-| Modules drafted       | 23                                                                                                                    |
-| MCQs                  | 211                                                                                                                   |
+| Modules drafted       | 37                                                                                                                    |
+| MCQs                  | 327                                                                                                                   |
 | Model profiles        | 30 of 50 referenced (all classical ML done; the 20 deep learning and applied profiles are written with their modules) |
-| Case studies          | 8                                                                                                                     |
-| Sources               | 74                                                                                                                    |
+| Case studies          | 9                                                                                                                     |
+| Sources               | 78                                                                                                                    |
 
 ## Batch 1: Classical ML models (complete)
 
@@ -53,6 +53,28 @@ examples, pitfalls and its animations.
 Profiles written ahead of modules that are still `planned`: gaussian-process, hidden-markov-model,
 isolation-forest, local-outlier-factor, one-class-svm.
 
+## Batch 3: Math and statistics foundations (drafted 2026-11-30)
+
+| Module                              | Status  | MCQs | Sources (ids without `src.`)                                    |
+| ----------------------------------- | ------- | ---- | --------------------------------------------------------------- |
+| `fnd.math.linear-algebra-intuition` | drafted | 8    | d2l, mml-book                                                   |
+| `fnd.math.calculus-intuition`       | drafted | 8    | d2l, mml-book                                                   |
+| `fnd.stats.descriptive`             | drafted | 8    | nist-handbook, numpy-docs, think-stats-3e, openintro-stats      |
+| `fnd.stats.probability-basics`      | drafted | 8    | mit-ocw-18-05, openintro-stats                                  |
+| `fnd.stats.random-variables`        | drafted | 8    | mit-ocw-18-05, openintro-stats, scipy-stats-docs                |
+| `fnd.stats.distributions`           | drafted | 8    | scipy-stats-docs, mit-ocw-18-05, nist-handbook                  |
+| `fnd.stats.conditional-bayes`       | drafted | 8    | mit-ocw-18-05, openintro-stats                                  |
+| `fnd.stats.sampling-clt`            | drafted | 8    | mit-ocw-18-05, openintro-stats, nist-handbook                   |
+| `fnd.math.linear-algebra-ml`        | drafted | 8    | d2l, mml-book, boyd-vmls                                        |
+| `fnd.math.optimization`             | drafted | 8    | d2l, boyd-cvx, mml-book                                         |
+| `fnd.math.information-theory`       | drafted | 9    | d2l, scipy-stats-docs                                           |
+| `fnd.stats.joint-multivariate`      | drafted | 9    | mit-ocw-18-05, scipy-stats-docs, openintro-stats                |
+| `fnd.stats.hypothesis-testing`      | drafted | 9    | mit-ocw-18-05, nist-handbook, asa-pvalues, openintro-stats      |
+| `fnd.stats.confidence-intervals`    | drafted | 9    | nist-handbook, mit-ocw-18-05, statsmodels-docs, openintro-stats |
+
+No batch 3 module has model profiles. Worked numbers that a scene also computes are reproduced in
+`tests/unit/animation-math.test.ts` and `animation-stats.test.ts`.
+
 ## Case studies
 
 | Case                             | Level | Covers                                                                                   |
@@ -65,17 +87,19 @@ isolation-forest, local-outlier-factor, one-class-svm.
 | `case.ds.leaky-validation`       | 2     | validation and tuning, feature engineering, bias-variance, regularization                |
 | `case.ds.delivery-promises`      | 2     | regression metrics, loss functions, GLMs                                                 |
 | `case.ds.customer-segments`      | 2     | clustering, dimensionality reduction, discriminant analysis                              |
+| `case.ds.screening-test-results` | 2     | Bayes' rule, confidence intervals, hypothesis testing, correlation, information theory   |
 
 ## Animations
 
-40 scenes built: 15 for batch 1, 21 for batch 2, and 4 previews of concept animations whose modules
-are planned (pipeline stages, gradient descent, join types, shuffle partitions).
-Preview storyboards live in `src/animations/showcase-specs.ts` until their modules are written, then
-move into `module.json`.
+66 scenes built: 15 for batch 1, 21 for batch 2, 27 for batch 3 (one of them an earlier preview,
+gradient descent) and 3 previews of concept animations whose modules are planned (pipeline stages,
+join types, shuffle partitions). Preview storyboards live in `src/animations/showcase-specs.ts` until
+their modules are written, then move into `module.json`.
 
 `node scripts/scene-check.mjs` drives every control of every scene on written modules. On 2026-11-30
-it covered 36 scenes at desktop and phone widths with no errors, sideways overflow or serious
-accessibility violations.
+after batch 3 it covered 63 scenes on 37 modules at desktop and phone widths with no errors,
+sideways overflow or serious accessibility violations. The batch 3 contact sheets were also read by
+eye; unround or overlapping axis labels found there were fixed.
 
 ## Fixed
 
@@ -84,6 +108,19 @@ accessibility violations.
 
 ## Open review items
 
+- Batch 3 (14 modules, 116 questions, 1 case) has not had a second reviewer. Sources opened on
+  2026-11-30: NIST handbook pages, MIT 18.05 readings (extracted to text and searched, not read
+  through), SciPy 1.18.0, NumPy 2.5 and statsmodels 0.15.0 pages, Dive into Deep Learning pages
+  (partly through a summarizing fetch) and the ASA announcement of its p-value statement.
+- Not opened for batch 3: the text of OpenIntro Statistics, Think Stats, Mathematics for Machine
+  Learning and the two Boyd and Vandenberghe books (only their landing or licence pages). Claims that
+  rest on them are listed in each module's `needsReview`.
+- Two further primary sources refused automated access and are not registered: the Greenland et al.
+  guide to misreading p-values and confidence intervals, and MacKay's information theory book.
+- NIST pages show no licence line. Two NIST URLs (an older box plot address and the percentile page)
+  redirect to the NIST home page; content cites pages that loaded.
+- Link check after batch 3: no broken links. `src.d2l` (https://d2l.ai/) timed out in the checker
+  although its pages opened the same day; the other unreachable or refusing sources are older ones.
 - Batch 2 (14 modules, 112 questions, 4 cases) has not had a second reviewer. Each module's
   `needsReview` lists claims that were not checked against an opened source: mainly textbook
   statements from ISLP and ESL, and topics no registered source covers (Bayesian optimization,
@@ -95,14 +132,15 @@ accessibility violations.
   second-source review in CONTENT_PIPELINE.md.
 - `case.ds.checkout-experiment` and `case.ds.dau-drop` carry a `needsReview` entry. Only the sample
   size rule of thumb and the strict sample-ratio threshold were spot-checked, by web search.
-- Several batch 2 modules have prerequisites that are not written yet (statistics, linear algebra,
-  information theory, data quality). Their lessons restate what they need briefly.
+- Some batch 2 modules have prerequisites that are not written yet (data quality). Their statistics,
+  linear algebra and information theory prerequisites arrived with batch 3; the short restatements in
+  those lessons can be trimmed at review.
 - Link check on 2026-11-30: all batch 2 sources resolve. Twelve older sources were unreachable or
   refused automated requests.
 - Not yet written: Data Engineer questions and cases (they wait for the DE lessons in batch 8).
 
 ## Next content batches
 
-1. Batch 3: math and statistics foundations (14 modules, 27 animations, 1 case).
-2. Batch 4: inference and experimentation (18 modules), followed by review pass R1 over batches 1–4.
-3. Batch 5: deep learning core (12 modules, 7 model profiles).
+1. Batch 4: inference and experimentation (18 modules, 30 animations, 3 cases), followed by review
+   pass R1 over batches 1–4.
+2. Batch 5: deep learning core (12 modules, 7 model profiles).

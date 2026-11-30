@@ -156,7 +156,7 @@ Every chart (dashboard, results screen, rating bars, scenes) follows the dataviz
 - [x] DESIGN.md (tokens, rationale, validator results, motion tokens, component rules)
 - [x] Tokens in `globals.css`; theme toggle without a flash of the wrong theme
 - [x] `/design` showcase
-- [ ] Animation runtime, 12 engines, generated registry (runtime, registry and 7 engines done)
+- [ ] Animation runtime, 12 engines, generated registry (runtime, registry and 9 engines done)
 - [x] 15 batch-1 scenes built and marked `built` (plus 5 concept previews)
 - [x] Restyled key pages
 - [x] Screenshots reviewed (7 pages, 3 sizes, 2 themes); Lighthouse and accessibility results recorded in DESIGN.md
@@ -164,8 +164,9 @@ Every chart (dashboard, results screen, rating bars, scenes) follows the dataviz
 
 ## Open items
 
-1. `distribution`, `grid`, `timeline` and `cluster` engines. Each is built with the first content batch
-   that needs it (05-content-scale.md). `curve` scenes reuse `plot2d`.
+1. `timeline` and `cluster` engines. Each is built with the first content batch that needs it
+   (05-content-scale.md); `distribution` and `grid` arrived with batch 3. `curve` scenes reuse
+   `plot2d`.
 2. JavaScript per page is about 280 to 310 KB compressed, over the 120 KB budget.
 3. Resolved in P4-A: the practice page now scores 100; the reading-only bank is tracked in plan 04.
 4. No manual screen-reader pass and no frame-rate measurement yet.
