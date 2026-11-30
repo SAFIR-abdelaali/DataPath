@@ -4,7 +4,7 @@ import { ArrowRight, Check, CheckCircle2, Undo2 } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { StateBadge } from "@/components/ui/badges";
 import { useProgress } from "@/lib/progress/use-progress";
-import { syncedProgressStore } from "@/lib/progress/store";
+import { localProgressStore } from "@/lib/progress/store";
 import { clearPassed } from "@/lib/progress/practice-store";
 import { nodeState, type ModuleNode } from "@/lib/progress/derive";
 
@@ -70,7 +70,7 @@ export function ModuleQuiz({ moduleId, questions }: { moduleId: string; question
             size="sm"
             onClick={() => {
               clearPassed(moduleId);
-              void syncedProgressStore.reopenModule(moduleId);
+              void localProgressStore.reopenModule(moduleId);
             }}
           >
             <Undo2 size={14} aria-hidden /> Mark as not complete

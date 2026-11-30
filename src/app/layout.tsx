@@ -2,7 +2,7 @@ import type { Metadata } from "next";
 import Link from "next/link";
 import { Analytics } from "@vercel/analytics/next";
 import { SiteHeader } from "@/components/layout/site-header";
-import { siteUrl } from "@/lib/supabase/env";
+import { siteUrl } from "@/lib/site";
 import { themeInitScript } from "@/components/layout/theme-toggle";
 import { fontVariables } from "./fonts";
 import { Toaster } from "sonner";

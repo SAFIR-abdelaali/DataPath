@@ -1,7 +1,7 @@
 "use client";
-import { useEffect, useMemo, useSyncExternalStore } from "react";
+import { useMemo, useSyncExternalStore } from "react";
 import { emptyHistory, type PracticeHistory } from "@/lib/practice/history";
-import { PRACTICE_KEY, syncPractice } from "./practice-store";
+import { PRACTICE_KEY } from "./practice-store";
 import { PROGRESS_EVENT } from "./store";
 
 function subscribe(onChange: () => void) {
@@ -24,9 +24,6 @@ const serverSnapshot = () => null;
 /** Live practice history. `ready` is false during server rendering and hydration. */
 export function usePractice() {
   const raw = useSyncExternalStore(subscribe, snapshot, serverSnapshot);
-  useEffect(() => {
-    void syncPractice();
-  }, []);
   return useMemo(() => {
     let history: PracticeHistory = emptyHistory();
     try {

@@ -1,12 +1,6 @@
 "use client";
-import { useEffect, useMemo, useSyncExternalStore } from "react";
-import {
-  ACTIVITY_KEY,
-  PROGRESS_EVENT,
-  PROGRESS_KEY,
-  syncedProgressStore,
-  type ModuleProgress,
-} from "./store";
+import { useMemo, useSyncExternalStore } from "react";
+import { ACTIVITY_KEY, PROGRESS_EVENT, PROGRESS_KEY, type ModuleProgress } from "./store";
 import type { ActivityLog } from "./derive";
 
 const SEP = "\u0000";
@@ -43,9 +37,6 @@ function parse<T>(raw: string | undefined, fallback: T): T {
  */
 export function useProgress() {
   const raw = useSyncExternalStore(subscribe, snapshot, serverSnapshot);
-  useEffect(() => {
-    void syncedProgressStore.getAll(); // pulls remote changes into local storage when signed in
-  }, []);
   return useMemo(() => {
     const [p, a] = raw?.split(SEP) ?? [];
     const modules = parse<Record<string, ModuleProgress>>(p, {});
