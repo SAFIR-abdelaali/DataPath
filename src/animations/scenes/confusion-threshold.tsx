@@ -75,7 +75,7 @@ export default function ConfusionThreshold({ spec }: SceneProps) {
       }
     >
       <Plot2D
-        domain={{ x: [-3, 5], y: [0, 0.45] }}
+        domain={{ x: [-3, 5], y: [0, 0.4] }}
         height={230}
         ticks={4}
         xLabel="model score"

@@ -136,7 +136,7 @@ export default function KmeansIterations({ spec }: SceneProps) {
       <Plot2D
         ariaLabel={`k-means with ${k} clusters after ${step} half-steps. Numbers mark each point's cluster; diamonds are centers.`}
       >
-        <ClusterPoints points={points} labels={state.labels} r={6} />
+        <ClusterPoints points={points} labels={state.labels} r={6} unlabelled="" />
         <Centers centers={state.centers} />
       </Plot2D>
     </SceneShell>

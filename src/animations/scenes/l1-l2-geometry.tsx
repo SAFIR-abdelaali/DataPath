@@ -6,7 +6,7 @@ import { Contours } from "../engines/landscape";
 import { boundaryRadius, constrained, rss, type Penalty, type Vec } from "../lib/ml-linear";
 
 const OLS: Vec = [2.2, 0.9];
-const DOMAIN = { x: [-1.6, 3.2] as [number, number], y: [-1.6, 3.2] as [number, number] };
+const DOMAIN = { x: [-3, 3] as [number, number], y: [-3, 3] as [number, number] };
 
 function Region({ penalty, t }: { penalty: Penalty; t: number }) {
   const { sx, sy } = useScales();
@@ -141,7 +141,7 @@ export default function L1L2Geometry({ spec }: SceneProps) {
           domain={DOMAIN}
           width={420}
           height={406}
-          ticks={4}
+          ticks={6}
           xLabel="β₁"
           yLabel="β₂"
           ariaLabel={`Penalty region and error contours. Solution: first coefficient ${solution[0].toFixed(2)}, second ${solution[1].toFixed(2)}`}

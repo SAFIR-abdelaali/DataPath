@@ -99,7 +99,7 @@ export function pathData(seed = 12) {
 /** Coefficients on a log-spaced grid from the strongest penalty to the weakest. */
 export function coefficientPath(l1Ratio: number, steps = 50) {
   const { columns, y } = pathData();
-  const hi = l1Ratio === 0 ? 2 : 0.4; // log10 of the strongest penalty
+  const hi = l1Ratio === 0 ? 2 : 0.5; // log10 of the strongest penalty
   const lo = -3;
   let beta: number[] | undefined;
   return Array.from({ length: steps }, (_, i) => {

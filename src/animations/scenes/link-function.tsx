@@ -7,7 +7,7 @@ import { inverseLink, outcomeSd, sampleOutcome, type Family } from "../lib/ml-li
 
 const INFO: Record<Family, { label: string; link: string; variance: string; y: [number, number] }> = {
   gaussian: { label: "Gaussian", link: "identity", variance: "constant", y: [-4, 4] },
-  bernoulli: { label: "Bernoulli", link: "logit", variance: "μ(1 − μ)", y: [-0.2, 1.2] },
+  bernoulli: { label: "Bernoulli", link: "logit", variance: "μ(1 − μ)", y: [-0.5, 1.5] },
   poisson: { label: "Poisson", link: "log", variance: "μ", y: [0, 16] },
   gamma: { label: "Gamma", link: "log", variance: "μ² / 4", y: [0, 16] },
 };
@@ -81,7 +81,7 @@ export default function LinkFunction({ spec }: SceneProps) {
       }
     >
       <Plot2D
-        domain={{ x: [-2, 2], y: [-4, 5] }}
+        domain={{ x: [-2, 2], y: [-6, 6] }}
         height={160}
         ticks={4}
         yLabel="η = β₀ + β₁x"
