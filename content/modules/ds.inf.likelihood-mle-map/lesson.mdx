@@ -1,0 +1,211 @@
+---
+moduleId: ds.inf.likelihood-mle-map
+title: "Likelihood, MLE and MAP"
+readingMinutes: 20
+updatedAt: "2026-11-30"
+---
+
+## Which coin produced this?
+
+A coin lands heads 7 times in 10. What is its probability of heads? "0.7" feels obvious. The reasoning
+behind that answer is the most widely used idea in statistics and machine learning: choose the parameter
+that makes the data you saw **most probable**. The same idea produces squared error, log loss and, once
+you add prior belief, regularization.
+
+## Probability turned around
+
+A probability model says how likely different data are **given** a parameter. Fix $p = 0.5$ and ask
+about outcomes, and you are doing probability. Now fix the outcome you observed and vary $p$. The same
+expression, read as a function of the parameter, is the **likelihood**:
+
+$$
+L(p) = p^7 (1-p)^3 .
+$$
+
+(The binomial coefficient does not depend on $p$ and can be ignored when comparing parameter values.)
+
+Likelihood is **not** the probability that $p$ takes a value. It does not need to integrate to one over
+$p$. It only ranks how well each candidate explains the data, and ratios of likelihoods say how much
+better one explains it than another.
+
+## Why take logarithms
+
+With independent observations the likelihood is a product, $\prod_i p(x_i \mid \theta)$. Products of
+thousands of small numbers underflow to zero on a computer and are awkward to differentiate. The
+logarithm turns the product into a sum,
+
+$$
+\ell(\theta) = \sum_{i=1}^{n}\log p(x_i\mid\theta),
+$$
+
+and because the logarithm is increasing, the maximizer is unchanged. Training most models minimizes the
+**negative** log-likelihood.
+
+<Animation id="likelihood-surface" />
+
+## Maximum likelihood
+
+The **maximum likelihood estimator** is $\arg\max_\theta \ell(\theta)$. The recipe:
+
+1. Write the probability of one observation.
+2. Multiply across observations, or add the logs.
+3. Differentiate with respect to the parameter and set to zero.
+4. Check it is a maximum and that it lies in the allowed range.
+
+For the coin, $\ell(p) = 7\log p + 3\log(1-p)$. Differentiating, $7/p = 3/(1-p)$, so $p = 0.7$. In
+general it is the share of heads. For Poisson counts the estimate is the sample mean. For a Gaussian,
+the mean estimate is the sample mean and the variance estimate divides by $n$, which is biased downward
+in small samples: maximum likelihood does not promise unbiasedness.
+
+Many models have no closed-form solution. Logistic regression, for instance, is fitted by gradient or
+Newton methods that climb the likelihood.
+
+### Why people trust it
+
+Under regularity conditions, as data grows the estimator is **consistent**, approximately normally
+distributed around the truth and as precise as an estimator can be. The curvature of the log-likelihood
+at its peak measures that precision: a sharp peak means small standard errors, a flat ridge means the
+data cannot decide. It also behaves sensibly under transformation: the estimate of a function of the
+parameter is that function of the estimate.
+
+All of this assumes the **model is right** and the sample is large relative to the number of parameters.
+With a wrong model, maximum likelihood finds the closest member of your family, which may still be poor.
+
+## From likelihood to loss functions
+
+Suppose the targets equal a model's prediction plus Gaussian noise with constant variance. The negative
+log-likelihood becomes
+
+$$
+\frac{1}{2\sigma^2}\sum_i (y_i - \mu_i)^2 + \text{constant}.
+$$
+
+Minimizing it is minimizing squared error. That answers a favorite question, **"why is MSE the Gaussian
+maximum likelihood estimate?"** The same move gives other losses:
+
+| Noise model | Negative log-likelihood |
+|---|---|
+| Gaussian | Squared error |
+| Laplace | Absolute error |
+| Bernoulli | Log loss (binary cross-entropy) |
+| Poisson | Poisson deviance, up to constants |
+
+Choosing a loss is often choosing a noise model. If errors have heavy tails, a Gaussian assumption lets
+a few outliers steer the fit.
+
+## Adding prior belief: MAP
+
+With three tosses and no heads, maximum likelihood says heads is **impossible**. Common sense disagrees.
+Bayes' rule combines the likelihood with a **prior** over the parameter:
+
+$$
+p(\theta\mid x) \propto p(x\mid\theta)\,p(\theta).
+$$
+
+The **maximum a posteriori** estimate is the peak of this posterior:
+
+$$
+\hat\theta_{\text{MAP}} = \arg\max_\theta \big[\log p(x\mid\theta) + \log p(\theta)\big].
+$$
+
+For a coin with a Beta$(a, b)$ prior, MAP is $(h + a - 1)/(n + a + b - 2)$. The prior acts like extra
+imaginary tosses. A Beta(2, 2) prior adds one head and one tail; with 10 real tosses it moves 0.7 to
+0.667, and with 10,000 it barely matters. A flat prior gives back maximum likelihood.
+
+<Animation id="prior-pull" />
+
+### Regularization is a prior
+
+The second term is a penalty. For linear regression with Gaussian noise:
+
+- a **Gaussian** prior on the coefficients gives a squared penalty, which is **ridge** regression;
+- a **Laplace** prior gives an absolute-value penalty, which is the **lasso**.
+
+A tighter prior corresponds to a stronger penalty. Laplace smoothing in naive Bayes and add-one counts
+are the same idea for probabilities.
+
+## What MAP leaves out
+
+MAP returns one point. It says nothing about spread, and a posterior with a long tail or two peaks can
+have a mode that represents it badly. The mode also depends on how the parameter is written: the MAP of
+a probability does not map neatly to the MAP of its log-odds. If decisions depend on uncertainty, keep
+the whole posterior, which the Bayesian inference module does.
+
+## A second worked pattern: two parameters
+
+Most models have more than one unknown. For measurements assumed Gaussian with unknown mean and
+variance, the log-likelihood depends on both. Setting the derivative with respect to the mean to zero
+gives the sample mean, whatever the variance is. Substituting it back and differentiating with respect
+to the variance gives the average squared deviation, dividing by $n$. Solving for parameters one at a
+time like this is common, and when it is impossible, iterative methods climb the surface in all
+directions at once.
+
+The surface itself is informative. A long ridge, where one parameter can increase while another
+compensates, signals that the data cannot separate the two. Collinear features in a regression produce
+exactly this: the likelihood is nearly flat along a combination of coefficients, so the estimates swing
+widely between samples although predictions barely change. A prior, or a penalty, tilts the ridge and
+picks a point on it.
+
+## Likelihood for comparing models
+
+The maximized log-likelihood also measures fit, but it can only rise when parameters are added, so it
+cannot be used alone to choose between models of different size. Information criteria subtract a charge
+for parameters: AIC charges two units per parameter on the minus-two-log-likelihood scale, and BIC
+charges the logarithm of the sample size per parameter, which is harsher for large samples. For nested
+models, twice the difference in log-likelihood can be referred to a chi-square distribution, the
+likelihood ratio test, when the usual regularity conditions hold. Held-out log-likelihood is the most
+direct comparison when data allows it.
+
+## When the model is wrong
+
+Real data rarely follows the assumed distribution exactly. The estimate still converges, to the member
+of the family closest to the truth in the sense of Kullback-Leibler divergence. Point estimates may
+remain useful while the standard errors computed from the model's curvature become wrong, which is why
+robust standard errors exist. Checking residuals, comparing predicted with observed frequencies and
+simulating from the fitted model are simple ways to notice the mismatch.
+
+## Computing estimates in practice
+
+For most useful models there is no formula, and the maximum is found numerically. Gradient methods step
+uphill using the derivative of the log-likelihood, called the **score**. Newton-type methods also use
+the curvature and converge in fewer steps. Expectation-maximization alternates between filling in
+unobserved quantities and re-estimating parameters, which is how mixture models are fitted. In every
+case, check that the optimizer converged, try more than one starting point when the surface can have
+several peaks, and look at whether any parameter ran to a boundary.
+
+A useful habit is to test the fitting code on simulated data. Generate observations from known
+parameter values, fit them, and confirm the estimates land near the truth and that their spread across
+repetitions matches the reported standard errors. This catches mistakes in the likelihood far faster
+than inspecting results on real data, where nobody knows the right answer.
+
+## Practical advice
+
+- Write the model in words first: what is random, what is independent, what is fixed.
+- Prefer log-space computations.
+- Check the optimum against the boundary of the parameter space.
+- With separable data or zero counts, expect infinite or degenerate estimates and add a weak prior.
+- Report uncertainty, from the curvature of the likelihood or by resampling.
+
+## The interview angle
+
+*"MLE of a coin's bias?"* Write the log-likelihood, differentiate, get the share of heads, and then
+volunteer the weakness with small samples and the Beta prior fix.
+
+*"Why is MSE the Gaussian MLE?"* Show that the log of the normal density is minus a scaled squared error
+plus a constant.
+
+*"MAP versus MLE?"* MAP adds the log prior; with more data the likelihood dominates and they converge.
+
+Likely follow-ups:
+
+- *Is the likelihood a probability distribution over parameters?* No.
+- *Which prior gives the lasso?* Laplace.
+- *Is the MLE always unbiased?* No; the Gaussian variance estimate is the standard counterexample.
+
+## Summary
+
+- Likelihood ranks parameter values by how probable they make the observed data.
+- Maximum likelihood is the peak; logs make it a sum.
+- Common loss functions are negative log-likelihoods of noise models.
+- MAP adds a log prior, which acts as a penalty or as pseudo-data.
+- Point estimates omit uncertainty; keep the posterior when it matters.

@@ -1055,7 +1055,7 @@
       ],
       "models": [],
       "batch": 4,
-      "status": "planned"
+      "status": "drafted"
     },
     {
       "id": "ds.inf.likelihood-mle-map",
@@ -1085,7 +1085,7 @@
       ],
       "models": [],
       "batch": 4,
-      "status": "planned"
+      "status": "drafted"
     },
     {
       "id": "ds.inf.tests-catalog",
@@ -1116,7 +1116,7 @@
       ],
       "models": [],
       "batch": 4,
-      "status": "planned"
+      "status": "drafted"
     },
     {
       "id": "ds.inf.multiple-testing",
@@ -1145,7 +1145,7 @@
       ],
       "models": [],
       "batch": 4,
-      "status": "planned"
+      "status": "drafted"
     },
     {
       "id": "ds.inf.resampling",

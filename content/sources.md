@@ -46,6 +46,8 @@ Link health is checked by `npm run validate:content -- --links` (401/403/406/429
 | `src.umap-docs` | [UMAP (umap-learn) Documentation](https://umap-learn.readthedocs.io/en/latest/) (Leland McInnes et al.) | BSD-3-Clause | facts | 2026-11-29 | Official docs of the reference UMAP implementation, including performance comparisons. |
 | `src.imblearn-docs` | [imbalanced-learn User Guide](https://imbalanced-learn.org/stable/user_guide.html) (imbalanced-learn developers) | MIT | facts | 2026-11-30 | Primary reference for resampling methods and their pitfalls. |
 | `src.statsmodels-docs` | [statsmodels Documentation](https://www.statsmodels.org/stable/index.html) (statsmodels developers) | BSD-3-Clause | facts | 2026-11-30 | Primary reference for statistical models such as negative binomial regression. |
+| `src.r-p-adjust` | [R documentation: p.adjust](https://stat.ethz.ch/R-manual/R-devel/library/stats/html/p.adjust.html) (R Core Team) | GPL-2 \| GPL-3 | facts | 2026-11-30 | Primary reference for multiplicity corrections and their dependence conditions. |
+| `src.stan-docs` | [Stan Documentation (reference manual and user guide)](https://mc-stan.org/docs/) (Stan Development Team) | CC BY-ND 4.0 (facts only) | facts | 2026-11-30 | Primary reference for MCMC diagnostics and hierarchical modeling. |
 
 ## Open textbooks
 
@@ -63,6 +65,7 @@ Link health is checked by `npm run validate:content -- --links` (401/403/406/429
 | `src.mml-book` | [Mathematics for Machine Learning](https://mml-book.github.io/) (Cambridge University Press (Deisenroth, Faisal, Ong)) | © 2020 the authors; PDF free on the companion site. All rights reserved: facts only, no copying. | facts | 2026-11-30 | Peer-published textbook covering the linear algebra, calculus and optimization behind ML. |
 | `src.boyd-cvx` | [Convex Optimization (Boyd and Vandenberghe)](https://web.stanford.edu/~boyd/cvxbook/) (Cambridge University Press) | © Cambridge University Press; free on the authors site by permission. Facts only. | facts | 2026-11-30 | Standard graduate reference on convexity and duality. |
 | `src.boyd-vmls` | [Introduction to Applied Linear Algebra: Vectors, Matrices, and Least Squares](https://web.stanford.edu/~boyd/vmls/) (Cambridge University Press (Boyd and Vandenberghe)) | © Cambridge University Press; free on the authors site by permission. Facts only. | facts | 2026-11-30 | Standard introductory linear algebra text with a least-squares focus. |
+| `src.slivkins-bandits` | [Slivkins: Introduction to Multi-Armed Bandits](https://arxiv.org/abs/1904.07272) (arXiv) | arXiv license (facts only; nothing copied) | facts | 2026-11-30 | Book-length survey of bandit algorithms and regret. |
 
 ## University material
 
@@ -83,6 +86,7 @@ Link health is checked by `npm run validate:content -- --links` (401/403/406/429
 | `src.data-vault-standards` | [Data Vault 2.0 Standards (Data Vault Alliance)](https://datavaultalliance.com/) (Data Vault Alliance) | All rights reserved (link only) | facts | 2026-11-29 | Methodology owner's site; cross-check with vendor docs. |
 | `src.google-rules-of-ml` | [Rules of Machine Learning (Martin Zinkevich)](https://developers.google.com/machine-learning/guides/rules-of-ml) (Google) | CC BY 4.0 (text) | facts | 2026-11-29 | Practitioner guide for ML systems. |
 | `src.asa-pvalues` | [ASA Statement on Statistical Significance and P-Values (announcement with the six principles)](https://www.amstat.org/asa/files/pdfs/P-ValueStatement.pdf) (American Statistical Association) | © American Statistical Association; quotes under 15 words with attribution. | facts | 2026-11-30 | The professional society statement on what p-values do and do not measure. |
+| `src.spotify-srm` | [Spotify Confidence glossary: Sample ratio mismatch](https://confidence.spotify.com/glossary/sample-ratio-mismatch) (Spotify) | All rights reserved (facts only) | facts | 2026-11-30 | Maintained by an experimentation platform vendor. |
 
 ## Papers
 
@@ -102,6 +106,14 @@ Link health is checked by `npm run validate:content -- --links` (401/403/406/429
 | `src.tsne-distill` | [Wattenberg, Viegas & Johnson (2016): How to Use t-SNE Effectively](https://distill.pub/2016/misread-tsne/) (Distill) | CC BY 2.0 | facts | 2026-11-30 | Peer-reviewed interactive article on reading t-SNE plots. |
 | `src.pr-roc-paper` | [Saito & Rehmsmeier (2015): The Precision-Recall Plot Is More Informative than the ROC Plot on Imbalanced Datasets](https://journals.plos.org/plosone/article?id=10.1371/journal.pone.0118432) (PLOS ONE) | CC BY 4.0 | facts | 2026-11-30 | Peer-reviewed comparison of ROC and precision-recall evaluation. |
 | `src.gneiting-paper` | [Gneiting (2011): Making and Evaluating Point Forecasts](https://arxiv.org/abs/0912.0902) (Journal of the American Statistical Association (preprint on arXiv)) | arXiv non-exclusive distribution license (facts only; nothing copied) | facts | 2026-11-30 | Authoritative treatment of which forecast each scoring function rewards. |
+| `src.always-valid-paper` | [Johari, Pekelis & Walsh: Always Valid Inference](https://arxiv.org/abs/1512.04922) (arXiv) | arXiv license (facts only; nothing copied) | facts | 2026-11-30 | Foundational paper on continuous monitoring of A/B tests. |
+| `src.overlapping-experiments` | [Tang et al. (2010): Overlapping Experiment Infrastructure](https://research.google/pubs/overlapping-experiment-infrastructure-more-better-faster-experimentation/) (Google Research) | ACM (facts only) | facts | 2026-11-30 | Describes experimentation infrastructure at Google. |
+| `src.switchback-paper` | [Bojinov, Simchi-Levi & Zhao: Design and Analysis of Switchback Experiments](https://arxiv.org/abs/2009.00148) (arXiv) | arXiv license (facts only; nothing copied) | facts | 2026-11-30 | Formal treatment of switchback designs with carryover. |
+| `src.surrogate-index-paper` | [Athey et al.: Estimating Treatment Effects using Multiple Surrogates](https://arxiv.org/abs/1603.09326) (arXiv) | arXiv license (facts only; nothing copied) | facts | 2026-11-30 | The surrogate index and its assumptions. |
+| `src.thompson-tutorial` | [Russo et al.: A Tutorial on Thompson Sampling](https://arxiv.org/abs/1707.02038) (arXiv) | arXiv license (facts only; nothing copied) | facts | 2026-11-30 | Standard tutorial by leading authors. |
+| `src.hmc-paper` | [Betancourt: A Conceptual Introduction to Hamiltonian Monte Carlo](https://arxiv.org/abs/1701.02434) (arXiv) | arXiv license (facts only; nothing copied) | facts | 2026-11-30 | Widely used explanation by a Stan developer. |
+| `src.vi-review` | [Blei, Kucukelbir & McAuliffe: Variational Inference: A Review for Statisticians](https://arxiv.org/abs/1601.00670) (arXiv) | arXiv license (facts only; nothing copied) | facts | 2026-11-30 | Standard review of variational inference. |
+| `src.rhat-paper` | [Vehtari et al.: Rank-normalization, folding, and localization: an improved R-hat](https://arxiv.org/abs/1903.08008) (arXiv) | arXiv license (facts only; nothing copied) | facts | 2026-11-30 | Source of current convergence recommendations. |
 
 ## Engineering blogs
 
@@ -113,6 +125,7 @@ Link health is checked by `npm run validate:content -- --links` (401/403/406/429
 | `src.spotify-eng` | [Spotify Engineering](https://engineering.atspotify.com/) (Spotify) | All rights reserved (link only) | facts | 2026-11-29 | Practitioner accounts of experimentation and data platforms. |
 | `src.stripe-blog` | [Stripe Engineering Blog](https://stripe.com/blog/engineering) (Stripe) | All rights reserved (link only) | facts | 2026-11-29 | Practitioner accounts on idempotency and data infra. |
 | `src.meta-eng` | [Engineering at Meta](https://engineering.fb.com/) (Meta) | All rights reserved (link only) | facts | 2026-11-29 | Practitioner accounts of data and ML infrastructure. |
+| `src.ms-srm-article` | [Microsoft Research: Diagnosing Sample Ratio Mismatch in A/B Testing](https://www.microsoft.com/en-us/research/articles/diagnosing-sample-ratio-mismatch-in-a-b-testing/) (Microsoft Research) | All rights reserved (facts only) | facts | 2026-11-30 | Written by an experimentation platform team. |
 
 ## Interview-prep guides (topic signal only)
 

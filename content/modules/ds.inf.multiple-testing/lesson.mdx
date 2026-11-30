@@ -1,0 +1,183 @@
+---
+moduleId: ds.inf.multiple-testing
+title: Multiple Testing
+readingMinutes: 18
+updatedAt: "2026-11-30"
+---
+
+## The metric that "worked"
+
+A feature test reports twenty metrics. Nineteen show nothing. One, time spent on the help page by tablet
+users, is "significant at 0.03". Someone proposes celebrating it.
+
+If the change did nothing at all, you would still expect about one metric in twenty to cross the 0.05
+line. Every test is a fresh chance to be fooled, and looking at many outcomes multiplies those chances.
+This is the **multiple testing problem**, and it appears in metric dashboards, subgroup analyses, feature
+screening, genomics and anywhere else many questions are asked of one dataset.
+
+## Why false positives pile up
+
+A significance level of 0.05 promises that **a single** test of a true null hypothesis rejects 5% of the
+time. With $m$ independent true nulls, the chance that **at least one** rejects is
+
+$$
+1 - (1 - 0.05)^m .
+$$
+
+For 5 tests this is 23%, for 20 it is 64%, and for 100 it is 99.4%. The expected number of false
+positives is $0.05\,m$, whatever the dependence between tests.
+
+<Animation id="jelly-bean-tests" />
+
+Multiplicity also hides in plain sight. Trying several time windows, filters, outlier rules or model
+specifications, and reporting the one that worked, is multiple testing even though only one p-value is
+shown. So is looking at an experiment every day and stopping when it crosses the line.
+
+## Two things you might control
+
+### Family-wise error rate
+
+The **FWER** is the probability of making **any** false rejection in the family. Controlling it at 0.05
+means: in 95% of repeated studies, every claim is free of false positives from chance. It is the right
+target when one false claim is expensive, such as a launch decision or a medical conclusion.
+
+### False discovery rate
+
+The **FDR** is the expected **share** of false rejections among the rejections. Controlling it at 0.05
+means that, on average, 5% of the things you declare are false. It tolerates some false alarms in
+exchange for finding many more real effects, which suits screening: hundreds of candidate features,
+genes or anomalies that will be checked again.
+
+If every null hypothesis is true, any rejection is false, so the two quantities coincide. As real effects
+become common, controlling FDR becomes much less strict than controlling FWER.
+
+## Controlling FWER: Bonferroni and Holm
+
+**Bonferroni** tests each hypothesis at $\alpha/m$. The proof is one line: the chance of any false
+rejection is at most the sum of the individual chances, $m \times \alpha/m$. It needs no independence,
+and it gives matching confidence intervals. Its weakness is power when $m$ is large or tests are strongly
+correlated.
+
+**Holm** is a step-down refinement. Sort the p-values. Compare the smallest with $\alpha/m$. If it is
+rejected, compare the next with $\alpha/(m-1)$, then $\alpha/(m-2)$, and so on, stopping at the first
+failure. It controls the family-wise error rate under any dependence, and rejects everything Bonferroni
+does and sometimes more. There is rarely a reason to prefer plain Bonferroni for testing.
+
+## Controlling FDR: Benjamini-Hochberg
+
+Sort the p-values and compare the $k$-th smallest with $\frac{k}{m}q$, a line that rises with rank. Find
+the **largest** rank that falls on or below the line and reject all hypotheses up to it, including any
+earlier ones that individually sat above the line.
+
+<Animation id="fdr-vs-fwer" />
+
+The guarantee holds for independent tests and for common forms of positive dependence. When tests can be
+negatively related in unknown ways, the **Benjamini-Yekutieli** variant keeps control under any
+dependence at the cost of power. Many tools report **adjusted p-values**: reject those below your target.
+
+In the first worked example, five of ten p-values are below 0.05 without correction; Bonferroni and Holm
+keep one, Benjamini-Hochberg keeps three.
+
+## Choosing in practice
+
+| Situation | Sensible approach |
+|---|---|
+| One pre-registered primary metric | No correction needed for it |
+| A few planned primary comparisons | Holm |
+| Guardrail metrics watched for harm | Decide thresholds in advance; missing harm matters more than a false alarm |
+| Dozens of secondary metrics | Report them as exploratory, with FDR adjustment |
+| Large-scale screening | Benjamini-Hochberg, then confirm |
+| Subgroup search after the fact | Treat as hypothesis generation and replicate |
+
+Notice that **design** reduces multiplicity more gracefully than correction. Naming one primary metric
+and a decision rule before the experiment means the main conclusion carries no penalty at all.
+
+### What counts as a family?
+
+There is no universal rule. Group the tests whose results feed the same decision: all comparisons of
+variants against control, all primary metrics, all candidate features in a screen. Correcting across every
+test a company ever runs would be useless; correcting within an artificially narrow slice is
+self-deception. State the family you chose.
+
+## Costs of correcting, and of not correcting
+
+Stricter thresholds mean larger samples for the same power: with ten tests at Bonferroni's level you need
+roughly 70% more data than for one test at 0.05 to keep 80% power on each. Budget for this when planning.
+Without correction, teams ship noise, then wonder why effects vanish. Follow-up experiments are the
+ultimate check: a real effect reappears.
+
+## Interpreting results after adjustment
+
+A hypothesis that survives is not proven, and one that fails is not shown to be false. Report effect
+sizes and intervals for everything, mark which were primary, and say how many comparisons were made. If
+an interesting secondary result survives, schedule a confirmatory test aimed at it.
+
+## A worked scenario
+
+Consider a pricing team that runs one experiment with three price variants against control and tracks
+four primary metrics. That is twelve comparisons, all feeding one decision. A reasonable plan is to
+declare revenue per visitor as the single deciding metric, compare each of the three variants with
+control using Holm, and treat the other metrics as guardrails with limits agreed in advance. The result
+is a family of three rather than twelve, chosen for a reason that can be explained, and fixed before any
+data arrived. Had the team decided all this after seeing the results, no correction could fully repair
+the choice.
+
+Afterwards, report the full table of twelve comparisons with their unadjusted intervals, labeled as such,
+so readers can see everything that was measured.
+
+## Dependence between tests
+
+Metrics measured on the same users are rarely independent: sessions, page views and clicks move
+together. Dependence changes what the corrections cost.
+
+Bonferroni and Holm remain valid whatever the dependence, but with strongly positive correlation they
+are conservative, since the tests behave more like a few than like many. In the extreme case of identical
+tests, there is really only one, yet Bonferroni still divides by the full count. Resampling methods can
+do better by learning the joint behaviour: shuffle the group labels many times, record the smallest
+p-value across all metrics in each shuffle, and compare each observed p-value with that distribution.
+Because the shuffles preserve the correlation between metrics, the threshold adapts to it.
+
+For false discovery control, positive dependence is generally benign for Benjamini-Hochberg, while
+unknown or negative dependence calls for the more conservative variant.
+
+## Intervals, not only decisions
+
+If you report confidence intervals for many quantities, the same problem applies: with twenty 95%
+intervals, you should expect about one to miss its true value, and the ones that look most dramatic are
+the likeliest to be those. Simultaneous intervals, such as Bonferroni's, widen each interval so that all
+cover together with the stated probability. When you select the largest observed effect for follow-up,
+expect it to shrink on replication. This is sometimes called the winner's curse: selection favours
+estimates that were lucky as well as large.
+
+## A short checklist
+
+1. Write down the primary question and metric before seeing data.
+2. List every comparison that could change the decision.
+3. Choose the error rate that matches the cost of a false claim.
+4. Apply the procedure to the whole declared family.
+5. Report effect sizes, the number of comparisons and which were exploratory.
+6. Confirm surprising findings with new data.
+
+## The interview angle
+
+*"You test 20 metrics at once; what do you do?"* Quantify the false positive risk, name the primary
+metric in advance, use Holm for the few that drive decisions and FDR for the exploratory rest, and plan a
+follow-up for surprises.
+
+*"FWER versus FDR?"* Probability of any false positive against the expected share among discoveries; the
+first is stricter and suits confirmation, the second suits screening.
+
+Likely follow-ups:
+
+- *Does Bonferroni require independence?* No.
+- *Why can Benjamini-Hochberg reject a p-value above its own threshold?* A later rank passed the line, and
+  the procedure rejects everything before it.
+- *Does correcting solve peeking?* No; use sequential methods.
+
+## Summary
+
+- Many tests mean many chances for false positives.
+- FWER limits any false claim; FDR limits the average share of false claims.
+- Holm dominates Bonferroni for family-wise control under any dependence.
+- Benjamini-Hochberg gains power for screening, with a dependence condition.
+- Pre-specify primary questions, state the family and replicate surprises.

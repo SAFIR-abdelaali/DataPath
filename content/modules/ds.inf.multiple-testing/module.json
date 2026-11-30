@@ -1,0 +1,288 @@
+{
+  "moduleId": "ds.inf.multiple-testing",
+  "status": "drafted",
+  "definitions": [
+    {
+      "term": "Family of tests",
+      "definition": "The set of hypothesis tests over which an error rate is to be controlled.",
+      "plain": "The batch of questions judged together.",
+      "related": [
+        "comparison"
+      ]
+    },
+    {
+      "term": "Family-wise error rate (FWER)",
+      "definition": "The probability of making at least one false rejection among all tests in the family.",
+      "plain": "The chance that any of your discoveries is a false alarm.",
+      "related": [
+        "Bonferroni",
+        "Holm"
+      ]
+    },
+    {
+      "term": "False discovery rate (FDR)",
+      "definition": "The expected proportion of false rejections among all rejections, counting zero when nothing is rejected.",
+      "plain": "Of the things you call real, the average share that are not.",
+      "related": [
+        "Benjamini-Hochberg"
+      ]
+    },
+    {
+      "term": "Bonferroni correction",
+      "definition": "Testing each of m hypotheses at level alpha divided by m, which keeps the family-wise error rate at most alpha whatever the dependence between tests.",
+      "plain": "Make every test stricter in proportion to how many there are.",
+      "related": [
+        "union bound"
+      ]
+    },
+    {
+      "term": "Holm procedure",
+      "definition": "A step-down method that compares ordered p-values with progressively looser thresholds; it controls the family-wise error rate under any dependence and rejects at least as much as Bonferroni.",
+      "plain": "Bonferroni that relaxes as it goes.",
+      "related": [
+        "step-down"
+      ]
+    },
+    {
+      "term": "Benjamini-Hochberg procedure",
+      "definition": "A step-up method that finds the largest rank k whose ordered p-value is at most k over m times q and rejects all hypotheses up to that rank.",
+      "plain": "Allow a controlled share of false alarms to find more real effects.",
+      "related": [
+        "q-value",
+        "FDR control"
+      ]
+    }
+  ],
+  "formulas": [
+    {
+      "name": "Chance of at least one false positive",
+      "latex": "P(\\text{at least one}) = 1 - (1 - \\alpha)^m",
+      "symbols": [
+        {
+          "symbol": "m",
+          "meaning": "number of independent tests of true null hypotheses"
+        },
+        {
+          "symbol": "\\alpha",
+          "meaning": "level of each test"
+        }
+      ],
+      "intuition": "With 20 independent true nulls at 0.05 the chance is about 64%."
+    },
+    {
+      "name": "Holm thresholds",
+      "latex": "\\text{reject while } p_{(i)} \\le \\frac{\\alpha}{m - i + 1}, \\quad i = 1, 2, \\dots",
+      "symbols": [
+        {
+          "symbol": "p_{(i)}",
+          "meaning": "the i-th smallest p-value"
+        },
+        {
+          "symbol": "m",
+          "meaning": "number of tests"
+        }
+      ],
+      "intuition": "The first comparison is Bonferroni's; each later one divides by one less. Stop at the first failure."
+    },
+    {
+      "name": "Benjamini-Hochberg rule",
+      "latex": "k^\\star = \\max\\Big\\{k : p_{(k)} \\le \\frac{k}{m}\\,q\\Big\\}, \\quad \\text{reject } H_{(1)},\\dots,H_{(k^\\star)}",
+      "symbols": [
+        {
+          "symbol": "q",
+          "meaning": "target false discovery rate"
+        }
+      ],
+      "intuition": "Look for the largest rank that falls under a rising line, and reject everything before it."
+    }
+  ],
+  "comparisons": [
+    {
+      "title": "Bonferroni vs Holm vs Benjamini-Hochberg",
+      "dimensions": [
+        "Controls",
+        "Dependence condition",
+        "Power",
+        "Typical use"
+      ],
+      "items": [
+        {
+          "name": "Bonferroni",
+          "values": [
+            "Family-wise error",
+            "Any",
+            "Lowest",
+            "Few planned tests; simple confidence intervals"
+          ]
+        },
+        {
+          "name": "Holm",
+          "values": [
+            "Family-wise error",
+            "Any",
+            "At least Bonferroni's",
+            "Default when any false positive is costly"
+          ]
+        },
+        {
+          "name": "Benjamini-Hochberg",
+          "values": [
+            "False discovery rate",
+            "Guaranteed for independent tests and often robust under positive dependence",
+            "Higher",
+            "Screening many hypotheses"
+          ]
+        },
+        {
+          "name": "Benjamini-Yekutieli",
+          "values": [
+            "False discovery rate",
+            "Arbitrary dependence",
+            "Lower than Benjamini-Hochberg",
+            "When dependence is unknown or negative"
+          ]
+        }
+      ],
+      "verdict": "Decide what a false positive costs before looking. Use a family-wise method for confirmatory claims and a false discovery method for exploration that will be followed up."
+    },
+    {
+      "title": "FWER vs FDR",
+      "dimensions": [
+        "Question answered",
+        "Strictness as tests grow",
+        "Consequence"
+      ],
+      "items": [
+        {
+          "name": "FWER",
+          "values": [
+            "Did we make any false claim at all?",
+            "Becomes very strict",
+            "Few discoveries, each trustworthy"
+          ]
+        },
+        {
+          "name": "FDR",
+          "values": [
+            "What share of our claims is false, on average?",
+            "Scales with the number of discoveries",
+            "More discoveries, a known fraction expected false"
+          ]
+        }
+      ],
+      "verdict": "FWER suits decisions; FDR suits discovery."
+    }
+  ],
+  "workedExamples": [
+    {
+      "title": "Ten metrics, three methods",
+      "problem": "Ten p-values, sorted: 0.001, 0.008, 0.012, 0.041, 0.049, 0.20, 0.35, 0.52, 0.70, 0.91. Which are rejected at 0.05 by Bonferroni, Holm and Benjamini-Hochberg?",
+      "solution": "**Bonferroni**: threshold 0.005. Only 0.001 passes: **1 rejection**.\n\n**Holm**: 0.001 ≤ 0.05/10; next 0.008 is compared with 0.05/9 = 0.0056 and fails, so stop: **1 rejection**.\n\n**Benjamini-Hochberg**: the line is $k \\times 0.005$: 0.005, 0.010, 0.015, 0.020, 0.025, ... Ranks 1, 2 and 3 are under it (0.001, 0.008, 0.012); ranks 4 and 5 are above. The largest passing rank is 3: **3 rejections**.\n\nFive values were below 0.05 without correction."
+    },
+    {
+      "title": "Twenty metrics",
+      "problem": "A team checks 20 independent metrics that the change cannot affect, each at 0.05. What is the chance of at least one significant result, and how many are expected?",
+      "solution": "$1 - 0.95^{20} = 1 - 0.358 = \\mathbf{0.64}$. The expected number of false positives is $20 \\times 0.05 = \\mathbf{1}$. Seeing one significant metric among twenty is therefore what chance predicts."
+    }
+  ],
+  "pitfalls": [
+    {
+      "title": "Correcting only the tests that are reported",
+      "explanation": "The family includes every comparison that was tried. Dropping unsuccessful ones before correcting defeats the purpose.",
+      "interviewerSignal": "Honesty about the analysis path."
+    },
+    {
+      "title": "Treating FDR 5% as 5% error for each discovery",
+      "explanation": "It is an average share across discoveries and procedures; individual findings can be much less reliable than that.",
+      "interviewerSignal": "Correct interpretation."
+    },
+    {
+      "title": "Applying Bonferroni to thousands of exploratory tests",
+      "explanation": "Almost nothing survives and real effects are lost. A false discovery rate method matches the goal better.",
+      "interviewerSignal": "Matching method to purpose."
+    },
+    {
+      "title": "Believing correction repairs optional stopping or subgroup hunting",
+      "explanation": "Adjustments apply to a defined family. Repeated looks and subgroup searches need their own handling.",
+      "interviewerSignal": "Sees all sources of multiplicity."
+    }
+  ],
+  "animations": [
+    {
+      "id": "fdr-vs-fwer",
+      "title": "Two ways to count mistakes",
+      "teaches": "Family-wise control limits any false claim; false discovery control limits the share of claims that are false.",
+      "controls": [
+        "Choose the method: none, Bonferroni, Holm, Benjamini-Hochberg",
+        "Slider: number of real effects among 200 tests",
+        "Slider: strength of the real effects",
+        "Button: new experiment"
+      ],
+      "frames": [
+        "A grid shows 200 tests, some with real effects.",
+        "Without correction many true nulls light up.",
+        "Bonferroni removes nearly all false alarms and many real effects.",
+        "Benjamini-Hochberg recovers more real effects with a few false ones.",
+        "Counters report discoveries, false discoveries and their share."
+      ],
+      "takeaway": "Stricter methods trade missed effects for fewer false claims.",
+      "reducedMotion": "A table of discoveries and false discoveries for each method on one experiment."
+    },
+    {
+      "id": "jelly-bean-tests",
+      "title": "Twenty chances to be lucky",
+      "teaches": "Testing many true null hypotheses almost guarantees a significant result somewhere.",
+      "controls": [
+        "Slider: number of tests",
+        "Button: run all tests again",
+        "Toggle: apply Bonferroni"
+      ],
+      "frames": [
+        "Each bar is the p-value of a test where nothing is going on.",
+        "Bars under the 0.05 line are flagged.",
+        "Rerunning shows a different lucky test each time.",
+        "A running share records how often at least one test is flagged."
+      ],
+      "takeaway": "A lone significant result among many tries is what chance produces.",
+      "reducedMotion": "The theoretical chance of at least one false positive for 1, 5, 20 and 100 tests."
+    }
+  ],
+  "furtherReading": [
+    {
+      "title": "R documentation: adjusting p-values for multiple comparisons",
+      "url": "https://stat.ethz.ch/R-manual/R-devel/library/stats/html/p.adjust.html",
+      "sourceId": "src.r-p-adjust"
+    },
+    {
+      "title": "statsmodels: multipletests",
+      "url": "https://www.statsmodels.org/stable/index.html",
+      "sourceId": "src.statsmodels-docs"
+    },
+    {
+      "title": "NIST e-Handbook 7.4.7: multiple comparisons",
+      "url": "https://www.itl.nist.gov/div898/handbook/",
+      "sourceId": "src.nist-handbook"
+    }
+  ],
+  "versionNotes": [
+    {
+      "tool": "statsmodels",
+      "version": "0.15.0",
+      "checkedAt": "2026-11-30",
+      "note": "multipletests defaults to Holm-Sidak; method names include bonferroni, holm, fdr_bh and fdr_by."
+    }
+  ],
+  "needsReview": [
+    {
+      "claim": "Step-down and step-up formulas and the positive-dependence condition for Benjamini-Hochberg",
+      "reason": "The opened pages state what each method controls but not every formula or the exact condition",
+      "raisedAt": "2026-11-30"
+    }
+  ],
+  "sources": [
+    "src.r-p-adjust",
+    "src.statsmodels-docs",
+    "src.nist-handbook"
+  ],
+  "lastReviewedAt": "2026-11-30"
+}

@@ -1,0 +1,312 @@
+{
+  "moduleId": "ds.inf.tests-catalog",
+  "status": "drafted",
+  "definitions": [
+    {
+      "term": "Parametric test",
+      "definition": "A test whose null distribution is derived assuming a distributional family for the data or for the statistic, such as the t-test.",
+      "plain": "A test that leans on a model of how the data vary.",
+      "related": [
+        "assumptions",
+        "central limit theorem"
+      ]
+    },
+    {
+      "term": "Nonparametric test",
+      "definition": "A test that does not assume a particular distributional family, often working on ranks or on resampled labels.",
+      "plain": "A test that asks less of the data's shape.",
+      "related": [
+        "ranks",
+        "permutation"
+      ]
+    },
+    {
+      "term": "Paired design",
+      "definition": "Measurements that come in linked pairs, such as the same unit before and after, analyzed through the within-pair differences.",
+      "plain": "Each subject serves as their own comparison.",
+      "related": [
+        "matched pairs",
+        "blocking"
+      ]
+    },
+    {
+      "term": "Welch's t-test",
+      "definition": "A two-sample test of equal means that estimates each group's variance separately and adjusts the degrees of freedom.",
+      "plain": "A t-test that does not assume the two groups are equally spread.",
+      "related": [
+        "unequal variances"
+      ]
+    },
+    {
+      "term": "Effect size",
+      "definition": "A measure of how large a difference or association is, such as a difference in means, a ratio or a standardized difference, independent of the sample size.",
+      "plain": "How big the effect is, not just whether it is detectable.",
+      "related": [
+        "Cohen's d",
+        "practical significance"
+      ]
+    },
+    {
+      "term": "Contingency table",
+      "definition": "A table of counts cross-classifying two categorical variables.",
+      "plain": "A grid of how often each combination occurs.",
+      "related": [
+        "chi-square",
+        "Fisher's exact test"
+      ]
+    }
+  ],
+  "formulas": [
+    {
+      "name": "Two-proportion z statistic",
+      "latex": "z = \\frac{\\hat p_B - \\hat p_A}{\\sqrt{\\bar p (1-\\bar p)\\,\\big(\\tfrac{1}{n_A} + \\tfrac{1}{n_B}\\big)}}",
+      "symbols": [
+        {
+          "symbol": "\\hat p_A, \\hat p_B",
+          "meaning": "observed proportions"
+        },
+        {
+          "symbol": "\\bar p",
+          "meaning": "pooled proportion under the null of equal rates"
+        }
+      ],
+      "intuition": "The difference measured in standard errors, assuming the two groups share one rate."
+    },
+    {
+      "name": "Welch statistic and degrees of freedom",
+      "latex": "t = \\frac{\\bar x_1 - \\bar x_2}{\\sqrt{v_1 + v_2}}, \\qquad \\nu \\approx \\frac{(v_1 + v_2)^2}{\\frac{v_1^2}{n_1 - 1} + \\frac{v_2^2}{n_2 - 1}}, \\qquad v_i = \\frac{s_i^2}{n_i}",
+      "symbols": [
+        {
+          "symbol": "s_i^2",
+          "meaning": "sample variance of group i"
+        },
+        {
+          "symbol": "\\nu",
+          "meaning": "Welch-Satterthwaite degrees of freedom"
+        }
+      ],
+      "intuition": "Each group contributes its own uncertainty, and the degrees of freedom shrink toward the noisier, smaller group."
+    },
+    {
+      "name": "Chi-square statistic",
+      "latex": "\\chi^2 = \\sum_{\\text{cells}} \\frac{(O - E)^2}{E}",
+      "symbols": [
+        {
+          "symbol": "O",
+          "meaning": "observed count"
+        },
+        {
+          "symbol": "E",
+          "meaning": "count expected under independence"
+        }
+      ],
+      "intuition": "Large gaps between observed and expected counts, relative to the expected size, count as evidence of association."
+    },
+    {
+      "name": "Standardized mean difference (Cohen's d)",
+      "latex": "d = \\frac{\\bar x_1 - \\bar x_2}{s_{\\text{pooled}}}",
+      "symbols": [
+        {
+          "symbol": "s_{\\text{pooled}}",
+          "meaning": "pooled standard deviation"
+        }
+      ],
+      "intuition": "The gap in units of typical spread, comparable across scales."
+    }
+  ],
+  "comparisons": [
+    {
+      "title": "Choosing a test by outcome and design",
+      "dimensions": [
+        "Two independent groups",
+        "Paired or before-after",
+        "Three or more groups"
+      ],
+      "items": [
+        {
+          "name": "Numeric, mean of interest",
+          "values": [
+            "Welch's t-test",
+            "Paired t-test on differences",
+            "One-way ANOVA (Welch ANOVA if spreads differ)"
+          ]
+        },
+        {
+          "name": "Numeric or ordinal, rank-based",
+          "values": [
+            "Mann-Whitney U",
+            "Wilcoxon signed-rank",
+            "Kruskal-Wallis"
+          ]
+        },
+        {
+          "name": "Binary or categorical",
+          "values": [
+            "Two-proportion z or chi-square; Fisher's exact for small counts",
+            "McNemar",
+            "Chi-square on the table"
+          ]
+        },
+        {
+          "name": "Whole distribution",
+          "values": [
+            "Two-sample Kolmogorov-Smirnov",
+            "Permutation test suited to the design",
+            "Permutation test suited to the design"
+          ]
+        }
+      ],
+      "verdict": "Start from the question and the design: what is compared, how units were assigned and which summary matters. Then check assumptions and report an effect size with an interval next to any p-value."
+    },
+    {
+      "title": "Student's vs Welch's t-test",
+      "dimensions": [
+        "Variance assumption",
+        "Degrees of freedom",
+        "Risk"
+      ],
+      "items": [
+        {
+          "name": "Student",
+          "values": [
+            "Equal variances",
+            "n1 + n2 - 2",
+            "Wrong error rates when spreads and group sizes both differ"
+          ]
+        },
+        {
+          "name": "Welch",
+          "values": [
+            "None",
+            "Welch-Satterthwaite, smaller",
+            "Slight loss of power when variances really are equal"
+          ]
+        }
+      ],
+      "verdict": "Welch is a sensible default. Libraries differ: SciPy's ttest_ind assumes equal variances unless told otherwise."
+    }
+  ],
+  "workedExamples": [
+    {
+      "title": "Comparing two conversion rates",
+      "problem": "Control converts 200 of 4,000 visitors and treatment 250 of 4,000. Test for a difference.",
+      "solution": "Rates are 5.00% and 6.25%, a difference of **1.25 points** (a relative lift of 25%). Pooled rate $450/8000 = 0.05625$. Standard error $\\sqrt{0.05625 \\times 0.94375 \\times (2/4000)} = 0.00515$. $z = 0.0125/0.00515 = \\mathbf{2.43}$, two-sided $p \\approx 0.015$. A chi-square test on the 2×2 table without continuity correction gives $\\chi^2 = z^2 \\approx 5.9$ and the same p-value."
+    },
+    {
+      "title": "Student and Welch disagree",
+      "problem": "Group 1 has n = 10, mean 20, standard deviation 4. Group 2 has n = 40, mean 17, standard deviation 10. Compare both t-tests.",
+      "solution": "**Welch**: $v_1 = 16/10 = 1.6$, $v_2 = 100/40 = 2.5$, standard error $\\sqrt{4.1} = 2.02$, $t = 3/2.02 = \\mathbf{1.48}$ with $\\nu \\approx 37.8$.\n\n**Student**: pooled variance $(9 \\times 16 + 39 \\times 100)/48 = 84.25$, standard error $\\sqrt{84.25 \\times (0.1 + 0.025)} = 3.25$, $t = \\mathbf{0.92}$ with 48 degrees of freedom.\n\nThe larger group is much noisier, so pooling inflates the uncertainty of the small group and Student's test understates the evidence. With the sizes reversed it would overstate it."
+    },
+    {
+      "title": "What pairing buys",
+      "problem": "Five users' task times before and after a change: (12, 14), (15, 16), (11, 14), (18, 19), (14, 16). Compare paired and unpaired analyses.",
+      "solution": "Differences are 2, 1, 3, 1, 2 with mean 1.8 and standard deviation 0.84, so **paired** $t = 1.8/(0.84/\\sqrt 5) = \\mathbf{4.8}$ on 4 degrees of freedom.\n\n**Unpaired** (wrong here): variances 7.5 and 4.2 give a standard error of 1.53 and $t = \\mathbf{1.18}$.\n\nUsers differ a lot from one another. Pairing removes that variation and leaves only the change within each person."
+    }
+  ],
+  "pitfalls": [
+    {
+      "title": "Using a test for independent groups on paired data",
+      "explanation": "It ignores the link between measurements, usually wasting power and sometimes misstating the error.",
+      "interviewerSignal": "Checks that design is read before data type."
+    },
+    {
+      "title": "Believing Mann-Whitney tests medians",
+      "explanation": "Its null hypothesis is that the two distributions are the same; it reflects differences in medians only under extra assumptions such as identical shapes.",
+      "interviewerSignal": "Precise knowledge of what a test asks."
+    },
+    {
+      "title": "Choosing the test after seeing which gives the smallest p-value",
+      "explanation": "Trying tests until one succeeds inflates the false positive rate.",
+      "interviewerSignal": "Integrity of analysis."
+    },
+    {
+      "title": "Reporting only a p-value",
+      "explanation": "With large samples trivial differences become significant. Report the effect size and its interval.",
+      "interviewerSignal": "Business relevance."
+    },
+    {
+      "title": "Treating repeated rows from one user as independent",
+      "explanation": "Tests assume independent units; clustered rows make p-values far too small.",
+      "interviewerSignal": "Unit-of-analysis awareness."
+    }
+  ],
+  "animations": [
+    {
+      "id": "test-chooser-tree",
+      "title": "Which test fits?",
+      "teaches": "The outcome type, the number of groups, pairing and sample size lead to a test and its assumptions.",
+      "controls": [
+        "Choose the outcome type",
+        "Choose the number of groups",
+        "Choose paired or independent",
+        "Choose small or large samples"
+      ],
+      "frames": [
+        "A decision path starts with the kind of outcome.",
+        "It branches on how many groups are compared.",
+        "Pairing splits each branch.",
+        "The chosen test is highlighted with its assumptions and an effect size to report."
+      ],
+      "takeaway": "Design and outcome pick the test; assumptions decide the variant.",
+      "reducedMotion": "The decision table for all combinations shown at once."
+    },
+    {
+      "id": "paired-vs-unpaired",
+      "title": "Same data, two analyses",
+      "teaches": "Pairing removes variation between subjects, so the same change can be far easier to detect.",
+      "controls": [
+        "Slider: size of the change",
+        "Slider: variation between subjects",
+        "Slider: variation of the change",
+        "Toggle: analyze as paired"
+      ],
+      "frames": [
+        "Each subject appears as a before point and an after point.",
+        "Unpaired analysis compares the two clouds and sees mostly differences between people.",
+        "Paired analysis looks at each line's rise.",
+        "The test statistic and p-value update for both."
+      ],
+      "takeaway": "When subjects differ a lot, comparing each with itself reveals what group averages hide.",
+      "reducedMotion": "A table of paired and unpaired statistics for low and high variation between subjects."
+    }
+  ],
+  "furtherReading": [
+    {
+      "title": "NIST e-Handbook: two-sample t-test and Kolmogorov-Smirnov test",
+      "url": "https://www.itl.nist.gov/div898/handbook/",
+      "sourceId": "src.nist-handbook"
+    },
+    {
+      "title": "SciPy: statistical tests",
+      "url": "https://docs.scipy.org/doc/scipy/reference/stats.html",
+      "sourceId": "src.scipy-stats-docs"
+    },
+    {
+      "title": "OpenIntro Statistics, ch. 6 and 7: inference for proportions and means",
+      "url": "https://www.openintro.org/book/os/",
+      "sourceId": "src.openintro-stats"
+    }
+  ],
+  "versionNotes": [
+    {
+      "tool": "SciPy",
+      "version": "1.18.0",
+      "checkedAt": "2026-11-30",
+      "note": "ttest_ind assumes equal variances by default (equal_var=True); chi2_contingency applies Yates' correction by default when there is one degree of freedom; mannwhitneyu states its null as equality of distributions."
+    }
+  ],
+  "needsReview": [
+    {
+      "claim": "McNemar, Kruskal-Wallis, Welch ANOVA and Cohen's d remarks",
+      "reason": "No page about them was opened for this batch",
+      "raisedAt": "2026-11-30"
+    }
+  ],
+  "sources": [
+    "src.scipy-stats-docs",
+    "src.nist-handbook",
+    "src.openintro-stats",
+    "src.statsmodels-docs"
+  ],
+  "lastReviewedAt": "2026-11-30"
+}

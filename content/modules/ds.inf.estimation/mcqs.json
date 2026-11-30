@@ -1,0 +1,350 @@
+[
+  {
+    "id": "ds.inf.estimation.q01",
+    "moduleId": "ds.inf.estimation",
+    "type": "single",
+    "stem": "What is the **bias** of an estimator?",
+    "options": [
+      {
+        "id": "a",
+        "text": "The number of observations that were dropped",
+        "isCorrect": false,
+        "explanation": "Dropping data can cause bias, but the term refers to the expected error."
+      },
+      {
+        "id": "b",
+        "text": "The amount it varies from one sample to the next",
+        "isCorrect": false,
+        "explanation": "That is its variance."
+      },
+      {
+        "id": "c",
+        "text": "The error of the particular estimate computed from your data",
+        "isCorrect": false,
+        "explanation": "A single error is unknown and includes random noise; bias is an average over samples."
+      },
+      {
+        "id": "d",
+        "text": "The difference between its average over repeated samples and the true value",
+        "isCorrect": true,
+        "explanation": "Bias describes where the sampling distribution is centered relative to the truth."
+      }
+    ],
+    "explanation": "Bias is the expected value of the estimator minus the estimand.",
+    "difficulty": 1,
+    "tags": [
+      "estimation",
+      "definitions"
+    ],
+    "estimatedSeconds": 30,
+    "sourceRefs": [
+      "src.mit-ocw-18-05",
+      "src.openintro-stats"
+    ]
+  },
+  {
+    "id": "ds.inf.estimation.q02",
+    "moduleId": "ds.inf.estimation",
+    "type": "single",
+    "stem": "An estimator has variance 9 and bias 4. What is its mean squared error?",
+    "options": [
+      {
+        "id": "a",
+        "text": "25",
+        "isCorrect": true,
+        "explanation": "Variance plus squared bias is 9 + 16."
+      },
+      {
+        "id": "b",
+        "text": "5",
+        "isCorrect": false,
+        "explanation": "This takes the square root of 25, which is a root mean squared error."
+      },
+      {
+        "id": "c",
+        "text": "13",
+        "isCorrect": false,
+        "explanation": "This adds the bias without squaring it."
+      },
+      {
+        "id": "d",
+        "text": "7",
+        "isCorrect": false,
+        "explanation": "This adds the standard deviation and the bias."
+      }
+    ],
+    "explanation": "MSE = Var + Bias² = 25.",
+    "difficulty": 2,
+    "tags": [
+      "mse",
+      "calculation"
+    ],
+    "estimatedSeconds": 45,
+    "sourceRefs": [
+      "src.mit-ocw-18-05",
+      "src.openintro-stats"
+    ]
+  },
+  {
+    "id": "ds.inf.estimation.q03",
+    "moduleId": "ds.inf.estimation",
+    "type": "single",
+    "stem": "Why does the sample variance usually divide by **n − 1**?",
+    "options": [
+      {
+        "id": "a",
+        "text": "It makes the variance estimate as small as possible",
+        "isCorrect": false,
+        "explanation": "Dividing by a smaller number makes the estimate larger."
+      },
+      {
+        "id": "b",
+        "text": "One observation is always an outlier and must be excluded",
+        "isCorrect": false,
+        "explanation": "No observation is removed."
+      },
+      {
+        "id": "c",
+        "text": "It is required for the central limit theorem to apply",
+        "isCorrect": false,
+        "explanation": "The theorem does not depend on how variance is estimated."
+      },
+      {
+        "id": "d",
+        "text": "Deviations are measured from the sample mean, which makes their squares systematically too small, and n − 1 corrects the average",
+        "isCorrect": true,
+        "explanation": "The sample mean minimizes the sum of squared deviations, so the sum understates spread around the true mean."
+      }
+    ],
+    "explanation": "E[Σ(x − x̄)²] = (n − 1)σ².",
+    "difficulty": 2,
+    "tags": [
+      "bessel",
+      "variance"
+    ],
+    "estimatedSeconds": 60,
+    "sourceRefs": [
+      "src.mit-ocw-18-05",
+      "src.openintro-stats"
+    ]
+  },
+  {
+    "id": "ds.inf.estimation.q04",
+    "moduleId": "ds.inf.estimation",
+    "type": "single",
+    "stem": "An analyst estimates a population mean using **only the first observation**, however large the sample. Which describes this estimator?",
+    "options": [
+      {
+        "id": "a",
+        "text": "Both unbiased and consistent",
+        "isCorrect": false,
+        "explanation": "Ignoring new data prevents convergence."
+      },
+      {
+        "id": "b",
+        "text": "Consistent but biased",
+        "isCorrect": false,
+        "explanation": "It does not converge to the truth, so it is not consistent."
+      },
+      {
+        "id": "c",
+        "text": "Unbiased but not consistent",
+        "isCorrect": true,
+        "explanation": "Its expected value is the mean, but its spread never shrinks as data accumulates."
+      },
+      {
+        "id": "d",
+        "text": "Neither unbiased nor consistent",
+        "isCorrect": false,
+        "explanation": "A single random draw has the population mean as its expectation."
+      }
+    ],
+    "explanation": "Unbiasedness concerns the center at a fixed size; consistency concerns the limit.",
+    "difficulty": 3,
+    "tags": [
+      "consistency",
+      "unbiasedness"
+    ],
+    "estimatedSeconds": 90,
+    "sourceRefs": [
+      "src.mit-ocw-18-05",
+      "src.openintro-stats"
+    ]
+  },
+  {
+    "id": "ds.inf.estimation.q05",
+    "moduleId": "ds.inf.estimation",
+    "type": "multi",
+    "stem": "Which statements about the standard error of a sample mean, σ/√n, are correct? Select all that apply.",
+    "options": [
+      {
+        "id": "a",
+        "text": "It assumes the observations are independent",
+        "isCorrect": true,
+        "explanation": "Correlated rows carry less information than the formula supposes."
+      },
+      {
+        "id": "b",
+        "text": "It shrinks as n grows while σ stays a property of the population",
+        "isCorrect": true,
+        "explanation": "Only the uncertainty about the mean falls."
+      },
+      {
+        "id": "c",
+        "text": "It measures how spread out individual observations are",
+        "isCorrect": false,
+        "explanation": "That is σ; the standard error describes the mean's variability."
+      },
+      {
+        "id": "d",
+        "text": "It becomes zero once n exceeds 30",
+        "isCorrect": false,
+        "explanation": "There is no sample size at which uncertainty vanishes."
+      },
+      {
+        "id": "e",
+        "text": "Halving it requires about four times as many independent observations",
+        "isCorrect": true,
+        "explanation": "It scales with the inverse square root of n."
+      }
+    ],
+    "explanation": "The standard error describes the estimator, not the data points.",
+    "difficulty": 3,
+    "tags": [
+      "standard-error"
+    ],
+    "estimatedSeconds": 75,
+    "sourceRefs": [
+      "src.mit-ocw-18-05",
+      "src.openintro-stats"
+    ]
+  },
+  {
+    "id": "ds.inf.estimation.q06",
+    "moduleId": "ds.inf.estimation",
+    "type": "single",
+    "stem": "A survey of app users is shown only inside the latest app version. The response count rises from 500 to 500,000. What happens to the error in estimating satisfaction of **all** users?",
+    "options": [
+      {
+        "id": "a",
+        "text": "Random error shrinks, but bias from excluding other users remains",
+        "isCorrect": true,
+        "explanation": "A larger sample from the same frame estimates the covered group more precisely."
+      },
+      {
+        "id": "b",
+        "text": "The estimator becomes consistent for all users",
+        "isCorrect": false,
+        "explanation": "It is consistent only for the users it can reach."
+      },
+      {
+        "id": "c",
+        "text": "The error goes to zero because the sample is huge",
+        "isCorrect": false,
+        "explanation": "Size does not repair who can be sampled."
+      },
+      {
+        "id": "d",
+        "text": "The bias shrinks with the square root of the sample size",
+        "isCorrect": false,
+        "explanation": "Only sampling variability follows that rule."
+      }
+    ],
+    "explanation": "Coverage bias is not a sample-size problem.",
+    "difficulty": 3,
+    "tags": [
+      "selection-bias"
+    ],
+    "estimatedSeconds": 90,
+    "sourceRefs": [
+      "src.mit-ocw-18-05",
+      "src.openintro-stats"
+    ]
+  },
+  {
+    "id": "ds.inf.estimation.q07",
+    "moduleId": "ds.inf.estimation",
+    "type": "single",
+    "stem": "Raw conversion rates are estimated for 400 stores, most with under 30 visitors. A colleague insists on raw rates because they are unbiased. What is the best response?",
+    "options": [
+      {
+        "id": "a",
+        "text": "Raw rates must be best, since any biased estimator has larger error",
+        "isCorrect": false,
+        "explanation": "Mean squared error can be lower for a biased estimator."
+      },
+      {
+        "id": "b",
+        "text": "Stores with few visitors should simply be deleted",
+        "isCorrect": false,
+        "explanation": "Deleting them removes information and answers no question about them."
+      },
+      {
+        "id": "c",
+        "text": "Pooling each rate toward the overall rate adds some bias but can cut variance enough to lower total error for most stores",
+        "isCorrect": true,
+        "explanation": "With tiny samples the variance term dominates the mean squared error."
+      },
+      {
+        "id": "d",
+        "text": "The unbiased rate becomes accurate if reported with more decimals",
+        "isCorrect": false,
+        "explanation": "The precision of printing is unrelated to sampling error."
+      }
+    ],
+    "explanation": "Shrinkage trades a little bias for a large reduction in variance.",
+    "difficulty": 4,
+    "tags": [
+      "shrinkage",
+      "mse"
+    ],
+    "estimatedSeconds": 90,
+    "sourceRefs": [
+      "src.esl",
+      "src.openintro-stats"
+    ]
+  },
+  {
+    "id": "ds.inf.estimation.q08",
+    "moduleId": "ds.inf.estimation",
+    "type": "single",
+    "stem": "Order values are heavily right-skewed with rare very large orders. Finance wants to forecast monthly revenue; the product team wants the typical order. Which answer is best?",
+    "options": [
+      {
+        "id": "a",
+        "text": "Use the median for both because it has lower variance here",
+        "isCorrect": false,
+        "explanation": "Multiplying a median by the order count understates revenue for right-skewed data."
+      },
+      {
+        "id": "b",
+        "text": "Delete the large orders and report one trimmed mean for both",
+        "isCorrect": false,
+        "explanation": "Large orders are real revenue, and trimming changes what is being estimated."
+      },
+      {
+        "id": "c",
+        "text": "Use the mean for both because it is unbiased",
+        "isCorrect": false,
+        "explanation": "The mean does not describe the typical order when a few large ones dominate."
+      },
+      {
+        "id": "d",
+        "text": "Estimate the mean for revenue and the median for the typical order, and report the uncertainty of each",
+        "isCorrect": true,
+        "explanation": "They are different estimands, and totals depend on the mean even though it is less stable."
+      }
+    ],
+    "explanation": "Choose the estimand from the decision first, then an estimator for it.",
+    "difficulty": 5,
+    "tags": [
+      "judgment",
+      "estimand"
+    ],
+    "estimatedSeconds": 150,
+    "sourceRefs": [
+      "src.nist-handbook",
+      "src.openintro-stats"
+    ]
+  }
+]

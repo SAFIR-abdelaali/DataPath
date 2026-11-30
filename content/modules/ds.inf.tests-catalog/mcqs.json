@@ -1,0 +1,346 @@
+[
+  {
+    "id": "ds.inf.tests-catalog.q01",
+    "moduleId": "ds.inf.tests-catalog",
+    "type": "single",
+    "stem": "Each of 30 users completes a task with the old design and again with the new one. Which kind of comparison does this design call for?",
+    "options": [
+      {
+        "id": "a",
+        "text": "A chi-square test of independence",
+        "isCorrect": false,
+        "explanation": "The outcome here is a measured time, not a table of counts."
+      },
+      {
+        "id": "b",
+        "text": "A comparison of two independent groups",
+        "isCorrect": false,
+        "explanation": "Treating them as separate people ignores the link and wastes information."
+      },
+      {
+        "id": "c",
+        "text": "A paired analysis of each user's difference",
+        "isCorrect": true,
+        "explanation": "Both measurements come from the same person, so they are linked."
+      },
+      {
+        "id": "d",
+        "text": "A one-sample test of the new times against zero",
+        "isCorrect": false,
+        "explanation": "Zero is not a meaningful reference for task time."
+      }
+    ],
+    "explanation": "The design determines pairing.",
+    "difficulty": 1,
+    "tags": [
+      "paired",
+      "design"
+    ],
+    "estimatedSeconds": 30,
+    "sourceRefs": [
+      "src.scipy-stats-docs",
+      "src.nist-handbook"
+    ]
+  },
+  {
+    "id": "ds.inf.tests-catalog.q02",
+    "moduleId": "ds.inf.tests-catalog",
+    "type": "single",
+    "stem": "Which test suits comparing **conversion rates** between two large independent groups?",
+    "options": [
+      {
+        "id": "a",
+        "text": "A paired t-test",
+        "isCorrect": false,
+        "explanation": "The visitors in the two groups are different people."
+      },
+      {
+        "id": "b",
+        "text": "A one-way ANOVA on the raw zeros and ones with five groups",
+        "isCorrect": false,
+        "explanation": "There are only two groups, and the proportion test is the direct choice."
+      },
+      {
+        "id": "c",
+        "text": "A Kolmogorov-Smirnov test",
+        "isCorrect": false,
+        "explanation": "It is designed for continuous distributions."
+      },
+      {
+        "id": "d",
+        "text": "A two-proportion z-test or the equivalent chi-square test",
+        "isCorrect": true,
+        "explanation": "Both handle a binary outcome in two independent groups with large counts."
+      }
+    ],
+    "explanation": "Binary outcome, two independent groups: z for proportions or chi-square.",
+    "difficulty": 2,
+    "tags": [
+      "proportions"
+    ],
+    "estimatedSeconds": 45,
+    "sourceRefs": [
+      "src.scipy-stats-docs",
+      "src.nist-handbook"
+    ]
+  },
+  {
+    "id": "ds.inf.tests-catalog.q03",
+    "moduleId": "ds.inf.tests-catalog",
+    "type": "single",
+    "stem": "Two groups have very different spreads and sizes. Which test of equal means is the safer default?",
+    "options": [
+      {
+        "id": "a",
+        "text": "Student's t-test with pooled variance",
+        "isCorrect": false,
+        "explanation": "Pooling can badly misstate the error when spreads and sizes both differ."
+      },
+      {
+        "id": "b",
+        "text": "Welch's t-test",
+        "isCorrect": true,
+        "explanation": "It estimates the variances separately and adjusts the degrees of freedom."
+      },
+      {
+        "id": "c",
+        "text": "A z-test with the first group's variance for both",
+        "isCorrect": false,
+        "explanation": "One group's spread does not describe the other."
+      },
+      {
+        "id": "d",
+        "text": "No test is possible when variances differ",
+        "isCorrect": false,
+        "explanation": "Welch's method was designed for exactly this case."
+      }
+    ],
+    "explanation": "Welch does not assume equal variances.",
+    "difficulty": 2,
+    "tags": [
+      "welch"
+    ],
+    "estimatedSeconds": 60,
+    "sourceRefs": [
+      "src.scipy-stats-docs",
+      "src.nist-handbook"
+    ]
+  },
+  {
+    "id": "ds.inf.tests-catalog.q04",
+    "moduleId": "ds.inf.tests-catalog",
+    "type": "single",
+    "stem": "A Mann-Whitney test on delivery times is significant. Which conclusion is justified without further assumptions?",
+    "options": [
+      {
+        "id": "a",
+        "text": "The two medians differ by a statistically significant amount",
+        "isCorrect": false,
+        "explanation": "Medians can be equal while the distributions differ; a median reading needs an extra assumption such as a pure shift."
+      },
+      {
+        "id": "b",
+        "text": "The two distributions differ, with one tending to produce larger values than the other",
+        "isCorrect": true,
+        "explanation": "That is what the rank comparison detects."
+      },
+      {
+        "id": "c",
+        "text": "The two variances are equal",
+        "isCorrect": false,
+        "explanation": "The test says nothing of the sort."
+      },
+      {
+        "id": "d",
+        "text": "The two means differ",
+        "isCorrect": false,
+        "explanation": "The test works on ranks and ignores how large the gaps are."
+      }
+    ],
+    "explanation": "Mann-Whitney tests equality of distributions through ranks.",
+    "difficulty": 3,
+    "tags": [
+      "mann-whitney"
+    ],
+    "estimatedSeconds": 75,
+    "sourceRefs": [
+      "src.scipy-stats-docs",
+      "src.nist-handbook"
+    ]
+  },
+  {
+    "id": "ds.inf.tests-catalog.q05",
+    "moduleId": "ds.inf.tests-catalog",
+    "type": "multi",
+    "stem": "Which situations break the **independence** assumption of an ordinary two-sample test? Select all that apply.",
+    "options": [
+      {
+        "id": "a",
+        "text": "Pooling daily measurements of the same ten machines as 300 separate observations",
+        "isCorrect": true,
+        "explanation": "Repeated measurements of one machine are related."
+      },
+      {
+        "id": "b",
+        "text": "Treating several test scores from each classroom as unrelated observations when classrooms were assigned",
+        "isCorrect": true,
+        "explanation": "Students within a class share influences."
+      },
+      {
+        "id": "c",
+        "text": "Comparing two groups of unequal size",
+        "isCorrect": false,
+        "explanation": "Unequal size does not create dependence."
+      },
+      {
+        "id": "d",
+        "text": "Analyzing every session when users, not sessions, were randomized",
+        "isCorrect": true,
+        "explanation": "Sessions from one user are correlated."
+      },
+      {
+        "id": "e",
+        "text": "Using one randomly chosen purchase per randomized user",
+        "isCorrect": false,
+        "explanation": "Each user contributes one observation, so units stay independent."
+      }
+    ],
+    "explanation": "Analyze at, or correct for, the unit that was assigned.",
+    "difficulty": 3,
+    "tags": [
+      "assumptions"
+    ],
+    "estimatedSeconds": 90,
+    "sourceRefs": [
+      "src.scipy-stats-docs",
+      "src.nist-handbook"
+    ]
+  },
+  {
+    "id": "ds.inf.tests-catalog.q06",
+    "moduleId": "ds.inf.tests-catalog",
+    "type": "single",
+    "stem": "A 2×2 table has counts 1 and 11 in one row and 7 and 5 in the other. Which test is most appropriate?",
+    "options": [
+      {
+        "id": "a",
+        "text": "Fisher's exact test",
+        "isCorrect": true,
+        "explanation": "Expected counts are small, where the chi-square approximation is unreliable."
+      },
+      {
+        "id": "b",
+        "text": "A one-way ANOVA",
+        "isCorrect": false,
+        "explanation": "ANOVA compares means of numeric outcomes across groups."
+      },
+      {
+        "id": "c",
+        "text": "An uncorrected chi-square test, which is always exact",
+        "isCorrect": false,
+        "explanation": "It is a large-sample approximation."
+      },
+      {
+        "id": "d",
+        "text": "A paired t-test",
+        "isCorrect": false,
+        "explanation": "The data are independent counts, not paired measurements."
+      }
+    ],
+    "explanation": "Use an exact or permutation method when counts are small.",
+    "difficulty": 3,
+    "tags": [
+      "small-counts"
+    ],
+    "estimatedSeconds": 90,
+    "sourceRefs": [
+      "src.scipy-stats-docs",
+      "src.nist-handbook"
+    ]
+  },
+  {
+    "id": "ds.inf.tests-catalog.q07",
+    "moduleId": "ds.inf.tests-catalog",
+    "type": "single",
+    "stem": "A one-way ANOVA across six page designs is significant. A colleague then runs all 15 pairwise t-tests at the 0.05 level and reports each significant pair. What is wrong?",
+    "options": [
+      {
+        "id": "a",
+        "text": "t-tests cannot compare designs",
+        "isCorrect": false,
+        "explanation": "They can compare two means; the problem is doing it many times without adjustment."
+      },
+      {
+        "id": "b",
+        "text": "Pairwise tests can only be run before the ANOVA",
+        "isCorrect": false,
+        "explanation": "Order is not the issue; multiplicity is."
+      },
+      {
+        "id": "c",
+        "text": "ANOVA forbids any further analysis",
+        "isCorrect": false,
+        "explanation": "Follow-up comparisons are normal when handled properly."
+      },
+      {
+        "id": "d",
+        "text": "The chance of at least one false positive across many comparisons far exceeds 0.05; use a method such as Tukey's that accounts for all pairs",
+        "isCorrect": true,
+        "explanation": "Each extra test adds an opportunity for a spurious finding."
+      }
+    ],
+    "explanation": "Control error across the family of comparisons.",
+    "difficulty": 4,
+    "tags": [
+      "anova",
+      "follow-up"
+    ],
+    "estimatedSeconds": 90,
+    "sourceRefs": [
+      "src.nist-handbook"
+    ]
+  },
+  {
+    "id": "ds.inf.tests-catalog.q08",
+    "moduleId": "ds.inf.tests-catalog",
+    "type": "single",
+    "stem": "Revenue per user is extremely skewed, 96% zeros. The decision is whether the new feature raises **total** revenue. Which analysis is most defensible?",
+    "options": [
+      {
+        "id": "a",
+        "text": "A chi-square test on zero versus non-zero",
+        "isCorrect": false,
+        "explanation": "It ignores purchase amounts."
+      },
+      {
+        "id": "b",
+        "text": "A Mann-Whitney test, since the data are not normal",
+        "isCorrect": false,
+        "explanation": "It answers a question about ranks, which can differ in direction from total revenue."
+      },
+      {
+        "id": "c",
+        "text": "Estimate the difference in mean revenue per randomized user with a bootstrap or large-sample interval, checking sensitivity to the largest purchases",
+        "isCorrect": true,
+        "explanation": "The mean is what totals depend on, and resampling helps judge whether the approximation holds."
+      },
+      {
+        "id": "d",
+        "text": "A t-test only on users who purchased",
+        "isCorrect": false,
+        "explanation": "Conditioning on purchase mixes the effect on whether people buy with how much they spend."
+      }
+    ],
+    "explanation": "Choose the method that estimates the quantity the decision depends on.",
+    "difficulty": 5,
+    "tags": [
+      "judgment",
+      "revenue"
+    ],
+    "estimatedSeconds": 150,
+    "sourceRefs": [
+      "src.scipy-stats-docs",
+      "src.openintro-stats"
+    ]
+  }
+]

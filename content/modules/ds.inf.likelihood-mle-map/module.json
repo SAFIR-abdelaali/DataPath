@@ -1,0 +1,263 @@
+{
+  "moduleId": "ds.inf.likelihood-mle-map",
+  "status": "drafted",
+  "definitions": [
+    {
+      "term": "Likelihood",
+      "definition": "The probability (or density) of the observed data viewed as a function of the parameter, $L(\\theta) = p(x \\mid \\theta)$; it is not a probability distribution over $\\theta$.",
+      "plain": "How well each candidate parameter explains what you saw.",
+      "related": [
+        "probability model",
+        "log-likelihood"
+      ]
+    },
+    {
+      "term": "Log-likelihood",
+      "definition": "The logarithm of the likelihood; for independent observations it is a sum, $\\ell(\\theta) = \\sum_i \\log p(x_i \\mid \\theta)$.",
+      "plain": "The same ranking of parameters on a friendlier scale.",
+      "related": [
+        "numerical stability"
+      ]
+    },
+    {
+      "term": "Maximum likelihood estimator",
+      "definition": "The parameter value that maximizes the likelihood of the observed data.",
+      "plain": "The setting under which your data would be least surprising.",
+      "related": [
+        "MLE",
+        "score function"
+      ]
+    },
+    {
+      "term": "Prior",
+      "definition": "A probability distribution expressing what is believed about the parameter before seeing the data.",
+      "plain": "What you thought beforehand.",
+      "related": [
+        "Bayesian inference"
+      ]
+    },
+    {
+      "term": "Posterior",
+      "definition": "The distribution of the parameter after seeing the data, proportional to likelihood times prior.",
+      "plain": "What you believe afterwards.",
+      "related": [
+        "Bayes' rule"
+      ]
+    },
+    {
+      "term": "Maximum a posteriori estimate",
+      "definition": "The mode of the posterior distribution: the parameter maximizing likelihood times prior.",
+      "plain": "The most probable setting once prior belief is added to the evidence.",
+      "related": [
+        "MAP",
+        "regularization"
+      ]
+    }
+  ],
+  "formulas": [
+    {
+      "name": "Likelihood of independent observations",
+      "latex": "L(\\theta) = \\prod_{i=1}^{n} p(x_i \\mid \\theta), \\qquad \\hat\\theta_{\\text{MLE}} = \\arg\\max_\\theta \\sum_{i=1}^{n} \\log p(x_i \\mid \\theta)",
+      "symbols": [
+        {
+          "symbol": "x_i",
+          "meaning": "the i-th observation"
+        },
+        {
+          "symbol": "\\theta",
+          "meaning": "unknown parameter(s)"
+        }
+      ],
+      "intuition": "Independence turns a product into a sum of logs, which is easier to differentiate and does not underflow."
+    },
+    {
+      "name": "MAP estimate",
+      "latex": "\\hat\\theta_{\\text{MAP}} = \\arg\\max_\\theta \\Big[ \\sum_{i} \\log p(x_i \\mid \\theta) + \\log p(\\theta) \\Big]",
+      "symbols": [
+        {
+          "symbol": "p(\\theta)",
+          "meaning": "prior density"
+        }
+      ],
+      "intuition": "The log prior acts as a penalty added to the log-likelihood."
+    },
+    {
+      "name": "Coin with a Beta prior",
+      "latex": "\\hat p_{\\text{MLE}} = \\frac{h}{n}, \\qquad \\hat p_{\\text{MAP}} = \\frac{h + a - 1}{n + a + b - 2}",
+      "symbols": [
+        {
+          "symbol": "h",
+          "meaning": "number of heads in n tosses"
+        },
+        {
+          "symbol": "a, b",
+          "meaning": "parameters of the Beta prior, here greater than 1"
+        }
+      ],
+      "intuition": "The prior behaves like a - 1 extra heads and b - 1 extra tails."
+    },
+    {
+      "name": "Gaussian noise turns likelihood into squared error",
+      "latex": "-\\log L(\\mu) = \\frac{1}{2\\sigma^2}\\sum_i (y_i - \\mu_i)^2 + \\frac{n}{2}\\log(2\\pi\\sigma^2)",
+      "symbols": [
+        {
+          "symbol": "\\mu_i",
+          "meaning": "model prediction for observation i"
+        },
+        {
+          "symbol": "\\sigma^2",
+          "meaning": "noise variance, assumed constant"
+        }
+      ],
+      "intuition": "Only the sum of squares depends on the predictions, so maximizing likelihood is minimizing squared error."
+    }
+  ],
+  "comparisons": [
+    {
+      "title": "Maximum likelihood vs MAP vs full Bayesian",
+      "dimensions": [
+        "What is returned",
+        "Uses a prior",
+        "Describes uncertainty",
+        "Large-sample behaviour"
+      ],
+      "items": [
+        {
+          "name": "MLE",
+          "values": [
+            "A point",
+            "No",
+            "Needs extra theory (standard errors)",
+            "Consistent under regularity conditions"
+          ]
+        },
+        {
+          "name": "MAP",
+          "values": [
+            "A point",
+            "Yes",
+            "Not by itself",
+            "Approaches MLE as data grows"
+          ]
+        },
+        {
+          "name": "Full posterior",
+          "values": [
+            "A distribution",
+            "Yes",
+            "Directly",
+            "Concentrates around the truth if the model is right"
+          ]
+        }
+      ],
+      "verdict": "Use MLE when data is plentiful relative to parameters; add a prior (MAP) to stabilize sparse estimates; keep the whole posterior when decisions depend on how uncertain you are."
+    }
+  ],
+  "workedExamples": [
+    {
+      "title": "A coin from ten tosses",
+      "problem": "A coin shows 7 heads in 10 tosses. Find the maximum likelihood estimate, compare its log-likelihood with a fair coin, and find the MAP estimate under a Beta(2, 2) prior.",
+      "solution": "$\\ell(p) = 7\\log p + 3\\log(1-p)$. Setting the derivative $7/p - 3/(1-p)$ to zero gives $\\hat p = \\mathbf{0.7}$.\n\n- $\\ell(0.7) = -6.109$\n- $\\ell(0.5) = -6.931$\n\nThe difference 0.823 means the data are about $e^{0.823} \\approx 2.3$ times more probable under 0.7 than under 0.5, which is weak evidence.\n\nMAP with Beta(2, 2): $(7 + 1)/(10 + 2) = \\mathbf{0.667}$, pulled toward one half, as if one extra head and one extra tail had been seen. The posterior **mean** is $9/14 = 0.643$, a different summary of the same posterior."
+    },
+    {
+      "title": "Deriving the Poisson estimate",
+      "problem": "Support tickets per hour were 2, 3, 0 and 5. Assuming independent Poisson counts with rate λ, find the MLE.",
+      "solution": "$\\ell(\\lambda) = \\sum_i (x_i \\log\\lambda - \\lambda - \\log x_i!)$. The derivative is $\\sum x_i / \\lambda - n = 0$, so $\\hat\\lambda = \\bar x = 10/4 = \\mathbf{2.5}$ tickets per hour. The second derivative $-\\sum x_i/\\lambda^2$ is negative, confirming a maximum."
+    }
+  ],
+  "pitfalls": [
+    {
+      "title": "Reading likelihood as the probability of the parameter",
+      "explanation": "Likelihood is computed from the data distribution and need not integrate to one over the parameter. A probability over parameters needs a prior.",
+      "interviewerSignal": "The most revealing conceptual check."
+    },
+    {
+      "title": "Trusting MLE with tiny samples",
+      "explanation": "Zero heads in three tosses gives an estimate of exactly zero, declaring heads impossible. A weak prior or smoothing avoids such certainty.",
+      "interviewerSignal": "Practical judgment."
+    },
+    {
+      "title": "Treating MAP as fully Bayesian",
+      "explanation": "MAP is one point of the posterior and discards its spread; it also changes under reparameterization.",
+      "interviewerSignal": "Depth beyond the formula."
+    },
+    {
+      "title": "Assuming any loss is a likelihood in disguise",
+      "explanation": "Many common losses correspond to a noise model, but some, such as hinge loss, do not come from a normalized probability model.",
+      "interviewerSignal": "Knows the limits of the correspondence."
+    }
+  ],
+  "animations": [
+    {
+      "id": "likelihood-surface",
+      "title": "Climbing the likelihood",
+      "teaches": "Maximum likelihood picks the parameters under which the observed data are most probable, and more data sharpens the peak.",
+      "controls": [
+        "Slider: mean parameter",
+        "Slider: spread parameter",
+        "Slider: number of observations",
+        "Button: jump to the maximum"
+      ],
+      "frames": [
+        "Observed values sit on a line with a candidate bell curve over them.",
+        "The log-likelihood is the sum of the log heights at the observations.",
+        "A contour map shows the log-likelihood for every pair of mean and spread, with the current pair marked.",
+        "Jumping to the maximum puts the curve over the data.",
+        "More observations make the peak narrower."
+      ],
+      "takeaway": "The estimate is the top of the hill, and the steepness of the hill says how sure you can be.",
+      "reducedMotion": "The contour map with the maximum marked and its values printed for a small and a large sample."
+    },
+    {
+      "id": "prior-pull",
+      "title": "The tug of the prior",
+      "teaches": "A prior pulls an estimate toward itself, strongly with little data and weakly with much.",
+      "controls": [
+        "Slider: prior strength",
+        "Slider: prior center",
+        "Slider: number of tosses",
+        "Slider: share of heads observed"
+      ],
+      "frames": [
+        "Prior, likelihood and posterior curves share one axis for a coin's probability.",
+        "With few tosses the posterior sits near the prior.",
+        "With many tosses it sits near the observed share.",
+        "Vertical lines mark the maximum likelihood and MAP estimates."
+      ],
+      "takeaway": "A prior is worth a certain number of imaginary observations.",
+      "reducedMotion": "Static curves for 5, 50 and 500 tosses under the same prior."
+    }
+  ],
+  "furtherReading": [
+    {
+      "title": "MIT 18.05: maximum likelihood estimates and Bayesian updating",
+      "url": "https://ocw.mit.edu/courses/18-05-introduction-to-probability-and-statistics-spring-2022/",
+      "sourceId": "src.mit-ocw-18-05"
+    },
+    {
+      "title": "Dive into Deep Learning: maximum likelihood",
+      "url": "https://d2l.ai/",
+      "sourceId": "src.d2l"
+    },
+    {
+      "title": "The Elements of Statistical Learning, ch. 8.2: maximum likelihood and Bayesian methods",
+      "url": "https://hastie.su.domains/ElemStatLearn/",
+      "sourceId": "src.esl"
+    }
+  ],
+  "versionNotes": [],
+  "needsReview": [
+    {
+      "claim": "Invariance, asymptotic normality and the reparameterization behaviour of MAP",
+      "reason": "Established theory; the cited chapters were not re-read for this batch",
+      "raisedAt": "2026-11-30"
+    }
+  ],
+  "sources": [
+    "src.mit-ocw-18-05",
+    "src.d2l",
+    "src.esl",
+    "src.islp"
+  ],
+  "lastReviewedAt": "2026-11-30"
+}

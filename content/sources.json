@@ -856,5 +856,148 @@
     "accessedAt": "2026-11-30",
     "trust": "The professional society statement on what p-values do and do not measure.",
     "usage": "facts"
+  },
+  {
+    "id": "src.r-p-adjust",
+    "title": "R documentation: p.adjust",
+    "url": "https://stat.ethz.ch/R-manual/R-devel/library/stats/html/p.adjust.html",
+    "publisher": "R Core Team",
+    "type": "official-docs",
+    "license": "GPL-2 | GPL-3",
+    "accessedAt": "2026-11-30",
+    "trust": "Primary reference for multiplicity corrections and their dependence conditions.",
+    "usage": "facts"
+  },
+  {
+    "id": "src.always-valid-paper",
+    "title": "Johari, Pekelis & Walsh: Always Valid Inference",
+    "url": "https://arxiv.org/abs/1512.04922",
+    "publisher": "arXiv",
+    "type": "paper",
+    "license": "arXiv license (facts only; nothing copied)",
+    "accessedAt": "2026-11-30",
+    "trust": "Foundational paper on continuous monitoring of A/B tests.",
+    "usage": "facts"
+  },
+  {
+    "id": "src.ms-srm-article",
+    "title": "Microsoft Research: Diagnosing Sample Ratio Mismatch in A/B Testing",
+    "url": "https://www.microsoft.com/en-us/research/articles/diagnosing-sample-ratio-mismatch-in-a-b-testing/",
+    "publisher": "Microsoft Research",
+    "type": "engineering-blog",
+    "license": "All rights reserved (facts only)",
+    "accessedAt": "2026-11-30",
+    "trust": "Written by an experimentation platform team.",
+    "usage": "facts"
+  },
+  {
+    "id": "src.spotify-srm",
+    "title": "Spotify Confidence glossary: Sample ratio mismatch",
+    "url": "https://confidence.spotify.com/glossary/sample-ratio-mismatch",
+    "publisher": "Spotify",
+    "type": "reference",
+    "license": "All rights reserved (facts only)",
+    "accessedAt": "2026-11-30",
+    "trust": "Maintained by an experimentation platform vendor.",
+    "usage": "facts"
+  },
+  {
+    "id": "src.overlapping-experiments",
+    "title": "Tang et al. (2010): Overlapping Experiment Infrastructure",
+    "url": "https://research.google/pubs/overlapping-experiment-infrastructure-more-better-faster-experimentation/",
+    "publisher": "Google Research",
+    "type": "paper",
+    "license": "ACM (facts only)",
+    "accessedAt": "2026-11-30",
+    "trust": "Describes experimentation infrastructure at Google.",
+    "usage": "facts"
+  },
+  {
+    "id": "src.switchback-paper",
+    "title": "Bojinov, Simchi-Levi & Zhao: Design and Analysis of Switchback Experiments",
+    "url": "https://arxiv.org/abs/2009.00148",
+    "publisher": "arXiv",
+    "type": "paper",
+    "license": "arXiv license (facts only; nothing copied)",
+    "accessedAt": "2026-11-30",
+    "trust": "Formal treatment of switchback designs with carryover.",
+    "usage": "facts"
+  },
+  {
+    "id": "src.surrogate-index-paper",
+    "title": "Athey et al.: Estimating Treatment Effects using Multiple Surrogates",
+    "url": "https://arxiv.org/abs/1603.09326",
+    "publisher": "arXiv",
+    "type": "paper",
+    "license": "arXiv license (facts only; nothing copied)",
+    "accessedAt": "2026-11-30",
+    "trust": "The surrogate index and its assumptions.",
+    "usage": "facts"
+  },
+  {
+    "id": "src.thompson-tutorial",
+    "title": "Russo et al.: A Tutorial on Thompson Sampling",
+    "url": "https://arxiv.org/abs/1707.02038",
+    "publisher": "arXiv",
+    "type": "paper",
+    "license": "arXiv license (facts only; nothing copied)",
+    "accessedAt": "2026-11-30",
+    "trust": "Standard tutorial by leading authors.",
+    "usage": "facts"
+  },
+  {
+    "id": "src.slivkins-bandits",
+    "title": "Slivkins: Introduction to Multi-Armed Bandits",
+    "url": "https://arxiv.org/abs/1904.07272",
+    "publisher": "arXiv",
+    "type": "open-textbook",
+    "license": "arXiv license (facts only; nothing copied)",
+    "accessedAt": "2026-11-30",
+    "trust": "Book-length survey of bandit algorithms and regret.",
+    "usage": "facts"
+  },
+  {
+    "id": "src.hmc-paper",
+    "title": "Betancourt: A Conceptual Introduction to Hamiltonian Monte Carlo",
+    "url": "https://arxiv.org/abs/1701.02434",
+    "publisher": "arXiv",
+    "type": "paper",
+    "license": "arXiv license (facts only; nothing copied)",
+    "accessedAt": "2026-11-30",
+    "trust": "Widely used explanation by a Stan developer.",
+    "usage": "facts"
+  },
+  {
+    "id": "src.vi-review",
+    "title": "Blei, Kucukelbir & McAuliffe: Variational Inference: A Review for Statisticians",
+    "url": "https://arxiv.org/abs/1601.00670",
+    "publisher": "arXiv",
+    "type": "paper",
+    "license": "arXiv license (facts only; nothing copied)",
+    "accessedAt": "2026-11-30",
+    "trust": "Standard review of variational inference.",
+    "usage": "facts"
+  },
+  {
+    "id": "src.rhat-paper",
+    "title": "Vehtari et al.: Rank-normalization, folding, and localization: an improved R-hat",
+    "url": "https://arxiv.org/abs/1903.08008",
+    "publisher": "arXiv",
+    "type": "paper",
+    "license": "arXiv license (facts only; nothing copied)",
+    "accessedAt": "2026-11-30",
+    "trust": "Source of current convergence recommendations.",
+    "usage": "facts"
+  },
+  {
+    "id": "src.stan-docs",
+    "title": "Stan Documentation (reference manual and user guide)",
+    "url": "https://mc-stan.org/docs/",
+    "publisher": "Stan Development Team",
+    "type": "official-docs",
+    "license": "CC BY-ND 4.0 (facts only)",
+    "accessedAt": "2026-11-30",
+    "trust": "Primary reference for MCMC diagnostics and hierarchical modeling.",
+    "usage": "facts"
   }
 ]
