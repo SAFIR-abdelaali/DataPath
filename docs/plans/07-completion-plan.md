@@ -182,7 +182,6 @@ Done when: each item has an e2e test and passes axe in both themes.
 ### Phase L: launch (plan 06)
 
 1. Licenses and README are done (2026-11-30); add a CONTRIBUTING guide if contributors need more
-   and new content.
 2. Owner imports the repository into Vercel.
 3. Manual screen-reader and keyboard walkthrough; forced-colors check.
 4. Production smoke test; record Lighthouse scores in DESIGN.md.
