@@ -1,0 +1,236 @@
+---
+moduleId: fnd.stats.confidence-intervals
+title: Confidence Intervals
+readingMinutes: 28
+updatedAt: "2026-11-30"
+---
+
+## "95% confident" of what?
+
+A report says: average order value 52, 95% confidence interval 49 to 55. Most readers conclude there is a
+95% probability that the true average is between 49 and 55. That is not what was computed.
+
+The statement is about the **method**. If the study were repeated many times and an interval built each
+time in the same way, about 95% of those intervals would contain the true average. This one either does or
+does not; you cannot know which.
+
+## From sampling distribution to interval
+
+The sample mean varies around the true mean $\mu$ with standard error $\sigma/\sqrt n$, and by the central
+limit theorem is roughly normal. So in about 95% of samples,
+
+$$
+-1.96 \le \frac{\bar X - \mu}{\sigma/\sqrt n} \le 1.96.
+$$
+
+Rearrange to isolate $\mu$:
+
+$$
+\bar X - 1.96 \frac{\sigma}{\sqrt n} \;\le\; \mu \;\le\; \bar X + 1.96 \frac{\sigma}{\sqrt n}.
+$$
+
+The ends depend on $\bar X$, so the **interval is random**; $\mu$ is fixed. That is the whole idea. A
+quantity such as the standardized mean, whose distribution does not depend on unknown values, is called a
+**pivot**, and turning it around produces an interval.
+
+<Animation id="ci-coverage-rain" />
+
+Each general interval has the shape
+
+$$
+\text{estimate} \pm \text{critical value} \times \text{standard error}.
+$$
+
+The half-width is the **margin of error**.
+
+## The interpretation, carefully
+
+Correct statements:
+
+- "This interval was produced by a method that captures the true value in 95% of repeated studies."
+- "Values inside the interval are compatible with the data at the 5% level under the model."
+
+Incorrect statements:
+
+- "There is a 95% probability that $\mu$ lies in (49, 55)." In frequentist terms $\mu$ is not random.
+- "95% of customers spend between 49 and 55." That describes individuals, whose spread is much larger.
+- "A repeat study's mean will fall inside this interval 95% of the time." It will not, typically less
+  often, since both means vary.
+
+If you want a probability statement about the parameter itself, you need a **Bayesian credible interval**,
+which starts from a prior and gives a posterior probability. With plenty of data and a weak prior the two
+often look alike; their meanings differ.
+
+## What controls the width
+
+$$
+\text{margin} = z \times \frac{\sigma}{\sqrt n}
+$$
+
+- **Confidence level**: 90% uses 1.645, 95% uses 1.96, 99% uses 2.576. More confidence, wider interval.
+- **Variability** $\sigma$: noisier data, wider interval.
+- **Sample size**: width falls like $1/\sqrt n$. Half the width needs four times the data; a tenth needs a
+  hundred times.
+
+Why the square root? Because variances of independent errors add, the standard deviation of a sum grows
+like $\sqrt n$ while the sum grows like $n$.
+
+## A mean with unknown spread
+
+In practice $\sigma$ is estimated by the sample standard deviation $s$. That adds uncertainty, and the
+standardized mean follows **Student's t** distribution with $n-1$ degrees of freedom (exactly for normal
+data):
+
+$$
+\bar x \pm t_{n-1,\,0.975} \frac{s}{\sqrt n}.
+$$
+
+| $n$ | critical value (95%) |
+|---|---|
+| 5 | 2.78 |
+| 10 | 2.26 |
+| 30 | 2.05 |
+| 100 | 1.98 |
+| very large | 1.96 |
+
+With $n = 64$, mean 52 and $s = 12$: standard error 1.5, margin about 3.0, interval (49.0, 55.0). With
+$n = 10$, mean 20, $s = 4$: margin $2.262 \times 1.265 = 2.86$.
+
+Assumptions: independent observations, and either roughly normal data or a sample large enough for the
+mean to be approximately normal. For small, strongly skewed samples the nominal level may be far from the
+truth; consider a transformation or the bootstrap.
+
+## A proportion
+
+The textbook formula, the **Wald** interval, is
+
+$$
+\hat p \pm z \sqrt{\frac{\hat p(1-\hat p)}{n}}.
+$$
+
+It is simple and often poor. For small $n$ or proportions near 0 or 1, its real coverage can fall well
+below the nominal level, it can extend below 0 or above 1, and with zero successes it collapses to a single
+point.
+
+The **Wilson score** interval instead keeps every $p$ that a test would not reject:
+
+$$
+\frac{\hat p + \dfrac{z^2}{2n} \pm z \sqrt{\dfrac{\hat p(1-\hat p)}{n} + \dfrac{z^2}{4n^2}}}{1 + \dfrac{z^2}{n}}.
+$$
+
+Its centre moves toward one half and it always stays within $[0, 1]$. The NIST handbook recommends it as a
+general-purpose choice.
+
+For 8 clicks in 50: Wald gives (0.058, 0.262), Wilson (0.083, 0.285).
+
+Other options: **Clopper–Pearson** ("exact"), which guarantees at least the nominal coverage and is often
+wider than needed; **Agresti–Coull** and **Jeffreys**. Library defaults differ: statsmodels'
+`proportion_confint` defaults to the normal approximation, while SciPy's binomial test result defaults to
+the exact interval. Name your method.
+
+With zero events in $n$ trials, a quick 95% upper limit is about $3/n$ (the "rule of three"): no failures
+in 30 trials still allows a failure rate near 10%.
+
+## Planning sample size
+
+Set the margin you need and solve:
+
+$$
+n \ge \frac{z^2 p(1-p)}{m^2}.
+$$
+
+For $\pm 3$ percentage points at 95%, the worst case $p = 0.5$ gives 1,068. For $\pm 1.5$ points, 4,269.
+Note that the population size barely appears: a random sample of about a thousand gives similar precision
+for a city or a large country, provided it is a small share of either.
+
+For a mean, $n \ge (z \sigma / m)^2$ using a guess for $\sigma$ from past data.
+
+## Differences between groups
+
+For two independent groups:
+
+$$
+(\bar x_1 - \bar x_2) \pm z \sqrt{\frac{s_1^2}{n_1} + \frac{s_2^2}{n_2}}.
+$$
+
+Variances of independent estimates add, so the standard error of a difference is **smaller than the sum**
+of the two standard errors. Consequently:
+
+- Two intervals can **overlap** while the difference is significant. Estimates 0 and 3, each with standard
+  error 1, have overlapping 95% intervals, yet the difference gives $p \approx 0.034$.
+- Non-overlapping 95% intervals do indicate a significant difference at 5%, but the rule is far stricter
+  than the test.
+
+Compute the interval for the quantity you care about. For **paired** data (the same units twice), take the
+differences first and build an interval for their mean; the correlation within pairs usually narrows it a
+lot.
+
+## Intervals and tests
+
+The two are mirror images. A 95% interval is the set of parameter values that a matching two-sided 5% test
+would **not** reject. So if the interval for a difference excludes zero, the test rejects "no difference".
+
+The interval says more than the test. It shows the plausible **sizes**:
+
+- narrow and around zero: any effect is small;
+- wide and around zero: you learned little;
+- entirely above the threshold that matters: act;
+- above zero but below that threshold: real, probably not worth it.
+
+## When intervals mislead
+
+- **Bias.** The width covers random sampling error only. Self-selected respondents can yield a very narrow
+  interval around the wrong value.
+- **Dependence.** Ignoring clustering gives intervals that are too narrow.
+- **Optional stopping and selection.** Reporting only the intervals that excluded zero, or stopping when
+  they did, breaks coverage.
+- **Bounded or skewed quantities.** Symmetric intervals can be poor; use a method suited to the quantity.
+- **Many intervals.** Among twenty 95% intervals, expect about one miss even if all assumptions hold.
+
+## Three intervals that look alike
+
+Charts show bars and whiskers without saying which of these they mean.
+
+| Interval | Question | Width as n grows |
+|---|---|---|
+| Confidence interval | Where is the parameter, such as the mean? | Shrinks to zero |
+| Prediction interval | Where will the **next observation** fall? | Settles near the spread of the data |
+| Mean ± one standard deviation | How variable are individuals? | Settles |
+
+For roughly normal data, a 95% prediction interval is about
+$\bar x \pm 1.96\, s\sqrt{1 + 1/n}$. The "1" under the root is the individual's own variability, which no
+amount of data removes. In the order example, the mean is known to within about 3, while the next order is
+anywhere from roughly 28 to 76. It also leans much harder on the normality assumption than the interval for
+the mean does, because no central limit theorem applies to a single value.
+
+Error bars of one standard error are common in plots. They correspond to roughly 68% confidence, so two bars
+that just fail to overlap are weaker evidence than they look. Label the bars.
+
+## The bootstrap in one paragraph
+
+When no formula fits, say for a median or a ratio, resample the data with replacement many times,
+recompute the statistic each time and use the spread of those values to form an interval. It relies on the
+sample representing the population and on resampling independent units, and it can struggle with extreme
+quantiles and very small samples. The inference modules cover it in detail.
+
+## The interview angle
+
+*"Interpret this 95% interval."* State the repeated-sampling meaning and name the common mistake before the
+interviewer does.
+
+*"Why do intervals shrink with root n?"* The standard error of a mean is $\sigma/\sqrt n$, because
+variances of independent observations add.
+
+Likely follow-ups:
+
+- *What interval for a small proportion?* Wilson or exact, not Wald.
+- *Intervals overlap: is there no difference?* Not necessarily; test or interval the difference.
+- *Frequentist versus credible?* Procedure coverage versus posterior probability given a prior.
+
+## Summary
+
+- A confidence interval is a random range from a method with a stated long-run coverage.
+- Width grows with confidence and noise and shrinks like $1/\sqrt n$.
+- Use $t$ when the spread is estimated and Wilson or exact methods for proportions.
+- Compare groups with an interval for the difference.
+- Intervals cover sampling error, not bias.

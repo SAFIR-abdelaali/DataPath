@@ -1,0 +1,381 @@
+[
+  {
+    "id": "fnd.stats.joint-multivariate.q01",
+    "moduleId": "fnd.stats.joint-multivariate",
+    "type": "single",
+    "stem": "How do you obtain the marginal distribution of X from a joint probability table of X and Y?",
+    "options": [
+      {
+        "id": "a",
+        "text": "Divide each joint probability by the probability of Y",
+        "isCorrect": false,
+        "explanation": "That gives the conditional distribution of X given Y."
+      },
+      {
+        "id": "b",
+        "text": "Multiply the joint probabilities over Y",
+        "isCorrect": false,
+        "explanation": "Probabilities of alternative cases add."
+      },
+      {
+        "id": "c",
+        "text": "Sum the joint probabilities over every value of Y",
+        "isCorrect": true,
+        "explanation": "This accumulates all the ways X can take each value."
+      },
+      {
+        "id": "d",
+        "text": "Take only the largest entry for each X",
+        "isCorrect": false,
+        "explanation": "A marginal uses all entries, not one."
+      }
+    ],
+    "explanation": "Sum the joint probabilities over all values of Y.",
+    "difficulty": 1,
+    "tags": [
+      "marginal"
+    ],
+    "estimatedSeconds": 30,
+    "sourceRefs": [
+      "src.mit-ocw-18-05",
+      "src.scipy-stats-docs"
+    ]
+  },
+  {
+    "id": "fnd.stats.joint-multivariate.q02",
+    "moduleId": "fnd.stats.joint-multivariate",
+    "type": "single",
+    "stem": "What does a Pearson correlation of −1 indicate?",
+    "options": [
+      {
+        "id": "a",
+        "text": "One variable causes the other to fall",
+        "isCorrect": false,
+        "explanation": "Correlation says nothing about causation."
+      },
+      {
+        "id": "b",
+        "text": "The variables are independent",
+        "isCorrect": false,
+        "explanation": "A perfect linear relation is complete dependence."
+      },
+      {
+        "id": "c",
+        "text": "All points lie exactly on a line with negative slope",
+        "isCorrect": true,
+        "explanation": "Magnitude 1 means exact linearity and the sign gives the direction."
+      },
+      {
+        "id": "d",
+        "text": "The slope of the line is −1",
+        "isCorrect": false,
+        "explanation": "Correlation is not the slope; any negative slope gives −1 for exact points."
+      }
+    ],
+    "explanation": "An exact decreasing linear relationship.",
+    "difficulty": 1,
+    "tags": [
+      "pearson"
+    ],
+    "estimatedSeconds": 20,
+    "sourceRefs": [
+      "src.mit-ocw-18-05",
+      "src.scipy-stats-docs"
+    ]
+  },
+  {
+    "id": "fnd.stats.joint-multivariate.q03",
+    "moduleId": "fnd.stats.joint-multivariate",
+    "type": "single",
+    "stem": "$\\mathrm{Var}(X) = 16$, $\\mathrm{Var}(Y) = 25$ and $\\mathrm{Cov}(X,Y) = 10$. What is the correlation?",
+    "options": [
+      {
+        "id": "a",
+        "text": "$0.025$",
+        "isCorrect": false,
+        "explanation": "This divides by the product of variances."
+      },
+      {
+        "id": "b",
+        "text": "$0.24$",
+        "isCorrect": false,
+        "explanation": "This divides by the sum of variances."
+      },
+      {
+        "id": "c",
+        "text": "$0.5$",
+        "isCorrect": true,
+        "explanation": "Divide the covariance by the product of standard deviations."
+      },
+      {
+        "id": "d",
+        "text": "$10$",
+        "isCorrect": false,
+        "explanation": "That is the covariance, which carries units."
+      }
+    ],
+    "explanation": "$10/(4 \\cdot 5) = 0.5$.",
+    "difficulty": 2,
+    "tags": [
+      "correlation"
+    ],
+    "estimatedSeconds": 30,
+    "sourceRefs": [
+      "src.mit-ocw-18-05",
+      "src.scipy-stats-docs"
+    ]
+  },
+  {
+    "id": "fnd.stats.joint-multivariate.q04",
+    "moduleId": "fnd.stats.joint-multivariate",
+    "type": "single",
+    "stem": "A scatterplot shows y rising steadily with x but along a strongly curved path. Which statement is most likely?",
+    "options": [
+      {
+        "id": "a",
+        "text": "Spearman is near 0",
+        "isCorrect": false,
+        "explanation": "A steadily increasing relation has a high rank correlation."
+      },
+      {
+        "id": "b",
+        "text": "Both coefficients are negative",
+        "isCorrect": false,
+        "explanation": "An increasing relationship gives positive values."
+      },
+      {
+        "id": "c",
+        "text": "Spearman correlation is higher than Pearson",
+        "isCorrect": true,
+        "explanation": "Ranks remove the curvature while raw values keep it."
+      },
+      {
+        "id": "d",
+        "text": "Pearson is exactly 1",
+        "isCorrect": false,
+        "explanation": "Pearson reaches 1 only for points on a straight line."
+      }
+    ],
+    "explanation": "A strictly monotone curve gives a rank correlation near 1 and a lower linear correlation.",
+    "difficulty": 2,
+    "tags": [
+      "spearman"
+    ],
+    "estimatedSeconds": 45,
+    "sourceRefs": [
+      "src.mit-ocw-18-05",
+      "src.scipy-stats-docs"
+    ]
+  },
+  {
+    "id": "fnd.stats.joint-multivariate.q05",
+    "moduleId": "fnd.stats.joint-multivariate",
+    "type": "multi",
+    "stem": "Which statements are correct?",
+    "options": [
+      {
+        "id": "a",
+        "text": "Independent variables with finite variances have zero covariance",
+        "isCorrect": true,
+        "explanation": "The expected product factorizes."
+      },
+      {
+        "id": "b",
+        "text": "Two normal marginals with zero correlation are always independent",
+        "isCorrect": false,
+        "explanation": "Marginal normality does not make the pair jointly normal."
+      },
+      {
+        "id": "c",
+        "text": "For jointly normal variables, zero correlation implies independence",
+        "isCorrect": true,
+        "explanation": "The joint density then factorizes."
+      },
+      {
+        "id": "d",
+        "text": "Zero covariance always implies independence",
+        "isCorrect": false,
+        "explanation": "Y = X² with symmetric X is a counterexample."
+      }
+    ],
+    "explanation": "Independence implies zero covariance; the converse fails in general but holds for jointly normal variables.",
+    "difficulty": 3,
+    "tags": [
+      "independence",
+      "correlation"
+    ],
+    "estimatedSeconds": 75,
+    "sourceRefs": [
+      "src.mit-ocw-18-05",
+      "src.scipy-stats-docs"
+    ]
+  },
+  {
+    "id": "fnd.stats.joint-multivariate.q06",
+    "moduleId": "fnd.stats.joint-multivariate",
+    "type": "single",
+    "stem": "For a bivariate normal with $\\rho = 0.8$, by what factor does knowing $X$ reduce the **variance** of $Y$?",
+    "options": [
+      {
+        "id": "a",
+        "text": "It is unchanged",
+        "isCorrect": false,
+        "explanation": "A non-zero correlation always carries information in the normal case."
+      },
+      {
+        "id": "b",
+        "text": "It becomes 36% of the original variance",
+        "isCorrect": true,
+        "explanation": "1 − 0.64 = 0.36."
+      },
+      {
+        "id": "c",
+        "text": "It becomes 20% of the original variance",
+        "isCorrect": false,
+        "explanation": "The reduction involves the squared correlation."
+      },
+      {
+        "id": "d",
+        "text": "It becomes 64% of the original variance",
+        "isCorrect": false,
+        "explanation": "64% is the share removed, not the share remaining."
+      }
+    ],
+    "explanation": "Conditional variance is $(1 - \\rho^2)\\sigma_Y^2 = 0.36\\,\\sigma_Y^2$.",
+    "difficulty": 3,
+    "tags": [
+      "conditional"
+    ],
+    "estimatedSeconds": 60,
+    "sourceRefs": [
+      "src.mit-ocw-18-05",
+      "src.scipy-stats-docs"
+    ]
+  },
+  {
+    "id": "fnd.stats.joint-multivariate.q07",
+    "moduleId": "fnd.stats.joint-multivariate",
+    "type": "single",
+    "stem": "One extreme point appears in a cloud of unrelated points, far up and to the right. What happens to the two correlations?",
+    "options": [
+      {
+        "id": "a",
+        "text": "Both stay near zero",
+        "isCorrect": false,
+        "explanation": "A single distant point can dominate the Pearson numerator."
+      },
+      {
+        "id": "b",
+        "text": "Spearman changes much more than Pearson",
+        "isCorrect": false,
+        "explanation": "Ranking is what limits the influence of extremes."
+      },
+      {
+        "id": "c",
+        "text": "Pearson can become large and positive while Spearman changes only modestly",
+        "isCorrect": true,
+        "explanation": "Pearson uses the huge deviations; ranks cap the point's influence."
+      },
+      {
+        "id": "d",
+        "text": "Pearson becomes negative",
+        "isCorrect": false,
+        "explanation": "A point high on both axes contributes a positive product."
+      }
+    ],
+    "explanation": "The extreme point can create a large Pearson value; its rank effect on Spearman is limited.",
+    "difficulty": 4,
+    "tags": [
+      "outlier"
+    ],
+    "estimatedSeconds": 60,
+    "sourceRefs": [
+      "src.mit-ocw-18-05",
+      "src.scipy-stats-docs"
+    ]
+  },
+  {
+    "id": "fnd.stats.joint-multivariate.q08",
+    "moduleId": "fnd.stats.joint-multivariate",
+    "type": "single",
+    "stem": "Across cities, ice cream sales and drowning incidents are strongly correlated. What is the most useful next step?",
+    "options": [
+      {
+        "id": "a",
+        "text": "Discard the data because correlated variables are never informative",
+        "isCorrect": false,
+        "explanation": "The association is real and useful to explain."
+      },
+      {
+        "id": "b",
+        "text": "Examine the relationship at comparable temperature, season and population size, which may drive both",
+        "isCorrect": true,
+        "explanation": "Holding likely common causes fixed tests whether any association remains."
+      },
+      {
+        "id": "c",
+        "text": "Replace Pearson with Spearman to establish causation",
+        "isCorrect": false,
+        "explanation": "No correlation coefficient establishes causation."
+      },
+      {
+        "id": "d",
+        "text": "Conclude that restricting ice cream sales would reduce drownings",
+        "isCorrect": false,
+        "explanation": "A correlation does not show what an intervention would do."
+      }
+    ],
+    "explanation": "Consider common causes such as temperature and season, and compare within similar conditions before any causal claim.",
+    "difficulty": 5,
+    "tags": [
+      "confounding"
+    ],
+    "estimatedSeconds": 90,
+    "sourceRefs": [
+      "src.mit-ocw-18-05",
+      "src.scipy-stats-docs"
+    ]
+  },
+  {
+    "id": "fnd.stats.joint-multivariate.q09",
+    "moduleId": "fnd.stats.joint-multivariate",
+    "type": "single",
+    "stem": "A covariance matrix is proposed as $\\begin{pmatrix} 1 & 2 \\\\ 2 & 1 \\end{pmatrix}$. What is wrong?",
+    "options": [
+      {
+        "id": "a",
+        "text": "Nothing is wrong",
+        "isCorrect": false,
+        "explanation": "The implied correlation exceeds 1 in size."
+      },
+      {
+        "id": "b",
+        "text": "Covariance matrices may not have equal diagonal entries",
+        "isCorrect": false,
+        "explanation": "Equal variances are perfectly possible."
+      },
+      {
+        "id": "c",
+        "text": "It is not positive semidefinite: the variance of X − Y would be negative",
+        "isCorrect": true,
+        "explanation": "w = (1, −1) gives 1 + 1 − 4 = −2."
+      },
+      {
+        "id": "d",
+        "text": "Off-diagonal entries must be zero",
+        "isCorrect": false,
+        "explanation": "Non-zero covariances are normal."
+      }
+    ],
+    "explanation": "It implies a correlation of 2, and the combination X − Y would have negative variance.",
+    "difficulty": 4,
+    "tags": [
+      "covariance-matrix"
+    ],
+    "estimatedSeconds": 75,
+    "sourceRefs": [
+      "src.mit-ocw-18-05",
+      "src.scipy-stats-docs"
+    ]
+  }
+]

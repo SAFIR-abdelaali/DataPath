@@ -1,0 +1,240 @@
+---
+moduleId: fnd.stats.joint-multivariate
+title: Joint Distributions, Covariance and Correlation
+readingMinutes: 29
+updatedAt: "2026-11-30"
+---
+
+## Correlation zero, relationship total
+
+Let $X$ be $-1$, $0$ or $1$ with equal chance and let $Y = X^2$. Knowing $X$ tells you $Y$ exactly. Yet
+the correlation between them is **zero**.
+
+A single coefficient cannot describe how two variables relate. To understand what it does capture, start
+from the full description, the joint distribution.
+
+## Joint, marginal, conditional
+
+The **joint distribution** gives the probability of every combination. For two yes/no variables, rain $X$
+and heavy traffic $Y$:
+
+| | $Y = 0$ | $Y = 1$ | row total |
+|---|---|---|---|
+| $X = 0$ | 0.50 | 0.20 | 0.70 |
+| $X = 1$ | 0.05 | 0.25 | 0.30 |
+| column total | 0.55 | 0.45 | 1 |
+
+- A **marginal** distribution ignores one variable: sum its values away. $P(X = 1) = 0.30$. The name comes
+  from writing totals in the margins.
+- A **conditional** distribution fixes one variable and rescales the slice to total one:
+  $P(Y = 1 \mid X = 1) = 0.25 / 0.30 \approx 0.83$.
+
+For continuous variables, replace sums by integrals:
+
+$$
+f_X(x) = \int f(x,y)\,dy, \qquad f(y \mid x) = \frac{f(x,y)}{f_X(x)}.
+$$
+
+Marginals do **not** determine the joint. Many joint tables share the same totals; the way the variables
+move together is extra information.
+
+**Independence** means $f(x,y) = f_X(x) f_Y(y)$ for all values: every conditional slice has the same shape
+as the marginal. In the table, 0.83 differs from 0.45, so rain and traffic are dependent.
+
+## Covariance
+
+$$
+\mathrm{Cov}(X,Y) = \mathbb{E}\big[(X - \mu_X)(Y - \mu_Y)\big] = \mathbb{E}[XY] - \mu_X \mu_Y.
+$$
+
+Picture the plane divided at the two means. Points where both are above or both below average contribute
+positive products; mixed points contribute negative ones. The covariance is the average balance.
+
+For the table: $\mathbb{E}[XY] = 0.25$, so the covariance is $0.25 - 0.30 \times 0.45 = 0.115$.
+
+Useful rules:
+
+- $\mathrm{Cov}(X, X) = \mathrm{Var}(X)$.
+- $\mathrm{Cov}(aX + b, cY + d) = ac\,\mathrm{Cov}(X,Y)$.
+- $\mathrm{Var}(X + Y) = \mathrm{Var}(X) + \mathrm{Var}(Y) + 2\mathrm{Cov}(X,Y)$.
+- Independence implies zero covariance, when variances are finite.
+
+Covariance has units (metres times kilograms), so its size alone says little.
+
+## Pearson correlation
+
+$$
+\rho = \frac{\mathrm{Cov}(X,Y)}{\sigma_X \sigma_Y} \in [-1, 1].
+$$
+
+Dividing by the standard deviations removes units. $\rho = \pm 1$ exactly when the points lie on a straight
+line, with the sign giving its direction. For the traffic table,
+$\rho = 0.115 / \sqrt{0.21 \times 0.2475} \approx 0.50$.
+
+Correlation is **not** a slope. The regression slope of $Y$ on $X$ is $\rho\, \sigma_Y / \sigma_X$: two
+datasets with the same correlation can have very different slopes. And $\rho^2$ is the share of the
+variance of $Y$ accounted for by the best **linear** predictor from $X$.
+
+### What it cannot see
+
+<Animation id="correlation-scatter" />
+
+- **Curvature.** A U shape gives a value near zero.
+- **Outliers.** One far point can create or destroy a correlation.
+- **Clusters.** Two groups with no relationship inside either can produce a strong overall value, and a
+  pooled correlation can even have the opposite sign to the within-group ones.
+- **Spread changes.** A fan shape, with variability growing with $x$, is not summarized.
+- **Restricted range.** Looking only at admitted students or top performers usually weakens a correlation.
+
+Very different scatterplots share the same coefficient, so **plot before you summarize**.
+
+## Spearman rank correlation
+
+Replace each value by its rank and compute Pearson on the ranks. **Spearman's** coefficient measures
+**monotonic** association: whether $Y$ tends to rise whenever $X$ does, along any shape.
+
+For $y = x^3$ with $x = 1, \dots, 5$, Spearman is exactly 1 while Pearson is about 0.94. Because ranks are
+bounded, a single extreme value has limited influence. Spearman suits ordinal scales, curved monotone
+trends and data with outliers. It is still blind to a symmetric U, where increasing parts cancel
+decreasing ones. **Kendall's tau**, based on the share of concordant pairs, is another rank measure.
+
+Software often reports a p-value beside each coefficient. It tests for no association under assumptions
+(Pearson's exact test assumes independent normal data; SciPy notes the Spearman p-value is accurate only
+for large samples), and with enough data a negligible correlation becomes "significant".
+
+## Zero correlation and independence
+
+$$
+\text{independent} \;\Rightarrow\; \text{uncorrelated}, \qquad \text{uncorrelated} \;\not\Rightarrow\; \text{independent}.
+$$
+
+The $Y = X^2$ example shows the failure: $\mathbb{E}[XY] = \mathbb{E}[X^3] = 0$.
+
+The important exception: if $(X, Y)$ are **jointly normal**, zero correlation does imply independence. The
+condition is joint normality. Two variables that are each normal on their own need not be jointly normal,
+and then the implication fails again. (Take $X$ standard normal and $Y = SX$ with an independent random
+sign $S$: both are normal, uncorrelated, and $|Y| = |X|$ always.)
+
+## Covariance matrices
+
+For a random vector $X = (X_1, \dots, X_d)$, collect all pairwise covariances:
+
+$$
+\Sigma_{ij} = \mathrm{Cov}(X_i, X_j).
+$$
+
+- Variances sit on the diagonal.
+- It is symmetric.
+- It is **positive semidefinite**, because for any weights $w$,
+  $\mathrm{Var}(w^\top X) = w^\top \Sigma w \ge 0$.
+
+That formula handles every weighted combination. Two assets with variances 4 and 9 and correlation 0.5
+(covariance 3), mixed equally, have variance $1 + 2.25 + 1.5 = 4.75$, well below the average of 6.5.
+Diversification works because imperfectly correlated fluctuations partly cancel; with correlation 1 it
+would give no benefit.
+
+Not every symmetric table is a covariance matrix. $\begin{pmatrix}1 & 2\\2 & 1\end{pmatrix}$ implies a
+correlation of 2 and gives $X - Y$ a variance of $-2$. Matrices assembled from pairwise estimates with
+different missing rows can fail this way.
+
+Eigenvectors of $\Sigma$ are the principal directions of variation, and the eigenvalues the variances along
+them. A near-zero eigenvalue signals that some features are nearly redundant.
+
+## The multivariate normal
+
+A vector is **multivariate normal** if every linear combination of its entries is normal. With positive
+definite $\Sigma$:
+
+$$
+f(x) \propto \exp\!\Big(-\tfrac12 (x - \mu)^\top \Sigma^{-1} (x - \mu)\Big).
+$$
+
+The quantity in the exponent is the squared **Mahalanobis distance**, which measures how far $x$ is from
+the mean in units that account for spread and correlation. Contours of equal density are ellipses whose
+axes follow the eigenvectors of $\Sigma$ with lengths proportional to the square roots of the eigenvalues.
+
+Its conveniences:
+
+- marginals are normal;
+- linear transformations are normal;
+- **conditionals** are normal.
+
+<Animation id="bivariate-normal" />
+
+For two variables:
+
+$$
+Y \mid X = x \sim N\Big(\mu_Y + \rho \tfrac{\sigma_Y}{\sigma_X}(x - \mu_X),\; (1-\rho^2)\sigma_Y^2\Big).
+$$
+
+Two lessons hide in that line. The best prediction is **linear** in $x$, which is why normal models and
+linear regression are so closely linked. And the remaining variance does not depend on which $x$ was seen,
+only on $\rho$. With $\sigma_Y = 2$, $\rho = 0.6$ and $x = 1$ ($\sigma_X = 1$), the prediction is 1.2 with
+standard deviation 1.6.
+
+Note also that if $x$ is $k$ standard deviations above its mean, the predicted $y$ is only $\rho k$
+standard deviations above its own. This is **regression to the mean**.
+
+## Estimating from data
+
+From $n$ paired observations the sample covariance and correlation are
+
+$$
+s_{xy} = \frac{1}{n-1}\sum_{i=1}^{n} (x_i - \bar x)(y_i - \bar y), \qquad r = \frac{s_{xy}}{s_x s_y}.
+$$
+
+Like any statistic, $r$ varies between samples, and it varies a lot when $n$ is small. With ten pairs,
+correlations of 0.5 in size arise fairly easily between unrelated variables. Its sampling distribution is
+skewed near $\pm 1$, so intervals are usually built on the **Fisher transformation**,
+$z = \tfrac12 \ln\frac{1+r}{1-r}$, which is closer to normal, and then mapped back.
+
+A **correlation matrix** of many variables is a quick map for exploration, with two cautions. Among
+hundreds of pairs, some will look strong by chance. And pairwise values say nothing about relationships
+involving three or more variables at once: a feature can be nearly a sum of several others while no single
+pairwise correlation is large. Variance inflation factors and the eigenvalues of the matrix reveal that.
+
+## When groups reverse the story
+
+Suppose a longer onboarding is associated with higher retention within every customer segment, but the
+segment with the longest onboarding is also the hardest to retain. Pooled together, the correlation can be
+negative. This reversal is **Simpson's paradox**. It is not a mistake in arithmetic: the pooled table
+answers a different question from the within-group tables. Which one is relevant depends on how the
+variables cause one another, for instance whether segment influences onboarding length or the other way
+round. The data alone cannot decide that.
+
+## Correlation and causation
+
+A correlation between $X$ and $Y$ can arise from:
+
+1. $X$ affecting $Y$;
+2. $Y$ affecting $X$;
+3. a **confounder** affecting both (temperature raising ice-cream sales and swimming);
+4. **selection**, conditioning on a common effect;
+5. chance, especially when many pairs were searched.
+
+Holding a confounder fixed, by comparing within strata or using a **partial correlation** or regression,
+can remove an association. Causal claims need a design, such as randomization, or explicit assumptions,
+covered in the causal inference modules.
+
+## The interview angle
+
+*"Can two variables have zero correlation and be dependent?"* Yes: give $Y = X^2$ with symmetric $X$, show
+the one-line covariance, and state the jointly normal exception.
+
+*"Pearson or Spearman?"* Linear versus monotonic; raw values versus ranks; sensitivity to outliers. Add
+that you would plot first.
+
+Likely follow-ups:
+
+- *What does a covariance matrix tell you?* Spread per feature and linear co-movement; its eigenvectors
+  give principal directions.
+- *What happens with perfectly correlated features?* The matrix is singular and cannot be inverted.
+
+## Summary
+
+- The joint distribution contains the marginals and conditionals; marginals alone do not fix it.
+- Covariance measures co-movement; correlation rescales it to $[-1, 1]$.
+- Pearson sees linear, Spearman monotone association; neither sees everything.
+- Zero correlation implies independence only in special cases such as joint normality.
+- Covariance matrices are symmetric and positive semidefinite.
+- Multivariate normals have normal marginals and conditionals with linear means.

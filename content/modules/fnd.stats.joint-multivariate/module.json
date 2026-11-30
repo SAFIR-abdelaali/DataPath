@@ -1,0 +1,377 @@
+{
+  "moduleId": "fnd.stats.joint-multivariate",
+  "status": "drafted",
+  "definitions": [
+    {
+      "term": "Joint distribution",
+      "definition": "The distribution of two or more variables together: a table $p(x,y) = P(X=x, Y=y)$ or a density $f(x,y)$.",
+      "plain": "The chances of every combination.",
+      "related": [
+        "marginal",
+        "conditional"
+      ]
+    },
+    {
+      "term": "Marginal distribution",
+      "definition": "The distribution of one variable alone, obtained by summing or integrating out the others: $p_X(x) = \\sum_y p(x,y)$.",
+      "plain": "The row or column totals.",
+      "related": [
+        "joint"
+      ]
+    },
+    {
+      "term": "Conditional distribution",
+      "definition": "$p(y \\mid x) = p(x,y)/p_X(x)$ for $p_X(x) > 0$: the distribution of $Y$ among cases with $X = x$.",
+      "plain": "One slice of the joint table, rescaled to total one.",
+      "related": [
+        "regression"
+      ]
+    },
+    {
+      "term": "Covariance",
+      "definition": "$\\mathrm{Cov}(X,Y) = \\mathbb{E}[(X-\\mu_X)(Y-\\mu_Y)] = \\mathbb{E}[XY] - \\mu_X\\mu_Y$.",
+      "plain": "Positive when the two tend to be above or below average together.",
+      "related": [
+        "correlation",
+        "variance"
+      ]
+    },
+    {
+      "term": "Pearson correlation",
+      "definition": "$\\rho = \\mathrm{Cov}(X,Y)/(\\sigma_X \\sigma_Y)$, between $-1$ and $1$; $\\pm 1$ means an exact linear relationship.",
+      "plain": "How tightly the points follow a straight line, and its direction.",
+      "related": [
+        "covariance"
+      ]
+    },
+    {
+      "term": "Spearman correlation",
+      "definition": "The Pearson correlation computed on the ranks of the data; it measures how monotonic a relationship is.",
+      "plain": "Whether one tends to go up when the other does, in any curved or straight way.",
+      "related": [
+        "rank",
+        "robustness"
+      ]
+    },
+    {
+      "term": "Covariance matrix",
+      "definition": "$\\Sigma_{ij} = \\mathrm{Cov}(X_i, X_j)$ for a random vector; symmetric and positive semidefinite, with variances on the diagonal.",
+      "plain": "A table of how every pair of variables varies together.",
+      "related": [
+        "PCA",
+        "multivariate normal"
+      ]
+    },
+    {
+      "term": "Multivariate normal",
+      "definition": "A random vector whose every linear combination is normal; when $\\Sigma$ is positive definite it has density proportional to $\\exp\\!\\big(-\\tfrac12 (x-\\mu)^\\top \\Sigma^{-1} (x-\\mu)\\big)$.",
+      "plain": "The bell curve in several dimensions, shaped like tilted ellipses.",
+      "related": [
+        "Mahalanobis distance"
+      ]
+    },
+    {
+      "term": "Confounder",
+      "definition": "A variable that influences two others and thereby creates an association between them.",
+      "plain": "A hidden common cause.",
+      "related": [
+        "causation",
+        "partial correlation"
+      ]
+    }
+  ],
+  "formulas": [
+    {
+      "name": "Covariance",
+      "latex": "\\mathrm{Cov}(X,Y) = \\mathbb{E}[XY] - \\mathbb{E}[X]\\,\\mathbb{E}[Y]",
+      "symbols": [
+        {
+          "symbol": "\\mathbb{E}[XY]",
+          "meaning": "expected product"
+        }
+      ],
+      "intuition": "Compare the average product with the product of the averages."
+    },
+    {
+      "name": "Correlation",
+      "latex": "\\rho_{XY} = \\frac{\\mathrm{Cov}(X,Y)}{\\sigma_X\\, \\sigma_Y}",
+      "symbols": [
+        {
+          "symbol": "\\sigma_X, \\sigma_Y",
+          "meaning": "standard deviations"
+        }
+      ],
+      "intuition": "Covariance with the units divided out."
+    },
+    {
+      "name": "Variance of a linear combination",
+      "latex": "\\mathrm{Var}(w^\\top X) = w^\\top \\Sigma\\, w",
+      "symbols": [
+        {
+          "symbol": "w",
+          "meaning": "weights"
+        },
+        {
+          "symbol": "\\Sigma",
+          "meaning": "covariance matrix of X"
+        }
+      ],
+      "intuition": "One formula for portfolios, sums and projections."
+    },
+    {
+      "name": "Bivariate normal conditional",
+      "latex": "Y \\mid X = x \\;\\sim\\; N\\!\\Big(\\mu_Y + \\rho \\frac{\\sigma_Y}{\\sigma_X}(x - \\mu_X),\\; (1-\\rho^2)\\,\\sigma_Y^2\\Big)",
+      "symbols": [
+        {
+          "symbol": "\\rho",
+          "meaning": "correlation"
+        },
+        {
+          "symbol": "\\mu, \\sigma",
+          "meaning": "means and standard deviations"
+        }
+      ],
+      "intuition": "The best guess moves linearly with x, and the leftover spread shrinks by 1 − ρ²."
+    },
+    {
+      "name": "Multivariate normal density",
+      "latex": "f(x) = \\frac{1}{\\sqrt{(2\\pi)^k \\det\\Sigma}} \\exp\\!\\Big(-\\tfrac12 (x-\\mu)^\\top \\Sigma^{-1} (x-\\mu)\\Big)",
+      "symbols": [
+        {
+          "symbol": "k",
+          "meaning": "dimension"
+        },
+        {
+          "symbol": "\\mu",
+          "meaning": "mean vector"
+        },
+        {
+          "symbol": "\\Sigma",
+          "meaning": "positive definite covariance matrix"
+        }
+      ],
+      "intuition": "Probability falls off with the squared Mahalanobis distance from the mean."
+    }
+  ],
+  "comparisons": [
+    {
+      "title": "Pearson vs Spearman",
+      "dimensions": [
+        "Measures",
+        "Uses",
+        "Effect of an extreme point",
+        "Detects a curved but increasing relationship"
+      ],
+      "items": [
+        {
+          "name": "Pearson",
+          "values": [
+            "Linear association",
+            "Raw values",
+            "Can change it dramatically",
+            "Only partly"
+          ]
+        },
+        {
+          "name": "Spearman",
+          "values": [
+            "Monotonic association",
+            "Ranks",
+            "Limited",
+            "Yes, fully if strictly increasing"
+          ]
+        }
+      ],
+      "verdict": "Use Pearson for roughly linear relationships without extreme points; Spearman for ordinal data, curved monotone trends or outliers. Neither detects a symmetric U shape."
+    },
+    {
+      "title": "Uncorrelated vs independent",
+      "dimensions": [
+        "Means",
+        "Implies the other?"
+      ],
+      "items": [
+        {
+          "name": "Uncorrelated",
+          "values": [
+            "Zero covariance: no linear trend",
+            "Does not imply independence in general"
+          ]
+        },
+        {
+          "name": "Independent",
+          "values": [
+            "The joint factorizes into the marginals",
+            "Implies zero covariance, when variances are finite"
+          ]
+        }
+      ],
+      "verdict": "For jointly normal variables, and only under that joint condition, zero correlation does imply independence."
+    },
+    {
+      "title": "Covariance vs correlation",
+      "dimensions": [
+        "Units",
+        "Range",
+        "Comparable across pairs"
+      ],
+      "items": [
+        {
+          "name": "Covariance",
+          "values": [
+            "Product of both units",
+            "Unbounded",
+            "No"
+          ]
+        },
+        {
+          "name": "Correlation",
+          "values": [
+            "None",
+            "-1 to 1",
+            "Yes, as strength of linear association"
+          ]
+        }
+      ],
+      "verdict": "Report correlation for strength and covariance when you need the arithmetic of variances."
+    }
+  ],
+  "workedExamples": [
+    {
+      "title": "Reading a joint table",
+      "problem": "Rain $X$ and heavy traffic $Y$ have joint probabilities $p(0,0)=0.50$, $p(0,1)=0.20$, $p(1,0)=0.05$, $p(1,1)=0.25$. Find marginals, $P(Y=1 \\mid X=1)$ and the correlation.",
+      "solution": "Marginals: $P(X=1) = 0.30$, $P(Y=1) = 0.45$.\n\nConditional: $0.25/0.30 \\approx 0.83$, much higher than 0.45, so the variables are dependent.\n\n$\\mathbb{E}[XY] = P(1,1) = 0.25$, so $\\mathrm{Cov} = 0.25 - 0.3 \\times 0.45 = 0.115$. Variances $0.21$ and $0.2475$ give $\\rho = 0.115/\\sqrt{0.21 \\times 0.2475} \\approx 0.50$."
+    },
+    {
+      "title": "Zero correlation, total dependence",
+      "problem": "$X$ takes $-1, 0, 1$ with equal probability and $Y = X^2$. Compute the covariance.",
+      "solution": "$\\mathbb{E}[X] = 0$ and $\\mathbb{E}[XY] = \\mathbb{E}[X^3] = 0$, so $\\mathrm{Cov} = 0$.\n\nYet $Y$ is completely determined by $X$: $P(Y=0) = 1/3$ but $P(Y = 0 \\mid X = 0) = 1$."
+    },
+    {
+      "title": "Combining two correlated returns",
+      "problem": "Two assets have variances 4 and 9 and correlation 0.5. Compare an equal mix with each asset alone.",
+      "solution": "Covariance $= 0.5 \\times 2 \\times 3 = 3$. With weights $(0.5, 0.5)$:\n\n$\\mathrm{Var} = 0.25(4) + 0.25(9) + 2(0.25)(3) = 4.75$.\n\nThat is above the safer asset's 4 but far below the average 6.5. With correlation $0$ it would be 3.25."
+    },
+    {
+      "title": "Conditioning a bivariate normal",
+      "problem": "$X$ and $Y$ are jointly normal with means 0, standard deviations 1 and 2, and $\\rho = 0.6$. Describe $Y$ given $X = 1$.",
+      "solution": "Mean: $0 + 0.6 \\times \\tfrac21 \\times 1 = 1.2$. Variance: $(1 - 0.36) \\times 4 = 2.56$, standard deviation 1.6.\n\nKnowing $X$ shifts the prediction and shrinks the spread from 2 to 1.6."
+    },
+    {
+      "title": "Rank versus linear correlation",
+      "problem": "$x = 1,\\dots,5$ and $y = x^3$. Compare Pearson and Spearman.",
+      "solution": "The ranks of $x$ and $y$ are identical, so Spearman is $1$.\n\nPearson: the deviation products sum to 304, with $\\sum (x-\\bar x)^2 = 10$ and $\\sum (y - \\bar y)^2 = 10{,}390$, so $r = 304/\\sqrt{103{,}900} \\approx 0.94$. Strong but not perfect, because the relationship is curved."
+    }
+  ],
+  "pitfalls": [
+    {
+      "title": "Zero correlation means no relationship",
+      "explanation": "It means no linear trend. Curves, clusters and changing spread can be invisible to it.",
+      "interviewerSignal": "The most asked question on this topic."
+    },
+    {
+      "title": "Correlation implies causation",
+      "explanation": "Association can arise from a common cause, reverse causation, selection or chance.",
+      "interviewerSignal": "Expected to be handled with an example of a confounder."
+    },
+    {
+      "title": "Judging linearity from the coefficient",
+      "explanation": "Very different scatterplots can share the same correlation. Always plot.",
+      "interviewerSignal": "Practical data sense."
+    },
+    {
+      "title": "Assuming normal marginals make a joint normal",
+      "explanation": "Two normal variables need not be jointly normal, and then zero correlation does not give independence.",
+      "interviewerSignal": "A subtle point that separates strong answers."
+    },
+    {
+      "title": "Ignoring that correlations differ between groups and overall",
+      "explanation": "A pooled correlation can have the opposite sign to the correlation within every group.",
+      "interviewerSignal": "Leads into Simpson's paradox."
+    }
+  ],
+  "animations": [
+    {
+      "id": "correlation-scatter",
+      "title": "What one number can and cannot see",
+      "teaches": "Pearson measures straight-line association and Spearman monotone association; patterns such as curves and outliers fool them differently.",
+      "controls": [
+        "Choose a pattern: linear, U-shaped, rising curve, one outlier",
+        "Slider: strength or noise",
+        "Drag the outlier point",
+        "Button: new sample"
+      ],
+      "frames": [
+        "A scatter of points with both correlation coefficients beside it.",
+        "Tightening a linear cloud pushes both coefficients toward one in size.",
+        "A U-shaped cloud shows near-zero coefficients despite an obvious pattern.",
+        "A rising curve gives a higher rank correlation than linear correlation.",
+        "Dragging a single far point changes Pearson much more than Spearman."
+      ],
+      "takeaway": "Plot first: a coefficient summarizes only one kind of pattern.",
+      "reducedMotion": "A static scatter for the chosen pattern with both coefficients."
+    },
+    {
+      "id": "bivariate-normal",
+      "title": "Slicing a two-dimensional bell",
+      "teaches": "For a bivariate normal, conditioning on one variable gives a normal slice whose mean moves linearly and whose spread shrinks with correlation.",
+      "controls": [
+        "Slider: correlation",
+        "Sliders: two standard deviations",
+        "Slider: the conditioning value of x"
+      ],
+      "frames": [
+        "Elliptical contours show the joint density.",
+        "Increasing the correlation tilts and narrows the ellipses.",
+        "A vertical slice at the chosen x gives the conditional density of y.",
+        "Moving the slice shifts the conditional mean along a straight line.",
+        "The conditional curve is narrower than the marginal curve whenever correlation is non-zero."
+      ],
+      "takeaway": "Correlation sets both the slope of the best prediction and how much uncertainty it removes.",
+      "reducedMotion": "Static contours, the slice and the marginal and conditional curves with their means and spreads."
+    }
+  ],
+  "furtherReading": [
+    {
+      "title": "MIT 18.05: Joint Distributions, Independence; Covariance and Correlation",
+      "url": "https://ocw.mit.edu/courses/18-05-introduction-to-probability-and-statistics-spring-2022/pages/classes-reading-and-in-class-materials/",
+      "sourceId": "src.mit-ocw-18-05"
+    },
+    {
+      "title": "SciPy: scipy.stats.pearsonr",
+      "url": "https://docs.scipy.org/doc/scipy/reference/generated/scipy.stats.pearsonr.html",
+      "sourceId": "src.scipy-stats-docs"
+    },
+    {
+      "title": "SciPy: scipy.stats.spearmanr",
+      "url": "https://docs.scipy.org/doc/scipy/reference/generated/scipy.stats.spearmanr.html",
+      "sourceId": "src.scipy-stats-docs"
+    },
+    {
+      "title": "SciPy: scipy.stats.multivariate_normal",
+      "url": "https://docs.scipy.org/doc/scipy/reference/generated/scipy.stats.multivariate_normal.html",
+      "sourceId": "src.scipy-stats-docs"
+    }
+  ],
+  "sources": [
+    "src.mit-ocw-18-05",
+    "src.scipy-stats-docs",
+    "src.openintro-stats"
+  ],
+  "versionNotes": [
+    {
+      "tool": "SciPy",
+      "version": "1.18.0",
+      "checkedAt": "2026-11-30",
+      "note": "pearsonr and spearmanr return a p-value as well as the coefficient; the documentation warns that the Spearman p-value is accurate only for large samples."
+    }
+  ],
+  "needsReview": [
+    {
+      "claim": "The bivariate normal conditional formula, the linear-combination definition of the multivariate normal and the sign reversal between pooled and group correlations",
+      "reason": "The SciPy pages gave the density and the correlation caveats; these further facts were not read from an opened source",
+      "raisedAt": "2026-11-30"
+    }
+  ],
+  "lastReviewedAt": "2026-11-30"
+}

@@ -1,0 +1,220 @@
+---
+moduleId: fnd.math.information-theory
+title: Information Theory for ML
+readingMinutes: 28
+updatedAt: "2026-11-30"
+---
+
+## Why does a classifier minimize "cross-entropy"?
+
+Almost every classification model you will meet is trained on a loss called cross-entropy. Decision
+trees choose questions by "information gain". Variational models talk about "KL divergence". These names
+come from a theory about sending messages, and they describe one idea from several angles: **how
+surprised should you be, on average?**
+
+## Surprise
+
+Suppose an event has probability $p$. Hearing that it happened tells you something, and how much depends
+on how unlikely it was. A sunrise tells you little; a solar eclipse tells you a lot. A useful measure of
+surprise should:
+
+- be zero for a certain event;
+- grow as the event becomes rarer;
+- **add** for independent events, since two unrelated surprises should count as the sum.
+
+The only such measure (up to the unit) is the negative logarithm:
+
+$$
+s(x) = -\log p(x).
+$$
+
+With base 2 the unit is the **bit**. A fair coin result carries 1 bit; one outcome of eight equally likely
+ones carries 3. With the natural logarithm the unit is the **nat**; one nat is about 1.44 bits.
+
+## Entropy: average surprise
+
+If outcomes occur with probabilities $p(x)$, the expected surprise is the **entropy**:
+
+$$
+H(X) = -\sum_x p(x) \log p(x).
+$$
+
+Terms with $p(x) = 0$ count as zero. Properties worth knowing:
+
+- $H \ge 0$, and $H = 0$ exactly when one outcome is certain.
+- With $K$ possible outcomes, $H \le \log K$, reached when all are equally likely.
+- It depends only on the probabilities, not on the labels or numerical values of the outcomes.
+
+A biased coin with $p = 0.9$ has entropy about 0.47 bits: less than half the uncertainty of a fair coin.
+
+<Animation id="entropy-bits" />
+
+### Entropy as code length
+
+If you must encode a long stream of symbols with binary words, giving common symbols short words saves
+space. Entropy is the **lower limit** on the average number of bits per symbol for lossless coding. For
+probabilities $1/2, 1/4, 1/8, 1/8$ the words 0, 10, 110, 111 average exactly 1.75 bits, equal to the
+entropy, whereas two bits for everything wastes a quarter bit. When probabilities are not powers of one
+half, good codes get close to the bound, especially when encoding long blocks.
+
+## Cross-entropy: surprise under a model
+
+Now let reality follow $p$, while you believe $q$. Your surprise at outcome $x$ is $-\log q(x)$, and the
+outcomes arrive with frequencies $p(x)$. Your average surprise is the **cross-entropy**:
+
+$$
+H(p, q) = -\sum_x p(x) \log q(x).
+$$
+
+It is smallest when $q = p$, where it equals the entropy. Any other belief costs more.
+
+### Cross-entropy as a classification loss
+
+For one labelled example, the true distribution puts all its weight on the correct class, so the
+cross-entropy is simply
+
+$$
+-\log \hat q(\text{true class}).
+$$
+
+For binary labels, $\ell = -[y \log \hat p + (1-y) \log(1 - \hat p)]$. Averaged over a dataset this is the
+**log loss**. Look at what it rewards:
+
+| Probability given to the truth | Loss in nats |
+|---|---|
+| 0.99 | 0.010 |
+| 0.7 | 0.357 |
+| 0.5 | 0.693 |
+| 0.1 | 2.303 |
+| 0.01 | 4.605 |
+
+Confident mistakes are punished steeply, and a probability of zero on the truth costs infinitely much, so
+implementations clip probabilities.
+
+Why this loss rather than counting errors?
+
+- It is the **negative log-likelihood** of the labels under the model, so minimizing it is maximum
+  likelihood estimation.
+- It is smooth and gives useful gradients; for logistic regression it is convex, and the gradient reduces
+  to "prediction minus truth" times the features.
+- It is a **proper scoring rule**: in expectation it is minimized by reporting the true probabilities, so
+  it encourages calibration.
+
+## KL divergence: the extra cost
+
+Subtract the unavoidable part:
+
+$$
+D_{KL}(p \,\|\, q) = H(p, q) - H(p) = \sum_x p(x) \log \frac{p(x)}{q(x)}.
+$$
+
+The **Kullback–Leibler divergence** (relative entropy) is the average number of extra bits paid for using
+$q$ when the truth is $p$. Three properties:
+
+1. **Non-negative**, and zero only if $p = q$. This follows from Jensen's inequality.
+2. **Asymmetric**: generally $D_{KL}(p\|q) \ne D_{KL}(q\|p)$.
+3. **Not a distance**: it also violates the triangle inequality.
+
+With $p = (0.5, 0.5)$ and $q = (0.9, 0.1)$: $D(p\|q) = 0.737$ bits but $D(q\|p) = 0.531$ bits.
+
+If $q(x) = 0$ somewhere $p(x) > 0$, the divergence is infinite: the model declared impossible something
+that happens. Outcomes with $p(x) = 0$ contribute nothing, whatever $q$ says.
+
+Since $H(p)$ does not depend on the model, **minimizing cross-entropy and minimizing KL divergence from
+the data are the same optimization**.
+
+### Which direction?
+
+Imagine approximating a two-peaked $p$ with a single bell $q$.
+
+- **Forward**, $D(p\|q)$: weighted by $p$. Anywhere $p$ has mass and $q$ nearly none is extremely
+  expensive, so $q$ **spreads** to cover both peaks, wasting mass between them. Maximum likelihood fits
+  behave this way.
+- **Reverse**, $D(q\|p)$: weighted by $q$. Putting mass where $p$ has little is expensive, so $q$
+  **hugs one peak** and ignores the other. Standard variational inference uses this direction.
+
+<Animation id="kl-divergence-overlap" />
+
+Neither is right in general; they encode different regrets.
+
+KL divergence also appears as a **penalty** (keeping a learned distribution near a reference), and related
+measures such as the symmetric **Jensen–Shannon divergence** or the population stability index are used to
+monitor distribution drift.
+
+## Two variables
+
+The **joint entropy** $H(X,Y)$ measures uncertainty about the pair. The **conditional entropy**
+$H(Y \mid X) = H(X,Y) - H(X)$ is what remains about $Y$ after seeing $X$, averaged over $X$. Conditioning
+never increases uncertainty **on average**: $H(Y \mid X) \le H(Y)$, although a particular observation can
+leave you less sure than before.
+
+### Mutual information
+
+$$
+I(X;Y) = H(Y) - H(Y \mid X) = H(X) + H(Y) - H(X,Y) = D_{KL}\big(p(x,y) \,\|\, p(x)\,p(y)\big).
+$$
+
+It is the uncertainty about one variable removed by knowing the other. The last form shows it measures how
+far the joint distribution is from independence. It is symmetric, non-negative, and zero **exactly** when
+the variables are independent. Unlike correlation, it detects any relationship: if $Y = X^2$ with
+symmetric $X$, the correlation is zero while the mutual information is large. For a bivariate normal pair
+there is a direct link, $I = -\tfrac12 \log(1 - \rho^2)$.
+
+Two limits to remember: mutual information carries no sign or direction, and estimating it from continuous
+data requires binning or special estimators, which are biased in small samples. It also cannot increase by
+processing: any function of $X$ carries at most as much information about $Y$ as $X$ itself (the **data
+processing inequality**).
+
+## Information gain in trees
+
+A decision tree asks questions that make the label less uncertain. For a split of node $S$ into children:
+
+$$
+\text{Gain} = H(S) - \sum_{c} \frac{|S_c|}{|S|} H(S_c).
+$$
+
+That is the sample mutual information between the answer and the label. A balanced node (1 bit) split into
+children that are 80% and 20% positive, with equal sizes, gains $1 - 0.722 = 0.278$ bits.
+
+**Gini impurity**, $1 - \sum p_k^2$, is a cheaper alternative with a similar shape; the two usually choose
+similar splits.
+
+A caution: a feature with very many values, such as an ID, can split the training data into tiny pure
+groups and show enormous gain while predicting nothing new. Gain ratios, restrictions on splits and
+validation guard against it.
+
+## Other places you will meet these ideas
+
+- **Perplexity**, $2^{H}$ (or $e^{H}$ in nats), reports cross-entropy as an effective number of equally
+  likely choices. It is used to evaluate language models and appears as a setting in t-SNE.
+- **Feature selection** by mutual information with the target.
+- **Maximum entropy**: choose the least committal distribution satisfying known constraints.
+
+## A unit check
+
+Libraries differ on the base. SciPy's `entropy` uses natural logarithms unless you pass a base, and
+returns the KL divergence if you give it a second distribution. A loss of 0.693 and a loss of 1.0 can mean
+the same thing in different units.
+
+## The interview angle
+
+*"Why cross-entropy for classification?"* It is the negative log-likelihood; it is a proper score that
+rewards calibrated probabilities; it gives well-behaved gradients; and it punishes confident errors.
+Compare with accuracy, which gives no gradient, and with squared error on probabilities, which penalizes
+confident mistakes only mildly and combines poorly with a sigmoid output.
+
+*"What is information gain in a decision tree?"* Parent entropy minus weighted child entropy.
+
+Likely follow-ups:
+
+- *Is KL symmetric?* No; explain the forward and reverse behaviour.
+- *When is it infinite?* When the model gives zero probability to something possible.
+- *Entropy of a uniform distribution over K?* $\log K$.
+
+## Summary
+
+- Surprise is $-\log p$; entropy is its average and measures uncertainty.
+- Cross-entropy is the average surprise under a model; its excess over entropy is KL divergence.
+- Minimizing log loss is maximum likelihood and minimizes KL from the data.
+- KL is non-negative and asymmetric.
+- Mutual information measures any dependence; information gain applies it to tree splits.

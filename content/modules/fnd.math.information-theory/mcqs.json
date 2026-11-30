@@ -1,0 +1,381 @@
+[
+  {
+    "id": "fnd.math.information-theory.q01",
+    "moduleId": "fnd.math.information-theory",
+    "type": "single",
+    "stem": "Which outcome distribution over four categories has the largest entropy?",
+    "options": [
+      {
+        "id": "a",
+        "text": "Each category with probability 0.25",
+        "isCorrect": true,
+        "explanation": "The uniform case gives log2 of 4, or 2 bits."
+      },
+      {
+        "id": "b",
+        "text": "Probabilities 0.5, 0.5, 0, 0",
+        "isCorrect": false,
+        "explanation": "Only two outcomes are possible, giving 1 bit."
+      },
+      {
+        "id": "c",
+        "text": "Probabilities 0.7, 0.1, 0.1, 0.1",
+        "isCorrect": false,
+        "explanation": "Concentration reduces uncertainty."
+      },
+      {
+        "id": "d",
+        "text": "One category with probability 1",
+        "isCorrect": false,
+        "explanation": "A certain outcome has zero entropy."
+      }
+    ],
+    "explanation": "Entropy is maximal for the uniform distribution.",
+    "difficulty": 1,
+    "tags": [
+      "entropy"
+    ],
+    "estimatedSeconds": 25,
+    "sourceRefs": [
+      "src.d2l",
+      "src.scipy-stats-docs"
+    ]
+  },
+  {
+    "id": "fnd.math.information-theory.q02",
+    "moduleId": "fnd.math.information-theory",
+    "type": "single",
+    "stem": "What does the KL divergence D(p‖q) equal when q matches p exactly?",
+    "options": [
+      {
+        "id": "a",
+        "text": "1",
+        "isCorrect": false,
+        "explanation": "The logarithm of a ratio of 1 is zero, not one."
+      },
+      {
+        "id": "b",
+        "text": "Infinity",
+        "isCorrect": false,
+        "explanation": "Infinity occurs when q is zero where p is positive."
+      },
+      {
+        "id": "c",
+        "text": "The entropy of p",
+        "isCorrect": false,
+        "explanation": "That is the cross-entropy in this case."
+      },
+      {
+        "id": "d",
+        "text": "0",
+        "isCorrect": true,
+        "explanation": "Every ratio p/q is 1 and its logarithm is 0."
+      }
+    ],
+    "explanation": "It is zero if and only if the distributions are equal.",
+    "difficulty": 1,
+    "tags": [
+      "kl"
+    ],
+    "estimatedSeconds": 20,
+    "sourceRefs": [
+      "src.d2l",
+      "src.scipy-stats-docs"
+    ]
+  },
+  {
+    "id": "fnd.math.information-theory.q03",
+    "moduleId": "fnd.math.information-theory",
+    "type": "single",
+    "stem": "A binary classifier gives the true class probability 0.5. What is the log loss for that example in nats?",
+    "options": [
+      {
+        "id": "a",
+        "text": "$0$",
+        "isCorrect": false,
+        "explanation": "Zero loss requires probability 1 on the true class."
+      },
+      {
+        "id": "b",
+        "text": "About $0.693$",
+        "isCorrect": true,
+        "explanation": "The negative natural logarithm of one half."
+      },
+      {
+        "id": "c",
+        "text": "$0.5$",
+        "isCorrect": false,
+        "explanation": "The loss is the negative logarithm of the probability, not the probability."
+      },
+      {
+        "id": "d",
+        "text": "$1$",
+        "isCorrect": false,
+        "explanation": "1 is the value in bits, using base 2."
+      }
+    ],
+    "explanation": "$-\\ln 0.5 \\approx 0.693$.",
+    "difficulty": 2,
+    "tags": [
+      "log-loss"
+    ],
+    "estimatedSeconds": 30,
+    "sourceRefs": [
+      "src.d2l",
+      "src.scipy-stats-docs"
+    ]
+  },
+  {
+    "id": "fnd.math.information-theory.q04",
+    "moduleId": "fnd.math.information-theory",
+    "type": "single",
+    "stem": "Why is minimizing cross-entropy between labels and predictions equivalent to minimizing KL divergence from the label distribution?",
+    "options": [
+      {
+        "id": "a",
+        "text": "KL divergence ignores the model's probabilities",
+        "isCorrect": false,
+        "explanation": "KL depends directly on the model's probabilities."
+      },
+      {
+        "id": "b",
+        "text": "They differ by the entropy of the true distribution, which does not depend on the model",
+        "isCorrect": true,
+        "explanation": "A constant offset leaves the minimizer unchanged."
+      },
+      {
+        "id": "c",
+        "text": "Cross-entropy is symmetric and KL is not, so they cancel",
+        "isCorrect": false,
+        "explanation": "Cross-entropy is not symmetric either."
+      },
+      {
+        "id": "d",
+        "text": "Both are always zero at the optimum",
+        "isCorrect": false,
+        "explanation": "Cross-entropy at the optimum equals the entropy of p, which can be positive."
+      }
+    ],
+    "explanation": "The two differ by the entropy of the data distribution, which the model cannot change.",
+    "difficulty": 3,
+    "tags": [
+      "cross-entropy"
+    ],
+    "estimatedSeconds": 60,
+    "sourceRefs": [
+      "src.d2l",
+      "src.scipy-stats-docs"
+    ]
+  },
+  {
+    "id": "fnd.math.information-theory.q05",
+    "moduleId": "fnd.math.information-theory",
+    "type": "single",
+    "stem": "A split divides a balanced node (entropy 1 bit) into two equal halves, each still half positive. What is the information gain?",
+    "options": [
+      {
+        "id": "a",
+        "text": "1 bit",
+        "isCorrect": false,
+        "explanation": "A gain of 1 bit would need pure children."
+      },
+      {
+        "id": "b",
+        "text": "0 bits",
+        "isCorrect": true,
+        "explanation": "The weighted child entropy remains 1."
+      },
+      {
+        "id": "c",
+        "text": "2 bits",
+        "isCorrect": false,
+        "explanation": "Gain cannot exceed the parent entropy."
+      },
+      {
+        "id": "d",
+        "text": "0.5 bits",
+        "isCorrect": false,
+        "explanation": "Splitting the data in half is not the same as removing half the uncertainty."
+      }
+    ],
+    "explanation": "Children have the same entropy as the parent, so nothing is gained.",
+    "difficulty": 2,
+    "tags": [
+      "information-gain"
+    ],
+    "estimatedSeconds": 45,
+    "sourceRefs": [
+      "src.d2l",
+      "src.scipy-stats-docs"
+    ]
+  },
+  {
+    "id": "fnd.math.information-theory.q06",
+    "moduleId": "fnd.math.information-theory",
+    "type": "multi",
+    "stem": "Which statements about mutual information are correct?",
+    "options": [
+      {
+        "id": "a",
+        "text": "$I(X;Y) = I(Y;X)$",
+        "isCorrect": true,
+        "explanation": "The definition is symmetric in the two variables."
+      },
+      {
+        "id": "b",
+        "text": "It can be large when the Pearson correlation is zero",
+        "isCorrect": true,
+        "explanation": "A symmetric nonlinear relationship has zero correlation yet strong dependence."
+      },
+      {
+        "id": "c",
+        "text": "It is zero exactly when the variables are independent",
+        "isCorrect": true,
+        "explanation": "It is the KL divergence between the joint and the product of marginals."
+      },
+      {
+        "id": "d",
+        "text": "It is negative for variables that move in opposite directions",
+        "isCorrect": false,
+        "explanation": "It is never negative and carries no direction."
+      }
+    ],
+    "explanation": "It is symmetric, non-negative and zero exactly under independence, and captures nonlinear dependence.",
+    "difficulty": 3,
+    "tags": [
+      "mutual-information"
+    ],
+    "estimatedSeconds": 75,
+    "sourceRefs": [
+      "src.d2l",
+      "src.scipy-stats-docs"
+    ]
+  },
+  {
+    "id": "fnd.math.information-theory.q07",
+    "moduleId": "fnd.math.information-theory",
+    "type": "single",
+    "stem": "A simple Gaussian q is fitted to a two-peaked p by minimizing the forward divergence KL(p‖q). What shape should you expect?",
+    "options": [
+      {
+        "id": "a",
+        "text": "A Gaussian placed far from both peaks",
+        "isCorrect": false,
+        "explanation": "That would be penalized heavily in either direction."
+      },
+      {
+        "id": "b",
+        "text": "An exact copy of p",
+        "isCorrect": false,
+        "explanation": "A single Gaussian cannot represent two separated peaks."
+      },
+      {
+        "id": "c",
+        "text": "A broad Gaussian covering both peaks, putting mass between them",
+        "isCorrect": true,
+        "explanation": "Leaving a peak uncovered would cost a very large penalty."
+      },
+      {
+        "id": "d",
+        "text": "A narrow Gaussian sitting on one peak",
+        "isCorrect": false,
+        "explanation": "That is typical of the reverse direction."
+      }
+    ],
+    "explanation": "Forward KL punishes q for missing places where p has mass, so q spreads to cover both peaks.",
+    "difficulty": 4,
+    "tags": [
+      "forward-kl"
+    ],
+    "estimatedSeconds": 75,
+    "sourceRefs": [
+      "src.d2l",
+      "src.scipy-stats-docs"
+    ]
+  },
+  {
+    "id": "fnd.math.information-theory.q08",
+    "moduleId": "fnd.math.information-theory",
+    "type": "single",
+    "stem": "A tree learner ranks `customer_id` first by information gain. What is the best response?",
+    "options": [
+      {
+        "id": "a",
+        "text": "Keep it, since the highest gain always means the most predictive feature",
+        "isCorrect": false,
+        "explanation": "Gain measured on training data can be an artefact of many categories."
+      },
+      {
+        "id": "b",
+        "text": "Remove identifier-like columns: their gain reflects memorizing the training rows and will not generalize",
+        "isCorrect": true,
+        "explanation": "Each value isolates a few rows, which are trivially pure."
+      },
+      {
+        "id": "c",
+        "text": "Switch from entropy to Gini, which cannot favour such columns",
+        "isCorrect": false,
+        "explanation": "Gini impurity has the same weakness."
+      },
+      {
+        "id": "d",
+        "text": "Increase tree depth so other features can compete",
+        "isCorrect": false,
+        "explanation": "Deeper trees memorize even more."
+      }
+    ],
+    "explanation": "An identifier splits training rows into pure fragments without generalizing; remove it or use a criterion and validation that penalize it.",
+    "difficulty": 4,
+    "tags": [
+      "information-gain",
+      "leakage"
+    ],
+    "estimatedSeconds": 90,
+    "sourceRefs": [
+      "src.d2l",
+      "src.scipy-stats-docs"
+    ]
+  },
+  {
+    "id": "fnd.math.information-theory.q09",
+    "moduleId": "fnd.math.information-theory",
+    "type": "single",
+    "stem": "A source has entropy 1.75 bits per symbol. A fixed code uses 2 bits per symbol. What does the difference represent?",
+    "options": [
+      {
+        "id": "a",
+        "text": "The KL divergence between two symbols",
+        "isCorrect": false,
+        "explanation": "KL compares distributions, not individual symbols."
+      },
+      {
+        "id": "b",
+        "text": "Information lost by the fixed code",
+        "isCorrect": false,
+        "explanation": "The fixed code is lossless; it is only longer than necessary."
+      },
+      {
+        "id": "c",
+        "text": "Noise added by the channel",
+        "isCorrect": false,
+        "explanation": "No transmission noise is involved."
+      },
+      {
+        "id": "d",
+        "text": "Waste: 0.25 bits per symbol above what an optimal code could achieve on average",
+        "isCorrect": true,
+        "explanation": "A code matched to the probabilities can reach the entropy here."
+      }
+    ],
+    "explanation": "Entropy is a lower bound on average code length; 0.25 bits per symbol is the inefficiency.",
+    "difficulty": 3,
+    "tags": [
+      "coding"
+    ],
+    "estimatedSeconds": 45,
+    "sourceRefs": [
+      "src.d2l",
+      "src.scipy-stats-docs"
+    ]
+  }
+]
