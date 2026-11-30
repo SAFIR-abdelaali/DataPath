@@ -44,7 +44,7 @@ test("naive Bayes scene reproduces the lesson's worked posterior", async ({ page
 });
 
 test("planned modules show a coming-soon page", async ({ page }) => {
-  await page.goto("/data-scientist/level-3/dl.transformers");
+  await page.goto("/data-engineer/level-4/gov.de-strategy");
   await expect(page.getByRole("heading", { name: "Coming soon" })).toBeVisible();
 });
 
