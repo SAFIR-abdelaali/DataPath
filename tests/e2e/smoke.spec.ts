@@ -50,9 +50,12 @@ test("planned modules show a coming-soon page", async ({ page }) => {
 
 test("question bank reveals explanations", async ({ page }) => {
   await page.goto("/practice/mcq/bank");
+  await page.getByLabel("Module").selectOption("ds.ml.knn");
+  await expect(page).toHaveURL(/module=ds\.ml\.knn/);
   const q = page.locator('[id="ds.ml.knn.q01"]');
-  await q.getByText("Show answer and explanations").click();
-  await expect(q.getByText("(correct)")).toBeVisible();
+  await q.locator("summary").click();
+  await q.getByRole("button", { name: "Show answer and explanations" }).click();
+  await expect(q.getByText("Correct", { exact: true })).toBeVisible();
 });
 
 test("case study page renders exhibits and steps", async ({ page }) => {
