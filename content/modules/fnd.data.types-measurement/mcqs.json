@@ -1,0 +1,338 @@
+[
+  {
+    "id": "fnd.data.types-measurement.q01",
+    "moduleId": "fnd.data.types-measurement",
+    "type": "single",
+    "stem": "A postal code is best treated as which level of measurement?",
+    "options": [
+      {
+        "id": "a",
+        "text": "Interval",
+        "isCorrect": false,
+        "explanation": "Differences between codes mean nothing."
+      },
+      {
+        "id": "b",
+        "text": "Ratio",
+        "isCorrect": false,
+        "explanation": "There is no true zero or meaningful ratio."
+      },
+      {
+        "id": "c",
+        "text": "Continuous",
+        "isCorrect": false,
+        "explanation": "It identifies places."
+      },
+      {
+        "id": "d",
+        "text": "Nominal",
+        "isCorrect": true,
+        "explanation": "It names an area; arithmetic on it is meaningless."
+      }
+    ],
+    "explanation": "A label made of digits.",
+    "difficulty": 1,
+    "tags": [
+      "scales"
+    ],
+    "estimatedSeconds": 40,
+    "sourceRefs": [
+      "src.openintro-stats",
+      "src.postgres-docs"
+    ]
+  },
+  {
+    "id": "fnd.data.types-measurement.q02",
+    "moduleId": "fnd.data.types-measurement",
+    "type": "single",
+    "stem": "Satisfaction recorded as poor, fair, good, excellent is",
+    "options": [
+      {
+        "id": "a",
+        "text": "ratio",
+        "isCorrect": false,
+        "explanation": "No true zero."
+      },
+      {
+        "id": "b",
+        "text": "nominal",
+        "isCorrect": false,
+        "explanation": "There is an order."
+      },
+      {
+        "id": "c",
+        "text": "ordinal",
+        "isCorrect": true,
+        "explanation": "Ordered with unknown spacing."
+      },
+      {
+        "id": "d",
+        "text": "interval",
+        "isCorrect": false,
+        "explanation": "Equal spacing is not given."
+      }
+    ],
+    "explanation": "Ordered categories.",
+    "difficulty": 2,
+    "tags": [
+      "ordinal"
+    ],
+    "estimatedSeconds": 60,
+    "sourceRefs": [
+      "src.openintro-stats",
+      "src.postgres-docs"
+    ]
+  },
+  {
+    "id": "fnd.data.types-measurement.q03",
+    "moduleId": "fnd.data.types-measurement",
+    "type": "single",
+    "stem": "Why is \"20 degrees Celsius is twice 10\" not meaningful?",
+    "options": [
+      {
+        "id": "a",
+        "text": "Celsius values are categories",
+        "isCorrect": false,
+        "explanation": "They are numbers."
+      },
+      {
+        "id": "b",
+        "text": "The zero of the scale is arbitrary, so ratios do not survive a change of units",
+        "isCorrect": true,
+        "explanation": "Interval scale."
+      },
+      {
+        "id": "c",
+        "text": "Temperature cannot be measured",
+        "isCorrect": false,
+        "explanation": "It can."
+      },
+      {
+        "id": "d",
+        "text": "The arithmetic is wrong",
+        "isCorrect": false,
+        "explanation": "The numbers divide; the meaning fails."
+      }
+    ],
+    "explanation": "No true zero.",
+    "difficulty": 2,
+    "tags": [
+      "interval"
+    ],
+    "estimatedSeconds": 60,
+    "sourceRefs": [
+      "src.openintro-stats",
+      "src.postgres-docs"
+    ]
+  },
+  {
+    "id": "fnd.data.types-measurement.q04",
+    "moduleId": "fnd.data.types-measurement",
+    "type": "single",
+    "stem": "A column codes plan types 1, 2, 3 and a report shows an average plan of 1.8. What is wrong?",
+    "options": [
+      {
+        "id": "a",
+        "text": "The median should be 1.8",
+        "isCorrect": false,
+        "explanation": "Order may not exist either."
+      },
+      {
+        "id": "b",
+        "text": "Nothing",
+        "isCorrect": false,
+        "explanation": "It is meaningless."
+      },
+      {
+        "id": "c",
+        "text": "The average needs more decimals",
+        "isCorrect": false,
+        "explanation": "Precision is not the issue."
+      },
+      {
+        "id": "d",
+        "text": "The codes are arbitrary labels, so their average has no meaning",
+        "isCorrect": true,
+        "explanation": "Report counts or shares."
+      }
+    ],
+    "explanation": "Do not average names.",
+    "difficulty": 3,
+    "tags": [
+      "codes"
+    ],
+    "estimatedSeconds": 75,
+    "sourceRefs": [
+      "src.openintro-stats",
+      "src.postgres-docs"
+    ]
+  },
+  {
+    "id": "fnd.data.types-measurement.q05",
+    "moduleId": "fnd.data.types-measurement",
+    "type": "single",
+    "stem": "An event stored as a nested document whose fields vary between records is",
+    "options": [
+      {
+        "id": "a",
+        "text": "structured with a fixed schema",
+        "isCorrect": false,
+        "explanation": "The shape varies."
+      },
+      {
+        "id": "b",
+        "text": "ordinal",
+        "isCorrect": false,
+        "explanation": "That is a measurement level."
+      },
+      {
+        "id": "c",
+        "text": "semi-structured",
+        "isCorrect": true,
+        "explanation": "Labelled but flexible."
+      },
+      {
+        "id": "d",
+        "text": "unstructured",
+        "isCorrect": false,
+        "explanation": "It has named fields."
+      }
+    ],
+    "explanation": "Semi-structured.",
+    "difficulty": 2,
+    "tags": [
+      "structure"
+    ],
+    "estimatedSeconds": 60,
+    "sourceRefs": [
+      "src.openintro-stats",
+      "src.postgres-docs"
+    ]
+  },
+  {
+    "id": "fnd.data.types-measurement.q06",
+    "moduleId": "fnd.data.types-measurement",
+    "type": "multi",
+    "stem": "Which are measured on a **ratio** scale?",
+    "options": [
+      {
+        "id": "a",
+        "text": "Calendar year",
+        "isCorrect": false,
+        "explanation": "Its zero is a convention."
+      },
+      {
+        "id": "b",
+        "text": "Number of orders",
+        "isCorrect": true,
+        "explanation": "Zero means none."
+      },
+      {
+        "id": "c",
+        "text": "Duration in seconds",
+        "isCorrect": true,
+        "explanation": "Twice as long is meaningful."
+      },
+      {
+        "id": "d",
+        "text": "Preference rank",
+        "isCorrect": false,
+        "explanation": "Ordinal."
+      }
+    ],
+    "explanation": "True zero.",
+    "difficulty": 3,
+    "tags": [
+      "ratio"
+    ],
+    "estimatedSeconds": 90,
+    "sourceRefs": [
+      "src.openintro-stats",
+      "src.postgres-docs"
+    ]
+  },
+  {
+    "id": "fnd.data.types-measurement.q07",
+    "moduleId": "fnd.data.types-measurement",
+    "type": "single",
+    "stem": "Numbers are stored as text. What is a likely symptom?",
+    "options": [
+      {
+        "id": "a",
+        "text": "Nulls disappear",
+        "isCorrect": false,
+        "explanation": "Unrelated."
+      },
+      {
+        "id": "b",
+        "text": "Sums become faster",
+        "isCorrect": false,
+        "explanation": "Arithmetic needs conversion."
+      },
+      {
+        "id": "c",
+        "text": "Keys become unique automatically",
+        "isCorrect": false,
+        "explanation": "No."
+      },
+      {
+        "id": "d",
+        "text": "Sorting places 10 before 9",
+        "isCorrect": true,
+        "explanation": "Text sorts character by character."
+      }
+    ],
+    "explanation": "Lexicographic order.",
+    "difficulty": 3,
+    "tags": [
+      "storage"
+    ],
+    "estimatedSeconds": 75,
+    "sourceRefs": [
+      "src.openintro-stats",
+      "src.postgres-docs"
+    ]
+  },
+  {
+    "id": "fnd.data.types-measurement.q08",
+    "moduleId": "fnd.data.types-measurement",
+    "type": "single",
+    "stem": "Averages of a five-point rating are compared across teams. What is the most defensible practice?",
+    "options": [
+      {
+        "id": "a",
+        "text": "Replace ratings with identifiers",
+        "isCorrect": false,
+        "explanation": "Pointless."
+      },
+      {
+        "id": "b",
+        "text": "Report the distribution as well and state that treating spacing as equal is an assumption",
+        "isCorrect": true,
+        "explanation": "Honest use of ordinal data."
+      },
+      {
+        "id": "c",
+        "text": "Treat the average as a ratio measurement",
+        "isCorrect": false,
+        "explanation": "It is not."
+      },
+      {
+        "id": "d",
+        "text": "Refuse any summary",
+        "isCorrect": false,
+        "explanation": "Medians and shares are fine."
+      }
+    ],
+    "explanation": "Show shares, state assumptions.",
+    "difficulty": 4,
+    "tags": [
+      "judgment"
+    ],
+    "estimatedSeconds": 90,
+    "sourceRefs": [
+      "src.openintro-stats",
+      "src.postgres-docs"
+    ]
+  }
+]

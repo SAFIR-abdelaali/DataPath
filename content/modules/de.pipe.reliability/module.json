@@ -1,0 +1,282 @@
+{
+  "moduleId": "de.pipe.reliability",
+  "status": "drafted",
+  "definitions": [
+    {
+      "term": "Timeout",
+      "definition": "The longest a caller waits for a remote operation before giving up.",
+      "plain": "A limit on waiting.",
+      "related": [
+        "retry"
+      ]
+    },
+    {
+      "term": "Exponential backoff",
+      "definition": "Increasing the wait between retries by a multiplying factor, usually with a maximum.",
+      "plain": "Wait longer each time.",
+      "related": [
+        "jitter"
+      ]
+    },
+    {
+      "term": "Jitter",
+      "definition": "Randomness added to retry delays so that many clients do not retry at the same moment.",
+      "plain": "Spread the retries out.",
+      "related": [
+        "backoff"
+      ]
+    },
+    {
+      "term": "Dead-letter queue",
+      "definition": "A separate place for records that could not be processed, kept with the reason for later handling.",
+      "plain": "A holding area for failures.",
+      "related": [
+        "poison record"
+      ]
+    },
+    {
+      "term": "Service level indicator",
+      "definition": "A measured quantity describing how well a service performs, such as the share of runs on time.",
+      "plain": "What you measure.",
+      "related": [
+        "SLO"
+      ]
+    },
+    {
+      "term": "Service level objective",
+      "definition": "A target value for an indicator over a period.",
+      "plain": "What you aim for.",
+      "related": [
+        "error budget"
+      ]
+    },
+    {
+      "term": "Service level agreement",
+      "definition": "A commitment to consumers that carries consequences if it is missed.",
+      "plain": "A promise with stakes.",
+      "related": [
+        "SLO"
+      ]
+    },
+    {
+      "term": "Blameless postmortem",
+      "definition": "A written review of an incident that seeks causes and fixes without blaming individuals.",
+      "plain": "Learn, do not punish.",
+      "related": [
+        "incident review"
+      ]
+    }
+  ],
+  "formulas": [
+    {
+      "name": "Capped exponential delay",
+      "latex": "d_n = \\min(c, \\, b \\cdot 2^{\\,n-1})",
+      "symbols": [
+        {
+          "symbol": "b",
+          "meaning": "first delay"
+        },
+        {
+          "symbol": "c",
+          "meaning": "maximum delay"
+        },
+        {
+          "symbol": "n",
+          "meaning": "retry number"
+        }
+      ],
+      "intuition": "Jitter then picks a random wait within or around this value."
+    },
+    {
+      "name": "Calls after layered retries",
+      "latex": "N = a^{L}",
+      "symbols": [
+        {
+          "symbol": "a",
+          "meaning": "attempts made by each layer"
+        },
+        {
+          "symbol": "L",
+          "meaning": "number of layers that retry"
+        }
+      ],
+      "intuition": "Worst-case load on the failing service grows exponentially with the layers."
+    },
+    {
+      "name": "Allowed misses",
+      "latex": "M = (1 - q) \\, n",
+      "symbols": [
+        {
+          "symbol": "q",
+          "meaning": "objective as a fraction"
+        },
+        {
+          "symbol": "n",
+          "meaning": "events in the period"
+        }
+      ],
+      "intuition": "The error budget expressed as a count."
+    }
+  ],
+  "comparisons": [
+    {
+      "title": "Responses to failure",
+      "dimensions": [
+        "Suits",
+        "Risk"
+      ],
+      "items": [
+        {
+          "name": "Retry with backoff",
+          "values": [
+            "Brief faults",
+            "Extra load on a struggling service"
+          ]
+        },
+        {
+          "name": "Dead-letter and continue",
+          "values": [
+            "A few bad records",
+            "Records forgotten in the queue"
+          ]
+        },
+        {
+          "name": "Stop the pipeline",
+          "values": [
+            "Bad data that would poison results",
+            "Late delivery"
+          ]
+        },
+        {
+          "name": "Circuit breaker",
+          "values": [
+            "A dependency that is down",
+            "Healthy requests refused if tuned badly"
+          ]
+        }
+      ],
+      "verdict": "Match the response to whether the fault is temporary, specific to a record or systemic."
+    },
+    {
+      "title": "Indicator, objective and agreement",
+      "dimensions": [
+        "Nature",
+        "Audience"
+      ],
+      "items": [
+        {
+          "name": "Indicator",
+          "values": [
+            "A measurement",
+            "The team"
+          ]
+        },
+        {
+          "name": "Objective",
+          "values": [
+            "A target",
+            "Team and consumers"
+          ]
+        },
+        {
+          "name": "Agreement",
+          "values": [
+            "A commitment with consequences",
+            "Customers"
+          ]
+        }
+      ],
+      "verdict": "Measure first, set objectives that reflect real need and promise formally only what you can meet."
+    }
+  ],
+  "workedExamples": [
+    {
+      "title": "A backoff schedule",
+      "problem": "With first delay 1 s, cap 30 s and 6 retries, list the delays and their total.",
+      "solution": "$1, 2, 4, 8, 16, 30$ seconds, totalling **61 s** before jitter. The sixth would be 32 s and is capped at 30. The total must fit within the job's deadline."
+    },
+    {
+      "title": "Retries at three layers",
+      "problem": "A scheduler, a library and a service each make up to 3 attempts. How many calls can reach a failing database for one request?",
+      "solution": "$3^3 = $ **27**. Retrying at a single chosen layer limits this to 3."
+    },
+    {
+      "title": "A freshness objective",
+      "problem": "A table must be ready by 06:00 on 99.5% of days over 200 days. How many late days are allowed?",
+      "solution": "$(1 - 0.995) \\times 200 = $ **1**. A second late day exhausts the budget, after which the team prioritizes reliability work."
+    }
+  ],
+  "pitfalls": [
+    {
+      "title": "Retrying errors that cannot succeed",
+      "explanation": "Invalid requests and bad records fail every time.",
+      "interviewerSignal": "Classify errors."
+    },
+    {
+      "title": "Retrying without a timeout or cap",
+      "explanation": "Calls hang or hammer the service indefinitely.",
+      "interviewerSignal": "Bounded behaviour."
+    },
+    {
+      "title": "An unwatched dead-letter queue",
+      "explanation": "Data loss is merely postponed.",
+      "interviewerSignal": "Ownership."
+    },
+    {
+      "title": "Alerts nobody can act on",
+      "explanation": "People learn to ignore all alerts.",
+      "interviewerSignal": "Actionable monitoring."
+    }
+  ],
+  "animations": [
+    {
+      "id": "retry-dlq",
+      "title": "Retry, then set aside",
+      "teaches": "Temporary faults clear with backoff, while permanently bad records move to a dead-letter queue.",
+      "controls": [
+        "Choose fault: temporary or bad record",
+        "Slider: maximum attempts",
+        "Toggle: jitter"
+      ],
+      "frames": [
+        "Records flow into a processor.",
+        "A temporary fault triggers retries with growing gaps.",
+        "A bad record fails every attempt and moves to the dead-letter queue.",
+        "The rest of the stream continues and an alert is raised."
+      ],
+      "takeaway": "Retry what can recover and isolate what cannot.",
+      "reducedMotion": "A table of each record with attempts and outcome."
+    }
+  ],
+  "furtherReading": [
+    {
+      "title": "AWS: timeouts, retries and backoff with jitter",
+      "url": "https://builder.aws.com/content/3EumjoZascWd1oZiEgL8ORlv3qE/timeouts-retries-and-backoff-with-jitter",
+      "sourceId": "src.aws-retries"
+    },
+    {
+      "title": "Google SRE book: service level objectives",
+      "url": "https://sre.google/sre-book/service-level-objectives/",
+      "sourceId": "src.sre-slo"
+    },
+    {
+      "title": "Google SRE book: postmortem culture",
+      "url": "https://sre.google/sre-book/postmortem-culture/",
+      "sourceId": "src.sre-postmortem"
+    },
+    {
+      "title": "Azure Architecture Center: Circuit Breaker pattern",
+      "url": "https://learn.microsoft.com/en-us/azure/architecture/patterns/circuit-breaker",
+      "sourceId": "src.ms-circuit-breaker"
+    }
+  ],
+  "versionNotes": [],
+  "needsReview": [],
+  "sources": [
+    "src.aws-retries",
+    "src.sre-slo",
+    "src.sre-postmortem",
+    "src.ms-circuit-breaker"
+  ],
+  "lastReviewedAt": "2026-11-30"
+}

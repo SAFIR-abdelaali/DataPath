@@ -1,0 +1,167 @@
+---
+moduleId: fnd.data.normalization
+title: Normalization and Keys
+readingMinutes: 28
+updatedAt: "2026-11-30"
+---
+
+## Store each fact once
+
+If a customer's address is written on every one of their orders, then changing it means finding and updating every copy. Miss
+some and the database holds two addresses for one person, with no way to know which is right. **Normalization** is a method for
+arranging tables so that each fact is stored in one place. It is the foundation of reliable transactional design.
+
+## The three anomalies
+
+Take one wide table recording which student takes which course, with the course's instructor and the instructor's room.
+
+- **Update anomaly**: the instructor moves rooms, and every row mentioning them must change. Some may be missed.
+- **Insert anomaly**: a new course with no students yet cannot be recorded, because there is no row to put it in.
+- **Delete anomaly**: when the last student leaves a course, deleting that row also erases who taught it.
+
+All three come from mixing facts about different things in one table.
+
+## Functional dependencies
+
+A **functional dependency** $X \rightarrow Y$ states that any two rows agreeing on $X$ must agree on $Y$. Course determines
+instructor; instructor determines room. Dependencies come from the **rules of the business**, not from the rows you happen to
+see: sample data can make an accidental pattern look like a law. Ask the people who know whether a course can ever have two
+instructors.
+
+Dependencies also tell you the keys. A set of columns that determines all the others, with no unnecessary member, is a
+candidate key.
+
+<Animation id="normalization-split" />
+
+## First normal form
+
+Each column holds a **single value** of its type, and each row can be identified. A column containing a comma-separated list of
+phone numbers breaks this: searching, counting and constraining individual numbers become string manipulation. Move repeating
+items to their own table, one per row. Whether a value is "single" depends on use: a full name may be atomic in one system and
+needs splitting in another.
+
+## Second normal form
+
+This matters when a key has several columns. Every non-key column must depend on the **whole** key, not on part of it. In an
+enrolment table keyed by student and course, the instructor depends only on the course. Move course facts to a course table.
+The first worked example performs this step.
+
+## Third normal form
+
+No non-key column may depend on another non-key column. If course determines instructor and instructor determines room, then in
+a course table the room depends on the key only **through** the instructor, a **transitive** dependency. Move instructor facts to
+an instructor table. A memorable summary says that every non-key attribute should depend on the key, the whole key and nothing
+but the key.
+
+## Boyce-Codd normal form
+
+A stricter rule: **every determinant** of a nontrivial dependency must be a candidate key. Tables in third normal form can still
+violate it when there are overlapping candidate keys. The fix is another split, which sometimes makes a dependency impossible to
+enforce within a single table. For that reason third normal form is the common practical target. Higher forms address rarer
+multi-valued dependencies.
+
+## Splitting safely
+
+A decomposition must be **lossless**: joining the pieces gives back exactly the original rows, no fewer and no extra. This holds
+when the shared columns form a key of at least one piece. The third worked example splits on a column that determines neither
+side, and the rejoined table invents combinations that never existed. A good decomposition also **preserves dependencies**, so
+that each rule can still be checked with a key or constraint in one table.
+
+## Declaring the rules
+
+After splitting, express the structure as constraints: primary keys, unique constraints for other candidate keys and foreign
+keys between tables. The database then rejects an enrolment for a course that does not exist or two instructors with one
+identifier. Normalization without constraints is only a good intention.
+
+## A walk through
+
+Start with orders(order id, date, customer id, customer name, customer city, product id, product name, quantity, unit price).
+One order has several products, so the key is order and product. Date, customer id, name and city depend on the order alone:
+split into an orders table. Product name depends on product alone: split into a products table. In orders, name and city depend
+on customer id: split into customers. What remains is order lines with quantity and price. Notice a trap: **unit price** looks
+like a product fact, but the price charged on a past order must not change when the catalogue does. It is a fact about the order
+line, so it stays there. Meaning decides, not the column's name.
+
+## When to denormalize
+
+Reading normalized data needs joins. For analysis over large histories, designers deliberately repeat descriptive values in wide
+or dimensional tables, trading storage and update work for simpler, faster queries. This is safe when the denormalized tables are
+**rebuilt from** a normalized source by a pipeline, so that there is still one authoritative copy. It is risky when application
+code updates several copies by hand. Some repetition is also correct history, as with the price above.
+
+## Cost of over-normalizing
+
+Splitting everything into tiny tables makes queries long and slow, with little protection gained when the "dependency" never
+changes. Apply the forms where anomalies are possible, then measure before optimizing in either direction.
+
+## How to approach a table in an interview
+
+State assumptions about the rules. List the dependencies. Find the keys. Identify violations from first to third normal form.
+Split, keeping a shared key, and name the constraints. Finish by saying which values are historical facts and where you might
+denormalize for reporting.
+
+## Finding keys by closure
+
+A systematic way to find candidate keys is to compute the **closure** of a set of columns: start with the set, then keep
+adding any column that some dependency determines from what you already have, until nothing changes. If the closure holds
+every column, the set is a **superkey**; if no member can be dropped, it is a candidate key.
+
+Take columns A, B, C and D with the rules that A determines B and B determines C. The closure of A is A, B and C, which
+misses D, so A is not a key. The closure of A and D is all four. Neither A alone nor D alone reaches everything, so A with D
+is a candidate key. The table also violates second normal form: B depends on A, only part of that key.
+
+## Natural and surrogate keys
+
+A **natural key** is made of values with meaning in the business, such as a country code. A **surrogate key** is an
+identifier the system generates, with no meaning of its own. Surrogates stay stable when business values change and make
+foreign keys compact. They do not remove the business rule: if two customers may not share an email address, declare a
+unique constraint on it too, or the surrogate will happily number the same person twice. Normalization analysis should be
+done on the business dependencies, since adding an identifier column changes none of them.
+
+## Many-to-many relationships
+
+Students take many courses and courses have many students. Neither table can hold the link without lists or repetition, so a
+third **junction table** holds one row per pair, with a key made of both identifiers and foreign keys to each side. Facts about
+the pair, such as the enrolment date or grade, belong there. Facts about only one side do not.
+
+Fourth normal form concerns a related mistake: storing two **independent** lists in one table. If an employee has several skills
+and, separately, speaks several languages, a single table of employee, skill and language must hold every combination. Three
+skills and two languages need six rows, and learning one language means adding three. Two junction tables hold five rows and
+need one new row.
+
+## Checking rules against data
+
+Data can **disprove** a dependency but never prove it. To test whether course determines instructor, group the rows by course
+and look for any course with more than one distinct instructor. Finding one means either the rule is false or the data are
+wrong, and the business must say which. Finding none means only that no counterexample has arrived yet. Run the same check
+before adding a unique constraint to an existing table, and repair violations at their source.
+
+## Derived values
+
+An order total can be computed from its lines. Storing it as well creates two sources of truth that can disagree. Prefer
+computing it, in a view if that is convenient. If speed requires storing it, make one mechanism responsible for keeping it
+correct and reconcile it regularly. An invoice total that was issued to a customer is different: it is a historical record of
+what was billed, and later corrections should add records instead of silently rewriting it.
+
+## Changing a live design
+
+Splitting a table that applications already use is safest in stages. Create the new tables. Write to both old and new. Copy
+historical rows, resolving conflicting duplicates explicitly. Compare the two until they agree, move readers across, stop the
+old writes and only then remove the old columns. Each step can be reversed while the old structure still exists. Count rows and
+distinct keys before and after, and keep the list of conflicts you resolved, because someone will ask why an address changed.
+
+## What an interviewer is listening for
+
+*"Normalize this table."* Dependencies, keys, stepwise splits with a reason for each.
+
+*"When is denormalization right?"* Read-heavy analytics rebuilt from an authoritative source, or recording history as it was.
+
+*"What are the anomalies?"* Update, insert and delete, with an example of each.
+
+## Summary
+
+- Redundancy causes update, insert and delete anomalies.
+- Functional dependencies, taken from business rules, drive design.
+- First, second and third normal forms remove lists, partial and transitive dependencies.
+- Decompositions must be lossless and constraints declared.
+- Denormalize deliberately, from one authoritative source.

@@ -1,0 +1,346 @@
+[
+  {
+    "id": "de.dm.modeling-at-scale.q01",
+    "moduleId": "de.dm.modeling-at-scale",
+    "type": "single",
+    "stem": "What makes a dimension **conformed**?",
+    "options": [
+      {
+        "id": "a",
+        "text": "It has no repeated values",
+        "isCorrect": false,
+        "explanation": "That is not the criterion."
+      },
+      {
+        "id": "b",
+        "text": "Its attributes have the same names and values wherever it is used",
+        "isCorrect": true,
+        "explanation": "Facts can be compared."
+      },
+      {
+        "id": "c",
+        "text": "It is used by exactly one fact table",
+        "isCorrect": false,
+        "explanation": "Sharing is the point."
+      },
+      {
+        "id": "d",
+        "text": "It is stored as a single column",
+        "isCorrect": false,
+        "explanation": "Unrelated."
+      }
+    ],
+    "explanation": "Shared and consistent.",
+    "difficulty": 2,
+    "tags": [
+      "conformed"
+    ],
+    "estimatedSeconds": 60,
+    "sourceRefs": [
+      "src.kimball-bus",
+      "src.kimball-conformed",
+      "src.wikipedia-semantic-layer"
+    ]
+  },
+  {
+    "id": "de.dm.modeling-at-scale.q02",
+    "moduleId": "de.dm.modeling-at-scale",
+    "type": "single",
+    "stem": "In a bus matrix, rows and columns usually represent",
+    "options": [
+      {
+        "id": "a",
+        "text": "business processes and dimensions",
+        "isCorrect": true,
+        "explanation": "Marks show usage."
+      },
+      {
+        "id": "b",
+        "text": "servers and users",
+        "isCorrect": false,
+        "explanation": "Not a data model."
+      },
+      {
+        "id": "c",
+        "text": "dates and amounts",
+        "isCorrect": false,
+        "explanation": "Those are data values."
+      },
+      {
+        "id": "d",
+        "text": "queries and indexes",
+        "isCorrect": false,
+        "explanation": "Not the matrix."
+      }
+    ],
+    "explanation": "Processes by dimensions.",
+    "difficulty": 1,
+    "tags": [
+      "matrix"
+    ],
+    "estimatedSeconds": 40,
+    "sourceRefs": [
+      "src.kimball-bus",
+      "src.kimball-conformed",
+      "src.wikipedia-semantic-layer"
+    ]
+  },
+  {
+    "id": "de.dm.modeling-at-scale.q03",
+    "moduleId": "de.dm.modeling-at-scale",
+    "type": "single",
+    "stem": "How should measures from orders and returns be combined?",
+    "options": [
+      {
+        "id": "a",
+        "text": "Aggregate each to shared attributes, then join the summaries",
+        "isCorrect": true,
+        "explanation": "No multiplication."
+      },
+      {
+        "id": "b",
+        "text": "Join the two fact tables row by row on product",
+        "isCorrect": false,
+        "explanation": "Rows multiply."
+      },
+      {
+        "id": "c",
+        "text": "Add the rows of one table to the other's amounts blindly",
+        "isCorrect": false,
+        "explanation": "Meaning is lost."
+      },
+      {
+        "id": "d",
+        "text": "Copy returns into the product dimension",
+        "isCorrect": false,
+        "explanation": "Facts do not belong there."
+      }
+    ],
+    "explanation": "Drill across.",
+    "difficulty": 3,
+    "tags": [
+      "drill"
+    ],
+    "estimatedSeconds": 75,
+    "sourceRefs": [
+      "src.kimball-bus",
+      "src.kimball-conformed",
+      "src.wikipedia-semantic-layer"
+    ]
+  },
+  {
+    "id": "de.dm.modeling-at-scale.q04",
+    "moduleId": "de.dm.modeling-at-scale",
+    "type": "single",
+    "stem": "Four teams each maintain their own churn definition. How many pairs can disagree?",
+    "options": [
+      {
+        "id": "a",
+        "text": "4",
+        "isCorrect": false,
+        "explanation": "Counts definitions."
+      },
+      {
+        "id": "b",
+        "text": "16",
+        "isCorrect": false,
+        "explanation": "Counts every combination including self."
+      },
+      {
+        "id": "c",
+        "text": "12",
+        "isCorrect": false,
+        "explanation": "Counts ordered pairs."
+      },
+      {
+        "id": "d",
+        "text": "6",
+        "isCorrect": true,
+        "explanation": "4 × 3 / 2."
+      }
+    ],
+    "explanation": "Pairs grow quadratically.",
+    "difficulty": 3,
+    "tags": [
+      "calculation"
+    ],
+    "estimatedSeconds": 75,
+    "sourceRefs": [
+      "src.kimball-bus",
+      "src.kimball-conformed",
+      "src.wikipedia-semantic-layer"
+    ]
+  },
+  {
+    "id": "de.dm.modeling-at-scale.q05",
+    "moduleId": "de.dm.modeling-at-scale",
+    "type": "single",
+    "stem": "What does a semantic layer provide?",
+    "options": [
+      {
+        "id": "a",
+        "text": "Business terms and measures mapped onto underlying data",
+        "isCorrect": true,
+        "explanation": "Tools share definitions."
+      },
+      {
+        "id": "b",
+        "text": "A guarantee that source data are correct",
+        "isCorrect": false,
+        "explanation": "Definitions cannot ensure that."
+      },
+      {
+        "id": "c",
+        "text": "Physical disk storage",
+        "isCorrect": false,
+        "explanation": "Storage is separate."
+      },
+      {
+        "id": "d",
+        "text": "Replacement of all access control",
+        "isCorrect": false,
+        "explanation": "Security remains necessary."
+      }
+    ],
+    "explanation": "Meaning in one place.",
+    "difficulty": 2,
+    "tags": [
+      "semantic"
+    ],
+    "estimatedSeconds": 60,
+    "sourceRefs": [
+      "src.kimball-bus",
+      "src.kimball-conformed",
+      "src.wikipedia-semantic-layer"
+    ]
+  },
+  {
+    "id": "de.dm.modeling-at-scale.q06",
+    "moduleId": "de.dm.modeling-at-scale",
+    "type": "multi",
+    "stem": "Two dashboards show different revenue. Which are likely causes to check?",
+    "options": [
+      {
+        "id": "a",
+        "text": "Different date used, such as order or payment date",
+        "isCorrect": true,
+        "explanation": "Periods differ."
+      },
+      {
+        "id": "b",
+        "text": "Different treatment of refunds",
+        "isCorrect": true,
+        "explanation": "Definitions differ."
+      },
+      {
+        "id": "c",
+        "text": "The monitors differ in size",
+        "isCorrect": false,
+        "explanation": "Irrelevant."
+      },
+      {
+        "id": "d",
+        "text": "The dashboards use different fonts",
+        "isCorrect": false,
+        "explanation": "Cosmetic."
+      }
+    ],
+    "explanation": "Compare definitions and data.",
+    "difficulty": 3,
+    "tags": [
+      "dashboards"
+    ],
+    "estimatedSeconds": 90,
+    "sourceRefs": [
+      "src.kimball-bus",
+      "src.kimball-conformed",
+      "src.wikipedia-semantic-layer"
+    ]
+  },
+  {
+    "id": "de.dm.modeling-at-scale.q07",
+    "moduleId": "de.dm.modeling-at-scale",
+    "type": "single",
+    "stem": "Which arrangement balances speed and consistency?",
+    "options": [
+      {
+        "id": "a",
+        "text": "Every analyst defines shared metrics privately",
+        "isCorrect": false,
+        "explanation": "Divergence follows."
+      },
+      {
+        "id": "b",
+        "text": "Domains own their facts, with shared dimensions and key metrics agreed jointly",
+        "isCorrect": true,
+        "explanation": "Local knowledge with common terms."
+      },
+      {
+        "id": "c",
+        "text": "One person types all reports by hand",
+        "isCorrect": false,
+        "explanation": "It cannot scale."
+      },
+      {
+        "id": "d",
+        "text": "No definitions are written down",
+        "isCorrect": false,
+        "explanation": "Nothing can be checked."
+      }
+    ],
+    "explanation": "Federated with standards.",
+    "difficulty": 3,
+    "tags": [
+      "ownership"
+    ],
+    "estimatedSeconds": 90,
+    "sourceRefs": [
+      "src.kimball-bus",
+      "src.kimball-conformed",
+      "src.wikipedia-semantic-layer"
+    ]
+  },
+  {
+    "id": "de.dm.modeling-at-scale.q08",
+    "moduleId": "de.dm.modeling-at-scale",
+    "type": "single",
+    "stem": "A widely used metric definition must change. What is the best process?",
+    "options": [
+      {
+        "id": "a",
+        "text": "Let each dashboard decide when to change",
+        "isCorrect": false,
+        "explanation": "Reports disagree for an unknown period."
+      },
+      {
+        "id": "b",
+        "text": "Keep both forever under the same name",
+        "isCorrect": false,
+        "explanation": "Confusion becomes permanent."
+      },
+      {
+        "id": "c",
+        "text": "Change it silently overnight",
+        "isCorrect": false,
+        "explanation": "Numbers shift without explanation."
+      },
+      {
+        "id": "d",
+        "text": "Announce it, run old and new side by side, explain differences, switch and retire the old one",
+        "isCorrect": true,
+        "explanation": "Consumers can adapt."
+      }
+    ],
+    "explanation": "Version and communicate.",
+    "difficulty": 4,
+    "tags": [
+      "change"
+    ],
+    "estimatedSeconds": 90,
+    "sourceRefs": [
+      "src.kimball-bus",
+      "src.kimball-conformed",
+      "src.wikipedia-semantic-layer"
+    ]
+  }
+]

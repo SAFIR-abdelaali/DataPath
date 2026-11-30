@@ -1,0 +1,170 @@
+---
+moduleId: fnd.data.window-concepts
+title: Window Functions
+readingMinutes: 26
+updatedAt: "2026-11-30"
+---
+
+## Aggregates that keep the rows
+
+Grouping answers questions such as "what did each customer spend?" by collapsing many rows into one. Often you want the
+opposite: keep every order and show beside it the customer's running total, the previous order's date or the order's rank
+among that customer's purchases. A **window function** computes over a set of related rows while leaving each row in the
+result. Once learned, it replaces a surprising number of awkward self joins.
+
+## The three parts of a window
+
+A window is defined in the OVER clause with up to three ingredients.
+
+- **Partition**: which rows belong together. The calculation restarts for each partition. Without it, the whole result is one
+  partition.
+- **Order**: the sequence of rows within the partition, needed for ranking, offsets and running calculations.
+- **Frame**: which part of the ordered partition, relative to the current row, an aggregate sees.
+
+For "running total per customer by date", partition by customer, order by date and frame from the start to the current row.
+
+<Animation id="window-frame-slider" />
+
+## Ranking
+
+Three functions number the rows of an ordered partition and differ only on **ties**, rows that sort equally, called **peers**.
+
+- **ROW_NUMBER** gives every row a distinct number. Among tied rows the choice is arbitrary unless the ordering contains a
+  column that separates them.
+- **RANK** gives peers the same number and then skips: one, one, three.
+- **DENSE_RANK** gives peers the same number without skipping: one, one, two.
+
+<Animation id="rank-ties" />
+
+The first worked example numbers four scores with one tie. Which to use is a question about meaning: "the three best-paid
+salaries" usually means distinct salary levels, which calls for DENSE_RANK; "three employees" calls for ROW_NUMBER; competition
+placings call for RANK.
+
+## Top n per group
+
+A frequent task: the two latest orders of each customer, or the best product in each category. Number the rows within each
+partition in the desired order, then keep those with a number up to n. Because window functions are computed after WHERE,
+GROUP BY and HAVING, the filter must be in an **outer** query. Add a unique column to the ordering so that results are the same
+on every run.
+
+The same pattern picks **exactly one latest record** per key, the standard way to deduplicate a stream of changes: partition by
+the key, order by timestamp descending with a tie breaker, keep number one.
+
+## Looking at neighbours
+
+**LAG** returns a value from an earlier row in the partition and **LEAD** from a later one, one row away by default, with an
+optional default when no such row exists. They compute changes between consecutive events, the time since the previous visit or
+the next status of an order. Gaps in data matter: the previous row may be three days earlier, which is not "yesterday".
+
+**FIRST_VALUE**, **LAST_VALUE** and **NTH_VALUE** read particular rows of the **frame**, not necessarily of the partition,
+which leads to a classic surprise described below.
+
+## Aggregates as windows
+
+Sum, average, count, minimum and maximum can all be used with OVER. With only a partition, each row sees the whole group,
+which gives each order's share of the customer total in one step. With an ordering, the result usually becomes **cumulative**.
+
+## Frames
+
+A frame is stated as a start and an end, such as "from the beginning to the current row" or "six rows before to the current
+row". It comes in units. **ROWS** counts physical rows. **RANGE** works on values of the ordering column, so rows with equal
+values enter together. A third form, **GROUPS**, counts groups of peers.
+
+The default deserves attention. In PostgreSQL, when ORDER BY is present and no frame is given, the frame is a range from the
+start of the partition **through all peers of the current row**. The second worked example shows the effect: two rows on the
+same day both display the day's final running total. If you want a row-by-row total, say ROWS, and add a tie-breaking column
+so that "row by row" is well defined.
+
+The same default explains why LAST_VALUE often returns the current row's value: the frame ends at the current row's peers. To
+get the partition's last value, extend the frame to the end of the partition, or order the other way and take the first.
+
+## Moving calculations
+
+A frame of fixed width gives moving averages and sums, as in the third worked example, where the first row averages only
+itself because no earlier row exists. Decide whether partial windows should be shown. Be careful: a frame of seven **rows** is
+seven days only if there is exactly one row per day. With missing days, either generate the full calendar first or use a range
+frame over the date.
+
+## Cost
+
+Window functions require rows to be sorted by partition and order. On large tables that sort can dominate, and in distributed
+engines it moves all rows of a partition to one place, so a very large partition becomes a bottleneck. Reduce rows before the
+window where possible, reuse the same window definition for several functions and watch for skewed keys.
+
+## Window or group?
+
+Use GROUP BY when you want one row per group. Use a window when detail rows must remain, when a value depends on neighbouring
+rows or when a group figure must sit beside each member. The two combine: aggregate to a daily grain first, then compute a
+moving average over days.
+
+## Worked pattern: sessions
+
+To group events into visits separated by half an hour of inactivity: partition by user, order by time, use LAG to find the gap
+since the previous event, mark a new session when the gap exceeds the limit and take a running sum of those marks as the
+session number. Each step is a window over the previous one. The pattern generalizes to finding consecutive streaks and islands
+in ordered data.
+
+## Where windows sit in a query
+
+Logically, window functions run **after** rows have been filtered by WHERE, grouped, and filtered by HAVING, and **before**
+duplicate removal, the final ORDER BY and LIMIT. Three consequences follow. A WHERE clause changes what the window sees: a
+running total computed after keeping only paid orders is a running total of paid orders. A LIMIT does not: the window is
+computed over all qualifying rows, and only then are some thrown away. And a window can read the result of grouping, so a
+query that totals sales per month can, in the same step, express each month as a share of the grand total by summing those
+monthly totals over an empty window.
+
+The order written inside OVER governs only the calculation. It does not promise anything about the order of the output. If
+the report must be sorted, say so in the query's own ORDER BY.
+
+## Position as a share
+
+Besides numbering, some functions describe **where** a row falls. **NTILE** deals the ordered rows into a chosen number of
+buckets of nearly equal size, which gives quartiles or deciles of customers. When the count does not divide evenly, earlier
+buckets receive one more row, and tied values can land in different buckets, so treat the boundary with care. **PERCENT_RANK**
+gives a relative rank from zero to one, and **CUME_DIST** gives the share of rows at or before the current row's peers.
+
+Take five scores of 10, 20, 20, 30 and 40 in ascending order. Their ranks are 1, 2, 2, 4 and 5. Percent rank is rank minus
+one divided by rows minus one: 0, 0.25, 0.25, 0.75 and 1. Cumulative distribution counts rows up to and including the peers:
+0.2, 0.6, 0.6, 0.8 and 1.
+
+## Shared and filtered windows
+
+When several columns use the same partition and order, a **named window** declared in a WINDOW clause states it once, which
+avoids the subtle bug where one copy is edited and another is not. An aggregate used as a window can also take a **FILTER**
+condition in PostgreSQL, counting only refunded orders within the same partition without a separate query. Not everything an
+ordinary aggregate allows is available: PostgreSQL does not accept DISTINCT inside a window aggregate, so a running count of
+distinct products needs an extra step, such as flagging each product's first appearance and summing the flags.
+
+## Streaks and islands
+
+Suppose a user was active on days 1, 2, 3, 6, 7 and 10. Which days form unbroken streaks? Number the rows in date order and
+subtract that number from the day. The differences are 0, 0, 0, 2, 2 and 4. Within a streak both the day and the row number
+rise by one, so the difference stays fixed; at a gap the day jumps further and the difference changes. Grouping by the
+difference yields three islands of lengths three, two and one. The method assumes one row per day, so deduplicate first.
+
+## Testing a window query
+
+Build a tiny input with the awkward cases: two rows with the same ordering value, a partition with a single row, a missing
+date, a null in the ordered column and a null in the summed column. Predict each output by hand before running the query.
+Check that the number of output rows equals the number of input rows, since a window never adds or removes them. Run the
+query twice after shuffling the input; any difference means the ordering does not fully separate the rows.
+
+Nulls deserve a decision. In PostgreSQL they sort last in ascending order and first in descending order unless stated
+otherwise, so a "latest value" query over a nullable date can pick the row with no date. State NULLS LAST, or filter those
+rows out deliberately.
+
+## What an interviewer is listening for
+
+*"Top n per group?"* Number rows within partitions and filter in an outer query, with ties handled deliberately.
+
+*"ROW_NUMBER, RANK or DENSE_RANK?"* Distinct numbers, ties with gaps, ties without gaps.
+
+*"Why is my running total jumping?"* The default range frame includes all peers; use a rows frame and a unique order.
+
+## Summary
+
+- Window functions compute across related rows without collapsing them.
+- Partition, order and frame define what each row sees.
+- Ranking functions differ on ties.
+- Offsets compare neighbours; frames build running and moving results.
+- Know the default frame and make orderings deterministic.

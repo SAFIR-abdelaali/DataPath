@@ -1,0 +1,346 @@
+[
+  {
+    "id": "de.dm.advanced-facts.q01",
+    "moduleId": "de.dm.advanced-facts",
+    "type": "single",
+    "stem": "Which fact type has one row per order, updated as the order moves through milestones?",
+    "options": [
+      {
+        "id": "a",
+        "text": "Accumulating snapshot",
+        "isCorrect": true,
+        "explanation": "It tracks a process instance."
+      },
+      {
+        "id": "b",
+        "text": "Factless",
+        "isCorrect": false,
+        "explanation": "It has no measures and is not updated this way."
+      },
+      {
+        "id": "c",
+        "text": "Periodic snapshot",
+        "isCorrect": false,
+        "explanation": "Rows are periods."
+      },
+      {
+        "id": "d",
+        "text": "Transaction",
+        "isCorrect": false,
+        "explanation": "Rows are events."
+      }
+    ],
+    "explanation": "One row, many milestones.",
+    "difficulty": 2,
+    "tags": [
+      "accumulating"
+    ],
+    "estimatedSeconds": 60,
+    "sourceRefs": [
+      "src.kimball-periodic-snapshot",
+      "src.kimball-accumulating-snapshot",
+      "src.kimball-additive"
+    ]
+  },
+  {
+    "id": "de.dm.advanced-facts.q02",
+    "moduleId": "de.dm.advanced-facts",
+    "type": "single",
+    "stem": "Daily stock level per product per warehouse is best stored as",
+    "options": [
+      {
+        "id": "a",
+        "text": "a periodic snapshot",
+        "isCorrect": true,
+        "explanation": "State at regular intervals."
+      },
+      {
+        "id": "b",
+        "text": "an accumulating snapshot",
+        "isCorrect": false,
+        "explanation": "There is no process with milestones."
+      },
+      {
+        "id": "c",
+        "text": "a transaction fact of stock levels only when someone looks",
+        "isCorrect": false,
+        "explanation": "Levels are needed every period."
+      },
+      {
+        "id": "d",
+        "text": "a junk dimension",
+        "isCorrect": false,
+        "explanation": "It is a measurement."
+      }
+    ],
+    "explanation": "Regular state.",
+    "difficulty": 2,
+    "tags": [
+      "periodic"
+    ],
+    "estimatedSeconds": 60,
+    "sourceRefs": [
+      "src.kimball-periodic-snapshot",
+      "src.kimball-accumulating-snapshot",
+      "src.kimball-additive"
+    ]
+  },
+  {
+    "id": "de.dm.advanced-facts.q03",
+    "moduleId": "de.dm.advanced-facts",
+    "type": "single",
+    "stem": "Account balance is",
+    "options": [
+      {
+        "id": "a",
+        "text": "a dimension key",
+        "isCorrect": false,
+        "explanation": "It is a measure."
+      },
+      {
+        "id": "b",
+        "text": "semi-additive",
+        "isCorrect": true,
+        "explanation": "Sum across accounts, not across time."
+      },
+      {
+        "id": "c",
+        "text": "fully additive",
+        "isCorrect": false,
+        "explanation": "Adding days is meaningless."
+      },
+      {
+        "id": "d",
+        "text": "non-additive in every direction",
+        "isCorrect": false,
+        "explanation": "It can be summed across accounts."
+      }
+    ],
+    "explanation": "Not additive over time.",
+    "difficulty": 1,
+    "tags": [
+      "semi"
+    ],
+    "estimatedSeconds": 40,
+    "sourceRefs": [
+      "src.kimball-periodic-snapshot",
+      "src.kimball-accumulating-snapshot",
+      "src.kimball-additive"
+    ]
+  },
+  {
+    "id": "de.dm.advanced-facts.q04",
+    "moduleId": "de.dm.advanced-facts",
+    "type": "single",
+    "stem": "Region A has conversion 30 of 100 and region B 10 of 400. What is the overall rate?",
+    "options": [
+      {
+        "id": "a",
+        "text": "16.25%",
+        "isCorrect": false,
+        "explanation": "The average of the two rates."
+      },
+      {
+        "id": "b",
+        "text": "8%",
+        "isCorrect": true,
+        "explanation": "40 / 500."
+      },
+      {
+        "id": "c",
+        "text": "40%",
+        "isCorrect": false,
+        "explanation": "Adds numerators over the wrong base."
+      },
+      {
+        "id": "d",
+        "text": "30%",
+        "isCorrect": false,
+        "explanation": "Only region A."
+      }
+    ],
+    "explanation": "Sum parts, then divide.",
+    "difficulty": 3,
+    "tags": [
+      "calculation"
+    ],
+    "estimatedSeconds": 75,
+    "sourceRefs": [
+      "src.kimball-periodic-snapshot",
+      "src.kimball-accumulating-snapshot",
+      "src.kimball-additive"
+    ]
+  },
+  {
+    "id": "de.dm.advanced-facts.q05",
+    "moduleId": "de.dm.advanced-facts",
+    "type": "single",
+    "stem": "Month-end balances are 200, 260 and 230. What is the average balance?",
+    "options": [
+      {
+        "id": "a",
+        "text": "230",
+        "isCorrect": true,
+        "explanation": "690 / 3."
+      },
+      {
+        "id": "b",
+        "text": "200",
+        "isCorrect": false,
+        "explanation": "The first value."
+      },
+      {
+        "id": "c",
+        "text": "690",
+        "isCorrect": false,
+        "explanation": "A sum across time."
+      },
+      {
+        "id": "d",
+        "text": "260",
+        "isCorrect": false,
+        "explanation": "The maximum."
+      }
+    ],
+    "explanation": "Average over time.",
+    "difficulty": 3,
+    "tags": [
+      "average"
+    ],
+    "estimatedSeconds": 75,
+    "sourceRefs": [
+      "src.kimball-periodic-snapshot",
+      "src.kimball-accumulating-snapshot",
+      "src.kimball-additive"
+    ]
+  },
+  {
+    "id": "de.dm.advanced-facts.q06",
+    "moduleId": "de.dm.advanced-facts",
+    "type": "single",
+    "stem": "Which question needs a coverage table as well as an activity table?",
+    "options": [
+      {
+        "id": "a",
+        "text": "How many units sold per store",
+        "isCorrect": false,
+        "explanation": "Counting sales rows and quantities answers it."
+      },
+      {
+        "id": "b",
+        "text": "Which promoted products did **not** sell",
+        "isCorrect": true,
+        "explanation": "Absence must be compared with possibility."
+      },
+      {
+        "id": "c",
+        "text": "What is the largest order",
+        "isCorrect": false,
+        "explanation": "A maximum over recorded orders answers it."
+      },
+      {
+        "id": "d",
+        "text": "What was total revenue",
+        "isCorrect": false,
+        "explanation": "Sales facts suffice."
+      }
+    ],
+    "explanation": "Possible minus actual.",
+    "difficulty": 3,
+    "tags": [
+      "factless"
+    ],
+    "estimatedSeconds": 90,
+    "sourceRefs": [
+      "src.kimball-periodic-snapshot",
+      "src.kimball-accumulating-snapshot",
+      "src.kimball-additive"
+    ]
+  },
+  {
+    "id": "de.dm.advanced-facts.q07",
+    "moduleId": "de.dm.advanced-facts",
+    "type": "multi",
+    "stem": "Which statements about fact table types are correct?",
+    "options": [
+      {
+        "id": "a",
+        "text": "An accumulating snapshot row is never updated",
+        "isCorrect": false,
+        "explanation": "Updates are its nature."
+      },
+      {
+        "id": "b",
+        "text": "A transaction table gains a row only when an event occurs",
+        "isCorrect": true,
+        "explanation": "It can be sparse."
+      },
+      {
+        "id": "c",
+        "text": "A periodic snapshot can hold rows for entities with no activity",
+        "isCorrect": true,
+        "explanation": "It is dense."
+      },
+      {
+        "id": "d",
+        "text": "A factless table must contain amounts",
+        "isCorrect": false,
+        "explanation": "It has none."
+      }
+    ],
+    "explanation": "Know how rows behave.",
+    "difficulty": 3,
+    "tags": [
+      "choose"
+    ],
+    "estimatedSeconds": 90,
+    "sourceRefs": [
+      "src.kimball-periodic-snapshot",
+      "src.kimball-accumulating-snapshot",
+      "src.kimball-additive"
+    ]
+  },
+  {
+    "id": "de.dm.advanced-facts.q08",
+    "moduleId": "de.dm.advanced-facts",
+    "type": "single",
+    "stem": "A team needs both individual payments and each account's balance at month end. What is best?",
+    "options": [
+      {
+        "id": "a",
+        "text": "Balances only, deriving payments from differences",
+        "isCorrect": false,
+        "explanation": "Individual payments cannot be recovered."
+      },
+      {
+        "id": "b",
+        "text": "One table mixing payments and balances in the same rows",
+        "isCorrect": false,
+        "explanation": "Grains would be mixed."
+      },
+      {
+        "id": "c",
+        "text": "A transaction fact for payments and a periodic snapshot for balances",
+        "isCorrect": true,
+        "explanation": "Each question has a natural table."
+      },
+      {
+        "id": "d",
+        "text": "A dimension table holding all payments",
+        "isCorrect": false,
+        "explanation": "Events belong in facts."
+      }
+    ],
+    "explanation": "Two grains, two tables.",
+    "difficulty": 4,
+    "tags": [
+      "design"
+    ],
+    "estimatedSeconds": 90,
+    "sourceRefs": [
+      "src.kimball-periodic-snapshot",
+      "src.kimball-accumulating-snapshot",
+      "src.kimball-additive"
+    ]
+  }
+]

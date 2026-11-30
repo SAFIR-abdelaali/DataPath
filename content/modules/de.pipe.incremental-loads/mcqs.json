@@ -1,0 +1,346 @@
+[
+  {
+    "id": "de.pipe.incremental-loads.q01",
+    "moduleId": "de.pipe.incremental-loads",
+    "type": "single",
+    "stem": "What does a high-water mark record?",
+    "options": [
+      {
+        "id": "a",
+        "text": "The number of failed runs",
+        "isCorrect": false,
+        "explanation": "Not a progress marker."
+      },
+      {
+        "id": "b",
+        "text": "The maximum memory a job used",
+        "isCorrect": false,
+        "explanation": "A resource metric."
+      },
+      {
+        "id": "c",
+        "text": "The largest table in the warehouse",
+        "isCorrect": false,
+        "explanation": "Unrelated."
+      },
+      {
+        "id": "d",
+        "text": "How far the source has been processed successfully",
+        "isCorrect": true,
+        "explanation": "The next run starts from it."
+      }
+    ],
+    "explanation": "Progress marker.",
+    "difficulty": 1,
+    "tags": [
+      "watermark"
+    ],
+    "estimatedSeconds": 40,
+    "sourceRefs": [
+      "src.dbt-incremental",
+      "src.postgres-merge",
+      "src.delta-merge"
+    ]
+  },
+  {
+    "id": "de.pipe.incremental-loads.q02",
+    "moduleId": "de.pipe.incremental-loads",
+    "type": "single",
+    "stem": "An upsert on a key",
+    "options": [
+      {
+        "id": "a",
+        "text": "deletes the table and reloads it",
+        "isCorrect": false,
+        "explanation": "That is a full replacement."
+      },
+      {
+        "id": "b",
+        "text": "always inserts a new row",
+        "isCorrect": false,
+        "explanation": "That is an append."
+      },
+      {
+        "id": "c",
+        "text": "updates the row if the key exists and inserts it otherwise",
+        "isCorrect": true,
+        "explanation": "Repeats do not duplicate."
+      },
+      {
+        "id": "d",
+        "text": "ignores every change to existing rows",
+        "isCorrect": false,
+        "explanation": "Updates are applied."
+      }
+    ],
+    "explanation": "Update or insert.",
+    "difficulty": 2,
+    "tags": [
+      "upsert"
+    ],
+    "estimatedSeconds": 60,
+    "sourceRefs": [
+      "src.dbt-incremental",
+      "src.postgres-merge",
+      "src.delta-merge"
+    ]
+  },
+  {
+    "id": "de.pipe.incremental-loads.q03",
+    "moduleId": "de.pipe.incremental-loads",
+    "type": "single",
+    "stem": "A stored mark is 14:00 with a 30 minute lookback. From what time does the next run read?",
+    "options": [
+      {
+        "id": "a",
+        "text": "00:00",
+        "isCorrect": false,
+        "explanation": "Not a full reread."
+      },
+      {
+        "id": "b",
+        "text": "14:00",
+        "isCorrect": false,
+        "explanation": "That ignores the margin."
+      },
+      {
+        "id": "c",
+        "text": "13:30",
+        "isCorrect": true,
+        "explanation": "Mark minus lookback."
+      },
+      {
+        "id": "d",
+        "text": "14:30",
+        "isCorrect": false,
+        "explanation": "The lookback goes backwards."
+      }
+    ],
+    "explanation": "Subtract the window.",
+    "difficulty": 3,
+    "tags": [
+      "late"
+    ],
+    "estimatedSeconds": 75,
+    "sourceRefs": [
+      "src.dbt-incremental",
+      "src.postgres-merge",
+      "src.delta-merge"
+    ]
+  },
+  {
+    "id": "de.pipe.incremental-loads.q04",
+    "moduleId": "de.pipe.incremental-loads",
+    "type": "single",
+    "stem": "Why does extraction by an updated-at column miss hard deletes?",
+    "options": [
+      {
+        "id": "a",
+        "text": "The warehouse rejects deletions",
+        "isCorrect": false,
+        "explanation": "The problem is at extraction."
+      },
+      {
+        "id": "b",
+        "text": "Deletes update every other row",
+        "isCorrect": false,
+        "explanation": "They do not."
+      },
+      {
+        "id": "c",
+        "text": "Timestamps cannot be compared",
+        "isCorrect": false,
+        "explanation": "They can."
+      },
+      {
+        "id": "d",
+        "text": "A removed row no longer exists to be selected",
+        "isCorrect": true,
+        "explanation": "Nothing carries the change."
+      }
+    ],
+    "explanation": "Use soft deletes or a change log.",
+    "difficulty": 2,
+    "tags": [
+      "deletes"
+    ],
+    "estimatedSeconds": 60,
+    "sourceRefs": [
+      "src.dbt-incremental",
+      "src.postgres-merge",
+      "src.delta-merge"
+    ]
+  },
+  {
+    "id": "de.pipe.incremental-loads.q05",
+    "moduleId": "de.pipe.incremental-loads",
+    "type": "single",
+    "stem": "A target of 10,000 rows receives a batch of 600 distinct keys, 450 existing, no deletes. Rows afterwards?",
+    "options": [
+      {
+        "id": "a",
+        "text": "10,600",
+        "isCorrect": false,
+        "explanation": "Treats every key as new."
+      },
+      {
+        "id": "b",
+        "text": "10,450",
+        "isCorrect": false,
+        "explanation": "Counts updates as inserts."
+      },
+      {
+        "id": "c",
+        "text": "10,000",
+        "isCorrect": false,
+        "explanation": "Ignores the new keys."
+      },
+      {
+        "id": "d",
+        "text": "10,150",
+        "isCorrect": true,
+        "explanation": "150 inserts."
+      }
+    ],
+    "explanation": "Add only inserts.",
+    "difficulty": 3,
+    "tags": [
+      "calculation"
+    ],
+    "estimatedSeconds": 75,
+    "sourceRefs": [
+      "src.dbt-incremental",
+      "src.postgres-merge",
+      "src.delta-merge"
+    ]
+  },
+  {
+    "id": "de.pipe.incremental-loads.q06",
+    "moduleId": "de.pipe.incremental-loads",
+    "type": "single",
+    "stem": "A merge fails because two source rows match one target row. What is the right fix?",
+    "options": [
+      {
+        "id": "a",
+        "text": "Append instead of merging",
+        "isCorrect": false,
+        "explanation": "This creates duplicates."
+      },
+      {
+        "id": "b",
+        "text": "Remove the key condition",
+        "isCorrect": false,
+        "explanation": "That matches far more rows."
+      },
+      {
+        "id": "c",
+        "text": "Retry until it succeeds",
+        "isCorrect": false,
+        "explanation": "The same data fail again."
+      },
+      {
+        "id": "d",
+        "text": "Deduplicate the source to one row per key by a deterministic rule before merging",
+        "isCorrect": true,
+        "explanation": "The merge needs one candidate."
+      }
+    ],
+    "explanation": "One source row per key.",
+    "difficulty": 3,
+    "tags": [
+      "duplicates"
+    ],
+    "estimatedSeconds": 90,
+    "sourceRefs": [
+      "src.dbt-incremental",
+      "src.postgres-merge",
+      "src.delta-merge"
+    ]
+  },
+  {
+    "id": "de.pipe.incremental-loads.q07",
+    "moduleId": "de.pipe.incremental-loads",
+    "type": "multi",
+    "stem": "Which practices make incremental loading safer?",
+    "options": [
+      {
+        "id": "a",
+        "text": "Advance the mark before reading",
+        "isCorrect": false,
+        "explanation": "Failures lose data."
+      },
+      {
+        "id": "b",
+        "text": "Compare totals with the source periodically",
+        "isCorrect": true,
+        "explanation": "Missed changes are found."
+      },
+      {
+        "id": "c",
+        "text": "Advance the mark only after the write succeeds",
+        "isCorrect": true,
+        "explanation": "No data are skipped."
+      },
+      {
+        "id": "d",
+        "text": "Drop the unique key to speed loading",
+        "isCorrect": false,
+        "explanation": "Repeats then duplicate."
+      }
+    ],
+    "explanation": "Commit order and reconciliation.",
+    "difficulty": 3,
+    "tags": [
+      "design"
+    ],
+    "estimatedSeconds": 90,
+    "sourceRefs": [
+      "src.dbt-incremental",
+      "src.postgres-merge",
+      "src.delta-merge"
+    ]
+  },
+  {
+    "id": "de.pipe.incremental-loads.q08",
+    "moduleId": "de.pipe.incremental-loads",
+    "type": "single",
+    "stem": "A table of 50,000 rows reloads fully in 20 seconds daily. A colleague proposes incremental logic. What is the best response?",
+    "options": [
+      {
+        "id": "a",
+        "text": "Load it every second",
+        "isCorrect": false,
+        "explanation": "No requirement asks for that."
+      },
+      {
+        "id": "b",
+        "text": "Stop loading the table",
+        "isCorrect": false,
+        "explanation": "The need remains."
+      },
+      {
+        "id": "c",
+        "text": "Keep the full refresh until cost or time justifies the added complexity",
+        "isCorrect": true,
+        "explanation": "It is simple and handles deletes."
+      },
+      {
+        "id": "d",
+        "text": "Switch at once because incremental is always better",
+        "isCorrect": false,
+        "explanation": "Complexity brings new failure modes."
+      }
+    ],
+    "explanation": "Simple first.",
+    "difficulty": 4,
+    "tags": [
+      "judgment"
+    ],
+    "estimatedSeconds": 90,
+    "sourceRefs": [
+      "src.dbt-incremental",
+      "src.postgres-merge",
+      "src.delta-merge"
+    ]
+  }
+]

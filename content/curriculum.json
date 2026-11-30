@@ -718,7 +718,7 @@
       ],
       "models": [],
       "batch": 8,
-      "status": "planned"
+      "status": "drafted"
     },
     {
       "id": "fnd.data.lifecycle",
@@ -743,7 +743,7 @@
       ],
       "models": [],
       "batch": 8,
-      "status": "planned"
+      "status": "drafted"
     },
     {
       "id": "fnd.data.relational-model",
@@ -772,7 +772,7 @@
       ],
       "models": [],
       "batch": 8,
-      "status": "planned"
+      "status": "drafted"
     },
     {
       "id": "fnd.data.joins-aggregation",
@@ -802,7 +802,7 @@
       ],
       "models": [],
       "batch": 8,
-      "status": "planned"
+      "status": "drafted"
     },
     {
       "id": "fnd.data.window-concepts",
@@ -831,7 +831,7 @@
       ],
       "models": [],
       "batch": 8,
-      "status": "planned"
+      "status": "drafted"
     },
     {
       "id": "fnd.data.normalization",
@@ -859,7 +859,7 @@
       ],
       "models": [],
       "batch": 8,
-      "status": "planned"
+      "status": "drafted"
     },
     {
       "id": "fnd.data.oltp-olap",
@@ -886,7 +886,7 @@
       ],
       "models": [],
       "batch": 8,
-      "status": "planned"
+      "status": "drafted"
     },
     {
       "id": "ds.eda.role-lifecycle",
@@ -3709,7 +3709,7 @@
       ],
       "models": [],
       "batch": 8,
-      "status": "planned"
+      "status": "drafted"
     },
     {
       "id": "de.pipe.pipeline-anatomy",
@@ -3736,7 +3736,7 @@
       ],
       "models": [],
       "batch": 8,
-      "status": "planned"
+      "status": "drafted"
     },
     {
       "id": "de.pipe.etl-vs-elt",
@@ -3764,7 +3764,7 @@
       ],
       "models": [],
       "batch": 8,
-      "status": "planned"
+      "status": "drafted"
     },
     {
       "id": "de.pipe.file-formats",
@@ -3792,7 +3792,7 @@
       ],
       "models": [],
       "batch": 8,
-      "status": "planned"
+      "status": "drafted"
     },
     {
       "id": "de.pipe.serialization-schemas",
@@ -3819,7 +3819,7 @@
       ],
       "models": [],
       "batch": 8,
-      "status": "planned"
+      "status": "drafted"
     },
     {
       "id": "de.pipe.incremental-loads",
@@ -3847,7 +3847,7 @@
       ],
       "models": [],
       "batch": 8,
-      "status": "planned"
+      "status": "drafted"
     },
     {
       "id": "de.pipe.idempotency-backfills",
@@ -3876,7 +3876,7 @@
       ],
       "models": [],
       "batch": 8,
-      "status": "planned"
+      "status": "drafted"
     },
     {
       "id": "de.pipe.cdc",
@@ -3903,7 +3903,7 @@
       ],
       "models": [],
       "batch": 8,
-      "status": "planned"
+      "status": "drafted"
     },
     {
       "id": "de.pipe.reliability",
@@ -3931,7 +3931,7 @@
       ],
       "models": [],
       "batch": 8,
-      "status": "planned"
+      "status": "drafted"
     },
     {
       "id": "de.dm.dimensional-basics",
@@ -3959,7 +3959,7 @@
       ],
       "models": [],
       "batch": 8,
-      "status": "planned"
+      "status": "drafted"
     },
     {
       "id": "de.dm.scd",
@@ -3987,7 +3987,7 @@
       ],
       "models": [],
       "batch": 8,
-      "status": "planned"
+      "status": "drafted"
     },
     {
       "id": "de.dm.advanced-facts",
@@ -4015,7 +4015,7 @@
       ],
       "models": [],
       "batch": 8,
-      "status": "planned"
+      "status": "drafted"
     },
     {
       "id": "de.dm.obt-wide-tables",
@@ -4042,7 +4042,7 @@
       ],
       "models": [],
       "batch": 8,
-      "status": "planned"
+      "status": "drafted"
     },
     {
       "id": "de.dm.data-vault",
@@ -4070,7 +4070,7 @@
       ],
       "models": [],
       "batch": 8,
-      "status": "planned"
+      "status": "drafted"
     },
     {
       "id": "de.dm.modeling-at-scale",
@@ -4099,7 +4099,7 @@
       ],
       "models": [],
       "batch": 8,
-      "status": "planned"
+      "status": "drafted"
     },
     {
       "id": "de.dist.fundamentals",

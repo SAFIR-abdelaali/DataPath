@@ -1,0 +1,338 @@
+[
+  {
+    "id": "fnd.data.oltp-olap.q01",
+    "moduleId": "fnd.data.oltp-olap",
+    "type": "single",
+    "stem": "Which is typical of a **transactional** workload?",
+    "options": [
+      {
+        "id": "a",
+        "text": "Training a model on all history",
+        "isCorrect": false,
+        "explanation": "It reads large volumes at once."
+      },
+      {
+        "id": "b",
+        "text": "Scanning years of data to total sales",
+        "isCorrect": false,
+        "explanation": "Analytical."
+      },
+      {
+        "id": "c",
+        "text": "Many small reads and writes of individual records",
+        "isCorrect": true,
+        "explanation": "Running operations."
+      },
+      {
+        "id": "d",
+        "text": "Producing a quarterly report",
+        "isCorrect": false,
+        "explanation": "It summarizes history for managers."
+      }
+    ],
+    "explanation": "Small and frequent.",
+    "difficulty": 1,
+    "tags": [
+      "workloads"
+    ],
+    "estimatedSeconds": 40,
+    "sourceRefs": [
+      "src.parquet-format",
+      "src.kimball-grain"
+    ]
+  },
+  {
+    "id": "fnd.data.oltp-olap.q02",
+    "moduleId": "fnd.data.oltp-olap",
+    "type": "single",
+    "stem": "Why is columnar storage efficient for analytics?",
+    "options": [
+      {
+        "id": "a",
+        "text": "It stores each record together",
+        "isCorrect": false,
+        "explanation": "That is row storage."
+      },
+      {
+        "id": "b",
+        "text": "Queries read only the needed columns, which also compress well",
+        "isCorrect": true,
+        "explanation": "Less data to read."
+      },
+      {
+        "id": "c",
+        "text": "It avoids all disk use",
+        "isCorrect": false,
+        "explanation": "It uses storage."
+      },
+      {
+        "id": "d",
+        "text": "It forbids aggregation",
+        "isCorrect": false,
+        "explanation": "The opposite."
+      }
+    ],
+    "explanation": "Read less.",
+    "difficulty": 2,
+    "tags": [
+      "columnar"
+    ],
+    "estimatedSeconds": 60,
+    "sourceRefs": [
+      "src.parquet-format",
+      "src.kimball-grain"
+    ]
+  },
+  {
+    "id": "fnd.data.oltp-olap.q03",
+    "moduleId": "fnd.data.oltp-olap",
+    "type": "single",
+    "stem": "A row is 200 bytes and a query needs one 4 byte column. Roughly how much less data does a column store read, before compression?",
+    "options": [
+      {
+        "id": "a",
+        "text": "200 times",
+        "isCorrect": false,
+        "explanation": "The column is 4 bytes."
+      },
+      {
+        "id": "b",
+        "text": "50 times",
+        "isCorrect": true,
+        "explanation": "200 / 4."
+      },
+      {
+        "id": "c",
+        "text": "4 times",
+        "isCorrect": false,
+        "explanation": "Not the ratio."
+      },
+      {
+        "id": "d",
+        "text": "The same",
+        "isCorrect": false,
+        "explanation": "Columns are separated."
+      }
+    ],
+    "explanation": "Row width over column width.",
+    "difficulty": 2,
+    "tags": [
+      "calculation"
+    ],
+    "estimatedSeconds": 60,
+    "sourceRefs": [
+      "src.parquet-format",
+      "src.kimball-grain"
+    ]
+  },
+  {
+    "id": "fnd.data.oltp-olap.q04",
+    "moduleId": "fnd.data.oltp-olap",
+    "type": "single",
+    "stem": "Why avoid running heavy analytics on the production database?",
+    "options": [
+      {
+        "id": "a",
+        "text": "They compete for resources with customer transactions and can slow them",
+        "isCorrect": true,
+        "explanation": "Isolate workloads."
+      },
+      {
+        "id": "b",
+        "text": "Databases cannot aggregate",
+        "isCorrect": false,
+        "explanation": "They can."
+      },
+      {
+        "id": "c",
+        "text": "It corrupts data automatically",
+        "isCorrect": false,
+        "explanation": "Not so."
+      },
+      {
+        "id": "d",
+        "text": "Analytics require no data",
+        "isCorrect": false,
+        "explanation": "They require much."
+      }
+    ],
+    "explanation": "Protect operations.",
+    "difficulty": 3,
+    "tags": [
+      "isolation"
+    ],
+    "estimatedSeconds": 75,
+    "sourceRefs": [
+      "src.parquet-format",
+      "src.kimball-grain"
+    ]
+  },
+  {
+    "id": "fnd.data.oltp-olap.q05",
+    "moduleId": "fnd.data.oltp-olap",
+    "type": "single",
+    "stem": "What sits at the center of a **star schema**?",
+    "options": [
+      {
+        "id": "a",
+        "text": "An index",
+        "isCorrect": false,
+        "explanation": "Not a schema element here."
+      },
+      {
+        "id": "b",
+        "text": "A fact table",
+        "isCorrect": true,
+        "explanation": "Measurements with links to dimensions."
+      },
+      {
+        "id": "c",
+        "text": "A dimension table",
+        "isCorrect": false,
+        "explanation": "Dimensions surround it."
+      },
+      {
+        "id": "d",
+        "text": "A log file",
+        "isCorrect": false,
+        "explanation": "Not part of the model."
+      }
+    ],
+    "explanation": "Facts in the middle.",
+    "difficulty": 2,
+    "tags": [
+      "star"
+    ],
+    "estimatedSeconds": 60,
+    "sourceRefs": [
+      "src.parquet-format",
+      "src.kimball-grain"
+    ]
+  },
+  {
+    "id": "fnd.data.oltp-olap.q06",
+    "moduleId": "fnd.data.oltp-olap",
+    "type": "multi",
+    "stem": "Which operations favour a **row** store?",
+    "options": [
+      {
+        "id": "a",
+        "text": "Compressing a repeated column",
+        "isCorrect": false,
+        "explanation": "Columnar compresses better."
+      },
+      {
+        "id": "b",
+        "text": "Fetching one customer's full record by key",
+        "isCorrect": true,
+        "explanation": "All fields are together."
+      },
+      {
+        "id": "c",
+        "text": "Summing one column across a billion rows",
+        "isCorrect": false,
+        "explanation": "Columnar is better."
+      },
+      {
+        "id": "d",
+        "text": "Inserting single rows at high rate",
+        "isCorrect": true,
+        "explanation": "One write per record."
+      }
+    ],
+    "explanation": "Whole records.",
+    "difficulty": 3,
+    "tags": [
+      "row-store"
+    ],
+    "estimatedSeconds": 90,
+    "sourceRefs": [
+      "src.parquet-format",
+      "src.kimball-grain"
+    ]
+  },
+  {
+    "id": "fnd.data.oltp-olap.q07",
+    "moduleId": "fnd.data.oltp-olap",
+    "type": "single",
+    "stem": "Why do columns often compress better than rows?",
+    "options": [
+      {
+        "id": "a",
+        "text": "Compression ignores data",
+        "isCorrect": false,
+        "explanation": "It depends on patterns."
+      },
+      {
+        "id": "b",
+        "text": "Neighbouring values share a type and often repeat",
+        "isCorrect": true,
+        "explanation": "Encodings exploit similarity."
+      },
+      {
+        "id": "c",
+        "text": "Columns contain fewer bytes by definition",
+        "isCorrect": false,
+        "explanation": "Not inherently."
+      },
+      {
+        "id": "d",
+        "text": "Rows cannot be compressed",
+        "isCorrect": false,
+        "explanation": "They can, less well."
+      }
+    ],
+    "explanation": "Similar values together.",
+    "difficulty": 3,
+    "tags": [
+      "compression"
+    ],
+    "estimatedSeconds": 75,
+    "sourceRefs": [
+      "src.parquet-format",
+      "src.kimball-grain"
+    ]
+  },
+  {
+    "id": "fnd.data.oltp-olap.q08",
+    "moduleId": "fnd.data.oltp-olap",
+    "type": "single",
+    "stem": "A team needs current account balances for the app and monthly trends for managers. What is a sound design?",
+    "options": [
+      {
+        "id": "a",
+        "text": "Keep only monthly totals",
+        "isCorrect": false,
+        "explanation": "The app needs current balances."
+      },
+      {
+        "id": "b",
+        "text": "Managers query the app database directly all day",
+        "isCorrect": false,
+        "explanation": "Risks operations."
+      },
+      {
+        "id": "c",
+        "text": "One columnar file updated per transaction",
+        "isCorrect": false,
+        "explanation": "Poor for single updates."
+      },
+      {
+        "id": "d",
+        "text": "A transactional store for the app and an analytical store fed from it for trends",
+        "isCorrect": true,
+        "explanation": "Each workload gets a fitting system."
+      }
+    ],
+    "explanation": "Separate and feed.",
+    "difficulty": 4,
+    "tags": [
+      "design"
+    ],
+    "estimatedSeconds": 90,
+    "sourceRefs": [
+      "src.parquet-format",
+      "src.kimball-grain"
+    ]
+  }
+]

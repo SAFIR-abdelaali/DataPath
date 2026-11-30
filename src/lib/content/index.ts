@@ -58,6 +58,11 @@ export const getModuleContent = memoBy((id: string) =>
     : undefined,
 );
 
+/** The storyboard of an animation whose module is written. */
+export function getAnimationSpec(id: string) {
+  const owner = getAllModules().find((m) => isAuthored(m) && m.animations.includes(id));
+  return owner ? getModuleContent(owner.id)?.animations.find((a) => a.id === id) : undefined;
+}
 export const getLesson = memoBy((id: string) => {
   const path = join(ROOT, "modules", id, "lesson.mdx");
   if (!existsSync(path)) return undefined;

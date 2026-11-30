@@ -1,0 +1,260 @@
+{
+  "moduleId": "de.dm.obt-wide-tables",
+  "status": "drafted",
+  "definitions": [
+    {
+      "term": "One big table",
+      "definition": "A single wide table that holds facts together with the descriptive attributes needed to analyze them.",
+      "plain": "Everything already joined.",
+      "related": [
+        "denormalization"
+      ]
+    },
+    {
+      "term": "Denormalization",
+      "definition": "Deliberately repeating data to make reading simpler or faster.",
+      "plain": "Copy to avoid joining.",
+      "related": [
+        "normalization"
+      ]
+    },
+    {
+      "term": "Fan-out",
+      "definition": "The multiplication of rows when a join matches one row with several.",
+      "plain": "Rows repeat after a join.",
+      "related": [
+        "cardinality"
+      ]
+    },
+    {
+      "term": "Nested field",
+      "definition": "A column that holds a structure with its own named fields.",
+      "plain": "A record inside a row.",
+      "related": [
+        "STRUCT"
+      ]
+    },
+    {
+      "term": "Repeated field",
+      "definition": "A column that holds a list of values or structures within one row.",
+      "plain": "A list inside a row.",
+      "related": [
+        "ARRAY"
+      ]
+    },
+    {
+      "term": "Flattening",
+      "definition": "Turning each element of a repeated field into its own output row.",
+      "plain": "Unpacking the list.",
+      "related": [
+        "UNNEST"
+      ]
+    },
+    {
+      "term": "Grain",
+      "definition": "What one row of a table represents.",
+      "plain": "The meaning of a row.",
+      "related": [
+        "fan-out"
+      ]
+    },
+    {
+      "term": "Semantic consistency",
+      "definition": "Having one definition for each attribute and measure across tables and reports.",
+      "plain": "Same name, same meaning.",
+      "related": [
+        "conformed dimension"
+      ]
+    }
+  ],
+  "formulas": [
+    {
+      "name": "Inflation from fan-out",
+      "latex": "S' = \\sum_i x_i \\, m_i",
+      "symbols": [
+        {
+          "symbol": "x_i",
+          "meaning": "value on original row i"
+        },
+        {
+          "symbol": "m_i",
+          "meaning": "number of rows that row matches in the join"
+        }
+      ],
+      "intuition": "Totals are weighted by match counts instead of counted once."
+    },
+    {
+      "name": "Rows after joining two child tables",
+      "latex": "N = \\sum_{k} a_k \\, b_k",
+      "symbols": [
+        {
+          "symbol": "a_k",
+          "meaning": "rows of the first child for parent k"
+        },
+        {
+          "symbol": "b_k",
+          "meaning": "rows of the second child for parent k"
+        }
+      ],
+      "intuition": "Two independent one-to-many joins multiply each other."
+    }
+  ],
+  "comparisons": [
+    {
+      "title": "Star schema and one big table",
+      "dimensions": [
+        "Joins at query time",
+        "Changing a description",
+        "Mixed grains"
+      ],
+      "items": [
+        {
+          "name": "Star",
+          "values": [
+            "A few",
+            "Update the dimension",
+            "Kept apart in separate facts"
+          ]
+        },
+        {
+          "name": "One big table",
+          "values": [
+            "None or few",
+            "Rebuild or update many rows",
+            "Must be avoided by design"
+          ]
+        }
+      ],
+      "verdict": "Build wide tables from a modeled star when a tool or workload benefits, and keep the star as the source of definitions."
+    },
+    {
+      "title": "Ways to hold line items",
+      "dimensions": [
+        "Rows per order",
+        "Risk"
+      ],
+      "items": [
+        {
+          "name": "One row per line, order fields repeated",
+          "values": [
+            "Several",
+            "Summing order-level values repeats them"
+          ]
+        },
+        {
+          "name": "One row per order with repeated lines",
+          "values": [
+            "One",
+            "Queries must flatten carefully"
+          ]
+        },
+        {
+          "name": "Separate order and line tables",
+          "values": [
+            "One plus several",
+            "Joins at query time"
+          ]
+        }
+      ],
+      "verdict": "State the grain and keep each measure at it."
+    }
+  ],
+  "workedExamples": [
+    {
+      "title": "An inflated total",
+      "problem": "Orders of 100 and 50 are joined to shipments; the first order has 2 shipments and the second 1. What does summing the order amount give?",
+      "solution": "$100 \\times 2 + 50 \\times 1 = $ **250** instead of **150**. Aggregate shipments to one row per order before joining, or keep amounts only at their own grain."
+    },
+    {
+      "title": "Two children at once",
+      "problem": "One order has 3 lines and 2 payments. How many rows does joining both produce?",
+      "solution": "$3 \\times 2 = $ **6**. Line amounts are counted twice and payment amounts three times. Aggregate each child separately to the order grain first."
+    },
+    {
+      "title": "Cost of a changed name",
+      "problem": "A wide table of 500 million rows stores the category name on each row. One category covering 8% of rows is renamed. How many rows are affected, compared with a star?",
+      "solution": "$500{,}000{,}000 \\times 0.08 = $ **40,000,000 rows** to update or rebuild. In a star only the matching rows of the product dimension change."
+    }
+  ],
+  "pitfalls": [
+    {
+      "title": "Joining independent child tables directly",
+      "explanation": "Their rows multiply each other.",
+      "interviewerSignal": "Aggregate first."
+    },
+    {
+      "title": "Building many overlapping wide tables",
+      "explanation": "Definitions drift between them.",
+      "interviewerSignal": "One source of truth."
+    },
+    {
+      "title": "Assuming wide is always faster",
+      "explanation": "Engines differ and star schemas are already optimized for analysis.",
+      "interviewerSignal": "Measure."
+    },
+    {
+      "title": "Hiding the grain",
+      "explanation": "Users sum values that repeat.",
+      "interviewerSignal": "Document and test."
+    }
+  ],
+  "animations": [
+    {
+      "id": "fanout-explosion",
+      "title": "Rows that multiply",
+      "teaches": "Joining one order to two child tables multiplies rows and inflates sums.",
+      "controls": [
+        "Slider: lines per order",
+        "Slider: shipments per order",
+        "Toggle: aggregate before joining"
+      ],
+      "frames": [
+        "One order with an amount.",
+        "Its lines join and the order row repeats.",
+        "Shipments join and rows multiply again.",
+        "Aggregating each child first restores one row and the correct total."
+      ],
+      "takeaway": "Know the grain of every join before summing.",
+      "reducedMotion": "A table of row counts and totals for each join plan."
+    }
+  ],
+  "furtherReading": [
+    {
+      "title": "BigQuery: nested and repeated fields",
+      "url": "https://docs.cloud.google.com/bigquery/docs/best-practices-performance-nested",
+      "sourceId": "src.bigquery-nested"
+    },
+    {
+      "title": "Kimball Group: star schemas",
+      "url": "https://www.kimballgroup.com/data-warehouse-business-intelligence-resources/kimball-techniques/dimensional-modeling-techniques/star-schema-olap-cube/",
+      "sourceId": "src.kimball-star"
+    },
+    {
+      "title": "Kimball Group: flattened and snowflaked dimensions",
+      "url": "https://www.kimballgroup.com/data-warehouse-business-intelligence-resources/kimball-techniques/dimensional-modeling-techniques/snowflake-dimension",
+      "sourceId": "src.kimball-snowflake-dim"
+    }
+  ],
+  "versionNotes": [
+    {
+      "tool": "BigQuery",
+      "version": "documentation as of the check date",
+      "checkedAt": "2026-11-30",
+      "note": "Recommends nested and repeated fields for denormalizing hierarchical data and notes that star schemas may not benefit from further denormalization"
+    }
+  ],
+  "needsReview": [
+    {
+      "claim": "Storage and speed behaviour of wide tables in specific columnar warehouses",
+      "reason": "Only the BigQuery guidance was opened and nothing was benchmarked",
+      "raisedAt": "2026-11-30"
+    }
+  ],
+  "sources": [
+    "src.kimball-star",
+    "src.kimball-snowflake-dim",
+    "src.bigquery-nested",
+    "src.parquet-format"
+  ],
+  "lastReviewedAt": "2026-11-30"
+}

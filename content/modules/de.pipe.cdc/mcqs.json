@@ -1,0 +1,346 @@
+[
+  {
+    "id": "de.pipe.cdc.q01",
+    "moduleId": "de.pipe.cdc",
+    "type": "single",
+    "stem": "Log-based change data capture reads",
+    "options": [
+      {
+        "id": "a",
+        "text": "application screenshots",
+        "isCorrect": false,
+        "explanation": "Not a data source."
+      },
+      {
+        "id": "b",
+        "text": "only the table definitions",
+        "isCorrect": false,
+        "explanation": "Row changes are needed."
+      },
+      {
+        "id": "c",
+        "text": "the database's transaction log",
+        "isCorrect": true,
+        "explanation": "Changes are recorded there already."
+      },
+      {
+        "id": "d",
+        "text": "every table in full on each poll",
+        "isCorrect": false,
+        "explanation": "That is repeated extraction."
+      }
+    ],
+    "explanation": "Read the log.",
+    "difficulty": 1,
+    "tags": [
+      "log"
+    ],
+    "estimatedSeconds": 40,
+    "sourceRefs": [
+      "src.debezium-postgres",
+      "src.debezium-features",
+      "src.postgres-logical-decoding"
+    ]
+  },
+  {
+    "id": "de.pipe.cdc.q02",
+    "moduleId": "de.pipe.cdc",
+    "type": "single",
+    "stem": "Why does query-based capture usually miss deletes?",
+    "options": [
+      {
+        "id": "a",
+        "text": "Deletes are never logged by databases",
+        "isCorrect": false,
+        "explanation": "They are."
+      },
+      {
+        "id": "b",
+        "text": "The deleted row is no longer there to be returned",
+        "isCorrect": true,
+        "explanation": "The query sees only existing rows."
+      },
+      {
+        "id": "c",
+        "text": "Queries cannot filter by time",
+        "isCorrect": false,
+        "explanation": "They can."
+      },
+      {
+        "id": "d",
+        "text": "The destination refuses them",
+        "isCorrect": false,
+        "explanation": "The loss happens at capture."
+      }
+    ],
+    "explanation": "Nothing left to select.",
+    "difficulty": 2,
+    "tags": [
+      "deletes"
+    ],
+    "estimatedSeconds": 60,
+    "sourceRefs": [
+      "src.debezium-postgres",
+      "src.debezium-features",
+      "src.postgres-logical-decoding"
+    ]
+  },
+  {
+    "id": "de.pipe.cdc.q03",
+    "moduleId": "de.pipe.cdc",
+    "type": "single",
+    "stem": "Why does a connector take an initial snapshot?",
+    "options": [
+      {
+        "id": "a",
+        "text": "The log may not hold the full history of existing rows",
+        "isCorrect": true,
+        "explanation": "A complete starting state is needed."
+      },
+      {
+        "id": "b",
+        "text": "To remove the source's indexes",
+        "isCorrect": false,
+        "explanation": "It changes nothing in the source schema."
+      },
+      {
+        "id": "c",
+        "text": "Snapshots replace all later streaming",
+        "isCorrect": false,
+        "explanation": "Streaming follows."
+      },
+      {
+        "id": "d",
+        "text": "To make events arrive out of order",
+        "isCorrect": false,
+        "explanation": "Order is preserved."
+      }
+    ],
+    "explanation": "Start complete, then stream.",
+    "difficulty": 2,
+    "tags": [
+      "snapshot"
+    ],
+    "estimatedSeconds": 60,
+    "sourceRefs": [
+      "src.debezium-postgres",
+      "src.debezium-features",
+      "src.postgres-logical-decoding"
+    ]
+  },
+  {
+    "id": "de.pipe.cdc.q04",
+    "moduleId": "de.pipe.cdc",
+    "type": "single",
+    "stem": "A consumer of a PostgreSQL replication slot stops for days. What is the main risk to the source?",
+    "options": [
+      {
+        "id": "a",
+        "text": "Tables are automatically dropped",
+        "isCorrect": false,
+        "explanation": "Nothing of the kind."
+      },
+      {
+        "id": "b",
+        "text": "Queries return random results",
+        "isCorrect": false,
+        "explanation": "Reads are unaffected in this way."
+      },
+      {
+        "id": "c",
+        "text": "Retained log files can fill its disk",
+        "isCorrect": true,
+        "explanation": "The slot holds them."
+      },
+      {
+        "id": "d",
+        "text": "Primary keys are removed",
+        "isCorrect": false,
+        "explanation": "Unaffected."
+      }
+    ],
+    "explanation": "Monitor slots.",
+    "difficulty": 3,
+    "tags": [
+      "slot"
+    ],
+    "estimatedSeconds": 75,
+    "sourceRefs": [
+      "src.debezium-postgres",
+      "src.debezium-features",
+      "src.postgres-logical-decoding"
+    ]
+  },
+  {
+    "id": "de.pipe.cdc.q05",
+    "moduleId": "de.pipe.cdc",
+    "type": "single",
+    "stem": "A source writes 5 MB of log per second and a consumer is stopped for 1 hour. Retained log is about",
+    "options": [
+      {
+        "id": "a",
+        "text": "5 GB",
+        "isCorrect": false,
+        "explanation": "That is not rate times time."
+      },
+      {
+        "id": "b",
+        "text": "180 GB",
+        "isCorrect": false,
+        "explanation": "Ten times too large."
+      },
+      {
+        "id": "c",
+        "text": "18 GB",
+        "isCorrect": true,
+        "explanation": "5 × 3,600 MB."
+      },
+      {
+        "id": "d",
+        "text": "300 MB",
+        "isCorrect": false,
+        "explanation": "Counts one minute."
+      }
+    ],
+    "explanation": "Rate times time.",
+    "difficulty": 3,
+    "tags": [
+      "calculation"
+    ],
+    "estimatedSeconds": 75,
+    "sourceRefs": [
+      "src.debezium-postgres",
+      "src.debezium-features",
+      "src.postgres-logical-decoding"
+    ]
+  },
+  {
+    "id": "de.pipe.cdc.q06",
+    "moduleId": "de.pipe.cdc",
+    "type": "multi",
+    "stem": "Which make applying change events safe?",
+    "options": [
+      {
+        "id": "a",
+        "text": "Ignoring events at or before the last applied position for a key",
+        "isCorrect": true,
+        "explanation": "Redelivery becomes harmless."
+      },
+      {
+        "id": "b",
+        "text": "Keeping events for one key in order",
+        "isCorrect": true,
+        "explanation": "State transitions apply correctly."
+      },
+      {
+        "id": "c",
+        "text": "Applying events in random order for speed",
+        "isCorrect": false,
+        "explanation": "Stale values can win."
+      },
+      {
+        "id": "d",
+        "text": "Discarding every delete event",
+        "isCorrect": false,
+        "explanation": "The copy would keep removed rows."
+      }
+    ],
+    "explanation": "Ordered and idempotent.",
+    "difficulty": 3,
+    "tags": [
+      "apply"
+    ],
+    "estimatedSeconds": 90,
+    "sourceRefs": [
+      "src.debezium-postgres",
+      "src.debezium-features",
+      "src.postgres-logical-decoding"
+    ]
+  },
+  {
+    "id": "de.pipe.cdc.q07",
+    "moduleId": "de.pipe.cdc",
+    "type": "single",
+    "stem": "A column is added to a captured PostgreSQL table. What should the team assume?",
+    "options": [
+      {
+        "id": "a",
+        "text": "All earlier events are rewritten",
+        "isCorrect": false,
+        "explanation": "History stays as emitted."
+      },
+      {
+        "id": "b",
+        "text": "The statement itself is not delivered as a change event, so schema handling must be planned",
+        "isCorrect": true,
+        "explanation": "The connector does not capture DDL."
+      },
+      {
+        "id": "c",
+        "text": "The warehouse adds the column on receiving the ALTER statement",
+        "isCorrect": false,
+        "explanation": "No such event arrives."
+      },
+      {
+        "id": "d",
+        "text": "Capture of the database stops permanently",
+        "isCorrect": false,
+        "explanation": "Not implied."
+      }
+    ],
+    "explanation": "Plan schema changes.",
+    "difficulty": 3,
+    "tags": [
+      "schema"
+    ],
+    "estimatedSeconds": 90,
+    "sourceRefs": [
+      "src.debezium-postgres",
+      "src.debezium-features",
+      "src.postgres-logical-decoding"
+    ]
+  },
+  {
+    "id": "de.pipe.cdc.q08",
+    "moduleId": "de.pipe.cdc",
+    "type": "single",
+    "stem": "A small reference table changes weekly, deletions never occur and a daily delay is fine. What is most sensible?",
+    "options": [
+      {
+        "id": "a",
+        "text": "A scheduled full or timestamp-based copy",
+        "isCorrect": true,
+        "explanation": "Simple and sufficient."
+      },
+      {
+        "id": "b",
+        "text": "A streaming log-based platform built only for this table",
+        "isCorrect": false,
+        "explanation": "Operating cost is out of proportion."
+      },
+      {
+        "id": "c",
+        "text": "No copy at all",
+        "isCorrect": false,
+        "explanation": "The data are needed."
+      },
+      {
+        "id": "d",
+        "text": "Manual re-entry",
+        "isCorrect": false,
+        "explanation": "Error prone."
+      }
+    ],
+    "explanation": "Fit the tool to the need.",
+    "difficulty": 4,
+    "tags": [
+      "choice"
+    ],
+    "estimatedSeconds": 90,
+    "sourceRefs": [
+      "src.debezium-postgres",
+      "src.debezium-features",
+      "src.postgres-logical-decoding"
+    ]
+  }
+]

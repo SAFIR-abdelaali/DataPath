@@ -1,0 +1,278 @@
+{
+  "moduleId": "de.pipe.cdc",
+  "status": "drafted",
+  "definitions": [
+    {
+      "term": "Change data capture",
+      "definition": "Detecting inserts, updates and deletes in a source and delivering them to other systems.",
+      "plain": "Follow the changes.",
+      "related": [
+        "replication"
+      ]
+    },
+    {
+      "term": "Log-based CDC",
+      "definition": "Capturing changes by reading the database's transaction log.",
+      "plain": "Read what the database already records.",
+      "related": [
+        "WAL"
+      ]
+    },
+    {
+      "term": "Query-based CDC",
+      "definition": "Capturing changes by repeatedly querying for rows that look new or modified.",
+      "plain": "Ask again and again.",
+      "related": [
+        "watermark"
+      ]
+    },
+    {
+      "term": "Write-ahead log",
+      "definition": "The ordered record of changes a database writes before applying them, used for recovery and replication.",
+      "plain": "The database's journal.",
+      "related": [
+        "binlog"
+      ]
+    },
+    {
+      "term": "Logical decoding",
+      "definition": "In PostgreSQL, turning the write-ahead log into a stream of row changes that consumers can understand.",
+      "plain": "The journal made readable.",
+      "related": [
+        "replication slot"
+      ]
+    },
+    {
+      "term": "Replication slot",
+      "definition": "A persistent position in the log that keeps needed changes until the consumer has processed them.",
+      "plain": "A bookmark that holds the pages.",
+      "related": [
+        "retention"
+      ]
+    },
+    {
+      "term": "Snapshot",
+      "definition": "An initial copy of existing rows taken so that later changes can be applied to a complete starting state.",
+      "plain": "The starting picture.",
+      "related": [
+        "streaming"
+      ]
+    },
+    {
+      "term": "Tombstone",
+      "definition": "A message with a key and no value, used in log-compacted topics to mark that a key was removed.",
+      "plain": "A marker of deletion.",
+      "related": [
+        "delete event"
+      ]
+    }
+  ],
+  "formulas": [
+    {
+      "name": "Log retained while a consumer is stopped",
+      "latex": "V = w \\, d",
+      "symbols": [
+        {
+          "symbol": "w",
+          "meaning": "rate at which the source writes log data"
+        },
+        {
+          "symbol": "d",
+          "meaning": "how long the consumer is not advancing"
+        }
+      ],
+      "intuition": "An idle slot holds log on the source, which can fill its disk."
+    },
+    {
+      "name": "Applying an event safely",
+      "latex": "apply(e) \\iff p_e > p_k",
+      "symbols": [
+        {
+          "symbol": "p_e",
+          "meaning": "log position of the event"
+        },
+        {
+          "symbol": "p_k",
+          "meaning": "last position applied for the same key"
+        }
+      ],
+      "intuition": "Ignoring older positions makes redelivery harmless."
+    }
+  ],
+  "comparisons": [
+    {
+      "title": "Capture methods",
+      "dimensions": [
+        "Sees deletes",
+        "Sees every intermediate change",
+        "Load on source"
+      ],
+      "items": [
+        {
+          "name": "Query-based",
+          "values": [
+            "No, without soft deletes",
+            "No, only the latest state between polls",
+            "Repeated queries"
+          ]
+        },
+        {
+          "name": "Trigger-based",
+          "values": [
+            "Yes",
+            "Yes",
+            "Extra writes on every change"
+          ]
+        },
+        {
+          "name": "Log-based",
+          "values": [
+            "Yes",
+            "Yes",
+            "Low, reading the log"
+          ]
+        }
+      ],
+      "verdict": "Log-based capture is the most complete when you can operate it; query-based is acceptable for modest needs without deletes."
+    },
+    {
+      "title": "Snapshot and streaming",
+      "dimensions": [
+        "Reads",
+        "Produces"
+      ],
+      "items": [
+        {
+          "name": "Snapshot",
+          "values": [
+            "Current table contents",
+            "One read event per existing row"
+          ]
+        },
+        {
+          "name": "Streaming",
+          "values": [
+            "The log from a recorded position",
+            "Create, update and delete events"
+          ]
+        }
+      ],
+      "verdict": "A snapshot followed by streaming from the matching position gives a complete, continuing copy."
+    }
+  ],
+  "workedExamples": [
+    {
+      "title": "Applying events in order",
+      "problem": "For key 1 the events are: create with value A, update to B, delete. What is the result in order, and what if the update arrives after the delete?",
+      "solution": "In order, the row ends **absent**. If the stale update is applied after the delete, the row is wrongly **resurrected** with B. Keep the last applied log position per key, including for deleted keys, and ignore older events."
+    },
+    {
+      "title": "Log growth during an outage",
+      "problem": "A source writes 2 MB of log per second. The consumer is down for 6 hours while its replication slot exists. How much log is retained?",
+      "solution": "$V = 2 \\times 21{,}600 = 43{,}200$ MB, about **43 GB**. Monitor retained log size and free disk, alert early and decide what to do if the consumer cannot return."
+    },
+    {
+      "title": "What polling misses",
+      "problem": "A job polls every 10 minutes by updated-at. A row is inserted, changed twice and deleted within 4 minutes. What does the destination see?",
+      "solution": "**Nothing**, if no poll occurred while it existed, and at most one state otherwise. Log-based capture would deliver the insert, both updates and the delete."
+    }
+  ],
+  "pitfalls": [
+    {
+      "title": "Ignoring replication slot growth",
+      "explanation": "A stalled consumer can fill the source disk.",
+      "interviewerSignal": "Operational risk."
+    },
+    {
+      "title": "Assuming exactly-once delivery",
+      "explanation": "Changes can be redelivered after a restart.",
+      "interviewerSignal": "Idempotent apply."
+    },
+    {
+      "title": "Assuming schema changes arrive as events",
+      "explanation": "The PostgreSQL connector does not capture them.",
+      "interviewerSignal": "Plan DDL handling."
+    },
+    {
+      "title": "Losing order for one key",
+      "explanation": "Applying events out of order corrupts state.",
+      "interviewerSignal": "Partition by key."
+    }
+  ],
+  "animations": [
+    {
+      "id": "cdc-log-replay",
+      "title": "Replaying the log",
+      "teaches": "Applying log events in order rebuilds the source state, including deletes.",
+      "controls": [
+        "Step through events",
+        "Button: restart the consumer",
+        "Toggle: check positions before applying"
+      ],
+      "frames": [
+        "A source table and its change log.",
+        "A snapshot copies existing rows.",
+        "Events apply to the replica one by one.",
+        "After a restart some events repeat and the position check ignores them."
+      ],
+      "takeaway": "An ordered log plus an idempotent apply gives a faithful copy.",
+      "reducedMotion": "A table of events with replica state after each."
+    }
+  ],
+  "furtherReading": [
+    {
+      "title": "Debezium: PostgreSQL connector",
+      "url": "https://debezium.io/documentation/reference/stable/connectors/postgresql.html",
+      "sourceId": "src.debezium-postgres"
+    },
+    {
+      "title": "Debezium: features",
+      "url": "https://debezium.io/documentation/reference/stable/features.html",
+      "sourceId": "src.debezium-features"
+    },
+    {
+      "title": "PostgreSQL: logical decoding concepts",
+      "url": "https://www.postgresql.org/docs/current/logicaldecoding-explanation.html",
+      "sourceId": "src.postgres-logical-decoding"
+    },
+    {
+      "title": "MySQL: the binary log",
+      "url": "https://dev.mysql.com/doc/refman/8.4/en/binary-log.html",
+      "sourceId": "src.mysql-binlog"
+    },
+    {
+      "title": "Debezium: outbox event router",
+      "url": "https://debezium.io/documentation/reference/stable/transformations/outbox-event-router.html",
+      "sourceId": "src.debezium-outbox"
+    }
+  ],
+  "versionNotes": [
+    {
+      "tool": "Debezium",
+      "version": "3.7 documentation",
+      "checkedAt": "2026-11-30",
+      "note": "The PostgreSQL connector's default snapshot.mode is initial; events use operation codes c, u, d and r; schema change statements are not captured"
+    },
+    {
+      "tool": "PostgreSQL",
+      "version": "19 (current documentation)",
+      "checkedAt": "2026-11-30",
+      "note": "Replication slots persist and retain WAL; changes since the last checkpoint can be sent again after a crash"
+    }
+  ],
+  "needsReview": [
+    {
+      "claim": "Per-partition ordering of Debezium events",
+      "reason": "Taken from a summary of the documentation and not verified in full",
+      "raisedAt": "2026-11-30"
+    }
+  ],
+  "sources": [
+    "src.debezium-postgres",
+    "src.debezium-features",
+    "src.postgres-logical-decoding",
+    "src.mysql-binlog",
+    "src.debezium-outbox"
+  ],
+  "lastReviewedAt": "2026-11-30"
+}

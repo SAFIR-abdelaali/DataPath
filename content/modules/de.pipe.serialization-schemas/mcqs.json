@@ -1,0 +1,346 @@
+[
+  {
+    "id": "de.pipe.serialization-schemas.q01",
+    "moduleId": "de.pipe.serialization-schemas",
+    "type": "single",
+    "stem": "**Backward** compatibility means that",
+    "options": [
+      {
+        "id": "a",
+        "text": "readers on the new schema can read data written with the previous one",
+        "isCorrect": true,
+        "explanation": "New reader, old data."
+      },
+      {
+        "id": "b",
+        "text": "producers must never change",
+        "isCorrect": false,
+        "explanation": "Change is the point."
+      },
+      {
+        "id": "c",
+        "text": "readers on the old schema can read new data",
+        "isCorrect": false,
+        "explanation": "That is forward compatibility."
+      },
+      {
+        "id": "d",
+        "text": "old data are rewritten into the new schema",
+        "isCorrect": false,
+        "explanation": "No rewrite is implied."
+      }
+    ],
+    "explanation": "New reads old.",
+    "difficulty": 2,
+    "tags": [
+      "backward"
+    ],
+    "estimatedSeconds": 60,
+    "sourceRefs": [
+      "src.avro-spec",
+      "src.protobuf-guide",
+      "src.confluent-schema-evolution"
+    ]
+  },
+  {
+    "id": "de.pipe.serialization-schemas.q02",
+    "moduleId": "de.pipe.serialization-schemas",
+    "type": "single",
+    "stem": "Under backward compatibility, which side is upgraded first?",
+    "options": [
+      {
+        "id": "a",
+        "text": "Producers",
+        "isCorrect": false,
+        "explanation": "Old consumers may fail on new data."
+      },
+      {
+        "id": "b",
+        "text": "Neither can ever be upgraded",
+        "isCorrect": false,
+        "explanation": "Evolution is supported."
+      },
+      {
+        "id": "c",
+        "text": "Consumers",
+        "isCorrect": true,
+        "explanation": "They must handle both old and new data."
+      },
+      {
+        "id": "d",
+        "text": "The stored historical messages",
+        "isCorrect": false,
+        "explanation": "They are left as written."
+      }
+    ],
+    "explanation": "Consumers first.",
+    "difficulty": 2,
+    "tags": [
+      "order"
+    ],
+    "estimatedSeconds": 60,
+    "sourceRefs": [
+      "src.avro-spec",
+      "src.protobuf-guide",
+      "src.confluent-schema-evolution"
+    ]
+  },
+  {
+    "id": "de.pipe.serialization-schemas.q03",
+    "moduleId": "de.pipe.serialization-schemas",
+    "type": "single",
+    "stem": "A new Avro field must be readable from old data. What does it need?",
+    "options": [
+      {
+        "id": "a",
+        "text": "A higher position in the field list",
+        "isCorrect": false,
+        "explanation": "Matching is by name."
+      },
+      {
+        "id": "b",
+        "text": "A default value in the reader's schema",
+        "isCorrect": true,
+        "explanation": "It fills the missing field."
+      },
+      {
+        "id": "c",
+        "text": "A string type",
+        "isCorrect": false,
+        "explanation": "Any type may have a default."
+      },
+      {
+        "id": "d",
+        "text": "A comment explaining it",
+        "isCorrect": false,
+        "explanation": "Documentation does not supply a value."
+      }
+    ],
+    "explanation": "Provide a default.",
+    "difficulty": 3,
+    "tags": [
+      "default"
+    ],
+    "estimatedSeconds": 75,
+    "sourceRefs": [
+      "src.avro-spec",
+      "src.protobuf-guide",
+      "src.confluent-schema-evolution"
+    ]
+  },
+  {
+    "id": "de.pipe.serialization-schemas.q04",
+    "moduleId": "de.pipe.serialization-schemas",
+    "type": "single",
+    "stem": "Why should a removed Protocol Buffers field number be reserved?",
+    "options": [
+      {
+        "id": "a",
+        "text": "Numbers are limited to ten per message",
+        "isCorrect": false,
+        "explanation": "The range is far larger."
+      },
+      {
+        "id": "b",
+        "text": "The compiler requires numbers in alphabetical order",
+        "isCorrect": false,
+        "explanation": "No such rule exists."
+      },
+      {
+        "id": "c",
+        "text": "Reserving it keeps the old value in every new message",
+        "isCorrect": false,
+        "explanation": "Nothing extra is written."
+      },
+      {
+        "id": "d",
+        "text": "Reusing it could make old encoded data be read as a different field",
+        "isCorrect": true,
+        "explanation": "The number identifies the field on the wire."
+      }
+    ],
+    "explanation": "Never recycle numbers.",
+    "difficulty": 3,
+    "tags": [
+      "protobuf"
+    ],
+    "estimatedSeconds": 75,
+    "sourceRefs": [
+      "src.avro-spec",
+      "src.protobuf-guide",
+      "src.confluent-schema-evolution"
+    ]
+  },
+  {
+    "id": "de.pipe.serialization-schemas.q05",
+    "moduleId": "de.pipe.serialization-schemas",
+    "type": "single",
+    "stem": "What does a schema registry mainly do?",
+    "options": [
+      {
+        "id": "a",
+        "text": "Stores schema versions and checks new ones against a compatibility rule",
+        "isCorrect": true,
+        "explanation": "It blocks breaking changes."
+      },
+      {
+        "id": "b",
+        "text": "Verifies that values are factually correct",
+        "isCorrect": false,
+        "explanation": "It checks structure."
+      },
+      {
+        "id": "c",
+        "text": "Stores all message data permanently",
+        "isCorrect": false,
+        "explanation": "The broker or storage holds data."
+      },
+      {
+        "id": "d",
+        "text": "Converts every message to text",
+        "isCorrect": false,
+        "explanation": "Not its role."
+      }
+    ],
+    "explanation": "Versioned, checked schemas.",
+    "difficulty": 2,
+    "tags": [
+      "registry"
+    ],
+    "estimatedSeconds": 60,
+    "sourceRefs": [
+      "src.avro-spec",
+      "src.protobuf-guide",
+      "src.confluent-schema-evolution"
+    ]
+  },
+  {
+    "id": "de.pipe.serialization-schemas.q06",
+    "moduleId": "de.pipe.serialization-schemas",
+    "type": "multi",
+    "stem": "Which changes keep both directions readable in Avro?",
+    "options": [
+      {
+        "id": "a",
+        "text": "Adding a field that has a default",
+        "isCorrect": true,
+        "explanation": "Old readers ignore it and new readers can default it."
+      },
+      {
+        "id": "b",
+        "text": "Changing a string field to a boolean",
+        "isCorrect": false,
+        "explanation": "The values cannot be resolved."
+      },
+      {
+        "id": "c",
+        "text": "Removing a field that had a default",
+        "isCorrect": true,
+        "explanation": "New readers ignore it and old readers can default it."
+      },
+      {
+        "id": "d",
+        "text": "Adding a field without a default",
+        "isCorrect": false,
+        "explanation": "New readers cannot read old data."
+      }
+    ],
+    "explanation": "Defaults give full compatibility.",
+    "difficulty": 3,
+    "tags": [
+      "full"
+    ],
+    "estimatedSeconds": 90,
+    "sourceRefs": [
+      "src.avro-spec",
+      "src.protobuf-guide",
+      "src.confluent-schema-evolution"
+    ]
+  },
+  {
+    "id": "de.pipe.serialization-schemas.q07",
+    "moduleId": "de.pipe.serialization-schemas",
+    "type": "single",
+    "stem": "Data are retained for a year and the schema has changed five times. Which check protects a new reader across all of it?",
+    "options": [
+      {
+        "id": "a",
+        "text": "A check against only the latest version",
+        "isCorrect": false,
+        "explanation": "Older versions may not be covered."
+      },
+      {
+        "id": "b",
+        "text": "No check, if tests pass today",
+        "isCorrect": false,
+        "explanation": "Old data are untested."
+      },
+      {
+        "id": "c",
+        "text": "A transitive check against every earlier version",
+        "isCorrect": true,
+        "explanation": "Each stored version stays readable."
+      },
+      {
+        "id": "d",
+        "text": "A forward check on the newest producer alone",
+        "isCorrect": false,
+        "explanation": "It does not cover new readers of old data."
+      }
+    ],
+    "explanation": "Check all versions.",
+    "difficulty": 4,
+    "tags": [
+      "transitive"
+    ],
+    "estimatedSeconds": 90,
+    "sourceRefs": [
+      "src.avro-spec",
+      "src.protobuf-guide",
+      "src.confluent-schema-evolution"
+    ]
+  },
+  {
+    "id": "de.pipe.serialization-schemas.q08",
+    "moduleId": "de.pipe.serialization-schemas",
+    "type": "single",
+    "stem": "A producer changes a price from euros to cents, keeping name and type. What happens at the registry?",
+    "options": [
+      {
+        "id": "a",
+        "text": "The change passes, so meaning must be protected by contracts and data checks",
+        "isCorrect": true,
+        "explanation": "Structure is unchanged."
+      },
+      {
+        "id": "b",
+        "text": "Values are converted automatically",
+        "isCorrect": false,
+        "explanation": "No conversion occurs."
+      },
+      {
+        "id": "c",
+        "text": "Old messages are deleted",
+        "isCorrect": false,
+        "explanation": "Nothing is deleted."
+      },
+      {
+        "id": "d",
+        "text": "It is rejected as a type change",
+        "isCorrect": false,
+        "explanation": "The type is the same."
+      }
+    ],
+    "explanation": "Compatible is not correct.",
+    "difficulty": 4,
+    "tags": [
+      "semantics"
+    ],
+    "estimatedSeconds": 90,
+    "sourceRefs": [
+      "src.avro-spec",
+      "src.protobuf-guide",
+      "src.confluent-schema-evolution"
+    ]
+  }
+]

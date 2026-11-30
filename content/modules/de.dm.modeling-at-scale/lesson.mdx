@@ -1,0 +1,108 @@
+---
+moduleId: de.dm.modeling-at-scale
+title: Modeling at Scale
+readingMinutes: 28
+updatedAt: "2026-11-30"
+---
+
+## Many teams, one organization
+
+A single well-designed star answers one team's questions. An organization has sales, shipping, finance, support and product, each with its own systems and vocabulary. Left alone, each builds its own customer table and its own revenue figure. Then two dashboards show different numbers in the same meeting, and time that should go to decisions goes to arguing about data. Modeling at scale is mostly the discipline of **agreeing** on shared meanings and keeping them agreed.
+
+## Why numbers differ
+
+Before designing, diagnose. Two revenue figures usually differ for identifiable reasons: one includes tax; one subtracts refunds, and on which date; one dates revenue by order, another by shipment or payment; time zones move late-evening sales between days; test accounts are excluded in one; one reads fresher data; one joins in a way that duplicates rows. Write each definition down side by side and reconcile a small period record by record. Most disputes end there, and what remains is a real business question about which definition to adopt.
+
+## Conformed dimensions
+
+A dimension is **conformed** when its attributes have the same names and the same values wherever it is used. If orders and returns both refer to the same product dimension, or to consistent subsets of it, "category" means one thing in both, and their results can be compared. Kimball describes defining such dimensions once, with governance input, and reusing them.
+
+Conforming is partly technical, shared keys and tables, and partly organizational: someone must decide what a customer is when billing counts accounts and marketing counts people.
+
+## Drill-across
+
+To compare processes, never join their fact tables row by row; grains differ and rows multiply. Aggregate each fact table to shared dimension attributes and then join the summaries. The second worked example computes a 5% return rate this way. This **drill-across** works only because the dimensions are conformed.
+
+## The bus matrix
+
+A **bus matrix** is a grid with business processes as rows and dimensions as columns, marked where a process uses a dimension.
+
+<Animation id="bus-matrix" />
+
+It is a planning tool on one page. Reading down a column shows which processes share a dimension and therefore where agreement matters most, as the first worked example counts. Reading across a row shows what one process needs. Teams can then build **one process at a time**, each adding a fact table that plugs into the shared dimensions, instead of attempting the whole warehouse at once or producing disconnected silos.
+
+Keep it alive. Add processes as they appear, record each fact table's grain and owner and review proposed new dimensions against existing ones.
+
+## Shared facts and metrics
+
+Measures need agreement as much as dimensions. For each important metric record its name, plain-language meaning, source, filters, grain, permitted aggregations, time attribution, owner and known limits. Distinguish similar quantities with different names, such as gross bookings and recognized revenue, instead of fighting over one word.
+
+The third worked example shows why a single definition matters: six independent copies offer fifteen ways to disagree.
+
+## Where definitions live
+
+Definitions written inside dashboards are copied and edited. Computing them in shared modeled tables is better, since every consumer reads the same result; dbt's guidance similarly advises applying a transformation in one place. But a stored table fixes a grain, and ratios or distinct counts cannot always be re-aggregated from it.
+
+A **semantic layer** represents data in business terms, mapping tables and columns to concepts. A **metric layer** holds central metric definitions that reporting tools and other consumers query, computing them at the requested grain. The benefit depends on consumers actually going through it. A tool that queries tables directly bypasses the definition. Such a layer cannot repair wrong input data, and it becomes another component to operate and version.
+
+## Ownership across domains
+
+A central team that builds everything becomes a queue. Fully independent teams diverge. A common middle arrangement gives each **domain** ownership of its sources, facts and local definitions, while a small group stewards shared dimensions, company-wide metrics and modeling standards. Owners publish their data as products with documentation, tests and quality objectives. Changes to shared elements need review from affected domains.
+
+## Standards that help
+
+Agree naming conventions, key and date handling, treatment of unknown values, currency and time zone rules, history policy per attribute and required tests. Automate checks in the build so that standards do not depend on memory. Keep standards few; a thick rulebook is ignored.
+
+## Managing change
+
+Shared definitions will change. Treat them as interfaces. Announce a change with its reason and date, publish old and new side by side under distinct names, explain differences with reconciled examples, migrate consumers using lineage to find them and retire the old version with notice. Decide whether history is restated, and say so on reports.
+
+## Finding and trusting data
+
+People can only reuse what they can find. A **catalog** describing tables, owners, grain, freshness and definitions, with lineage from source to report, reduces duplicate construction. Mark which tables are certified for shared use and which are experiments. Remove unused objects after checking consumers.
+
+## Performance without forking truth
+
+Heavy dashboards may need summaries or wide tables. Derive them from the shared models through the pipeline and test that totals match. Hand-built copies are where definitions fork.
+
+## Introducing it to a messy warehouse
+
+Do not rebuild everything. Pick one disputed metric that matters. Trace both versions, agree a definition with the people who own the decision, implement it once, switch the dashboards and retire the duplicates. Then conform the dimension that metric depends on. Visible success earns support for the next step, and the bus matrix records progress.
+
+## A reconciliation, followed through
+
+Finance reports quarterly revenue of 10.4 million and the sales dashboard shows 11.1 million. Rather than argue, take one week and list both calculations. Sales counts orders at the moment they are placed, including tax. Finance counts shipments, excluding tax, net of returns booked in the period. Reconcile record by record into a bridge: remove tax, move orders not yet shipped, add shipments of earlier orders, subtract returns. When the bridge closes exactly, every difference has a name.
+
+The outcome is usually two legitimate metrics with different purposes. Name them, such as ordered sales and recognized revenue, define each once with an owner, show the bridge between them where leaders compare them and forbid the bare word "revenue" in new dashboards. If part of the gap remains unexplained, it is a defect, often a duplicated join or a missing load, and the bridge shows where to look.
+
+## Conforming in practice
+
+Merging two customer definitions rarely happens in one step. Begin with a shared identifier mapping between systems, then agree a small set of attributes that every process needs, such as segment, country and first purchase date, each with a stated source of truth. Domain-specific attributes can stay local. A conformed dimension does not need to contain everything; it needs the shared parts to be identical wherever they appear. Test this directly: for the same key, compare the shared attributes across every table that carries them, and alert on disagreement.
+
+## Governance that moves
+
+A review group that meets monthly and approves everything will be avoided. Define which changes need review, typically those to shared dimensions and company metrics, let all other changes proceed with automated tests and answer review requests within a stated time. Publish decisions where people can search them. Governance earns support when it saves teams from rework, so measure disputes resolved and duplicate tables removed, and report them.
+
+## Signals that scale is outrunning agreement
+
+Watch for symptoms before they become disputes in a leadership meeting. Several tables carry nearly the same name. Analysts keep private spreadsheets of corrections. New joiners ask which customer table to use and receive different answers. Reconciliation requests rise each month. A change in one source breaks reports that its owner never knew existed. Each symptom points to a missing piece: a conformed dimension, a named owner, a documented metric, a lineage record or a deprecation process. Counting them every quarter gives a modest but honest measure of progress, and it helps choose the next area to conform instead of choosing by whoever complains loudest.
+
+## Starting small enough to finish
+
+A programme to model the whole company at once tends to end with diagrams. A programme that delivers one process every few weeks, each reusing the dimensions already agreed, ends with tables people query. The bus matrix keeps these small deliveries pointing in one direction, so that the tenth process fits the first without rework. Say this plainly when asked for a master plan: the plan is the matrix, the standards and the order of delivery, revised as the business teaches you more.
+
+## What an interviewer is listening for
+
+*"Two dashboards show different revenue."* Compare definitions, dates, filters, freshness and joins; reconcile; centralize the agreed definition with an owner.
+
+*"What is a bus matrix?"* Processes against dimensions, guiding conformance and incremental delivery.
+
+*"What does a semantic layer solve?"* Consistent metric definitions across tools that use it, not data quality or unagreed meaning.
+
+## Summary
+
+- Disagreement usually comes from definitions, dates, filters or joins.
+- Conform shared dimensions and drill across aggregated facts.
+- Plan with a bus matrix and build process by process.
+- Define each metric once with an owner.
+- Change shared meaning openly.

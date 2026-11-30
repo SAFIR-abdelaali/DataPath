@@ -1,0 +1,281 @@
+{
+  "moduleId": "fnd.data.types-measurement",
+  "status": "drafted",
+  "definitions": [
+    {
+      "term": "Structured data",
+      "definition": "Data organized in a fixed schema of rows and typed columns.",
+      "plain": "A tidy table.",
+      "related": [
+        "relational"
+      ]
+    },
+    {
+      "term": "Semi-structured data",
+      "definition": "Data with labels and nesting whose shape can vary between records.",
+      "plain": "Self-describing but flexible.",
+      "related": [
+        "JSON"
+      ]
+    },
+    {
+      "term": "Unstructured data",
+      "definition": "Data without a predefined model of fields, such as free text, images and audio.",
+      "plain": "Content to be interpreted.",
+      "related": [
+        "embeddings"
+      ]
+    },
+    {
+      "term": "Nominal scale",
+      "definition": "Categories with no order.",
+      "plain": "Names only.",
+      "related": [
+        "mode"
+      ]
+    },
+    {
+      "term": "Ordinal scale",
+      "definition": "Categories with a meaningful order but unknown spacing.",
+      "plain": "Ranked, gaps unknown.",
+      "related": [
+        "median"
+      ]
+    },
+    {
+      "term": "Interval scale",
+      "definition": "Numbers with equal spacing but an arbitrary zero.",
+      "plain": "Differences mean something, ratios do not.",
+      "related": [
+        "Celsius"
+      ]
+    },
+    {
+      "term": "Ratio scale",
+      "definition": "Numbers with equal spacing and a true zero.",
+      "plain": "Twice as much is meaningful.",
+      "related": [
+        "counts"
+      ]
+    },
+    {
+      "term": "Identifier",
+      "definition": "A value whose only role is to tell entities apart.",
+      "plain": "A label that looks like data.",
+      "related": [
+        "key"
+      ]
+    }
+  ],
+  "formulas": [
+    {
+      "name": "Meaningful transformations",
+      "latex": "x' = a x + b \\; (a > 0) \\text{ for interval}, \\qquad x' = a x \\; (a > 0) \\text{ for ratio}",
+      "symbols": [
+        {
+          "symbol": "a",
+          "meaning": "positive scale factor"
+        },
+        {
+          "symbol": "b",
+          "meaning": "shift of the zero point"
+        }
+      ],
+      "intuition": "A statement is meaningful only if it survives the transformations the scale allows."
+    },
+    {
+      "name": "Mean of coded categories",
+      "latex": "\\bar c = \\frac1n \\sum_i c_i",
+      "symbols": [
+        {
+          "symbol": "c_i",
+          "meaning": "numeric code assigned to a category"
+        }
+      ],
+      "intuition": "It changes when the arbitrary codes change, so it means nothing for nominal data."
+    }
+  ],
+  "comparisons": [
+    {
+      "title": "Levels of measurement",
+      "dimensions": [
+        "Order",
+        "Equal spacing",
+        "True zero",
+        "Sensible summaries"
+      ],
+      "items": [
+        {
+          "name": "Nominal",
+          "values": [
+            "No",
+            "No",
+            "No",
+            "Counts and mode"
+          ]
+        },
+        {
+          "name": "Ordinal",
+          "values": [
+            "Yes",
+            "No",
+            "No",
+            "Median and percentiles"
+          ]
+        },
+        {
+          "name": "Interval",
+          "values": [
+            "Yes",
+            "Yes",
+            "No",
+            "Mean and differences"
+          ]
+        },
+        {
+          "name": "Ratio",
+          "values": [
+            "Yes",
+            "Yes",
+            "Yes",
+            "All of these and ratios"
+          ]
+        }
+      ],
+      "verdict": "The scale limits which operations give meaningful answers."
+    },
+    {
+      "title": "Data by structure",
+      "dimensions": [
+        "Schema",
+        "Example",
+        "Typical tool"
+      ],
+      "items": [
+        {
+          "name": "Structured",
+          "values": [
+            "Fixed",
+            "Orders table",
+            "Relational database"
+          ]
+        },
+        {
+          "name": "Semi-structured",
+          "values": [
+            "Flexible and nested",
+            "Event in JSON",
+            "Document store or warehouse variant type"
+          ]
+        },
+        {
+          "name": "Unstructured",
+          "values": [
+            "None for the content",
+            "Photograph",
+            "Object storage with metadata"
+          ]
+        }
+      ],
+      "verdict": "Most platforms hold all three and need metadata to find them."
+    }
+  ],
+  "workedExamples": [
+    {
+      "title": "Temperature ratios",
+      "problem": "Is 20 degrees Celsius twice as warm as 10? Convert both to kelvin.",
+      "solution": "$293.15 / 283.15 = \\mathbf{1.035}$. Celsius is an interval scale; only on the kelvin scale, which has a true zero, is a ratio meaningful."
+    },
+    {
+      "title": "A mean that moves",
+      "problem": "Colours red, green, blue are coded 1, 2, 3 in a data set with 50 red, 30 green and 20 blue. Compute the \"mean\", then recode as red 3, green 1, blue 2.",
+      "solution": "First: $(50 + 60 + 60)/100 = \\mathbf{1.7}$. Second: $(150 + 30 + 40)/100 = \\mathbf{2.2}$. The number depends only on the arbitrary codes."
+    }
+  ],
+  "pitfalls": [
+    {
+      "title": "Averaging postal codes",
+      "explanation": "They are names that look like numbers.",
+      "interviewerSignal": "Checks the scale."
+    },
+    {
+      "title": "Treating rating averages as exact",
+      "explanation": "Spacing between options is assumed.",
+      "interviewerSignal": "Honest about ordinal data."
+    },
+    {
+      "title": "Storing numbers as text",
+      "explanation": "Sorting and arithmetic go wrong.",
+      "interviewerSignal": "Type discipline."
+    },
+    {
+      "title": "Assuming JSON means no schema",
+      "explanation": "Consumers still depend on a shape.",
+      "interviewerSignal": "Schema awareness."
+    }
+  ],
+  "animations": [
+    {
+      "id": "data-shapes",
+      "title": "Three shapes of data",
+      "teaches": "The same event can be held as a table row, a nested document or free content.",
+      "controls": [
+        "Choose representation",
+        "Toggle: add a new field",
+        "Button: next record"
+      ],
+      "frames": [
+        "A record as a table row.",
+        "The same record as nested JSON.",
+        "A note and image attached as unstructured content.",
+        "A new field breaks the rigid shape and not the flexible one."
+      ],
+      "takeaway": "Structure trades flexibility for guarantees.",
+      "reducedMotion": "Three views of the same records side by side."
+    },
+    {
+      "id": "measurement-scales",
+      "title": "What you may compute",
+      "teaches": "Each level of measurement allows more operations than the one before.",
+      "controls": [
+        "Choose variable",
+        "Choose summary",
+        "Toggle: recode the values"
+      ],
+      "frames": [
+        "A variable and its level.",
+        "Allowed summaries are enabled.",
+        "Recoding changes a forbidden summary.",
+        "Allowed summaries keep their meaning."
+      ],
+      "takeaway": "Meaning survives only legitimate transformations.",
+      "reducedMotion": "A table of levels and permitted operations."
+    }
+  ],
+  "furtherReading": [
+    {
+      "title": "OpenIntro Statistics: types of variables",
+      "url": "https://www.openintro.org/book/os/",
+      "sourceId": "src.openintro-stats"
+    },
+    {
+      "title": "PostgreSQL documentation: data types",
+      "url": "https://www.postgresql.org/docs/current/",
+      "sourceId": "src.postgres-docs"
+    }
+  ],
+  "versionNotes": [],
+  "needsReview": [
+    {
+      "claim": "Measurement level theory and examples",
+      "reason": "Established theory; neither textbook nor type documentation pages were opened for this module",
+      "raisedAt": "2026-11-30"
+    }
+  ],
+  "sources": [
+    "src.openintro-stats",
+    "src.postgres-docs",
+    "src.parquet-format"
+  ],
+  "lastReviewedAt": "2026-11-30"
+}

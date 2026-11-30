@@ -1,0 +1,154 @@
+---
+moduleId: de.pipe.file-formats
+title: File Formats and Compression
+readingMinutes: 28
+updatedAt: "2026-11-30"
+---
+
+## Bytes have a shape
+
+A table in memory must become a sequence of bytes to be stored. How those bytes are arranged decides how much a later query has to
+read, how safely types survive the trip and whether the file can be processed in parallel. Choosing a format is one of the cheapest
+performance decisions a data engineer makes, and changing it later means rewriting data.
+
+## Text formats
+
+**CSV** writes one row per line with values separated by a delimiter. Nearly every tool can open it, and a person can read it. It
+carries no types: is 00123 a number or a code, and is an empty field a null or an empty text? Values containing delimiters, quotes
+or line breaks need quoting that producers get wrong. Reading one column means parsing every row.
+
+**JSON** stores records with field names and can nest objects and lists, which suits interfaces and event logs. One record per line
+makes large files easier to split. Names are repeated in every record, numbers are text to be parsed, and nothing forces two records
+to agree on their fields.
+
+## Avro: rows with a schema
+
+**Avro** is a binary, row-oriented format. A schema describes the fields, and its data files carry that schema, so a reader knows how
+to decode them. Values are written without field names, which keeps records compact. Row orientation suits writing records as they
+arrive and reading whole records, such as in messaging and ingestion. Its rules for reading old data with newer schemas are covered in
+the next lesson.
+
+## Columnar files
+
+**Parquet** and **ORC** store values by column. All order dates sit together, then all amounts. A query asking for two columns reads
+those two, and neighbouring values of the same type compress well.
+
+<Animation id="row-vs-columnar-file" />
+
+## Inside Parquet
+
+A Parquet file is divided into **row groups**, horizontal slices of the table. Within a row group each column forms a **column chunk**,
+stored contiguously, and chunks are divided into **pages**, the units of encoding and compression. Metadata describing the schema and
+the location of every chunk is written at the **end** of the file, after the data, so it can be produced in a single pass. A reader
+reads that metadata first and then jumps to the chunks it needs.
+
+## Inside ORC
+
+**ORC** follows the same idea with different names. Rows are grouped into **stripes**, about 64 megabytes by default, holding column
+data and indexes, with a footer describing the file. Row indexes, by default every 10,000 rows, record statistics that allow a reader
+to seek past irrelevant ranges.
+
+## Skipping work
+
+Two techniques follow from the layout. **Column pruning** reads only the needed columns. **Predicate pushdown** passes filter
+conditions down to the reader, which compares them with stored statistics such as each block's minimum and maximum and skips blocks
+that cannot contain a match. The first worked example combines them: a tenth of the columns and a tenth of the row groups leaves about
+1% of the data to read.
+
+Skipping depends on **how the data are arranged**. If a file is sorted or clustered by date, each row group covers a narrow range and
+most can be excluded. If dates are scattered at random, every group spans the whole range and nothing is skipped, although the
+statistics are present. Sort by the columns most often filtered, and remember that one ordering cannot favor every query.
+
+## Encoding
+
+Before general compression, columnar formats use **encodings** that exploit patterns. **Dictionary encoding** stores each distinct
+value once and writes small codes in its place. The second worked example reduces a million country names to roughly a quarter of a
+megabyte. Run-length encoding records repeated values as a value and a count, and other schemes store differences between neighbouring
+numbers. A dictionary helps little when almost every value is distinct, and Parquet writers fall back to plain encoding when a
+dictionary grows too large.
+
+## Compression codecs
+
+A **codec** then compresses pages or blocks. Parquet's documentation lists Snappy, Gzip, Brotli, Zstandard and a form of LZ4 among
+others. As a general tendency, some codecs favor speed and others favor smaller output. The third worked example shows the trade: the
+stronger codec saves a gigabyte and costs fifteen seconds on each read. Frequently queried data usually reward speed; rarely read
+archives reward size. Test with your own data and engine.
+
+## Splitting for parallel work
+
+Large data are processed in parallel by giving different pieces to different workers. Row groups and stripes are natural pieces. A
+whole text file compressed as one stream with a codec such as Gzip generally cannot be entered in the middle, so one worker must read
+it all. Block-based container formats avoid this by compressing sections independently.
+
+## File sizes
+
+Very small files are a common problem. Each requires a request to open, metadata to read and a task to schedule, and compression works
+poorly on little data. Thousands of tiny files can make a modest data set slow. Very large files or row groups reduce parallelism and
+make rewrites expensive. Aim for the sizes your engine recommends and **compact** small files produced by frequent writes.
+
+## Types and nested data
+
+Binary formats keep types, including integers, decimals, timestamps and nested structures. Check how time zones and decimal precision
+are represented when moving between systems, and never store money in binary floating point where exact cents matter. Converting from
+text is the moment to declare types explicitly and to count the values that fail to parse.
+
+## Files are not tables
+
+A directory of files lacks transactions: a reader may see half of a write, and updating one row means rewriting a file. **Table
+formats** such as Delta Lake and Apache Iceberg add a metadata layer that records which files make up each version of a table. They
+build on formats like Parquet and are treated later in the track.
+
+## Choosing
+
+Match the format to the use. Exchange with people or simple tools may justify CSV, with a documented dialect and types. Event records
+moving through a pipeline suit a schema-carrying row format. Large analytical tables suit Parquet or ORC, chosen mostly by what your
+engines support best. Keep the original files received from partners, even when you convert them, so that a parsing error can be
+corrected.
+
+## A worked comparison in words
+
+Imagine a table of order lines with thirty columns and several hundred million rows, queried mostly for revenue by day and product.
+Stored as CSV, every query reads all thirty columns as text, converts the three it needs from characters into numbers and dates and
+discards the rest. Stored as Avro, parsing is cheaper and types are safe, but whole records still travel from disk. Stored as Parquet
+sorted by date, a query for one week reads the metadata, selects the few row groups covering that week and fetches three column chunks
+from each. The same logical question touches vastly different amounts of data.
+
+Now reverse the workload: a service appends one order at a time and later fetches whole orders by identifier. Columnar files fit badly,
+since each append would create a tiny file and each fetch would reassemble thirty pieces. A database or a row-oriented format serves this
+better, with a scheduled conversion to columnar files for analysis.
+
+## Compatibility across tools
+
+A format name does not guarantee that two systems agree. Writers differ in the versions of the format they produce, the encodings they
+use and how they represent timestamps, decimals and nested lists. Older readers may not understand newer codecs. Before standardizing,
+write a sample containing every type you use, including extreme values, nulls, empty strings and non-Latin text, read it with each consumer
+and compare values. Record the settings that worked.
+
+## Measuring a choice
+
+Take a representative sample of your own data. Write it in each candidate format and codec, then record size on disk, time to write and
+time to run three typical queries. Repeat with the data sorted in the way you plan to sort it, since sorting often changes size and skipping
+more than the codec does. Convert the measurements into the costs you pay: storage held for the retention period, compute used per query
+multiplied by the number of queries and the time people wait. A decision made this way can be revisited when volumes or engines change.
+
+## Integrity
+
+Files travel across networks and storage systems, so confirm that they arrived whole. Compare sizes or checksums, load through a temporary
+location and publish only when complete and treat a file that cannot be parsed as an incident to report rather than something to skip.
+
+## What an interviewer is listening for
+
+*"Why Parquet for analytics?"* Column pruning, statistics-based skipping, good compression, types and parallel reads, with the cost of
+row-level updates.
+
+*"Why is this query slow on Parquet?"* Many small files, unsorted data defeating skipping, or selecting every column.
+
+*"Which codec?"* Depends on read frequency and whether storage or processor limits; measure.
+
+## Summary
+
+- Row formats move records; columnar formats serve scans.
+- Parquet organizes row groups, column chunks and pages, with metadata at the end.
+- Pruning and pushdown reduce reading, if the layout allows.
+- Encodings and codecs trade space against processor time.
+- Avoid tiny files and keep types explicit.

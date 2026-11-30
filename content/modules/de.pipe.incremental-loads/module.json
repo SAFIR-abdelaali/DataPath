@@ -1,0 +1,289 @@
+{
+  "moduleId": "de.pipe.incremental-loads",
+  "status": "drafted",
+  "definitions": [
+    {
+      "term": "Full refresh",
+      "definition": "Rebuilding the destination from all source data on each run.",
+      "plain": "Start over every time.",
+      "related": [
+        "incremental load"
+      ]
+    },
+    {
+      "term": "Incremental load",
+      "definition": "Processing only data that are new or changed since the previous successful run.",
+      "plain": "Just the difference.",
+      "related": [
+        "watermark"
+      ]
+    },
+    {
+      "term": "High-water mark",
+      "definition": "The largest change marker, such as a timestamp or sequence, that has been safely processed.",
+      "plain": "Where we got to.",
+      "related": [
+        "watermark"
+      ]
+    },
+    {
+      "term": "Lookback window",
+      "definition": "An overlap reread before the mark to catch records that arrive or commit late.",
+      "plain": "A safety margin.",
+      "related": [
+        "late data"
+      ]
+    },
+    {
+      "term": "Upsert",
+      "definition": "Updating a row when its key exists and inserting it otherwise.",
+      "plain": "Update or insert.",
+      "related": [
+        "merge"
+      ]
+    },
+    {
+      "term": "Merge",
+      "definition": "A statement that joins source rows to a target and applies different actions to matched and unmatched rows.",
+      "plain": "One statement for all cases.",
+      "related": [
+        "upsert"
+      ]
+    },
+    {
+      "term": "Unique key",
+      "definition": "The column or columns that identify a record so that repeats can replace instead of duplicate it.",
+      "plain": "The identity of a row.",
+      "related": [
+        "deduplication"
+      ]
+    },
+    {
+      "term": "Soft delete",
+      "definition": "Marking a record as deleted instead of removing it, so incremental readers can see the removal.",
+      "plain": "Flag, do not erase.",
+      "related": [
+        "CDC"
+      ]
+    }
+  ],
+  "formulas": [
+    {
+      "name": "Extraction lower bound",
+      "latex": "t_{from} = M - \\ell",
+      "symbols": [
+        {
+          "symbol": "M",
+          "meaning": "stored high-water mark"
+        },
+        {
+          "symbol": "\\ell",
+          "meaning": "lookback duration"
+        }
+      ],
+      "intuition": "Reread a margin and let the keyed merge absorb repeats."
+    },
+    {
+      "name": "Rows after a merge",
+      "latex": "N' = N + (b - u) - x",
+      "symbols": [
+        {
+          "symbol": "N",
+          "meaning": "target rows before"
+        },
+        {
+          "symbol": "b",
+          "meaning": "distinct keys in the batch"
+        },
+        {
+          "symbol": "u",
+          "meaning": "batch keys that already exist, including deletions"
+        },
+        {
+          "symbol": "x",
+          "meaning": "existing rows the batch deletes"
+        }
+      ],
+      "intuition": "Updates do not change the count; inserts raise it and deletes lower it."
+    }
+  ],
+  "comparisons": [
+    {
+      "title": "Load strategies",
+      "dimensions": [
+        "Handles updates",
+        "Handles source deletes",
+        "Cost as data grow"
+      ],
+      "items": [
+        {
+          "name": "Full refresh",
+          "values": [
+            "Yes",
+            "Yes",
+            "Grows with all data"
+          ]
+        },
+        {
+          "name": "Append only",
+          "values": [
+            "No, adds duplicates",
+            "No",
+            "Grows with new data"
+          ]
+        },
+        {
+          "name": "Merge on key",
+          "values": [
+            "Yes",
+            "Only if deletions are supplied",
+            "Grows with changes, plus matching"
+          ]
+        },
+        {
+          "name": "Replace partition",
+          "values": [
+            "Yes, within the partition",
+            "Yes, within the partition",
+            "Grows with partitions rebuilt"
+          ]
+        }
+      ],
+      "verdict": "Start with a full refresh while it is cheap; move to merge or partition replacement when cost or time requires it."
+    },
+    {
+      "title": "Change markers",
+      "dimensions": [
+        "Sees updates",
+        "Weakness"
+      ],
+      "items": [
+        {
+          "name": "Increasing identifier",
+          "values": [
+            "No",
+            "Misses changes to old rows"
+          ]
+        },
+        {
+          "name": "Updated-at timestamp",
+          "values": [
+            "Yes, if maintained",
+            "Misses deletes and late commits"
+          ]
+        },
+        {
+          "name": "Change log",
+          "values": [
+            "Yes",
+            "More to operate"
+          ]
+        }
+      ],
+      "verdict": "Choose a marker that the source truly maintains for every change you care about."
+    }
+  ],
+  "workedExamples": [
+    {
+      "title": "A lookback window",
+      "problem": "The stored mark is 10:00 and the lookback is 15 minutes. A transaction stamped 09:52 commits at 10:03, after the last run read up to 10:00. Is it picked up?",
+      "solution": "The next run reads from $10{:}00 - 0{:}15 = 09{:}45$, so the 09:52 row is included: **yes**. Rows between 09:45 and 10:00 already loaded are merged again without duplication. A row delayed by more than the window would be missed and needs reconciliation."
+    },
+    {
+      "title": "Counting a merge",
+      "problem": "A target holds 1,000,000 rows. A batch has 5,000 distinct keys, 4,200 already present, none deleted. How many rows afterwards?",
+      "solution": "Inserts are $5{,}000 - 4{,}200 = 800$ and updates 4,200, so $1{,}000{,}000 + 800 = $ **1,000,800**. Running the same batch again gives the same count, since all 5,000 now match."
+    },
+    {
+      "title": "Duplicate keys in a batch",
+      "problem": "A batch contains three versions of order 42. What happens in a merge, and how is it prevented?",
+      "solution": "Several source rows matching one target row is an **error** in PostgreSQL's MERGE and in Delta Lake merges. Reduce the batch first to one row per key, for example by keeping the latest version with ROW_NUMBER ordered by change time and a tie breaker."
+    }
+  ],
+  "pitfalls": [
+    {
+      "title": "Advancing the mark before writing",
+      "explanation": "A failure then skips data permanently.",
+      "interviewerSignal": "Order of commit."
+    },
+    {
+      "title": "Assuming timestamps catch deletes",
+      "explanation": "A deleted row has no row left to carry a new timestamp.",
+      "interviewerSignal": "Deletion handling."
+    },
+    {
+      "title": "Appending without a unique key",
+      "explanation": "Every rerun adds duplicates.",
+      "interviewerSignal": "Repeatability."
+    },
+    {
+      "title": "Never running a full comparison",
+      "explanation": "Small misses accumulate unnoticed.",
+      "interviewerSignal": "Reconciliation."
+    }
+  ],
+  "animations": [
+    {
+      "id": "watermark-cursor",
+      "title": "The moving mark",
+      "teaches": "A high-water mark selects new changes, and a lookback catches late commits.",
+      "controls": [
+        "Step through runs",
+        "Slider: lookback width",
+        "Send a late record"
+      ],
+      "frames": [
+        "Source rows lie on a time line with the mark.",
+        "A run reads rows beyond the mark minus the lookback.",
+        "A merge updates and inserts by key.",
+        "A very late row falls before the window and is missed."
+      ],
+      "takeaway": "The lookback covers expected lateness; reconciliation covers the rest.",
+      "reducedMotion": "A table of runs showing rows read, merged and missed."
+    }
+  ],
+  "furtherReading": [
+    {
+      "title": "dbt: incremental models",
+      "url": "https://docs.getdbt.com/docs/build/incremental-models",
+      "sourceId": "src.dbt-incremental"
+    },
+    {
+      "title": "PostgreSQL: MERGE",
+      "url": "https://www.postgresql.org/docs/current/sql-merge.html",
+      "sourceId": "src.postgres-merge"
+    },
+    {
+      "title": "Delta Lake: merge",
+      "url": "https://docs.delta.io/latest/delta-update.html",
+      "sourceId": "src.delta-merge"
+    },
+    {
+      "title": "Debezium: features",
+      "url": "https://debezium.io/documentation/reference/stable/features.html",
+      "sourceId": "src.debezium-features"
+    }
+  ],
+  "versionNotes": [
+    {
+      "tool": "dbt",
+      "version": "documentation as of the check date",
+      "checkedAt": "2026-11-30",
+      "note": "Without a unique_key an incremental model appends rows; on_schema_change defaults to ignore"
+    },
+    {
+      "tool": "PostgreSQL",
+      "version": "19 (current documentation)",
+      "checkedAt": "2026-11-30",
+      "note": "MERGE raises an error if a target row is matched by more than one source row"
+    }
+  ],
+  "needsReview": [],
+  "sources": [
+    "src.dbt-incremental",
+    "src.postgres-merge",
+    "src.delta-merge",
+    "src.debezium-features"
+  ],
+  "lastReviewedAt": "2026-11-30"
+}

@@ -1,0 +1,336 @@
+[
+  {
+    "id": "fnd.data.normalization.q01",
+    "moduleId": "fnd.data.normalization",
+    "type": "single",
+    "stem": "A supplier's phone number is stored on every product row and changed on only some. What is this?",
+    "options": [
+      {
+        "id": "a",
+        "text": "An insert anomaly",
+        "isCorrect": false,
+        "explanation": "Nothing was inserted."
+      },
+      {
+        "id": "b",
+        "text": "A join anomaly",
+        "isCorrect": false,
+        "explanation": "Not a standard term here."
+      },
+      {
+        "id": "c",
+        "text": "An update anomaly",
+        "isCorrect": true,
+        "explanation": "Redundant copies disagree."
+      },
+      {
+        "id": "d",
+        "text": "A delete anomaly",
+        "isCorrect": false,
+        "explanation": "Nothing was deleted."
+      }
+    ],
+    "explanation": "Update anomaly.",
+    "difficulty": 2,
+    "tags": [
+      "anomaly"
+    ],
+    "estimatedSeconds": 60,
+    "sourceRefs": [
+      "src.postgres-constraints"
+    ]
+  },
+  {
+    "id": "fnd.data.normalization.q02",
+    "moduleId": "fnd.data.normalization",
+    "type": "single",
+    "stem": "What does the dependency course → instructor state?",
+    "options": [
+      {
+        "id": "a",
+        "text": "Each instructor teaches one course",
+        "isCorrect": false,
+        "explanation": "That is the reverse."
+      },
+      {
+        "id": "b",
+        "text": "Rows with the same course have the same instructor",
+        "isCorrect": true,
+        "explanation": "The course determines the instructor."
+      },
+      {
+        "id": "c",
+        "text": "Instructor is part of the key",
+        "isCorrect": false,
+        "explanation": "Not implied."
+      },
+      {
+        "id": "d",
+        "text": "Courses and instructors are unrelated",
+        "isCorrect": false,
+        "explanation": "The opposite."
+      }
+    ],
+    "explanation": "Left determines right.",
+    "difficulty": 2,
+    "tags": [
+      "dependency"
+    ],
+    "estimatedSeconds": 60,
+    "sourceRefs": [
+      "src.postgres-constraints"
+    ]
+  },
+  {
+    "id": "fnd.data.normalization.q03",
+    "moduleId": "fnd.data.normalization",
+    "type": "single",
+    "stem": "In a table keyed by (order, product), product name depends only on product. Which normal form is violated?",
+    "options": [
+      {
+        "id": "a",
+        "text": "Only third",
+        "isCorrect": false,
+        "explanation": "The partial dependency fails earlier."
+      },
+      {
+        "id": "b",
+        "text": "Second",
+        "isCorrect": true,
+        "explanation": "A non-key attribute depends on part of the key."
+      },
+      {
+        "id": "c",
+        "text": "None",
+        "isCorrect": false,
+        "explanation": "There is a partial dependency."
+      },
+      {
+        "id": "d",
+        "text": "First",
+        "isCorrect": false,
+        "explanation": "Cells hold single values."
+      }
+    ],
+    "explanation": "Partial dependency.",
+    "difficulty": 3,
+    "tags": [
+      "2nf"
+    ],
+    "estimatedSeconds": 90,
+    "sourceRefs": [
+      "src.postgres-constraints"
+    ]
+  },
+  {
+    "id": "fnd.data.normalization.q04",
+    "moduleId": "fnd.data.normalization",
+    "type": "single",
+    "stem": "Employee → department and department → building. What problem remains in one table keyed by employee?",
+    "options": [
+      {
+        "id": "a",
+        "text": "A repeating group",
+        "isCorrect": false,
+        "explanation": "None described."
+      },
+      {
+        "id": "b",
+        "text": "A transitive dependency violating third normal form",
+        "isCorrect": true,
+        "explanation": "Building depends on a non-key attribute."
+      },
+      {
+        "id": "c",
+        "text": "No key",
+        "isCorrect": false,
+        "explanation": "Employee is the key."
+      },
+      {
+        "id": "d",
+        "text": "A partial dependency",
+        "isCorrect": false,
+        "explanation": "The key is a single attribute."
+      }
+    ],
+    "explanation": "Transitive.",
+    "difficulty": 3,
+    "tags": [
+      "3nf"
+    ],
+    "estimatedSeconds": 90,
+    "sourceRefs": [
+      "src.postgres-constraints"
+    ]
+  },
+  {
+    "id": "fnd.data.normalization.q05",
+    "moduleId": "fnd.data.normalization",
+    "type": "ordering",
+    "stem": "Order the normal forms from weakest to strongest.",
+    "options": [
+      {
+        "id": "a",
+        "text": "Third normal form",
+        "isCorrect": true,
+        "explanation": "No transitive dependencies."
+      },
+      {
+        "id": "b",
+        "text": "First normal form",
+        "isCorrect": true,
+        "explanation": "Atomic values."
+      },
+      {
+        "id": "c",
+        "text": "Boyce-Codd normal form",
+        "isCorrect": true,
+        "explanation": "Every determinant is a key."
+      },
+      {
+        "id": "d",
+        "text": "Second normal form",
+        "isCorrect": true,
+        "explanation": "No partial dependencies."
+      }
+    ],
+    "correctOrder": [
+      "b",
+      "d",
+      "a",
+      "c"
+    ],
+    "explanation": "1NF, 2NF, 3NF, BCNF.",
+    "difficulty": 2,
+    "tags": [
+      "order"
+    ],
+    "estimatedSeconds": 60,
+    "sourceRefs": [
+      "src.postgres-constraints"
+    ]
+  },
+  {
+    "id": "fnd.data.normalization.q06",
+    "moduleId": "fnd.data.normalization",
+    "type": "single",
+    "stem": "What makes splitting a table **lossless**?",
+    "options": [
+      {
+        "id": "a",
+        "text": "The parts share no attributes",
+        "isCorrect": false,
+        "explanation": "Rejoining would be a product."
+      },
+      {
+        "id": "b",
+        "text": "Indexes exist",
+        "isCorrect": false,
+        "explanation": "Not related to correctness."
+      },
+      {
+        "id": "c",
+        "text": "Both parts have the same size",
+        "isCorrect": false,
+        "explanation": "Irrelevant."
+      },
+      {
+        "id": "d",
+        "text": "The shared attributes are a key of at least one of the parts",
+        "isCorrect": true,
+        "explanation": "Rejoining returns exactly the original rows."
+      }
+    ],
+    "explanation": "Shared key.",
+    "difficulty": 3,
+    "tags": [
+      "lossless"
+    ],
+    "estimatedSeconds": 90,
+    "sourceRefs": [
+      "src.postgres-constraints"
+    ]
+  },
+  {
+    "id": "fnd.data.normalization.q07",
+    "moduleId": "fnd.data.normalization",
+    "type": "multi",
+    "stem": "When can denormalization be reasonable?",
+    "options": [
+      {
+        "id": "a",
+        "text": "To avoid thinking about keys",
+        "isCorrect": false,
+        "explanation": "That invites errors."
+      },
+      {
+        "id": "b",
+        "text": "When many programs update the copies independently",
+        "isCorrect": false,
+        "explanation": "Consistency suffers."
+      },
+      {
+        "id": "c",
+        "text": "In analytical tables rebuilt from a normalized source",
+        "isCorrect": true,
+        "explanation": "Consistency comes from the rebuild."
+      },
+      {
+        "id": "d",
+        "text": "When a measured read cost justifies maintaining copies",
+        "isCorrect": true,
+        "explanation": "Deliberate and managed."
+      }
+    ],
+    "explanation": "Deliberate, with a plan.",
+    "difficulty": 3,
+    "tags": [
+      "denormalize"
+    ],
+    "estimatedSeconds": 90,
+    "sourceRefs": [
+      "src.postgres-constraints"
+    ]
+  },
+  {
+    "id": "fnd.data.normalization.q08",
+    "moduleId": "fnd.data.normalization",
+    "type": "single",
+    "stem": "Sample rows suggest that city determines salesperson. Should you encode that dependency?",
+    "options": [
+      {
+        "id": "a",
+        "text": "No, dependencies never involve cities",
+        "isCorrect": false,
+        "explanation": "They can."
+      },
+      {
+        "id": "b",
+        "text": "Only after confirming it is a business rule, since samples can agree by chance",
+        "isCorrect": true,
+        "explanation": "Dependencies come from meaning."
+      },
+      {
+        "id": "c",
+        "text": "Encode it and its reverse",
+        "isCorrect": false,
+        "explanation": "Unfounded."
+      },
+      {
+        "id": "d",
+        "text": "Yes, data never mislead",
+        "isCorrect": false,
+        "explanation": "Samples can."
+      }
+    ],
+    "explanation": "Ask about the rule.",
+    "difficulty": 4,
+    "tags": [
+      "judgment"
+    ],
+    "estimatedSeconds": 90,
+    "sourceRefs": [
+      "src.postgres-constraints"
+    ]
+  }
+]

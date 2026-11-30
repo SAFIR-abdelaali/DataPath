@@ -1,0 +1,112 @@
+---
+moduleId: de.dm.advanced-facts
+title: Fact Table Types
+readingMinutes: 28
+updatedAt: "2026-11-30"
+---
+
+## One process, several questions
+
+Ask a warehouse about orders and you may mean: which items were sold yesterday, how much stock did we hold at each month end, how long do orders take to be delivered, or which promoted products did not sell at all. These questions have different shapes, and one table design serves them poorly. Dimensional modeling names several kinds of fact table, each with its own grain and update behaviour.
+
+## Transaction facts
+
+A **transaction fact table** records one row per measurement event: a line sold, a payment made, a page viewed. The grain is atomic and each row is written when the event happens. If nothing happens, there is no row, so the table is sparse. It carries keys to every relevant dimension, often with exact timestamps and an identifier such as a ticket number.
+
+This is the most flexible type. Because it holds the detail, almost any total can be derived from it. Start here when the events are available.
+
+## Periodic snapshots
+
+A **periodic snapshot** has one row per entity per standard period, such as each account each day or each product each week. It records the state at the end of the period or the activity during it. It is dense: a row appears even when nothing happened, with a zero or a null.
+
+Some questions are painful to answer from transactions alone. A balance at a date means summing every movement since the account opened. A snapshot stores it directly. The cost is size, which grows with entities multiplied by periods whether or not there is activity.
+
+## Accumulating snapshots
+
+An **accumulating snapshot** has one row per **process instance** with a defined start, milestones and end: an order line moving through payment, picking, shipping and delivery. The row is inserted when the instance starts and **updated** as milestones are reached. It holds a date for each milestone and often **lag measures**, the time between them, as in the third worked example.
+
+It answers questions about duration and current position: how many orders await shipment and how long delivery takes. It suits processes with a predictable set of steps. A process that loops or branches freely fits badly, and the update-in-place design discards intermediate states, which the transaction table should retain.
+
+<Animation id="snapshot-vs-accumulating" />
+
+## Factless facts
+
+Some events have no number. A student attends a class; the fact is that these dimensions came together on this date. A **factless fact table** records such rows, and analysis counts them.
+
+A second use describes **coverage**: what could have happened. A table of products on promotion in each store each week, compared with the sales table, reveals promoted products that sold nothing. An activity table alone can never show absence, since nothing was recorded.
+
+## Choosing a type
+
+Ask what the business wants to know. Events and amounts point to transactions. State at regular moments points to periodic snapshots. Progress and duration through stages point to accumulating snapshots. Occurrence without measure, or possibility without occurrence, points to factless tables. A single process commonly deserves two or three of them, each with a clearly stated grain, all sharing the same dimensions.
+
+## Additivity
+
+How a measure may be summed is part of its definition.
+
+An **additive** measure can be summed across all dimensions. Quantity sold or sales amount add across products, stores and days.
+
+A **semi-additive** measure adds across some dimensions and not others. Balances and stock levels are the standard case: summing all accounts' balances on one day is meaningful, adding one account's balance over thirty days is not. The first worked example turns three month-end balances into a nonsense total of 360. Across time, use the average, the closing value or another stated rule.
+
+A **non-additive** measure cannot be summed at all, such as a unit price, a percentage or a temperature. Ratios are the frequent trap. The second worked example finds a true margin of 11% where averaging store percentages gives 15%. Store numerators and denominators as additive facts and divide after aggregating.
+
+## Counting distinct things
+
+Counts of distinct customers behave like non-additive measures: a customer active on two days counts once in a two-day total but once in each daily figure. Compute distinct counts from detail for the period requested, or use a technique designed for merging them and state its error.
+
+## Zeros and nulls
+
+In a snapshot, distinguish **zero** activity from **unknown**. A store that sold nothing has zero sales; a store whose feed failed has unknown sales. Filling failures with zero lowers averages invisibly. Load status or completeness flags help readers.
+
+## Building snapshots
+
+A periodic snapshot can be computed from transactions, or loaded from the source's own state. If computed, a late transaction changes all later balances, so decide how far back to recompute. If loaded from the source, keep each period's value as observed and reconcile with transactions; differences reveal missing events. Make each period's load replaceable, so reruns do not duplicate rows.
+
+For accumulating snapshots, match on the instance identifier and update milestone columns, taking care that a late or repeated event cannot overwrite a later state with an earlier one. Use a placeholder date key for milestones not yet reached, so that joins to the date dimension keep the row.
+
+## Querying across types
+
+Do not join two fact tables row by row. Their grains differ and rows multiply. Aggregate each to shared dimensions, such as product and month, and then combine the results. Shared, consistent dimensions make this possible.
+
+## Order fulfilment, modeled
+
+Transaction facts record each order line, each shipment and each return as events. An accumulating snapshot holds one row per order line with order, payment, pick, ship and delivery dates plus lags, for operational follow-up. A daily periodic snapshot records open order counts and stock per product and warehouse. A factless table lists products offered in promotions. Each answers its own questions with simple queries.
+
+## Account balances, modeled
+
+Deposits and withdrawals form a transaction table. A daily snapshot stores each account's closing balance and the day's number of transactions. Reports of total deposits by day sum balances across accounts for each day, and averages over a month average those daily totals.
+
+## Size check
+
+Before choosing a dense snapshot, multiply: ten million accounts kept daily for three years is about eleven billion rows. Weekly snapshots for older periods, partitioning by date and snapshots only for active accounts, with a documented rule, reduce the burden.
+
+## Loading each type safely
+
+The three main types fail in different ways, so each needs its own loading rule. A transaction table is loaded by inserting new events, keyed so that a redelivered event is recognized; a merge on the event identifier makes reruns harmless. A correction is usually better recorded as a reversing event than as an edit, which keeps published history explainable.
+
+A periodic snapshot is loaded one period at a time. The natural rule is to replace the whole period, so that running the load twice gives one set of rows. Never compute today's balance by adding today's movements to whatever happens to be stored, since a retry would add them again. Compute it from the previous closed period and the period's transactions, and replace the result.
+
+An accumulating snapshot is updated in place. Match on the instance key, set a milestone only when the incoming information is newer or the milestone is empty, and recompute lags from the stored dates. Keep the underlying events, because the snapshot alone cannot show that an order was shipped, returned to the warehouse and shipped again.
+
+## Asking what a row means
+
+When a design discussion stalls, ask each participant to finish the sentence "one row represents". If answers differ, there are two tables hiding in one. "One row per order, per day, with its status" is a periodic snapshot of orders. "One row per status change" is a transaction table. "One row per order with all its dates" is an accumulating snapshot. All three are legitimate and each makes some question trivial and another awkward. Name the table after its sentence, put the sentence in its documentation and test the uniqueness that it implies. Readers can then choose the right table without reading its loading code.
+
+## Explaining the choice to readers
+
+Each table answers some questions naturally and others badly, and readers rarely guess which. Beside every fact table, write two or three example questions it is meant to answer and one it should not be used for. State which date column to filter, which measures may be summed over time and where the detailed events live. These few lines prevent most misuse, such as summing a month of daily stock levels.
+
+## What an interviewer is listening for
+
+*"Model order fulfilment."* Accumulating snapshot for stages and lags, transaction facts for events, statement of grain and update logic.
+
+*"Balances over time."* Periodic snapshot, semi-additive handling, relation to transactions.
+
+*"How do you find what did not happen?"* A coverage table compared with activity.
+
+## Summary
+
+- Transaction, periodic, accumulating and factless tables answer different questions.
+- State each grain and how rows change.
+- Classify measures as additive, semi-additive or non-additive.
+- Store ratio components and average balances over time.
+- Combine facts only after aggregating to shared dimensions.

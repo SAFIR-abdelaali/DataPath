@@ -1,0 +1,281 @@
+{
+  "moduleId": "de.dm.data-vault",
+  "status": "drafted",
+  "definitions": [
+    {
+      "term": "Data Vault",
+      "definition": "A warehouse modeling method that separates business keys, relationships and descriptive history into hubs, links and satellites.",
+      "plain": "Keys, connections and details kept apart.",
+      "related": [
+        "hub"
+      ]
+    },
+    {
+      "term": "Hub",
+      "definition": "A table of the unique business keys of one core business concept, with load metadata.",
+      "plain": "The list of things.",
+      "related": [
+        "business key"
+      ]
+    },
+    {
+      "term": "Link",
+      "definition": "A table recording relationships between hubs.",
+      "plain": "Who is connected to what.",
+      "related": [
+        "hub"
+      ]
+    },
+    {
+      "term": "Satellite",
+      "definition": "A table of descriptive attributes and their history, attached to a hub or a link.",
+      "plain": "The details over time.",
+      "related": [
+        "history"
+      ]
+    },
+    {
+      "term": "Business key",
+      "definition": "An identifier the business uses to recognize something, such as a customer number.",
+      "plain": "The name the business knows.",
+      "related": [
+        "hash key"
+      ]
+    },
+    {
+      "term": "Record source",
+      "definition": "Metadata naming where a row came from.",
+      "plain": "Origin of the row.",
+      "related": [
+        "lineage"
+      ]
+    },
+    {
+      "term": "Load date",
+      "definition": "Metadata stating when a row was loaded.",
+      "plain": "When we learned it.",
+      "related": [
+        "history"
+      ]
+    },
+    {
+      "term": "Hash key",
+      "definition": "A fixed-length key computed from cleaned business key values.",
+      "plain": "A computed identifier.",
+      "related": [
+        "surrogate key"
+      ]
+    },
+    {
+      "term": "Hashdiff",
+      "definition": "A hash of a satellite's descriptive values used to detect change.",
+      "plain": "A fingerprint of the details.",
+      "related": [
+        "change detection"
+      ]
+    },
+    {
+      "term": "Point-in-time table",
+      "definition": "A query helper in the Business Vault that assembles the satellite versions relevant at chosen times.",
+      "plain": "A prepared lookup.",
+      "related": [
+        "bridge table"
+      ]
+    }
+  ],
+  "formulas": [
+    {
+      "name": "Hash of a composite business key",
+      "latex": "h = H(c(k_1) \\, \\Vert \\, \\delta \\, \\Vert \\, c(k_2))",
+      "symbols": [
+        {
+          "symbol": "H",
+          "meaning": "the hash function"
+        },
+        {
+          "symbol": "c",
+          "meaning": "cleaning applied to each part, such as trimming and upper-casing"
+        },
+        {
+          "symbol": "\\delta",
+          "meaning": "a fixed delimiter"
+        },
+        {
+          "symbol": "k_1, k_2",
+          "meaning": "parts of the business key in a fixed order"
+        }
+      ],
+      "intuition": "The same cleaned parts in the same order always give the same key, so loaders need not look one up."
+    },
+    {
+      "name": "Approximate collision probability",
+      "latex": "p \\approx \\frac{n^2}{2^{\\,b+1}}",
+      "symbols": [
+        {
+          "symbol": "n",
+          "meaning": "number of distinct inputs"
+        },
+        {
+          "symbol": "b",
+          "meaning": "bits in the hash output"
+        }
+      ],
+      "intuition": "Valid for small p and random behaviour; deliberate collisions are a separate concern."
+    }
+  ],
+  "comparisons": [
+    {
+      "title": "The three table types",
+      "dimensions": [
+        "Holds",
+        "Changes by"
+      ],
+      "items": [
+        {
+          "name": "Hub",
+          "values": [
+            "Business keys",
+            "Inserting new keys"
+          ]
+        },
+        {
+          "name": "Link",
+          "values": [
+            "Relationships between hubs",
+            "Inserting new relationships"
+          ]
+        },
+        {
+          "name": "Satellite",
+          "values": [
+            "Descriptive attributes with history",
+            "Inserting new versions"
+          ]
+        }
+      ],
+      "verdict": "Separating the three lets new sources and attributes be added beside existing tables."
+    },
+    {
+      "title": "Data Vault and dimensional models",
+      "dimensions": [
+        "Optimized for",
+        "Typical reader"
+      ],
+      "items": [
+        {
+          "name": "Data Vault",
+          "values": [
+            "Integrating many sources with traceable history",
+            "Pipelines that build further layers"
+          ]
+        },
+        {
+          "name": "Dimensional star",
+          "values": [
+            "Understandable, direct analysis",
+            "Analysts and reporting tools"
+          ]
+        }
+      ],
+      "verdict": "A common arrangement stores history in a vault and publishes dimensional marts from it."
+    }
+  ],
+  "workedExamples": [
+    {
+      "title": "Modeling customers and orders",
+      "problem": "A system has customers placing orders; names and addresses change, and orders have a status. List the tables.",
+      "solution": "Hubs **Customer** and **Order** holding business keys. A link **Customer-Order**. Satellites for **customer details** on the customer hub and **order status** on the order hub. A change of address inserts a satellite row and touches nothing else."
+    },
+    {
+      "title": "Detecting change",
+      "problem": "A satellite's latest row has the hashdiff of values (\"Ada\", \"Lyon\"). A load delivers (\"Ada\", \"Lyon\") and later (\"Ada\", \"Paris\"). How many rows are inserted?",
+      "solution": "The first matches the stored hashdiff and inserts **nothing**. The second differs and inserts **one** new row. Over both loads, one row is added and earlier rows remain."
+    },
+    {
+      "title": "Collision odds",
+      "problem": "With a 128-bit hash and one billion distinct keys, estimate the chance of any random collision.",
+      "solution": "$p \\approx (10^9)^2 / 2^{129} = 10^{18} / 6.8 \\times 10^{38} \\approx$ **1.5 × 10⁻²¹**. This concerns random collisions only. Tool documentation nevertheless advises care with MD5 at very large scale and against relying on it for security."
+    }
+  ],
+  "pitfalls": [
+    {
+      "title": "Querying the raw vault directly for reports",
+      "explanation": "Many joins make queries long and error prone.",
+      "interviewerSignal": "Build marts."
+    },
+    {
+      "title": "Inconsistent key cleaning",
+      "explanation": "The same entity receives different hashes.",
+      "interviewerSignal": "One hashing convention."
+    },
+    {
+      "title": "Changing the hash algorithm casually",
+      "explanation": "Every stored key must be recomputed.",
+      "interviewerSignal": "Decide early."
+    },
+    {
+      "title": "Adopting it for a small single-source system",
+      "explanation": "Overhead exceeds benefit.",
+      "interviewerSignal": "Fit to need."
+    }
+  ],
+  "animations": [
+    {
+      "id": "hub-link-satellite",
+      "title": "Growing a vault",
+      "teaches": "Keys, relationships and history live in separate tables that only gain rows.",
+      "controls": [
+        "Step through loads",
+        "Button: change an address",
+        "Button: add a new source"
+      ],
+      "frames": [
+        "A customer hub and an order hub appear.",
+        "A link connects a customer to an order.",
+        "A satellite records descriptive values.",
+        "A change adds a satellite row and a new source adds another satellite."
+      ],
+      "takeaway": "Change is absorbed by adding rows and tables.",
+      "reducedMotion": "Listings of each table after every load."
+    }
+  ],
+  "furtherReading": [
+    {
+      "title": "Databricks glossary: Data Vault",
+      "url": "https://www.databricks.com/glossary/data-vault",
+      "sourceId": "src.databricks-data-vault"
+    },
+    {
+      "title": "Wikipedia: data vault modeling",
+      "url": "https://en.wikipedia.org/wiki/Data_vault_modeling",
+      "sourceId": "src.wikipedia-data-vault"
+    },
+    {
+      "title": "AutomateDV: hashing practices",
+      "url": "https://automate-dv.readthedocs.io/en/latest/best_practises/hashing/",
+      "sourceId": "src.automatedv-hashing"
+    }
+  ],
+  "versionNotes": [
+    {
+      "tool": "AutomateDV",
+      "version": "documentation as of the check date",
+      "checkedAt": "2026-11-30",
+      "note": "Defaults to MD5, offers SHA-1 and SHA-256, and cleans values by casting, trimming and upper-casing before hashing"
+    }
+  ],
+  "needsReview": [
+    {
+      "claim": "Formal Data Vault 2.0 rules for hash keys and query helper tables",
+      "reason": "The standard itself was not opened; hashing details follow one tool's documentation",
+      "raisedAt": "2026-11-30"
+    }
+  ],
+  "sources": [
+    "src.databricks-data-vault",
+    "src.wikipedia-data-vault",
+    "src.automatedv-hashing",
+    "src.databricks-vault-blog"
+  ],
+  "lastReviewedAt": "2026-11-30"
+}

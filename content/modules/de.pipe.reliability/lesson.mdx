@@ -1,0 +1,131 @@
+---
+moduleId: de.pipe.reliability
+title: Pipeline Reliability
+readingMinutes: 28
+updatedAt: "2026-11-30"
+---
+
+## Failure is a normal input
+
+A pipeline depends on source systems, networks, storage, compute, credentials, schemas and people. Any of them can fail, usually at an
+inconvenient hour. Reliability is not the absence of failure. It is delivering what consumers need despite it, noticing quickly when that
+is not happening and learning from each event.
+
+## Classify the fault
+
+The right response depends on the kind of fault. A **transient** fault, such as a brief network error or an overloaded service, may succeed
+if tried again. A **permanent** fault, such as invalid credentials or a malformed request, will fail however often it is repeated. A
+**data** fault affects particular records. A **systemic** data fault, such as a changed schema, affects most of them. Code that treats all
+four alike either gives up too early or hammers a broken dependency.
+
+## Timeouts
+
+Every call to another system needs a **timeout**. Without one a stalled request holds a worker indefinitely, and enough stalled workers halt
+the pipeline while it still looks alive. Choose limits from observed durations, and make sure the layers agree: an outer deadline shorter than
+the inner retries guarantees confusion.
+
+## Retries
+
+Retry transient faults, a limited number of times, with **exponential backoff** so that waits grow, a cap on the delay and **jitter** so
+that clients do not return together. The first worked example sums to about a minute of waiting. AWS guidance adds two rules: retry only
+operations that are safe to repeat, and retry at **one layer**, since the second worked example turns one request into 27 when three layers
+each retry. Client errors generally should not be retried.
+
+## Dead-letter queues
+
+When a few records cannot be processed, divert them to a **dead-letter** location with the error, the time and the original content, and
+continue with the rest.
+
+<Animation id="retry-dlq" />
+
+A dead-letter queue is a promise to look. Give it an owner, alert on its growth, keep retention long enough to act and provide a way to
+replay records after a fix, through the same idempotent path. Stop the pipeline instead when the failure share is high or when partial
+results would mislead, such as a financial total missing some payments.
+
+## Protecting dependencies
+
+When a service is down, continued calls waste time and slow its recovery. A **circuit breaker** stops calling for a while after repeated
+failures and probes occasionally. Limit concurrency against fragile sources, and let queues absorb bursts, while watching their length.
+
+## Objectives
+
+"Reliable" needs a number. Google's site reliability book describes a **service level indicator**, a measurement, and an **objective**, its
+target. For data pipelines useful indicators are the share of publications on time, the age of the newest data, completeness against the
+source and the share of records passing checks. A **service level agreement** adds consequences and belongs to a formal commitment.
+
+Choose a few objectives from what consumers need, not simply from how the system performs today, and avoid demanding perfection. The gap
+between the target and 100% is the **error budget**; the third worked example allows one late day in 200. While budget remains, ship changes
+normally. When it is spent, work on reliability first.
+
+## Alerting
+
+Alert on symptoms that matter to consumers, such as a table that will miss its deadline, and early enough to act. Each alert should name the
+affected data, the owner and the first step. Page a person only for something urgent and actionable; send the rest to a queue reviewed in
+working hours. Review noisy alerts and delete or fix them. Monitor for **silence** as well: a job that never started raises no error.
+
+## Responding
+
+During an incident, state what is affected and tell consumers, so that nobody decides from wrong numbers. Stop further damage, for instance
+by pausing downstream publication. Localize the fault stage by stage using counts and times. Restore service, which may mean rerunning
+repeatable steps or backfilling. Verify against the source before announcing recovery.
+
+## Learning
+
+A **blameless postmortem** records what happened, its impact, the timeline, contributing causes, what helped or hindered detection and
+repair, and actions with owners. The assumption is that people acted reasonably on what they knew. The SRE book advises agreeing the
+triggers for writing one in advance and having it reviewed. An action list nobody completes teaches that the exercise is ceremony, so
+track it.
+
+## Designing for recovery
+
+Make steps idempotent, keep raw data, checkpoint progress, publish atomically and document how to rerun and backfill. Test recovery before
+it is needed: restore from a backup, replay a day, stop a consumer and watch it catch up. Capacity must allow catching up while new data keep
+arriving.
+
+## Dependencies and degradation
+
+Know what depends on each output. When something is late, a useful pipeline may publish with a visible label of incompleteness, keep showing
+the previous result with its date or hold publication. Choose per product in advance, with its owner.
+
+## An incident, minute by minute
+
+At 05:20 an alert reports that the orders table has not advanced since 02:00 and will miss its 06:00 objective. The on-call engineer acknowledges it and posts a short notice to consumers. Logs show the extraction step retrying with an authentication error. That fault is permanent, so more retries are useless; the code should never have retried it. A password was rotated the previous evening and one secret was not updated. The engineer updates it, reruns the step, which is safe because it overwrites its interval, and watches downstream tables rebuild. At 05:55 totals match the source and the notice is closed.
+
+The postmortem asks more than "who forgot". Why could a rotation leave a consumer behind? Why did the first warning come three hours after the failure? Actions follow: list every consumer of each secret, rotate with an overlap period, alert on authentication errors immediately and stop retrying them. Each action has an owner and a date.
+
+## Capacity and recovery
+
+Recovery takes capacity. A pipeline that normally uses nearly all of its window has no room to repeat a step. Measure how long each stage takes, keep headroom and know which work can be postponed when time is short. After a long outage, process the most valuable data first if the order is safe to change.
+
+## Dependencies you do not control
+
+Third-party services have their own limits and bad days. Respect rate limits, honour requests to wait and cache what can be cached. Agree with upstream teams when their data will be ready and be explicit about what your pipeline does if it is not: wait until a deadline, proceed with partial data marked as such or fail. A silent default of proceeding is how empty tables get published.
+
+## Reviewing reliability regularly
+
+Look monthly at objectives met and missed, alerts raised and ignored, manual interventions and the oldest unresolved actions. Repeated manual fixes are candidates for automation. An objective never missed may be too loose or may be buying more reliability than anyone needs; one always missed is not an objective. Adjust with consumers, and record why.
+
+## Measuring detection and repair
+
+Two durations explain most of the harm in an incident: the time until somebody knows and the time until service is restored. Track both for each event. Detection improves with checks on the data consumers see, with alerts on missing runs and with thresholds that reflect deadlines, so that a warning comes while there is still time. Repair improves with safe reruns, kept raw data, clear ownership, current written procedures and access arranged before the emergency. Preventing every failure is impossible, while shortening these two durations is usually practical and cheap. Review the few longest incidents each quarter and ask which of the two dominated. If problems are routinely reported by consumers before any alert fires, invest in detection first, whatever other plans exist. Share the findings with the teams upstream whose changes were involved.
+
+## Testing the failure paths
+
+Code that handles failure runs rarely, so it is often the least tested code in the pipeline. Exercise it on purpose. Point a test run at an unreachable service and confirm that timeouts fire, retries stop at the cap and the alert reaches a person. Feed in a malformed record and check that it lands in the dead-letter location with a useful reason while good records continue. Kill a job during its write, rerun it and compare the result with an undisturbed run. Fill a test queue and watch what backs up. Replay the dead letters after a simulated fix. Each exercise either confirms an assumption or finds a gap while finding it is cheap, and it teaches the people on call what a healthy recovery looks like.
+
+## What an interviewer is listening for
+
+*"The six o'clock dashboard is stale."* Communicate, check freshness stage by stage, find the failed or delayed step, recover by safe rerun,
+verify and prevent recurrence.
+
+*"Design retries."* Classify errors, timeouts, capped backoff with jitter, one layer, idempotent operations, dead letters.
+
+*"How do you define reliability?"* A few indicators and objectives agreed with consumers, with an error budget.
+
+## Summary
+
+- Respond according to the kind of fault.
+- Bound every call; retry carefully and in one place.
+- Set aside bad records visibly and own the queue.
+- Make reliability measurable and alert on what needs action.
+- Review incidents without blame and complete the actions.

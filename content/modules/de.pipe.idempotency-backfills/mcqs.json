@@ -1,0 +1,344 @@
+[
+  {
+    "id": "de.pipe.idempotency-backfills.q01",
+    "moduleId": "de.pipe.idempotency-backfills",
+    "type": "single",
+    "stem": "A pipeline step is **idempotent** if",
+    "options": [
+      {
+        "id": "a",
+        "text": "running it again with the same input leaves the same result",
+        "isCorrect": true,
+        "explanation": "Repeats are harmless."
+      },
+      {
+        "id": "b",
+        "text": "it can only be started once",
+        "isCorrect": false,
+        "explanation": "It may be started many times."
+      },
+      {
+        "id": "c",
+        "text": "it runs in under a minute",
+        "isCorrect": false,
+        "explanation": "Speed is unrelated."
+      },
+      {
+        "id": "d",
+        "text": "it never fails",
+        "isCorrect": false,
+        "explanation": "Failure is a separate matter."
+      }
+    ],
+    "explanation": "Safe to repeat.",
+    "difficulty": 1,
+    "tags": [
+      "definition"
+    ],
+    "estimatedSeconds": 40,
+    "sourceRefs": [
+      "src.airflow-dag-run",
+      "src.delta-merge"
+    ]
+  },
+  {
+    "id": "de.pipe.idempotency-backfills.q02",
+    "moduleId": "de.pipe.idempotency-backfills",
+    "type": "single",
+    "stem": "A task appends 500 rows, then is retried after a late failure and appends them again. How many rows result?",
+    "options": [
+      {
+        "id": "a",
+        "text": "1,000",
+        "isCorrect": true,
+        "explanation": "The batch is stored twice."
+      },
+      {
+        "id": "b",
+        "text": "0",
+        "isCorrect": false,
+        "explanation": "Nothing is removed."
+      },
+      {
+        "id": "c",
+        "text": "500",
+        "isCorrect": false,
+        "explanation": "Appending does not deduplicate."
+      },
+      {
+        "id": "d",
+        "text": "750",
+        "isCorrect": false,
+        "explanation": "The whole batch repeats."
+      }
+    ],
+    "explanation": "Append is not repeatable.",
+    "difficulty": 2,
+    "tags": [
+      "append"
+    ],
+    "estimatedSeconds": 60,
+    "sourceRefs": [
+      "src.airflow-dag-run",
+      "src.delta-merge"
+    ]
+  },
+  {
+    "id": "de.pipe.idempotency-backfills.q03",
+    "moduleId": "de.pipe.idempotency-backfills",
+    "type": "single",
+    "stem": "Which most threatens reproducible output?",
+    "options": [
+      {
+        "id": "a",
+        "text": "Sorting before choosing the latest row with a unique tie breaker",
+        "isCorrect": false,
+        "explanation": "The choice is fixed."
+      },
+      {
+        "id": "b",
+        "text": "Keeping code in version control",
+        "isCorrect": false,
+        "explanation": "It helps."
+      },
+      {
+        "id": "c",
+        "text": "Filtering on the current date inside the transformation",
+        "isCorrect": true,
+        "explanation": "The result depends on when it runs."
+      },
+      {
+        "id": "d",
+        "text": "Passing the period as a parameter",
+        "isCorrect": false,
+        "explanation": "That supports reproducibility."
+      }
+    ],
+    "explanation": "No hidden clock.",
+    "difficulty": 2,
+    "tags": [
+      "determinism"
+    ],
+    "estimatedSeconds": 60,
+    "sourceRefs": [
+      "src.airflow-dag-run",
+      "src.delta-merge"
+    ]
+  },
+  {
+    "id": "de.pipe.idempotency-backfills.q04",
+    "moduleId": "de.pipe.idempotency-backfills",
+    "type": "single",
+    "stem": "A backfill has 120 partitions of 6 minutes each, 4 at a time. How long in an ideal case?",
+    "options": [
+      {
+        "id": "a",
+        "text": "24 minutes",
+        "isCorrect": false,
+        "explanation": "Not the product over parallelism."
+      },
+      {
+        "id": "b",
+        "text": "720 minutes",
+        "isCorrect": false,
+        "explanation": "That is sequential time."
+      },
+      {
+        "id": "c",
+        "text": "180 minutes",
+        "isCorrect": true,
+        "explanation": "120 × 6 / 4."
+      },
+      {
+        "id": "d",
+        "text": "30 minutes",
+        "isCorrect": false,
+        "explanation": "Divides partitions only."
+      }
+    ],
+    "explanation": "Work divided by parallelism.",
+    "difficulty": 3,
+    "tags": [
+      "calculation"
+    ],
+    "estimatedSeconds": 75,
+    "sourceRefs": [
+      "src.airflow-dag-run",
+      "src.delta-merge"
+    ]
+  },
+  {
+    "id": "de.pipe.idempotency-backfills.q05",
+    "moduleId": "de.pipe.idempotency-backfills",
+    "type": "ordering",
+    "stem": "Order the steps of a safe partition rebuild.",
+    "options": [
+      {
+        "id": "a",
+        "text": "Compute results into a staging location",
+        "isCorrect": true,
+        "explanation": "Readers are unaffected."
+      },
+      {
+        "id": "b",
+        "text": "Swap them in atomically",
+        "isCorrect": true,
+        "explanation": "Readers see all or nothing."
+      },
+      {
+        "id": "c",
+        "text": "Record the partition as complete",
+        "isCorrect": true,
+        "explanation": "Progress is saved."
+      },
+      {
+        "id": "d",
+        "text": "Validate the staged results",
+        "isCorrect": true,
+        "explanation": "Catch faults before exposure."
+      }
+    ],
+    "correctOrder": [
+      "a",
+      "d",
+      "b",
+      "c"
+    ],
+    "explanation": "Build, check, publish, record.",
+    "difficulty": 2,
+    "tags": [
+      "publish"
+    ],
+    "estimatedSeconds": 75,
+    "sourceRefs": [
+      "src.airflow-dag-run",
+      "src.delta-merge"
+    ]
+  },
+  {
+    "id": "de.pipe.idempotency-backfills.q06",
+    "moduleId": "de.pipe.idempotency-backfills",
+    "type": "multi",
+    "stem": "Which belong in a backfill plan?",
+    "options": [
+      {
+        "id": "a",
+        "text": "A check that old data have the shape the new logic expects",
+        "isCorrect": true,
+        "explanation": "History may differ."
+      },
+      {
+        "id": "b",
+        "text": "Disabling validation to finish sooner",
+        "isCorrect": false,
+        "explanation": "Errors would spread across history."
+      },
+      {
+        "id": "c",
+        "text": "Using the current date for every period",
+        "isCorrect": false,
+        "explanation": "Each run needs its own period."
+      },
+      {
+        "id": "d",
+        "text": "A limit on how many periods run at once",
+        "isCorrect": true,
+        "explanation": "Protect sources and daily jobs."
+      }
+    ],
+    "explanation": "Bounded and verified.",
+    "difficulty": 3,
+    "tags": [
+      "backfill"
+    ],
+    "estimatedSeconds": 90,
+    "sourceRefs": [
+      "src.airflow-dag-run",
+      "src.delta-merge"
+    ]
+  },
+  {
+    "id": "de.pipe.idempotency-backfills.q07",
+    "moduleId": "de.pipe.idempotency-backfills",
+    "type": "single",
+    "stem": "A replayed pipeline also sends customers an email per order. What is needed?",
+    "options": [
+      {
+        "id": "a",
+        "text": "Remove the order key",
+        "isCorrect": false,
+        "explanation": "Without it repeats cannot be detected."
+      },
+      {
+        "id": "b",
+        "text": "Send twice to be certain",
+        "isCorrect": false,
+        "explanation": "That harms users."
+      },
+      {
+        "id": "c",
+        "text": "Separate the sending step and record which messages were already sent",
+        "isCorrect": true,
+        "explanation": "External effects must not repeat."
+      },
+      {
+        "id": "d",
+        "text": "Nothing, since the table is overwritten",
+        "isCorrect": false,
+        "explanation": "Emails cannot be overwritten."
+      }
+    ],
+    "explanation": "Guard side effects.",
+    "difficulty": 3,
+    "tags": [
+      "side"
+    ],
+    "estimatedSeconds": 90,
+    "sourceRefs": [
+      "src.airflow-dag-run",
+      "src.delta-merge"
+    ]
+  },
+  {
+    "id": "de.pipe.idempotency-backfills.q08",
+    "moduleId": "de.pipe.idempotency-backfills",
+    "type": "single",
+    "stem": "Corrections can change orders up to 30 days old. A job overwrites only today's partition. What is the best change?",
+    "options": [
+      {
+        "id": "a",
+        "text": "Delete all history nightly without a source for it",
+        "isCorrect": false,
+        "explanation": "Data would be lost."
+      },
+      {
+        "id": "b",
+        "text": "Ignore corrections older than a day",
+        "isCorrect": false,
+        "explanation": "Totals stay wrong."
+      },
+      {
+        "id": "c",
+        "text": "Append corrections to today's partition",
+        "isCorrect": false,
+        "explanation": "The old order is then counted twice."
+      },
+      {
+        "id": "d",
+        "text": "Rebuild or merge every date affected by the incoming changes",
+        "isCorrect": true,
+        "explanation": "Old partitions must reflect corrections."
+      }
+    ],
+    "explanation": "Update the affected slices.",
+    "difficulty": 4,
+    "tags": [
+      "judgment"
+    ],
+    "estimatedSeconds": 90,
+    "sourceRefs": [
+      "src.airflow-dag-run",
+      "src.delta-merge"
+    ]
+  }
+]

@@ -1,0 +1,344 @@
+[
+  {
+    "id": "de.pipe.role-lifecycle.q01",
+    "moduleId": "de.pipe.role-lifecycle",
+    "type": "single",
+    "stem": "What is a data engineer mainly responsible for?",
+    "options": [
+      {
+        "id": "a",
+        "text": "Building and operating the systems that deliver usable, trustworthy data",
+        "isCorrect": true,
+        "explanation": "Pipelines and platform."
+      },
+      {
+        "id": "b",
+        "text": "Setting product prices",
+        "isCorrect": false,
+        "explanation": "A business role."
+      },
+      {
+        "id": "c",
+        "text": "Designing the company logo",
+        "isCorrect": false,
+        "explanation": "That is design work."
+      },
+      {
+        "id": "d",
+        "text": "Writing marketing copy",
+        "isCorrect": false,
+        "explanation": "Unrelated."
+      }
+    ],
+    "explanation": "Reliable data.",
+    "difficulty": 1,
+    "tags": [
+      "role"
+    ],
+    "estimatedSeconds": 40,
+    "sourceRefs": [
+      "src.sre-slo",
+      "src.databricks-medallion"
+    ]
+  },
+  {
+    "id": "de.pipe.role-lifecycle.q02",
+    "moduleId": "de.pipe.role-lifecycle",
+    "type": "ordering",
+    "stem": "Order the platform layers from origin to use.",
+    "options": [
+      {
+        "id": "a",
+        "text": "Ingestion",
+        "isCorrect": true,
+        "explanation": "Moving it in."
+      },
+      {
+        "id": "b",
+        "text": "Serving",
+        "isCorrect": true,
+        "explanation": "Delivering to consumers."
+      },
+      {
+        "id": "c",
+        "text": "Sources",
+        "isCorrect": true,
+        "explanation": "Where data arise."
+      },
+      {
+        "id": "d",
+        "text": "Storage and processing",
+        "isCorrect": true,
+        "explanation": "Keeping and shaping it."
+      }
+    ],
+    "correctOrder": [
+      "c",
+      "a",
+      "d",
+      "b"
+    ],
+    "explanation": "Source to serving.",
+    "difficulty": 2,
+    "tags": [
+      "layers"
+    ],
+    "estimatedSeconds": 60,
+    "sourceRefs": [
+      "src.sre-slo",
+      "src.databricks-medallion"
+    ]
+  },
+  {
+    "id": "de.pipe.role-lifecycle.q03",
+    "moduleId": "de.pipe.role-lifecycle",
+    "type": "single",
+    "stem": "What is a **service level objective**?",
+    "options": [
+      {
+        "id": "a",
+        "text": "A list of servers",
+        "isCorrect": false,
+        "explanation": "Inventory."
+      },
+      {
+        "id": "b",
+        "text": "A job title",
+        "isCorrect": false,
+        "explanation": "An objective is a target, not a role."
+      },
+      {
+        "id": "c",
+        "text": "A target for a measured quality such as freshness or success rate",
+        "isCorrect": true,
+        "explanation": "Testable."
+      },
+      {
+        "id": "d",
+        "text": "A programming language",
+        "isCorrect": false,
+        "explanation": "No."
+      }
+    ],
+    "explanation": "A measurable target.",
+    "difficulty": 2,
+    "tags": [
+      "slo"
+    ],
+    "estimatedSeconds": 60,
+    "sourceRefs": [
+      "src.sre-slo"
+    ]
+  },
+  {
+    "id": "de.pipe.role-lifecycle.q04",
+    "moduleId": "de.pipe.role-lifecycle",
+    "type": "single",
+    "stem": "A target of 99.5% over 1,000 checks allows how many misses?",
+    "options": [
+      {
+        "id": "a",
+        "text": "5",
+        "isCorrect": true,
+        "explanation": "0.005 × 1,000."
+      },
+      {
+        "id": "b",
+        "text": "0",
+        "isCorrect": false,
+        "explanation": "The target is below 100%."
+      },
+      {
+        "id": "c",
+        "text": "995",
+        "isCorrect": false,
+        "explanation": "That is the number that must pass."
+      },
+      {
+        "id": "d",
+        "text": "50",
+        "isCorrect": false,
+        "explanation": "Ten times too many."
+      }
+    ],
+    "explanation": "(1 − p)·N.",
+    "difficulty": 3,
+    "tags": [
+      "budget",
+      "calculation"
+    ],
+    "estimatedSeconds": 90,
+    "sourceRefs": [
+      "src.sre-slo",
+      "src.databricks-medallion"
+    ]
+  },
+  {
+    "id": "de.pipe.role-lifecycle.q05",
+    "moduleId": "de.pipe.role-lifecycle",
+    "type": "single",
+    "stem": "Who should help decide what \"good data\" means?",
+    "options": [
+      {
+        "id": "a",
+        "text": "Only the storage vendor",
+        "isCorrect": false,
+        "explanation": "It does not know the use."
+      },
+      {
+        "id": "b",
+        "text": "Nobody",
+        "isCorrect": false,
+        "explanation": "Then nothing can be tested."
+      },
+      {
+        "id": "c",
+        "text": "The people and systems that consume it, together with producers",
+        "isCorrect": true,
+        "explanation": "Quality is fitness for use."
+      },
+      {
+        "id": "d",
+        "text": "Only the newest hire",
+        "isCorrect": false,
+        "explanation": "Not a sensible rule."
+      }
+    ],
+    "explanation": "Consumers and producers.",
+    "difficulty": 2,
+    "tags": [
+      "consumers"
+    ],
+    "estimatedSeconds": 60,
+    "sourceRefs": [
+      "src.sre-slo",
+      "src.databricks-medallion"
+    ]
+  },
+  {
+    "id": "de.pipe.role-lifecycle.q06",
+    "moduleId": "de.pipe.role-lifecycle",
+    "type": "multi",
+    "stem": "Which concerns cut across all layers?",
+    "options": [
+      {
+        "id": "a",
+        "text": "Security and access control",
+        "isCorrect": true,
+        "explanation": "Everywhere."
+      },
+      {
+        "id": "b",
+        "text": "Cost",
+        "isCorrect": true,
+        "explanation": "Every layer spends."
+      },
+      {
+        "id": "c",
+        "text": "Dashboard colour choice",
+        "isCorrect": false,
+        "explanation": "Serving only."
+      },
+      {
+        "id": "d",
+        "text": "Data quality and monitoring",
+        "isCorrect": true,
+        "explanation": "Everywhere."
+      }
+    ],
+    "explanation": "Shared duties.",
+    "difficulty": 3,
+    "tags": [
+      "concerns"
+    ],
+    "estimatedSeconds": 90,
+    "sourceRefs": [
+      "src.sre-slo",
+      "src.databricks-medallion"
+    ]
+  },
+  {
+    "id": "de.pipe.role-lifecycle.q07",
+    "moduleId": "de.pipe.role-lifecycle",
+    "type": "single",
+    "stem": "Why not simply promise 100% freshness?",
+    "options": [
+      {
+        "id": "a",
+        "text": "Consumers never care",
+        "isCorrect": false,
+        "explanation": "They do."
+      },
+      {
+        "id": "b",
+        "text": "Freshness cannot be measured",
+        "isCorrect": false,
+        "explanation": "It can."
+      },
+      {
+        "id": "c",
+        "text": "It cannot be guaranteed and approaching it costs ever more",
+        "isCorrect": true,
+        "explanation": "Choose what the use needs."
+      },
+      {
+        "id": "d",
+        "text": "It would be too easy",
+        "isCorrect": false,
+        "explanation": "The opposite."
+      }
+    ],
+    "explanation": "Costly perfection.",
+    "difficulty": 3,
+    "tags": [
+      "targets"
+    ],
+    "estimatedSeconds": 75,
+    "sourceRefs": [
+      "src.sre-slo",
+      "src.databricks-medallion"
+    ]
+  },
+  {
+    "id": "de.pipe.role-lifecycle.q08",
+    "moduleId": "de.pipe.role-lifecycle",
+    "type": "single",
+    "stem": "A team asks for real-time dashboards used once a week. What is the best response?",
+    "options": [
+      {
+        "id": "a",
+        "text": "Promise real time and deliver weekly",
+        "isCorrect": false,
+        "explanation": "Dishonest."
+      },
+      {
+        "id": "b",
+        "text": "Refuse all dashboards",
+        "isCorrect": false,
+        "explanation": "Unhelpful."
+      },
+      {
+        "id": "c",
+        "text": "Clarify the decision and offer a freshness that matches it, which is probably far from real time",
+        "isCorrect": true,
+        "explanation": "Proportion cost to need."
+      },
+      {
+        "id": "d",
+        "text": "Build streaming immediately",
+        "isCorrect": false,
+        "explanation": "Expensive without need."
+      }
+    ],
+    "explanation": "Fit to the decision.",
+    "difficulty": 4,
+    "tags": [
+      "priority"
+    ],
+    "estimatedSeconds": 90,
+    "sourceRefs": [
+      "src.sre-slo",
+      "src.databricks-medallion"
+    ]
+  }
+]

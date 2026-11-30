@@ -1,0 +1,134 @@
+---
+moduleId: de.dm.dimensional-basics
+title: Dimensional Modeling Basics
+readingMinutes: 30
+updatedAt: "2026-11-30"
+---
+
+## Data shaped for questions
+
+A normalized operational schema is built for safe updates. Ask it for sales by region and category over two years and the query joins many
+tables whose names mean little to an analyst. **Dimensional modeling**, developed and popularized by Ralph Kimball and colleagues, shapes
+data around the way questions are asked: **measurements** in the middle, **descriptions** around them.
+
+## Facts and dimensions
+
+A **fact table** records measurements of something that happens: quantities, amounts, durations. It also holds keys pointing at the context.
+A **dimension table** describes that context: the date, product, store or customer, with all the attributes people use to filter, group and
+label. Most questions then read the same way: sum a fact, grouped by dimension attributes, filtered by others.
+
+## The four steps
+
+Kimball describes a sequence of four decisions.
+
+1. **Select the business process**, an activity that is measured, such as orders or shipments.
+2. **Declare the grain**, exactly what one fact row represents.
+3. **Identify the dimensions** that describe a row at that grain.
+4. **Identify the facts**, the measurements that exist at that grain.
+
+The first worked example walks through retail sales.
+
+<Animation id="star-schema-assemble" />
+
+## Grain comes first
+
+The grain is a single sentence such as "one row per product line on a receipt". Declare it before choosing columns, because it decides which
+dimensions can apply and which numbers belong. A salesperson attached to a whole order fits line grain, since each line inherits it. An
+order's shipping fee does not: copied onto every line, it is counted once per line, tripling it in the third worked example.
+
+Start at the most **atomic** grain the source provides. Detail can always be summed into summaries; a summary can never be taken apart. Never
+mix grains in one table. Create a second fact table for measurements at another level. The size estimate in the second worked example, about
+eleven million line rows a year, is modest for an analytical store, which is worth checking before summarizing out of caution.
+
+## Dimension tables
+
+Good dimensions are **wide and descriptive**. A product dimension holds name, brand, category, department, size and status, as readable values
+instead of codes. Hierarchies such as product to category to department are stored on the same row, repeating the department name many times.
+That redundancy is deliberate: it keeps joins few and filters obvious, and dimensions are small compared with facts.
+
+Decide what a missing value means and represent it with a real row such as "unknown customer" instead of a null key, so that inner joins do not
+silently drop facts.
+
+## Surrogate keys
+
+Dimensions receive **surrogate keys**, identifiers assigned in the warehouse. Source keys may collide between systems, be reused, change
+format or identify only the current version of something whose history you want to keep. The source's natural key stays as an attribute, used
+to match incoming records. Date dimensions are a customary exception, often keyed by a readable date number.
+
+## Star and snowflake
+
+When facts join directly to flat dimensions, the diagram looks like a **star**. If dimension hierarchies are normalized into further tables,
+product to category table to department table, it becomes a **snowflake**. Snowflaking saves little space in most warehouses and lengthens
+queries. Kimball's guidance is to avoid it because it is harder for users to navigate and can slow queries; a flattened dimension holds the same
+information. Exceptions exist, for example a large shared sub-table maintained independently, but they need a reason.
+
+## Special cases
+
+A **degenerate dimension** is an identifier such as an order or invoice number kept in the fact table without its own table, useful for grouping
+lines of one order. A **role-playing dimension** is one table used in several roles: the date dimension joined as order date, ship date and
+delivery date, usually through views with distinct column names. A **junk dimension** gathers several small flags and indicators into one table
+holding the combinations that actually occur, instead of cluttering the fact table or creating many tiny dimensions.
+
+## The date dimension
+
+Nearly every model has one. It stores one row per day with week, month, quarter, fiscal period, holiday flags and other calendar attributes, so
+that queries do not recompute them inconsistently and so that days without activity can still appear in reports.
+
+## Querying a star
+
+A typical query joins the fact to the dimensions it needs, filters by attributes such as year and region and groups by labels. The structure is
+predictable, which helps people and query planners. Because each dimension joins on its own key with one matching row, joining several dimensions
+does not multiply fact rows. Verify that uniqueness with tests: a duplicated dimension key inflates every total.
+
+## Building and maintaining
+
+Load dimensions before facts, look up surrogate keys by natural key and handle facts that arrive before their dimension row, for instance with a
+placeholder updated later. Test that each fact key matches a dimension row, that the grain's identifying columns are unique and that totals agree
+with the source.
+
+## When another design fits
+
+Highly exploratory raw data, strongly changing structures or a single narrow dashboard may not need a full model. Very wide denormalized tables
+and other methods are covered later. Dimensional design remains a strong default for shared business reporting.
+
+## A design conversation
+
+A manager asks for a model of a food delivery service. Resist drawing tables immediately. Ask which activity they want to measure first: orders placed, deliveries completed or courier shifts. Take delivery. Declare the grain: one row per completed delivery attempt. Dimensions follow from that sentence: order date and delivery date, restaurant, courier, customer, delivery area and outcome. Facts include distance, preparation minutes, travel minutes, fee and tip. The order number sits in the fact table. Food items are not part of this grain, since a delivery contains several, so item analysis needs the order-line fact instead.
+
+Then test the model against questions. Average travel time by area and hour needs a time-of-day attribute, which suggests a small time dimension. Share of late deliveries needs a promised time and a rule defining late. Revenue by dish cannot be answered here, and saying so is part of the design.
+
+## Handling change in descriptions
+
+A restaurant changes category and a customer moves. If the dimension is simply overwritten, past facts appear under the new description. If a new version row is added with its own surrogate key, old facts keep the old description. Choosing between these, attribute by attribute, is the subject of the next module. Surrogate keys are what make the second option possible, which is another reason to introduce them from the start.
+
+## Naming and documentation
+
+Name tables after the process and the grain, and attributes in words that users recognize. Record for every fact the unit, the currency, whether it includes tax and how it may be aggregated. A column called "amount" invites three interpretations. Add a short statement of grain to the table's description where query writers will see it.
+
+## Common review questions
+
+Before releasing a model, ask: can each row be identified by a stated set of columns, and is that tested? Does every fact hold at the grain? Do all foreign keys find a dimension row? Can the main business questions be answered without joining two fact tables directly? Do totals agree with the source for a closed period? A model that passes these is ready for readers, and the remaining improvements can follow their questions.
+
+## Avoiding two common traps
+
+The first trap is modeling the source instead of the business. Copying operational tables into the warehouse under new names preserves their codes, their many joins and their quirks. A dimensional model should answer in the users' terms, combining what several source tables say about a product into one product dimension. The second trap is modeling a single report. A table built around one dashboard fixes its grouping and filters, and the next question needs another table. Modeling the process at its atomic grain, with rich dimensions, serves questions that have not yet been asked. Summaries for particular dashboards can still be built, from the detailed fact, when speed demands them. Keep them clearly derived, so that definitions continue to come from one place and differences between reports can be traced to their filters.
+
+## Growing the model
+
+New requirements usually add to a good dimensional design without breaking it. A new descriptive attribute becomes a column in a dimension. A new measurement at the same grain becomes a column in the fact table, with older rows marked as unknown. A new dimension that applies to existing rows can be added with a default member for history. A measurement at a different grain gets its own fact table.
+
+## What an interviewer is listening for
+
+*"Model orders for analytics."* Process, grain stated first, dimensions, facts, keys, handling of history and unknowns.
+
+*"What is the grain?"* One precise sentence, and why other levels belong elsewhere.
+
+*"Star or snowflake?"* Prefer star for simplicity; state the exception that would change it.
+
+## Summary
+
+- Facts measure; dimensions describe.
+- Choose process, grain, dimensions and facts in that order.
+- Start atomic and never mix grains.
+- Use surrogate keys and flat dimensions.
+- Test key uniqueness and reconcile totals.

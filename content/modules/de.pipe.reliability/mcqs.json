@@ -1,0 +1,346 @@
+[
+  {
+    "id": "de.pipe.reliability.q01",
+    "moduleId": "de.pipe.reliability",
+    "type": "single",
+    "stem": "Why set a timeout on a remote call?",
+    "options": [
+      {
+        "id": "a",
+        "text": "To encrypt the request",
+        "isCorrect": false,
+        "explanation": "Unrelated."
+      },
+      {
+        "id": "b",
+        "text": "To avoid ever needing retries",
+        "isCorrect": false,
+        "explanation": "Timeouts often lead to them."
+      },
+      {
+        "id": "c",
+        "text": "So that the remote service runs faster",
+        "isCorrect": false,
+        "explanation": "It changes nothing there."
+      },
+      {
+        "id": "d",
+        "text": "So that a stalled call does not hold resources indefinitely",
+        "isCorrect": true,
+        "explanation": "Waiting is bounded."
+      }
+    ],
+    "explanation": "Bound waiting.",
+    "difficulty": 1,
+    "tags": [
+      "timeout"
+    ],
+    "estimatedSeconds": 40,
+    "sourceRefs": [
+      "src.aws-retries",
+      "src.sre-slo",
+      "src.sre-postmortem"
+    ]
+  },
+  {
+    "id": "de.pipe.reliability.q02",
+    "moduleId": "de.pipe.reliability",
+    "type": "single",
+    "stem": "What does jitter add to backoff?",
+    "options": [
+      {
+        "id": "a",
+        "text": "Randomness that stops many clients retrying at the same instant",
+        "isCorrect": true,
+        "explanation": "Load spreads out."
+      },
+      {
+        "id": "b",
+        "text": "A longer timeout for the first call",
+        "isCorrect": false,
+        "explanation": "It affects retry delays."
+      },
+      {
+        "id": "c",
+        "text": "A guarantee of success",
+        "isCorrect": false,
+        "explanation": "No guarantee exists."
+      },
+      {
+        "id": "d",
+        "text": "Unlimited attempts",
+        "isCorrect": false,
+        "explanation": "Caps are separate."
+      }
+    ],
+    "explanation": "Desynchronize.",
+    "difficulty": 2,
+    "tags": [
+      "jitter"
+    ],
+    "estimatedSeconds": 60,
+    "sourceRefs": [
+      "src.aws-retries",
+      "src.sre-slo",
+      "src.sre-postmortem"
+    ]
+  },
+  {
+    "id": "de.pipe.reliability.q03",
+    "moduleId": "de.pipe.reliability",
+    "type": "single",
+    "stem": "First delay 2 s, doubling, capped at 10 s. What is the delay before the fourth retry?",
+    "options": [
+      {
+        "id": "a",
+        "text": "16 s",
+        "isCorrect": false,
+        "explanation": "The cap applies."
+      },
+      {
+        "id": "b",
+        "text": "10 s",
+        "isCorrect": true,
+        "explanation": "16 s is capped."
+      },
+      {
+        "id": "c",
+        "text": "8 s",
+        "isCorrect": false,
+        "explanation": "That is the third."
+      },
+      {
+        "id": "d",
+        "text": "4 s",
+        "isCorrect": false,
+        "explanation": "That is the second."
+      }
+    ],
+    "explanation": "Double, then cap.",
+    "difficulty": 2,
+    "tags": [
+      "calculation"
+    ],
+    "estimatedSeconds": 60,
+    "sourceRefs": [
+      "src.aws-retries",
+      "src.sre-slo",
+      "src.sre-postmortem"
+    ]
+  },
+  {
+    "id": "de.pipe.reliability.q04",
+    "moduleId": "de.pipe.reliability",
+    "type": "single",
+    "stem": "Two layers each make up to 4 attempts. What is the worst-case number of calls to the bottom service?",
+    "options": [
+      {
+        "id": "a",
+        "text": "6",
+        "isCorrect": false,
+        "explanation": "Not how nesting works."
+      },
+      {
+        "id": "b",
+        "text": "16",
+        "isCorrect": true,
+        "explanation": "4 × 4."
+      },
+      {
+        "id": "c",
+        "text": "4",
+        "isCorrect": false,
+        "explanation": "Only one layer counted."
+      },
+      {
+        "id": "d",
+        "text": "8",
+        "isCorrect": false,
+        "explanation": "Attempts multiply across layers."
+      }
+    ],
+    "explanation": "Retry at one layer.",
+    "difficulty": 3,
+    "tags": [
+      "layers"
+    ],
+    "estimatedSeconds": 75,
+    "sourceRefs": [
+      "src.aws-retries",
+      "src.sre-slo",
+      "src.sre-postmortem"
+    ]
+  },
+  {
+    "id": "de.pipe.reliability.q05",
+    "moduleId": "de.pipe.reliability",
+    "type": "single",
+    "stem": "Which record belongs in a dead-letter queue?",
+    "options": [
+      {
+        "id": "a",
+        "text": "Every record before processing",
+        "isCorrect": false,
+        "explanation": "The queue holds failures."
+      },
+      {
+        "id": "b",
+        "text": "One delayed by a two-second network fault that then succeeds",
+        "isCorrect": false,
+        "explanation": "It was processed."
+      },
+      {
+        "id": "c",
+        "text": "One that fails every attempt because it is malformed",
+        "isCorrect": true,
+        "explanation": "Retrying cannot fix it."
+      },
+      {
+        "id": "d",
+        "text": "A record that was processed correctly twice with no effect",
+        "isCorrect": false,
+        "explanation": "Nothing failed."
+      }
+    ],
+    "explanation": "Isolate what cannot succeed.",
+    "difficulty": 2,
+    "tags": [
+      "dlq"
+    ],
+    "estimatedSeconds": 60,
+    "sourceRefs": [
+      "src.aws-retries",
+      "src.sre-slo",
+      "src.sre-postmortem"
+    ]
+  },
+  {
+    "id": "de.pipe.reliability.q06",
+    "moduleId": "de.pipe.reliability",
+    "type": "multi",
+    "stem": "Which are sound practices for objectives?",
+    "options": [
+      {
+        "id": "a",
+        "text": "Base targets on what consumers need",
+        "isCorrect": true,
+        "explanation": "Targets serve users."
+      },
+      {
+        "id": "b",
+        "text": "Demand 100% for everything",
+        "isCorrect": false,
+        "explanation": "Costly and unrealistic."
+      },
+      {
+        "id": "c",
+        "text": "Keep the number of objectives small",
+        "isCorrect": true,
+        "explanation": "Focus."
+      },
+      {
+        "id": "d",
+        "text": "Copy current performance as the target without review",
+        "isCorrect": false,
+        "explanation": "It may be too weak or too strong."
+      }
+    ],
+    "explanation": "Few, meaningful targets.",
+    "difficulty": 3,
+    "tags": [
+      "slo"
+    ],
+    "estimatedSeconds": 90,
+    "sourceRefs": [
+      "src.aws-retries",
+      "src.sre-slo",
+      "src.sre-postmortem"
+    ]
+  },
+  {
+    "id": "de.pipe.reliability.q07",
+    "moduleId": "de.pipe.reliability",
+    "type": "single",
+    "stem": "What is the aim of a blameless postmortem?",
+    "options": [
+      {
+        "id": "a",
+        "text": "To identify who should be punished",
+        "isCorrect": false,
+        "explanation": "That discourages honesty."
+      },
+      {
+        "id": "b",
+        "text": "To close the ticket without discussion",
+        "isCorrect": false,
+        "explanation": "Nothing is learned."
+      },
+      {
+        "id": "c",
+        "text": "To understand contributing causes and agree actions that prevent recurrence",
+        "isCorrect": true,
+        "explanation": "Learning."
+      },
+      {
+        "id": "d",
+        "text": "To prove no incident occurred",
+        "isCorrect": false,
+        "explanation": "It records what happened."
+      }
+    ],
+    "explanation": "Fix causes.",
+    "difficulty": 3,
+    "tags": [
+      "postmortem"
+    ],
+    "estimatedSeconds": 90,
+    "sourceRefs": [
+      "src.aws-retries",
+      "src.sre-slo",
+      "src.sre-postmortem"
+    ]
+  },
+  {
+    "id": "de.pipe.reliability.q08",
+    "moduleId": "de.pipe.reliability",
+    "type": "single",
+    "stem": "At 06:00 a dashboard is stale. What should be done first?",
+    "options": [
+      {
+        "id": "a",
+        "text": "Edit the dashboard to show today's date",
+        "isCorrect": false,
+        "explanation": "That hides the fault."
+      },
+      {
+        "id": "b",
+        "text": "Tell consumers it is stale, then find which stage stopped advancing",
+        "isCorrect": true,
+        "explanation": "Prevent wrong decisions and localize."
+      },
+      {
+        "id": "c",
+        "text": "Raise the objective to avoid a breach",
+        "isCorrect": false,
+        "explanation": "It changes nothing for users."
+      },
+      {
+        "id": "d",
+        "text": "Restart every service immediately without looking",
+        "isCorrect": false,
+        "explanation": "Evidence is lost and harm may grow."
+      }
+    ],
+    "explanation": "Communicate, then localize.",
+    "difficulty": 4,
+    "tags": [
+      "triage"
+    ],
+    "estimatedSeconds": 90,
+    "sourceRefs": [
+      "src.aws-retries",
+      "src.sre-slo",
+      "src.sre-postmortem"
+    ]
+  }
+]

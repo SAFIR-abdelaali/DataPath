@@ -1,0 +1,297 @@
+{
+  "moduleId": "de.dm.advanced-facts",
+  "status": "drafted",
+  "definitions": [
+    {
+      "term": "Transaction fact table",
+      "definition": "One row per measurement event at a point in time, at atomic grain.",
+      "plain": "A row for each thing that happened.",
+      "related": [
+        "event"
+      ]
+    },
+    {
+      "term": "Periodic snapshot",
+      "definition": "One row per entity per standard period, summarizing its state or activity.",
+      "plain": "A regular photograph.",
+      "related": [
+        "balance"
+      ]
+    },
+    {
+      "term": "Accumulating snapshot",
+      "definition": "One row per process instance, updated as it passes milestones.",
+      "plain": "A progress record.",
+      "related": [
+        "lag"
+      ]
+    },
+    {
+      "term": "Factless fact table",
+      "definition": "A fact table that records that entities came together, with no numeric measure.",
+      "plain": "Presence is the fact.",
+      "related": [
+        "coverage"
+      ]
+    },
+    {
+      "term": "Coverage table",
+      "definition": "A factless table listing what could have happened, compared with activity to find what did not.",
+      "plain": "The list of possibilities.",
+      "related": [
+        "factless"
+      ]
+    },
+    {
+      "term": "Additive measure",
+      "definition": "A measure that can be summed across every dimension.",
+      "plain": "Sum it any way.",
+      "related": [
+        "amount"
+      ]
+    },
+    {
+      "term": "Semi-additive measure",
+      "definition": "A measure that can be summed across some dimensions but not others, typically not across time.",
+      "plain": "Balances.",
+      "related": [
+        "snapshot"
+      ]
+    },
+    {
+      "term": "Non-additive measure",
+      "definition": "A measure that cannot meaningfully be summed, such as a ratio.",
+      "plain": "Recompute from parts.",
+      "related": [
+        "ratio"
+      ]
+    },
+    {
+      "term": "Lag measure",
+      "definition": "The time between two milestones of a process.",
+      "plain": "How long a step took.",
+      "related": [
+        "accumulating snapshot"
+      ]
+    }
+  ],
+  "formulas": [
+    {
+      "name": "Ratio from additive components",
+      "latex": "r = \\frac{\\sum_i a_i}{\\sum_i b_i}",
+      "symbols": [
+        {
+          "symbol": "a_i",
+          "meaning": "additive numerator in row i"
+        },
+        {
+          "symbol": "b_i",
+          "meaning": "additive denominator in row i"
+        }
+      ],
+      "intuition": "Store the parts and divide after summing."
+    },
+    {
+      "name": "Average balance over a period",
+      "latex": "\\bar{B} = \\frac{1}{T} \\sum_{t=1}^{T} B_t",
+      "symbols": [
+        {
+          "symbol": "B_t",
+          "meaning": "total balance at the end of period t"
+        },
+        {
+          "symbol": "T",
+          "meaning": "number of periods"
+        }
+      ],
+      "intuition": "Across time, average or take the last value instead of adding."
+    },
+    {
+      "name": "Rows in a periodic snapshot",
+      "latex": "R = e \\times p",
+      "symbols": [
+        {
+          "symbol": "e",
+          "meaning": "number of entities"
+        },
+        {
+          "symbol": "p",
+          "meaning": "number of periods kept"
+        }
+      ],
+      "intuition": "Dense tables grow even when nothing happens."
+    }
+  ],
+  "comparisons": [
+    {
+      "title": "Fact table types",
+      "dimensions": [
+        "One row per",
+        "Rows change",
+        "Answers"
+      ],
+      "items": [
+        {
+          "name": "Transaction",
+          "values": [
+            "Event",
+            "Not after insert",
+            "What happened and how much"
+          ]
+        },
+        {
+          "name": "Periodic snapshot",
+          "values": [
+            "Entity per period",
+            "Not after the period closes",
+            "What was the state or total each period"
+          ]
+        },
+        {
+          "name": "Accumulating snapshot",
+          "values": [
+            "Process instance",
+            "Updated at milestones",
+            "Where is it and how long did steps take"
+          ]
+        },
+        {
+          "name": "Factless",
+          "values": [
+            "Combination of entities",
+            "Not after insert",
+            "Who attended, what was offered"
+          ]
+        }
+      ],
+      "verdict": "One process often deserves two types, for example transactions for detail and a snapshot for state."
+    },
+    {
+      "title": "Additivity",
+      "dimensions": [
+        "Across customers",
+        "Across time"
+      ],
+      "items": [
+        {
+          "name": "Sales amount",
+          "values": [
+            "Sum",
+            "Sum"
+          ]
+        },
+        {
+          "name": "Account balance",
+          "values": [
+            "Sum",
+            "Average or last value"
+          ]
+        },
+        {
+          "name": "Margin percentage",
+          "values": [
+            "Recompute",
+            "Recompute"
+          ]
+        }
+      ],
+      "verdict": "Record each measure's permitted aggregation beside its definition."
+    }
+  ],
+  "workedExamples": [
+    {
+      "title": "Balances over time",
+      "problem": "An account holds 100, 140 and 120 at the end of three months. What is wrong with summing, and what are better figures?",
+      "solution": "The sum, 360, is money that never existed. The **average** is $(100 + 140 + 120)/3 = $ **120** and the **closing** balance is **120**. Across different accounts at one date, summing is valid."
+    },
+    {
+      "title": "Averaging ratios",
+      "problem": "Store A has margin 20 on sales 100; store B has margin 90 on sales 900. What is the overall margin rate?",
+      "solution": "$r = (20 + 90)/(100 + 900) = $ **11%**. Averaging the rates 20% and 10% gives 15%, which wrongly weights the small store equally."
+    },
+    {
+      "title": "Process durations",
+      "problem": "An order is placed on day 1, paid on day 2, shipped on day 5 and delivered on day 8. What does an accumulating snapshot record?",
+      "solution": "One row with four milestone dates and lags of **1** day to payment, **3** days to shipment and **3** to delivery, **7** in total. It is inserted at day 1 and updated three times."
+    }
+  ],
+  "pitfalls": [
+    {
+      "title": "Summing balances across dates",
+      "explanation": "The result has no meaning.",
+      "interviewerSignal": "Know semi-additivity."
+    },
+    {
+      "title": "Storing only ratios",
+      "explanation": "They cannot be rolled up correctly.",
+      "interviewerSignal": "Keep components."
+    },
+    {
+      "title": "Forcing a process into one table type",
+      "explanation": "State and event questions become awkward.",
+      "interviewerSignal": "Choose by question."
+    },
+    {
+      "title": "Omitting rows with no activity from a snapshot",
+      "explanation": "Gaps look like missing data and averages are biased.",
+      "interviewerSignal": "Dense periods."
+    }
+  ],
+  "animations": [
+    {
+      "id": "snapshot-vs-accumulating",
+      "title": "Three views of one order flow",
+      "teaches": "The same events appear as transaction rows, periodic snapshots and one accumulating row.",
+      "controls": [
+        "Step through days",
+        "Choose the table type",
+        "Slider: number of orders"
+      ],
+      "frames": [
+        "Order events occur over several days.",
+        "The transaction table gains a row per event.",
+        "The periodic snapshot adds a row each day.",
+        "The accumulating row fills in milestone dates and lags."
+      ],
+      "takeaway": "Pick the table by the question: what happened, what is the state, or how long does it take.",
+      "reducedMotion": "Three small tables shown side by side for each day."
+    }
+  ],
+  "furtherReading": [
+    {
+      "title": "Kimball Group: transaction fact tables",
+      "url": "https://www.kimballgroup.com/data-warehouse-business-intelligence-resources/kimball-techniques/dimensional-modeling-techniques/transaction-fact-table",
+      "sourceId": "src.kimball-transaction-fact"
+    },
+    {
+      "title": "Kimball Group: periodic snapshot fact tables",
+      "url": "https://www.kimballgroup.com/data-warehouse-business-intelligence-resources/kimball-techniques/dimensional-modeling-techniques/periodic-snapshot-fact-table",
+      "sourceId": "src.kimball-periodic-snapshot"
+    },
+    {
+      "title": "Kimball Group: accumulating snapshot fact tables",
+      "url": "https://www.kimballgroup.com/data-warehouse-business-intelligence-resources/kimball-techniques/dimensional-modeling-techniques/accumulating-snapshot-fact-table",
+      "sourceId": "src.kimball-accumulating-snapshot"
+    },
+    {
+      "title": "Kimball Group: factless fact tables",
+      "url": "https://www.kimballgroup.com/data-warehouse-business-intelligence-resources/kimball-techniques/dimensional-modeling-techniques/factless-fact-table",
+      "sourceId": "src.kimball-factless"
+    },
+    {
+      "title": "Kimball Group: additive, semi-additive and non-additive facts",
+      "url": "https://www.kimballgroup.com/data-warehouse-business-intelligence-resources/kimball-techniques/dimensional-modeling-techniques/additive-semi-additive-non-additive-fact/",
+      "sourceId": "src.kimball-additive"
+    }
+  ],
+  "versionNotes": [],
+  "needsReview": [],
+  "sources": [
+    "src.kimball-transaction-fact",
+    "src.kimball-periodic-snapshot",
+    "src.kimball-accumulating-snapshot",
+    "src.kimball-factless",
+    "src.kimball-additive"
+  ],
+  "lastReviewedAt": "2026-11-30"
+}

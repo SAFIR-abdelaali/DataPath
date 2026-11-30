@@ -1,0 +1,346 @@
+[
+  {
+    "id": "de.pipe.file-formats.q01",
+    "moduleId": "de.pipe.file-formats",
+    "type": "single",
+    "stem": "Which format stores values column by column?",
+    "options": [
+      {
+        "id": "a",
+        "text": "CSV",
+        "isCorrect": false,
+        "explanation": "Text written row by row."
+      },
+      {
+        "id": "b",
+        "text": "JSON lines",
+        "isCorrect": false,
+        "explanation": "One record per line."
+      },
+      {
+        "id": "c",
+        "text": "Parquet",
+        "isCorrect": true,
+        "explanation": "A columnar file format."
+      },
+      {
+        "id": "d",
+        "text": "Avro",
+        "isCorrect": false,
+        "explanation": "A row-oriented binary format."
+      }
+    ],
+    "explanation": "Parquet and ORC are columnar.",
+    "difficulty": 1,
+    "tags": [
+      "columnar"
+    ],
+    "estimatedSeconds": 40,
+    "sourceRefs": [
+      "src.parquet-format",
+      "src.orc-docs",
+      "src.avro-spec"
+    ]
+  },
+  {
+    "id": "de.pipe.file-formats.q02",
+    "moduleId": "de.pipe.file-formats",
+    "type": "single",
+    "stem": "What is **column pruning**?",
+    "options": [
+      {
+        "id": "a",
+        "text": "Compressing each column with the same codec",
+        "isCorrect": false,
+        "explanation": "Compression is separate."
+      },
+      {
+        "id": "b",
+        "text": "Removing rows that fail a condition after reading all of them",
+        "isCorrect": false,
+        "explanation": "That is ordinary filtering."
+      },
+      {
+        "id": "c",
+        "text": "Deleting unused columns from the file permanently",
+        "isCorrect": false,
+        "explanation": "Nothing is deleted."
+      },
+      {
+        "id": "d",
+        "text": "Reading only the columns a query refers to",
+        "isCorrect": true,
+        "explanation": "Others are never fetched."
+      }
+    ],
+    "explanation": "Skip unneeded columns.",
+    "difficulty": 2,
+    "tags": [
+      "pruning"
+    ],
+    "estimatedSeconds": 60,
+    "sourceRefs": [
+      "src.parquet-format",
+      "src.orc-docs",
+      "src.avro-spec"
+    ]
+  },
+  {
+    "id": "de.pipe.file-formats.q03",
+    "moduleId": "de.pipe.file-formats",
+    "type": "single",
+    "stem": "Where does a Parquet reader first look to plan its reads?",
+    "options": [
+      {
+        "id": "a",
+        "text": "The operating system's file name",
+        "isCorrect": false,
+        "explanation": "Names carry no layout."
+      },
+      {
+        "id": "b",
+        "text": "The file metadata stored at the end of the file",
+        "isCorrect": true,
+        "explanation": "It locates row groups and column chunks."
+      },
+      {
+        "id": "c",
+        "text": "A separate CSV index",
+        "isCorrect": false,
+        "explanation": "None is required."
+      },
+      {
+        "id": "d",
+        "text": "The first line of text in the file",
+        "isCorrect": false,
+        "explanation": "Parquet is not a text format."
+      }
+    ],
+    "explanation": "Footer first.",
+    "difficulty": 2,
+    "tags": [
+      "metadata"
+    ],
+    "estimatedSeconds": 60,
+    "sourceRefs": [
+      "src.parquet-format",
+      "src.orc-docs",
+      "src.avro-spec"
+    ]
+  },
+  {
+    "id": "de.pipe.file-formats.q04",
+    "moduleId": "de.pipe.file-formats",
+    "type": "single",
+    "stem": "A query needs 4 of 20 equal columns and can skip half of the row groups. What fraction of data is read?",
+    "options": [
+      {
+        "id": "a",
+        "text": "10%",
+        "isCorrect": true,
+        "explanation": "0.2 × 0.5."
+      },
+      {
+        "id": "b",
+        "text": "50%",
+        "isCorrect": false,
+        "explanation": "Column pruning is ignored."
+      },
+      {
+        "id": "c",
+        "text": "20%",
+        "isCorrect": false,
+        "explanation": "Row group skipping is ignored."
+      },
+      {
+        "id": "d",
+        "text": "70%",
+        "isCorrect": false,
+        "explanation": "The fractions multiply rather than add."
+      }
+    ],
+    "explanation": "Multiply the fractions.",
+    "difficulty": 3,
+    "tags": [
+      "calculation"
+    ],
+    "estimatedSeconds": 75,
+    "sourceRefs": [
+      "src.parquet-format",
+      "src.orc-docs",
+      "src.avro-spec"
+    ]
+  },
+  {
+    "id": "de.pipe.file-formats.q05",
+    "moduleId": "de.pipe.file-formats",
+    "type": "single",
+    "stem": "Statistics rarely allow row groups to be skipped for a date filter. What is the most likely reason?",
+    "options": [
+      {
+        "id": "a",
+        "text": "Dates are scattered, so most row groups span a wide date range",
+        "isCorrect": true,
+        "explanation": "Their minimum and maximum overlap the filter."
+      },
+      {
+        "id": "b",
+        "text": "The file is compressed",
+        "isCorrect": false,
+        "explanation": "Compression does not prevent statistics."
+      },
+      {
+        "id": "c",
+        "text": "The query selects too few columns",
+        "isCorrect": false,
+        "explanation": "Column choice does not affect row ranges."
+      },
+      {
+        "id": "d",
+        "text": "Columnar files cannot store dates",
+        "isCorrect": false,
+        "explanation": "They can."
+      }
+    ],
+    "explanation": "Layout enables skipping.",
+    "difficulty": 3,
+    "tags": [
+      "skipping"
+    ],
+    "estimatedSeconds": 75,
+    "sourceRefs": [
+      "src.parquet-format",
+      "src.orc-docs",
+      "src.avro-spec"
+    ]
+  },
+  {
+    "id": "de.pipe.file-formats.q06",
+    "moduleId": "de.pipe.file-formats",
+    "type": "multi",
+    "stem": "Which are weaknesses of CSV for analytics?",
+    "options": [
+      {
+        "id": "a",
+        "text": "It cannot hold more than a thousand rows",
+        "isCorrect": false,
+        "explanation": "No such limit."
+      },
+      {
+        "id": "b",
+        "text": "Types must be inferred or declared elsewhere",
+        "isCorrect": true,
+        "explanation": "The text does not carry them."
+      },
+      {
+        "id": "c",
+        "text": "A reader must parse whole rows to get one column",
+        "isCorrect": true,
+        "explanation": "No column access."
+      },
+      {
+        "id": "d",
+        "text": "It cannot be opened by ordinary tools",
+        "isCorrect": false,
+        "explanation": "It is widely readable."
+      }
+    ],
+    "explanation": "Simple, but weak for analysis.",
+    "difficulty": 2,
+    "tags": [
+      "csv"
+    ],
+    "estimatedSeconds": 90,
+    "sourceRefs": [
+      "src.parquet-format",
+      "src.orc-docs",
+      "src.avro-spec"
+    ]
+  },
+  {
+    "id": "de.pipe.file-formats.q07",
+    "moduleId": "de.pipe.file-formats",
+    "type": "single",
+    "stem": "Dictionary encoding saves the most space when a column has",
+    "options": [
+      {
+        "id": "a",
+        "text": "random binary content",
+        "isCorrect": false,
+        "explanation": "Repeats are unlikely."
+      },
+      {
+        "id": "b",
+        "text": "few distinct values repeated many times",
+        "isCorrect": true,
+        "explanation": "Codes replace long repeats."
+      },
+      {
+        "id": "c",
+        "text": "only one row",
+        "isCorrect": false,
+        "explanation": "Nothing repeats."
+      },
+      {
+        "id": "d",
+        "text": "a different long value in every row",
+        "isCorrect": false,
+        "explanation": "The dictionary is as large as the data."
+      }
+    ],
+    "explanation": "Low cardinality.",
+    "difficulty": 3,
+    "tags": [
+      "encoding"
+    ],
+    "estimatedSeconds": 75,
+    "sourceRefs": [
+      "src.parquet-format",
+      "src.orc-docs",
+      "src.avro-spec"
+    ]
+  },
+  {
+    "id": "de.pipe.file-formats.q08",
+    "moduleId": "de.pipe.file-formats",
+    "type": "single",
+    "stem": "A pipeline writes one small Parquet file per event. Queries are slow. What should change?",
+    "options": [
+      {
+        "id": "a",
+        "text": "Add more columns to each file",
+        "isCorrect": false,
+        "explanation": "This does not reduce file count."
+      },
+      {
+        "id": "b",
+        "text": "Use the strongest compression on each tiny file",
+        "isCorrect": false,
+        "explanation": "Overhead per file remains."
+      },
+      {
+        "id": "c",
+        "text": "Batch events into larger files, or compact small files regularly",
+        "isCorrect": true,
+        "explanation": "Reduce per-file overhead."
+      },
+      {
+        "id": "d",
+        "text": "Switch every file to CSV",
+        "isCorrect": false,
+        "explanation": "That reads more and keeps the small files."
+      }
+    ],
+    "explanation": "Avoid tiny files.",
+    "difficulty": 4,
+    "tags": [
+      "judgment"
+    ],
+    "estimatedSeconds": 90,
+    "sourceRefs": [
+      "src.parquet-format",
+      "src.orc-docs",
+      "src.avro-spec"
+    ]
+  }
+]

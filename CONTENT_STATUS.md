@@ -8,11 +8,11 @@ this file is the human view of what is done, pending and under review.
 |                       | Count               |
 | --------------------- | ------------------- |
 | Modules in curriculum | 170                 |
-| Modules drafted       | 108                 |
-| MCQs                  | 895                 |
+| Modules drafted       | 130                 |
+| MCQs                  | 1071                |
 | Model profiles        | 50 of 50 referenced |
 | Case studies          | 14                  |
-| Sources               | 178                 |
+| Sources               | 238                 |
 
 ## Batch 1: Classical ML models (complete)
 
@@ -178,6 +178,36 @@ request, 2026-11-30); until then each animation shows its static storyboard. Thi
 Scenes (34) and case studies for this batch are deferred until every module is written (owner
 request, 2026-11-30); until then each animation shows its static storyboard. Most statistics and engineering guidance rests on established knowledge, and several cited books were not opened; each module's `needsReview` says what was not checked.
 
+## Batch 8: Data concepts, pipelines and modeling (lessons drafted 2026-11-30)
+
+| Module                          | Status  | MCQs | Sources (ids without `src.`)                                                                                                                     |
+| ------------------------------- | ------- | ---- | ------------------------------------------------------------------------------------------------------------------------------------------------ |
+| `fnd.data.types-measurement`    | drafted | 8    | openintro-stats, postgres-docs, parquet-format                                                                                                   |
+| `fnd.data.lifecycle`            | drafted | 8    | google-mlops, databricks-medallion, dbt-structure                                                                                                |
+| `fnd.data.relational-model`     | drafted | 8    | postgres-constraints, postgres-table-expressions, postgres-docs-select                                                                           |
+| `fnd.data.joins-aggregation`    | drafted | 8    | postgres-table-expressions, postgres-subqueries, postgres-comparisons, postgres-aggregates                                                       |
+| `fnd.data.window-concepts`      | drafted | 8    | postgres-expressions, postgres-window-functions, postgres-docs-window                                                                            |
+| `fnd.data.normalization`        | drafted | 8    | postgres-constraints, kimball-4step, openintro-stats                                                                                             |
+| `fnd.data.oltp-olap`            | drafted | 8    | parquet-format, postgres-docs, kimball-grain                                                                                                     |
+| `de.pipe.role-lifecycle`        | drafted | 8    | google-mlops, databricks-medallion, sre-slo, dbt-structure                                                                                       |
+| `de.pipe.pipeline-anatomy`      | drafted | 8    | airflow-dag-run, aws-retries, databricks-medallion, debezium-features                                                                            |
+| `de.pipe.etl-vs-elt`            | drafted | 8    | dbt-structure, databricks-medallion, dbt-docs, ms-etl                                                                                            |
+| `de.pipe.file-formats`          | drafted | 8    | parquet-format, parquet-compression, orc-docs, avro-spec, zstd-readme, snappy-readme, spark-parquet                                              |
+| `de.pipe.serialization-schemas` | drafted | 8    | avro-spec, protobuf-guide, confluent-schema-evolution                                                                                            |
+| `de.pipe.incremental-loads`     | drafted | 8    | dbt-incremental, postgres-merge, delta-merge, debezium-features                                                                                  |
+| `de.pipe.idempotency-backfills` | drafted | 8    | airflow-dag-run, delta-merge, postgres-merge, dbt-incremental                                                                                    |
+| `de.pipe.cdc`                   | drafted | 8    | debezium-postgres, debezium-features, postgres-logical-decoding, mysql-binlog, debezium-outbox                                                   |
+| `de.pipe.reliability`           | drafted | 8    | aws-retries, sre-slo, sre-postmortem, ms-circuit-breaker                                                                                         |
+| `de.dm.dimensional-basics`      | drafted | 8    | kimball-4step, kimball-grain, kimball-star, kimball-surrogate-key, kimball-snowflake-dim, kimball-degenerate, kimball-junk, kimball-role-playing |
+| `de.dm.scd`                     | drafted | 8    | kimball-scd0, kimball-scd1, kimball-scd2, kimball-scd3, kimball-scd4, kimball-scd6, kimball-scd7, kimball-surrogate-key                          |
+| `de.dm.advanced-facts`          | drafted | 8    | kimball-transaction-fact, kimball-periodic-snapshot, kimball-accumulating-snapshot, kimball-factless, kimball-additive                           |
+| `de.dm.obt-wide-tables`         | drafted | 8    | kimball-star, kimball-snowflake-dim, bigquery-nested, parquet-format                                                                             |
+| `de.dm.data-vault`              | drafted | 8    | databricks-data-vault, wikipedia-data-vault, automatedv-hashing, databricks-vault-blog                                                           |
+| `de.dm.modeling-at-scale`       | drafted | 8    | kimball-bus, kimball-conformed, wikipedia-semantic-layer, dbt-structure                                                                          |
+
+Scenes (29) and case studies for this batch are deferred until every module is written (owner
+request, 2026-11-30); until then each animation shows its static storyboard. 22 modules; scenes and case studies deferred until all modules are written. Hash-key details follow one tool's documentation (see needsReview).
+
 ## Case studies
 
 | Case                               | Level | Covers                                                                                   |
@@ -256,6 +286,6 @@ column on phones were fixed.
 
 ## Next content batches
 
-1. Write every remaining module first, batches 6 to 10 in order (owner request, 2026-11-30).
+1. Write every remaining module first, batches 9 and 10 in order (owner request, 2026-11-30).
 2. Then build the deferred scenes and case studies from batch 5 onward.
 3. Review passes R1 to R4.

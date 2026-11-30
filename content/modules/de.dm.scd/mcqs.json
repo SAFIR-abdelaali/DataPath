@@ -1,0 +1,346 @@
+[
+  {
+    "id": "de.dm.scd.q01",
+    "moduleId": "de.dm.scd",
+    "type": "single",
+    "stem": "Which slowly changing dimension type overwrites the old value?",
+    "options": [
+      {
+        "id": "a",
+        "text": "Type 1",
+        "isCorrect": true,
+        "explanation": "History is lost."
+      },
+      {
+        "id": "b",
+        "text": "Type 0",
+        "isCorrect": false,
+        "explanation": "It keeps the original value."
+      },
+      {
+        "id": "c",
+        "text": "Type 2",
+        "isCorrect": false,
+        "explanation": "It adds a row."
+      },
+      {
+        "id": "d",
+        "text": "Type 3",
+        "isCorrect": false,
+        "explanation": "It adds a column."
+      }
+    ],
+    "explanation": "Type 1 replaces.",
+    "difficulty": 1,
+    "tags": [
+      "type1"
+    ],
+    "estimatedSeconds": 40,
+    "sourceRefs": [
+      "src.kimball-scd1",
+      "src.kimball-scd2",
+      "src.kimball-scd3"
+    ]
+  },
+  {
+    "id": "de.dm.scd.q02",
+    "moduleId": "de.dm.scd",
+    "type": "single",
+    "stem": "What happens on a tracked change under type 2?",
+    "options": [
+      {
+        "id": "a",
+        "text": "The dimension is deleted and recreated",
+        "isCorrect": false,
+        "explanation": "History would be lost."
+      },
+      {
+        "id": "b",
+        "text": "A column named previous is added to the fact table",
+        "isCorrect": false,
+        "explanation": "Facts are not altered this way."
+      },
+      {
+        "id": "c",
+        "text": "The existing row is updated in place",
+        "isCorrect": false,
+        "explanation": "That is type 1."
+      },
+      {
+        "id": "d",
+        "text": "A new row with a new surrogate key is added and the old row is closed",
+        "isCorrect": true,
+        "explanation": "Both versions remain."
+      }
+    ],
+    "explanation": "A new version row.",
+    "difficulty": 2,
+    "tags": [
+      "type2"
+    ],
+    "estimatedSeconds": 60,
+    "sourceRefs": [
+      "src.kimball-scd1",
+      "src.kimball-scd2",
+      "src.kimball-scd3"
+    ]
+  },
+  {
+    "id": "de.dm.scd.q03",
+    "moduleId": "de.dm.scd",
+    "type": "single",
+    "stem": "A customer's region changes from North to South. Sales were 40 before and 60 after. Under type 1, what does South show?",
+    "options": [
+      {
+        "id": "a",
+        "text": "0",
+        "isCorrect": false,
+        "explanation": "The current region receives them."
+      },
+      {
+        "id": "b",
+        "text": "100",
+        "isCorrect": true,
+        "explanation": "All history appears under the current region."
+      },
+      {
+        "id": "c",
+        "text": "60",
+        "isCorrect": false,
+        "explanation": "That is the type 2 result."
+      },
+      {
+        "id": "d",
+        "text": "40",
+        "isCorrect": false,
+        "explanation": "Those sales preceded the move."
+      }
+    ],
+    "explanation": "Overwrite restates history.",
+    "difficulty": 3,
+    "tags": [
+      "calculation"
+    ],
+    "estimatedSeconds": 75,
+    "sourceRefs": [
+      "src.kimball-scd1",
+      "src.kimball-scd2",
+      "src.kimball-scd3"
+    ]
+  },
+  {
+    "id": "de.dm.scd.q04",
+    "moduleId": "de.dm.scd",
+    "type": "single",
+    "stem": "Versions use a start that is inclusive and an end that is exclusive. A fact falls exactly on a change date. Which version matches?",
+    "options": [
+      {
+        "id": "a",
+        "text": "Neither version",
+        "isCorrect": false,
+        "explanation": "The ranges leave no gap."
+      },
+      {
+        "id": "b",
+        "text": "The new version",
+        "isCorrect": true,
+        "explanation": "Its start includes the date."
+      },
+      {
+        "id": "c",
+        "text": "Both versions",
+        "isCorrect": false,
+        "explanation": "Half-open ranges prevent that."
+      },
+      {
+        "id": "d",
+        "text": "The old version",
+        "isCorrect": false,
+        "explanation": "Its end excludes the date."
+      }
+    ],
+    "explanation": "Start inclusive, end exclusive.",
+    "difficulty": 3,
+    "tags": [
+      "boundary"
+    ],
+    "estimatedSeconds": 75,
+    "sourceRefs": [
+      "src.kimball-scd1",
+      "src.kimball-scd2",
+      "src.kimball-scd3"
+    ]
+  },
+  {
+    "id": "de.dm.scd.q05",
+    "moduleId": "de.dm.scd",
+    "type": "single",
+    "stem": "Joining facts to a type 2 dimension on the natural key alone causes",
+    "options": [
+      {
+        "id": "a",
+        "text": "the surrogate key to change",
+        "isCorrect": false,
+        "explanation": "Queries do not alter keys."
+      },
+      {
+        "id": "b",
+        "text": "only current rows to be returned",
+        "isCorrect": false,
+        "explanation": "No filter selects them."
+      },
+      {
+        "id": "c",
+        "text": "facts to be deleted",
+        "isCorrect": false,
+        "explanation": "Joins delete nothing."
+      },
+      {
+        "id": "d",
+        "text": "each fact to match every version, multiplying rows",
+        "isCorrect": true,
+        "explanation": "The version must be specified."
+      }
+    ],
+    "explanation": "Use the version key.",
+    "difficulty": 2,
+    "tags": [
+      "join"
+    ],
+    "estimatedSeconds": 60,
+    "sourceRefs": [
+      "src.kimball-scd1",
+      "src.kimball-scd2",
+      "src.kimball-scd3"
+    ]
+  },
+  {
+    "id": "de.dm.scd.q06",
+    "moduleId": "de.dm.scd",
+    "type": "multi",
+    "stem": "Which extra columns does a type 2 dimension usually need?",
+    "options": [
+      {
+        "id": "a",
+        "text": "A copy of every fact amount",
+        "isCorrect": false,
+        "explanation": "Measures belong in facts."
+      },
+      {
+        "id": "b",
+        "text": "Row expiration date",
+        "isCorrect": true,
+        "explanation": "End of validity."
+      },
+      {
+        "id": "c",
+        "text": "Current row indicator",
+        "isCorrect": true,
+        "explanation": "Finds today's version."
+      },
+      {
+        "id": "d",
+        "text": "Row effective date",
+        "isCorrect": true,
+        "explanation": "Start of validity."
+      }
+    ],
+    "explanation": "Validity and current flag.",
+    "difficulty": 3,
+    "tags": [
+      "columns"
+    ],
+    "estimatedSeconds": 90,
+    "sourceRefs": [
+      "src.kimball-scd1",
+      "src.kimball-scd2",
+      "src.kimball-scd3"
+    ]
+  },
+  {
+    "id": "de.dm.scd.q07",
+    "moduleId": "de.dm.scd",
+    "type": "single",
+    "stem": "Analysts want old sales shown under the sales territory in force then, and also regrouped under today's territory. What fits?",
+    "options": [
+      {
+        "id": "a",
+        "text": "Type 1 only",
+        "isCorrect": false,
+        "explanation": "The historical value is lost."
+      },
+      {
+        "id": "b",
+        "text": "A type 6 design carrying both the historical and the current value",
+        "isCorrect": true,
+        "explanation": "Either grouping is available."
+      },
+      {
+        "id": "c",
+        "text": "Type 0 only",
+        "isCorrect": false,
+        "explanation": "The current value is never applied."
+      },
+      {
+        "id": "d",
+        "text": "Deleting older sales",
+        "isCorrect": false,
+        "explanation": "Data would be lost."
+      }
+    ],
+    "explanation": "Keep both views.",
+    "difficulty": 3,
+    "tags": [
+      "choice"
+    ],
+    "estimatedSeconds": 90,
+    "sourceRefs": [
+      "src.kimball-scd1",
+      "src.kimball-scd2",
+      "src.kimball-scd3"
+    ]
+  },
+  {
+    "id": "de.dm.scd.q08",
+    "moduleId": "de.dm.scd",
+    "type": "single",
+    "stem": "An attribute of 10 million customers changes weekly and is analyzed with facts. What is a sensible design?",
+    "options": [
+      {
+        "id": "a",
+        "text": "A mini-dimension referenced by the fact table",
+        "isCorrect": true,
+        "explanation": "Volatile attributes are split off."
+      },
+      {
+        "id": "b",
+        "text": "Storing it only as free text in a comment",
+        "isCorrect": false,
+        "explanation": "It could not be analyzed."
+      },
+      {
+        "id": "c",
+        "text": "Type 0, ignoring all changes",
+        "isCorrect": false,
+        "explanation": "The analysis needs changes."
+      },
+      {
+        "id": "d",
+        "text": "Type 2 rows on the main dimension for every weekly change",
+        "isCorrect": false,
+        "explanation": "It would grow enormously."
+      }
+    ],
+    "explanation": "Separate volatile attributes.",
+    "difficulty": 4,
+    "tags": [
+      "volatile"
+    ],
+    "estimatedSeconds": 90,
+    "sourceRefs": [
+      "src.kimball-scd1",
+      "src.kimball-scd2",
+      "src.kimball-scd3"
+    ]
+  }
+]

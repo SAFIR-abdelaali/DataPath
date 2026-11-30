@@ -1,0 +1,159 @@
+---
+moduleId: fnd.data.relational-model
+title: The Relational Model
+readingMinutes: 28
+updatedAt: "2026-11-30"
+---
+
+## Tables with rules
+
+Most of the world's business data lives in tables queried with SQL. Underneath sits a simple mathematical idea from the early
+1970s: store facts as **relations**, and answer questions by combining a few operations on them. Understanding the model
+explains why queries behave as they do, including the behaviours that surprise people.
+
+## Relations, tuples and attributes
+
+A **relation** has a set of named **attributes**, each with a type, and a collection of **tuples**, each giving one value per
+attribute. In everyday language these are a table, its columns and its rows. In the pure model a relation is a **set**: it has
+no duplicate tuples and no order. SQL relaxes both rules. A table may contain identical rows unless something forbids it, and
+no query is promised any order unless it asks with ORDER BY. A report that relied on insertion order will one day change
+without any error.
+
+## Keys
+
+A **candidate key** is a smallest set of attributes whose values identify each row. A table may have several. One is chosen as
+the **primary key**. In PostgreSQL, a primary key's values must be unique and not null, there is one per table and an index is
+created for it.
+
+A **unique** constraint also forbids repeats, with a subtlety: by default two nulls are not considered equal, so several rows
+may hold null in a unique column. An option, nulls not distinct, changes that.
+
+A **foreign key** requires that each non-null value match a key in a referenced table, which keeps references valid. The
+database can also react to deletion of the referenced row, for instance by refusing, deleting dependents or setting them to
+null. Declaring a foreign key does not by itself index the referencing columns, which often matters for performance.
+
+## Natural and surrogate keys
+
+A **natural** key comes from the business, such as a tax number or an email address. A **surrogate** key is an artificial value
+issued by the system. Natural keys carry meaning and sometimes change or turn out not to be unique; surrogate keys are stable
+and meaningless. A common design uses a surrogate as the primary key and also declares the natural identifier unique, so the
+rule is still enforced.
+
+## Constraints are documentation that runs
+
+Besides keys, constraints can require values to be present, to satisfy a condition or to fall within a type. A check constraint
+passes when its condition is true or unknown, so combine it with not null when a value is required. Constraints in the database
+protect against every program that writes to it, including the one written next year by someone who never read the rules.
+
+## Relational algebra
+
+Queries are compositions of a few operations, each taking relations and producing a relation.
+
+- **Selection** keeps the rows satisfying a condition.
+- **Projection** keeps chosen columns, removing duplicates in the pure model.
+- **Cartesian product** pairs every row of one relation with every row of another.
+- **Join** is a product followed by a selection on matching values.
+- **Union**, **intersection** and **difference** combine relations with compatible columns.
+- **Rename** changes names to avoid clashes.
+
+<Animation id="relational-algebra-ops" />
+
+Writing $\pi_A(\sigma_\theta(R))$ means: keep the rows of $R$ satisfying $\theta$, then the columns $A$. Because the output is
+again a relation, operations nest. This **closure** is why a query can read from another query.
+
+The first worked example reminds us how large a product is: a thousand rows against fifty gives fifty thousand. A forgotten
+join condition produces exactly that.
+
+## SQL describes the result
+
+SQL says **what** you want, not how to get it. The database chooses an execution plan: which index to use, which join method,
+in what physical order. Many plans give the same answer. This freedom lets queries become faster without being rewritten, and
+means you should reason about **meaning** with the logical order, and about **speed** with the plan.
+
+## The logical order of a query
+
+A query is written starting with SELECT and understood starting with FROM. PostgreSQL's documentation lists the conceptual
+order: common table expressions, then FROM and joins, then WHERE, then grouping and aggregation, then HAVING, then the select
+list, then DISTINCT, then set operations, then ORDER BY, then LIMIT and OFFSET.
+
+<Animation id="query-evaluation-order" />
+
+This order explains several rules. A name defined in the select list does not exist yet when WHERE runs, so it cannot be used
+there; the second worked example shows the usual fix. An aggregate cannot appear in WHERE, because groups do not exist yet;
+use HAVING, which filters groups. Window functions are computed after grouping, so filtering on their results needs an outer
+query. ORDER BY comes late, so it can use output names. And LIMIT applies last: without an ordering that uniquely ranks rows,
+which rows survive is unpredictable.
+
+## Set operations
+
+UNION combines results and removes duplicates; UNION ALL keeps them and is cheaper. INTERSECT keeps rows in both, EXCEPT rows
+in the first and not the second. They compare whole rows and require matching column counts and compatible types. Prefer UNION
+ALL when duplicates are impossible or wanted.
+
+## Nulls
+
+A null marks a missing or unknown value. Comparisons with it yield unknown, which filters treat like false. The next module
+covers this three-valued logic and the traps it creates.
+
+## Why the model lasted
+
+Relations separate **logical** structure from **physical** storage. Applications ask questions in terms of meaning, while the
+database is free to change indexes, partitions and file layouts underneath. Constraints keep data consistent. A small algebra
+supports a vast range of questions. Newer systems that store nested documents or columns on distributed files still offer
+relational queries for these reasons.
+
+## Practical habits
+
+Give every table a declared key and state what one row represents. Name columns consistently. Declare foreign keys where the
+system supports them, or test the relationships if it does not, as many analytical warehouses treat them as informational.
+Never rely on order without asking for it. Check the number of rows after each join against what you expect.
+
+## Modeling a small domain
+
+Suppose a library tracks books, members and loans. A first attempt puts everything in one table, with the book title, author, member
+name, member address and loan date in each row. The member's address then appears once per loan, and changing it means updating many
+rows, some of which will be missed. Splitting into members, books and loans fixes this. Members have a surrogate key and a unique
+email address. Books have their own key. Loans reference both with foreign keys, hold the dates and can add a constraint that the
+return date, if present, is not earlier than the loan date.
+
+One subtlety illustrates why candidate keys matter. Could the combination of book and loan date identify a loan? Only if a copy cannot
+be lent twice on one day. If it can, the key needs a time or a surrogate. Deciding this is a statement about the business, and the
+database will enforce whatever you declare. A related subtlety: a library may hold several copies of one title, which calls for a
+separate table of copies, so that a loan refers to a physical copy and the title is stored once.
+
+## Reading queries as algebra
+
+Take a request: the names of members with an overdue loan. In algebra, select loans where the due date has passed and the return date is
+absent, join to members on the member key and project the name. A database may choose to filter first and then join, or to walk an
+index of members, and any choice gives the same set. Translating a request into these steps before writing SQL clarifies what is
+being asked, and exposes ambiguities such as whether a member with two overdue loans should appear once or twice. The pure projection
+would list them once; SQL lists them twice unless you ask for distinct rows or use EXISTS.
+
+## Where practice departs from theory
+
+SQL allows duplicate rows, has nulls with three-valued logic, orders results only on request and treats column position as significant in
+some places, such as set operations. Analytical warehouses often accept key declarations without enforcing them, leaving uniqueness to
+tests in the pipeline. Knowing which guarantees your system actually provides is part of using it safely. Write a test for every
+assumption the engine will not enforce, and run it when data load.
+
+## Keys and change
+
+Keys outlive applications. When two companies merge their customer tables, surrogate numbers collide and natural identifiers disagree in
+format. Planning stable identifiers and a mapping table between systems avoids rewriting history later, and is far easier at the start
+than after years of references have accumulated.
+
+## What an interviewer is listening for
+
+*"What does a primary key guarantee?"* Uniqueness and not null, one per table, and usually an index.
+
+*"Why can't WHERE use a SELECT alias?"* It is evaluated before the select list.
+
+*"Foreign key or index?"* A foreign key enforces references; it does not automatically index the referencing column.
+
+## Summary
+
+- Relations are sets of tuples; SQL tables relax uniqueness and promise no order.
+- Keys identify rows and foreign keys protect references.
+- A few algebraic operations compose into any query.
+- Queries describe results and the database chooses the method.
+- The logical clause order explains what each clause may refer to.

@@ -1,0 +1,263 @@
+{
+  "moduleId": "de.pipe.role-lifecycle",
+  "status": "drafted",
+  "definitions": [
+    {
+      "term": "Data platform",
+      "definition": "The shared systems that collect, store, process and serve an organization's data.",
+      "plain": "The plumbing and its rooms.",
+      "related": [
+        "layers"
+      ]
+    },
+    {
+      "term": "Data engineer",
+      "definition": "A person who builds and operates the pipelines and platforms that make data usable.",
+      "plain": "Keeps data flowing and trustworthy.",
+      "related": [
+        "pipelines"
+      ]
+    },
+    {
+      "term": "Analytics engineer",
+      "definition": "A person who models cleaned data into business-ready tables and definitions.",
+      "plain": "Shapes data for decisions.",
+      "related": [
+        "dbt"
+      ]
+    },
+    {
+      "term": "Data consumer",
+      "definition": "A person or system that uses data produced by others.",
+      "plain": "The customer of the platform.",
+      "related": [
+        "SLA"
+      ]
+    },
+    {
+      "term": "Service level objective",
+      "definition": "A target for a measured quality of service.",
+      "plain": "The promise in numbers.",
+      "related": [
+        "SLI"
+      ]
+    },
+    {
+      "term": "Data contract",
+      "definition": "An agreement about the schema, meaning and quality of data between producer and consumer.",
+      "plain": "What you can rely on.",
+      "related": [
+        "schema"
+      ]
+    },
+    {
+      "term": "Orchestration",
+      "definition": "Scheduling and coordinating the steps of pipelines.",
+      "plain": "Running things in the right order.",
+      "related": [
+        "scheduler"
+      ]
+    }
+  ],
+  "formulas": [
+    {
+      "name": "Freshness objective",
+      "latex": "\\text{share of checks with } \\text{age} \\le A \\;\\ge\\; p",
+      "symbols": [
+        {
+          "symbol": "A",
+          "meaning": "maximum acceptable age"
+        },
+        {
+          "symbol": "p",
+          "meaning": "required share of checks that pass"
+        }
+      ],
+      "intuition": "Turns \"up to date\" into something testable."
+    },
+    {
+      "name": "Error budget",
+      "latex": "B = (1 - p) \\times N",
+      "symbols": [
+        {
+          "symbol": "N",
+          "meaning": "checks in the period"
+        },
+        {
+          "symbol": "p",
+          "meaning": "target share"
+        }
+      ],
+      "intuition": "How many misses are tolerated before action is required."
+    }
+  ],
+  "comparisons": [
+    {
+      "title": "Platform layers",
+      "dimensions": [
+        "Job",
+        "Examples"
+      ],
+      "items": [
+        {
+          "name": "Sources",
+          "values": [
+            "Produce data",
+            "Applications, sensors, partners"
+          ]
+        },
+        {
+          "name": "Ingestion",
+          "values": [
+            "Move data in",
+            "Batch copies, change capture, streams"
+          ]
+        },
+        {
+          "name": "Storage",
+          "values": [
+            "Keep it",
+            "Warehouse, lake, lakehouse"
+          ]
+        },
+        {
+          "name": "Processing and modeling",
+          "values": [
+            "Shape it",
+            "Transformations, tests"
+          ]
+        },
+        {
+          "name": "Serving",
+          "values": [
+            "Deliver it",
+            "Dashboards, interfaces, features"
+          ]
+        }
+      ],
+      "verdict": "Cross-cutting concerns such as security and quality span every layer."
+    },
+    {
+      "title": "Data engineering flavors",
+      "dimensions": [
+        "Focus",
+        "Typical worries"
+      ],
+      "items": [
+        {
+          "name": "Platform",
+          "values": [
+            "Shared infrastructure and tools",
+            "Cost, access, reliability"
+          ]
+        },
+        {
+          "name": "Analytics",
+          "values": [
+            "Models and definitions",
+            "Correctness and usability"
+          ]
+        },
+        {
+          "name": "Streaming",
+          "values": [
+            "Low-latency pipelines",
+            "Ordering, state, failures"
+          ]
+        }
+      ],
+      "verdict": "Job titles overlap; ask which problems the team owns."
+    }
+  ],
+  "workedExamples": [
+    {
+      "title": "An error budget",
+      "problem": "Freshness is checked hourly over 30 days with a target of 99%. How many failed checks are allowed?",
+      "solution": "Checks $= 24 \\times 30 = 720$; budget $= 0.01 \\times 720 = \\mathbf{7.2}$, so at most 7 misses."
+    },
+    {
+      "title": "Choosing a target",
+      "problem": "A report is read every morning at 08:00. The pipeline finishes by 06:00 on 95% of days. Is a 99% target realistic today?",
+      "solution": "Not yet: it misses about **1 day in 20**. Either improve reliability, move the deadline or state 95% honestly while working toward more."
+    }
+  ],
+  "pitfalls": [
+    {
+      "title": "Measuring success by pipelines built",
+      "explanation": "Value lies in data people can trust and use.",
+      "interviewerSignal": "Consumer focus."
+    },
+    {
+      "title": "Promising perfect freshness",
+      "explanation": "Every target has a cost.",
+      "interviewerSignal": "Realism."
+    },
+    {
+      "title": "Owning pipelines with no owner for the data's meaning",
+      "explanation": "Quality problems bounce between teams.",
+      "interviewerSignal": "Clear ownership."
+    },
+    {
+      "title": "Building for imagined scale",
+      "explanation": "Complexity without need.",
+      "interviewerSignal": "Proportion."
+    }
+  ],
+  "animations": [
+    {
+      "id": "data-platform-layers",
+      "title": "From source to consumer",
+      "teaches": "A platform is a stack of layers with concerns that cut across all of them.",
+      "controls": [
+        "Button: trace a record upward",
+        "Toggle: show cross-cutting concerns",
+        "Choose a failing layer"
+      ],
+      "frames": [
+        "Sources feed ingestion.",
+        "Storage and processing follow.",
+        "Serving delivers to consumers.",
+        "A failure in one layer affects those above."
+      ],
+      "takeaway": "Each layer depends on the one below.",
+      "reducedMotion": "A table of layers, duties and failure effects."
+    }
+  ],
+  "furtherReading": [
+    {
+      "title": "Databricks: medallion architecture",
+      "url": "https://docs.databricks.com/aws/en/lakehouse/medallion",
+      "sourceId": "src.databricks-medallion"
+    },
+    {
+      "title": "dbt: structuring projects",
+      "url": "https://docs.getdbt.com/best-practices/how-we-structure/1-guide-overview",
+      "sourceId": "src.dbt-structure"
+    },
+    {
+      "title": "Google SRE Book: service level objectives",
+      "url": "https://sre.google/sre-book/service-level-objectives/",
+      "sourceId": "src.sre-slo"
+    },
+    {
+      "title": "MLOps guide",
+      "url": "https://docs.cloud.google.com/architecture/mlops-continuous-delivery-and-automation-pipelines-in-machine-learning",
+      "sourceId": "src.google-mlops"
+    }
+  ],
+  "versionNotes": [],
+  "needsReview": [
+    {
+      "claim": "Role descriptions and platform layering",
+      "reason": "General professional knowledge; job definitions vary",
+      "raisedAt": "2026-11-30"
+    }
+  ],
+  "sources": [
+    "src.google-mlops",
+    "src.databricks-medallion",
+    "src.sre-slo",
+    "src.dbt-structure"
+  ],
+  "lastReviewedAt": "2026-11-30"
+}

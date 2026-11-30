@@ -1,0 +1,282 @@
+{
+  "moduleId": "fnd.data.window-concepts",
+  "status": "drafted",
+  "definitions": [
+    {
+      "term": "Window function",
+      "definition": "A function computed over a set of rows related to the current row, without collapsing them.",
+      "plain": "Look at neighbours while keeping every row.",
+      "related": [
+        "OVER"
+      ]
+    },
+    {
+      "term": "Partition",
+      "definition": "The subset of rows over which a window function restarts.",
+      "plain": "The group each row belongs to.",
+      "related": [
+        "PARTITION BY"
+      ]
+    },
+    {
+      "term": "Window ordering",
+      "definition": "The order of rows within a partition used by ranking, offsets and frames.",
+      "plain": "The sequence inside the group.",
+      "related": [
+        "ORDER BY"
+      ]
+    },
+    {
+      "term": "Frame",
+      "definition": "The subset of the partition, relative to the current row, that an aggregate window sees.",
+      "plain": "The moving slice.",
+      "related": [
+        "ROWS",
+        "RANGE"
+      ]
+    },
+    {
+      "term": "Peers",
+      "definition": "Rows that tie in the window ordering.",
+      "plain": "Equal in the sort.",
+      "related": [
+        "ties"
+      ]
+    },
+    {
+      "term": "ROW_NUMBER",
+      "definition": "A distinct sequence number within the partition.",
+      "plain": "One, two, three, no ties.",
+      "related": [
+        "ranking"
+      ]
+    },
+    {
+      "term": "RANK",
+      "definition": "A ranking that gives ties the same number and then skips.",
+      "plain": "1, 1, 3.",
+      "related": [
+        "DENSE_RANK"
+      ]
+    },
+    {
+      "term": "DENSE_RANK",
+      "definition": "A ranking that gives ties the same number without gaps.",
+      "plain": "1, 1, 2.",
+      "related": [
+        "RANK"
+      ]
+    }
+  ],
+  "formulas": [
+    {
+      "name": "Running total",
+      "latex": "S_i = \\sum_{j \\le i} x_j",
+      "symbols": [
+        {
+          "symbol": "x_j",
+          "meaning": "values in window order within the partition"
+        }
+      ],
+      "intuition": "Each row sees everything up to itself."
+    },
+    {
+      "name": "Moving average of k rows",
+      "latex": "m_i = \\frac{1}{k} \\sum_{j = i - k + 1}^{i} x_j",
+      "symbols": [
+        {
+          "symbol": "k",
+          "meaning": "number of rows in the frame, when that many exist"
+        }
+      ],
+      "intuition": "A fixed-width slice sliding along the order."
+    },
+    {
+      "name": "Share of partition total",
+      "latex": "s_i = \\frac{x_i}{\\sum_{j \\in P} x_j}",
+      "symbols": [
+        {
+          "symbol": "P",
+          "meaning": "the partition"
+        }
+      ],
+      "intuition": "The aggregate over the whole partition beside each row."
+    }
+  ],
+  "comparisons": [
+    {
+      "title": "Ranking functions on ties",
+      "dimensions": [
+        "Values 90, 90, 80",
+        "Gaps",
+        "Distinct numbers"
+      ],
+      "items": [
+        {
+          "name": "ROW_NUMBER",
+          "values": [
+            "1, 2, 3",
+            "No",
+            "Always"
+          ]
+        },
+        {
+          "name": "RANK",
+          "values": [
+            "1, 1, 3",
+            "Yes",
+            "No"
+          ]
+        },
+        {
+          "name": "DENSE_RANK",
+          "values": [
+            "1, 1, 2",
+            "No",
+            "No"
+          ]
+        }
+      ],
+      "verdict": "Choose by what ties should mean, and add a tie-breaking column when you need determinism."
+    },
+    {
+      "title": "ROWS and RANGE frames",
+      "dimensions": [
+        "Unit",
+        "Ties"
+      ],
+      "items": [
+        {
+          "name": "ROWS",
+          "values": [
+            "Physical rows",
+            "Each row treated separately"
+          ]
+        },
+        {
+          "name": "RANGE",
+          "values": [
+            "Values of the ordering column",
+            "Peers included together"
+          ]
+        }
+      ],
+      "verdict": "State the frame explicitly when ties are possible."
+    }
+  ],
+  "workedExamples": [
+    {
+      "title": "Ranking ties",
+      "problem": "Scores 95, 90, 90, 85 ordered descending. Give ROW_NUMBER, RANK and DENSE_RANK.",
+      "solution": "ROW_NUMBER: **1, 2, 3, 4** (tied order arbitrary). RANK: **1, 2, 2, 4**. DENSE_RANK: **1, 2, 2, 3**."
+    },
+    {
+      "title": "The default frame surprise",
+      "problem": "Daily amounts are 10 on day 1, then two rows of 5 on day 2. With ORDER BY day and no frame, what running sum does each row show?",
+      "solution": "The default frame runs to the last **peer**. Day 1 shows **10**; both day 2 rows show **20**. A ROWS frame would show 15 then 20."
+    },
+    {
+      "title": "A moving average",
+      "problem": "Values 4, 8, 6, 10 with a frame of the current and one preceding row. Give the averages.",
+      "solution": "**4, 6, 7, 8**. The first row has only itself."
+    }
+  ],
+  "pitfalls": [
+    {
+      "title": "Filtering a window result in WHERE",
+      "explanation": "It is computed later; wrap in a subquery.",
+      "interviewerSignal": "Order of evaluation."
+    },
+    {
+      "title": "Relying on ROW_NUMBER with ties",
+      "explanation": "Which row gets number one is arbitrary.",
+      "interviewerSignal": "Determinism."
+    },
+    {
+      "title": "Forgetting the default frame",
+      "explanation": "Running totals jump across ties.",
+      "interviewerSignal": "Precise semantics."
+    },
+    {
+      "title": "Using LAST_VALUE without a frame",
+      "explanation": "The default frame ends at the current peer.",
+      "interviewerSignal": "Frame awareness."
+    }
+  ],
+  "animations": [
+    {
+      "id": "window-frame-slider",
+      "title": "A moving slice",
+      "teaches": "The frame decides which rows an aggregate sees as it slides down the partition.",
+      "controls": [
+        "Choose frame: running, trailing or whole partition",
+        "Slider: frame width",
+        "Toggle: ROWS or RANGE"
+      ],
+      "frames": [
+        "Ordered rows in two partitions.",
+        "The current row is highlighted.",
+        "Its frame is shaded and aggregated.",
+        "Moving down, the frame slides and restarts at a new partition."
+      ],
+      "takeaway": "The frame, not just the order, sets the answer.",
+      "reducedMotion": "A table of each row with its frame and result."
+    },
+    {
+      "id": "rank-ties",
+      "title": "Three ways to number ties",
+      "teaches": "Ranking functions treat equal values differently.",
+      "controls": [
+        "Slider: number of tied rows",
+        "Choose function",
+        "Toggle: add a tie breaker"
+      ],
+      "frames": [
+        "Rows sorted by score.",
+        "ROW_NUMBER gives distinct numbers.",
+        "RANK repeats and skips.",
+        "DENSE_RANK repeats without skipping."
+      ],
+      "takeaway": "Decide what a tie should mean.",
+      "reducedMotion": "A table with all three numberings."
+    }
+  ],
+  "furtherReading": [
+    {
+      "title": "PostgreSQL tutorial: window functions",
+      "url": "https://www.postgresql.org/docs/current/tutorial-window.html",
+      "sourceId": "src.postgres-docs-window"
+    },
+    {
+      "title": "PostgreSQL: window frames",
+      "url": "https://www.postgresql.org/docs/current/sql-expressions.html",
+      "sourceId": "src.postgres-expressions"
+    },
+    {
+      "title": "PostgreSQL: window functions",
+      "url": "https://www.postgresql.org/docs/current/functions-window.html",
+      "sourceId": "src.postgres-window-functions"
+    }
+  ],
+  "versionNotes": [
+    {
+      "tool": "PostgreSQL",
+      "version": "19 (current documentation)",
+      "checkedAt": "2026-11-30",
+      "note": "The default frame is RANGE UNBOUNDED PRECEDING, which includes all peers of the current row when ORDER BY is given"
+    }
+  ],
+  "needsReview": [
+    {
+      "claim": "Behaviour of other database systems",
+      "reason": "Only PostgreSQL pages were opened",
+      "raisedAt": "2026-11-30"
+    }
+  ],
+  "sources": [
+    "src.postgres-expressions",
+    "src.postgres-window-functions",
+    "src.postgres-docs-window"
+  ],
+  "lastReviewedAt": "2026-11-30"
+}

@@ -1,0 +1,161 @@
+---
+moduleId: de.pipe.incremental-loads
+title: Incremental Loads and Upserts
+readingMinutes: 30
+updatedAt: "2026-11-30"
+---
+
+## Reading everything stops working
+
+A nightly job that copies a whole table is hard to get wrong: whatever the source holds tonight, the destination holds tomorrow,
+including corrections and deletions. Then the table reaches hundreds of millions of rows, the job runs past its deadline and the source
+team complains about load. An **incremental load** processes only what is new or changed. It is far cheaper, and it replaces one simple
+guarantee with several questions: how do we know what changed, what happens to updates, what about deletions and late arrivals, and what
+if the run fails?
+
+## Keep the full refresh while you can
+
+A **full refresh** remains the right choice for small or moderately sized data. It needs no state, applies new logic to all history and
+cannot drift from the source. Move to incremental processing when time or cost requires it, and keep the ability to run a full rebuild
+for repairs.
+
+## Knowing what changed
+
+Several markers are possible. A steadily **increasing identifier** finds new rows but never sees updates to old ones. An **updated-at
+timestamp** finds changes if every writer maintains it; manual fixes that forget it are invisible. A **sequence or version column**
+assigned by the database avoids clock disagreements. A **change log**, the subject of a later lesson, records every insert, update and
+delete. Verify the source's promise instead of assuming it.
+
+## The high-water mark
+
+The pipeline stores the largest marker it has safely processed, the **high-water mark**. Each run reads rows beyond it, writes them and
+then advances it. The order is essential. Write first, advance second. A failure between the two repeats work next time, which is
+harmless with a keyed merge. Advancing first and failing would skip data for good. Where possible, record data and mark in one
+transaction.
+
+## Late arrivals and the lookback
+
+A row can carry a timestamp earlier than the mark yet appear after the run: a long transaction commits late, a device uploads when it
+reconnects, servers' clocks differ. A **lookback window** rereads a margin before the mark.
+
+<Animation id="watermark-cursor" />
+
+The first worked example rereads fifteen minutes and catches a transaction stamped eight minutes before the mark that committed after
+it. Choose the window from measured lateness, since a wider one costs more and a narrower one misses more. No window is wide enough for
+every case, so reconcile periodically with the source or rebuild recent partitions.
+
+## Append, merge or replace
+
+How you write decides what a rerun does.
+
+**Append** adds the batch. It suits immutable events with no repeats, and duplicates anything processed twice.
+
+**Merge** (upsert) matches batch and target on a **unique key**. Matched rows are updated, unmatched ones inserted. PostgreSQL's MERGE
+lets each case carry conditions and can also act on target rows with no source match; the first matching clause for a row is applied.
+
+**Replace partition** rebuilds a whole slice, such as one day, and swaps it in. It is naturally repeatable and handles deletions within
+that slice, at the cost of recomputing unchanged rows.
+
+## One source row per key
+
+A merge needs an unambiguous instruction for each target row. If two source rows match the same one, PostgreSQL raises a cardinality
+error and Delta Lake's merge fails. Deduplicate the batch first: partition by key, order by change time and a tie breaker and keep the
+first, as in the third worked example. The tie breaker matters; without it two runs may keep different versions.
+
+Also guard against **older** versions overwriting newer ones. Update only when the incoming change time or version exceeds the stored one,
+so that replaying an old batch cannot move a record backwards.
+
+## Counting the effect
+
+Inserts raise the row count, updates leave it, deletions lower it. The second worked example loads 5,000 keys of which 4,200 exist and
+ends with 800 more rows. Record these counts on every run. A batch that is suddenly all inserts may mean the key changed format; an empty
+batch may mean the source stopped.
+
+## Deletions
+
+A deleted row cannot be selected by its timestamp. Options include a **soft delete**, where the source marks the row and updates its
+timestamp; a log of deletions; change data capture; or a periodic comparison of keys, removing those that vanished. Decide also whether
+the destination should erase the row, mark it or keep history. Privacy obligations may require true erasure.
+
+## Incremental transformations
+
+The same ideas apply to derived models. In dbt, a model materialized as incremental runs its filtering condition only when the table
+already exists and no full refresh was requested. Without a unique key it appends; with one it can update matching rows according to the
+chosen strategy. Changes to columns are ignored by default unless configured otherwise, so plan schema changes.
+
+Aggregates need care: a late row for last Tuesday changes Tuesday's total. Recompute the affected periods instead of adding to stored
+totals, which double counts on retries.
+
+## Changed logic
+
+Incremental tables retain results computed by old rules. After changing logic, rebuild the history that should reflect it, or record from
+which date each rule applies. Otherwise one table silently mixes two definitions.
+
+## Verifying
+
+Compare row counts, distinct keys and sums for closed periods between source and destination. Test uniqueness of the key. Watch the age of
+the newest loaded record, since a job can succeed while loading nothing. Keep a documented procedure for resetting the mark and replaying a
+range.
+
+## Walking through a design
+
+For an orders table: extract rows whose update time is beyond the mark minus an hour; validate keys; keep the latest version per order;
+merge, updating only when newer; apply deletion records; recompute daily totals for dates touched; advance the mark; reconcile yesterday's
+totals each morning; rebuild the last week every Sunday.
+
+## A late row, followed through
+
+At 10:00 the pipeline reads everything updated up to that moment and stores 10:00 as its mark. A payment transaction had started at 09:52,
+stamped its row with that time and committed at 10:03. At the moment of reading, the row was not yet visible. A next run that asks only for
+rows after 10:00 will never see it, although the row is real and its timestamp looks ordinary. Nothing fails, no error is logged and the
+warehouse is short by one payment.
+
+This is why a timestamp mark without a margin is fragile whenever transactions take time to commit. A lookback catches the case if the delay
+is shorter than the window. A marker tied to commit order, such as a position in a change log, addresses the cause. Reconciliation catches
+whatever both miss.
+
+## Ties at the boundary
+
+Suppose several rows share the mark's timestamp and only some were read before the run stopped. Asking for rows **strictly greater** than the
+mark skips the rest; asking for **greater or equal** reads them again. With a keyed merge, rereading is harmless, so include the boundary.
+For paging through large batches, order by timestamp and identifier together and remember both.
+
+## Matching cost
+
+A merge must find which incoming keys already exist. On a large table this search can cost more than reading the changes. Limit it where
+logic allows, for instance by matching only against partitions that could contain the keys, and cluster the target by columns used in the
+match. Be cautious: a restriction that excludes a partition holding an old version of a key will insert a duplicate. Test uniqueness after
+introducing it.
+
+## When to rebuild
+
+Schedule an occasional full rebuild, or a rebuild of recent periods, if the data volume permits. It repairs missed changes and applies new
+logic evenly. Compare the rebuilt result with the incremental one before swapping. A large difference is a finding about the incremental rules,
+so investigate it before overwriting the evidence.
+
+## State is part of the system
+
+The stored mark deserves the same care as the data. Keep it somewhere durable, record its history, prevent two runs from updating it at once
+and make changing it a deliberate, logged action. Resetting a mark backwards is a normal repair when writes are repeatable. Moving it forwards
+by hand hides data and should be rare and explained.
+
+## Cost, estimated
+
+Estimate the saving before building the machinery. If a table holds fifty million rows and one percent change daily, an incremental run reads about five hundred thousand rows, a hundredfold less. The saving is real only if the source can find those rows cheaply, typically through an index on the change marker, and the destination can match them without scanning everything. Otherwise the pipeline carries all the complexity and much of the old cost. Measure both ends.
+
+## What an interviewer is listening for
+
+*"Load only new and changed rows."* A reliable marker, stored mark advanced after writing, lookback, deduplication, keyed merge, delete
+handling and reconciliation.
+
+*"What about late data?"* A lookback sized to observed lateness plus periodic rebuilds.
+
+*"What if it runs twice?"* Merge or partition replacement makes the repeat harmless.
+
+## Summary
+
+- Incremental loads trade a simple guarantee for state and rules.
+- Use a trustworthy marker and advance it only after writing.
+- Reread a margin and merge on a unique key.
+- Deduplicate batches and handle deletions explicitly.
+- Reconcile, because small misses accumulate.

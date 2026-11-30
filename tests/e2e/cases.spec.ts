@@ -119,21 +119,21 @@ test("the question bank filters, keeps its filters in the URL and shows correcti
   await page.getByRole("button", { name: "Show 20 more" }).click();
   await expect(page.locator("main ol > li")).toHaveCount(40);
 
-  await page.getByLabel("Module").selectOption("ds.ml.svm");
+  await page.getByLabel(/^Module/).selectOption("ds.ml.svm");
   await expect(count).toHaveText(/^11 of /);
-  await page.getByLabel("Type").selectOption("multi");
+  await page.getByLabel(/^Type/).selectOption("multi");
   await expect(page).toHaveURL(/module=ds\.ml\.svm&type=multi/);
   await expect(count).toHaveText(/^2 of /);
 
   await page.reload();
-  await expect(page.getByLabel("Type")).toHaveValue("multi");
+  await expect(page.getByLabel(/^Type/)).toHaveValue("multi");
   const first = page.locator("main ol > li").first();
   await first.locator("summary").click();
   await first.getByRole("button", { name: "Show answer and explanations" }).click();
   await expect(first.getByText("Correct", { exact: true }).first()).toBeVisible();
   await noSeriousViolations(page);
 
-  await page.getByLabel("Seen").selectOption("seen");
+  await page.getByLabel(/^Seen/).selectOption("seen");
   await expect(page.getByText("No question matches")).toBeVisible();
   await page.getByRole("button", { name: "Clear filters" }).click();
   await expect(count).toContainText(/(\d+) of \1 questions/);
