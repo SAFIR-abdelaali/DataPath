@@ -6,16 +6,16 @@ still missing, and orders the remaining work into phases with acceptance criteri
 
 ## 1. Where the project stands
 
-| Area              | Done                               | Total       | Notes                                                                                 |
-| ----------------- | ---------------------------------- | ----------- | ------------------------------------------------------------------------------------- |
-| Modules written   | 55                                 | 170         | Batches 1–4. All `drafted`; none `in-review` or `published`                           |
-| Questions         | 471                                | about 1,390 | At least 8 per module; 115 modules still have none                                    |
-| Case studies      | 14                                 | about 28    | All Data Scientist; no Data Engineer case                                             |
-| Model profiles    | 30                                 | 50          | The 20 deep learning, time-series, text, recommender and ranking profiles are missing |
-| Animation scenes  | 96                                 | 243         | 3 of them are previews for planned modules                                            |
-| Animation engines | 9                                  | 12          | `timeline` and `cluster` are not separate engines; `curve` reuses `plot2d`            |
-| Sources           | registry in `content/sources.json` |             | About a dozen older sources are unreachable or refuse the link checker                |
-| Review passes     | 0                                  | 4           | R1–R4 in plan 05 have not started; 57 `needsReview` entries across modules            |
+| Area              | Done                               | Total       | Notes                                                                      |
+| ----------------- | ---------------------------------- | ----------- | -------------------------------------------------------------------------- |
+| Modules written   | 67                                 | 170         | Batches 1–5. All `drafted`; none `in-review` or `published`                |
+| Questions         | 567                                | about 1,390 | At least 8 per module; 103 modules still have none                         |
+| Case studies      | 14                                 | about 28    | Batches 5–10 add theirs after all modules are written                      |
+| Model profiles    | 37                                 | 50          | Written together with their modules                                        |
+| Animation scenes  | 96                                 | 243         | 3 of them are previews for planned modules                                 |
+| Animation engines | 9                                  | 12          | `timeline` and `cluster` are not separate engines; `curve` reuses `plot2d` |
+| Sources           | registry in `content/sources.json` |             | About a dozen older sources are unreachable or refuse the link checker     |
+| Review passes     | 0                                  | 4           | R1–R4 in plan 05 have not started; 69 `needsReview` entries across modules |
 
 ### Built and working
 

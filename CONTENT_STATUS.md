@@ -5,14 +5,14 @@ this file is the human view of what is done, pending and under review.
 
 ## Totals
 
-|                       | Count                                                                                                                 |
-| --------------------- | --------------------------------------------------------------------------------------------------------------------- |
-| Modules in curriculum | 170                                                                                                                   |
-| Modules drafted       | 55                                                                                                                    |
-| MCQs                  | 471                                                                                                                   |
-| Model profiles        | 30 of 50 referenced (all classical ML done; the 20 deep learning and applied profiles are written with their modules) |
-| Case studies          | 14                                                                                                                    |
-| Sources               | 91                                                                                                                    |
+|                       | Count               |
+| --------------------- | ------------------- |
+| Modules in curriculum | 170                 |
+| Modules drafted       | 67                  |
+| MCQs                  | 567                 |
+| Model profiles        | 37 of 50 referenced |
+| Case studies          | 14                  |
+| Sources               | 122                 |
 
 ## Batch 1: Classical ML models (complete)
 
@@ -101,6 +101,26 @@ No batch 3 module has model profiles. Worked numbers that a scene also computes 
 No batch 4 module has model profiles. Worked numbers, including the five-look false positive rate
 and the constant boundary of 2.41, are reproduced in `tests/unit/animation-inference.test.ts`.
 
+## Batch 5: Deep learning core (lessons drafted 2026-11-30)
+
+| Module                       | Status  | MCQs | Sources (ids without `src.`)                                                                                  |
+| ---------------------------- | ------- | ---- | ------------------------------------------------------------------------------------------------------------- |
+| `ds.dl.perceptron-mlp`       | drafted | 8    | d2l, pytorch-docs, esl                                                                                        |
+| `ds.dl.backprop`             | drafted | 8    | d2l, pytorch-docs, cs231n                                                                                     |
+| `ds.dl.activations-init`     | drafted | 8    | pytorch-docs, he-init-paper, gelu-paper, d2l                                                                  |
+| `ds.dl.optimizers`           | drafted | 8    | pytorch-docs, adam-paper, adamw-paper, adaptive-methods-paper, large-minibatch-paper, cyclical-lr-paper       |
+| `ds.dl.regularization`       | drafted | 8    | pytorch-docs, dropout-paper, batchnorm-paper, layernorm-paper, batchnorm-smoothing-paper, random-labels-paper |
+| `ds.dl.training-diagnostics` | drafted | 8    | cs231n, cyclical-lr-paper, rnn-difficulty-paper, pytorch-docs, d2l                                            |
+| `ds.dl.cnn`                  | drafted | 8    | d2l, pytorch-docs, mobilenet-paper                                                                            |
+| `ds.dl.cnn-architectures`    | drafted | 8    | resnet-paper, densenet-paper, mobilenet-paper, efficientnet-paper, vgg-paper, inception-paper                 |
+| `ds.dl.rnn-lstm-gru`         | drafted | 8    | pytorch-docs, rnn-difficulty-paper, gru-paper, d2l, transformer-paper                                         |
+| `ds.dl.embeddings`           | drafted | 8    | word2vec-paper, negative-sampling-paper, entity-embeddings-paper, d2l                                         |
+| `ds.dl.attention`            | drafted | 8    | transformer-paper, bahdanau-paper, d2l                                                                        |
+| `ds.dl.transformers`         | drafted | 8    | transformer-paper, bert-paper, t5-paper, gpt3-paper, prenorm-paper, d2l                                       |
+
+Scenes (20) and case studies for this batch are deferred until every module is written (owner
+request, 2026-11-30); until then each animation shows its static storyboard. Seven model profiles were written. Most papers were read only as abstracts; each module's `needsReview` says what was not checked.
+
 ## Case studies
 
 | Case                               | Level | Covers                                                                                   |
@@ -179,5 +199,6 @@ column on phones were fixed.
 
 ## Next content batches
 
-1. Review pass R1 over batches 1–4.
-2. Batch 5: deep learning core (12 modules, 7 model profiles).
+1. Write every remaining module first, batches 6 to 10 in order (owner request, 2026-11-30).
+2. Then build the deferred scenes and case studies from batch 5 onward.
+3. Review passes R1 to R4.
