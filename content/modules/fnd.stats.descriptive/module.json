@@ -1,0 +1,388 @@
+{
+  "moduleId": "fnd.stats.descriptive",
+  "status": "drafted",
+  "definitions": [
+    {
+      "term": "Mean",
+      "definition": "The arithmetic average $\\bar x = \\frac{1}{n}\\sum_{i=1}^{n} x_i$; the value that minimizes the sum of squared deviations.",
+      "plain": "Add everything up and share it equally: the balance point of the data.",
+      "related": [
+        "median",
+        "outlier"
+      ]
+    },
+    {
+      "term": "Median",
+      "definition": "The middle value of the sorted data, or the average of the two middle values when $n$ is even; it minimizes the sum of absolute deviations.",
+      "plain": "The value with half of the data on each side.",
+      "related": [
+        "quantile",
+        "robustness"
+      ]
+    },
+    {
+      "term": "Mode",
+      "definition": "The most frequent value (or, for continuous data, a peak of the estimated density); there may be none or several.",
+      "plain": "The most common value, or the tallest hump.",
+      "related": [
+        "histogram",
+        "bimodal"
+      ]
+    },
+    {
+      "term": "Variance",
+      "definition": "The average squared deviation from the mean. The sample variance $s^2 = \\frac{1}{n-1}\\sum (x_i - \\bar x)^2$ divides by $n-1$; the population form divides by $n$.",
+      "plain": "How far values typically sit from the average, measured in squared units.",
+      "related": [
+        "standard deviation",
+        "degrees of freedom"
+      ]
+    },
+    {
+      "term": "Standard deviation",
+      "definition": "The square root of the variance, $s = \\sqrt{s^2}$, in the same units as the data.",
+      "plain": "A typical distance from the average.",
+      "related": [
+        "variance",
+        "standard error"
+      ]
+    },
+    {
+      "term": "Quantile",
+      "definition": "The $q$-quantile is a value below which about a fraction $q$ of the data falls; percentiles use 100ths and quartiles use quarters. Several interpolation rules exist for finite samples.",
+      "plain": "A cut point: the 90th percentile has roughly 90% of values below it.",
+      "related": [
+        "percentile",
+        "quartile"
+      ]
+    },
+    {
+      "term": "Interquartile range",
+      "definition": "$\\text{IQR} = Q_3 - Q_1$, the width of the middle half of the data.",
+      "plain": "How spread out the central half is.",
+      "related": [
+        "box plot",
+        "robustness"
+      ]
+    },
+    {
+      "term": "Robust statistic",
+      "definition": "A summary that changes little when a small share of the data takes extreme values, such as the median, the IQR or the median absolute deviation.",
+      "plain": "A summary that one wild value cannot drag far.",
+      "related": [
+        "outlier",
+        "trimmed mean"
+      ]
+    },
+    {
+      "term": "Skewness",
+      "definition": "A measure of asymmetry; positive values go with a longer right tail and negative values with a longer left tail.",
+      "plain": "Which side the long tail is on.",
+      "related": [
+        "mean",
+        "median"
+      ]
+    }
+  ],
+  "formulas": [
+    {
+      "name": "Mean",
+      "latex": "\\bar x = \\frac{1}{n} \\sum_{i=1}^{n} x_i",
+      "symbols": [
+        {
+          "symbol": "n",
+          "meaning": "number of observations"
+        },
+        {
+          "symbol": "x_i",
+          "meaning": "the i-th observation"
+        }
+      ],
+      "intuition": "Every value pulls with a force proportional to its distance, so extremes pull hard."
+    },
+    {
+      "name": "Sample variance",
+      "latex": "s^2 = \\frac{1}{n-1} \\sum_{i=1}^{n} (x_i - \\bar x)^2",
+      "symbols": [
+        {
+          "symbol": "\\bar x",
+          "meaning": "sample mean"
+        },
+        {
+          "symbol": "n - 1",
+          "meaning": "degrees of freedom left after estimating the mean"
+        }
+      ],
+      "intuition": "Dividing by n − 1 corrects the downward bias that comes from measuring spread around the sample's own mean."
+    },
+    {
+      "name": "Skewness (moment form)",
+      "latex": "g_1 = \\frac{\\frac{1}{n}\\sum (x_i - \\bar x)^3}{\\left(\\frac{1}{n}\\sum (x_i - \\bar x)^2\\right)^{3/2}}",
+      "symbols": [
+        {
+          "symbol": "g_1",
+          "meaning": "skewness coefficient; 0 for symmetric data"
+        }
+      ],
+      "intuition": "Cubing keeps the sign of each deviation, so a long tail on one side dominates."
+    },
+    {
+      "name": "Median absolute deviation",
+      "latex": "\\text{MAD} = \\operatorname{median}_i \\, \\lvert x_i - \\operatorname{median}(x) \\rvert",
+      "symbols": [
+        {
+          "symbol": "\\operatorname{median}(x)",
+          "meaning": "the sample median"
+        }
+      ],
+      "intuition": "A typical distance from the centre that ignores how far the extremes go."
+    },
+    {
+      "name": "Box plot fences",
+      "latex": "\\text{lower} = Q_1 - 1.5\\,\\text{IQR}, \\qquad \\text{upper} = Q_3 + 1.5\\,\\text{IQR}",
+      "symbols": [
+        {
+          "symbol": "Q_1, Q_3",
+          "meaning": "first and third quartiles"
+        },
+        {
+          "symbol": "\\text{IQR}",
+          "meaning": "interquartile range Q3 − Q1"
+        }
+      ],
+      "intuition": "Points beyond the fences are drawn individually: a flag to look, not a verdict."
+    }
+  ],
+  "comparisons": [
+    {
+      "title": "Mean vs median",
+      "dimensions": [
+        "What it minimizes",
+        "Effect of one extreme value",
+        "Adds up to totals",
+        "Best for"
+      ],
+      "items": [
+        {
+          "name": "Mean",
+          "values": [
+            "Sum of squared distances",
+            "Can move it without limit",
+            "Yes: n times the mean is the total",
+            "Budgets, revenue per user, anything that is summed"
+          ]
+        },
+        {
+          "name": "Median",
+          "values": [
+            "Sum of absolute distances",
+            "Barely moves it",
+            "No",
+            "Describing a typical case in skewed data"
+          ]
+        }
+      ],
+      "verdict": "Report the one that answers the question. For income, the median describes a typical person and the mean describes the total divided by heads; showing both reveals the skew."
+    },
+    {
+      "title": "Standard deviation vs IQR vs MAD",
+      "dimensions": [
+        "Based on",
+        "Robust to outliers",
+        "Natural partner",
+        "Weak point"
+      ],
+      "items": [
+        {
+          "name": "Standard deviation",
+          "values": [
+            "Squared deviations from the mean",
+            "No",
+            "Mean, normal-shaped data",
+            "One extreme value can dominate"
+          ]
+        },
+        {
+          "name": "IQR",
+          "values": [
+            "Middle 50% of sorted data",
+            "Yes",
+            "Median, box plots",
+            "Ignores everything in the tails"
+          ]
+        },
+        {
+          "name": "MAD",
+          "values": [
+            "Median distance from the median",
+            "Yes",
+            "Median, outlier screening",
+            "Less familiar; needs rescaling to compare with a standard deviation"
+          ]
+        }
+      ],
+      "verdict": "Use the standard deviation when the shape is roughly symmetric without extremes; otherwise report the IQR or the MAD and look at the plot."
+    },
+    {
+      "title": "Histogram vs box plot",
+      "dimensions": [
+        "Shows",
+        "Hides",
+        "Good for"
+      ],
+      "items": [
+        {
+          "name": "Histogram",
+          "values": [
+            "Shape, peaks and gaps",
+            "Exact values; depends on bin width",
+            "Understanding one distribution"
+          ]
+        },
+        {
+          "name": "Box plot",
+          "values": [
+            "Median, quartiles, flagged points",
+            "Multiple peaks and gaps",
+            "Comparing many groups side by side"
+          ]
+        }
+      ],
+      "verdict": "Start with a histogram when you have one variable; use box plots to compare groups, and check that a box is not hiding two humps."
+    }
+  ],
+  "workedExamples": [
+    {
+      "title": "One large salary",
+      "problem": "Eight salaries in thousands: 38, 40, 41, 43, 45, 47, 52, 400. Summarize the typical salary.",
+      "solution": "Sum $= 706$, so the mean is $706 / 8 = 88.25$. The middle two sorted values are 43 and 45, so the median is $44$.\n\nWithout the 400 the mean is $306/7 \\approx 43.7$ and the median 43. One value doubled the mean and moved the median by 1.\n\nSeven of eight people earn less than the mean, so \"the average salary is about 88\" would mislead about a typical employee, although it is the right number for estimating the payroll."
+    },
+    {
+      "title": "Variance with two divisors",
+      "problem": "Compute the spread of 2, 4, 4, 4, 5, 5, 7, 9.",
+      "solution": "The mean is $40/8 = 5$. Squared deviations: $9, 1, 1, 1, 0, 0, 4, 16$, total $32$.\n\n- Dividing by $n = 8$: variance $4$, standard deviation $2$ (the values as a complete population; NumPy's default).\n- Dividing by $n - 1 = 7$: variance $4.57$, standard deviation $2.14$ (a sample used to estimate a wider population)."
+    },
+    {
+      "title": "Building a box plot",
+      "problem": "Values: 2, 4, 4, 5, 7, 8, 9, 10, 12, 30. Find the quartiles, fences and outliers.",
+      "solution": "With linear interpolation at position $(n-1)q$ (NumPy's default): $Q_1 = 4.25$, median $= 7.5$, $Q_3 = 9.75$, IQR $= 5.5$.\n\nFences: $4.25 - 8.25 = -4$ and $9.75 + 8.25 = 18$. The value 30 lies beyond the upper fence and is drawn as a point; the whiskers end at the most extreme values inside the fences, 2 and 12.\n\nWith the $(n+1)q$ rule described in the NIST handbook, $Q_1 = 4$ and $Q_3 = 10.5$. Same data, slightly different box: state the convention when numbers must match."
+    }
+  ],
+  "pitfalls": [
+    {
+      "title": "Reporting a mean for skewed data without saying so",
+      "explanation": "With a long tail, most observations can fall on one side of the mean. Readers take 'average' to mean typical.",
+      "interviewerSignal": "A classic opening question; the strong answer asks what the number will be used for."
+    },
+    {
+      "title": "Deleting every box plot outlier",
+      "explanation": "A point beyond the fences is unusual under a rule of thumb, not proven wrong. In long-tailed data many legitimate values fall outside.",
+      "interviewerSignal": "Shows judgment about data cleaning."
+    },
+    {
+      "title": "Relying on the rule that skew puts the mean on the tail side",
+      "explanation": "It is a common pattern in smooth, single-peaked distributions, but it can fail, especially for discrete or multi-peaked data. Look at the plot.",
+      "interviewerSignal": "Distinguishes understanding from a memorized rule."
+    },
+    {
+      "title": "Mixing up variance divisors",
+      "explanation": "Libraries differ: NumPy divides by n unless told otherwise, while many statistics tools divide by n − 1. The difference matters for small samples.",
+      "interviewerSignal": "Attention to detail when numbers disagree."
+    },
+    {
+      "title": "Averaging percentiles across groups",
+      "explanation": "The 95th percentile of the whole cannot be obtained by averaging the 95th percentiles of the parts.",
+      "interviewerSignal": "Comes up in latency and monitoring discussions."
+    }
+  ],
+  "animations": [
+    {
+      "id": "skew-mean-median",
+      "title": "Pulling the mean away",
+      "teaches": "The mean follows extreme values while the median stays near the bulk of the data.",
+      "controls": [
+        "Slider: skew of the data",
+        "Slider: position of one extreme value",
+        "Toggle: include the extreme value",
+        "Button: new sample"
+      ],
+      "frames": [
+        "A histogram of a symmetric sample with mean and median lines on top of each other.",
+        "Increasing the skew stretches one tail and the two lines separate.",
+        "Dragging one value far away moves the mean steadily; the median hardly changes.",
+        "The readout shows what share of observations falls below the mean."
+      ],
+      "takeaway": "The mean is a balance point, so distance counts; the median only counts which side a value is on.",
+      "reducedMotion": "A static histogram with mean and median marked and both values printed for the chosen settings."
+    },
+    {
+      "id": "box-plot-builder",
+      "title": "Building a box plot",
+      "teaches": "A box plot is five positions computed from sorted data, plus a rule for flagging extremes.",
+      "controls": [
+        "Slider: value of the movable point",
+        "Choose the quartile rule",
+        "Toggle: show fences",
+        "Choose a dataset"
+      ],
+      "frames": [
+        "Individual observations appear on a number line.",
+        "The median splits the sorted values in two.",
+        "Quartiles mark the middle half and form the box.",
+        "Fences sit 1.5 interquartile ranges beyond the box; whiskers stop at the last value inside them.",
+        "Moving a point past a fence turns it into a separately drawn outlier."
+      ],
+      "takeaway": "Boxes summarize position and spread; they cannot show two humps.",
+      "reducedMotion": "A static box plot over the dots, with quartiles, fences and flagged values listed."
+    }
+  ],
+  "furtherReading": [
+    {
+      "title": "NIST e-Handbook: Measures of Location",
+      "url": "https://www.itl.nist.gov/div898/handbook/eda/section3/eda351.htm",
+      "sourceId": "src.nist-handbook"
+    },
+    {
+      "title": "NIST e-Handbook: Measures of Scale",
+      "url": "https://www.itl.nist.gov/div898/handbook/eda/section3/eda356.htm",
+      "sourceId": "src.nist-handbook"
+    },
+    {
+      "title": "NIST e-Handbook: Box Plot",
+      "url": "https://www.itl.nist.gov/div898/handbook/eda/section3/boxplot.htm",
+      "sourceId": "src.nist-handbook"
+    },
+    {
+      "title": "Think Stats, 3rd edition",
+      "url": "https://allendowney.github.io/ThinkStats/",
+      "sourceId": "src.think-stats-3e"
+    }
+  ],
+  "sources": [
+    "src.nist-handbook",
+    "src.numpy-docs",
+    "src.think-stats-3e",
+    "src.openintro-stats"
+  ],
+  "versionNotes": [
+    {
+      "tool": "NumPy",
+      "version": "2.5",
+      "checkedAt": "2026-11-30",
+      "note": "numpy.var defaults to ddof=0 (divide by n); pass ddof=1 for the sample variance."
+    }
+  ],
+  "needsReview": [
+    {
+      "claim": "The rule linking skew direction to the order of mean and median can fail for discrete or multimodal data",
+      "reason": "Not stated on the opened NIST pages; standard textbook caveat",
+      "raisedAt": "2026-11-30"
+    },
+    {
+      "claim": "Percentiles of parts cannot be averaged into the percentile of the whole",
+      "reason": "Mathematical fact not checked against an opened source",
+      "raisedAt": "2026-11-30"
+    }
+  ],
+  "lastReviewedAt": "2026-11-30"
+}

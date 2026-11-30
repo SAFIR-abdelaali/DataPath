@@ -1,0 +1,340 @@
+[
+  {
+    "id": "fnd.math.calculus-intuition.q01",
+    "moduleId": "fnd.math.calculus-intuition",
+    "type": "single",
+    "stem": "What does $f'(x)$ describe?",
+    "options": [
+      {
+        "id": "a",
+        "text": "The slope of the tangent line to the graph at x",
+        "isCorrect": true,
+        "explanation": "It is the limit of secant slopes at that point."
+      },
+      {
+        "id": "b",
+        "text": "The largest value f reaches near x",
+        "isCorrect": false,
+        "explanation": "The derivative measures change, not the size of the function."
+      },
+      {
+        "id": "c",
+        "text": "The average value of f over all inputs",
+        "isCorrect": false,
+        "explanation": "A derivative is local and says nothing about an overall average."
+      },
+      {
+        "id": "d",
+        "text": "The area under the graph from 0 to x",
+        "isCorrect": false,
+        "explanation": "Area is given by an integral, the reverse operation."
+      }
+    ],
+    "explanation": "The derivative is the instantaneous rate of change, the slope of the tangent line.",
+    "difficulty": 1,
+    "tags": [
+      "derivative"
+    ],
+    "estimatedSeconds": 30,
+    "sourceRefs": [
+      "src.d2l",
+      "src.mml-book"
+    ]
+  },
+  {
+    "id": "fnd.math.calculus-intuition.q02",
+    "moduleId": "fnd.math.calculus-intuition",
+    "type": "single",
+    "stem": "At a smooth point of $f(x, y)$ with non-zero gradient, which direction does $\\nabla f$ point?",
+    "options": [
+      {
+        "id": "a",
+        "text": "The direction in which f increases fastest",
+        "isCorrect": true,
+        "explanation": "Among unit directions, the slope is largest along the gradient."
+      },
+      {
+        "id": "b",
+        "text": "The direction in which f decreases fastest",
+        "isCorrect": false,
+        "explanation": "That is the negative gradient."
+      },
+      {
+        "id": "c",
+        "text": "Toward the global minimum",
+        "isCorrect": false,
+        "explanation": "Neither the gradient nor its negative necessarily aims at a minimum."
+      },
+      {
+        "id": "d",
+        "text": "Along the contour line through the point",
+        "isCorrect": false,
+        "explanation": "Along a contour the function does not change; the gradient is at right angles to it."
+      }
+    ],
+    "explanation": "The gradient points in the direction of steepest increase and is perpendicular to the contour through the point.",
+    "difficulty": 1,
+    "tags": [
+      "gradient"
+    ],
+    "estimatedSeconds": 30,
+    "sourceRefs": [
+      "src.d2l",
+      "src.mml-book"
+    ]
+  },
+  {
+    "id": "fnd.math.calculus-intuition.q03",
+    "moduleId": "fnd.math.calculus-intuition",
+    "type": "single",
+    "stem": "$f(x, y) = 3x^2 y + y$. What is $\\partial f / \\partial x$ at $(2, 1)$?",
+    "options": [
+      {
+        "id": "a",
+        "text": "$14$",
+        "isCorrect": false,
+        "explanation": "The lone y term does not depend on x, so it contributes nothing."
+      },
+      {
+        "id": "b",
+        "text": "$6$",
+        "isCorrect": false,
+        "explanation": "The factor x = 2 was left out of 6xy."
+      },
+      {
+        "id": "c",
+        "text": "$12$",
+        "isCorrect": true,
+        "explanation": "Holding y fixed, the derivative of 3x²y is 6xy."
+      },
+      {
+        "id": "d",
+        "text": "$13$",
+        "isCorrect": false,
+        "explanation": "This is the other partial derivative, 3x² + 1."
+      }
+    ],
+    "explanation": "$\\partial f/\\partial x = 6xy = 12$.",
+    "difficulty": 2,
+    "tags": [
+      "partial-derivative"
+    ],
+    "estimatedSeconds": 45,
+    "sourceRefs": [
+      "src.d2l",
+      "src.mml-book"
+    ]
+  },
+  {
+    "id": "fnd.math.calculus-intuition.q04",
+    "moduleId": "fnd.math.calculus-intuition",
+    "type": "single",
+    "stem": "$y = (2x + 1)^3$. Using the chain rule, what is $dy/dx$ at $x = 1$?",
+    "options": [
+      {
+        "id": "a",
+        "text": "$29$",
+        "isCorrect": false,
+        "explanation": "The two local rates are multiplied, not added."
+      },
+      {
+        "id": "b",
+        "text": "$6$",
+        "isCorrect": false,
+        "explanation": "This differentiates the outer power without keeping the inner value."
+      },
+      {
+        "id": "c",
+        "text": "$27$",
+        "isCorrect": false,
+        "explanation": "The inner derivative 2 is missing."
+      },
+      {
+        "id": "d",
+        "text": "$54$",
+        "isCorrect": true,
+        "explanation": "Outer derivative 3·9 = 27 times inner derivative 2."
+      }
+    ],
+    "explanation": "$dy/dx = 3(2x+1)^2 \\cdot 2 = 54$.",
+    "difficulty": 2,
+    "tags": [
+      "chain-rule"
+    ],
+    "estimatedSeconds": 45,
+    "sourceRefs": [
+      "src.d2l",
+      "src.mml-book"
+    ]
+  },
+  {
+    "id": "fnd.math.calculus-intuition.q05",
+    "moduleId": "fnd.math.calculus-intuition",
+    "type": "single",
+    "stem": "At a point, $\\nabla f = (3, 4)$. What is the slope of $f$ when moving in the unit direction $(0, 1)$, and what is the largest possible slope over all unit directions?",
+    "options": [
+      {
+        "id": "a",
+        "text": "Slope $4$; largest possible $5$",
+        "isCorrect": true,
+        "explanation": "(3, 4)·(0, 1) = 4, and the length of (3, 4) is 5."
+      },
+      {
+        "id": "b",
+        "text": "Slope $4$; largest possible $7$",
+        "isCorrect": false,
+        "explanation": "The maximum is the Euclidean length, not the sum of entries."
+      },
+      {
+        "id": "c",
+        "text": "Slope $5$; largest possible $5$",
+        "isCorrect": false,
+        "explanation": "Only the direction of the gradient attains slope 5."
+      },
+      {
+        "id": "d",
+        "text": "Slope $3$; largest possible $4$",
+        "isCorrect": false,
+        "explanation": "The direction (0, 1) picks the second entry, and the maximum exceeds either entry."
+      }
+    ],
+    "explanation": "The directional slope is the dot product with the direction; its maximum is the gradient's length.",
+    "difficulty": 3,
+    "tags": [
+      "directional-derivative"
+    ],
+    "estimatedSeconds": 60,
+    "sourceRefs": [
+      "src.d2l",
+      "src.mml-book"
+    ]
+  },
+  {
+    "id": "fnd.math.calculus-intuition.q06",
+    "moduleId": "fnd.math.calculus-intuition",
+    "type": "single",
+    "stem": "A loss has gradient exactly zero at some parameters. What can you conclude without further information?",
+    "options": [
+      {
+        "id": "a",
+        "text": "It is the global minimum",
+        "isCorrect": false,
+        "explanation": "Nothing local can certify a global property without structure such as convexity."
+      },
+      {
+        "id": "b",
+        "text": "The loss does not depend on these parameters",
+        "isCorrect": false,
+        "explanation": "A function can depend strongly on parameters and still be flat at one point."
+      },
+      {
+        "id": "c",
+        "text": "It is at least a local minimum",
+        "isCorrect": false,
+        "explanation": "The origin of x² − y² has zero gradient and is not a local minimum."
+      },
+      {
+        "id": "d",
+        "text": "It is a critical point, which may be a minimum, a maximum or a saddle",
+        "isCorrect": true,
+        "explanation": "First derivatives cannot separate these cases."
+      }
+    ],
+    "explanation": "A zero gradient only says the point is critical.",
+    "difficulty": 3,
+    "tags": [
+      "critical-point",
+      "saddle"
+    ],
+    "estimatedSeconds": 60,
+    "sourceRefs": [
+      "src.d2l",
+      "src.mml-book"
+    ]
+  },
+  {
+    "id": "fnd.math.calculus-intuition.q07",
+    "moduleId": "fnd.math.calculus-intuition",
+    "type": "single",
+    "stem": "The function $f(x) = |x|$ is continuous everywhere. What happens to its derivative at $0$?",
+    "options": [
+      {
+        "id": "a",
+        "text": "It is 1, because the function is non-negative",
+        "isCorrect": false,
+        "explanation": "The sign of the function does not determine its slope."
+      },
+      {
+        "id": "b",
+        "text": "It is 0, the average of the two sides",
+        "isCorrect": false,
+        "explanation": "An average of one-sided limits is not the limit. Some methods pick such a value by convention, called a subgradient."
+      },
+      {
+        "id": "c",
+        "text": "There is no derivative at 0, because the one-sided slopes differ",
+        "isCorrect": true,
+        "explanation": "The limit must agree from both sides."
+      },
+      {
+        "id": "d",
+        "text": "It exists because every continuous function is differentiable",
+        "isCorrect": false,
+        "explanation": "Continuity is necessary for differentiability but not sufficient."
+      }
+    ],
+    "explanation": "Secant slopes are $+1$ from the right and $-1$ from the left, so the limit does not exist.",
+    "difficulty": 4,
+    "tags": [
+      "differentiability"
+    ],
+    "estimatedSeconds": 60,
+    "sourceRefs": [
+      "src.d2l",
+      "src.mml-book"
+    ]
+  },
+  {
+    "id": "fnd.math.calculus-intuition.q08",
+    "moduleId": "fnd.math.calculus-intuition",
+    "type": "single",
+    "stem": "You nudge a parameter by $0.5$ along the negative gradient direction and the loss goes **up**. The gradient was computed correctly. What is the most likely explanation?",
+    "options": [
+      {
+        "id": "a",
+        "text": "The loss must be non-differentiable",
+        "isCorrect": false,
+        "explanation": "A smooth function such as a steep parabola shows the same behaviour."
+      },
+      {
+        "id": "b",
+        "text": "The negative gradient is not a descent direction",
+        "isCorrect": false,
+        "explanation": "For a non-zero gradient, a small enough step along its negative always lowers a differentiable function."
+      },
+      {
+        "id": "c",
+        "text": "The step was too large for the local linear approximation to hold",
+        "isCorrect": true,
+        "explanation": "Curvature takes over: the step overshot the low region."
+      },
+      {
+        "id": "d",
+        "text": "The parameters are at the global minimum",
+        "isCorrect": false,
+        "explanation": "There the gradient would be zero and there would be no direction to move in."
+      }
+    ],
+    "explanation": "The gradient describes only small changes; a large step can pass the valley and climb the other side.",
+    "difficulty": 4,
+    "tags": [
+      "linear-approximation",
+      "step-size"
+    ],
+    "estimatedSeconds": 75,
+    "sourceRefs": [
+      "src.d2l",
+      "src.mml-book"
+    ]
+  }
+]

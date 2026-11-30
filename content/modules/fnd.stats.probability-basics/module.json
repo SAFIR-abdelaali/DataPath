@@ -1,0 +1,339 @@
+{
+  "moduleId": "fnd.stats.probability-basics",
+  "status": "drafted",
+  "definitions": [
+    {
+      "term": "Sample space",
+      "definition": "The set $\\Omega$ of all possible outcomes of an experiment, listed so that exactly one occurs.",
+      "plain": "Everything that could happen, with no gaps and no overlaps.",
+      "related": [
+        "outcome",
+        "event"
+      ]
+    },
+    {
+      "term": "Event",
+      "definition": "A subset $A \\subseteq \\Omega$; it occurs when the realized outcome belongs to $A$.",
+      "plain": "A statement about the result that is either true or false.",
+      "related": [
+        "complement",
+        "union"
+      ]
+    },
+    {
+      "term": "Probability function",
+      "definition": "An assignment $P$ with $0 \\le P(\\omega) \\le 1$ for each outcome and total 1 over a countable sample space; the probability of an event is the sum over its outcomes.",
+      "plain": "A way of sharing one unit of certainty among the outcomes.",
+      "related": [
+        "sample space"
+      ]
+    },
+    {
+      "term": "Complement",
+      "definition": "$A^c$, the event that $A$ does not occur, with $P(A^c) = 1 - P(A)$.",
+      "plain": "The opposite event.",
+      "related": [
+        "at least one"
+      ]
+    },
+    {
+      "term": "Mutually exclusive events",
+      "definition": "Events that cannot both occur: $A \\cap B = \\varnothing$, so $P(A \\cup B) = P(A) + P(B)$.",
+      "plain": "If one happens, the other cannot.",
+      "related": [
+        "disjoint",
+        "independence"
+      ]
+    },
+    {
+      "term": "Independent events",
+      "definition": "Events with $P(A \\cap B) = P(A)\\,P(B)$; equivalently, when $P(B) > 0$, learning $B$ leaves the probability of $A$ unchanged.",
+      "plain": "Knowing about one tells you nothing about the other.",
+      "related": [
+        "conditional probability"
+      ]
+    },
+    {
+      "term": "Permutation",
+      "definition": "An ordered selection; there are $n!/(n-k)!$ ways to pick $k$ of $n$ distinct items in order.",
+      "plain": "A selection where order matters, such as gold, silver and bronze.",
+      "related": [
+        "combination",
+        "factorial"
+      ]
+    },
+    {
+      "term": "Combination",
+      "definition": "An unordered selection; there are $\\binom{n}{k} = \\dfrac{n!}{k!\\,(n-k)!}$ ways to choose $k$ of $n$ distinct items.",
+      "plain": "A selection where only membership matters, such as a committee.",
+      "related": [
+        "binomial coefficient"
+      ]
+    }
+  ],
+  "formulas": [
+    {
+      "name": "Equally likely outcomes",
+      "latex": "P(A) = \\frac{|A|}{|\\Omega|}",
+      "symbols": [
+        {
+          "symbol": "|A|",
+          "meaning": "number of outcomes in the event"
+        },
+        {
+          "symbol": "|\\Omega|",
+          "meaning": "number of outcomes in total"
+        }
+      ],
+      "intuition": "Count the favourable cases and divide, but only when every outcome really is equally likely."
+    },
+    {
+      "name": "Addition rule",
+      "latex": "P(A \\cup B) = P(A) + P(B) - P(A \\cap B)",
+      "symbols": [
+        {
+          "symbol": "A \\cup B",
+          "meaning": "A or B or both"
+        },
+        {
+          "symbol": "A \\cap B",
+          "meaning": "both A and B"
+        }
+      ],
+      "intuition": "Adding the two counts the overlap twice, so take it away once."
+    },
+    {
+      "name": "Multiplication rule",
+      "latex": "P(A \\cap B) = P(A)\\, P(B \\mid A)",
+      "symbols": [
+        {
+          "symbol": "P(B \\mid A)",
+          "meaning": "probability of B given that A happened"
+        }
+      ],
+      "intuition": "First A happens, then B happens in the world where A did."
+    },
+    {
+      "name": "At least one",
+      "latex": "P(\\text{at least one}) = 1 - P(\\text{none})",
+      "symbols": [
+        {
+          "symbol": "P(\\text{none})",
+          "meaning": "probability that the event never occurs"
+        }
+      ],
+      "intuition": "The opposite is usually one simple product."
+    },
+    {
+      "name": "Binomial coefficient",
+      "latex": "\\binom{n}{k} = \\frac{n!}{k!\\,(n-k)!}",
+      "symbols": [
+        {
+          "symbol": "n",
+          "meaning": "number of items"
+        },
+        {
+          "symbol": "k",
+          "meaning": "number chosen"
+        }
+      ],
+      "intuition": "Ordered selections divided by the number of orders of the chosen items."
+    }
+  ],
+  "comparisons": [
+    {
+      "title": "Independent vs mutually exclusive",
+      "dimensions": [
+        "Definition",
+        "If A happens, B is",
+        "Joint probability",
+        "Can both have positive probability?"
+      ],
+      "items": [
+        {
+          "name": "Independent",
+          "values": [
+            "Neither changes the other's chance",
+            "Just as likely as before",
+            "P(A) times P(B)",
+            "Yes, and then they can happen together"
+          ]
+        },
+        {
+          "name": "Mutually exclusive",
+          "values": [
+            "They cannot occur together",
+            "Impossible",
+            "Zero",
+            "Yes, but then they are strongly dependent"
+          ]
+        }
+      ],
+      "verdict": "They are close to opposites. Two events with positive probability cannot be both: exclusion tells you B did not happen, which is a great deal of information."
+    },
+    {
+      "title": "Permutations vs combinations",
+      "dimensions": [
+        "Order matters?",
+        "Count for k of n",
+        "Example"
+      ],
+      "items": [
+        {
+          "name": "Permutations",
+          "values": [
+            "Yes",
+            "n!/(n−k)!",
+            "Finishing order of a race"
+          ]
+        },
+        {
+          "name": "Combinations",
+          "values": [
+            "No",
+            "n!/(k!(n−k)!)",
+            "A hand of cards"
+          ]
+        }
+      ],
+      "verdict": "Ask whether swapping two chosen items gives a different result. If it does, count permutations."
+    },
+    {
+      "title": "With vs without replacement",
+      "dimensions": [
+        "Are draws independent?",
+        "Chance on the second draw",
+        "Approximation"
+      ],
+      "items": [
+        {
+          "name": "With replacement",
+          "values": [
+            "Yes",
+            "Same as the first",
+            "Exact"
+          ]
+        },
+        {
+          "name": "Without replacement",
+          "values": [
+            "No",
+            "Depends on what was removed",
+            "Close to independent when the sample is a small share of the population"
+          ]
+        }
+      ],
+      "verdict": "Use the conditional probabilities along each branch when items are not put back."
+    }
+  ],
+  "workedExamples": [
+    {
+      "title": "Heart or king",
+      "problem": "One card is drawn from a standard 52-card deck. What is the probability that it is a heart or a king?",
+      "solution": "$P(\\text{heart}) = 13/52$, $P(\\text{king}) = 4/52$, and the king of hearts is in both: $1/52$.\n\n$P = (13 + 4 - 1)/52 = 16/52 \\approx 0.308$."
+    },
+    {
+      "title": "At least one six",
+      "problem": "A fair die is rolled four times. What is the probability of at least one six?",
+      "solution": "The complement is \"no six in four rolls\": $(5/6)^4 = 625/1296 \\approx 0.482$, using independence of the rolls.\n\nSo $P(\\text{at least one}) = 1 - 0.482 = 0.518$.\n\nAdding $1/6$ four times would give $0.667$, which double counts sequences with several sixes."
+    },
+    {
+      "title": "Drawing without replacement",
+      "problem": "A bag holds 3 red and 2 blue balls. Two are drawn without replacement. Find the probability of two reds, of exactly one red and of at least one red.",
+      "solution": "Two reds: $\\tfrac35 \\cdot \\tfrac24 = 0.30$.\n\nExactly one red, two orders: $\\tfrac35 \\cdot \\tfrac24 + \\tfrac25 \\cdot \\tfrac34 = 0.30 + 0.30 = 0.60$.\n\nAt least one red: $0.30 + 0.60 = 0.90$, which matches $1 - P(\\text{two blues}) = 1 - \\tfrac25 \\cdot \\tfrac14 = 0.90$.\n\nWith replacement the answers would be $0.36$, $0.48$ and $0.84$."
+    },
+    {
+      "title": "Counting a flush",
+      "problem": "What is the probability that a random 5-card hand has all cards of one suit?",
+      "solution": "Hands: $\\binom{52}{5} = 2{,}598{,}960$. One-suit hands: $4 \\cdot \\binom{13}{5} = 4 \\cdot 1287 = 5148$, including straight flushes.\n\n$P = 5148 / 2{,}598{,}960 \\approx 0.00198$, about 1 in 505."
+    }
+  ],
+  "pitfalls": [
+    {
+      "title": "Assuming outcomes are equally likely",
+      "explanation": "The sums of two dice are not equally likely: 7 can happen six ways and 2 only one. Count on a sample space where equal likelihood is justified.",
+      "interviewerSignal": "Reveals whether counting is done on the right sample space."
+    },
+    {
+      "title": "Adding probabilities of overlapping events",
+      "explanation": "Without subtracting the overlap, a total can even exceed 1.",
+      "interviewerSignal": "A basic rule that interviewers expect to be automatic."
+    },
+    {
+      "title": "Treating independence as obvious",
+      "explanation": "Independence is a modelling assumption. Failures of two servers on one power supply are not independent, and multiplying their probabilities understates the joint risk badly.",
+      "interviewerSignal": "Practical judgment about assumptions."
+    },
+    {
+      "title": "The gambler's fallacy",
+      "explanation": "After a run of heads, a fair coin with independent tosses still gives heads with probability one half. Nothing is owed.",
+      "interviewerSignal": "Common conceptual check."
+    },
+    {
+      "title": "Mixing ordered and unordered counts",
+      "explanation": "Numerator and denominator must count the same kind of object, both ordered or both unordered.",
+      "interviewerSignal": "The usual source of answers off by a factorial."
+    }
+  ],
+  "animations": [
+    {
+      "id": "probability-tree",
+      "title": "Multiply along branches, add across them",
+      "teaches": "A tree turns a multi-step experiment into products along paths and sums over the paths that make up an event.",
+      "controls": [
+        "Slider: red balls",
+        "Slider: blue balls",
+        "Toggle: put the first ball back",
+        "Choose the event"
+      ],
+      "frames": [
+        "A bag with red and blue balls and a first branch for each colour.",
+        "Each branch splits again with the probabilities for the second draw.",
+        "Without replacement the second-stage probabilities depend on the first branch.",
+        "The paths belonging to the chosen event light up.",
+        "Each path's probability is the product of its branches; the event adds its paths."
+      ],
+      "takeaway": "Along a path multiply, between paths add.",
+      "reducedMotion": "A static tree for the chosen bag with every path probability and the event total."
+    },
+    {
+      "id": "venn-events",
+      "title": "How much two events overlap",
+      "teaches": "The overlap decides the probability of the union, the conditional probability and whether the events are independent.",
+      "controls": [
+        "Slider: probability of A",
+        "Slider: probability of B",
+        "Slider: probability of both",
+        "Presets: independent, mutually exclusive, B inside A"
+      ],
+      "frames": [
+        "A grid of 100 equally likely cells.",
+        "Cells in A, in B, in both and in neither are marked with different symbols.",
+        "The union counts shared cells once.",
+        "Conditioning on B looks only at B's cells and asks what share is also in A.",
+        "Independence is the special overlap where that share equals the probability of A."
+      ],
+      "takeaway": "Mutually exclusive means no shared cells; independent means exactly the proportional share.",
+      "reducedMotion": "A static 100-cell grid for the chosen probabilities with union, conditional probability and an independence check."
+    }
+  ],
+  "furtherReading": [
+    {
+      "title": "MIT 18.05: Introduction to Probability and Statistics (readings)",
+      "url": "https://ocw.mit.edu/courses/18-05-introduction-to-probability-and-statistics-spring-2022/pages/classes-reading-and-in-class-materials/",
+      "sourceId": "src.mit-ocw-18-05"
+    },
+    {
+      "title": "OpenIntro Statistics",
+      "url": "https://www.openintro.org/book/os/",
+      "sourceId": "src.openintro-stats"
+    }
+  ],
+  "sources": [
+    "src.mit-ocw-18-05",
+    "src.openintro-stats"
+  ],
+  "versionNotes": [],
+  "needsReview": [],
+  "lastReviewedAt": "2026-11-30"
+}

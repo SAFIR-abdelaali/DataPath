@@ -60,6 +60,9 @@ Link health is checked by `npm run validate:content -- --links` (401/403/406/429
 | `src.git-book` | [Pro Git (Chacon & Straub)](https://git-scm.com/book/en/v2) (git-scm.com) | CC BY-NC-SA 3.0 | facts | 2026-11-29 | Official Git book. |
 | `src.d2l` | [Dive into Deep Learning](https://d2l.ai/) (Zhang, Lipton, Li, Smola) | CC BY-SA 4.0 (text), MIT-0 (code) | facts | 2026-11-29 | Open DL textbook used in 500+ universities. |
 | `src.fpp3` | [Forecasting: Principles and Practice, 3rd ed. (Hyndman & Athanasopoulos)](https://otexts.com/fpp3/) (OTexts) | Free online; all rights reserved (link only) | facts | 2026-11-29 | Standard forecasting text by leading researchers. |
+| `src.mml-book` | [Mathematics for Machine Learning](https://mml-book.github.io/) (Cambridge University Press (Deisenroth, Faisal, Ong)) | © 2020 the authors; PDF free on the companion site. All rights reserved: facts only, no copying. | facts | 2026-11-30 | Peer-published textbook covering the linear algebra, calculus and optimization behind ML. |
+| `src.boyd-cvx` | [Convex Optimization (Boyd and Vandenberghe)](https://web.stanford.edu/~boyd/cvxbook/) (Cambridge University Press) | © Cambridge University Press; free on the authors site by permission. Facts only. | facts | 2026-11-30 | Standard graduate reference on convexity and duality. |
+| `src.boyd-vmls` | [Introduction to Applied Linear Algebra: Vectors, Matrices, and Least Squares](https://web.stanford.edu/~boyd/vmls/) (Cambridge University Press (Boyd and Vandenberghe)) | © Cambridge University Press; free on the authors site by permission. Facts only. | facts | 2026-11-30 | Standard introductory linear algebra text with a least-squares focus. |
 
 ## University material
 
@@ -79,6 +82,7 @@ Link health is checked by `npm run validate:content -- --links` (401/403/406/429
 | `src.kimball-techniques` | [Kimball Dimensional Modeling Techniques](https://www.kimballgroup.com/data-warehouse-business-intelligence-resources/kimball-techniques/dimensional-modeling-techniques/) (Kimball Group) | All rights reserved (link only) | facts | 2026-11-29 | The originators' own catalog of techniques (grain, SCDs, fact types). |
 | `src.data-vault-standards` | [Data Vault 2.0 Standards (Data Vault Alliance)](https://datavaultalliance.com/) (Data Vault Alliance) | All rights reserved (link only) | facts | 2026-11-29 | Methodology owner's site; cross-check with vendor docs. |
 | `src.google-rules-of-ml` | [Rules of Machine Learning (Martin Zinkevich)](https://developers.google.com/machine-learning/guides/rules-of-ml) (Google) | CC BY 4.0 (text) | facts | 2026-11-29 | Practitioner guide for ML systems. |
+| `src.asa-pvalues` | [ASA Statement on Statistical Significance and P-Values (announcement with the six principles)](https://www.amstat.org/asa/files/pdfs/P-ValueStatement.pdf) (American Statistical Association) | © American Statistical Association; quotes under 15 words with attribution. | facts | 2026-11-30 | The professional society statement on what p-values do and do not measure. |
 
 ## Papers
 

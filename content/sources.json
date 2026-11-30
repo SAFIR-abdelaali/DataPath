@@ -812,5 +812,49 @@
     "accessedAt": "2026-11-30",
     "trust": "Primary reference for statistical models such as negative binomial regression.",
     "usage": "facts"
+  },
+  {
+    "id": "src.mml-book",
+    "title": "Mathematics for Machine Learning",
+    "url": "https://mml-book.github.io/",
+    "publisher": "Cambridge University Press (Deisenroth, Faisal, Ong)",
+    "type": "open-textbook",
+    "license": "© 2020 the authors; PDF free on the companion site. All rights reserved: facts only, no copying.",
+    "accessedAt": "2026-11-30",
+    "trust": "Peer-published textbook covering the linear algebra, calculus and optimization behind ML.",
+    "usage": "facts"
+  },
+  {
+    "id": "src.boyd-cvx",
+    "title": "Convex Optimization (Boyd and Vandenberghe)",
+    "url": "https://web.stanford.edu/~boyd/cvxbook/",
+    "publisher": "Cambridge University Press",
+    "type": "open-textbook",
+    "license": "© Cambridge University Press; free on the authors site by permission. Facts only.",
+    "accessedAt": "2026-11-30",
+    "trust": "Standard graduate reference on convexity and duality.",
+    "usage": "facts"
+  },
+  {
+    "id": "src.boyd-vmls",
+    "title": "Introduction to Applied Linear Algebra: Vectors, Matrices, and Least Squares",
+    "url": "https://web.stanford.edu/~boyd/vmls/",
+    "publisher": "Cambridge University Press (Boyd and Vandenberghe)",
+    "type": "open-textbook",
+    "license": "© Cambridge University Press; free on the authors site by permission. Facts only.",
+    "accessedAt": "2026-11-30",
+    "trust": "Standard introductory linear algebra text with a least-squares focus.",
+    "usage": "facts"
+  },
+  {
+    "id": "src.asa-pvalues",
+    "title": "ASA Statement on Statistical Significance and P-Values (announcement with the six principles)",
+    "url": "https://www.amstat.org/asa/files/pdfs/P-ValueStatement.pdf",
+    "publisher": "American Statistical Association",
+    "type": "standard",
+    "license": "© American Statistical Association; quotes under 15 words with attribution.",
+    "accessedAt": "2026-11-30",
+    "trust": "The professional society statement on what p-values do and do not measure.",
+    "usage": "facts"
   }
 ]

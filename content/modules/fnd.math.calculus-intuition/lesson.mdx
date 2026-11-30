@@ -1,0 +1,222 @@
+---
+moduleId: fnd.math.calculus-intuition
+title: Derivatives and Gradients, Visually
+readingMinutes: 21
+updatedAt: "2026-11-30"
+---
+
+## A million knobs and one number
+
+A model has parameters: sometimes three, sometimes billions. Training means turning those knobs until
+one number, the loss, becomes small. Trying settings at random is hopeless. What you need is an answer
+to a local question: *if I nudge this knob a little, which way does the loss move, and how fast?*
+
+That question is what a **derivative** answers. Collect the answers for all knobs and you have the
+**gradient**. Calculus, for this purpose, is the study of what happens under small nudges.
+
+## Rate of change
+
+Take a function $f$ and two inputs, $x$ and $x + h$. The average rate of change between them is
+
+$$
+\frac{f(x+h) - f(x)}{h}.
+$$
+
+On the graph this is the slope of the **secant line** through the two points. Make $h$ smaller and the
+second point slides toward the first. If the slopes settle on a single value, that value is the
+**derivative**:
+
+$$
+f'(x) = \lim_{h \to 0} \frac{f(x+h) - f(x)}{h}.
+$$
+
+Geometrically the secant becomes the **tangent line**, the line that hugs the curve at that point.
+
+<Animation id="tangent-slope" />
+
+For $f(x) = x^2$ at $x = 3$ the secant slope works out to exactly $6 + h$: 7 for a step of 1, 6.1 for
+0.1, 6.01 for 0.01. The limit is 6.
+
+### Reading a derivative
+
+- $f'(x) > 0$: increasing the input raises the output.
+- $f'(x) < 0$: increasing the input lowers the output.
+- $|f'(x)|$ large: the output is sensitive here.
+- $f'(x) = 0$: locally flat.
+
+A handful of rules covers most expressions you will meet.
+
+| Function | Derivative |
+|---|---|
+| $c$ (constant) | $0$ |
+| $x^n$ | $n x^{n-1}$ |
+| $e^x$ | $e^x$ |
+| $\ln x$ | $1/x$ |
+| $a f(x) + b g(x)$ | $a f'(x) + b g'(x)$ |
+| $f(x)\,g(x)$ | $f'(x) g(x) + f(x) g'(x)$ |
+
+### When there is no derivative
+
+The limit may fail to exist. At $x = 0$ the function $|x|$ has secant slope $+1$ for every positive
+step and $-1$ for every negative step, so there is no single tangent. The function is **continuous**
+there but not **differentiable**. This is not exotic: the ReLU activation $\max(0, x)$ and the absolute
+error loss both have such a corner. Optimization methods handle it by choosing any slope between the
+two sides, called a **subgradient**, and it rarely matters in practice because landing exactly on the
+corner is unusual.
+
+Jumps break differentiability too. The zero-one loss, which counts mistakes, is flat almost everywhere
+and jumps at the boundary, so its derivative gives no direction. That is the reason classifiers are
+trained on smooth surrogates such as log loss.
+
+## The linear approximation
+
+The most useful consequence of a derivative is a prediction:
+
+$$
+f(x + \Delta) \approx f(x) + f'(x)\,\Delta.
+$$
+
+Near a point, the curve behaves like its tangent line. The error of this approximation shrinks faster
+than $\Delta$ itself, which is why it is trustworthy for small changes and useless for large ones. If
+$L = 9$ and $dL/dw = -18$, raising $w$ by $0.01$ should bring $L$ to about $8.82$. Raising $w$ by 10
+should not be predicted this way at all.
+
+The **second derivative** $f''(x)$ says how the slope itself changes, that is, the curvature. Positive
+curvature bends upward like a bowl. Curvature controls how far the linear approximation can be trusted,
+and so how large an optimization step can safely be.
+
+## Several inputs: partial derivatives
+
+With $f(x, y)$, ask about one input at a time. The **partial derivative** $\partial f / \partial x$
+treats $y$ as a constant and differentiates in $x$. For $f = 3x^2 y + y$:
+
+$$
+\frac{\partial f}{\partial x} = 6xy, \qquad \frac{\partial f}{\partial y} = 3x^2 + 1.
+$$
+
+Geometrically, slice the surface with a vertical plane parallel to one axis and take the slope of the
+curve you see.
+
+## The gradient
+
+Stack the partial derivatives into a vector:
+
+$$
+\nabla f = \left( \frac{\partial f}{\partial x_1}, \dots, \frac{\partial f}{\partial x_d} \right).
+$$
+
+The linear approximation becomes a dot product:
+
+$$
+f(x + \Delta) \approx f(x) + \nabla f(x)^\top \Delta.
+$$
+
+Now ask which direction increases $f$ fastest. For a direction $u$ of length one, the slope is the
+**directional derivative**
+
+$$
+D_u f = \nabla f^\top u = \|\nabla f\| \cos\theta.
+$$
+
+This single line contains three facts:
+
+1. The slope is **largest** when $u$ points along the gradient ($\theta = 0$), and equals the
+   gradient's length.
+2. The slope is **zero** when $u$ is at right angles to the gradient. Moving that way keeps $f$
+   unchanged to first order, so the gradient is **perpendicular to contour lines**.
+3. The slope is **most negative** opposite the gradient. That is the direction of **steepest descent**.
+
+<Animation id="gradient-field" />
+
+For $f(x, y) = x^2 + 3y^2$ at $(1, 1)$, the gradient is $(2, 6)$ with length about 6.32. Notice that
+it does not point away from the minimum at the origin, which would be along $(1, 1)$. The surface is
+steeper in $y$, so uphill leans toward $y$. On stretched surfaces, the negative gradient does not aim
+at the minimum, which is why plain gradient descent zig-zags in narrow valleys.
+
+## Flat points
+
+A point with $\nabla f = 0$ is a **critical point**. Three shapes are possible in the plane:
+
+| Shape | Example at the origin | Behaviour |
+|---|---|---|
+| Minimum | $x^2 + y^2$ | Up in every direction |
+| Maximum | $-x^2 - y^2$ | Down in every direction |
+| Saddle | $x^2 - y^2$ | Up along one direction, down along another |
+
+The gradient alone cannot tell them apart; the curvature can. In models with many parameters, a flat
+point needs upward curvature in **every** direction to be a minimum, so points with a mix of both are
+common.
+
+## The chain rule
+
+Models are compositions: input to weighted sum, sum to activation, activation to loss. If $u = g(x)$
+and $y = f(u)$, then
+
+$$
+\frac{dy}{dx} = \frac{dy}{du} \cdot \frac{du}{dx}.
+$$
+
+Rates **multiply along a chain**. If $y$ changes 3 times as fast as $u$, and $u$ changes twice as fast
+as $x$, then $y$ changes 6 times as fast as $x$.
+
+When several paths connect an input to the output, add the products over the paths:
+
+$$
+\frac{\partial L}{\partial x} = \sum_k \frac{\partial L}{\partial u_k} \cdot \frac{\partial u_k}{\partial x}.
+$$
+
+### Why neural networks depend on it
+
+A network is a long chain. **Backpropagation** is the chain rule applied from the loss backwards,
+reusing each intermediate product so that the gradient for all parameters costs about as much as a
+small multiple of computing the loss once. Multiplying many factors has a consequence: if most are
+smaller than one in size, the product shrinks toward zero in early layers (**vanishing gradients**); if
+most exceed one, it grows without bound (**exploding gradients**). Activation functions, weight
+initialization and architectural shortcuts are largely about keeping those products reasonable.
+
+## A worked chain
+
+Let the prediction be $\hat y = 3w + 1$ and the loss $L = (\hat y - 10)^2$. At $w = 2$ the prediction
+is 7 and the loss 9. The outer derivative is $2(\hat y - 10) = -6$, the inner one is 3, and their
+product is $-18$. Negative means that increasing $w$ reduces the loss, which matches the picture: the
+prediction is below the target and a larger $w$ raises it.
+
+Checking a gradient numerically uses the definition itself: compute $(L(w+h) - L(w-h)) / 2h$ for a small
+$h$ and compare. It is slow for many parameters but excellent for catching mistakes.
+
+## The reverse operation: area
+
+Differentiation turns an accumulated amount into a rate. **Integration** goes the other way: it adds up
+a rate to recover an amount. Geometrically, $\int_a^b f(x)\,dx$ is the signed area between the curve
+and the horizontal axis from $a$ to $b$, obtained as the limit of sums of thin rectangles.
+
+The two operations undo each other. If $F(x) = \int_a^x f(t)\,dt$ for a continuous $f$, then
+$F'(x) = f(x)$. You will use exactly this in probability: the **density** of a continuous random
+variable is the derivative of its **cumulative distribution**, and the probability of falling in an
+interval is the area under the density across it. You rarely need to integrate by hand in an interview,
+but you should be able to say that an expected value is a weighted area.
+
+## The interview angle
+
+*"What is a gradient?"* The vector of partial derivatives; it points toward steepest increase, its
+length is that rate, and it is orthogonal to level sets. Training steps against it.
+
+*"Why does the chain rule matter for neural networks?"* Because a network is a composition, and the
+chain rule turns the gradient of the whole into products of simple local derivatives, computed
+efficiently backwards. Mention that long products can vanish or explode.
+
+Likely follow-ups:
+
+- *Is a zero gradient a minimum?* Not necessarily; maxima and saddle points qualify too.
+- *Why can a step along the negative gradient increase the loss?* The approximation is local and the
+  step may be too large for the curvature.
+- *What happens at ReLU's corner?* Libraries pick a subgradient.
+
+## Summary
+
+- A derivative is the limit of secant slopes: the local rate of change.
+- It gives a linear prediction that holds for small changes.
+- Partial derivatives vary one input at a time; together they form the gradient.
+- The gradient points steepest uphill and crosses contours at right angles.
+- Zero gradient marks a critical point of unknown type until curvature is checked.
+- The chain rule multiplies local rates along paths and adds across paths; backpropagation organizes it.

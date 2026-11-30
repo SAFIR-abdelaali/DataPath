@@ -1,0 +1,234 @@
+---
+moduleId: fnd.stats.probability-basics
+title: Probability Basics
+readingMinutes: 23
+updatedAt: "2026-11-30"
+---
+
+## Which is more likely?
+
+Rolling a fair die four times, is it better than even to see at least one six? Many people add $1/6$
+four times and answer "two in three". The correct value is about 0.518. The error is small enough to
+feel plausible and large enough to lose money.
+
+Probability is the bookkeeping that prevents such mistakes. It has few rules. The skill lies in
+setting up the problem: what can happen, which outcomes make up the event, and which assumptions link
+them.
+
+## The setup
+
+- An **experiment** is a process with an uncertain result.
+- The **sample space** $\Omega$ lists all possible outcomes, so that exactly one occurs.
+- An **event** is a set of outcomes.
+- A **probability** assigns each event a number between 0 and 1, with $P(\Omega) = 1$ and additivity
+  across events that cannot happen together.
+
+For one die, $\Omega = \{1,2,3,4,5,6\}$ and "even" is the event $\{2,4,6\}$. If all outcomes are
+equally likely,
+
+$$
+P(A) = \frac{|A|}{|\Omega|}.
+$$
+
+The condition matters. The sum of two dice takes values 2 to 12, but these are **not** equally likely.
+Use the 36 ordered pairs, which are equally likely, and count: six pairs sum to 7, so $P = 1/6$; one
+pair sums to 2, so $P = 1/36$.
+
+### What the number means
+
+Two readings are common. As a **long-run frequency**, 0.3 means that in many repetitions the event
+occurs about 30% of the time. As a **degree of belief**, it expresses how strongly you expect a one-off
+event. The rules are the same; the interpretation affects how statistics is done, which you will see in
+later modules.
+
+## Combining events
+
+Three operations: **union** $A \cup B$ (at least one occurs), **intersection** $A \cap B$ (both occur)
+and **complement** $A^c$ (A does not occur).
+
+### Complement
+
+$$
+P(A^c) = 1 - P(A)
+$$
+
+It earns its keep with the phrase "at least one". The opposite of "at least one six in four rolls" is
+"no six at all", which is a single product: $(5/6)^4 \approx 0.482$. So the answer is $0.518$.
+
+### Addition rule
+
+$$
+P(A \cup B) = P(A) + P(B) - P(A \cap B)
+$$
+
+Adding $P(A)$ and $P(B)$ counts the overlap twice. For "heart or king" in a deck:
+$13/52 + 4/52 - 1/52 = 16/52$.
+
+With three events the same bookkeeping continues: add the three single probabilities, subtract the three
+pairwise overlaps, then add back the part common to all three, which was added three times and removed
+three times. This pattern is called **inclusion-exclusion**. When it becomes long, check whether the
+complement is simpler: "none of the three" is often a single product.
+
+Events that cannot happen together are **mutually exclusive**, and only then do probabilities simply
+add.
+
+<Animation id="venn-events" />
+
+### Conditional probability and multiplication
+
+Knowing that $B$ happened shrinks the world to $B$. The **conditional probability** of $A$ given $B$ is
+
+$$
+P(A \mid B) = \frac{P(A \cap B)}{P(B)}, \qquad P(B) > 0.
+$$
+
+Rearranged, it is the **multiplication rule**: $P(A \cap B) = P(B)\, P(A \mid B)$. Read it as a path:
+first $B$ happens, then $A$ happens in the world where $B$ did.
+
+<Animation id="probability-tree" />
+
+Draw two balls from a bag with 3 red and 2 blue, without putting the first back. The first is red with
+probability $3/5$. Given that, 2 red remain among 4, so the second is red with probability $2/4$. Both
+red: $0.6 \times 0.5 = 0.3$. In a tree, **multiply along a path** and **add the paths** that make up an
+event. "Exactly one red" uses two paths and totals 0.6.
+
+## Independence
+
+Events are **independent** if
+
+$$
+P(A \cap B) = P(A)\,P(B).
+$$
+
+Equivalently (when $P(B) > 0$), $P(A \mid B) = P(A)$: learning $B$ does not move your assessment of $A$.
+
+Independence is usually an **assumption justified by the mechanism**: separate coin tosses, draws with
+replacement, unrelated machines. It can fail quietly. Two disks in one server share heat and power.
+Two purchases by one customer share taste. Multiplying probabilities in such cases gives answers that
+are far too optimistic about joint failures.
+
+Without replacement, draws are dependent. If the population is huge compared with the sample, the
+dependence is tiny and treating draws as independent is a good approximation.
+
+For more than two events, independence of every pair does not guarantee that the whole collection is
+independent. Mutual independence requires the product rule for every subset.
+
+### Independent is not mutually exclusive
+
+This pair is confused constantly.
+
+| | Independent | Mutually exclusive |
+|---|---|---|
+| Meaning | One tells nothing about the other | They cannot both happen |
+| Joint probability | $P(A)P(B)$ | 0 |
+| $P(A \mid B)$ | $P(A)$ | 0 |
+
+If both events have positive probability, they **cannot** be both. Mutual exclusion is a strong form of
+dependence: learning that $B$ occurred tells you with certainty that $A$ did not.
+
+## Counting
+
+When outcomes are equally likely, probability becomes counting.
+
+**Product rule of counting.** Choices made in stages multiply: 3 shirts and 4 trousers give 12 outfits.
+
+**Permutations** (order matters):
+
+$$
+\frac{n!}{(n-k)!}
+$$
+
+A president, secretary and treasurer from 8 people: $8 \cdot 7 \cdot 6 = 336$.
+
+**Combinations** (order ignored):
+
+$$
+\binom{n}{k} = \frac{n!}{k!\,(n-k)!}
+$$
+
+A committee of 3 from 8: $336 / 3! = 56$.
+
+The test: *does swapping two chosen items give a different result?* If yes, order matters.
+
+A five-card hand with all one suit: $4 \binom{13}{5} = 5148$ favourable hands out of
+$\binom{52}{5} = 2{,}598{,}960$, about 0.002. Numerator and denominator both ignore order, which is the
+consistency to watch.
+
+### The birthday surprise
+
+With 23 people and 365 equally likely, independent birthdays, the probability that **some** pair shares
+one is just over one half. Count the complement: all different has probability
+$\frac{365}{365}\cdot\frac{364}{365}\cdots\frac{343}{365} \approx 0.493$. The intuition fails because
+there are $\binom{23}{2} = 253$ pairs, not 23. The same effect makes collisions of random identifiers
+more frequent than naive estimates suggest.
+
+## Odds
+
+The **odds** of an event compare the chance that it happens with the chance that it does not:
+
+$$
+\text{odds} = \frac{p}{1 - p}, \qquad p = \frac{\text{odds}}{1 + \text{odds}}.
+$$
+
+A probability of 0.75 is odds of 3 to 1; a probability of 0.5 is even odds, 1. Probabilities live
+between 0 and 1, odds between 0 and infinity, and the logarithm of the odds runs over the whole number
+line. That last property is why logistic regression models log-odds, and why Bayes' rule has a
+particularly tidy form in terms of odds.
+
+Odds and probability are close when the event is rare ($p = 0.01$ gives odds of about 0.0101) and far
+apart when it is common. A statement that "the odds doubled" is not the same as "the probability
+doubled": from $p = 0.5$, doubling the odds gives $p = 2/3$.
+
+## When events overlap heavily: bounds
+
+Sometimes the overlap is unknown. The addition rule still gives a guarantee, the **union bound**:
+
+$$
+P(A_1 \cup A_2 \cup \dots \cup A_m) \le P(A_1) + P(A_2) + \dots + P(A_m).
+$$
+
+It holds whatever the dependence. If twenty monitoring checks each raise a false alarm with probability
+at most 0.01, the chance of at least one false alarm is at most 0.2. If the checks were independent, it
+would be $1 - 0.99^{20} \approx 0.18$. The same arithmetic explains why running many statistical tests
+produces surprises, and why a stricter threshold per test is used to control the total.
+
+## A method for word problems
+
+1. Name the events precisely.
+2. State what is equally likely or independent, and why.
+3. Decide: direct count, complement, or tree?
+4. Check the answer's size: between 0 and 1, and sensible at extremes.
+5. If order appears in the numerator, make it appear in the denominator.
+
+## Common traps
+
+- **Gambler's fallacy.** Independent trials have no memory; a streak does not make the other outcome
+  due.
+- **Confusing $P(A \mid B)$ with $P(B \mid A)$.** The chance of a positive test given illness is not the
+  chance of illness given a positive test. The next module on Bayes' rule is about this.
+- **Equally likely by default.** "It happens or it doesn't" does not make the odds even.
+- **Hidden dependence**, discussed above.
+
+## The interview angle
+
+*"Independent versus mutually exclusive?"* Give both definitions, then the punchline: with positive
+probabilities they cannot hold together, and give an example of each (two separate coin tosses; the two
+faces of a single toss).
+
+*Dice and card puzzles.* Say the sample space out loud, state the equally-likely or independence
+assumption, then use the complement if the question says "at least". Interviewers grade the setup as
+much as the number.
+
+Likely follow-ups:
+
+- *With or without replacement?* Changes later branches in the tree.
+- *What if the coin may be biased?* Then outcomes are not equally likely; use the given probability, or
+  estimate it from data.
+
+## Summary
+
+- Define the sample space and events before computing.
+- Complement for "at least one"; subtract the overlap in unions.
+- Multiply along dependent paths using conditional probabilities.
+- Independence factorizes joint probability and must be justified.
+- Permutations count ordered selections, combinations unordered ones.

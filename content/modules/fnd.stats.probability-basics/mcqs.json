@@ -1,0 +1,341 @@
+[
+  {
+    "id": "fnd.stats.probability-basics.q01",
+    "moduleId": "fnd.stats.probability-basics",
+    "type": "single",
+    "stem": "Events $A$ and $B$ are **independent** when which statement holds?",
+    "options": [
+      {
+        "id": "a",
+        "text": "$P(A \\cup B) = P(A) + P(B)$",
+        "isCorrect": false,
+        "explanation": "That is the addition rule for mutually exclusive events."
+      },
+      {
+        "id": "b",
+        "text": "$P(A \\cap B) = P(A)\\,P(B)$",
+        "isCorrect": true,
+        "explanation": "This is the definition: the joint probability factorizes."
+      },
+      {
+        "id": "c",
+        "text": "$P(A) = P(B)$",
+        "isCorrect": false,
+        "explanation": "Equal probabilities say nothing about whether one affects the other."
+      },
+      {
+        "id": "d",
+        "text": "$P(A \\cap B) = 0$",
+        "isCorrect": false,
+        "explanation": "That says the events are mutually exclusive."
+      }
+    ],
+    "explanation": "Independence is $P(A \\cap B) = P(A)P(B)$.",
+    "difficulty": 1,
+    "tags": [
+      "independence"
+    ],
+    "estimatedSeconds": 25,
+    "sourceRefs": [
+      "src.mit-ocw-18-05",
+      "src.openintro-stats"
+    ]
+  },
+  {
+    "id": "fnd.stats.probability-basics.q02",
+    "moduleId": "fnd.stats.probability-basics",
+    "type": "single",
+    "stem": "If $P(A) = 0.35$, what is $P(A^c)$?",
+    "options": [
+      {
+        "id": "a",
+        "text": "$-0.35$",
+        "isCorrect": false,
+        "explanation": "Probabilities are never negative."
+      },
+      {
+        "id": "b",
+        "text": "$0.65$",
+        "isCorrect": true,
+        "explanation": "An event and its complement have probabilities adding to 1."
+      },
+      {
+        "id": "c",
+        "text": "$0.35$",
+        "isCorrect": false,
+        "explanation": "That is the probability of the event itself."
+      },
+      {
+        "id": "d",
+        "text": "$1.35$",
+        "isCorrect": false,
+        "explanation": "Probabilities cannot exceed 1."
+      }
+    ],
+    "explanation": "$1 - 0.35 = 0.65$.",
+    "difficulty": 1,
+    "tags": [
+      "complement"
+    ],
+    "estimatedSeconds": 20,
+    "sourceRefs": [
+      "src.mit-ocw-18-05",
+      "src.openintro-stats"
+    ]
+  },
+  {
+    "id": "fnd.stats.probability-basics.q03",
+    "moduleId": "fnd.stats.probability-basics",
+    "type": "single",
+    "stem": "$P(A) = 0.5$, $P(B) = 0.4$ and $P(A \\cap B) = 0.1$. What is $P(A \\cup B)$?",
+    "options": [
+      {
+        "id": "a",
+        "text": "$0.7$",
+        "isCorrect": false,
+        "explanation": "The overlap was subtracted twice."
+      },
+      {
+        "id": "b",
+        "text": "$0.9$",
+        "isCorrect": false,
+        "explanation": "The overlap was counted twice."
+      },
+      {
+        "id": "c",
+        "text": "$0.2$",
+        "isCorrect": false,
+        "explanation": "This multiplies the two probabilities, which concerns a joint event under independence."
+      },
+      {
+        "id": "d",
+        "text": "$0.8$",
+        "isCorrect": true,
+        "explanation": "Add both and subtract the overlap once."
+      }
+    ],
+    "explanation": "$0.5 + 0.4 - 0.1 = 0.8$.",
+    "difficulty": 2,
+    "tags": [
+      "addition-rule"
+    ],
+    "estimatedSeconds": 40,
+    "sourceRefs": [
+      "src.mit-ocw-18-05",
+      "src.openintro-stats"
+    ]
+  },
+  {
+    "id": "fnd.stats.probability-basics.q04",
+    "moduleId": "fnd.stats.probability-basics",
+    "type": "single",
+    "stem": "A fair coin is tossed 3 times. What is the probability of at least one head?",
+    "options": [
+      {
+        "id": "a",
+        "text": "$1/2$",
+        "isCorrect": false,
+        "explanation": "That is the chance on a single toss."
+      },
+      {
+        "id": "b",
+        "text": "$1/8$",
+        "isCorrect": false,
+        "explanation": "That is the probability of no head at all."
+      },
+      {
+        "id": "c",
+        "text": "$3/8$",
+        "isCorrect": false,
+        "explanation": "That is the probability of exactly one head."
+      },
+      {
+        "id": "d",
+        "text": "$7/8$",
+        "isCorrect": true,
+        "explanation": "Only the all-tails sequence has no head."
+      }
+    ],
+    "explanation": "$1 - (1/2)^3 = 7/8$.",
+    "difficulty": 2,
+    "tags": [
+      "at-least-one"
+    ],
+    "estimatedSeconds": 40,
+    "sourceRefs": [
+      "src.mit-ocw-18-05",
+      "src.openintro-stats"
+    ]
+  },
+  {
+    "id": "fnd.stats.probability-basics.q05",
+    "moduleId": "fnd.stats.probability-basics",
+    "type": "single",
+    "stem": "From 8 candidates, in how many ways can a president, a secretary and a treasurer be chosen, one role each?",
+    "options": [
+      {
+        "id": "a",
+        "text": "$56$",
+        "isCorrect": false,
+        "explanation": "That counts unordered groups of three; here the roles differ."
+      },
+      {
+        "id": "b",
+        "text": "$24$",
+        "isCorrect": false,
+        "explanation": "This multiplies 8 by 3, which counts neither selections nor assignments."
+      },
+      {
+        "id": "c",
+        "text": "$336$",
+        "isCorrect": true,
+        "explanation": "Eight choices, then seven, then six."
+      },
+      {
+        "id": "d",
+        "text": "$512$",
+        "isCorrect": false,
+        "explanation": "This allows one person to hold several roles."
+      }
+    ],
+    "explanation": "Roles are distinct, so order matters: $8 \\cdot 7 \\cdot 6 = 336$.",
+    "difficulty": 2,
+    "tags": [
+      "permutations"
+    ],
+    "estimatedSeconds": 45,
+    "sourceRefs": [
+      "src.mit-ocw-18-05",
+      "src.openintro-stats"
+    ]
+  },
+  {
+    "id": "fnd.stats.probability-basics.q06",
+    "moduleId": "fnd.stats.probability-basics",
+    "type": "multi",
+    "stem": "$A$ and $B$ are mutually exclusive with $P(A) > 0$ and $P(B) > 0$. Which statements are true?",
+    "options": [
+      {
+        "id": "a",
+        "text": "$P(A \\mid B) = 0$",
+        "isCorrect": true,
+        "explanation": "Once B has happened, A is impossible."
+      },
+      {
+        "id": "b",
+        "text": "$P(A \\cap B) = 0$",
+        "isCorrect": true,
+        "explanation": "They cannot occur together."
+      },
+      {
+        "id": "c",
+        "text": "$P(A \\cup B) = P(A) + P(B)$",
+        "isCorrect": true,
+        "explanation": "With no overlap there is nothing to subtract."
+      },
+      {
+        "id": "d",
+        "text": "$A$ and $B$ are independent",
+        "isCorrect": false,
+        "explanation": "Independence would need the joint probability to equal a positive product, but it is zero."
+      }
+    ],
+    "explanation": "Exclusive events with positive probability are necessarily dependent.",
+    "difficulty": 3,
+    "tags": [
+      "exclusive",
+      "independence"
+    ],
+    "estimatedSeconds": 60,
+    "sourceRefs": [
+      "src.mit-ocw-18-05",
+      "src.openintro-stats"
+    ]
+  },
+  {
+    "id": "fnd.stats.probability-basics.q07",
+    "moduleId": "fnd.stats.probability-basics",
+    "type": "single",
+    "stem": "Two sensors each fail on a given day with probability $0.01$. A report says both fail together with probability $0.0001$. When is that claim **wrong**?",
+    "options": [
+      {
+        "id": "a",
+        "text": "Whenever the two sensors are of different types",
+        "isCorrect": false,
+        "explanation": "Different types can still be independent or dependent; type alone does not decide."
+      },
+      {
+        "id": "b",
+        "text": "When the failure probabilities are small",
+        "isCorrect": false,
+        "explanation": "The product rule does not depend on the size of the probabilities."
+      },
+      {
+        "id": "c",
+        "text": "Never, because probabilities of two events always multiply",
+        "isCorrect": false,
+        "explanation": "Multiplying marginals is valid only for independent events."
+      },
+      {
+        "id": "d",
+        "text": "When a shared cause, such as one power supply, makes their failures tend to happen together",
+        "isCorrect": true,
+        "explanation": "Then the joint probability is larger than the product, possibly close to 0.01."
+      }
+    ],
+    "explanation": "The product holds only under independence; a shared cause raises the joint probability.",
+    "difficulty": 4,
+    "tags": [
+      "independence",
+      "assumption"
+    ],
+    "estimatedSeconds": 60,
+    "sourceRefs": [
+      "src.mit-ocw-18-05",
+      "src.openintro-stats"
+    ]
+  },
+  {
+    "id": "fnd.stats.probability-basics.q08",
+    "moduleId": "fnd.stats.probability-basics",
+    "type": "single",
+    "stem": "A fair roulette-style coin has shown heads 9 times in a row. Assuming independent tosses and a fair coin, what is the probability of tails next, and what would justify doubting it?",
+    "options": [
+      {
+        "id": "a",
+        "text": "$1/1024$, the chance of ten identical tosses",
+        "isCorrect": false,
+        "explanation": "That was the chance of a particular ten-toss sequence before any toss; nine have already happened."
+      },
+      {
+        "id": "b",
+        "text": "Above $1/2$, because tails are overdue",
+        "isCorrect": false,
+        "explanation": "Independent tosses have no memory."
+      },
+      {
+        "id": "c",
+        "text": "$1/2$ no matter what any evidence says",
+        "isCorrect": false,
+        "explanation": "The one half comes from the model; evidence can and should lead to revising it."
+      },
+      {
+        "id": "d",
+        "text": "$1/2$ under the model; a run like this could be a reason to question the fairness assumption, which would favour heads",
+        "isCorrect": true,
+        "explanation": "Independence keeps the chance at one half; evidence against fairness points toward more heads, not tails."
+      }
+    ],
+    "explanation": "Under the assumed model the past has no effect. A long run is evidence that bears on the model, not a reason to expect compensation.",
+    "difficulty": 4,
+    "tags": [
+      "gamblers-fallacy",
+      "model-checking"
+    ],
+    "estimatedSeconds": 75,
+    "sourceRefs": [
+      "src.mit-ocw-18-05",
+      "src.openintro-stats"
+    ]
+  }
+]

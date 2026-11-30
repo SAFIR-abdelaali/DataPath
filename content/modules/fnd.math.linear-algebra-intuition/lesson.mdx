@@ -1,0 +1,212 @@
+---
+moduleId: fnd.math.linear-algebra-intuition
+title: Vectors and Matrices, Visually
+readingMinutes: 22
+updatedAt: "2026-11-30"
+---
+
+## What does it mean for two songs to be "close"?
+
+A music service stores each song as a few hundred numbers. Someone finishes a track and the service
+must pick one that sounds like it. No rule says "similar tempo" or "same mood". There are only lists
+of numbers, and the question becomes geometric: which list is **nearest**, or points the **same
+way**?
+
+Almost everything in machine learning is built on that move. Rows of data become points, models
+become operations on those points, and words such as *similar*, *project* and *compress* acquire exact
+meanings. This lesson builds the pictures. The formulas are short; the pictures are what you will
+keep using.
+
+## Vectors: a list and an arrow
+
+A **vector** is an ordered list of numbers. You can read $x = (3, 4)$ in two ways:
+
+- as a **record**: three purchases and four visits for one customer;
+- as an **arrow** from the origin to the point three across and four up.
+
+The first reading explains where vectors come from. The second explains what you can do with them.
+With hundreds of entries you can no longer draw the arrow, but every statement about lengths and
+angles still works, and your two-dimensional picture remains a faithful guide for most of them.
+
+Two operations come first. **Adding** vectors places one arrow after the other. **Scaling** by a
+number stretches the arrow, and a negative number turns it around. Combining the two gives a **linear
+combination**, such as $2a - 0.5b$. All the points you can reach as linear combinations of a set of
+vectors are its **span**: a line, a plane or a higher-dimensional flat through the origin.
+
+## Length: more than one ruler
+
+A **norm** measures how long a vector is. The ordinary Euclidean length is
+
+$$
+\|x\|_2 = \sqrt{x_1^2 + x_2^2 + \dots + x_d^2},
+$$
+
+so $(3, 4)$ has length 5. Another common ruler adds absolute values, $\|x\|_1 = |x_1| + \dots + |x_d|$,
+giving 7 for the same vector. Think of walking in a city grid instead of flying straight.
+
+The choice matters. Squaring makes one large entry dominate the Euclidean norm, while the $L_1$ norm
+charges every unit equally. You will meet both again as loss functions and as penalties on model
+coefficients.
+
+The **distance** between two points is the length of their difference, $\|x - y\|$.
+
+## The dot product: alignment with a number attached
+
+Multiply matching entries and add them:
+
+$$
+x^\top y = x_1 y_1 + x_2 y_2 + \dots + x_d y_d.
+$$
+
+The same number has a geometric form:
+
+$$
+x^\top y = \|x\| \, \|y\| \cos\theta,
+$$
+
+where $\theta$ is the angle between the arrows. This is the bridge between arithmetic and geometry.
+
+- Arrows pointing roughly the same way give a **positive** dot product.
+- Arrows at right angles give **zero**. Such vectors are called **orthogonal**.
+- Arrows pointing against each other give a **negative** value.
+
+A linear model's score $w^\top x + b$ is a dot product. The weight vector $w$ is a direction, and the
+score says how far the input reaches along it.
+
+<Animation id="dot-product-projection" />
+
+### Projection: the shadow
+
+Drop a perpendicular from the tip of $x$ onto the line through $y$. The foot of that perpendicular is
+the **projection** of $x$ onto $y$:
+
+$$
+\operatorname{proj}_y x = \frac{x^\top y}{y^\top y} \, y.
+$$
+
+It is the point on the line closest to $x$. What remains, $x - \operatorname{proj}_y x$, is
+orthogonal to $y$. Keep this sentence: **the best approximation leaves an error at right angles to
+what you used**. Least-squares regression is exactly this statement in more dimensions.
+
+For $a = (3, 4)$ and $b = (4, 3)$, the dot product is 24 and $b^\top b = 25$. The projection is
+$0.96\, b = (3.84, 2.88)$, and the leftover $(-0.84, 1.12)$ has dot product zero with $b$.
+
+### Cosine similarity
+
+Divide the dot product by both lengths and only the angle remains:
+
+$$
+\cos\theta = \frac{x^\top y}{\|x\| \, \|y\|}.
+$$
+
+The result lies between $-1$ and $1$. Two document vectors that differ only because one document is
+longer have cosine 1. That is why cosine similarity is popular for text and for **embeddings**, the
+learned vectors that represent words, products or users: often the direction carries the meaning and
+the length mostly reflects how often something appears. Whether that is true depends on how the
+vectors were trained, so it is a property to check, not a law.
+
+Three related scores can rank neighbours differently:
+
+| Score | Grows when | Ignores |
+|---|---|---|
+| Dot product | aligned **or** long | nothing |
+| Cosine similarity | aligned | length |
+| Negative distance | positions are near | nothing |
+
+If every vector is first rescaled to length one, the three agree on the ranking, because
+$\|x - y\|^2 = 2 - 2\,x^\top y$ for unit vectors.
+
+## Matrices: operations on vectors
+
+A **matrix** with $m$ rows and $n$ columns takes a vector with $n$ entries and returns one with $m$.
+There are two ways to compute $Ax$, and both are worth holding.
+
+**Row view.** Each output entry is the dot product of one row with $x$. This is how a layer of a
+neural network computes many weighted sums at once.
+
+**Column view.** The output is a mix of the columns, weighted by the entries of $x$:
+
+$$
+Ax = x_1 a_1 + x_2 a_2 + \dots + x_n a_n.
+$$
+
+The column view explains what matrices *do*. Apply $A$ to the basis vector $(1, 0)$ and you get the
+first column; apply it to $(0, 1)$ and you get the second. Because the map is **linear**, every other
+point follows along: if $x$ was "3 steps of the first basis vector plus 2 of the second", then $Ax$ is
+3 steps of the first column plus 2 of the second.
+
+<Animation id="vector-transform-playground" />
+
+Drag the entries and watch the grid. Lines stay straight, parallel lines stay parallel, and the origin
+never moves. Within those rules a matrix can:
+
+- **stretch** or shrink along some directions,
+- **rotate**,
+- **reflect**, flipping orientation,
+- **shear**, sliding layers over each other,
+- **flatten** space onto a line or plane.
+
+### The determinant
+
+The unit square turns into a parallelogram. Its signed area is the **determinant**; for a two by two
+matrix it is $ad - bc$. A determinant of 2 doubles areas, a negative value says orientation was
+flipped, and zero says the square was crushed to a segment. A zero determinant means different inputs
+land on the same output, so the transformation **cannot be undone**: the matrix has no inverse.
+
+In data terms, a feature matrix whose columns are redundant (one column is a combination of others)
+causes exactly this collapse inside regression, which is why exact collinearity breaks the usual
+formula for the coefficients.
+
+### Composition
+
+Doing $B$ and then $A$ is itself linear, and its matrix is the product $AB$, read right to left. Order
+matters. Let $R$ rotate by a quarter turn and $S$ double the horizontal coordinate. Stretching first
+and then rotating makes the shape **tall**; rotating first and then stretching makes it **wide**.
+Numerically $RS \neq SR$.
+
+Shapes must also fit: an $m \times n$ matrix can multiply an $n \times k$ one, giving $m \times k$.
+Reading shapes is the fastest way to catch mistakes in a model's description.
+
+## Where these pictures show up
+
+| Idea | In practice |
+|---|---|
+| Dot product | Linear and logistic regression scores; attention scores in transformers |
+| Cosine similarity | Semantic search, recommendations from embeddings |
+| Distance | Nearest neighbours, clustering |
+| Projection | Least squares, principal component analysis |
+| Matrix as a map | Neural network layers, rotations of data |
+| Determinant zero | Redundant features, non-invertible systems |
+
+## Pictures that mislead
+
+Two cautions about carrying low-dimensional intuition upward. In high dimensions, random vectors tend
+to be nearly orthogonal, and distances between random points become relatively similar to one another,
+so "nearest" can lose meaning. And a picture assumes the axes are comparable. If one feature is income
+and another is a rating from 1 to 5, the arrow's direction mostly reflects income's units. Decide on
+scaling before you trust any angle or distance.
+
+## The interview angle
+
+*"Why use cosine similarity for embeddings?"* Say what it measures (the angle), what it discards
+(length), and when that is right: when length reflects frequency or document size and not meaning.
+Add that for unit-normalized vectors it ranks identically to the dot product and to Euclidean distance.
+
+*"What does multiplying by a matrix do geometrically?"* It moves space linearly; the columns show
+where the basis vectors go; the determinant gives the area factor; zero determinant means information
+is lost.
+
+Likely follow-ups:
+
+- *What if two features are identical?* The columns coincide, the transformation collapses a
+  direction, and coefficients are not uniquely determined.
+- *Is the dot product symmetric?* Yes. Is matrix multiplication? No.
+
+## Summary
+
+- A vector is both a record and an arrow; norms measure its length in different ways.
+- The dot product equals lengths times the cosine of the angle; zero means orthogonal.
+- A projection is the closest point on a line or plane, and its error is orthogonal.
+- Cosine similarity keeps direction and discards size.
+- A matrix moves space linearly; its columns are the images of the basis vectors.
+- The determinant is the signed area factor; zero means the map cannot be inverted.

@@ -1,0 +1,290 @@
+{
+  "moduleId": "fnd.math.calculus-intuition",
+  "status": "drafted",
+  "definitions": [
+    {
+      "term": "Derivative",
+      "definition": "The limit $f'(x) = \\lim_{h \\to 0} \\dfrac{f(x+h) - f(x)}{h}$ when it exists: the instantaneous rate of change of $f$ at $x$ and the slope of the tangent line there.",
+      "plain": "How fast the output changes when you nudge the input, measured at one point.",
+      "related": [
+        "tangent line",
+        "rate of change"
+      ]
+    },
+    {
+      "term": "Differentiable",
+      "definition": "A function is differentiable at $x$ if the limit defining $f'(x)$ exists. It must then be continuous there, but continuity alone is not enough.",
+      "plain": "Zoomed in far enough, the graph looks like a straight line.",
+      "related": [
+        "continuity",
+        "kink"
+      ]
+    },
+    {
+      "term": "Partial derivative",
+      "definition": "$\\partial f / \\partial x_i$: the derivative of $f$ with respect to $x_i$ while all other inputs are held fixed.",
+      "plain": "The slope you feel when you move along one axis only.",
+      "related": [
+        "gradient"
+      ]
+    },
+    {
+      "term": "Gradient",
+      "definition": "The vector of partial derivatives, $\\nabla f(x) = \\left(\\partial f/\\partial x_1, \\dots, \\partial f/\\partial x_d\\right)$. It points in the direction of steepest increase, and its length is the rate of increase in that direction.",
+      "plain": "An arrow that points straight uphill; longer means steeper.",
+      "related": [
+        "directional derivative",
+        "gradient descent"
+      ]
+    },
+    {
+      "term": "Chain rule",
+      "definition": "For a composition $y = f(g(x))$, $\\dfrac{dy}{dx} = f'(g(x))\\, g'(x)$; with several intermediate variables, the contributions along every path are added.",
+      "plain": "The effect of a change travels through each step, and the rates multiply.",
+      "related": [
+        "backpropagation"
+      ]
+    },
+    {
+      "term": "Critical point",
+      "definition": "A point where the gradient is zero (or does not exist). It can be a local minimum, a local maximum or a saddle point.",
+      "plain": "A flat spot: the top of a hill, the bottom of a bowl or a mountain pass.",
+      "related": [
+        "saddle point",
+        "optimization"
+      ]
+    },
+    {
+      "term": "Linear approximation",
+      "definition": "$f(x + \\Delta) \\approx f(x) + \\nabla f(x)^\\top \\Delta$ for small $\\Delta$.",
+      "plain": "Near a point, replace the curve by its tangent line or tangent plane.",
+      "related": [
+        "tangent plane",
+        "Taylor series"
+      ]
+    }
+  ],
+  "formulas": [
+    {
+      "name": "Derivative as a limit",
+      "latex": "f'(x) = \\lim_{h \\to 0} \\frac{f(x+h) - f(x)}{h}",
+      "symbols": [
+        {
+          "symbol": "h",
+          "meaning": "a small step in the input"
+        },
+        {
+          "symbol": "f(x+h) - f(x)",
+          "meaning": "the resulting change in the output"
+        }
+      ],
+      "intuition": "Slope of the secant line, in the limit where the two points merge."
+    },
+    {
+      "name": "Chain rule",
+      "latex": "\\frac{dy}{dx} = \\frac{dy}{du} \\cdot \\frac{du}{dx}",
+      "symbols": [
+        {
+          "symbol": "u",
+          "meaning": "the intermediate value u = g(x)"
+        },
+        {
+          "symbol": "y",
+          "meaning": "the final value y = f(u)"
+        }
+      ],
+      "intuition": "Multiply the local rates along the path from x to y."
+    },
+    {
+      "name": "Directional derivative",
+      "latex": "D_u f(x) = \\nabla f(x)^\\top u = \\|\\nabla f(x)\\| \\cos\\theta",
+      "symbols": [
+        {
+          "symbol": "u",
+          "meaning": "a direction of length one"
+        },
+        {
+          "symbol": "\\theta",
+          "meaning": "angle between u and the gradient"
+        }
+      ],
+      "intuition": "The slope in direction u is the shadow of the gradient on u: largest along the gradient, zero at right angles to it."
+    },
+    {
+      "name": "First-order approximation",
+      "latex": "f(x + \\Delta) \\approx f(x) + \\nabla f(x)^\\top \\Delta",
+      "symbols": [
+        {
+          "symbol": "\\Delta",
+          "meaning": "a small change of the inputs"
+        }
+      ],
+      "intuition": "Small changes act linearly, which is what gradient-based methods rely on."
+    }
+  ],
+  "comparisons": [
+    {
+      "title": "Derivative vs gradient",
+      "dimensions": [
+        "Input",
+        "Output",
+        "Geometric meaning",
+        "Where it appears"
+      ],
+      "items": [
+        {
+          "name": "Derivative",
+          "values": [
+            "One number",
+            "One number",
+            "Slope of a curve at a point",
+            "Single-parameter sensitivity"
+          ]
+        },
+        {
+          "name": "Gradient",
+          "values": [
+            "A vector",
+            "A vector of the same length",
+            "Direction and rate of steepest increase",
+            "Training any model with many parameters"
+          ]
+        }
+      ],
+      "verdict": "The gradient is what the derivative becomes when there are many inputs; each entry is an ordinary derivative with the others held still."
+    },
+    {
+      "title": "Local vs global minimum",
+      "dimensions": [
+        "Definition",
+        "What the gradient says",
+        "Can a gradient method certify it?"
+      ],
+      "items": [
+        {
+          "name": "Local minimum",
+          "values": [
+            "Lowest value in some neighbourhood",
+            "Zero at a smooth interior minimum",
+            "Not from the gradient alone: curvature is also needed"
+          ]
+        },
+        {
+          "name": "Global minimum",
+          "values": [
+            "Lowest value over the whole domain",
+            "Zero too, so it looks the same locally",
+            "Only with extra structure such as convexity"
+          ]
+        }
+      ],
+      "verdict": "A zero gradient is local information. Knowing that a point is globally best needs knowledge about the whole function."
+    }
+  ],
+  "workedExamples": [
+    {
+      "title": "Secant slopes closing in on a derivative",
+      "problem": "For $f(x) = x^2$ at $x = 3$, compute the secant slope with steps $h = 1$, $0.1$ and $0.01$.",
+      "solution": "The slope is $\\dfrac{(3+h)^2 - 9}{h} = 6 + h$.\n\n- $h = 1$: slope $7$.\n- $h = 0.1$: slope $6.1$.\n- $h = 0.01$: slope $6.01$.\n\nThe slopes approach $6$, which is $f'(3) = 2 \\cdot 3$."
+    },
+    {
+      "title": "Gradient and directional slope",
+      "problem": "For $f(x, y) = x^2 + 3y^2$ at $(1, 1)$, find the gradient, its length, and the slope along the direction $(1, 0)$.",
+      "solution": "Partial derivatives: $\\partial f/\\partial x = 2x = 2$ and $\\partial f/\\partial y = 6y = 6$, so $\\nabla f = (2, 6)$.\n\nLength $\\sqrt{4 + 36} = \\sqrt{40} \\approx 6.32$: the steepest rate of increase.\n\nAlong $(1, 0)$: $\\nabla f^\\top u = 2$. Along the direction at right angles to the gradient, $(-6, 2)/\\sqrt{40}$, the slope is $0$: you are walking along a contour line."
+    },
+    {
+      "title": "Chain rule through two steps",
+      "problem": "A loss is $L = (\\hat y - 10)^2$ with prediction $\\hat y = 3w + 1$. Find $dL/dw$ at $w = 2$.",
+      "solution": "At $w = 2$: $\\hat y = 7$ and $L = 9$.\n\n$dL/d\\hat y = 2(\\hat y - 10) = -6$. $d\\hat y/dw = 3$. Multiply: $dL/dw = -18$.\n\nCheck with the linear approximation: raising $w$ by $0.01$ should change $L$ by about $-0.18$. Exactly: $\\hat y = 7.03$, $L = 8.8209$, a change of $-0.1791$."
+    }
+  ],
+  "pitfalls": [
+    {
+      "title": "Saying the gradient points downhill",
+      "explanation": "The gradient points uphill. Descent methods step along its negative.",
+      "interviewerSignal": "The most basic check in any optimization discussion."
+    },
+    {
+      "title": "Treating a zero gradient as proof of a minimum",
+      "explanation": "Maxima and saddle points also have zero gradient. $f(x,y) = x^2 - y^2$ at the origin goes up along one axis and down along the other.",
+      "interviewerSignal": "Distinguishes careful answers about training dynamics."
+    },
+    {
+      "title": "Adding rates instead of multiplying them",
+      "explanation": "Along one path of dependencies the local derivatives multiply. Addition happens only across separate paths that reach the same output.",
+      "interviewerSignal": "Needed to explain backpropagation correctly."
+    },
+    {
+      "title": "Forgetting that the approximation is local",
+      "explanation": "A gradient predicts the effect of small changes. A large step can overshoot and increase the function even though it was taken downhill.",
+      "interviewerSignal": "Explains why step size matters."
+    }
+  ],
+  "animations": [
+    {
+      "id": "tangent-slope",
+      "title": "From secant to tangent",
+      "teaches": "The derivative is the value that secant slopes approach as the two points merge.",
+      "controls": [
+        "Choose a function",
+        "Slider: point x",
+        "Slider: step size h",
+        "Toggle: show the tangent line"
+      ],
+      "frames": [
+        "A curve with two marked points and the straight line through them.",
+        "The slope of that secant line is the average rate of change over the step.",
+        "Shrinking the step rotates the secant toward the tangent.",
+        "At the limit the slope is the derivative at the point.",
+        "At a corner, steps from the left and from the right approach different slopes, so no single derivative exists."
+      ],
+      "takeaway": "A derivative is a local slope, and it exists only where zooming in makes the curve look straight.",
+      "reducedMotion": "A static curve with the secant and tangent at the chosen point and step, with both slopes printed."
+    },
+    {
+      "id": "gradient-field",
+      "title": "Which way is uphill?",
+      "teaches": "The gradient is perpendicular to contour lines and points in the direction of steepest increase.",
+      "controls": [
+        "Choose a surface: bowl, stretched bowl, saddle",
+        "Drag the point",
+        "Slider: direction of travel",
+        "Toggle: show downhill arrows"
+      ],
+      "frames": [
+        "A contour map of a function of two variables.",
+        "Arrows on a lattice show the gradient at each place.",
+        "At the dragged point the arrow crosses the contour at a right angle.",
+        "Rotating the travel direction changes the slope: largest along the arrow, zero along the contour, most negative opposite.",
+        "On the saddle, the arrows vanish at the centre although it is neither a minimum nor a maximum."
+      ],
+      "takeaway": "The slope in any direction is the shadow of the gradient on that direction.",
+      "reducedMotion": "A static contour map with gradient arrows, the chosen point's gradient and the slope in the chosen direction."
+    }
+  ],
+  "furtherReading": [
+    {
+      "title": "Dive into Deep Learning: Calculus",
+      "url": "https://d2l.ai/chapter_preliminaries/calculus.html",
+      "sourceId": "src.d2l"
+    },
+    {
+      "title": "Mathematics for Machine Learning, chapter 5: Vector Calculus",
+      "url": "https://mml-book.github.io/",
+      "sourceId": "src.mml-book"
+    }
+  ],
+  "sources": [
+    "src.d2l",
+    "src.mml-book"
+  ],
+  "versionNotes": [],
+  "needsReview": [
+    {
+      "claim": "Saddle point behaviour, directional derivative identity and the multivariable chain rule",
+      "reason": "Checked against the D2L calculus page only; the Mathematics for ML PDF was not opened",
+      "raisedAt": "2026-11-30"
+    }
+  ],
+  "lastReviewedAt": "2026-11-30"
+}
