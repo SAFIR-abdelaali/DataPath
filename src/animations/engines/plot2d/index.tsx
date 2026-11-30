@@ -87,8 +87,16 @@ export function Plot2D({
     (_, i) => domain.y[0] + ((domain.y[1] - domain.y[0]) * i) / ticks,
   );
   // tick precision follows the step size so small ranges (e.g. MSE 0–0.05) stay readable
-  const decimals = (lo: number, hi: number) =>
-    Math.max(0, Math.min(3, Math.ceil(-Math.log10((hi - lo) / ticks))));
+  const decimals = (lo: number, hi: number) => {
+    const base = Math.max(0, Math.min(3, Math.ceil(-Math.log10((hi - lo) / ticks))));
+    // use more digits when rounding would mislabel a tick, e.g. a step of 0.25
+    for (let d = base; d <= 3; d++) {
+      const exact = Array.from({ length: ticks + 1 }, (_, i) => (lo + ((hi - lo) * i) / ticks) * 10 ** d);
+      if (exact.every((v) => Math.abs(v - Math.round(v)) < 1e-6)) return d;
+    }
+    return base;
+  };
+  const label = (v: number, d: number) => (Number(v.toFixed(d)) || 0).toFixed(d);
   const dx = decimals(domain.x[0], domain.x[1]);
   const dy = decimals(domain.y[0], domain.y[1]);
 
@@ -139,7 +147,7 @@ export function Plot2D({
               textAnchor="middle"
               className="fill-[var(--ink-muted)] text-[10px] @max-md:text-[16px]"
             >
-              {v.toFixed(dx)}
+              {label(v, dx)}
             </text>
           ))}
           {ty.map((v) => (
@@ -150,7 +158,7 @@ export function Plot2D({
               textAnchor="end"
               className="fill-[var(--ink-muted)] text-[10px] @max-md:text-[16px]"
             >
-              {v.toFixed(dy)}
+              {label(v, dy)}
             </text>
           ))}
           {xLabel && (

@@ -217,7 +217,7 @@ export default function ParadigmMap({ spec }: SceneProps) {
       </ScrollCanvas>
       <div className="border-line bg-surface-1 m-2 rounded-md border p-3" aria-live="polite">
         <p className="text-ink m-0 text-sm font-semibold">{leaf.name}</p>
-        <p className="text-ink-secondary m-0 text-xs">Example: {leaf.example}.</p>
+        <p className="text-ink-secondary m-0 text-xs">Example: {leaf.example}</p>
         <p className="text-ink-secondary m-0 text-xs">Typical measure: {leaf.metric}.</p>
       </div>
     </SceneShell>

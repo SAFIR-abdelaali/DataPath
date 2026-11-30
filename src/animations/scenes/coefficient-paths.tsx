@@ -90,9 +90,9 @@ export default function CoefficientPaths({ spec }: SceneProps) {
       }
     >
       <Plot2D
-        domain={{ x: [x0, x1], y: [-1.2, 1.8] }}
+        domain={{ x: [x0, x1], y: [-1, 2.5] }}
         height={340}
-        ticks={5}
+        ticks={kind === "ridge" ? 5 : 7}
         xLabel="minus log10 of penalty strength"
         yLabel="coefficient"
         ariaLabel={`Coefficient paths for ${kind} regression across penalty strengths`}

@@ -166,10 +166,11 @@ export default function LossShapes({ spec }: SceneProps) {
             ))}
           </Plot2D>
           <Plot2D
-            domain={{ x: [0, 20], y: [0, 3] }}
-            height={120}
-            ticks={5}
+            domain={{ x: [0, 20], y: [0, 4] }}
+            height={140}
+            ticks={4}
             xLabel="five observed values and your prediction"
+            yLabel="count"
             ariaLabel={`Observed values ${DATA.join(", ")} with a constant prediction of ${pred}`}
           >
             <Points points={DATA.map((x, i) => ({ x, y: DATA.indexOf(x) === i ? 1 : 2 }))} />

@@ -18,12 +18,15 @@ export function ClusterPoints({
   labels,
   hollow,
   r = 7,
+  unlabelled = "×",
 }: {
   points: { x: number; y: number }[];
   labels: number[];
   /** Points drawn as outlines (for example DBSCAN border points). */
   hollow?: Set<number>;
   r?: number;
+  /** Mark for label −1: "×" for noise, empty for not yet assigned. */
+  unlabelled?: string;
 }) {
   const { sx, sy } = useScales();
   return (
@@ -50,7 +53,7 @@ export function ClusterPoints({
               fontWeight="700"
               fill={open ? "var(--ink-primary)" : "var(--surface-0)"}
             >
-              {label < 0 ? "×" : label + 1}
+              {label < 0 ? unlabelled : label + 1}
             </text>
           </g>
         );

@@ -29,15 +29,16 @@ export default function TsneVsPca({ spec }: SceneProps) {
   );
   // one scale for both axes, so distances in the picture are not stretched
   const mid = (v: number[]) => (Math.min(...v) + Math.max(...v)) / 2;
-  const half =
+  const reach =
     0.55 *
     Math.max(
       ...(["x", "y"] as const).map(
         (a) => Math.max(...points.map((p) => p[a])) - Math.min(...points.map((p) => p[a])),
       ),
     );
-  const cx = mid(points.map((p) => p.x));
-  const cy = mid(points.map((p) => p.y));
+  const half = 2 * Math.ceil((reach + 1) / 2);
+  const cx = Math.round(mid(points.map((p) => p.x)));
+  const cy = Math.round(mid(points.map((p) => p.y)));
 
   return (
     <SceneShell
