@@ -92,6 +92,5 @@ Rules:
 
 ## Owner actions (cannot be done by Claude)
 
-1. Choose licenses for the code and the content.
-2. Import the repository into Vercel. Set `NEXT_PUBLIC_SITE_URL`.
-3. Choose a domain, if wanted (paid).
+1. Import the repository into Vercel. Set `NEXT_PUBLIC_SITE_URL`.
+2. Choose a domain, if wanted (paid).
