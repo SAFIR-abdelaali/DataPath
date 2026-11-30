@@ -1,0 +1,136 @@
+---
+moduleId: de.spark.shuffles-partitions
+title: Shuffles and Partitions
+readingMinutes: 30
+updatedAt: "2026-11-30"
+---
+
+## The expensive step
+
+Most Spark performance problems are shuffle problems. Grouping, joining, deduplicating, sorting and repartitioning all need rows with the same key in the same place.
+Getting them there means writing, transferring and reading intermediate data. Knowing when it happens, how large it is and how evenly it divides is the core skill of
+tuning.
+
+## What happens in a shuffle
+
+In the first stage, each **map** task computes which output partition every record belongs to, usually by hashing the key. It collects records in memory, spilling to disk
+when full, and writes files organized by target partition to local disk. In the next stage, each **reduce** task fetches its portion from every map task, then aggregates,
+sorts or joins it. Between the two stands a boundary: the second stage cannot start fully until the first has produced output.
+
+<Animation id="shuffle-partition-diagram" />
+
+## Where the cost lies
+
+Serialization turns objects into bytes, disk stores them, the network moves them and the receiving side reads and processes them. Files from shuffles stay on local disk
+while the data sets that depend on them are alive, which can fill disks in long jobs. A shuffle also creates a recovery point: lost map output must be recomputed.
+
+## Reducing shuffle volume
+
+Filter rows and drop unused columns before the shuffle. Aggregate partially on the map side, which Spark does automatically for many built-in aggregations. Avoid
+unnecessary distinct operations and global sorts. Reuse an existing partitioning, for instance by grouping and joining on the same key one after the other.
+
+## Number of shuffle partitions
+
+Spark SQL uses **200** shuffle partitions unless configured otherwise. That number is arbitrary relative to your data. The first worked example gives 2.5 gigabytes per
+partition for a 500 gigabyte shuffle, which invites spilling and long tasks, and about two thousand partitions for a 256 megabyte target. For a tiny data set, 200
+partitions means many nearly empty tasks.
+
+Adaptive execution, covered in the next lesson, can merge small shuffle partitions after seeing their actual sizes. It makes starting with a generous number safer.
+
+## Input partitions
+
+Before any shuffle, the number of partitions comes from the input: file sizes, a maximum bytes per partition setting, 128 megabytes by default, and whether a format can
+be split. Thousands of tiny files produce overhead; a few huge unsplittable files produce too little parallelism.
+
+## Repartition and coalesce
+
+**Repartition** performs a full shuffle into the requested number of partitions, optionally by columns. It can increase or decrease the count and evens out sizes, subject
+to the keys.
+
+**Coalesce** reduces the number by combining existing partitions, without a shuffle. Asking it for more partitions than exist leaves the count unchanged. It is cheap, and
+the result may be uneven.
+
+A caution applies. Because coalesce does not break the stage, a drastic reduction, for instance to one partition before writing, can force the **preceding** computation to
+run with that little parallelism. Spark's documentation recommends repartitioning in such a case: it costs a shuffle but keeps the earlier work parallel.
+
+## Writing files
+
+The number of partitions at write time largely decides the number of output files. Writing a large result with thousands of partitions into many table partitions produces
+a multitude of small files. Repartition by the table's partition column, or coalesce to a sensible count, with the caution above.
+
+## Join strategies
+
+A **broadcast hash join** sends the small table to every executor, which builds a hash table and joins its share of the large table locally. The large table is not shuffled.
+Spark chooses it automatically when a side is estimated below the broadcast threshold, 10 megabytes by default.
+
+A **sort-merge join** shuffles both sides by the join key, sorts each partition and merges them. It handles two large inputs reliably and is the usual strategy for them.
+
+<Animation id="broadcast-vs-sortmerge" />
+
+The second worked example compares two gigabytes of broadcast traffic with two terabytes of shuffle.
+
+## When broadcasting fails
+
+The small side must fit in memory on the driver, which gathers it, and on every executor. A table believed small may be large after decompression, or its estimate may be wrong.
+You can raise the threshold or give a **hint** asking for a broadcast. A hint expresses a preference, and Spark may not apply it where the join type does not support it. Turning
+automatic broadcast off is occasionally useful when estimates mislead.
+
+## Skewed keys
+
+Hashing sends equal keys to one partition. The third worked example gives one task fifty times the rows of the others. Symptoms are a stage where all tasks but a few finish quickly,
+heavy spilling in those few and occasional memory failures. Typical culprits are nulls, empty strings, a default identifier and a very popular customer. Filter or handle those values
+separately, broadcast the other side, rely on adaptive skew handling or salt the key.
+
+## Duplicated keys and explosions
+
+If both sides repeat a key, output rows multiply and one task may produce enormous data. Check key counts before blaming the engine.
+
+## Bucketing and layout
+
+Data written already clustered by a join key, through bucketing or table layout features, can reduce shuffles for repeated joins, provided both sides are arranged compatibly and the
+engine recognizes it. Verify in the plan that no exchange appears.
+
+## Measuring
+
+The web interface shows shuffle bytes written and read per stage, spill sizes and the distribution of task durations and input sizes. Compare the median with the maximum. Check the plan
+for exchanges and join types. Change one thing at a time and record stage times.
+
+## Sizing a real stage
+
+A join stage shuffles 1.2 terabytes with the default 200 partitions, about six gigabytes each. The interface shows every task spilling heavily and the stage taking an hour. Raising the partition count to five thousand brings partitions near 240 megabytes. Spill almost disappears and, with 400 task slots, the stage runs in about thirteen waves of much shorter tasks. Nothing about the data or the query changed.
+
+Now the same job reveals that three tasks still run long. Their input is fifty times the median. More partitions cannot split one key, so the next step is to find the key. It is an empty string used when a customer is unknown. Those rows can never match a customer, so they are filtered out of the join and added back to the result with empty customer fields. The stage finishes with the others.
+
+The order matters. Size partitions to the volume first, since it is cheap and general, then treat the remaining outliers, which require understanding the data.
+
+## Following the number of partitions through a job
+
+Track it step by step. Reading produces partitions from files. Narrow steps keep the count. A shuffle sets it to the shuffle setting, or to whatever adaptive execution merges it into. A union adds the counts of its inputs. A filter that removes most rows leaves many nearly empty partitions, which is a reasonable moment to coalesce. The final count shapes the number of files written. Printing or inspecting the count at key points explains surprising task numbers.
+
+## Repartitioning by columns
+
+Repartitioning by a column gathers each value in one partition, which is useful before writing a table partitioned by that column, so each folder receives few files. It also concentrates any skew in that column. Combining the column with a secondary random component spreads a large value over several tasks and still keeps the file count bounded. As always, check the result: count files, look at their sizes and compare the stage time with the previous version before keeping the change in production.
+
+## When not to shuffle at all
+
+The cheapest shuffle is the one avoided. A query that only filters and selects needs none. Two aggregations on the same grouping can often be computed in one pass instead of two. Deduplicating data that are already unique wastes a full redistribution, so confirm uniqueness once, upstream, and rely on it. Sorting a whole result matters only if a consumer reads it in order; sorting within partitions is often enough for good compression and skipping. Before tuning a shuffle, ask whether the result truly requires rows from different partitions to meet. If they must, move as few rows and columns as the question allows.
+
+## A short habit
+
+Before running a large job, write down the expected shuffle volume and partition size for each wide step. Afterwards compare them with the measured figures. A large gap points to a wrong assumption about the data, which is worth understanding before it grows.
+
+## What an interviewer is listening for
+
+*"What happens in a shuffle?"* Map output partitioned and written to disk, fetched across the network, combined by the next stage.
+
+*"Repartition or coalesce?"* Full shuffle with balance and growth against cheap reduction, with the upstream parallelism caveat.
+
+*"Why is this stage slow?"* Size per partition, spill, skew or explosion, shown from task metrics.
+
+## Summary
+
+- Shuffles regroup data through disk and network.
+- Size partitions to the data instead of trusting a default.
+- Coalesce reduces cheaply; repartition reshuffles.
+- Broadcast small sides; sort-merge large ones.
+- Look for skew in task metrics.

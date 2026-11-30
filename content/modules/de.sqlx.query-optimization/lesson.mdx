@@ -1,0 +1,144 @@
+---
+moduleId: de.sqlx.query-optimization
+title: How Queries Are Planned
+readingMinutes: 30
+updatedAt: "2026-11-30"
+---
+
+## From a request to a procedure
+
+A declarative query states the result wanted, not the steps. Between the text and the answer, the database must choose how to read each table, in
+what order to join them and with which algorithm. Those choices can differ in cost by factors of thousands. The component making them is the
+**query planner** or optimizer. Understanding its reasoning turns "the query is slow" into a question that can be answered.
+
+## Stages of planning
+
+The text is parsed and names are resolved against the catalogue. The result is a **logical plan**: scans, filters, joins and aggregations,
+without algorithms. Rewriting rules improve it without changing its meaning. Then candidate **physical plans** choose access methods and join
+algorithms, and an estimate of cost selects among them. Spark's Catalyst optimizer follows the same outline, applying rules to a tree and using
+cost mainly to choose join methods.
+
+## Logical improvements
+
+Some rewrites almost always help. **Predicate pushdown** moves filters toward the data source so that fewer rows travel upward; in columnar files
+it can skip blocks entirely. **Projection pruning** reads only needed columns. **Constant folding** computes fixed expressions once. These do not
+depend on estimates.
+
+## Statistics and cost
+
+To compare physical plans, the planner needs to guess how many rows each step produces, the **cardinality estimate**. It uses statistics such as
+table size, distinct values, null share and value distributions, gathered periodically. Cost combines estimated pages read and rows processed using
+constants. In PostgreSQL costs are arbitrary units: the first worked example computes 445 for a full scan of 345 pages and 10,000 rows. They
+compare plans; they are not seconds.
+
+When estimates are wrong, choices are wrong. Stale statistics, correlated columns treated as independent, skewed values and conditions on computed
+expressions are common causes.
+
+## Reading tables
+
+A **sequential scan** reads every page. It is always possible and often best when much of the table qualifies. An **index scan** finds matching
+entries and fetches their rows, excellent when few rows match. A **bitmap scan** sits between: it collects matching locations from the index and
+then reads the table pages in order, which suits a moderate number of matches. An index being available does not mean using it is cheaper.
+
+## Nested loop
+
+For each row of the outer input, a **nested loop** searches the inner one. With an index on the inner join key and few outer rows, it is excellent
+and returns first rows quickly. Without an index the work is the product of both sizes. Most disasters of this kind come from an estimate saying the
+outer side has ten rows when it has four million.
+
+## Hash join
+
+A **hash join** reads one input, normally the smaller, into a hash table keyed by the join column, then **probes** it with each row of the other.
+Each input is read once. It needs an equality condition and memory for the build side; if that does not fit, both inputs are split into batches
+written to disk, which is much slower.
+
+<Animation id="hash-join-build-probe" />
+
+## Merge join
+
+A **merge join** advances through two inputs sorted by the join key, matching as it goes. It is efficient when inputs are already sorted, for
+instance by indexes, or when the output must be sorted anyway. Otherwise sorting is the main cost.
+
+## Join order
+
+With several tables, the order matters as much as the algorithms: joining the most selective pair first keeps intermediate results small. The number
+of possible orders grows very fast. PostgreSQL searches thoroughly up to a threshold of relations and uses a heuristic genetic search beyond it.
+
+## Estimating join size
+
+A textbook approximation divides the product of the input sizes by the larger number of distinct key values. The second worked example gets one
+million rows for orders joined to unique customers and two million if each customer appears twice. The estimate assumes even spread; a single very
+frequent key breaks it.
+
+## Why a join explodes
+
+An output far larger than either input means many rows match many rows. Typical causes are duplicate keys on a side believed unique, a missing
+column in a composite condition, joining on a column with many nulls replaced by a placeholder value or two independent child tables joined through
+their parent. Count rows per key on both sides, fix the condition or aggregate first. Removing duplicates afterward hides the cost without removing
+it.
+
+## Pruning partitions
+
+If a table is partitioned, a filter on the partition key lets the engine skip other partitions.
+
+<Animation id="partition-pruning" />
+
+PostgreSQL prunes during planning and also during execution, for values known only at run time. The condition must relate to the partition key; a
+filter on another column, or an expression the planner cannot compare with partition boundaries, reads everything, as the third worked example shows.
+
+## Reading a plan
+
+A plan is a tree: leaves read data, parents combine it. PostgreSQL shows for each node an estimated startup cost, total cost, row count and row
+width. Running with analysis adds actual times and rows; for nodes executed repeatedly these are averages **per loop**, so multiply by the loop
+count. Read from the deepest nodes upward and look for the first large gap between estimated and actual rows, since later choices rest on it.
+Also look for sorts or hashes spilling to disk, many rows removed by filters after being read and nested loops with huge loop counts.
+
+## Fixing slow queries
+
+Work from evidence. Refresh statistics. Make filters comparable to indexed or partitioned columns. Select only needed columns. Aggregate before
+joining. Add an index that serves a frequent selective query, and measure its write cost. Provide more memory for a large sort where appropriate.
+Rewrite logic that forces row-by-row work. Change one thing at a time and compare plans. Use hints or disabled plan types only to investigate or as
+a documented last resort, because data change.
+
+## Distributed engines
+
+In distributed systems the planner also decides how data move: broadcasting a small table to every worker, or repartitioning both sides by key.
+Moving data often dominates the cost, so estimates of size matter even more, and some engines revise plans during execution using observed sizes.
+
+## A diagnosis, step by step
+
+A report that took seconds now takes twenty minutes. Run the query with analysis and read the plan from the bottom. The scan of the orders table estimated one thousand rows for last month and returned two million. Above it, the planner chose a nested loop into customers, reasonable for a thousand lookups and disastrous for two million. The first wrong number is the estimate, so ask why. The table received a large load since statistics were last gathered, and recent dates lie outside what the planner knows about. Refreshing statistics changes the estimate, the planner picks a hash join and the report returns to seconds. Schedule statistics collection after large loads so that it does not recur.
+
+A different finding would call for a different remedy. If estimates were accurate but a sort wrote to disk, the question is memory or fewer rows and columns. If a scan discarded almost everything it read, look for a missing index, partition filter or a condition written so that neither can be used. If rows multiplied at a join, check the keys.
+
+## Writing filters the engine can use
+
+Comparing the raw column with a range, such as dates on or after the first of the month and before the first of the next, lets indexes and partition bounds apply. Wrapping the column in a function forces evaluation row by row unless a matching expression index or derived column exists. Implicit type conversion has the same effect and is easy to miss. Leading wildcards in text patterns cannot use an ordinary ordered index.
+
+## Parameters and cached plans
+
+A prepared statement may reuse one plan for different parameter values. When values differ greatly in selectivity, such as a tiny customer and an enormous one, one plan serves one of them badly. Recognize the pattern when a query is fast for most inputs and very slow for a few, and consult the database's options for planning with actual values.
+
+## Concurrency and measurement
+
+A query can be slow without a bad plan: waiting for locks, competing for disk or reading data that are not cached. Repeat measurements, compare cold and warm runs and look at wait information. Record the plan, the data volume and the timing before changing anything, so that the improvement can be demonstrated and a later regression compared against a known good state.
+
+## Knowing when to change the data
+
+Some questions are expensive however well planned, because they must read most of a large history. Then the answer is to change what is read: a partitioned or clustered layout, a summary table maintained by a pipeline or a columnar copy in an analytical system. Tuning a plan cannot remove work that the question itself requires.
+
+## What an interviewer is listening for
+
+*"Hash, merge or nested loop?"* Requirements, strengths and the effect of size, order and indexes.
+
+*"Why is this join exploding?"* Key multiplicity or a wrong condition; verify counts and fix at source.
+
+*"How would you investigate a slow query?"* Read the actual plan, compare estimated and actual rows, find scans and spills, change and measure.
+
+## Summary
+
+- Planners turn declarative queries into costed physical plans.
+- Statistics drive cardinality estimates, which drive choices.
+- Join algorithms differ in memory, ordering and index needs.
+- Pushdown and pruning avoid reading data.
+- Diagnose with actual plans.

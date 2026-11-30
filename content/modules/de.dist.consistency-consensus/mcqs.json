@@ -1,0 +1,352 @@
+[
+  {
+    "id": "de.dist.consistency-consensus.q01",
+    "moduleId": "de.dist.consistency-consensus",
+    "type": "single",
+    "stem": "Which model requires operations to respect real-time order?",
+    "options": [
+      {
+        "id": "a",
+        "text": "Sequential consistency",
+        "isCorrect": false,
+        "explanation": "No real-time requirement."
+      },
+      {
+        "id": "b",
+        "text": "Causal consistency",
+        "isCorrect": false,
+        "explanation": "Only causal order."
+      },
+      {
+        "id": "c",
+        "text": "Eventual consistency",
+        "isCorrect": false,
+        "explanation": "No order is promised meanwhile."
+      },
+      {
+        "id": "d",
+        "text": "Linearizability",
+        "isCorrect": true,
+        "explanation": "A completed operation precedes later ones."
+      }
+    ],
+    "explanation": "Real time matters for linearizability.",
+    "difficulty": 2,
+    "tags": [
+      "linearizable"
+    ],
+    "estimatedSeconds": 60,
+    "sourceRefs": [
+      "src.jepsen-linearizable",
+      "src.wiki-raft",
+      "src.wiki-vector-clock"
+    ]
+  },
+  {
+    "id": "de.dist.consistency-consensus.q02",
+    "moduleId": "de.dist.consistency-consensus",
+    "type": "single",
+    "stem": "With replication factor 5, W=3, which smallest R guarantees overlap?",
+    "options": [
+      {
+        "id": "a",
+        "text": "1",
+        "isCorrect": false,
+        "explanation": "The sets may miss each other."
+      },
+      {
+        "id": "b",
+        "text": "3",
+        "isCorrect": true,
+        "explanation": "3 + 3 > 5."
+      },
+      {
+        "id": "c",
+        "text": "5",
+        "isCorrect": false,
+        "explanation": "Works but is not the smallest."
+      },
+      {
+        "id": "d",
+        "text": "2",
+        "isCorrect": false,
+        "explanation": "5 is not greater than 5."
+      }
+    ],
+    "explanation": "R > 5 − 3.",
+    "difficulty": 2,
+    "tags": [
+      "quorum"
+    ],
+    "estimatedSeconds": 60,
+    "sourceRefs": [
+      "src.jepsen-linearizable",
+      "src.wiki-raft",
+      "src.wiki-vector-clock"
+    ]
+  },
+  {
+    "id": "de.dist.consistency-consensus.q03",
+    "moduleId": "de.dist.consistency-consensus",
+    "type": "single",
+    "stem": "How many failures can a five-node consensus cluster tolerate?",
+    "options": [
+      {
+        "id": "a",
+        "text": "1",
+        "isCorrect": false,
+        "explanation": "More are tolerable."
+      },
+      {
+        "id": "b",
+        "text": "3",
+        "isCorrect": false,
+        "explanation": "Only two would remain, short of a majority."
+      },
+      {
+        "id": "c",
+        "text": "4",
+        "isCorrect": false,
+        "explanation": "One node cannot decide."
+      },
+      {
+        "id": "d",
+        "text": "2",
+        "isCorrect": true,
+        "explanation": "Three nodes form a majority."
+      }
+    ],
+    "explanation": "A majority must survive.",
+    "difficulty": 2,
+    "tags": [
+      "majority"
+    ],
+    "estimatedSeconds": 60,
+    "sourceRefs": [
+      "src.jepsen-linearizable",
+      "src.wiki-raft",
+      "src.wiki-vector-clock"
+    ]
+  },
+  {
+    "id": "de.dist.consistency-consensus.q04",
+    "moduleId": "de.dist.consistency-consensus",
+    "type": "single",
+    "stem": "In Raft, why does a voter refuse a candidate with a less up-to-date log?",
+    "options": [
+      {
+        "id": "a",
+        "text": "To delete committed entries",
+        "isCorrect": false,
+        "explanation": "The rule protects them."
+      },
+      {
+        "id": "b",
+        "text": "Because followers choose leaders at random",
+        "isCorrect": false,
+        "explanation": "Voting follows rules."
+      },
+      {
+        "id": "c",
+        "text": "So that a new leader holds all committed entries",
+        "isCorrect": true,
+        "explanation": "Safety of the log."
+      },
+      {
+        "id": "d",
+        "text": "To make elections slower",
+        "isCorrect": false,
+        "explanation": "Not the aim."
+      }
+    ],
+    "explanation": "Voting restriction.",
+    "difficulty": 3,
+    "tags": [
+      "raft"
+    ],
+    "estimatedSeconds": 75,
+    "sourceRefs": [
+      "src.jepsen-linearizable",
+      "src.wiki-raft",
+      "src.wiki-vector-clock"
+    ]
+  },
+  {
+    "id": "de.dist.consistency-consensus.q05",
+    "moduleId": "de.dist.consistency-consensus",
+    "type": "ordering",
+    "stem": "Order the steps of a Raft election.",
+    "options": [
+      {
+        "id": "a",
+        "text": "It requests votes from the others",
+        "isCorrect": true,
+        "explanation": "Each votes at most once per term."
+      },
+      {
+        "id": "b",
+        "text": "It increments the term and votes for itself",
+        "isCorrect": true,
+        "explanation": "It becomes a candidate."
+      },
+      {
+        "id": "c",
+        "text": "With a majority it becomes leader",
+        "isCorrect": true,
+        "explanation": "Heartbeats resume."
+      },
+      {
+        "id": "d",
+        "text": "A follower's election timeout expires",
+        "isCorrect": true,
+        "explanation": "No heartbeat arrived."
+      }
+    ],
+    "correctOrder": [
+      "d",
+      "b",
+      "a",
+      "c"
+    ],
+    "explanation": "Timeout, candidacy, votes, leadership.",
+    "difficulty": 2,
+    "tags": [
+      "election"
+    ],
+    "estimatedSeconds": 75,
+    "sourceRefs": [
+      "src.jepsen-linearizable",
+      "src.wiki-raft",
+      "src.wiki-vector-clock"
+    ]
+  },
+  {
+    "id": "de.dist.consistency-consensus.q06",
+    "moduleId": "de.dist.consistency-consensus",
+    "type": "single",
+    "stem": "If event a has Lamport time 4 and event b has time 9, what can be concluded?",
+    "options": [
+      {
+        "id": "a",
+        "text": "a certainly caused b",
+        "isCorrect": false,
+        "explanation": "The converse of the clock rule does not hold."
+      },
+      {
+        "id": "b",
+        "text": "The events are certainly concurrent",
+        "isCorrect": false,
+        "explanation": "They might be ordered."
+      },
+      {
+        "id": "c",
+        "text": "b happened 5 seconds later",
+        "isCorrect": false,
+        "explanation": "Counters are not time."
+      },
+      {
+        "id": "d",
+        "text": "Only that b did not happen before a",
+        "isCorrect": true,
+        "explanation": "Smaller counters do not prove causation."
+      }
+    ],
+    "explanation": "One-way implication.",
+    "difficulty": 3,
+    "tags": [
+      "lamport"
+    ],
+    "estimatedSeconds": 75,
+    "sourceRefs": [
+      "src.jepsen-linearizable",
+      "src.wiki-raft",
+      "src.wiki-vector-clock"
+    ]
+  },
+  {
+    "id": "de.dist.consistency-consensus.q07",
+    "moduleId": "de.dist.consistency-consensus",
+    "type": "multi",
+    "stem": "Which pairs of vector clocks are concurrent?",
+    "options": [
+      {
+        "id": "a",
+        "text": "[3,1] and [2,4]",
+        "isCorrect": true,
+        "explanation": "Neither dominates."
+      },
+      {
+        "id": "b",
+        "text": "[2,0] and [0,1]",
+        "isCorrect": true,
+        "explanation": "Each is larger somewhere."
+      },
+      {
+        "id": "c",
+        "text": "[0,0] and [1,0]",
+        "isCorrect": false,
+        "explanation": "Every entry of the first is at most that of the second."
+      },
+      {
+        "id": "d",
+        "text": "[1,1] and [2,3]",
+        "isCorrect": false,
+        "explanation": "The first precedes the second."
+      }
+    ],
+    "explanation": "Incomparable means concurrent.",
+    "difficulty": 3,
+    "tags": [
+      "vector"
+    ],
+    "estimatedSeconds": 90,
+    "sourceRefs": [
+      "src.jepsen-linearizable",
+      "src.wiki-raft",
+      "src.wiki-vector-clock"
+    ]
+  },
+  {
+    "id": "de.dist.consistency-consensus.q08",
+    "moduleId": "de.dist.consistency-consensus",
+    "type": "single",
+    "stem": "Two replicas resolve conflicting writes by keeping the later wall-clock timestamp. What is the main risk?",
+    "options": [
+      {
+        "id": "a",
+        "text": "Replicas stop converging at all",
+        "isCorrect": false,
+        "explanation": "They converge, possibly wrongly."
+      },
+      {
+        "id": "b",
+        "text": "Clock differences can discard the write that actually happened later",
+        "isCorrect": true,
+        "explanation": "Data are silently lost."
+      },
+      {
+        "id": "c",
+        "text": "Writes become linearizable automatically",
+        "isCorrect": false,
+        "explanation": "They do not."
+      },
+      {
+        "id": "d",
+        "text": "Timestamps cannot be stored",
+        "isCorrect": false,
+        "explanation": "They can."
+      }
+    ],
+    "explanation": "Last write wins depends on clocks.",
+    "difficulty": 4,
+    "tags": [
+      "judgment"
+    ],
+    "estimatedSeconds": 90,
+    "sourceRefs": [
+      "src.jepsen-linearizable",
+      "src.wiki-raft",
+      "src.wiki-vector-clock"
+    ]
+  }
+]

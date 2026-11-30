@@ -1,0 +1,288 @@
+{
+  "moduleId": "de.spark.internals",
+  "status": "drafted",
+  "definitions": [
+    {
+      "term": "Catalyst",
+      "definition": "Spark SQL's optimizer, which transforms trees representing queries using rules.",
+      "plain": "The query rewriter.",
+      "related": [
+        "logical plan"
+      ]
+    },
+    {
+      "term": "Analysis",
+      "definition": "Resolving names and types in a query against the catalogue.",
+      "plain": "Work out what everything refers to.",
+      "related": [
+        "logical plan"
+      ]
+    },
+    {
+      "term": "Logical optimization",
+      "definition": "Rewriting the logical plan with rules such as pushing filters down.",
+      "plain": "Improve the what.",
+      "related": [
+        "predicate pushdown"
+      ]
+    },
+    {
+      "term": "Physical planning",
+      "definition": "Choosing concrete operators and strategies to execute the logical plan.",
+      "plain": "Decide the how.",
+      "related": [
+        "join strategy"
+      ]
+    },
+    {
+      "term": "Whole-stage code generation",
+      "definition": "Compiling several operators of a stage into a single generated function.",
+      "plain": "Fuse the steps into one loop.",
+      "related": [
+        "codegen"
+      ]
+    },
+    {
+      "term": "Tungsten",
+      "definition": "The name of Spark's effort to improve the efficiency of execution close to the hardware.",
+      "plain": "The engine overhaul.",
+      "related": [
+        "codegen"
+      ]
+    },
+    {
+      "term": "Iterator model",
+      "definition": "An execution style in which each operator requests one row at a time from the one below.",
+      "plain": "Pull a row, again and again.",
+      "related": [
+        "vectorization"
+      ]
+    },
+    {
+      "term": "Shuffle service",
+      "definition": "A process outside the executors that serves shuffle files, so that executors can be removed without losing them.",
+      "plain": "Keeps the shuffle output available.",
+      "related": [
+        "dynamic allocation"
+      ]
+    }
+  ],
+  "formulas": [
+    {
+      "name": "Speed ratio",
+      "latex": "r = \\frac{t_{old}}{t_{new}}",
+      "symbols": [
+        {
+          "symbol": "t_{old}, t_{new}",
+          "meaning": "time per row before and after"
+        }
+      ],
+      "intuition": "Ratios from microbenchmarks overstate gains for whole queries."
+    },
+    {
+      "name": "Whole query speed-up",
+      "latex": "S = \\frac{1}{(1 - f) + f/r}",
+      "symbols": [
+        {
+          "symbol": "f",
+          "meaning": "fraction of time in the improved operators"
+        },
+        {
+          "symbol": "r",
+          "meaning": "speed-up of those operators"
+        }
+      ],
+      "intuition": "Only the improved part gets faster."
+    },
+    {
+      "name": "Rule application to a fixed point",
+      "latex": "T_{n+1} = R(T_n), \\quad \\text{until } T_{n+1} = T_n",
+      "symbols": [
+        {
+          "symbol": "T_n",
+          "meaning": "plan tree after n passes"
+        },
+        {
+          "symbol": "R",
+          "meaning": "batch of rewrite rules"
+        }
+      ],
+      "intuition": "Rules are repeated until the tree stops changing."
+    }
+  ],
+  "comparisons": [
+    {
+      "title": "Optimizer phases",
+      "dimensions": [
+        "Input",
+        "Output"
+      ],
+      "items": [
+        {
+          "name": "Analysis",
+          "values": [
+            "Unresolved plan",
+            "Resolved logical plan"
+          ]
+        },
+        {
+          "name": "Logical optimization",
+          "values": [
+            "Logical plan",
+            "Simpler logical plan"
+          ]
+        },
+        {
+          "name": "Physical planning",
+          "values": [
+            "Logical plan",
+            "Chosen physical plan"
+          ]
+        },
+        {
+          "name": "Code generation",
+          "values": [
+            "Physical plan",
+            "Compiled code"
+          ]
+        }
+      ],
+      "verdict": "Each phase answers a different question, which helps locate problems."
+    },
+    {
+      "title": "Execution styles",
+      "dimensions": [
+        "Calls per row",
+        "Used for"
+      ],
+      "items": [
+        {
+          "name": "Iterator model",
+          "values": [
+            "Several virtual calls",
+            "General, simple operators"
+          ]
+        },
+        {
+          "name": "Generated code",
+          "values": [
+            "Few",
+            "Fused pipelines"
+          ]
+        },
+        {
+          "name": "Vectorized batches",
+          "values": [
+            "Per batch",
+            "Work that cannot be fused, such as decoding files"
+          ]
+        }
+      ],
+      "verdict": "Spark combines generated code and batched processing."
+    }
+  ],
+  "workedExamples": [
+    {
+      "title": "An optimizer rewrite",
+      "problem": "A query joins sales to stores and then filters stores.country = 'FR' and keeps two columns. What can logical optimization do?",
+      "solution": "**Push the filter** below the join onto the stores scan, and **prune columns** so that each scan reads only the join keys and the two outputs. The join then processes far fewer rows, with the same result."
+    },
+    {
+      "title": "A microbenchmark and a query",
+      "problem": "Filtering sped up from 15 to 1.1 ns per row. If filtering was 30% of a query's time, what is the overall speed-up?",
+      "solution": "$r = 15/1.1 \\approx 13.6$. $S = 1/(0.7 + 0.3/13.6) = 1/(0.7 + 0.022) \\approx $ **1.38**, far below 13.6."
+    },
+    {
+      "title": "Reading an explain output",
+      "problem": "A plan shows an asterisk before the filter and aggregate operators but not before the exchange. What does it mean?",
+      "solution": "The marked operators run inside **generated code** for their stage; the **exchange** is not fused and marks a boundary between stages."
+    }
+  ],
+  "pitfalls": [
+    {
+      "title": "Assuming custom functions are optimized",
+      "explanation": "Opaque code blocks pushdown and fusion.",
+      "interviewerSignal": "Prefer built-in expressions."
+    },
+    {
+      "title": "Quoting microbenchmarks as query speed",
+      "explanation": "Other work dominates.",
+      "interviewerSignal": "Amdahl."
+    },
+    {
+      "title": "Ignoring the physical plan",
+      "explanation": "The chosen join may not be what you expect.",
+      "interviewerSignal": "Verify."
+    },
+    {
+      "title": "Removing executors without preserving shuffle output",
+      "explanation": "Work must be recomputed.",
+      "interviewerSignal": "Allocation awareness."
+    }
+  ],
+  "animations": [
+    {
+      "id": "catalyst-phases",
+      "title": "From query to code",
+      "teaches": "A query tree is resolved, rewritten, planned and compiled in successive phases.",
+      "controls": [
+        "Step through phases",
+        "Toggle: filter pushdown rule",
+        "Choose join size"
+      ],
+      "frames": [
+        "A parsed tree with unresolved names.",
+        "Names and types are resolved.",
+        "Rules push filters down and prune columns.",
+        "A physical plan is chosen and fused into code."
+      ],
+      "takeaway": "Declarative queries give the optimizer room to improve them.",
+      "reducedMotion": "A table of the plan after each phase."
+    }
+  ],
+  "furtherReading": [
+    {
+      "title": "Databricks: the Catalyst optimizer",
+      "url": "https://www.databricks.com/blog/2015/04/13/deep-dive-into-spark-sqls-catalyst-optimizer.html",
+      "sourceId": "src.catalyst-blog"
+    },
+    {
+      "title": "Databricks: Spark as a compiler",
+      "url": "https://www.databricks.com/blog/2016/05/23/apache-spark-as-a-compiler-joining-a-billion-rows-per-second-on-a-laptop.html",
+      "sourceId": "src.codegen-blog"
+    },
+    {
+      "title": "Apache Spark: job scheduling",
+      "url": "https://spark.apache.org/docs/latest/job-scheduling.html",
+      "sourceId": "src.spark-scheduling"
+    }
+  ],
+  "versionNotes": [
+    {
+      "tool": "Apache Spark",
+      "version": "2015 and 2016 engineering articles, 4.3.0 scheduling documentation",
+      "checkedAt": "2026-11-30",
+      "note": "Four Catalyst phases; whole-stage code generation introduced with Spark 2.0; external shuffle service not supported on Kubernetes"
+    }
+  ],
+  "needsReview": [
+    {
+      "claim": "Tungsten's binary row format and memory management",
+      "reason": "The pages read do not describe them",
+      "raisedAt": "2026-11-30"
+    },
+    {
+      "claim": "Changes to the optimizer since 2016",
+      "reason": "Later releases were not reviewed",
+      "raisedAt": "2026-11-30"
+    }
+  ],
+  "sources": [
+    "src.catalyst-blog",
+    "src.codegen-blog",
+    "src.spark-sql-tuning",
+    "src.spark-scheduling",
+    "src.spark-rdd"
+  ],
+  "lastReviewedAt": "2026-11-30"
+}

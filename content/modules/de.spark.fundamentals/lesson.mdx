@@ -1,0 +1,135 @@
+---
+moduleId: de.spark.fundamentals
+title: Spark Fundamentals
+readingMinutes: 30
+updatedAt: "2026-11-30"
+---
+
+## One program, many machines
+
+**Apache Spark** runs data processing across a cluster while letting you write what looks like operations on a single data set. Understanding how a program becomes work
+on machines explains most performance questions: why nothing happens until the end, why one line takes an hour and why the driver runs out of memory.
+
+## Driver and executors
+
+An application has one **driver**, the process running your main program. It builds the plan and schedules tasks. **Executors** are processes on worker machines,
+started for the application, that run tasks and hold data. A **cluster manager**, such as Spark's own standalone mode, YARN or Kubernetes, provides the resources.
+Applications are isolated from each other: they do not share executors, and exchange data only through external storage.
+
+The driver must be reachable by executors and stays involved throughout, so placing it far from the cluster slows scheduling, and its failure ends the application.
+
+## Data as partitions
+
+A distributed data set is divided into **partitions** spread across executors. One **task** processes one partition, so the number of partitions sets the parallelism of
+a stage. Reading files creates partitions according to file sizes and block settings. The tuning guide suggests a few tasks per processor core in the cluster.
+
+## Tables and lower levels
+
+Most work today uses **DataFrames** or SQL, which describe operations on named columns and can be optimized. The older, lower-level **resilient distributed dataset**
+works with arbitrary objects and gives control at the cost of optimization. The execution ideas below apply to both.
+
+## Transformations and actions
+
+A **transformation**, such as filtering, selecting, grouping or joining, describes a new data set from an old one. Nothing runs. An **action**, such as counting,
+collecting or writing, asks for a result, and Spark then executes what is needed to produce it. This is **lazy evaluation**.
+
+Laziness lets Spark see the whole chain before running it: it can read only needed columns, apply filters early and combine steps. It also surprises newcomers: an
+error in an early step appears at the action, and timing a transformation measures nothing.
+
+## Jobs, stages and tasks
+
+Each action launches a **job**. Spark divides a job into **stages**, and each stage into **tasks**, one per partition. Stages are separated where data must be
+redistributed between executors.
+
+<Animation id="spark-dag-stages" />
+
+## Narrow and wide
+
+A **narrow** transformation lets each output partition be computed from a limited set of input partitions, as filtering does. Narrow steps are chained inside one stage
+and run in one pass over the data. A **wide** transformation, such as grouping, most joins and repartitioning, needs data from many input partitions for each output
+partition. That requires a **shuffle** and starts a new stage.
+
+## Scheduling in waves
+
+With forty task slots and two hundred partitions, tasks run in five waves, as the first worked example computes; one extra partition adds a sixth. Task slots usually
+correspond to executor cores. Uneven tasks stretch waves, and one very long task can hold a stage open alone.
+
+## Counting jobs
+
+The second worked example launches two jobs from two actions, each containing a shuffle. Without caching, work before the actions may be repeated for each. Spark can
+often skip a stage whose shuffle output still exists. Reading the web interface, which lists jobs, stages and tasks, confirms what really happened.
+
+## Lineage and recovery
+
+Spark records how each data set was derived: its **lineage**. If a partition is lost because an executor fails, it recomputes that partition from its parents instead of
+keeping extra copies. Tasks may therefore run more than once, so functions with side effects can repeat them.
+
+## Caching
+
+If a data set is expensive and used several times, **cache** or persist it. The first action computes and stores it; later ones reuse it. Storage levels choose memory,
+disk or both and whether copies are replicated. With memory-only caching, partitions that do not fit are recomputed when needed. Caching uses memory that computation
+could use, so cache deliberately and release it afterwards. A data set used once gains nothing.
+
+## Results to the driver
+
+**Collect** returns every element to the driver. On large data it exhausts memory: the third worked example needs about ten gigabytes where the default limit on collected
+results is one. To inspect data, take a few rows or sample. To keep results, write them to storage from the executors.
+
+## Shared variables
+
+Functions sent to executors receive copies of variables they use; changing them on an executor does not change the driver's. For a large read-only value needed by many
+tasks, a **broadcast variable** ships it once per machine. **Accumulators** gather counters back to the driver, with care because retried tasks can affect them.
+
+## Reading the plan
+
+Ask Spark to explain a query and it prints the physical plan: scans with their filters and columns, exchanges that mark shuffles, join strategies and aggregations.
+Counting exchanges tells you roughly how many shuffles will happen.
+
+## A worked path
+
+Read sales files, filter one month, select three columns, join a small product table, group by category and write. The filter and selection happen while reading. If the
+product table is small it can be broadcast, avoiding a shuffle for the join. Grouping requires a shuffle, so the job has two main stages. Writing is the action that
+triggers all of it.
+
+## Common beginner mistakes
+
+Looping over actions to build a result, calling collect to process data locally, repeatedly recomputing the same chain, using custom row functions where built-in
+operations exist and ignoring partition counts. Each has a direct fix once the execution model is clear.
+
+## Explaining a slow first line
+
+A new user times each line of a program and finds that loading, filtering and joining take no time while the final count takes nine minutes. The count is not slow in itself; it is the first action, so it pays for the entire chain. To locate the cost, open the web interface, find the job it launched and look at the stages. Suppose one stage reading files took eight minutes. The remedy lies in reading less: a columnar format, partition filters and fewer columns. Suppose instead the join stage dominated: examine the join strategy and the sizes on each side.
+
+Run the count again and it may take just as long, because nothing was kept. If several later steps need the filtered and joined data, cache it, run one action to fill the cache and compare timings. If only one step needs it, caching adds work.
+
+## Driver responsibilities
+
+The driver holds the application's plan, tracks tasks and receives results. It can become a bottleneck when it plans over millions of files, schedules a very large number of tiny tasks or receives large results. Keep heavy data on executors, write outputs from them and avoid loops that build thousands of separate operations one by one, since each enlarges the plan the driver must manage.
+
+## Executors and memory
+
+An executor runs several tasks at once, one per core allotted to it, and they share its memory. Doubling cores without adding memory halves what each task can use. If tasks spill or fail for lack of memory, either give each more, by fewer cores per executor or larger executors, or give each less data, by more partitions.
+
+## Local mode and clusters
+
+The same program can run on a laptop in local mode, where threads play the role of executors. That is excellent for development with samples and misleading for performance: there is no network, shuffles are cheap and skew is mild on small data. Test with realistic volume before trusting timings, and treat configuration that worked locally as a starting guess for the cluster.
+
+## Writing results safely
+
+Output deserves as much care as computation. Each task writes its own file, so a result is a set of files. If a job fails partway, a reader of the directory may see some of them. Table formats and commit protocols make the whole set visible at once, which is why writing through a table interface is safer than dropping files into a folder. Choose an overwrite or merge strategy that makes a rerun harmless, as described in the pipeline lessons, and verify row counts after writing. Remember too that writing is itself an action: if validation and writing are separate actions on an uncached result, the computation runs twice, and a changing source can even give the two runs different data. Cache the result, or write first and validate what was written, which checks what consumers will actually read. The number of output files follows the final partition count, so set it deliberately.
+
+## What an interviewer is listening for
+
+*"What triggers a job?"* An action; transformations only extend the plan.
+
+*"Narrow against wide?"* Dependency pattern, shuffle and stage boundary, with examples.
+
+*"Why is collect dangerous?"* It moves all data to one process's memory.
+
+## Summary
+
+- A driver schedules tasks on executors.
+- Transformations are lazy; actions launch jobs.
+- Stages break at shuffles; tasks process partitions.
+- Lineage enables recomputation.
+- Cache what is reused and keep large results distributed.

@@ -1,0 +1,141 @@
+---
+moduleId: de.wh.storage-compute
+title: Lakehouse Operations
+readingMinutes: 26
+updatedAt: "2026-11-30"
+---
+
+## A table that is left alone decays
+
+Table formats make files behave like tables, but nobody tidies them automatically unless something is configured to do so. Each write adds files and metadata. Old
+versions keep old files. Failed jobs leave strays. After months, queries slow, storage bills rise and nobody remembers why. **Lakehouse operations** are the routine
+tasks that prevent this: compaction, expiry, cleanup and catalog care.
+
+## How files multiply
+
+Streaming and frequent micro-batches are the usual source. The first worked example reaches 864,000 files in a month from a job committing every minute with twenty files
+per batch. Parallel writers, many partitions, frequent small updates and merge-on-read change files add to the count.
+
+## Why many files hurt
+
+Before reading data, an engine reads metadata to find relevant files, then opens each. The third worked example shows an illustrative half millisecond per file becoming
+minutes of work at a million files. Small files compress poorly, create many tiny tasks and add storage requests that are often billed individually. Metadata itself
+grows, and operations that scan it slow down.
+
+## Compaction
+
+**Compaction** rewrites small files into larger ones. The table's rows are unchanged; a new version simply refers to different files. Delta Lake's OPTIMIZE command does
+this, and running it again on compacted data changes nothing. Iceberg offers data file compaction among its maintenance operations. Reordering data by frequently
+filtered columns during compaction improves skipping, at extra cost, and such reordering is not necessarily a no-op when repeated.
+
+<Animation id="compaction-small-files" />
+
+## Scheduling compaction
+
+Compact where it helps: recent partitions that have stopped changing, or the busiest tables. Frequent runs keep reads fast and spend compute rewriting data repeatedly;
+infrequent runs save compute and let reads degrade. Measure file counts and query times to set the interval. Compaction commits can conflict with updates, deletes and
+merges on the same files, so schedule around heavy modification, or limit each run to partitions not being written.
+
+## Old versions
+
+After compaction or updates, previous files remain, because earlier versions still refer to them. This enables time travel, long-running readers and recovery from
+mistakes. It also costs storage, as the second worked example computes: a month of retention can hold terabytes of superseded files.
+
+## Snapshot expiry
+
+**Expiring** snapshots removes old versions from metadata, after which files used only by them can be deleted. Iceberg's documentation lists expiring snapshots, removing
+old metadata files and deleting orphan files as recommended maintenance. Expiry also keeps metadata small.
+
+## Vacuum
+
+Delta Lake's **VACUUM** deletes files no longer referenced by versions within the retention period. It does not run by itself. The default retention is seven days, and a
+safety check discourages shorter values, because a reader still using an old version or a long-running writer could lose files it needs. A dry run lists what would be
+removed. Once removed, time travel to versions needing those files fails, and the separate log retention limits history as well.
+
+## Orphan files
+
+Failed or cancelled jobs can write files that no commit references. They never affect results and never disappear unless cleaned. Cleanup compares storage contents with
+metadata, which must be done with a safety margin: files from a write still in progress look unreferenced. Use the tool's age threshold rather than deleting by hand.
+
+## Choosing retention
+
+Retention is a policy decision. How long might it take to notice a bad load? Which audits need earlier versions? How long can a query or streaming consumer lag? Do
+privacy obligations require deleted personal data to disappear within a deadline? The last point pulls the other way: deleted rows persist in old files until expiry and
+vacuum. Write the period and its reasons down, and apply it automatically.
+
+## Deletion for privacy
+
+To remove a person's data: delete the rows, ensure any separate delete records are compacted into data files, expire old snapshots and clean files, and repeat for
+derived tables, raw copies and exports. Verify afterwards. A delete statement alone does not erase bytes.
+
+## Metadata health
+
+Watch the number and size of metadata files, checkpoints or manifests per table. Frequent tiny commits inflate them. Rewriting manifests or creating checkpoints
+reduces planning time. Very wide tables with statistics for every column carry heavy metadata; limit statistics to useful columns where the format allows.
+
+## Catalogs
+
+A **catalog** lets engines find tables and their current metadata. Iceberg supports several kinds, including a REST interface, Hive, JDBC databases, AWS Glue, DynamoDB
+and Nessie, and permits custom ones. The catalog is part of the table's correctness and security, not only a directory.
+
+## Choosing a catalog
+
+Confirm that every engine you use supports it for both reading and writing. Consider how it handles concurrent commits, permissions, auditing, multiple environments,
+availability and backup, and how you would migrate away. Register each table in **one** catalog; two catalogs updating the same files can silently diverge.
+
+## Automating maintenance
+
+Put maintenance into scheduled, monitored pipelines with an owner, or enable managed features that do it, and check that they run. Typical rules: compact hourly or daily
+by table, expire daily beyond retention, clean orphans weekly. Report file counts, average size, storage held by history and maintenance cost.
+
+## Monitoring signals
+
+Rising planning time, falling average file size, growing storage without growing data, increasing commit conflicts and slower dashboards each point to a specific task.
+Alert on them before users complain.
+
+## Recovering from mistakes
+
+If a bad write is detected within retention, restore the earlier version or rewrite affected partitions from it, then fix the cause. Practice this on a copy so that the
+commands and permissions are known to work. After retention passes, recovery needs the raw sources or backups.
+
+## A rescue, in order
+
+A streaming table has become slow after eight months. Measurements show several hundred thousand files averaging under a megabyte, a long history of snapshots and queries spending most of their time planning. Act in an order that is safe and reversible first.
+
+Begin by recording the current row count, file count and typical query time. Reduce the creation of new small files by lengthening the commit interval to what consumers actually need and by limiting parallel writers. Compact older partitions in bounded batches, watching for commit conflicts with the stream, and compare row counts after each batch. Query times improve at this point although storage has grown, since old files are still retained.
+
+Then expire snapshots beyond the agreed retention, after confirming that no audit or long-running consumer needs them, and remove unreferenced files with the tool's safety threshold. Storage falls. Finally, automate: compaction on a schedule, daily expiry, weekly orphan cleanup, with alerts on average file size and on failed maintenance jobs.
+
+Two cautions. Do not delete files directly in storage to save time; the metadata would still refer to some of them. And do not shorten retention to reclaim space during an incident, because that history may be what you need to recover from the next mistake.
+
+## Ownership
+
+Assign each table an owner responsible for its maintenance settings, retention and catalog registration. A platform team can provide the scheduled jobs and defaults, but only the owner knows how long history is needed and when the table is busiest. Review settings when the workload changes: a table that moves from nightly loads to streaming needs a different routine.
+
+## Environments
+
+Keep development, test and production tables in separate namespaces or catalogs, with permissions that prevent a test job from vacuuming production. Rehearse maintenance commands in a lower environment, especially anything that deletes. A dry run that lists thousands of files you did not expect is a gift, provided you read it before proceeding.
+
+## Costs of maintenance itself
+
+Compaction reads and rewrites data, so it has a price. Compare that price with the query compute it saves and with the storage that cleanup reclaims. Rarely queried tables may need little compaction; heavily queried ones repay it many times. Report both sides, so that maintenance is neither neglected as overhead nor run so often that it costs more than the slowness it removes.
+
+## A minimum routine
+
+If nothing else is in place, do four things for every important table: record file count and average size daily, compact on a schedule that keeps the average near your target, expire history beyond a written retention period and confirm each week that these jobs actually ran. Add catalog backups and access review. This small routine prevents most of the slow decay described here, and everything more elaborate can be added when the measurements show a need.
+
+## What an interviewer is listening for
+
+*"Queries slowed after months of streaming writes."* Small files and metadata growth; compaction, longer commit intervals, expiry and cleanup, with monitoring.
+
+*"What does vacuum risk?"* Removing files needed by readers or history; retention and dry runs.
+
+*"What is a catalog for?"* Finding tables and coordinating their current state across engines.
+
+## Summary
+
+- Writes accumulate files, versions and metadata.
+- Compaction restores read performance without changing data.
+- Expiry and cleanup reclaim storage and end history.
+- Retention balances recovery, cost and privacy.
+- Choose and operate one catalog deliberately.

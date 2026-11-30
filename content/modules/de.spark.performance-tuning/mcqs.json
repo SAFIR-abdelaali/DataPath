@@ -1,0 +1,338 @@
+[
+  {
+    "id": "de.spark.performance-tuning.q01",
+    "moduleId": "de.spark.performance-tuning",
+    "type": "single",
+    "stem": "Adaptive query execution adjusts a plan using",
+    "options": [
+      {
+        "id": "a",
+        "text": "only the SQL text",
+        "isCorrect": false,
+        "explanation": "Static planning does that."
+      },
+      {
+        "id": "b",
+        "text": "the user's keyboard speed",
+        "isCorrect": false,
+        "explanation": "Irrelevant."
+      },
+      {
+        "id": "c",
+        "text": "statistics measured while the query runs",
+        "isCorrect": true,
+        "explanation": "Real sizes from finished stages."
+      },
+      {
+        "id": "d",
+        "text": "yesterday's dashboard views",
+        "isCorrect": false,
+        "explanation": "Unrelated."
+      }
+    ],
+    "explanation": "Runtime statistics.",
+    "difficulty": 1,
+    "tags": [
+      "aqe"
+    ],
+    "estimatedSeconds": 40,
+    "sourceRefs": [
+      "src.spark-sql-tuning",
+      "src.spark-tuning"
+    ]
+  },
+  {
+    "id": "de.spark.performance-tuning.q02",
+    "moduleId": "de.spark.performance-tuning",
+    "type": "single",
+    "stem": "In Spark's unified memory, which can evict the other under default rules?",
+    "options": [
+      {
+        "id": "a",
+        "text": "Neither can ever borrow",
+        "isCorrect": false,
+        "explanation": "They share a region."
+      },
+      {
+        "id": "b",
+        "text": "Storage can evict all execution memory",
+        "isCorrect": false,
+        "explanation": "Not allowed."
+      },
+      {
+        "id": "c",
+        "text": "Execution can evict cached storage down to a protected share",
+        "isCorrect": true,
+        "explanation": "Storage cannot evict execution."
+      },
+      {
+        "id": "d",
+        "text": "The driver evicts both nightly",
+        "isCorrect": false,
+        "explanation": "No such rule."
+      }
+    ],
+    "explanation": "Execution has priority.",
+    "difficulty": 2,
+    "tags": [
+      "memory"
+    ],
+    "estimatedSeconds": 60,
+    "sourceRefs": [
+      "src.spark-sql-tuning",
+      "src.spark-tuning"
+    ]
+  },
+  {
+    "id": "de.spark.performance-tuning.q03",
+    "moduleId": "de.spark.performance-tuning",
+    "type": "single",
+    "stem": "A heap of 4,300 MiB with memory fraction 0.6. Unified memory?",
+    "options": [
+      {
+        "id": "a",
+        "text": "4,000 MiB",
+        "isCorrect": false,
+        "explanation": "Ignores the fraction."
+      },
+      {
+        "id": "b",
+        "text": "2,580 MiB",
+        "isCorrect": false,
+        "explanation": "Ignores the reserved 300."
+      },
+      {
+        "id": "c",
+        "text": "2,400 MiB",
+        "isCorrect": true,
+        "explanation": "(4,300 − 300) × 0.6."
+      },
+      {
+        "id": "d",
+        "text": "1,200 MiB",
+        "isCorrect": false,
+        "explanation": "That is the protected storage half."
+      }
+    ],
+    "explanation": "Subtract, then multiply.",
+    "difficulty": 3,
+    "tags": [
+      "calculation"
+    ],
+    "estimatedSeconds": 75,
+    "sourceRefs": [
+      "src.spark-sql-tuning",
+      "src.spark-tuning"
+    ]
+  },
+  {
+    "id": "de.spark.performance-tuning.q04",
+    "moduleId": "de.spark.performance-tuning",
+    "type": "single",
+    "stem": "Median partition 100 MB, defaults. Is a 400 MB partition treated as skewed?",
+    "options": [
+      {
+        "id": "a",
+        "text": "No, because skew applies only below 100 MB",
+        "isCorrect": false,
+        "explanation": "No such rule."
+      },
+      {
+        "id": "b",
+        "text": "Yes, because it exceeds 256 MB",
+        "isCorrect": false,
+        "explanation": "Both conditions are required."
+      },
+      {
+        "id": "c",
+        "text": "Yes, because it is above the median",
+        "isCorrect": false,
+        "explanation": "Not enough."
+      },
+      {
+        "id": "d",
+        "text": "No, because it does not exceed five times the median",
+        "isCorrect": true,
+        "explanation": "400 is below 500."
+      }
+    ],
+    "explanation": "Both bounds.",
+    "difficulty": 3,
+    "tags": [
+      "skew"
+    ],
+    "estimatedSeconds": 75,
+    "sourceRefs": [
+      "src.spark-sql-tuning",
+      "src.spark-tuning"
+    ]
+  },
+  {
+    "id": "de.spark.performance-tuning.q05",
+    "moduleId": "de.spark.performance-tuning",
+    "type": "single",
+    "stem": "After salting the hot key with 20 values, what must happen to the other join side?",
+    "options": [
+      {
+        "id": "a",
+        "text": "It is deleted",
+        "isCorrect": false,
+        "explanation": "Data would be lost."
+      },
+      {
+        "id": "b",
+        "text": "It is sorted by salt without copies",
+        "isCorrect": false,
+        "explanation": "Rows lack the salt values."
+      },
+      {
+        "id": "c",
+        "text": "Nothing",
+        "isCorrect": false,
+        "explanation": "Keys would no longer match."
+      },
+      {
+        "id": "d",
+        "text": "Its matching rows are replicated for each salt value",
+        "isCorrect": true,
+        "explanation": "Every salted key finds a match."
+      }
+    ],
+    "explanation": "Replicate the matches.",
+    "difficulty": 3,
+    "tags": [
+      "salt"
+    ],
+    "estimatedSeconds": 75,
+    "sourceRefs": [
+      "src.spark-sql-tuning",
+      "src.spark-tuning"
+    ]
+  },
+  {
+    "id": "de.spark.performance-tuning.q06",
+    "moduleId": "de.spark.performance-tuning",
+    "type": "multi",
+    "stem": "Which may reduce spilling?",
+    "options": [
+      {
+        "id": "a",
+        "text": "Caching an unrelated large table",
+        "isCorrect": false,
+        "explanation": "Takes memory away."
+      },
+      {
+        "id": "b",
+        "text": "More, smaller shuffle partitions",
+        "isCorrect": true,
+        "explanation": "Each task needs less memory."
+      },
+      {
+        "id": "c",
+        "text": "Using one partition",
+        "isCorrect": false,
+        "explanation": "Concentrates data."
+      },
+      {
+        "id": "d",
+        "text": "Dropping unneeded columns before a shuffle",
+        "isCorrect": true,
+        "explanation": "Less data to hold."
+      }
+    ],
+    "explanation": "Less data per task.",
+    "difficulty": 3,
+    "tags": [
+      "spill"
+    ],
+    "estimatedSeconds": 90,
+    "sourceRefs": [
+      "src.spark-sql-tuning",
+      "src.spark-tuning"
+    ]
+  },
+  {
+    "id": "de.spark.performance-tuning.q07",
+    "moduleId": "de.spark.performance-tuning",
+    "type": "single",
+    "stem": "When is caching most useful?",
+    "options": [
+      {
+        "id": "a",
+        "text": "Every intermediate step by default",
+        "isCorrect": false,
+        "explanation": "Wastes memory."
+      },
+      {
+        "id": "b",
+        "text": "An expensive result reused several times",
+        "isCorrect": true,
+        "explanation": "Recomputation is avoided."
+      },
+      {
+        "id": "c",
+        "text": "A table read once",
+        "isCorrect": false,
+        "explanation": "No reuse."
+      },
+      {
+        "id": "d",
+        "text": "Data larger than all memory and used once",
+        "isCorrect": false,
+        "explanation": "No benefit."
+      }
+    ],
+    "explanation": "Reuse justifies it.",
+    "difficulty": 2,
+    "tags": [
+      "cache"
+    ],
+    "estimatedSeconds": 60,
+    "sourceRefs": [
+      "src.spark-sql-tuning",
+      "src.spark-tuning"
+    ]
+  },
+  {
+    "id": "de.spark.performance-tuning.q08",
+    "moduleId": "de.spark.performance-tuning",
+    "type": "single",
+    "stem": "One task takes two hours while the rest take minutes. What order of action is sensible?",
+    "options": [
+      {
+        "id": "a",
+        "text": "Raise memory until the bill stops it",
+        "isCorrect": false,
+        "explanation": "May not address the cause."
+      },
+      {
+        "id": "b",
+        "text": "Confirm skew, check adaptive handling and broadcast options, then salt if needed",
+        "isCorrect": true,
+        "explanation": "Cheapest fixes first."
+      },
+      {
+        "id": "c",
+        "text": "Remove the slow task's data",
+        "isCorrect": false,
+        "explanation": "Results would be wrong."
+      },
+      {
+        "id": "d",
+        "text": "Salt every column at once",
+        "isCorrect": false,
+        "explanation": "Unfocused and risky."
+      }
+    ],
+    "explanation": "Diagnose, then escalate fixes.",
+    "difficulty": 4,
+    "tags": [
+      "judgment"
+    ],
+    "estimatedSeconds": 90,
+    "sourceRefs": [
+      "src.spark-sql-tuning",
+      "src.spark-tuning"
+    ]
+  }
+]

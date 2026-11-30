@@ -1,0 +1,132 @@
+---
+moduleId: de.spark.distributed-basics
+title: Distributed Computing Basics
+readingMinutes: 28
+updatedAt: "2026-11-30"
+---
+
+## Why not one big machine?
+
+A single powerful computer is the simplest place to process data, and for many data sets it is the right one. There is no network between its parts, no partial failure
+and little coordination. Its limits are real, however: memory and disk throughput have a ceiling, price rises steeply at the high end and one failure stops
+everything. When data outgrow what one machine can process in the time available, the work is spread over many ordinary machines.
+
+Spreading work brings new problems: dividing data, moving it, coping with failures and slow machines and keeping programmers from handling all of this by hand.
+Frameworks such as MapReduce, and later Spark, exist to answer them.
+
+## Data parallelism
+
+The basic idea is **data parallelism**: cut the data into **partitions** and apply the same operation to each at the same time. Counting rows is easy: each worker
+counts its partition and the counts are added. Filtering is easier still, since each record is judged alone. Anything that needs to consider records together requires
+them to be brought to the same place.
+
+## Map
+
+In the MapReduce model, a programmer writes two functions. **Map** processes input records independently and emits pairs of a key and a value. For counting words,
+each word becomes the pair of the word and one. Each map task handles one split of the input, and the scheduler tries to run it on or near the machine that stores that
+split, because moving computation is cheaper than moving data. This is **data locality**.
+
+## Shuffle
+
+Next, all values for one key must meet. The framework divides map output by key, usually by a hash, and each **reduce** task fetches its share from every map task,
+then sorts or groups it. This **shuffle** writes to disk, crosses the network and typically dominates the cost of the job.
+
+## Reduce
+
+**Reduce** receives a key with all its values and combines them: adds counts, finds a maximum, joins records. Its output is written to durable storage. Many analyses
+are chains of such steps.
+
+<Animation id="map-shuffle-reduce" />
+
+## Combine before sending
+
+If the reduction can be applied in pieces, such as addition, a **combiner** applies it to each map task's output before the shuffle. The first worked example
+reduces a hundred million shuffled records to at most half a million. Operations must tolerate this: sums and maxima do, while an average needs to carry sums and
+counts, since an average of averages is wrong when groups differ in size.
+
+## Failures are routine
+
+With thousands of tasks on hundreds of machines, something will fail. The second worked example finds that a job of two thousand tasks, each failing one time in a
+thousand, sees at least one failure almost nine times in ten. Restarting the whole job would rarely succeed.
+
+The original design has a coordinator that checks on workers. When one stops responding, its unfinished tasks are given to others. Its **completed map tasks are
+run again** as well, because their output was on its local disk and is unreachable. Completed reduce output is kept in a distributed file system and need not be
+repeated.
+
+## Tasks must be repeatable
+
+Recovery works only if running a task again is harmless: the same input must give the same output, partial output must stay invisible until complete and side effects
+such as calling an external service must be avoided or made idempotent. Otherwise retries duplicate effects.
+
+## Stragglers
+
+Even without failures, some tasks run far slower than the rest: a failing disk, a crowded machine, a configuration fault. The job waits for the slowest. The
+MapReduce authors reported that, near the end of a job, scheduling **backup** copies of the remaining tasks and taking whichever finished first cut completion time
+substantially for a few percent more resources; their sort took 44% longer with the mechanism disabled. Hadoop and Spark offer similar speculative execution.
+
+## Stragglers from skew
+
+A backup copy does not help when the task is slow because it has more **data**. If one key holds a large share of records, the task receiving it will be slow wherever
+it runs. That is **skew**, solved by changing how the data are divided, not by repeating the work.
+
+## Limits to parallel speed
+
+Not all work divides. Planning, final assembly and some algorithms run serially, and Amdahl's law bounds speed-up by that fraction. Shuffles grow with the cluster
+and coordination adds overhead. Doubling machines often gives much less than double speed, and past a point none.
+
+## Partition count
+
+Too few partitions leave machines idle and make each task large and costly to retry. Too many create scheduling and file overhead for tiny pieces. A useful starting
+point is a few tasks per processor core, adjusted by measuring task durations.
+
+## From MapReduce to Spark
+
+Writing every step as separate map and reduce jobs, with output saved to disk between them, is slow for multi-step and repeated analyses. Spark expresses whole chains,
+plans them together, keeps data in memory when useful and offers higher-level table operations. The underlying ideas of partitions, shuffles, recovery by recomputation
+and skew remain, which is why they are worth learning first.
+
+## When to distribute
+
+Estimate before choosing a cluster. How large are the data after selecting needed columns? Can a single machine with a columnar engine process them in time? How often
+will the job run, and how fast will data grow? The overhead of distribution is wasted on small data and indispensable on large.
+
+## Designing a distributed job
+
+Choose input splits of reasonable size. Filter and project early. Combine before shuffling. Pick keys that spread load, and plan for the ones that do not. Make output
+atomic and tasks deterministic. Monitor task durations and sizes.
+
+## A job followed from start to finish
+
+Suppose a retailer wants total sales per product from a year of receipts stored as many files. The framework divides the files into splits and starts map tasks near the data. Each map task reads its receipts, discards cancelled ones and emits product and amount. Before anything leaves the machine, a combiner adds the amounts per product, so that a task which saw a million lines sends only a few thousand sums. The shuffle routes each product to one reduce task. Each reduce task adds the partial sums for its products and writes a result file. The final output is the set of files from all reduce tasks.
+
+Now break things. A machine dies halfway: its unfinished tasks run elsewhere, and its finished map tasks run again because their local output vanished. One machine has a slow disk: near the end, a second copy of its task starts elsewhere and finishes first. One product accounts for a tenth of all lines: the combiner has already collapsed them into one sum per map task, so the reducer for that product has little extra work. Change the question to the list of every sale per product, and that same product overloads one reducer, because lists cannot be combined into something smaller.
+
+The example shows the habit to develop: for any distributed computation, ask what each task reads, what crosses the network, what must be held in memory at once and what happens when a task repeats.
+
+## Operations that combine and those that do not
+
+Sums, counts, minimums and maximums can be computed in pieces and merged. An average can be too, if each piece carries a sum and a count. An exact median cannot be built from the medians of parts, so values must be gathered or sorted across machines, and exact distinct counts require bringing equal values together. Approximate techniques trade a stated error for mergeable summaries. Knowing which side an operation falls on predicts whether a job scales smoothly.
+
+## Data placement
+
+Reading from a distant storage service replaces locality with network throughput. Modern cloud platforms often separate storage from compute and rely on fast networks and columnar pruning instead of moving work to data. The principle survives in another form: read as little as possible, keep intermediate movement small and cache what is reused. Cluster design is then a balance of processor, memory, disk for shuffle files and network, and the scarcest of them sets the pace.
+
+## Estimating before building
+
+Rough arithmetic settles many design arguments. Reading one terabyte at an aggregate rate of one gigabyte per second takes about seventeen minutes; spread evenly over twenty machines each reading at that rate, it takes under a minute, before counting any shuffle or startup time. Shuffling the same terabyte adds writing it, sending it and reading it again. State your assumed rates, compute the stages separately and compare the total with the deadline.
+
+## What an interviewer is listening for
+
+*"Why not one big machine?"* Capacity, cost and resilience against the overhead of coordination and movement.
+
+*"Explain map, shuffle and reduce."* Independent transformation, regrouping by key over disk and network, combination; mention combiners.
+
+*"How are failures and stragglers handled?"* Re-execution of deterministic tasks and speculative copies, with skew treated differently.
+
+## Summary
+
+- Data parallelism applies the same work to partitions.
+- Shuffles regroup data and cost the most.
+- Combiners reduce what must move.
+- Retries and backup tasks require repeatable work.
+- Serial parts and skew limit scaling.

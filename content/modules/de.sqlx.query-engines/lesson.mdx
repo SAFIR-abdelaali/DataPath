@@ -1,0 +1,135 @@
+---
+moduleId: de.sqlx.query-engines
+title: Distributed Query Engines
+readingMinutes: 28
+updatedAt: "2026-11-30"
+---
+
+## One query, many machines
+
+Scanning terabytes on one machine takes too long. A **massively parallel processing** engine divides a query among many workers, each handling part
+of the data, and combines their results. Cloud warehouses, Spark SQL and federated engines such as Trino share this outline while differing in
+storage, resource management and recovery. Learning the outline lets you read any of their query plans.
+
+## The roles
+
+In Trino's terms, a **coordinator** receives a statement, parses and plans it and manages the **workers**, which execute pieces and exchange data.
+Data sources are reached through **connectors**, configured as **catalogs**, so that one query may read an object store and a relational database
+and join them. Other engines use different names for the same division: something plans, many things execute.
+
+## Stages, tasks and splits
+
+A distributed plan is a tree of **stages**. Each stage runs as many parallel **tasks** on the workers. The leaves read source data, divided into
+**splits**, sections of files or tables handed to tasks as they become free. Within a task, Trino runs drivers, chains of operators such as scan,
+filter and aggregate, which are the finest unit of parallelism. Results flow upward until a final stage assembles the answer.
+
+## Exchanges
+
+Between stages, rows move through **exchanges**. A grouping by customer needs all rows for one customer on the same worker, so source tasks
+repartition their output by a hash of the customer. A join may **repartition both sides** by the join key, or **broadcast** a small side to every
+worker so the large side stays put. The final result is **gathered** to one place.
+
+<Animation id="mpp-fragments" />
+
+## The price of movement
+
+Network transfer is often the largest cost. The second worked example repartitions 200 gigabytes across ten workers, sending about 180 gigabytes,
+while broadcasting a 100 megabyte table sends about one gigabyte. Plans that filter and aggregate **before** an exchange move far less. A partial
+aggregation on each worker, followed by a final one after the exchange, is a standard example.
+
+## Scaling limits
+
+Doubling workers does not halve time. Planning, final assembly and other serial parts remain, exchanges grow and coordination adds overhead.
+**Amdahl's law** bounds the speed-up by the serial fraction: with 5% serial work, twenty workers give about ten times and no number gives more than
+twenty, as the first worked example computes. Measure where time goes before adding machines.
+
+## Skew
+
+Parallel stages finish when their **slowest** task finishes. If one key holds a large share of rows, hashing sends them all to one task, which runs
+long while others wait. Adding workers does not help, because a single key cannot be divided by the usual hashing. Remedies include handling the
+frequent value separately, splitting it artificially and merging the parts, broadcasting the other side or relying on an engine that detects and
+splits large partitions.
+
+## Memory and spilling
+
+Hash joins, aggregations and sorts hold data in memory. When it is insufficient the engine writes intermediate data to disk or network storage, which
+slows execution markedly, or fails the query. Large build sides, high-cardinality grouping and skew are the usual causes. Reduce rows and columns
+early, join in an order that keeps intermediates small and allocate resources for the largest legitimate queries.
+
+## Vectorized execution
+
+Classic engines pass one row at a time between operators, with a function call per row per operator. **Vectorized** engines pass **batches** of values,
+often a column segment, so that overhead is paid once per batch and the inner loop processes similar values efficiently. DuckDB describes itself this
+way: it interprets queries but operates on vectors. The third worked example shows calls falling from ten million to ten thousand.
+
+## Code generation
+
+Another approach **generates code** specialized to the query, fusing several operators into one loop without calls between them. Spark calls its
+version whole-stage code generation, and reported large speed-ups over its earlier row-by-row model in particular microbenchmarks. Exchanges and some
+operations are not fused. Engines combine both ideas; what matters for a user is that columnar data and set-based expressions allow them to work,
+while row-by-row custom functions often defeat them.
+
+## Query engines and warehouses
+
+A **federated query engine** reads data where they are, through connectors. It avoids copying and works with open file formats, and its performance
+depends on those sources, their statistics and how much filtering can be pushed to them. A **cloud warehouse** manages storage in its own organized
+format, such as Snowflake's columnar micro-partitions, and optimizes execution around it, in exchange for loading data into the platform or using its
+supported external formats. BigQuery similarly separates its storage and compute services. The boundary is blurring, since warehouses read open table
+formats and engines gain management features.
+
+## Failure and long queries
+
+Interactive engines often favor speed and may restart a whole query if a worker fails. Batch engines record enough to rerun only lost tasks, which
+matters for jobs lasting hours across many machines. Check which behaviour your engine provides and configure, rather than assuming.
+
+## Sharing resources
+
+Many users share a cluster. Resource groups or separate compute clusters limit concurrency and memory so that one large query cannot starve dashboards.
+Queue time is part of latency; distinguish it from execution time when diagnosing.
+
+## Pushdown to sources
+
+Connectors may apply filters, column selection, limits or aggregations inside the source. When they cannot, the engine transfers everything and filters
+afterward. Inspect the plan to see where work happens, and be careful with joins across distant systems.
+
+## Diagnosing a slow query
+
+Look at stage timings and rows. Which stage dominates? Was time spent reading, shuffling, computing or waiting in a queue? Compare the slowest task with
+the typical one to find skew. Check spill volume, the number of splits and small files, and whether filters pruned data. Then change one thing.
+
+## Walking through a grouped join
+
+A query totals sales by customer country, joining a very large sales table to a small customer table. The leaf stage reads sales splits in parallel, applying the date filter and keeping only the customer identifier and amount. The customer table is small, so it is broadcast to every worker, which builds a hash table of identifier to country. Each task probes it as rows arrive and keeps a partial total per country in memory. An exchange repartitions those partial totals by country. A second stage adds them, and a final stage gathers the handful of result rows to the coordinator for return.
+
+Count what crossed the network: one small table copied to each worker and a few partial totals per task. Had the engine repartitioned the sales table by customer instead, nearly every sales row would have travelled. Had the customer table been large, broadcasting it would have exhausted memory. The same query text admits very different plans, chosen from size estimates, which is why statistics matter to distributed engines as much as to single databases.
+
+Now suppose one country holds most sales. The partial aggregation already reduced each task's output to one row per country, so skew costs little here. Change the question to a list of every sale sorted within country, and the task handling the large country must process most rows alone. Skew harms operations that cannot be partially combined.
+
+## Splits and file layout
+
+Parallel reading depends on how data are stored. Thousands of tiny files create many short tasks and much metadata work. A few enormous files that cannot be divided leave workers idle. Columnar files of moderate size, partitioned or sorted by common filters, let the engine skip data and spread the rest. Much of query engine tuning is really file layout work done in the pipeline that writes the data.
+
+## Concurrency and cost
+
+A cluster sized for one huge query is idle most of the day; one sized for average use queues at peak. Separate clusters per workload isolate interference and make cost attributable, at the price of some duplication. Autoscaling helps with predictable peaks and takes time to start. Record queue time, run time and cost per workload, and let those figures decide the arrangement.
+
+## A checklist before adding workers
+
+Before asking for more machines, confirm that the query prunes data, that files are reasonably sized, that joins move the smaller side and that no single key dominates. Each of these costs less to fix than permanent extra capacity, and extra capacity cannot repair the last one at all.
+
+## What an interviewer is listening for
+
+*"Trino or a warehouse?"* Federation and open storage against managed storage, optimization and operations; match to data location, concurrency and
+skills.
+
+*"What happens in a distributed join?"* Broadcast or repartition, exchange cost, memory and skew.
+
+*"Why is one task slow?"* Skew, a slow node or uneven splits; show how to tell them apart.
+
+## Summary
+
+- Coordinators plan; workers run tasks over splits in stages.
+- Exchanges move rows and often dominate cost.
+- Serial work and skew limit scaling.
+- Vectorization and code generation reduce per-row overhead.
+- Choose engines by where data live and how they must be managed.

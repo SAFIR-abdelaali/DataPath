@@ -1,0 +1,338 @@
+[
+  {
+    "id": "de.sqlx.query-optimization.q01",
+    "moduleId": "de.sqlx.query-optimization",
+    "type": "single",
+    "stem": "How does a cost-based optimizer choose a plan?",
+    "options": [
+      {
+        "id": "a",
+        "text": "It always uses indexes",
+        "isCorrect": false,
+        "explanation": "Not always cheapest."
+      },
+      {
+        "id": "b",
+        "text": "It runs every possible plan to completion",
+        "isCorrect": false,
+        "explanation": "Far too expensive."
+      },
+      {
+        "id": "c",
+        "text": "It picks the plan with the most operators",
+        "isCorrect": false,
+        "explanation": "Not a criterion."
+      },
+      {
+        "id": "d",
+        "text": "It estimates the cost of candidates from statistics and picks the lowest",
+        "isCorrect": true,
+        "explanation": "Estimates drive the choice."
+      }
+    ],
+    "explanation": "Estimate and compare.",
+    "difficulty": 1,
+    "tags": [
+      "planner"
+    ],
+    "estimatedSeconds": 40,
+    "sourceRefs": [
+      "src.postgres-planner",
+      "src.postgres-docs-explain"
+    ]
+  },
+  {
+    "id": "de.sqlx.query-optimization.q02",
+    "moduleId": "de.sqlx.query-optimization",
+    "type": "single",
+    "stem": "Which join builds a hash table on one input?",
+    "options": [
+      {
+        "id": "a",
+        "text": "Merge join",
+        "isCorrect": false,
+        "explanation": "Walks sorted inputs."
+      },
+      {
+        "id": "b",
+        "text": "Nested loop",
+        "isCorrect": false,
+        "explanation": "Searches per outer row."
+      },
+      {
+        "id": "c",
+        "text": "Hash join",
+        "isCorrect": true,
+        "explanation": "Build then probe."
+      },
+      {
+        "id": "d",
+        "text": "Cross join without a condition",
+        "isCorrect": false,
+        "explanation": "No hashing of keys."
+      }
+    ],
+    "explanation": "Build and probe.",
+    "difficulty": 2,
+    "tags": [
+      "hash"
+    ],
+    "estimatedSeconds": 60,
+    "sourceRefs": [
+      "src.postgres-planner",
+      "src.postgres-docs-explain"
+    ]
+  },
+  {
+    "id": "de.sqlx.query-optimization.q03",
+    "moduleId": "de.sqlx.query-optimization",
+    "type": "single",
+    "stem": "Pages 200, rows 5,000, default constants. Sequential scan cost?",
+    "options": [
+      {
+        "id": "a",
+        "text": "200",
+        "isCorrect": false,
+        "explanation": "Row processing is omitted."
+      },
+      {
+        "id": "b",
+        "text": "5,200",
+        "isCorrect": false,
+        "explanation": "Row cost is 0.01 each."
+      },
+      {
+        "id": "c",
+        "text": "50",
+        "isCorrect": false,
+        "explanation": "Page cost is omitted."
+      },
+      {
+        "id": "d",
+        "text": "250",
+        "isCorrect": true,
+        "explanation": "200 + 50."
+      }
+    ],
+    "explanation": "Pages plus rows times 0.01.",
+    "difficulty": 3,
+    "tags": [
+      "calculation"
+    ],
+    "estimatedSeconds": 75,
+    "sourceRefs": [
+      "src.postgres-planner",
+      "src.postgres-docs-explain"
+    ]
+  },
+  {
+    "id": "de.sqlx.query-optimization.q04",
+    "moduleId": "de.sqlx.query-optimization",
+    "type": "single",
+    "stem": "EXPLAIN ANALYZE shows an inner node with 5 actual rows and 2,000 loops. How many rows did it produce in total?",
+    "options": [
+      {
+        "id": "a",
+        "text": "About 10,000",
+        "isCorrect": true,
+        "explanation": "Per-loop average times loops."
+      },
+      {
+        "id": "b",
+        "text": "5",
+        "isCorrect": false,
+        "explanation": "That is per loop."
+      },
+      {
+        "id": "c",
+        "text": "400",
+        "isCorrect": false,
+        "explanation": "A quotient."
+      },
+      {
+        "id": "d",
+        "text": "2,000",
+        "isCorrect": false,
+        "explanation": "That is the loop count."
+      }
+    ],
+    "explanation": "Multiply by loops.",
+    "difficulty": 3,
+    "tags": [
+      "loops"
+    ],
+    "estimatedSeconds": 75,
+    "sourceRefs": [
+      "src.postgres-planner",
+      "src.postgres-docs-explain"
+    ]
+  },
+  {
+    "id": "de.sqlx.query-optimization.q05",
+    "moduleId": "de.sqlx.query-optimization",
+    "type": "single",
+    "stem": "Why might the planner ignore an index for a query returning most of a table?",
+    "options": [
+      {
+        "id": "a",
+        "text": "Sequential scans are mandatory with filters",
+        "isCorrect": false,
+        "explanation": "They are one option."
+      },
+      {
+        "id": "b",
+        "text": "Indexes work only on empty tables",
+        "isCorrect": false,
+        "explanation": "They do not."
+      },
+      {
+        "id": "c",
+        "text": "Reading the table sequentially is estimated to be cheaper",
+        "isCorrect": true,
+        "explanation": "Many random lookups cost more."
+      },
+      {
+        "id": "d",
+        "text": "The index is deleted by the query",
+        "isCorrect": false,
+        "explanation": "Queries do not delete indexes."
+      }
+    ],
+    "explanation": "Selectivity decides.",
+    "difficulty": 2,
+    "tags": [
+      "index"
+    ],
+    "estimatedSeconds": 60,
+    "sourceRefs": [
+      "src.postgres-planner",
+      "src.postgres-docs-explain"
+    ]
+  },
+  {
+    "id": "de.sqlx.query-optimization.q06",
+    "moduleId": "de.sqlx.query-optimization",
+    "type": "multi",
+    "stem": "Which can cause a join to produce far more rows than expected?",
+    "options": [
+      {
+        "id": "a",
+        "text": "An index on the join key",
+        "isCorrect": false,
+        "explanation": "It affects speed, not results."
+      },
+      {
+        "id": "b",
+        "text": "A missing part of a composite join condition",
+        "isCorrect": true,
+        "explanation": "Too many rows qualify."
+      },
+      {
+        "id": "c",
+        "text": "Duplicate keys on the side assumed unique",
+        "isCorrect": true,
+        "explanation": "Matches multiply."
+      },
+      {
+        "id": "d",
+        "text": "A selective filter applied first",
+        "isCorrect": false,
+        "explanation": "It reduces rows."
+      }
+    ],
+    "explanation": "Check keys and conditions.",
+    "difficulty": 3,
+    "tags": [
+      "explode"
+    ],
+    "estimatedSeconds": 90,
+    "sourceRefs": [
+      "src.postgres-planner",
+      "src.postgres-docs-explain"
+    ]
+  },
+  {
+    "id": "de.sqlx.query-optimization.q07",
+    "moduleId": "de.sqlx.query-optimization",
+    "type": "single",
+    "stem": "A table partitioned by date is queried by customer only. What happens?",
+    "options": [
+      {
+        "id": "a",
+        "text": "Date partitions cannot be pruned, so all are candidates",
+        "isCorrect": true,
+        "explanation": "The filter says nothing about the key."
+      },
+      {
+        "id": "b",
+        "text": "Only one partition is read",
+        "isCorrect": false,
+        "explanation": "No condition identifies it."
+      },
+      {
+        "id": "c",
+        "text": "The query fails",
+        "isCorrect": false,
+        "explanation": "It runs."
+      },
+      {
+        "id": "d",
+        "text": "Partitions are re-created by customer",
+        "isCorrect": false,
+        "explanation": "Queries do not repartition."
+      }
+    ],
+    "explanation": "Filter on the partition key.",
+    "difficulty": 3,
+    "tags": [
+      "pruning"
+    ],
+    "estimatedSeconds": 90,
+    "sourceRefs": [
+      "src.postgres-planner",
+      "src.postgres-docs-explain"
+    ]
+  },
+  {
+    "id": "de.sqlx.query-optimization.q08",
+    "moduleId": "de.sqlx.query-optimization",
+    "type": "single",
+    "stem": "A plan estimates 10 rows for a step that returns 4 million, then uses a nested loop above it. What is the first thing to address?",
+    "options": [
+      {
+        "id": "a",
+        "text": "The cardinality estimate, by checking statistics and conditions",
+        "isCorrect": true,
+        "explanation": "The bad estimate drove the bad choice."
+      },
+      {
+        "id": "b",
+        "text": "Forcing more nested loops",
+        "isCorrect": false,
+        "explanation": "Worsens the work."
+      },
+      {
+        "id": "c",
+        "text": "Dropping every index",
+        "isCorrect": false,
+        "explanation": "Unrelated and harmful."
+      },
+      {
+        "id": "d",
+        "text": "Adding DISTINCT",
+        "isCorrect": false,
+        "explanation": "It hides rows without fixing estimates."
+      }
+    ],
+    "explanation": "Fix the estimate.",
+    "difficulty": 4,
+    "tags": [
+      "diagnose"
+    ],
+    "estimatedSeconds": 90,
+    "sourceRefs": [
+      "src.postgres-planner",
+      "src.postgres-docs-explain"
+    ]
+  }
+]

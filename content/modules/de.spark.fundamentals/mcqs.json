@@ -1,0 +1,338 @@
+[
+  {
+    "id": "de.spark.fundamentals.q01",
+    "moduleId": "de.spark.fundamentals",
+    "type": "single",
+    "stem": "Which process schedules an application's tasks?",
+    "options": [
+      {
+        "id": "a",
+        "text": "The driver",
+        "isCorrect": true,
+        "explanation": "It runs the main program."
+      },
+      {
+        "id": "b",
+        "text": "An executor",
+        "isCorrect": false,
+        "explanation": "It runs tasks."
+      },
+      {
+        "id": "c",
+        "text": "A partition",
+        "isCorrect": false,
+        "explanation": "A piece of data."
+      },
+      {
+        "id": "d",
+        "text": "The storage system",
+        "isCorrect": false,
+        "explanation": "It holds files."
+      }
+    ],
+    "explanation": "Driver schedules.",
+    "difficulty": 1,
+    "tags": [
+      "driver"
+    ],
+    "estimatedSeconds": 40,
+    "sourceRefs": [
+      "src.spark-cluster",
+      "src.spark-rdd"
+    ]
+  },
+  {
+    "id": "de.spark.fundamentals.q02",
+    "moduleId": "de.spark.fundamentals",
+    "type": "single",
+    "stem": "Which triggers computation?",
+    "options": [
+      {
+        "id": "a",
+        "text": "A filter",
+        "isCorrect": false,
+        "explanation": "A lazy transformation."
+      },
+      {
+        "id": "b",
+        "text": "An action such as count or write",
+        "isCorrect": true,
+        "explanation": "Results are needed."
+      },
+      {
+        "id": "c",
+        "text": "A column selection",
+        "isCorrect": false,
+        "explanation": "Also lazy."
+      },
+      {
+        "id": "d",
+        "text": "Defining a variable name",
+        "isCorrect": false,
+        "explanation": "Nothing runs."
+      }
+    ],
+    "explanation": "Actions run jobs.",
+    "difficulty": 2,
+    "tags": [
+      "action"
+    ],
+    "estimatedSeconds": 60,
+    "sourceRefs": [
+      "src.spark-cluster",
+      "src.spark-rdd"
+    ]
+  },
+  {
+    "id": "de.spark.fundamentals.q03",
+    "moduleId": "de.spark.fundamentals",
+    "type": "single",
+    "stem": "What usually separates two stages?",
+    "options": [
+      {
+        "id": "a",
+        "text": "A comment in code",
+        "isCorrect": false,
+        "explanation": "No effect."
+      },
+      {
+        "id": "b",
+        "text": "A column rename",
+        "isCorrect": false,
+        "explanation": "No movement."
+      },
+      {
+        "id": "c",
+        "text": "A shuffle",
+        "isCorrect": true,
+        "explanation": "Data must be redistributed."
+      },
+      {
+        "id": "d",
+        "text": "A filter",
+        "isCorrect": false,
+        "explanation": "It stays in the same stage."
+      }
+    ],
+    "explanation": "Stages break at shuffles.",
+    "difficulty": 2,
+    "tags": [
+      "stage"
+    ],
+    "estimatedSeconds": 60,
+    "sourceRefs": [
+      "src.spark-cluster",
+      "src.spark-rdd"
+    ]
+  },
+  {
+    "id": "de.spark.fundamentals.q04",
+    "moduleId": "de.spark.fundamentals",
+    "type": "single",
+    "stem": "90 partitions run on 8 task slots, each task 5 seconds. Stage time?",
+    "options": [
+      {
+        "id": "a",
+        "text": "60 seconds",
+        "isCorrect": true,
+        "explanation": "12 waves."
+      },
+      {
+        "id": "b",
+        "text": "56 seconds",
+        "isCorrect": false,
+        "explanation": "Waves must be whole."
+      },
+      {
+        "id": "c",
+        "text": "5 seconds",
+        "isCorrect": false,
+        "explanation": "Not enough slots for one wave."
+      },
+      {
+        "id": "d",
+        "text": "450 seconds",
+        "isCorrect": false,
+        "explanation": "Ignores parallelism."
+      }
+    ],
+    "explanation": "Round up waves.",
+    "difficulty": 3,
+    "tags": [
+      "calculation"
+    ],
+    "estimatedSeconds": 75,
+    "sourceRefs": [
+      "src.spark-cluster",
+      "src.spark-rdd"
+    ]
+  },
+  {
+    "id": "de.spark.fundamentals.q05",
+    "moduleId": "de.spark.fundamentals",
+    "type": "single",
+    "stem": "How can Spark recover a lost partition?",
+    "options": [
+      {
+        "id": "a",
+        "text": "Ask the user to retype it",
+        "isCorrect": false,
+        "explanation": "Not needed."
+      },
+      {
+        "id": "b",
+        "text": "Recompute it from its lineage",
+        "isCorrect": true,
+        "explanation": "The derivation is recorded."
+      },
+      {
+        "id": "c",
+        "text": "It cannot recover",
+        "isCorrect": false,
+        "explanation": "Recovery is built in."
+      },
+      {
+        "id": "d",
+        "text": "Copy it from the driver's screen",
+        "isCorrect": false,
+        "explanation": "Not a mechanism."
+      }
+    ],
+    "explanation": "Recompute from the recipe.",
+    "difficulty": 2,
+    "tags": [
+      "lineage"
+    ],
+    "estimatedSeconds": 60,
+    "sourceRefs": [
+      "src.spark-cluster",
+      "src.spark-rdd"
+    ]
+  },
+  {
+    "id": "de.spark.fundamentals.q06",
+    "moduleId": "de.spark.fundamentals",
+    "type": "single",
+    "stem": "Why is collect() risky on a large data set?",
+    "options": [
+      {
+        "id": "a",
+        "text": "It deletes the source",
+        "isCorrect": false,
+        "explanation": "It reads only."
+      },
+      {
+        "id": "b",
+        "text": "All elements are brought to the driver and may exhaust its memory",
+        "isCorrect": true,
+        "explanation": "One machine receives everything."
+      },
+      {
+        "id": "c",
+        "text": "It disables executors",
+        "isCorrect": false,
+        "explanation": "It uses them."
+      },
+      {
+        "id": "d",
+        "text": "It sorts the data twice",
+        "isCorrect": false,
+        "explanation": "It does not sort."
+      }
+    ],
+    "explanation": "Keep large data distributed.",
+    "difficulty": 3,
+    "tags": [
+      "collect"
+    ],
+    "estimatedSeconds": 75,
+    "sourceRefs": [
+      "src.spark-cluster",
+      "src.spark-rdd"
+    ]
+  },
+  {
+    "id": "de.spark.fundamentals.q07",
+    "moduleId": "de.spark.fundamentals",
+    "type": "multi",
+    "stem": "Which operations generally require a shuffle?",
+    "options": [
+      {
+        "id": "a",
+        "text": "Grouping by key",
+        "isCorrect": true,
+        "explanation": "Equal keys must meet."
+      },
+      {
+        "id": "b",
+        "text": "Selecting columns",
+        "isCorrect": false,
+        "explanation": "Local."
+      },
+      {
+        "id": "c",
+        "text": "Filtering rows",
+        "isCorrect": false,
+        "explanation": "Local to each partition."
+      },
+      {
+        "id": "d",
+        "text": "Repartitioning",
+        "isCorrect": true,
+        "explanation": "Data are redistributed."
+      }
+    ],
+    "explanation": "Wide operations shuffle.",
+    "difficulty": 3,
+    "tags": [
+      "wide"
+    ],
+    "estimatedSeconds": 90,
+    "sourceRefs": [
+      "src.spark-cluster",
+      "src.spark-rdd"
+    ]
+  },
+  {
+    "id": "de.spark.fundamentals.q08",
+    "moduleId": "de.spark.fundamentals",
+    "type": "single",
+    "stem": "A data set is expensive to compute and used by three actions. What helps?",
+    "options": [
+      {
+        "id": "a",
+        "text": "Cache it before the first use and release it afterwards",
+        "isCorrect": true,
+        "explanation": "Later actions reuse it."
+      },
+      {
+        "id": "b",
+        "text": "Add a filter that keeps everything",
+        "isCorrect": false,
+        "explanation": "Changes nothing."
+      },
+      {
+        "id": "c",
+        "text": "Use one partition",
+        "isCorrect": false,
+        "explanation": "Removes parallelism."
+      },
+      {
+        "id": "d",
+        "text": "Collect it three times",
+        "isCorrect": false,
+        "explanation": "Moves data to the driver repeatedly."
+      }
+    ],
+    "explanation": "Cache reused results.",
+    "difficulty": 4,
+    "tags": [
+      "cache"
+    ],
+    "estimatedSeconds": 90,
+    "sourceRefs": [
+      "src.spark-cluster",
+      "src.spark-rdd"
+    ]
+  }
+]

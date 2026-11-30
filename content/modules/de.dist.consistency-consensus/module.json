@@ -1,0 +1,314 @@
+{
+  "moduleId": "de.dist.consistency-consensus",
+  "status": "drafted",
+  "definitions": [
+    {
+      "term": "Linearizability",
+      "definition": "Each operation appears to happen atomically at one moment between its start and end, respecting real-time order.",
+      "plain": "Behaves like a single copy.",
+      "related": [
+        "consistency model"
+      ]
+    },
+    {
+      "term": "Sequential consistency",
+      "definition": "All operations appear in one order that respects each process's own order, without a real-time guarantee.",
+      "plain": "One shared story, possibly late.",
+      "related": [
+        "linearizability"
+      ]
+    },
+    {
+      "term": "Causal consistency",
+      "definition": "Operations related by cause are seen in the same order everywhere; unrelated ones may differ.",
+      "plain": "Effects never precede causes.",
+      "related": [
+        "happens-before"
+      ]
+    },
+    {
+      "term": "Eventual consistency",
+      "definition": "If updates stop, replicas eventually return the last value.",
+      "plain": "They agree in the end.",
+      "related": [
+        "convergence"
+      ]
+    },
+    {
+      "term": "Quorum",
+      "definition": "A minimum number of replicas that must take part in an operation.",
+      "plain": "Enough votes to count.",
+      "related": [
+        "R plus W"
+      ]
+    },
+    {
+      "term": "Consensus",
+      "definition": "Agreement by several nodes on a value or an ordered log despite some failures.",
+      "plain": "Deciding together.",
+      "related": [
+        "Raft"
+      ]
+    },
+    {
+      "term": "Term",
+      "definition": "In Raft, a numbered period with at most one leader.",
+      "plain": "An election round.",
+      "related": [
+        "election"
+      ]
+    },
+    {
+      "term": "Lamport clock",
+      "definition": "A counter that orders events consistently with cause and effect.",
+      "plain": "A logical timestamp.",
+      "related": [
+        "happens-before"
+      ]
+    },
+    {
+      "term": "Vector clock",
+      "definition": "One counter per process, allowing causally ordered events to be told apart from concurrent ones.",
+      "plain": "Who had seen what.",
+      "related": [
+        "concurrency"
+      ]
+    }
+  ],
+  "formulas": [
+    {
+      "name": "Quorum overlap",
+      "latex": "W + R > R_f",
+      "symbols": [
+        {
+          "symbol": "W",
+          "meaning": "replicas that must acknowledge a write"
+        },
+        {
+          "symbol": "R",
+          "meaning": "replicas consulted by a read"
+        },
+        {
+          "symbol": "R_f",
+          "meaning": "replication factor"
+        }
+      ],
+      "intuition": "Every read set then shares at least one replica with every write set."
+    },
+    {
+      "name": "Failures tolerated by a majority protocol",
+      "latex": "f = \\left\\lfloor \\frac{n - 1}{2} \\right\\rfloor",
+      "symbols": [
+        {
+          "symbol": "n",
+          "meaning": "voting nodes"
+        }
+      ],
+      "intuition": "A majority must remain to make progress."
+    },
+    {
+      "name": "Lamport receive rule",
+      "latex": "C = \\max(C_{local}, C_{msg}) + 1",
+      "symbols": [
+        {
+          "symbol": "C_{local}",
+          "meaning": "receiver's counter"
+        },
+        {
+          "symbol": "C_{msg}",
+          "meaning": "counter carried by the message"
+        }
+      ],
+      "intuition": "A receipt is always later than the sending that caused it."
+    }
+  ],
+  "comparisons": [
+    {
+      "title": "Consistency models",
+      "dimensions": [
+        "Order seen",
+        "Respects real time"
+      ],
+      "items": [
+        {
+          "name": "Linearizable",
+          "values": [
+            "One order for all",
+            "Yes"
+          ]
+        },
+        {
+          "name": "Sequential",
+          "values": [
+            "One order for all",
+            "No"
+          ]
+        },
+        {
+          "name": "Causal",
+          "values": [
+            "Same order for related operations",
+            "No"
+          ]
+        },
+        {
+          "name": "Eventual",
+          "values": [
+            "No order promised meanwhile",
+            "No"
+          ]
+        }
+      ],
+      "verdict": "Stronger models are easier to reason about and cost latency or availability during failures."
+    },
+    {
+      "title": "Logical clocks",
+      "dimensions": [
+        "Size",
+        "Detects concurrency"
+      ],
+      "items": [
+        {
+          "name": "Lamport",
+          "values": [
+            "One number",
+            "No"
+          ]
+        },
+        {
+          "name": "Vector",
+          "values": [
+            "One number per process",
+            "Yes"
+          ]
+        }
+      ],
+      "verdict": "Use vector clocks or versions when you must know whether two updates were concurrent."
+    }
+  ],
+  "workedExamples": [
+    {
+      "title": "Overlapping quorums",
+      "problem": "Replication factor 3. Compare W=2, R=2 with W=1, R=1.",
+      "solution": "$2 + 2 = 4 > 3$, so a read **overlaps** the latest successful write. $1 + 1 = 2 \\le 3$, so a read may reach only replicas that missed it. The second is faster and may return **stale** data."
+    },
+    {
+      "title": "Cluster sizes",
+      "problem": "How many failures do consensus clusters of 3, 4 and 5 nodes tolerate?",
+      "solution": "$f = \\lfloor (n-1)/2 \\rfloor$ gives **1, 1 and 2**. A fourth node adds cost without tolerating more failures."
+    },
+    {
+      "title": "Comparing vector clocks",
+      "problem": "Event x has clock [2,1,0] and event y has [1,3,0]. Is one before the other?",
+      "solution": "x is larger in the first entry and y in the second, so neither is less than or equal to the other: they are **concurrent**. Against z = [2,3,1], x is less than or equal everywhere and smaller somewhere, so x **happened before** z."
+    }
+  ],
+  "pitfalls": [
+    {
+      "title": "Ordering events by wall-clock time",
+      "explanation": "Clocks on different machines disagree.",
+      "interviewerSignal": "Logical ordering."
+    },
+    {
+      "title": "Saying eventual consistency means soon",
+      "explanation": "It gives no time bound.",
+      "interviewerSignal": "Precise definitions."
+    },
+    {
+      "title": "Assuming a quorum alone makes a system linearizable",
+      "explanation": "Overlap is necessary in this scheme but failures and concurrent writes need more care.",
+      "interviewerSignal": "Depth."
+    },
+    {
+      "title": "Adding a fourth node for fault tolerance",
+      "explanation": "Four tolerate no more failures than three.",
+      "interviewerSignal": "Majority arithmetic."
+    }
+  ],
+  "animations": [
+    {
+      "id": "raft-election",
+      "title": "Choosing a leader",
+      "teaches": "A follower that hears nothing becomes a candidate and needs a majority of votes.",
+      "controls": [
+        "Button: stop the leader",
+        "Slider: number of nodes",
+        "Button: split the network"
+      ],
+      "frames": [
+        "A leader sends heartbeats.",
+        "It stops and a follower's timeout expires.",
+        "The candidate raises the term and requests votes.",
+        "A majority elects it, and a minority side cannot elect anyone."
+      ],
+      "takeaway": "Majorities prevent two leaders in one term.",
+      "reducedMotion": "A table of each node's role, term and vote at every step."
+    },
+    {
+      "id": "quorum-read-write",
+      "title": "Overlapping reads and writes",
+      "teaches": "Whether a read sees the latest write depends on the sizes of the two sets.",
+      "controls": [
+        "Slider: replication factor",
+        "Slider: W",
+        "Slider: R"
+      ],
+      "frames": [
+        "Replicas hold a value.",
+        "A write reaches W of them.",
+        "A read contacts R of them.",
+        "Overlap is highlighted or a stale result appears."
+      ],
+      "takeaway": "Read and write sets that sum to more than the replica count must intersect.",
+      "reducedMotion": "A table of combinations showing whether overlap is guaranteed."
+    }
+  ],
+  "furtherReading": [
+    {
+      "title": "Jepsen: linearizability",
+      "url": "https://jepsen.io/consistency/models/linearizable",
+      "sourceId": "src.jepsen-linearizable"
+    },
+    {
+      "title": "Jepsen: causal consistency",
+      "url": "https://jepsen.io/consistency/models/causal",
+      "sourceId": "src.jepsen-causal"
+    },
+    {
+      "title": "Wikipedia: Raft",
+      "url": "https://en.wikipedia.org/wiki/Raft_(algorithm)",
+      "sourceId": "src.wiki-raft"
+    },
+    {
+      "title": "Wikipedia: vector clock",
+      "url": "https://en.wikipedia.org/wiki/Vector_clock",
+      "sourceId": "src.wiki-vector-clock"
+    },
+    {
+      "title": "Spanner: TrueTime",
+      "url": "https://docs.cloud.google.com/spanner/docs/true-time-external-consistency",
+      "sourceId": "src.spanner-truetime"
+    }
+  ],
+  "versionNotes": [],
+  "needsReview": [
+    {
+      "claim": "How Spanner uses clock uncertainty when committing",
+      "reason": "The page read does not describe the waiting mechanism",
+      "raisedAt": "2026-11-30"
+    }
+  ],
+  "sources": [
+    "src.jepsen-linearizable",
+    "src.jepsen-sequential",
+    "src.jepsen-causal",
+    "src.wiki-eventual",
+    "src.cassandra-dynamo",
+    "src.wiki-raft",
+    "src.raft-site",
+    "src.wiki-lamport",
+    "src.wiki-vector-clock",
+    "src.spanner-truetime"
+  ],
+  "lastReviewedAt": "2026-11-30"
+}

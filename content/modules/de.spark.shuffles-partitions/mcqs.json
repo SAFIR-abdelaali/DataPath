@@ -1,0 +1,338 @@
+[
+  {
+    "id": "de.spark.shuffles-partitions.q01",
+    "moduleId": "de.spark.shuffles-partitions",
+    "type": "single",
+    "stem": "What is the default number of shuffle partitions in Spark SQL?",
+    "options": [
+      {
+        "id": "a",
+        "text": "10,000",
+        "isCorrect": false,
+        "explanation": "A value this large has to be configured."
+      },
+      {
+        "id": "b",
+        "text": "10",
+        "isCorrect": false,
+        "explanation": "This is the broadcast threshold in megabytes, a different setting."
+      },
+      {
+        "id": "c",
+        "text": "1",
+        "isCorrect": false,
+        "explanation": "A single partition would remove all parallelism."
+      },
+      {
+        "id": "d",
+        "text": "200",
+        "isCorrect": true,
+        "explanation": "spark.sql.shuffle.partitions."
+      }
+    ],
+    "explanation": "Two hundred.",
+    "difficulty": 1,
+    "tags": [
+      "default"
+    ],
+    "estimatedSeconds": 40,
+    "sourceRefs": [
+      "src.spark-sql-tuning",
+      "src.spark-coalesce"
+    ]
+  },
+  {
+    "id": "de.spark.shuffles-partitions.q02",
+    "moduleId": "de.spark.shuffles-partitions",
+    "type": "single",
+    "stem": "Which reduces partitions without a full shuffle?",
+    "options": [
+      {
+        "id": "a",
+        "text": "a grouped aggregation",
+        "isCorrect": false,
+        "explanation": "Equal keys have to be brought together."
+      },
+      {
+        "id": "b",
+        "text": "repartition",
+        "isCorrect": false,
+        "explanation": "It redistributes all data."
+      },
+      {
+        "id": "c",
+        "text": "coalesce",
+        "isCorrect": true,
+        "explanation": "It merges existing partitions."
+      },
+      {
+        "id": "d",
+        "text": "a sort-merge join",
+        "isCorrect": false,
+        "explanation": "Both inputs are redistributed by the join key."
+      }
+    ],
+    "explanation": "Coalesce is narrow when reducing.",
+    "difficulty": 2,
+    "tags": [
+      "coalesce"
+    ],
+    "estimatedSeconds": 60,
+    "sourceRefs": [
+      "src.spark-sql-tuning",
+      "src.spark-coalesce"
+    ]
+  },
+  {
+    "id": "de.spark.shuffles-partitions.q03",
+    "moduleId": "de.spark.shuffles-partitions",
+    "type": "single",
+    "stem": "How can a DataFrame's partition count be increased?",
+    "options": [
+      {
+        "id": "a",
+        "text": "By renaming a column",
+        "isCorrect": false,
+        "explanation": "No effect."
+      },
+      {
+        "id": "b",
+        "text": "By caching it",
+        "isCorrect": false,
+        "explanation": "Count unchanged."
+      },
+      {
+        "id": "c",
+        "text": "With coalesce to a larger number",
+        "isCorrect": false,
+        "explanation": "It keeps the current count."
+      },
+      {
+        "id": "d",
+        "text": "With repartition",
+        "isCorrect": true,
+        "explanation": "A shuffle creates more partitions."
+      }
+    ],
+    "explanation": "Repartition grows.",
+    "difficulty": 2,
+    "tags": [
+      "increase"
+    ],
+    "estimatedSeconds": 60,
+    "sourceRefs": [
+      "src.spark-sql-tuning",
+      "src.spark-coalesce"
+    ]
+  },
+  {
+    "id": "de.spark.shuffles-partitions.q04",
+    "moduleId": "de.spark.shuffles-partitions",
+    "type": "single",
+    "stem": "A 100 GB shuffle with a target of 200 MB per partition needs about how many partitions?",
+    "options": [
+      {
+        "id": "a",
+        "text": "50",
+        "isCorrect": false,
+        "explanation": "Ten times too few."
+      },
+      {
+        "id": "b",
+        "text": "200",
+        "isCorrect": false,
+        "explanation": "The default, giving 500 MB each."
+      },
+      {
+        "id": "c",
+        "text": "500",
+        "isCorrect": true,
+        "explanation": "100,000 / 200."
+      },
+      {
+        "id": "d",
+        "text": "20,000",
+        "isCorrect": false,
+        "explanation": "Product instead of quotient."
+      }
+    ],
+    "explanation": "Data over target.",
+    "difficulty": 3,
+    "tags": [
+      "calculation"
+    ],
+    "estimatedSeconds": 75,
+    "sourceRefs": [
+      "src.spark-sql-tuning",
+      "src.spark-coalesce"
+    ]
+  },
+  {
+    "id": "de.spark.shuffles-partitions.q05",
+    "moduleId": "de.spark.shuffles-partitions",
+    "type": "single",
+    "stem": "When does Spark SQL broadcast a table automatically?",
+    "options": [
+      {
+        "id": "a",
+        "text": "Whenever it has fewer columns than the other",
+        "isCorrect": false,
+        "explanation": "Size decides."
+      },
+      {
+        "id": "b",
+        "text": "Never without a hint",
+        "isCorrect": false,
+        "explanation": "Automatic broadcasting exists."
+      },
+      {
+        "id": "c",
+        "text": "Only for tables larger than 1 GB",
+        "isCorrect": false,
+        "explanation": "The opposite."
+      },
+      {
+        "id": "d",
+        "text": "When its estimated size is below the broadcast threshold",
+        "isCorrect": true,
+        "explanation": "10 MB by default."
+      }
+    ],
+    "explanation": "Small tables.",
+    "difficulty": 2,
+    "tags": [
+      "broadcast"
+    ],
+    "estimatedSeconds": 60,
+    "sourceRefs": [
+      "src.spark-sql-tuning",
+      "src.spark-coalesce"
+    ]
+  },
+  {
+    "id": "de.spark.shuffles-partitions.q06",
+    "moduleId": "de.spark.shuffles-partitions",
+    "type": "multi",
+    "stem": "Which are costs of a shuffle?",
+    "options": [
+      {
+        "id": "a",
+        "text": "Permanent deletion of the source table",
+        "isCorrect": false,
+        "explanation": "It is untouched."
+      },
+      {
+        "id": "b",
+        "text": "A change in the column types",
+        "isCorrect": false,
+        "explanation": "Types are unaffected."
+      },
+      {
+        "id": "c",
+        "text": "Network transfer between executors",
+        "isCorrect": true,
+        "explanation": "Data move."
+      },
+      {
+        "id": "d",
+        "text": "Writing and reading intermediate files",
+        "isCorrect": true,
+        "explanation": "Disk work."
+      }
+    ],
+    "explanation": "Disk and network.",
+    "difficulty": 3,
+    "tags": [
+      "cost"
+    ],
+    "estimatedSeconds": 90,
+    "sourceRefs": [
+      "src.spark-sql-tuning",
+      "src.spark-coalesce"
+    ]
+  },
+  {
+    "id": "de.spark.shuffles-partitions.q07",
+    "moduleId": "de.spark.shuffles-partitions",
+    "type": "single",
+    "stem": "Why can coalesce(1) make an entire stage slow?",
+    "options": [
+      {
+        "id": "a",
+        "text": "It disables the driver",
+        "isCorrect": false,
+        "explanation": "The driver keeps scheduling."
+      },
+      {
+        "id": "b",
+        "text": "The narrow dependency can collapse upstream work onto a single task",
+        "isCorrect": true,
+        "explanation": "Parallelism is lost."
+      },
+      {
+        "id": "c",
+        "text": "It converts data to text",
+        "isCorrect": false,
+        "explanation": "Values keep their types."
+      },
+      {
+        "id": "d",
+        "text": "It shuffles the data twice",
+        "isCorrect": false,
+        "explanation": "It does not shuffle."
+      }
+    ],
+    "explanation": "Use repartition to keep upstream parallelism.",
+    "difficulty": 3,
+    "tags": [
+      "one"
+    ],
+    "estimatedSeconds": 90,
+    "sourceRefs": [
+      "src.spark-sql-tuning",
+      "src.spark-coalesce"
+    ]
+  },
+  {
+    "id": "de.spark.shuffles-partitions.q08",
+    "moduleId": "de.spark.shuffles-partitions",
+    "type": "single",
+    "stem": "One stage runs for an hour after a join, with a single task still active. What is the best next step?",
+    "options": [
+      {
+        "id": "a",
+        "text": "Remove the join condition",
+        "isCorrect": false,
+        "explanation": "Result would be wrong."
+      },
+      {
+        "id": "b",
+        "text": "Double the number of executors immediately",
+        "isCorrect": false,
+        "explanation": "The one task stays."
+      },
+      {
+        "id": "c",
+        "text": "Collect the data to the driver",
+        "isCorrect": false,
+        "explanation": "Makes it worse."
+      },
+      {
+        "id": "d",
+        "text": "Inspect task input sizes and key frequencies for skew",
+        "isCorrect": true,
+        "explanation": "Confirm the cause."
+      }
+    ],
+    "explanation": "Check skew.",
+    "difficulty": 4,
+    "tags": [
+      "slow"
+    ],
+    "estimatedSeconds": 90,
+    "sourceRefs": [
+      "src.spark-sql-tuning",
+      "src.spark-coalesce"
+    ]
+  }
+]

@@ -8,11 +8,11 @@ this file is the human view of what is done, pending and under review.
 |                       | Count               |
 | --------------------- | ------------------- |
 | Modules in curriculum | 170                 |
-| Modules drafted       | 130                 |
-| MCQs                  | 1071                |
+| Modules drafted       | 145                 |
+| MCQs                  | 1191                |
 | Model profiles        | 50 of 50 referenced |
 | Case studies          | 14                  |
-| Sources               | 238                 |
+| Sources               | 292                 |
 
 ## Batch 1: Classical ML models (complete)
 
@@ -208,6 +208,29 @@ request, 2026-11-30); until then each animation shows its static storyboard. Mos
 Scenes (29) and case studies for this batch are deferred until every module is written (owner
 request, 2026-11-30); until then each animation shows its static storyboard. 22 modules; scenes and case studies deferred until all modules are written. Hash-key details follow one tool's documentation (see needsReview).
 
+## Batch 9: Warehouses, query engines, Spark and distributed systems (lessons drafted 2026-11-30)
+
+| Module                          | Status  | MCQs | Sources (ids without `src.`)                                                                                                                                    |
+| ------------------------------- | ------- | ---- | --------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| `de.dist.fundamentals`          | drafted | 8    | wiki-cap, wiki-pacelc, wiki-replication, cassandra-dynamo, postgres-warm-standby, bigtable-schema, spanner-schema                                               |
+| `de.dist.consistency-consensus` | drafted | 8    | jepsen-linearizable, jepsen-sequential, jepsen-causal, wiki-eventual, cassandra-dynamo, wiki-raft, raft-site, wiki-lamport, wiki-vector-clock, spanner-truetime |
+| `de.dist.storage-engines`       | drafted | 8    | postgres-btree, rocksdb-overview, rocksdb-compaction, cassandra-storage, parquet-format                                                                         |
+| `de.sqlx.query-optimization`    | drafted | 8    | postgres-planner, postgres-docs-explain, postgres-partitioning, catalyst-blog                                                                                   |
+| `de.sqlx.query-engines`         | drafted | 8    | trino-concepts, duckdb-why, codegen-blog, snowflake-concepts, bigquery-intro                                                                                    |
+| `de.sqlx.warehouse-performance` | drafted | 8    | snowflake-query-profile, snowflake-matviews, snowflake-result-cache, bigquery-costs                                                                             |
+| `de.wh.warehouse-concepts`      | drafted | 8    | snowflake-concepts, bigquery-intro, bigquery-storage, redshift-architecture                                                                                     |
+| `de.wh.partitioning-clustering` | drafted | 8    | bigquery-partitioned, bigquery-clustered, snowflake-micropartitions, postgres-partitioning, delta-optimize                                                      |
+| `de.wh.lakehouse-formats`       | drafted | 8    | delta-log-blog, delta-concurrency, iceberg-spec, hudi-table-types, parquet-format                                                                               |
+| `de.wh.storage-compute`         | drafted | 8    | delta-utility, delta-optimize, iceberg-maintenance, iceberg-catalog-props, delta-log-blog                                                                       |
+| `de.spark.distributed-basics`   | drafted | 8    | mapreduce-paper, hadoop-mapreduce, spark-rdd, spark-cluster                                                                                                     |
+| `de.spark.fundamentals`         | drafted | 8    | spark-cluster, spark-rdd, spark-tuning, spark-config                                                                                                            |
+| `de.spark.shuffles-partitions`  | drafted | 8    | spark-rdd, spark-sql-tuning, spark-coalesce, spark-config                                                                                                       |
+| `de.spark.performance-tuning`   | drafted | 8    | spark-sql-tuning, spark-tuning, spark-config, spark-scheduling                                                                                                  |
+| `de.spark.internals`            | drafted | 8    | catalyst-blog, codegen-blog, spark-sql-tuning, spark-scheduling, spark-rdd                                                                                      |
+
+Scenes (20) and case studies for this batch are deferred until every module is written (owner
+request, 2026-11-30); until then each animation shows its static storyboard. 15 modules; scenes and case studies deferred until all modules are written. Gaps are recorded in needsReview.
+
 ## Case studies
 
 | Case                               | Level | Covers                                                                                   |
@@ -286,6 +309,6 @@ column on phones were fixed.
 
 ## Next content batches
 
-1. Write every remaining module first, batches 9 and 10 in order (owner request, 2026-11-30).
+1. Write every remaining module first, batch 10 in order (owner request, 2026-11-30).
 2. Then build the deferred scenes and case studies from batch 5 onward.
 3. Review passes R1 to R4.

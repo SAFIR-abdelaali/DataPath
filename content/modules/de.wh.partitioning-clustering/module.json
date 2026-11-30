@@ -1,0 +1,292 @@
+{
+  "moduleId": "de.wh.partitioning-clustering",
+  "status": "drafted",
+  "definitions": [
+    {
+      "term": "Partitioning",
+      "definition": "Dividing a table into separate segments by the value of a key, so that queries and maintenance can act on some of them.",
+      "plain": "Drawers by date.",
+      "related": [
+        "pruning"
+      ]
+    },
+    {
+      "term": "Clustering",
+      "definition": "Organizing rows so that similar values of chosen columns are stored together.",
+      "plain": "Sorted inside the drawers.",
+      "related": [
+        "pruning"
+      ]
+    },
+    {
+      "term": "Partition key",
+      "definition": "The column or expression that determines a row's partition.",
+      "plain": "What decides the drawer.",
+      "related": [
+        "granularity"
+      ]
+    },
+    {
+      "term": "Partition pruning",
+      "definition": "Skipping partitions that cannot satisfy a query's filter.",
+      "plain": "Open only needed drawers.",
+      "related": [
+        "filter"
+      ]
+    },
+    {
+      "term": "Clustering depth",
+      "definition": "In Snowflake, a measure of how much micro-partitions overlap on chosen columns; lower is better.",
+      "plain": "How mixed the blocks are.",
+      "related": [
+        "overlap"
+      ]
+    },
+    {
+      "term": "Small files problem",
+      "definition": "Performance loss caused by a table split into very many tiny files.",
+      "plain": "Too many little pieces.",
+      "related": [
+        "compaction"
+      ]
+    },
+    {
+      "term": "Compaction",
+      "definition": "Rewriting small files into fewer larger ones.",
+      "plain": "Merge the pieces.",
+      "related": [
+        "bin packing"
+      ]
+    },
+    {
+      "term": "Over-partitioning",
+      "definition": "Choosing a key so detailed that partitions are tiny and numerous.",
+      "plain": "Too many drawers.",
+      "related": [
+        "cardinality"
+      ]
+    }
+  ],
+  "formulas": [
+    {
+      "name": "Average partition size",
+      "latex": "s = \\frac{S}{k}",
+      "symbols": [
+        {
+          "symbol": "S",
+          "meaning": "table size"
+        },
+        {
+          "symbol": "k",
+          "meaning": "number of partitions"
+        }
+      ],
+      "intuition": "Very small values signal over-partitioning."
+    },
+    {
+      "name": "Files after compaction",
+      "latex": "f' = \\left\\lceil \\frac{S}{t} \\right\\rceil",
+      "symbols": [
+        {
+          "symbol": "S",
+          "meaning": "bytes in the files being merged"
+        },
+        {
+          "symbol": "t",
+          "meaning": "target file size"
+        }
+      ],
+      "intuition": "Fewer files mean less metadata and fewer reads."
+    },
+    {
+      "name": "Fraction scanned after pruning",
+      "latex": "f = \\frac{k_{match}}{k}",
+      "symbols": [
+        {
+          "symbol": "k_{match}",
+          "meaning": "partitions satisfying the filter"
+        },
+        {
+          "symbol": "k",
+          "meaning": "all partitions"
+        }
+      ],
+      "intuition": "Equal partition sizes assumed."
+    }
+  ],
+  "comparisons": [
+    {
+      "title": "Partitioning and clustering",
+      "dimensions": [
+        "Granularity",
+        "Number of columns",
+        "Suits"
+      ],
+      "items": [
+        {
+          "name": "Partitioning",
+          "values": [
+            "Coarse segments",
+            "Usually one",
+            "Date filters, retention and replacing slices"
+          ]
+        },
+        {
+          "name": "Clustering",
+          "values": [
+            "Fine ordering within data",
+            "Several, order matters",
+            "Selective filters on further columns"
+          ]
+        }
+      ],
+      "verdict": "Partition on the coarse, frequently filtered key and cluster on the next ones."
+    },
+    {
+      "title": "Partition key choices",
+      "dimensions": [
+        "Pruning",
+        "Risk"
+      ],
+      "items": [
+        {
+          "name": "Date",
+          "values": [
+            "Strong for time filters",
+            "Skew on peak days"
+          ]
+        },
+        {
+          "name": "Customer identifier",
+          "values": [
+            "Strong for single customers",
+            "Too many partitions and skew"
+          ]
+        },
+        {
+          "name": "Category with few values",
+          "values": [
+            "Weak but safe",
+            "Little data skipped"
+          ]
+        }
+      ],
+      "verdict": "Choose from real query filters and resulting partition sizes."
+    }
+  ],
+  "workedExamples": [
+    {
+      "title": "Over-partitioning",
+      "problem": "A 365 GB table keeps one year. Compare daily partitions with partitions by day and 1,000 customers.",
+      "solution": "Daily gives $365/365 = $ **1 GB** each. Day and customer gives 365,000 partitions of about **1 MB**, far beyond sensible limits; BigQuery, for instance, caps partitions per table at 10,000."
+    },
+    {
+      "title": "Compaction",
+      "problem": "A day's data are 20,000 files of 1 MB. With a 128 MB target, how many files remain?",
+      "solution": "$\\lceil 20{,}000/128 \\rceil = $ **157 files**, about 127 times fewer."
+    },
+    {
+      "title": "Column order in clustering",
+      "problem": "A table is clustered by (country, customer). Which filters benefit: country alone, customer alone, or both?",
+      "solution": "**Country alone** and **both** benefit, since the filter starts from the first clustered column. **Customer alone** benefits little or not at all."
+    }
+  ],
+  "pitfalls": [
+    {
+      "title": "Partitioning by a high-cardinality column",
+      "explanation": "Millions of tiny partitions.",
+      "interviewerSignal": "Sizing awareness."
+    },
+    {
+      "title": "Filtering on a different column than the key",
+      "explanation": "Nothing is pruned.",
+      "interviewerSignal": "Match to queries."
+    },
+    {
+      "title": "Ignoring clustering column order",
+      "explanation": "Later columns help only after earlier ones.",
+      "interviewerSignal": "Detail."
+    },
+    {
+      "title": "Writing tiny files continuously without compaction",
+      "explanation": "Reads degrade steadily.",
+      "interviewerSignal": "Maintenance."
+    }
+  ],
+  "animations": [
+    {
+      "id": "partition-pruning-files",
+      "title": "Fewer files read",
+      "teaches": "Partitioning, clustering and compaction change how many files a query touches.",
+      "controls": [
+        "Choose partition key",
+        "Toggle: cluster by a second column",
+        "Button: compact"
+      ],
+      "frames": [
+        "A table of many small files.",
+        "A date filter prunes partitions.",
+        "Clustering narrows the files within a partition.",
+        "Compaction merges small files."
+      ],
+      "takeaway": "Layout determines how much a query must read.",
+      "reducedMotion": "A table of files read under each layout."
+    }
+  ],
+  "furtherReading": [
+    {
+      "title": "BigQuery: partitioned tables",
+      "url": "https://docs.cloud.google.com/bigquery/docs/partitioned-tables",
+      "sourceId": "src.bigquery-partitioned"
+    },
+    {
+      "title": "BigQuery: clustered tables",
+      "url": "https://docs.cloud.google.com/bigquery/docs/clustered-tables",
+      "sourceId": "src.bigquery-clustered"
+    },
+    {
+      "title": "Snowflake: micro-partitions and clustering",
+      "url": "https://docs.snowflake.com/en/user-guide/tables-clustering-micropartitions",
+      "sourceId": "src.snowflake-micropartitions"
+    },
+    {
+      "title": "PostgreSQL: table partitioning",
+      "url": "https://www.postgresql.org/docs/current/ddl-partitioning.html",
+      "sourceId": "src.postgres-partitioning"
+    },
+    {
+      "title": "Delta Lake: optimizations",
+      "url": "https://docs.delta.io/latest/optimizations-oss.html",
+      "sourceId": "src.delta-optimize"
+    }
+  ],
+  "versionNotes": [
+    {
+      "tool": "BigQuery",
+      "version": "documentation as of the check date",
+      "checkedAt": "2026-11-30",
+      "note": "At most 10,000 partitions per table and up to four clustering columns"
+    },
+    {
+      "tool": "Snowflake",
+      "version": "documentation as of the check date",
+      "checkedAt": "2026-11-30",
+      "note": "Micro-partitions hold 50 to 500 MB of uncompressed data and are created automatically"
+    },
+    {
+      "tool": "PostgreSQL",
+      "version": "19 documentation",
+      "checkedAt": "2026-11-30",
+      "note": "Range partitions include the lower bound and exclude the upper; unique constraints must include the partition key"
+    }
+  ],
+  "needsReview": [],
+  "sources": [
+    "src.bigquery-partitioned",
+    "src.bigquery-clustered",
+    "src.snowflake-micropartitions",
+    "src.postgres-partitioning",
+    "src.delta-optimize"
+  ],
+  "lastReviewedAt": "2026-11-30"
+}

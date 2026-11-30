@@ -1,0 +1,312 @@
+{
+  "moduleId": "de.wh.lakehouse-formats",
+  "status": "drafted",
+  "definitions": [
+    {
+      "term": "Data lake",
+      "definition": "A store of files, usually in object storage, holding data in many formats.",
+      "plain": "A big shared file store.",
+      "related": [
+        "object storage"
+      ]
+    },
+    {
+      "term": "Table format",
+      "definition": "A specification of metadata that makes a set of files behave as a table with versions and transactions.",
+      "plain": "The table's bookkeeping.",
+      "related": [
+        "transaction log"
+      ]
+    },
+    {
+      "term": "Lakehouse",
+      "definition": "An architecture that provides warehouse-like table features on open files in a lake.",
+      "plain": "Warehouse manners, lake storage.",
+      "related": [
+        "table format"
+      ]
+    },
+    {
+      "term": "Transaction log",
+      "definition": "An ordered record of changes that defines which files belong to each table version.",
+      "plain": "The list of what happened.",
+      "related": [
+        "commit"
+      ]
+    },
+    {
+      "term": "Snapshot",
+      "definition": "The complete set of files that make up a table at one version.",
+      "plain": "The table at a moment.",
+      "related": [
+        "time travel"
+      ]
+    },
+    {
+      "term": "Optimistic concurrency",
+      "definition": "Letting writers work without locks and checking for conflicts when they commit.",
+      "plain": "Try, then verify.",
+      "related": [
+        "conflict"
+      ]
+    },
+    {
+      "term": "Time travel",
+      "definition": "Querying an earlier version of a table while its files are retained.",
+      "plain": "Read the past.",
+      "related": [
+        "retention"
+      ]
+    },
+    {
+      "term": "Copy-on-write",
+      "definition": "Applying updates by rewriting the affected data files.",
+      "plain": "Rewrite on change.",
+      "related": [
+        "merge-on-read"
+      ]
+    },
+    {
+      "term": "Merge-on-read",
+      "definition": "Recording changes separately and combining them with data files when reading, until compaction.",
+      "plain": "Note changes, merge later.",
+      "related": [
+        "compaction"
+      ]
+    }
+  ],
+  "formulas": [
+    {
+      "name": "Data rewritten by copy-on-write",
+      "latex": "R = f_{hit} \\, s",
+      "symbols": [
+        {
+          "symbol": "f_{hit}",
+          "meaning": "files containing at least one changed row"
+        },
+        {
+          "symbol": "s",
+          "meaning": "file size"
+        }
+      ],
+      "intuition": "Scattered updates rewrite much data."
+    },
+    {
+      "name": "Files to replay from a checkpoint",
+      "latex": "n = v - v_c",
+      "symbols": [
+        {
+          "symbol": "v",
+          "meaning": "current version"
+        },
+        {
+          "symbol": "v_c",
+          "meaning": "version of the latest checkpoint"
+        }
+      ],
+      "intuition": "Checkpoints bound the work of reconstructing table state."
+    },
+    {
+      "name": "Write amplification of an update",
+      "latex": "A = \\frac{b_{written}}{b_{changed}}",
+      "symbols": [
+        {
+          "symbol": "b_{written}",
+          "meaning": "bytes written"
+        },
+        {
+          "symbol": "b_{changed}",
+          "meaning": "bytes of rows actually changed"
+        }
+      ],
+      "intuition": "The quantity merge-on-read tries to lower at write time."
+    }
+  ],
+  "comparisons": [
+    {
+      "title": "Copy-on-write and merge-on-read",
+      "dimensions": [
+        "Write cost",
+        "Read cost",
+        "Suits"
+      ],
+      "items": [
+        {
+          "name": "Copy-on-write",
+          "values": [
+            "Higher",
+            "Lower",
+            "Read-heavy tables with batch updates"
+          ]
+        },
+        {
+          "name": "Merge-on-read",
+          "values": [
+            "Lower",
+            "Higher until compaction",
+            "Frequent updates and low write latency"
+          ]
+        }
+      ],
+      "verdict": "Choose by the balance of update frequency and read latency, and schedule compaction."
+    },
+    {
+      "title": "Three table formats",
+      "dimensions": [
+        "How versions are recorded",
+        "Notable trait"
+      ],
+      "items": [
+        {
+          "name": "Delta Lake",
+          "values": [
+            "Numbered commit files with periodic checkpoints",
+            "Ordered log in the table directory"
+          ]
+        },
+        {
+          "name": "Apache Iceberg",
+          "values": [
+            "Metadata files and snapshots, swapped atomically",
+            "Schema and partition evolution"
+          ]
+        },
+        {
+          "name": "Apache Hudi",
+          "values": [
+            "A timeline of instants",
+            "Copy-on-write and merge-on-read table types"
+          ]
+        }
+      ],
+      "verdict": "Compare engine support, update patterns and operations, since features converge."
+    }
+  ],
+  "workedExamples": [
+    {
+      "title": "Cost of scattered updates",
+      "problem": "1,000 changed rows fall in 100 different files of 128 MB. Each row is 1 KB. Compare bytes written.",
+      "solution": "Copy-on-write rewrites $100 \\times 128 = $ **12,800 MB**. A change log holds about $1{,}000$ KB $= $ **1 MB**, so write amplification is about 12,800 against close to 1 before later compaction."
+    },
+    {
+      "title": "Reconstructing state",
+      "problem": "The current version is 1,057 and the latest checkpoint is at 1,050. How many commits are replayed after loading it?",
+      "solution": "$1{,}057 - 1{,}050 = $ **7**, instead of 1,058 from the beginning."
+    },
+    {
+      "title": "Two writers",
+      "problem": "Two jobs read version 10. The first commits version 11 by appending files. The second tries to commit its append. What happens?",
+      "solution": "Its target version already exists, so it **checks** the new commit for conflicts. Appends that do not conflict are **retried** as version 12; incompatible changes raise an error."
+    }
+  ],
+  "pitfalls": [
+    {
+      "title": "Deleting data files by hand",
+      "explanation": "The log still refers to them and reads fail.",
+      "interviewerSignal": "Use table operations."
+    },
+    {
+      "title": "Assuming time travel is unlimited",
+      "explanation": "Cleanup removes old files.",
+      "interviewerSignal": "Retention awareness."
+    },
+    {
+      "title": "Ignoring compaction on merge-on-read tables",
+      "explanation": "Reads slow as change files accumulate.",
+      "interviewerSignal": "Maintenance."
+    },
+    {
+      "title": "Treating a directory of files as a table",
+      "explanation": "Readers can see partial writes.",
+      "interviewerSignal": "Transactions."
+    }
+  ],
+  "animations": [
+    {
+      "id": "transaction-log-commits",
+      "title": "A log that defines the table",
+      "teaches": "Each commit adds and removes files, and readers see one consistent version.",
+      "controls": [
+        "Button: append",
+        "Button: update",
+        "Choose a version to read"
+      ],
+      "frames": [
+        "An empty log and no files.",
+        "A commit adds data files.",
+        "An update adds new files and marks old ones removed.",
+        "Reading an earlier version uses the earlier file set."
+      ],
+      "takeaway": "The log, not the directory, says what the table contains.",
+      "reducedMotion": "A table of versions with the files each includes."
+    },
+    {
+      "id": "cow-vs-mor",
+      "title": "Rewrite now or merge later",
+      "teaches": "The two update strategies move cost between writing and reading.",
+      "controls": [
+        "Slider: rows updated",
+        "Toggle: copy-on-write or merge-on-read",
+        "Button: compact"
+      ],
+      "frames": [
+        "Data files hold rows.",
+        "Copy-on-write rewrites affected files.",
+        "Merge-on-read writes a change file and reads combine them.",
+        "Compaction folds changes into new data files."
+      ],
+      "takeaway": "Choose where to pay: at write time or at read time.",
+      "reducedMotion": "A table of bytes written and read under each strategy."
+    }
+  ],
+  "furtherReading": [
+    {
+      "title": "Databricks: the Delta Lake transaction log",
+      "url": "https://www.databricks.com/blog/2019/08/21/diving-into-delta-lake-unpacking-the-transaction-log.html",
+      "sourceId": "src.delta-log-blog"
+    },
+    {
+      "title": "Delta Lake: concurrency control",
+      "url": "https://docs.delta.io/latest/concurrency-control.html",
+      "sourceId": "src.delta-concurrency"
+    },
+    {
+      "title": "Apache Iceberg: table specification",
+      "url": "https://iceberg.apache.org/spec/",
+      "sourceId": "src.iceberg-spec"
+    },
+    {
+      "title": "Apache Hudi: table and query types",
+      "url": "https://hudi.apache.org/docs/table_types",
+      "sourceId": "src.hudi-table-types"
+    }
+  ],
+  "versionNotes": [
+    {
+      "tool": "Apache Hudi",
+      "version": "1.2.1 documentation",
+      "checkedAt": "2026-11-30",
+      "note": "Copy-on-write rewrites base files; merge-on-read writes log files and compacts them"
+    }
+  ],
+  "needsReview": [
+    {
+      "claim": "Iceberg specification details such as manifest structure and delete files",
+      "reason": "Taken from a summary of a long page and not read line by line",
+      "raisedAt": "2026-11-30"
+    },
+    {
+      "claim": "Feature parity among the three formats",
+      "reason": "Capabilities change between releases and were not compared systematically",
+      "raisedAt": "2026-11-30"
+    }
+  ],
+  "sources": [
+    "src.delta-log-blog",
+    "src.delta-concurrency",
+    "src.iceberg-spec",
+    "src.hudi-table-types",
+    "src.parquet-format"
+  ],
+  "lastReviewedAt": "2026-11-30"
+}

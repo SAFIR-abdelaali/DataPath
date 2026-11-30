@@ -1,0 +1,338 @@
+[
+  {
+    "id": "de.sqlx.query-engines.q01",
+    "moduleId": "de.sqlx.query-engines",
+    "type": "single",
+    "stem": "In Trino, which component parses and plans queries?",
+    "options": [
+      {
+        "id": "a",
+        "text": "The coordinator",
+        "isCorrect": true,
+        "explanation": "It also manages workers."
+      },
+      {
+        "id": "b",
+        "text": "The client's browser",
+        "isCorrect": false,
+        "explanation": "It only submits."
+      },
+      {
+        "id": "c",
+        "text": "A split",
+        "isCorrect": false,
+        "explanation": "A slice of data."
+      },
+      {
+        "id": "d",
+        "text": "A connector alone",
+        "isCorrect": false,
+        "explanation": "It accesses a source."
+      }
+    ],
+    "explanation": "Coordinator plans.",
+    "difficulty": 1,
+    "tags": [
+      "coordinator"
+    ],
+    "estimatedSeconds": 40,
+    "sourceRefs": [
+      "src.trino-concepts",
+      "src.duckdb-why"
+    ]
+  },
+  {
+    "id": "de.sqlx.query-engines.q02",
+    "moduleId": "de.sqlx.query-engines",
+    "type": "single",
+    "stem": "What is a **split**?",
+    "options": [
+      {
+        "id": "a",
+        "text": "A section of source data that a task processes",
+        "isCorrect": true,
+        "explanation": "The unit of input."
+      },
+      {
+        "id": "b",
+        "text": "A network failure",
+        "isCorrect": false,
+        "explanation": "Unrelated."
+      },
+      {
+        "id": "c",
+        "text": "A second coordinator",
+        "isCorrect": false,
+        "explanation": "Splits are data, not nodes."
+      },
+      {
+        "id": "d",
+        "text": "The final result set",
+        "isCorrect": false,
+        "explanation": "That is output."
+      }
+    ],
+    "explanation": "Input slice.",
+    "difficulty": 2,
+    "tags": [
+      "split"
+    ],
+    "estimatedSeconds": 60,
+    "sourceRefs": [
+      "src.trino-concepts",
+      "src.duckdb-why"
+    ]
+  },
+  {
+    "id": "de.sqlx.query-engines.q03",
+    "moduleId": "de.sqlx.query-engines",
+    "type": "single",
+    "stem": "Why does a distributed join often need an exchange?",
+    "options": [
+      {
+        "id": "a",
+        "text": "The coordinator stores all rows",
+        "isCorrect": false,
+        "explanation": "It does not."
+      },
+      {
+        "id": "b",
+        "text": "Rows with the same key must meet on the same worker",
+        "isCorrect": true,
+        "explanation": "Data are redistributed."
+      },
+      {
+        "id": "c",
+        "text": "Workers cannot read files",
+        "isCorrect": false,
+        "explanation": "They can."
+      },
+      {
+        "id": "d",
+        "text": "SQL requires sorting all output",
+        "isCorrect": false,
+        "explanation": "Not required."
+      }
+    ],
+    "explanation": "Bring matching keys together.",
+    "difficulty": 2,
+    "tags": [
+      "exchange"
+    ],
+    "estimatedSeconds": 60,
+    "sourceRefs": [
+      "src.trino-concepts",
+      "src.duckdb-why"
+    ]
+  },
+  {
+    "id": "de.sqlx.query-engines.q04",
+    "moduleId": "de.sqlx.query-engines",
+    "type": "single",
+    "stem": "Vectorized execution means operators process",
+    "options": [
+      {
+        "id": "a",
+        "text": "one row per function call",
+        "isCorrect": false,
+        "explanation": "That is the older style."
+      },
+      {
+        "id": "b",
+        "text": "only geometric vectors",
+        "isCorrect": false,
+        "explanation": "Unrelated meaning."
+      },
+      {
+        "id": "c",
+        "text": "the whole database in one value",
+        "isCorrect": false,
+        "explanation": "Meaningless."
+      },
+      {
+        "id": "d",
+        "text": "batches of values at a time",
+        "isCorrect": true,
+        "explanation": "Less overhead per value."
+      }
+    ],
+    "explanation": "Work in batches.",
+    "difficulty": 2,
+    "tags": [
+      "vector"
+    ],
+    "estimatedSeconds": 60,
+    "sourceRefs": [
+      "src.trino-concepts",
+      "src.duckdb-why"
+    ]
+  },
+  {
+    "id": "de.sqlx.query-engines.q05",
+    "moduleId": "de.sqlx.query-engines",
+    "type": "single",
+    "stem": "If 10% of a query cannot be parallelized, the maximum speed-up is",
+    "options": [
+      {
+        "id": "a",
+        "text": "10 times",
+        "isCorrect": true,
+        "explanation": "1 / 0.1."
+      },
+      {
+        "id": "b",
+        "text": "1.1 times",
+        "isCorrect": false,
+        "explanation": "Parallel work still helps more."
+      },
+      {
+        "id": "c",
+        "text": "unlimited",
+        "isCorrect": false,
+        "explanation": "The serial part bounds it."
+      },
+      {
+        "id": "d",
+        "text": "90 times",
+        "isCorrect": false,
+        "explanation": "Not the formula."
+      }
+    ],
+    "explanation": "Serial fraction limits gains.",
+    "difficulty": 3,
+    "tags": [
+      "amdahl"
+    ],
+    "estimatedSeconds": 75,
+    "sourceRefs": [
+      "src.trino-concepts",
+      "src.duckdb-why"
+    ]
+  },
+  {
+    "id": "de.sqlx.query-engines.q06",
+    "moduleId": "de.sqlx.query-engines",
+    "type": "single",
+    "stem": "When is broadcasting one join input attractive?",
+    "options": [
+      {
+        "id": "a",
+        "text": "When it is small compared with the other",
+        "isCorrect": true,
+        "explanation": "Copying it avoids moving the large side."
+      },
+      {
+        "id": "b",
+        "text": "When keys are skewed on a huge build side",
+        "isCorrect": false,
+        "explanation": "Broadcasting a huge side fails."
+      },
+      {
+        "id": "c",
+        "text": "When there is only one worker anyway and no data exist",
+        "isCorrect": false,
+        "explanation": "No benefit."
+      },
+      {
+        "id": "d",
+        "text": "When both inputs are huge",
+        "isCorrect": false,
+        "explanation": "Copies would be enormous."
+      }
+    ],
+    "explanation": "Copy the small one.",
+    "difficulty": 3,
+    "tags": [
+      "broadcast"
+    ],
+    "estimatedSeconds": 75,
+    "sourceRefs": [
+      "src.trino-concepts",
+      "src.duckdb-why"
+    ]
+  },
+  {
+    "id": "de.sqlx.query-engines.q07",
+    "moduleId": "de.sqlx.query-engines",
+    "type": "multi",
+    "stem": "Which statements about distributed query engines are correct?",
+    "options": [
+      {
+        "id": "a",
+        "text": "Every engine stores data in its own private format",
+        "isCorrect": false,
+        "explanation": "Some read external data."
+      },
+      {
+        "id": "b",
+        "text": "Exchanges have no cost",
+        "isCorrect": false,
+        "explanation": "They use network and memory."
+      },
+      {
+        "id": "c",
+        "text": "Adding workers does not remove a single skewed task",
+        "isCorrect": true,
+        "explanation": "One task still holds the key."
+      },
+      {
+        "id": "d",
+        "text": "A federated query engine can read several sources through connectors",
+        "isCorrect": true,
+        "explanation": "That is their purpose."
+      }
+    ],
+    "explanation": "Architecture and limits.",
+    "difficulty": 3,
+    "tags": [
+      "compare"
+    ],
+    "estimatedSeconds": 90,
+    "sourceRefs": [
+      "src.trino-concepts",
+      "src.duckdb-why"
+    ]
+  },
+  {
+    "id": "de.sqlx.query-engines.q08",
+    "moduleId": "de.sqlx.query-engines",
+    "type": "single",
+    "stem": "A query's stage has 199 tasks finishing in 10 seconds and one taking 15 minutes. What is the likely cause?",
+    "options": [
+      {
+        "id": "a",
+        "text": "Too many coordinators",
+        "isCorrect": false,
+        "explanation": "Unrelated."
+      },
+      {
+        "id": "b",
+        "text": "Skew, with one task receiving far more data",
+        "isCorrect": true,
+        "explanation": "Check key distribution."
+      },
+      {
+        "id": "c",
+        "text": "Vectorization is enabled",
+        "isCorrect": false,
+        "explanation": "It does not create one slow task."
+      },
+      {
+        "id": "d",
+        "text": "The query text is too short",
+        "isCorrect": false,
+        "explanation": "Irrelevant."
+      }
+    ],
+    "explanation": "Look for a hot key.",
+    "difficulty": 4,
+    "tags": [
+      "judgment"
+    ],
+    "estimatedSeconds": 90,
+    "sourceRefs": [
+      "src.trino-concepts",
+      "src.duckdb-why"
+    ]
+  }
+]

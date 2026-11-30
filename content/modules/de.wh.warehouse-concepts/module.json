@@ -1,0 +1,299 @@
+{
+  "moduleId": "de.wh.warehouse-concepts",
+  "status": "drafted",
+  "definitions": [
+    {
+      "term": "Data warehouse",
+      "definition": "A system for storing integrated history and answering analytical queries over it.",
+      "plain": "The company's analysis database.",
+      "related": [
+        "OLAP"
+      ]
+    },
+    {
+      "term": "Columnar storage",
+      "definition": "Storing each column's values together.",
+      "plain": "Read only what you need.",
+      "related": [
+        "compression"
+      ]
+    },
+    {
+      "term": "Separation of storage and compute",
+      "definition": "Keeping data in shared storage that independent compute resources read, so each can be sized separately.",
+      "plain": "Data here, engines there.",
+      "related": [
+        "elasticity"
+      ]
+    },
+    {
+      "term": "Virtual warehouse",
+      "definition": "In Snowflake, an independent compute cluster that runs queries against shared storage.",
+      "plain": "A compute cluster you size.",
+      "related": [
+        "workload isolation"
+      ]
+    },
+    {
+      "term": "Micro-partition",
+      "definition": "In Snowflake, a small contiguous unit of columnar storage with summary metadata.",
+      "plain": "An automatic data block.",
+      "related": [
+        "pruning"
+      ]
+    },
+    {
+      "term": "Slot",
+      "definition": "In BigQuery, a unit of compute capacity used to run queries.",
+      "plain": "A share of processing.",
+      "related": [
+        "reservation"
+      ]
+    },
+    {
+      "term": "Leader node",
+      "definition": "In Redshift, the node that plans queries and coordinates compute nodes.",
+      "plain": "The planner.",
+      "related": [
+        "compute node"
+      ]
+    },
+    {
+      "term": "Slice",
+      "definition": "A portion of a Redshift compute node that processes its share of data.",
+      "plain": "A worker within a node.",
+      "related": [
+        "distribution key"
+      ]
+    },
+    {
+      "term": "Distribution key",
+      "definition": "The column used to decide how a table's rows are spread across slices.",
+      "plain": "Where each row lives.",
+      "related": [
+        "skew"
+      ]
+    }
+  ],
+  "formulas": [
+    {
+      "name": "Compute cost",
+      "latex": "c = n \\, h \\, r",
+      "symbols": [
+        {
+          "symbol": "n",
+          "meaning": "compute units running"
+        },
+        {
+          "symbol": "h",
+          "meaning": "hours running"
+        },
+        {
+          "symbol": "r",
+          "meaning": "price per unit-hour"
+        }
+      ],
+      "intuition": "Idle capacity is paid for unless it is stopped."
+    },
+    {
+      "name": "Ideal run time when scaling",
+      "latex": "t_n = \\frac{t_1}{n}",
+      "symbols": [
+        {
+          "symbol": "t_1",
+          "meaning": "time on one unit"
+        },
+        {
+          "symbol": "n",
+          "meaning": "units, assuming perfectly divisible work"
+        }
+      ],
+      "intuition": "Real queries fall short because of serial parts and skew."
+    },
+    {
+      "name": "Utilization",
+      "latex": "u = \\frac{h_{busy}}{h_{running}}",
+      "symbols": [
+        {
+          "symbol": "h_{busy}",
+          "meaning": "hours doing work"
+        },
+        {
+          "symbol": "h_{running}",
+          "meaning": "hours switched on"
+        }
+      ],
+      "intuition": "Low values mean paying for waiting."
+    }
+  ],
+  "comparisons": [
+    {
+      "title": "Three architectures",
+      "dimensions": [
+        "Compute you manage",
+        "Storage",
+        "Distinctive concept"
+      ],
+      "items": [
+        {
+          "name": "Snowflake",
+          "values": [
+            "Virtual warehouses",
+            "Columnar micro-partitions in cloud storage",
+            "Independent clusters per workload"
+          ]
+        },
+        {
+          "name": "BigQuery",
+          "values": [
+            "Slots, on demand or reserved",
+            "Separate columnar storage service",
+            "Serverless operation"
+          ]
+        },
+        {
+          "name": "Redshift",
+          "values": [
+            "Clusters with leader and compute nodes",
+            "Managed storage backed by object storage with local cache",
+            "Distribution keys and slices"
+          ]
+        }
+      ],
+      "verdict": "All separate storage from compute to some degree; they differ in how much of the machinery you control."
+    },
+    {
+      "title": "Scaling directions",
+      "dimensions": [
+        "Helps",
+        "Does not help"
+      ],
+      "items": [
+        {
+          "name": "Larger compute",
+          "values": [
+            "Heavy single queries",
+            "Waiting caused by many users alone"
+          ]
+        },
+        {
+          "name": "More clusters",
+          "values": [
+            "Concurrency",
+            "One query limited by a single step"
+          ]
+        }
+      ],
+      "verdict": "Scale up for big queries and out for many queries."
+    }
+  ],
+  "workedExamples": [
+    {
+      "title": "Size and time",
+      "problem": "An illustrative unit costs 3 per hour. A job takes 60 minutes on 2 units. If it scales perfectly to 8 units, what are time and cost?",
+      "solution": "Time falls to $60 \\times 2/8 = $ **15 minutes**. Cost stays $8 \\times 0.25 \\times 3 = $ **6**, the same as $2 \\times 1 \\times 3$. If it only reached 25 minutes, cost would be $8 \\times (25/60) \\times 3 = $ **10**."
+    },
+    {
+      "title": "Paying for idleness",
+      "problem": "A cluster runs 24 hours a day and is busy 6. What is utilization, and the saving from suspending when idle?",
+      "solution": "$u = 6/24 = $ **25%**. Suspending idle time would remove up to **75%** of compute cost, ignoring start-up time and minimum charges."
+    },
+    {
+      "title": "A poor distribution key",
+      "problem": "100 million rows are spread across 8 slices by a column where one value holds 40% of rows. What does the busiest slice hold at least?",
+      "solution": "At least **40 million** rows, against an even share of 12.5 million, because equal values go to the same slice."
+    }
+  ],
+  "pitfalls": [
+    {
+      "title": "One shared cluster for everything",
+      "explanation": "Loading and dashboards compete.",
+      "interviewerSignal": "Isolate workloads."
+    },
+    {
+      "title": "Treating storage separation as free speed",
+      "explanation": "Remote reads and caching affect latency.",
+      "interviewerSignal": "Understand the layers."
+    },
+    {
+      "title": "Leaving compute running",
+      "explanation": "Idle capacity is billed.",
+      "interviewerSignal": "Cost awareness."
+    },
+    {
+      "title": "Using a warehouse for single-row transactions",
+      "explanation": "The design targets scans.",
+      "interviewerSignal": "Right tool."
+    }
+  ],
+  "animations": [
+    {
+      "id": "storage-compute-separation",
+      "title": "Shared data, separate engines",
+      "teaches": "Independent compute clusters read one copy of data and scale on their own.",
+      "controls": [
+        "Add a compute cluster",
+        "Slider: cluster size",
+        "Toggle: suspend idle clusters"
+      ],
+      "frames": [
+        "Data sit in shared storage.",
+        "A loading cluster writes while another serves dashboards.",
+        "A third cluster is added without copying data.",
+        "Idle clusters suspend and cost falls."
+      ],
+      "takeaway": "Isolate workloads and pay for compute when it works.",
+      "reducedMotion": "A table of clusters with size, activity and cost."
+    }
+  ],
+  "furtherReading": [
+    {
+      "title": "Snowflake: architecture",
+      "url": "https://docs.snowflake.com/en/user-guide/intro-key-concepts",
+      "sourceId": "src.snowflake-concepts"
+    },
+    {
+      "title": "BigQuery: introduction",
+      "url": "https://docs.cloud.google.com/bigquery/docs/introduction",
+      "sourceId": "src.bigquery-intro"
+    },
+    {
+      "title": "BigQuery: storage overview",
+      "url": "https://docs.cloud.google.com/bigquery/docs/storage_overview",
+      "sourceId": "src.bigquery-storage"
+    },
+    {
+      "title": "Redshift: system architecture",
+      "url": "https://docs.aws.amazon.com/redshift/latest/dg/c_high_level_system_architecture.html",
+      "sourceId": "src.redshift-architecture"
+    }
+  ],
+  "versionNotes": [
+    {
+      "tool": "Snowflake",
+      "version": "documentation as of the check date",
+      "checkedAt": "2026-11-30",
+      "note": "Three layers: storage, compute as virtual warehouses, and cloud services"
+    },
+    {
+      "tool": "Amazon Redshift",
+      "version": "documentation as of the check date",
+      "checkedAt": "2026-11-30",
+      "note": "A leader node coordinates compute nodes divided into slices"
+    }
+  ],
+  "needsReview": [
+    {
+      "claim": "Pricing units, minimum charges and automatic suspension behaviour",
+      "reason": "Not verified for any provider",
+      "raisedAt": "2026-11-30"
+    }
+  ],
+  "sources": [
+    "src.snowflake-concepts",
+    "src.bigquery-intro",
+    "src.bigquery-storage",
+    "src.redshift-architecture"
+  ],
+  "lastReviewedAt": "2026-11-30"
+}

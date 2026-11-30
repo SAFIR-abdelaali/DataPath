@@ -104,8 +104,12 @@ test.describe("concept animations", () => {
     await expect(scene.getByText("Records shuffled60")).toHaveCount(0);
   });
 
-  test("planned modules preview their animation", async ({ page }) => {
+  test("lesson pages show their animation", async ({ page }) => {
     await page.goto("/data-engineer/level-2/spark.shuffles-partitions");
-    await expect(page.getByRole("heading", { name: "Preview the animation" })).toBeVisible();
+    // the wrapper stays in the document while the scene replaces its loading placeholder
+    await page.locator(".scene-wrap").first().scrollIntoViewIfNeeded();
+    await expect(page.locator('figure[data-animation-id="shuffle-partition-diagram"]')).toBeVisible({
+      timeout: 15_000,
+    });
   });
 });

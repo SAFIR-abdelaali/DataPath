@@ -1,0 +1,344 @@
+[
+  {
+    "id": "de.spark.internals.q01",
+    "moduleId": "de.spark.internals",
+    "type": "ordering",
+    "stem": "Order Catalyst's phases.",
+    "options": [
+      {
+        "id": "a",
+        "text": "Analysis",
+        "isCorrect": true,
+        "explanation": "Resolve references."
+      },
+      {
+        "id": "b",
+        "text": "Code generation",
+        "isCorrect": true,
+        "explanation": "Compile."
+      },
+      {
+        "id": "c",
+        "text": "Physical planning",
+        "isCorrect": true,
+        "explanation": "Choose operators."
+      },
+      {
+        "id": "d",
+        "text": "Logical optimization",
+        "isCorrect": true,
+        "explanation": "Apply rewrite rules."
+      }
+    ],
+    "correctOrder": [
+      "a",
+      "d",
+      "c",
+      "b"
+    ],
+    "explanation": "Analyze, optimize, plan, generate.",
+    "difficulty": 2,
+    "tags": [
+      "phases"
+    ],
+    "estimatedSeconds": 75,
+    "sourceRefs": [
+      "src.catalyst-blog",
+      "src.codegen-blog"
+    ]
+  },
+  {
+    "id": "de.spark.internals.q02",
+    "moduleId": "de.spark.internals",
+    "type": "single",
+    "stem": "Which is a logical optimization?",
+    "options": [
+      {
+        "id": "a",
+        "text": "Resolving a column name",
+        "isCorrect": false,
+        "explanation": "That is analysis."
+      },
+      {
+        "id": "b",
+        "text": "Writing shuffle files",
+        "isCorrect": false,
+        "explanation": "Execution."
+      },
+      {
+        "id": "c",
+        "text": "Moving a filter closer to the data source",
+        "isCorrect": true,
+        "explanation": "Predicate pushdown."
+      },
+      {
+        "id": "d",
+        "text": "Starting a new executor",
+        "isCorrect": false,
+        "explanation": "Resource management."
+      }
+    ],
+    "explanation": "Rewrite the plan.",
+    "difficulty": 2,
+    "tags": [
+      "pushdown"
+    ],
+    "estimatedSeconds": 60,
+    "sourceRefs": [
+      "src.catalyst-blog",
+      "src.codegen-blog"
+    ]
+  },
+  {
+    "id": "de.spark.internals.q03",
+    "moduleId": "de.spark.internals",
+    "type": "single",
+    "stem": "Whole-stage code generation",
+    "options": [
+      {
+        "id": "a",
+        "text": "generates SQL from English",
+        "isCorrect": false,
+        "explanation": "Not its meaning."
+      },
+      {
+        "id": "b",
+        "text": "writes the user's application for them",
+        "isCorrect": false,
+        "explanation": "No."
+      },
+      {
+        "id": "c",
+        "text": "fuses operators of a stage into generated code",
+        "isCorrect": true,
+        "explanation": "Fewer calls per row."
+      },
+      {
+        "id": "d",
+        "text": "removes the need for stages",
+        "isCorrect": false,
+        "explanation": "Stages remain."
+      }
+    ],
+    "explanation": "Compile the pipeline.",
+    "difficulty": 1,
+    "tags": [
+      "codegen"
+    ],
+    "estimatedSeconds": 40,
+    "sourceRefs": [
+      "src.catalyst-blog",
+      "src.codegen-blog"
+    ]
+  },
+  {
+    "id": "de.spark.internals.q04",
+    "moduleId": "de.spark.internals",
+    "type": "single",
+    "stem": "Operators taking half of a query become ten times faster. Overall speed-up is about",
+    "options": [
+      {
+        "id": "a",
+        "text": "1.8 times",
+        "isCorrect": true,
+        "explanation": "1 / (0.5 + 0.05)."
+      },
+      {
+        "id": "b",
+        "text": "1.05 times",
+        "isCorrect": false,
+        "explanation": "Too small."
+      },
+      {
+        "id": "c",
+        "text": "5 times",
+        "isCorrect": false,
+        "explanation": "Not the formula."
+      },
+      {
+        "id": "d",
+        "text": "10 times",
+        "isCorrect": false,
+        "explanation": "Only half improved."
+      }
+    ],
+    "explanation": "Amdahl again.",
+    "difficulty": 3,
+    "tags": [
+      "calculation"
+    ],
+    "estimatedSeconds": 75,
+    "sourceRefs": [
+      "src.catalyst-blog",
+      "src.codegen-blog"
+    ]
+  },
+  {
+    "id": "de.spark.internals.q05",
+    "moduleId": "de.spark.internals",
+    "type": "single",
+    "stem": "Where does Catalyst mainly use cost to decide?",
+    "options": [
+      {
+        "id": "a",
+        "text": "In naming output columns",
+        "isCorrect": false,
+        "explanation": "No cost involved."
+      },
+      {
+        "id": "b",
+        "text": "In choosing the cluster manager",
+        "isCorrect": false,
+        "explanation": "Outside the optimizer."
+      },
+      {
+        "id": "c",
+        "text": "In choosing a join strategy during physical planning",
+        "isCorrect": true,
+        "explanation": "Such as broadcasting small relations."
+      },
+      {
+        "id": "d",
+        "text": "In parsing text",
+        "isCorrect": false,
+        "explanation": "Parsing is syntactic."
+      }
+    ],
+    "explanation": "Join selection.",
+    "difficulty": 2,
+    "tags": [
+      "join"
+    ],
+    "estimatedSeconds": 60,
+    "sourceRefs": [
+      "src.catalyst-blog",
+      "src.codegen-blog"
+    ]
+  },
+  {
+    "id": "de.spark.internals.q06",
+    "moduleId": "de.spark.internals",
+    "type": "multi",
+    "stem": "Why can opaque custom functions slow queries?",
+    "options": [
+      {
+        "id": "a",
+        "text": "They can force row-by-row processing outside generated code",
+        "isCorrect": true,
+        "explanation": "Overhead rises."
+      },
+      {
+        "id": "b",
+        "text": "They change the cluster manager",
+        "isCorrect": false,
+        "explanation": "Unrelated."
+      },
+      {
+        "id": "c",
+        "text": "They delete cached tables by design",
+        "isCorrect": false,
+        "explanation": "No such behaviour."
+      },
+      {
+        "id": "d",
+        "text": "The optimizer cannot look inside them to push down or simplify",
+        "isCorrect": true,
+        "explanation": "Rules do not apply."
+      }
+    ],
+    "explanation": "Prefer built-in expressions.",
+    "difficulty": 3,
+    "tags": [
+      "udf"
+    ],
+    "estimatedSeconds": 90,
+    "sourceRefs": [
+      "src.catalyst-blog",
+      "src.codegen-blog"
+    ]
+  },
+  {
+    "id": "de.spark.internals.q07",
+    "moduleId": "de.spark.internals",
+    "type": "single",
+    "stem": "What does an external shuffle service allow?",
+    "options": [
+      {
+        "id": "a",
+        "text": "Running without a driver",
+        "isCorrect": false,
+        "explanation": "The driver is required."
+      },
+      {
+        "id": "b",
+        "text": "Avoiding every shuffle",
+        "isCorrect": false,
+        "explanation": "Shuffles still happen."
+      },
+      {
+        "id": "c",
+        "text": "Removing executors while their shuffle output stays available",
+        "isCorrect": true,
+        "explanation": "Needed for some dynamic allocation setups."
+      },
+      {
+        "id": "d",
+        "text": "Replacing storage systems",
+        "isCorrect": false,
+        "explanation": "Not its role."
+      }
+    ],
+    "explanation": "Keep shuffle files served.",
+    "difficulty": 3,
+    "tags": [
+      "shuffle"
+    ],
+    "estimatedSeconds": 90,
+    "sourceRefs": [
+      "src.catalyst-blog",
+      "src.codegen-blog"
+    ]
+  },
+  {
+    "id": "de.spark.internals.q08",
+    "moduleId": "de.spark.internals",
+    "type": "single",
+    "stem": "A query is slower than expected and the plan shows a sort-merge join with a tiny table. What is a reasonable step?",
+    "options": [
+      {
+        "id": "a",
+        "text": "Add columns to the tiny table",
+        "isCorrect": false,
+        "explanation": "Makes it larger."
+      },
+      {
+        "id": "b",
+        "text": "Repartition both sides to one partition",
+        "isCorrect": false,
+        "explanation": "Destroys parallelism."
+      },
+      {
+        "id": "c",
+        "text": "Check why its size estimate exceeds the broadcast threshold, then refresh statistics or add a hint",
+        "isCorrect": true,
+        "explanation": "Address the planner's information."
+      },
+      {
+        "id": "d",
+        "text": "Turn off the optimizer entirely",
+        "isCorrect": false,
+        "explanation": "Loses many benefits."
+      }
+    ],
+    "explanation": "Fix what the planner believes.",
+    "difficulty": 4,
+    "tags": [
+      "explain"
+    ],
+    "estimatedSeconds": 90,
+    "sourceRefs": [
+      "src.catalyst-blog",
+      "src.codegen-blog"
+    ]
+  }
+]

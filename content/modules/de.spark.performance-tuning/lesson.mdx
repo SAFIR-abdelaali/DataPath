@@ -1,0 +1,135 @@
+---
+moduleId: de.spark.performance-tuning
+title: Spark Performance Tuning
+readingMinutes: 30
+updatedAt: "2026-11-30"
+---
+
+## Method before settings
+
+Spark has hundreds of configuration options, and copying a list of them from elsewhere rarely helps. Tune by evidence. Find the slowest stage. Look at its task durations,
+input and shuffle sizes, spill and garbage collection time. Form a hypothesis: too much data read, a poor join, skew, too few or too many partitions, insufficient memory.
+Change one thing, measure and keep notes.
+
+## First remove work
+
+The largest gains usually come from doing less: reading only needed columns and partitions, filtering early, avoiding repeated computation of the same data, replacing custom row
+functions with built-in expressions and choosing a join that does not shuffle a large table unnecessarily. Resource settings come after.
+
+## Adaptive query execution
+
+Static planning relies on estimates made before running. **Adaptive query execution** uses statistics from completed stages to revise the rest of the plan. It is enabled by default
+in current releases. It can **merge small shuffle partitions** toward an advisory size, 64 megabytes by default, with an option, on by default, that favors parallelism and ignores
+the advisory size in favor of a small minimum; busy clusters may prefer turning that off. It can also **switch a sort-merge join to a broadcast join** when a side turns out small,
+and **split skewed partitions**.
+
+## Skew handling
+
+For sort-merge joins, adaptive execution treats a partition as skewed only if it is both larger than a factor times the median, five by default, and larger than a byte threshold,
+256 megabytes by default. The second worked example shows a 300 megabyte partition that exceeds the threshold and is still not treated as skewed. Skewed partitions are split into
+more even tasks, replicating the matching data from the other side where needed.
+
+This covers joins of that kind. Skew in aggregations, window functions or partitions below the thresholds needs other measures.
+
+## Salting
+
+**Salting** spreads a hot key artificially. Append a random value from a small range to the key on the large side, and replicate the matching rows on the other side once for each
+value, so that each salted key still finds its partners.
+
+<Animation id="salting-skew" />
+
+The third worked example splits 300 million rows into sixty parts of five million at the cost of sixty copies of the matching rows. For an aggregation, aggregate by the salted key
+first, then aggregate the partial results by the real key. This works for sums and counts; measures such as exact distinct counts need more care. Salt only the heavy keys when you can
+identify them.
+
+## Memory regions
+
+Each executor's heap is divided. After a fixed reservation of 300 mebibytes, a fraction, 0.6 by default, forms **unified memory** shared by **execution**, used for shuffles, joins,
+sorts and aggregations, and **storage**, used for cached data. Half of it by default is protected for storage. Execution can evict cached data down to that protected share, while
+storage never evicts execution. The first worked example computes about 4.7 gibibytes of unified memory for an 8 gibibyte heap. The documentation advises that most users leave these
+fractions alone.
+
+## Memory beyond the heap
+
+Processes need memory outside the heap, for network buffers and other native use. Executor **memory overhead** defaults to a tenth of executor memory with a minimum of 384 mebibytes.
+Containers killed for exceeding limits, while the heap looks fine, often point here, especially with non-Java code in the workers.
+
+## Spilling
+
+When execution memory is insufficient, Spark writes to disk and continues. Some spill is acceptable; heavy spill slows stages greatly. Reduce data per task with more partitions, remove
+unneeded columns, fix skew and only then add memory.
+
+## Out of memory
+
+Identify **where** it happened. In the driver, suspect collecting results or broadcasting something large. In executors, suspect a skewed partition, a huge record group, too many concurrent
+tasks per executor or a broadcast that did not fit. The remedy differs in each case.
+
+## Executor sizing
+
+Executors can be few and large or many and small. Large ones share broadcast data better and may suffer long pauses for memory management and contention among tasks. Small ones isolate
+failures and repeat overhead. Each core in an executor runs a task that shares its memory, so more cores mean less memory per task. Start from your platform's recommendations and measure.
+
+## Caching
+
+Cache data that are expensive to produce and read repeatedly, in a columnar cached form for table queries, and release it when finished. Check that it is really reused. A cache that evicts
+partitions and recomputes them can be slower than none.
+
+## Serialization
+
+For code using arbitrary objects, a faster serializer than Java's default reduces shuffle and cache size; the tuning guide describes Kryo as often much more compact and faster. Table
+operations use Spark's own efficient internal representation.
+
+## Dynamic allocation
+
+**Dynamic allocation** adds executors when tasks wait and removes idle ones. Removing an executor must not lose its shuffle files, so it needs an external shuffle service, shuffle tracking
+or another way to preserve them. The external service is not supported on Kubernetes. Allocation helps shared clusters and variable workloads, and adds start-up delay.
+
+## A tuning example
+
+A nightly join takes two hours. The interface shows one task processing forty gigabytes while the median is under one hundred megabytes. The key is a placeholder customer identifier used for
+guests. Splitting guest rows into a separate branch that needs no customer join removes the skew, and the job takes twenty minutes, with no setting changed.
+
+## What not to do
+
+Do not change many settings at once, raise memory to hide a wrong join or keep configuration nobody can explain. Document each non-default setting with its reason and revisit it after upgrades,
+since defaults and features change.
+
+## Reading the symptoms
+
+Different problems leave different traces. A few very long tasks with much larger input point to skew. Many tasks spilling evenly point to partitions that are too large or memory that is too small for the work. Thousands of tasks lasting milliseconds point to too many partitions or tiny files. Long periods of memory cleanup suggest too many objects, heavy caching or oversized executors. Executors disappearing with messages about exceeded memory limits suggest overhead outside the heap. A scan stage reading far more than expected suggests missing pruning. Match the symptom before choosing a remedy.
+
+## An iteration in practice
+
+Record a baseline: total time, the longest stage, shuffle and spill volumes and cost. Form one hypothesis, for example that a join could broadcast the product table. Apply it, run on the same input and compare. Keep the change if it helps and verify that results are identical, because some rewrites, salting in particular, can silently drop or duplicate rows when keys are mishandled. Compare row counts and a few totals every time.
+
+## Settings that follow the data
+
+A configuration tuned for last year's volume may be wrong today. Prefer designs that adapt: adaptive execution, partition counts derived from input size and resources that scale with pending work. Where a fixed value is necessary, record the data volume it was chosen for and alert when volume moves far from it.
+
+## When tuning is the wrong tool
+
+If a job rebuilds five years of history every night to add one day, no setting will fix it; make it incremental. If many jobs repeat the same expensive join, compute it once into a table. If a query is interactive and small, another engine may serve it better than a batch cluster. The most effective optimization is frequently a change in what the pipeline computes, agreed with the people who use the result.
+
+## Cost beside speed
+
+A job that finishes in half the time on four times the machines costs twice as much. Report both figures, and tune toward the stated objective: meet the deadline at the lowest reliable cost. Short jobs also pay for starting executors, so very frequent small jobs may benefit from shared, already running capacity. Long jobs benefit from checkpoints or staged outputs, so that a late failure does not discard hours of work. Keep a simple record per job of runtime, resources and input size, and review it monthly. A rising cost per gigabyte is an early sign that data shape, skew or file layout has changed, usually well before a deadline is missed and while there is still time to respond calmly.
+
+## Writing it down
+
+A tuning note of five lines, giving the symptom, evidence, change, result and date, saves the next engineer from repeating the investigation.
+
+## What an interviewer is listening for
+
+*"One task takes two hours."* Confirm skew in metrics, find the key, use adaptive handling, broadcast, separate or salt it and verify results.
+
+*"Explain Spark memory."* Reserved space, unified execution and storage with eviction rules, user memory and overhead.
+
+*"When to cache?"* Reuse of expensive results, with memory cost.
+
+## Summary
+
+- Diagnose from metrics before changing settings.
+- Adaptive execution merges, converts and splits using runtime sizes.
+- Salting spreads hot keys and replicates the other side.
+- Execution and storage share unified memory.
+- Size resources after reducing work.

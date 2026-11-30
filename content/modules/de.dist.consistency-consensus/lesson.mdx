@@ -1,0 +1,155 @@
+---
+moduleId: de.dist.consistency-consensus
+title: Consistency, Consensus and Time
+readingMinutes: 32
+updatedAt: "2026-11-30"
+---
+
+## What may a reader see?
+
+With one copy of the data, the answer is obvious: the latest value. With several copies updated over a network, the answer depends on rules the
+system chooses to enforce. A **consistency model** is that set of rules: which results of reads and writes are allowed. Knowing the model tells
+an application developer which surprises are impossible and which must be handled.
+
+## Linearizability
+
+**Linearizability** makes a replicated object behave like a single copy. Each operation appears to take effect at one instant between its call
+and its return, and the order respects real time: if one operation finishes before another begins, the second sees its effect. It is what people
+usually imagine "consistent" means. It requires coordination, and during a network partition it cannot be offered by every node. It is defined
+for single objects; guarantees spanning several objects belong to stronger transaction models.
+
+## Sequential consistency
+
+**Sequential consistency** also presents one order of all operations, consistent with the order in which each process issued its own. It drops the
+real-time requirement. A process may read stale values, but once it has observed some operation it does not later see an earlier state. Everyone
+agrees on a story that may be running behind.
+
+## Causal consistency
+
+**Causal consistency** orders only what is related. If one operation could have influenced another, such as a reply written after reading a
+message, every process sees them in that order. Unrelated, **concurrent** operations may be seen in different orders. It needs less coordination
+and can remain available to a client that keeps talking to the same server.
+
+## Eventual consistency
+
+**Eventual consistency** promises that if no new updates arrive, replicas eventually return the same last value. It is a promise about the
+future with no time limit and says nothing about what you read meanwhile. A stronger variant adds that replicas which have received the same
+updates are in the same state, often achieved with data types designed to merge. Convergence requires replicas to exchange updates and to
+resolve conflicts, by rules such as keeping the last writer, which depends on how "last" is judged.
+
+## Choosing a model
+
+Ask what a wrong answer costs. Reserving the last seat, enforcing a unique username or holding a lock needs linearizable behaviour. A feed of
+posts can tolerate delay but should not show replies before their parents. A counter of page views may be eventually correct. One application
+commonly mixes these.
+
+## Quorums
+
+In a leaderless design with a replication factor, a write waits for $W$ acknowledgments and a read consults $R$ replicas. If $W + R$ exceeds the
+number of replicas, every read set shares a member with every write set.
+
+<Animation id="quorum-read-write" />
+
+The first worked example compares two settings with three replicas. Two and two overlap; one and one may miss the newest value. Cassandra's
+quorum level means a majority of replicas, and its documentation states the same overlap condition.
+
+Overlap is necessary for this style of freshness but not a complete guarantee. A write that reaches too few replicas may be partly visible,
+concurrent writes must be ordered somehow and stand-in replicas used during failures can break the intersection. Repair processes bring lagging
+replicas up to date.
+
+## Consensus
+
+Some decisions need every participant to agree despite failures: who is leader, what is the next entry in a log. **Consensus** algorithms
+provide this as long as a **majority** of nodes can communicate. The second worked example shows that three nodes tolerate one failure and five
+tolerate two, while four tolerate only one.
+
+## Raft
+
+**Raft** was designed to be understandable. Each node is a **leader**, a **follower** or a **candidate**. Time is divided into numbered
+**terms**. The leader sends regular heartbeats. A follower that hears nothing for its **election timeout** becomes a candidate: it raises the
+term, votes for itself and requests votes. Each node votes at most once per term. A candidate with a majority becomes leader. Randomized
+timeouts make it unlikely that several start together; if votes split, a new term begins.
+
+<Animation id="raft-election" />
+
+## Log replication in Raft
+
+Clients send commands to the leader, which appends them to its log and sends them to followers. An entry becomes **committed** once enough nodes
+to form a majority hold it, and is then applied. A new leader makes followers' logs match its own from the last entry they share.
+
+Safety rests on a voting rule: a node refuses a candidate whose log is less up to date than its own, judged by the term of the last entry and
+then by length. A winner therefore holds every committed entry. A leader cut off with a minority cannot commit anything; the majority side elects
+a new leader with a higher term, and the old one steps down when it learns of it.
+
+Raft assumes nodes may crash or be unreachable but do not lie. It is not designed against malicious participants.
+
+## Why wall clocks mislead
+
+Each machine's clock drifts and is corrected from time to time, sometimes jumping. Two events on different machines cannot be ordered reliably
+by their timestamps. Resolving conflicts by "latest timestamp wins" can silently discard a write that actually happened later on a machine whose
+clock runs behind. Use wall time to tell humans roughly when; be careful using it to decide order. Google's Spanner documentation describes a
+special clock service, TrueTime, that its database relies on to generate ordered commit timestamps, which shows how much engineering trustworthy
+time requires.
+
+## Logical clocks
+
+A **Lamport clock** is a counter. A process increments it for each event, attaches it to messages and, on receipt, moves to one more than the
+larger of its own and the received value. If one event happened before another, its number is smaller. The reverse does not follow: smaller
+numbers do not prove causation.
+
+A **vector clock** keeps one counter per process. On receipt a process takes the larger value in each position and increments its own. One event
+precedes another when every entry is at most the other's and at least one is smaller. If neither holds, the events are **concurrent**, as in the
+third worked example. This detects real conflicts at the price of larger metadata.
+
+## Leases and fencing
+
+A common shortcut gives a leader a time-limited **lease**. It depends on clocks and pauses: a process frozen past its lease may wake believing it
+still leads. Attaching an increasing number, such as the term, to every instruction lets storage reject commands from a stale leader.
+
+## In practice
+
+Teams rarely implement consensus themselves. They rely on databases and coordination services that do, and configure consistency levels. The
+engineering work is knowing which guarantee a given call offers, testing behaviour during partitions and designing operations that stay correct
+if retried.
+
+## A history to judge
+
+Three clients use a replicated register that starts at zero. Client A writes one, and the call completes. Afterwards client B reads and receives zero. Is this allowed? Under linearizability it is not: the write finished before the read began, so the read must see it. Under sequential consistency it can be, because only an order consistent with each client's own sequence is required, and an order placing B's read before A's write satisfies that. Under eventual consistency it is certainly allowed.
+
+Change the story. A writes a question, B reads it and writes an answer, and C sees the answer but not the question. Causal consistency forbids this, because the answer depended on the question. Eventual consistency permits it for a while. Working through such short histories is the quickest way to show that you understand the models instead of reciting their names.
+
+## Session guarantees
+
+Between these named models lie guarantees about one client's own experience. **Read your writes**: after saving, you see your change. **Monotonic reads**: you never see an older state than one you saw before. These are often what users actually need and are cheaper than global strength. Implement them by remembering a version or log position for the session and reading only from replicas that have reached it.
+
+## Consensus costs
+
+Each committed entry in a majority protocol needs a round trip from the leader to enough followers, plus durable writes on those nodes. Spreading nodes across distant regions improves survival and adds that distance to every commit. A single leader also limits write throughput, which is why large systems run many independent consensus groups, one per data partition, each with its own leader. Operations spanning groups then need an additional protocol, with its own latency and failure cases.
+
+## Idempotency again
+
+Even with consensus, a client may not learn whether its command committed: the leader can commit and crash before replying. Retrying then risks applying the command twice. Attach a client identifier and sequence number, and have the state machine ignore commands it has already applied. Consensus orders operations; it does not remove the need to design them for repetition.
+
+## Testing claims
+
+Documentation may promise more than a configuration delivers. Fault-injection testing, which cuts links, pauses processes and skews clocks while checking recorded histories against the model, has found violations in many systems. When correctness matters, read the guarantee for the exact settings you use, and test the failure you fear.
+
+## Anti-entropy
+
+Replicas that missed writes must be repaired. Common mechanisms are repairing during reads when a stale copy is noticed, storing hints for an unavailable replica to deliver later and comparing summaries of the data in the background to copy differences. Cassandra uses forms of all three. Repairs consume capacity, and skipping them lets differences, including forgotten deletions, accumulate until they surface as strange results.
+
+## What an interviewer is listening for
+
+*"Why are wall clocks dangerous?"* Skew and jumps can misorder events and lose writes; use logical ordering or versions.
+
+*"Explain quorums."* Majorities or overlapping read and write sets, the inequality and its limits.
+
+*"How does Raft elect a leader?"* Timeout, term, votes, majority and the up-to-date log restriction.
+
+## Summary
+
+- Consistency models define allowed observations, from linearizable to eventual.
+- Overlapping quorums let reads meet writes.
+- Consensus needs a majority; Raft elects a leader and replicates a log.
+- Wall clocks cannot be trusted for ordering.
+- Lamport and vector clocks capture causality.
