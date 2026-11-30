@@ -1,0 +1,350 @@
+[
+  {
+    "id": "ds.inf.resampling.q01",
+    "moduleId": "ds.inf.resampling",
+    "type": "single",
+    "stem": "How is a **bootstrap sample** drawn?",
+    "options": [
+      {
+        "id": "a",
+        "text": "By removing one observation at a time",
+        "isCorrect": false,
+        "explanation": "That is the jackknife."
+      },
+      {
+        "id": "b",
+        "text": "By sampling the same number of observations from the data, with replacement",
+        "isCorrect": true,
+        "explanation": "Repeats are allowed, and some rows are left out each time."
+      },
+      {
+        "id": "c",
+        "text": "By collecting new observations from the population",
+        "isCorrect": false,
+        "explanation": "The point is to reuse the data already collected."
+      },
+      {
+        "id": "d",
+        "text": "By shuffling the data without replacement",
+        "isCorrect": false,
+        "explanation": "That returns the same set of values every time."
+      }
+    ],
+    "explanation": "Resampling with replacement, same size.",
+    "difficulty": 1,
+    "tags": [
+      "bootstrap",
+      "definitions"
+    ],
+    "estimatedSeconds": 30,
+    "sourceRefs": [
+      "src.islp",
+      "src.scipy-stats-docs"
+    ]
+  },
+  {
+    "id": "ds.inf.resampling.q02",
+    "moduleId": "ds.inf.resampling",
+    "type": "single",
+    "stem": "Roughly what share of distinct observations appears in one bootstrap sample of a large dataset?",
+    "options": [
+      {
+        "id": "a",
+        "text": "About 37%",
+        "isCorrect": false,
+        "explanation": "That is the share left out."
+      },
+      {
+        "id": "b",
+        "text": "About 50%",
+        "isCorrect": false,
+        "explanation": "The limit is 1 − 1/e, not one half."
+      },
+      {
+        "id": "c",
+        "text": "About 63%",
+        "isCorrect": true,
+        "explanation": "Each row is missed with probability near 1/e."
+      },
+      {
+        "id": "d",
+        "text": "100%",
+        "isCorrect": false,
+        "explanation": "Sampling with replacement leaves some rows out."
+      }
+    ],
+    "explanation": "1 − (1 − 1/n)ⁿ → 0.632.",
+    "difficulty": 2,
+    "tags": [
+      "bootstrap",
+      "coverage"
+    ],
+    "estimatedSeconds": 45,
+    "sourceRefs": [
+      "src.islp",
+      "src.scipy-stats-docs"
+    ]
+  },
+  {
+    "id": "ds.inf.resampling.q03",
+    "moduleId": "ds.inf.resampling",
+    "type": "single",
+    "stem": "What does a permutation test of two groups simulate?",
+    "options": [
+      {
+        "id": "a",
+        "text": "The distribution assuming the data are normal",
+        "isCorrect": false,
+        "explanation": "No distributional form is assumed."
+      },
+      {
+        "id": "b",
+        "text": "The sampling distribution around the observed difference",
+        "isCorrect": false,
+        "explanation": "That is what the bootstrap approximates."
+      },
+      {
+        "id": "c",
+        "text": "The differences that would arise if the group labels had no effect",
+        "isCorrect": true,
+        "explanation": "Shuffling labels builds the distribution under that null."
+      },
+      {
+        "id": "d",
+        "text": "The outcomes new users would have",
+        "isCorrect": false,
+        "explanation": "No new outcomes are generated."
+      }
+    ],
+    "explanation": "Shuffled labels give the null distribution.",
+    "difficulty": 2,
+    "tags": [
+      "permutation",
+      "logic"
+    ],
+    "estimatedSeconds": 60,
+    "sourceRefs": [
+      "src.islp",
+      "src.scipy-stats-docs"
+    ]
+  },
+  {
+    "id": "ds.inf.resampling.q04",
+    "moduleId": "ds.inf.resampling",
+    "type": "single",
+    "stem": "An experiment randomized **users**, and each user has many sessions. How should you bootstrap a session-level average?",
+    "options": [
+      {
+        "id": "a",
+        "text": "Resample users with replacement, keeping all of each chosen user's sessions",
+        "isCorrect": true,
+        "explanation": "The independent unit is the user, so resampling must preserve each user's cluster."
+      },
+      {
+        "id": "b",
+        "text": "Resample individual sessions with replacement",
+        "isCorrect": false,
+        "explanation": "This treats correlated sessions as independent and gives intervals that are too narrow."
+      },
+      {
+        "id": "c",
+        "text": "Resample only users with exactly one session",
+        "isCorrect": false,
+        "explanation": "Dropping heavy users changes the population."
+      },
+      {
+        "id": "d",
+        "text": "Do not resample; sessions are already random",
+        "isCorrect": false,
+        "explanation": "The uncertainty still needs to be estimated."
+      }
+    ],
+    "explanation": "Resample at the unit of randomization.",
+    "difficulty": 3,
+    "tags": [
+      "cluster-bootstrap"
+    ],
+    "estimatedSeconds": 90,
+    "sourceRefs": [
+      "src.islp",
+      "src.scipy-stats-docs"
+    ]
+  },
+  {
+    "id": "ds.inf.resampling.q05",
+    "moduleId": "ds.inf.resampling",
+    "type": "multi",
+    "stem": "In which cases should you **distrust** a naive bootstrap? Select all that apply.",
+    "options": [
+      {
+        "id": "a",
+        "text": "A sample of five observations",
+        "isCorrect": true,
+        "explanation": "The sample is too thin to stand in for the population."
+      },
+      {
+        "id": "b",
+        "text": "A median from several thousand independent observations",
+        "isCorrect": false,
+        "explanation": "This is a routine, well-behaved use."
+      },
+      {
+        "id": "c",
+        "text": "A ratio of totals resampled by independent users",
+        "isCorrect": false,
+        "explanation": "Resampling users handles ratio metrics well."
+      },
+      {
+        "id": "d",
+        "text": "Estimating the maximum possible value of a quantity",
+        "isCorrect": true,
+        "explanation": "Resamples can never exceed the observed maximum."
+      },
+      {
+        "id": "e",
+        "text": "A time series with strong autocorrelation resampled row by row",
+        "isCorrect": true,
+        "explanation": "Independent resampling destroys the dependence."
+      }
+    ],
+    "explanation": "Extremes, dependence and tiny samples are the usual failures.",
+    "difficulty": 3,
+    "tags": [
+      "bootstrap",
+      "failure"
+    ],
+    "estimatedSeconds": 90,
+    "sourceRefs": [
+      "src.islp",
+      "src.scipy-stats-docs"
+    ]
+  },
+  {
+    "id": "ds.inf.resampling.q06",
+    "moduleId": "ds.inf.resampling",
+    "type": "single",
+    "stem": "You run 999 random permutations and none is as extreme as the observed statistic. What p-value should you report?",
+    "options": [
+      {
+        "id": "a",
+        "text": "0.001",
+        "isCorrect": true,
+        "explanation": "(1 + 0) / (1 + 999)."
+      },
+      {
+        "id": "b",
+        "text": "0.05",
+        "isCorrect": false,
+        "explanation": "The count of extreme permutations, not the threshold, determines it."
+      },
+      {
+        "id": "c",
+        "text": "1",
+        "isCorrect": false,
+        "explanation": "That would mean every permutation was as extreme."
+      },
+      {
+        "id": "d",
+        "text": "0",
+        "isCorrect": false,
+        "explanation": "A zero p-value overstates what 999 random draws can show."
+      }
+    ],
+    "explanation": "Add one to numerator and denominator.",
+    "difficulty": 3,
+    "tags": [
+      "permutation",
+      "p-value"
+    ],
+    "estimatedSeconds": 75,
+    "sourceRefs": [
+      "src.islp",
+      "src.scipy-stats-docs"
+    ]
+  },
+  {
+    "id": "ds.inf.resampling.q07",
+    "moduleId": "ds.inf.resampling",
+    "type": "single",
+    "stem": "Each subject is measured under both conditions. Which resampling scheme respects the design in a permutation test?",
+    "options": [
+      {
+        "id": "a",
+        "text": "Draw subjects with replacement and recompute the p-value",
+        "isCorrect": false,
+        "explanation": "That is a bootstrap of the estimate, not a test of exchangeable labels."
+      },
+      {
+        "id": "b",
+        "text": "Permute subjects' order in the table",
+        "isCorrect": false,
+        "explanation": "Reordering rows changes nothing about the statistic."
+      },
+      {
+        "id": "c",
+        "text": "Randomly swap the two measurements within each subject (equivalently flip the sign of each difference)",
+        "isCorrect": true,
+        "explanation": "Under the null, which measurement carried which label is arbitrary only within a subject."
+      },
+      {
+        "id": "d",
+        "text": "Shuffle all measurements across all subjects freely",
+        "isCorrect": false,
+        "explanation": "This breaks the pairing and tests a different null."
+      }
+    ],
+    "explanation": "Permutations must mirror the way labels could have been assigned.",
+    "difficulty": 4,
+    "tags": [
+      "paired",
+      "permutation"
+    ],
+    "estimatedSeconds": 90,
+    "sourceRefs": [
+      "src.scipy-stats-docs"
+    ]
+  },
+  {
+    "id": "ds.inf.resampling.q08",
+    "moduleId": "ds.inf.resampling",
+    "type": "single",
+    "stem": "A study has 8 units per group and a skewed outcome. A colleague proposes a BCa bootstrap interval and calls it assumption-free. What is the best response?",
+    "options": [
+      {
+        "id": "a",
+        "text": "Replace the interval with the raw difference and no uncertainty",
+        "isCorrect": false,
+        "explanation": "Hiding uncertainty is worse than imperfectly estimating it."
+      },
+      {
+        "id": "b",
+        "text": "Bootstrap intervals still assume the sample represents the population and can be too narrow with 8 per group; show the data, consider a randomization test for the null, and state the limited precision",
+        "isCorrect": true,
+        "explanation": "Resampling does not remove the information limit of a tiny sample."
+      },
+      {
+        "id": "c",
+        "text": "Reject any analysis with fewer than 30 per group",
+        "isCorrect": false,
+        "explanation": "Small studies can be analyzed honestly with appropriate caveats."
+      },
+      {
+        "id": "d",
+        "text": "Agree, since BCa corrects for any sample size",
+        "isCorrect": false,
+        "explanation": "Its adjustments are approximations that rely on enough data."
+      }
+    ],
+    "explanation": "Resampling is not assumption-free.",
+    "difficulty": 5,
+    "tags": [
+      "judgment",
+      "small-sample"
+    ],
+    "estimatedSeconds": 150,
+    "sourceRefs": [
+      "src.esl",
+      "src.openintro-stats"
+    ]
+  }
+]

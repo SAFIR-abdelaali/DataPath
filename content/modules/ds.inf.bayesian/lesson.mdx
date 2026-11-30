@@ -1,0 +1,198 @@
+---
+moduleId: ds.inf.bayesian
+title: Bayesian Inference
+readingMinutes: 22
+updatedAt: "2026-11-30"
+---
+
+## "What is the chance B is better?"
+
+An experiment ends. The frequentist report says p equals 0.07 and gives a confidence interval. The
+director asks something else: **"What is the probability the new version is better, and by how much?"**
+A confidence interval does not answer that. Bayesian inference does, at the price of stating what you
+believed before the data.
+
+## Beliefs as distributions
+
+In the Bayesian view, an unknown quantity such as a conversion rate gets a probability distribution that
+expresses uncertainty about it. Start with a **prior** $p(\theta)$. Observe data with **likelihood**
+$p(x\mid\theta)$. Bayes' rule gives the **posterior**:
+
+$$
+p(\theta\mid x) = \frac{p(x\mid\theta)\,p(\theta)}{\int p(x\mid\theta')\,p(\theta')\,d\theta'} .
+$$
+
+The posterior is the whole answer. Summaries come from it: its mean, median or mode; an interval holding
+95% of its probability; the probability that the rate exceeds a threshold; the expected loss of a
+decision. Data accumulate by updating, with yesterday's posterior serving as today's prior.
+
+## Conjugacy: updating by adding counts
+
+For some pairs of likelihood and prior, the posterior stays in the prior's family. For yes/no data, a
+**Beta** prior is conjugate:
+
+$$
+\theta\sim\mathrm{Beta}(a,b),\;\; h \text{ successes in } n \;\Rightarrow\; \theta\mid x\sim\mathrm{Beta}(a+h,\;b+n-h).
+$$
+
+The parameters behave like **pseudo-counts**: $a-1$ and $b-1$ imaginary successes and failures, or more
+loosely, a prior worth $a+b$ observations with mean $a/(a+b)$.
+
+<Animation id="beta-binomial-update" />
+
+In the first worked example, 12 conversions in 50 visits turn a uniform prior into Beta(13, 39), with
+mean 0.25 and standard deviation 0.06. A prior worth 100 observations centered at 0.20 pulls the estimate
+to 0.213. Other classic pairs are Gamma with Poisson counts, and Normal with a Normal mean when the
+variance is known, where the posterior mean is a precision-weighted average of the prior mean and the
+sample mean. Conjugacy is a computational convenience, not a requirement; modern samplers handle other
+choices.
+
+## Choosing a prior
+
+Priors can be:
+
+- **Informative**, built from past experiments or domain knowledge, such as conversion rates on similar
+  pages.
+- **Weakly informative**, ruling out absurd values while letting data speak.
+- **Flat or "uninformative"**, which is still a choice: uniform on a probability is not uniform on its
+  log-odds.
+
+State the prior before seeing results, and **check sensitivity**: rerun with reasonable alternatives. If
+conclusions change, the data are not yet decisive and the report should say so. With lots of data, the
+likelihood swamps any prior that gave positive weight to the truth.
+
+A prior that puts zero probability somewhere can never be overturned there, however much data arrives.
+
+## Intervals: credible versus confidence
+
+A 95% **credible interval** contains 95% of the posterior probability. Given the model and prior, you may
+say the parameter lies inside with probability 0.95. A **confidence interval** is a procedure that, over
+repeated samples, covers the fixed truth 95% of the time; the particular interval does or does not.
+
+<Animation id="credible-vs-confidence" />
+
+With weak priors and plenty of data the two are numerically similar. With little data or strong priors
+they separate. If the prior is wrong and strong, credible intervals can miss the truth far more often
+than 5%. If it is right, they are shorter and still honest.
+
+## Prediction and model checking
+
+To predict new data, average the data model over the posterior:
+
+$$
+p(x_{\text{new}}\mid x) = \int p(x_{\text{new}}\mid\theta)\,p(\theta\mid x)\,d\theta .
+$$
+
+This **posterior predictive** distribution includes both noise and uncertainty about parameters, so it is
+wider than plugging in a point estimate.
+
+It also lets you test the model. Simulate datasets from the posterior predictive and compare summaries,
+such as the share of zeros or the largest value, with the real data. If the real data look unlike
+anything the model generates, its probabilities cannot be trusted, however precise the posterior looks.
+
+## Bayesian A/B testing
+
+For conversion data, give each variant a Beta prior, update, and draw many pairs from the two posteriors:
+
+- the share of draws with $\theta_B > \theta_A$ estimates the probability that B is better;
+- the distribution of $\theta_B - \theta_A$ shows how much better;
+- the **expected loss** of shipping B, the average shortfall over draws where A is better, helps decide
+  when the remaining risk is small enough.
+
+These are easy to explain. They do not remove design obligations. You still need randomization, a metric,
+a sample size plan and a stopping rule. A rule like "ship when the probability exceeds 95%, checked every
+hour" produces more wrong decisions than the 95% suggests to a casual reader, especially with weak
+priors. Simulate your rule's behaviour before using it.
+
+### Frequentist or Bayesian?
+
+| Consideration | Leans Bayesian | Leans frequentist |
+|---|---|---|
+| Question asked | Probability of a hypothesis or effect size | Control of error rates |
+| Prior knowledge | Plentiful and defensible | Little or contested |
+| Many related small groups | Natural with hierarchical models | Needs extra machinery |
+| Audience and rules | Decision-focused teams | Regulated or conventional settings |
+
+Many practitioners use both: design with frequentist error rates in mind, report with posterior
+summaries.
+
+## Costs and pitfalls
+
+Beyond conjugate cases, posteriors need numerical methods, covered next. Specifying models takes thought.
+Results depend on priors when data are weak, which is a fact about the evidence rather than a defect. A
+posterior from a wrong model can be confidently wrong, so check fit.
+
+## A worked decision
+
+Two checkout designs have run for a week: 120 conversions from 2,400 visitors for the old one, 145 from
+2,400 for the new. With uniform priors the posteriors are Beta(121, 2281) and Beta(146, 2256). Drawing
+many pairs from them, the new design is better in most draws, though not overwhelmingly, and the plausible
+difference runs from slightly negative to clearly positive. A team might continue collecting data, or
+ship if the expected loss of being wrong is below a threshold agreed beforehand, for example a tenth of a
+percentage point. The key is that the threshold, the priors and the review schedule were written down
+before the data arrived.
+
+## Decisions, not only distributions
+
+A posterior becomes useful when paired with what is at stake. For a launch choice, define the **loss** of
+each action in each state of the world. If shipping B when A is better costs the difference in
+conversion times traffic, average that cost over posterior draws; do the same for keeping A. Choose the
+action with the smaller expected loss, or collect more data while both remain large. This approach makes
+the trade-off explicit: a small chance of a big loss can matter more than a large chance of a tiny gain.
+
+The expected value of more data can be weighed in the same terms. If almost any plausible result of
+another week would leave the decision unchanged, the extra week buys little. If the posterior still
+straddles the point where the action flips, it buys a lot.
+
+## Hierarchy and borrowing strength
+
+Many problems involve groups: stores, campaigns, countries. Estimating each alone gives noisy answers for
+small groups; pooling them all ignores real differences. A hierarchical model places a common prior over
+the group parameters and learns that prior from the data, so each group's estimate is pulled toward the
+overall average by an amount that depends on how much data it has. The next module develops this idea and
+the computation it needs.
+
+## Common objections, answered carefully
+
+*"Priors are subjective."* So are choices of model, metric, exclusions and stopping rules in any
+analysis. A stated prior can be criticized and varied, which is more than can be said for hidden choices.
+Where reasonable people would pick different priors and the conclusion changes, report that.
+
+*"Bayesian results cannot be wrong."* They are conditional on the model. A misspecified likelihood
+produces confident nonsense. Checks against the data and against simple summaries remain necessary.
+
+*"It is too slow."* Conjugate updates take microseconds. Larger models need sampling or approximation,
+whose cost and accuracy must be managed, but modern tools handle many practical sizes.
+
+## A reporting template
+
+State the question; the data and how they were collected; the likelihood; the priors with their reasons;
+posterior summaries and intervals in the units people care about; the probability of the events that
+matter to the decision; the sensitivity analysis; the model checks; and the decision rule, written
+before the data arrived. A reader should be able to disagree with a specific line.
+
+## How the answers connect to frequentist ones
+
+With a flat prior and large samples, posterior intervals for many quantities resemble confidence
+intervals, because the likelihood dominates and is close to normal in shape. This is why the two schools
+often reach the same practical conclusion on big datasets and differ in small ones, in rare events, in
+many-group problems and in how they talk about probability. Knowing where they diverge is more useful
+than declaring one of them correct.
+
+## The interview angle
+
+*"What is a conjugate prior?"* One for which the posterior is in the same family; give Beta-Binomial.
+
+*"Bayesian versus frequentist A/B testing?"* Different meaning of probability, different outputs, same
+need for sound design; mention stopping rules and priors.
+
+*"Credible versus confidence interval?"* Probability about the parameter given a prior, versus long-run
+coverage of a procedure.
+
+## Summary
+
+- The posterior combines prior and likelihood and answers probability questions about unknowns.
+- Beta-Binomial updating adds successes and failures to the parameters.
+- Priors should be stated in advance and tested for sensitivity.
+- Posterior predictive simulation both forecasts and checks the model.
+- Bayesian decisions still need randomization and a planned stopping rule.

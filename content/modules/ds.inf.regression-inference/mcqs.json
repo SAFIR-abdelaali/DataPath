@@ -1,0 +1,350 @@
+[
+  {
+    "id": "ds.inf.regression-inference.q01",
+    "moduleId": "ds.inf.regression-inference",
+    "type": "single",
+    "stem": "In a multiple regression, how is the coefficient on a predictor interpreted?",
+    "options": [
+      {
+        "id": "a",
+        "text": "The expected difference in the outcome per unit difference in that predictor, with the other included predictors held fixed",
+        "isCorrect": true,
+        "explanation": "It is a conditional association within the model."
+      },
+      {
+        "id": "b",
+        "text": "The share of variance the predictor explains",
+        "isCorrect": false,
+        "explanation": "That is a different quantity."
+      },
+      {
+        "id": "c",
+        "text": "The correlation between the predictor and the outcome",
+        "isCorrect": false,
+        "explanation": "A coefficient has units and depends on other predictors."
+      },
+      {
+        "id": "d",
+        "text": "The total effect of changing the predictor in the real world",
+        "isCorrect": false,
+        "explanation": "A causal reading needs further assumptions or a design."
+      }
+    ],
+    "explanation": "It is a partial, conditional relationship.",
+    "difficulty": 1,
+    "tags": [
+      "coefficients",
+      "interpretation"
+    ],
+    "estimatedSeconds": 30,
+    "sourceRefs": [
+      "src.islp",
+      "src.openintro-stats"
+    ]
+  },
+  {
+    "id": "ds.inf.regression-inference.q02",
+    "moduleId": "ds.inf.regression-inference",
+    "type": "single",
+    "stem": "A model includes dummies for regions North and South, with **West** as the reference. The North coefficient is 7. What does it mean?",
+    "options": [
+      {
+        "id": "a",
+        "text": "North averages 7 more than the overall average",
+        "isCorrect": false,
+        "explanation": "The comparison is with the reference level, not the grand mean."
+      },
+      {
+        "id": "b",
+        "text": "North averages 7 more than West, other predictors equal",
+        "isCorrect": true,
+        "explanation": "Each dummy is compared with the omitted category."
+      },
+      {
+        "id": "c",
+        "text": "North has 7 observations",
+        "isCorrect": false,
+        "explanation": "Coefficients are not counts."
+      },
+      {
+        "id": "d",
+        "text": "North averages 7 more than South",
+        "isCorrect": false,
+        "explanation": "That comparison is the difference of the two dummy coefficients."
+      }
+    ],
+    "explanation": "Dummy coefficients are gaps from the reference.",
+    "difficulty": 2,
+    "tags": [
+      "dummy",
+      "reference"
+    ],
+    "estimatedSeconds": 45,
+    "sourceRefs": [
+      "src.islp",
+      "src.openintro-stats"
+    ]
+  },
+  {
+    "id": "ds.inf.regression-inference.q03",
+    "moduleId": "ds.inf.regression-inference",
+    "type": "single",
+    "stem": "For y = 10 + 3x + 4d + 2xd with binary d, what is the effect of one more unit of x when d = 1?",
+    "options": [
+      {
+        "id": "a",
+        "text": "5",
+        "isCorrect": true,
+        "explanation": "The slope is 3 plus the interaction 2."
+      },
+      {
+        "id": "b",
+        "text": "9",
+        "isCorrect": false,
+        "explanation": "The group coefficient 4 is not part of the slope in x."
+      },
+      {
+        "id": "c",
+        "text": "3",
+        "isCorrect": false,
+        "explanation": "That is the slope when d equals zero."
+      },
+      {
+        "id": "d",
+        "text": "2",
+        "isCorrect": false,
+        "explanation": "This is only the difference between the two slopes."
+      }
+    ],
+    "explanation": "Slope = β1 + β3·d.",
+    "difficulty": 2,
+    "tags": [
+      "interaction",
+      "calculation"
+    ],
+    "estimatedSeconds": 60,
+    "sourceRefs": [
+      "src.islp",
+      "src.openintro-stats"
+    ]
+  },
+  {
+    "id": "ds.inf.regression-inference.q04",
+    "moduleId": "ds.inf.regression-inference",
+    "type": "single",
+    "stem": "Ice cream sales are regressed on the number of **swimmers**, omitting temperature, which raises both. Which way is the swimmer coefficient biased relative to its effect with temperature included?",
+    "options": [
+      {
+        "id": "a",
+        "text": "The direction cannot be reasoned about",
+        "isCorrect": false,
+        "explanation": "The sign follows from the signs of the two relationships."
+      },
+      {
+        "id": "b",
+        "text": "Not at all, because temperature is not in the model",
+        "isCorrect": false,
+        "explanation": "Leaving it out is exactly what produces the bias."
+      },
+      {
+        "id": "c",
+        "text": "Upward",
+        "isCorrect": true,
+        "explanation": "The omitted variable has a positive effect and moves positively with swimmers, so the product is positive."
+      },
+      {
+        "id": "d",
+        "text": "Downward",
+        "isCorrect": false,
+        "explanation": "That would need the two links to have opposite signs."
+      }
+    ],
+    "explanation": "Bias = β2 × δ, here positive times positive.",
+    "difficulty": 3,
+    "tags": [
+      "omitted-variable",
+      "direction"
+    ],
+    "estimatedSeconds": 90,
+    "sourceRefs": [
+      "src.islp",
+      "src.openintro-stats"
+    ]
+  },
+  {
+    "id": "ds.inf.regression-inference.q05",
+    "moduleId": "ds.inf.regression-inference",
+    "type": "multi",
+    "stem": "Two predictors are correlated at 0.98. Which are likely consequences? Select all that apply.",
+    "options": [
+      {
+        "id": "a",
+        "text": "A model that fits well even though neither coefficient is individually significant",
+        "isCorrect": true,
+        "explanation": "The joint effect is well determined."
+      },
+      {
+        "id": "b",
+        "text": "Large standard errors on their individual coefficients",
+        "isCorrect": true,
+        "explanation": "The data cannot separate their effects well."
+      },
+      {
+        "id": "c",
+        "text": "Biased predictions inside the range of the data",
+        "isCorrect": false,
+        "explanation": "Predictions along the usual joint pattern remain stable."
+      },
+      {
+        "id": "d",
+        "text": "Coefficients that change sign across resamples",
+        "isCorrect": true,
+        "explanation": "Small changes in data move the split between them."
+      },
+      {
+        "id": "e",
+        "text": "A biased estimate of every other coefficient",
+        "isCorrect": false,
+        "explanation": "Collinearity between these two does not by itself bias others."
+      }
+    ],
+    "explanation": "Collinearity is a precision problem for the individual effects.",
+    "difficulty": 3,
+    "tags": [
+      "multicollinearity"
+    ],
+    "estimatedSeconds": 90,
+    "sourceRefs": [
+      "src.islp",
+      "src.openintro-stats"
+    ]
+  },
+  {
+    "id": "ds.inf.regression-inference.q06",
+    "moduleId": "ds.inf.regression-inference",
+    "type": "single",
+    "stem": "Studying the effect of talent on salary among employees, an analyst also controls for **promotion**, which depends on both talent and salary negotiations. What is the risk?",
+    "options": [
+      {
+        "id": "a",
+        "text": "None, since more controls always reduce bias",
+        "isCorrect": false,
+        "explanation": "Adjusting for the wrong variables can add bias."
+      },
+      {
+        "id": "b",
+        "text": "The model can no longer be estimated",
+        "isCorrect": false,
+        "explanation": "It fits numerically; the interpretation is the problem."
+      },
+      {
+        "id": "c",
+        "text": "The standard errors become exactly zero",
+        "isCorrect": false,
+        "explanation": "Adding a control does not eliminate uncertainty."
+      },
+      {
+        "id": "d",
+        "text": "Conditioning on a variable influenced by the factors under study can create or distort associations",
+        "isCorrect": true,
+        "explanation": "Controlling for a consequence or common effect is a bad control."
+      }
+    ],
+    "explanation": "Do not control for mediators or colliders.",
+    "difficulty": 4,
+    "tags": [
+      "bad-controls",
+      "collider"
+    ],
+    "estimatedSeconds": 90,
+    "sourceRefs": [
+      "src.causal-mixtape",
+      "src.islp"
+    ]
+  },
+  {
+    "id": "ds.inf.regression-inference.q07",
+    "moduleId": "ds.inf.regression-inference",
+    "type": "single",
+    "stem": "Residuals fan out as fitted values grow, and observations are independent. What should you change to report valid uncertainty, if the mean model looks right?",
+    "options": [
+      {
+        "id": "a",
+        "text": "Remove observations with large fitted values",
+        "isCorrect": false,
+        "explanation": "This discards valid data to fit an assumption."
+      },
+      {
+        "id": "b",
+        "text": "Nothing, since unbiased coefficients imply correct standard errors",
+        "isCorrect": false,
+        "explanation": "The usual formula assumes constant variance."
+      },
+      {
+        "id": "c",
+        "text": "Add more predictors until the fan disappears",
+        "isCorrect": false,
+        "explanation": "Adding variables does not generally cure unequal variance."
+      },
+      {
+        "id": "d",
+        "text": "Use heteroskedasticity-robust standard errors, or model the variance or transform the outcome with care",
+        "isCorrect": true,
+        "explanation": "Unequal variance invalidates classical standard errors but not the coefficient estimates."
+      }
+    ],
+    "explanation": "Fix the uncertainty calculation to match the error structure.",
+    "difficulty": 4,
+    "tags": [
+      "robust-errors"
+    ],
+    "estimatedSeconds": 90,
+    "sourceRefs": [
+      "src.statsmodels-docs",
+      "src.islp"
+    ]
+  },
+  {
+    "id": "ds.inf.regression-inference.q08",
+    "moduleId": "ds.inf.regression-inference",
+    "type": "single",
+    "stem": "A regression finds that users of a new feature retain better, controlling for tenure and plan. Leadership wants to claim the feature **causes** retention. What is the best response?",
+    "options": [
+      {
+        "id": "a",
+        "text": "Conclude the feature has no effect because it was not randomized",
+        "isCorrect": false,
+        "explanation": "Absence of randomization leaves the question open; it does not answer it."
+      },
+      {
+        "id": "b",
+        "text": "Confirm the claim because the coefficient is significant",
+        "isCorrect": false,
+        "explanation": "Significance says nothing about confounding."
+      },
+      {
+        "id": "c",
+        "text": "Report the adjusted association, note that motivated users may both adopt the feature and stay, and propose a randomized rollout or another design to estimate the effect",
+        "isCorrect": true,
+        "explanation": "Observed controls cannot rule out unmeasured differences between adopters and others."
+      },
+      {
+        "id": "d",
+        "text": "Add every logged variable as a control and then claim causality",
+        "isCorrect": false,
+        "explanation": "Some variables are consequences of adoption, and unmeasured causes remain."
+      }
+    ],
+    "explanation": "Association with adjustment is not an experiment.",
+    "difficulty": 5,
+    "tags": [
+      "judgment",
+      "causal-claim"
+    ],
+    "estimatedSeconds": 150,
+    "sourceRefs": [
+      "src.causal-mixtape",
+      "src.openintro-stats"
+    ]
+  }
+]

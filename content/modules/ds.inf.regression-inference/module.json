@@ -1,0 +1,327 @@
+{
+  "moduleId": "ds.inf.regression-inference",
+  "status": "drafted",
+  "definitions": [
+    {
+      "term": "Partial coefficient",
+      "definition": "In a linear regression, the expected change in the outcome per unit change in one predictor, holding the other included predictors fixed.",
+      "plain": "The effect of one input while the others stay put, as far as the data can say.",
+      "related": [
+        "ceteris paribus"
+      ]
+    },
+    {
+      "term": "Dummy variable",
+      "definition": "An indicator coded 0 or 1 for membership in a category; its coefficient is the difference in expected outcome from the omitted reference category, other things equal.",
+      "plain": "A yes/no column whose coefficient is a gap between groups.",
+      "related": [
+        "reference level"
+      ]
+    },
+    {
+      "term": "Interaction term",
+      "definition": "A product of predictors that lets the effect of one depend on the value of another.",
+      "plain": "The effect of one thing changes with another.",
+      "related": [
+        "effect modification"
+      ]
+    },
+    {
+      "term": "Omitted variable bias",
+      "definition": "Bias in a coefficient caused by leaving out a variable that affects the outcome and is correlated with the included predictor.",
+      "plain": "A hidden cause gets credited to something that travels with it.",
+      "related": [
+        "confounding"
+      ]
+    },
+    {
+      "term": "Multicollinearity",
+      "definition": "Strong linear dependence among predictors, which inflates the variance of individual coefficients without necessarily harming predictions.",
+      "plain": "Inputs that move together, so their separate effects are hard to tell apart.",
+      "related": [
+        "variance inflation factor"
+      ]
+    },
+    {
+      "term": "Heteroskedasticity",
+      "definition": "Error variance that differs across observations, often growing with the level of the prediction.",
+      "plain": "The scatter is wider in some places than others.",
+      "related": [
+        "robust standard errors"
+      ]
+    },
+    {
+      "term": "Robust standard errors",
+      "definition": "Estimates of coefficient uncertainty that remain valid under heteroskedasticity (the HC family) or within-cluster correlation.",
+      "plain": "Uncertainty that does not assume equal, unrelated noise.",
+      "related": [
+        "sandwich estimator"
+      ]
+    }
+  ],
+  "formulas": [
+    {
+      "name": "Coefficient standard error and variance inflation",
+      "latex": "\\mathrm{SE}(\\hat\\beta_j) = \\frac{\\sigma}{\\sqrt{(n-1)\\,\\mathrm{Var}(x_j)}}\\,\\sqrt{\\mathrm{VIF}_j}, \\qquad \\mathrm{VIF}_j = \\frac{1}{1 - R_j^2}",
+      "symbols": [
+        {
+          "symbol": "R_j^2",
+          "meaning": "R squared from regressing predictor j on the other predictors"
+        },
+        {
+          "symbol": "\\sigma",
+          "meaning": "error standard deviation"
+        }
+      ],
+      "intuition": "Uncertainty falls with more data and more spread in the predictor, and rises when the other predictors already explain it."
+    },
+    {
+      "name": "Omitted variable bias, two predictors",
+      "latex": "\\hat\\beta_1^{\\text{short}} \\to \\beta_1 + \\beta_2\\,\\delta, \\qquad \\delta = \\frac{\\mathrm{Cov}(x_1, x_2)}{\\mathrm{Var}(x_1)}",
+      "symbols": [
+        {
+          "symbol": "\\beta_2",
+          "meaning": "effect of the omitted variable on the outcome"
+        },
+        {
+          "symbol": "\\delta",
+          "meaning": "slope of the omitted variable on the included one"
+        }
+      ],
+      "intuition": "The bias is the omitted effect times how strongly the omitted variable moves with the included one."
+    },
+    {
+      "name": "Effect with an interaction",
+      "latex": "\\frac{\\partial \\mathbb{E}[y]}{\\partial x_1} = \\beta_1 + \\beta_3\\, x_2",
+      "symbols": [
+        {
+          "symbol": "\\beta_3",
+          "meaning": "coefficient on the product x1 times x2"
+        }
+      ],
+      "intuition": "With an interaction, there is no single effect of x1; it depends on x2."
+    }
+  ],
+  "comparisons": [
+    {
+      "title": "Regression problems and what they damage",
+      "dimensions": [
+        "Coefficient estimates",
+        "Standard errors",
+        "Predictions",
+        "First response"
+      ],
+      "items": [
+        {
+          "name": "Nonlinearity",
+          "values": [
+            "Misleading",
+            "Misleading",
+            "Biased in places",
+            "Transform, add terms, plot residuals"
+          ]
+        },
+        {
+          "name": "Omitted confounder",
+          "values": [
+            "Biased for causal reading",
+            "Describe the wrong quantity",
+            "Often still fine",
+            "Measure it, or use a design that handles it"
+          ]
+        },
+        {
+          "name": "Multicollinearity",
+          "values": [
+            "Unbiased but unstable",
+            "Large",
+            "Usually fine",
+            "Combine variables, regularize, collect more varied data"
+          ]
+        },
+        {
+          "name": "Heteroskedasticity",
+          "values": [
+            "Unbiased",
+            "Wrong",
+            "Fine on average",
+            "Robust standard errors or model the variance"
+          ]
+        },
+        {
+          "name": "Correlated errors",
+          "values": [
+            "Often unbiased",
+            "Usually too small",
+            "Intervals too narrow",
+            "Cluster-robust errors or a model of dependence"
+          ]
+        },
+        {
+          "name": "Influential points",
+          "values": [
+            "Can swing widely",
+            "Can mislead",
+            "Distorted locally",
+            "Investigate; report with and without"
+          ]
+        }
+      ],
+      "verdict": "Diagnose what is threatened: the estimate itself, its uncertainty or the prediction. Fix the design first, then the standard errors."
+    },
+    {
+      "title": "HC robust standard error variants",
+      "dimensions": [
+        "Adjustment",
+        "Use"
+      ],
+      "items": [
+        {
+          "name": "HC0",
+          "values": [
+            "Squared residuals as they are",
+            "Large samples"
+          ]
+        },
+        {
+          "name": "HC1",
+          "values": [
+            "Scaled by n over n minus p",
+            "Common default correction"
+          ]
+        },
+        {
+          "name": "HC2",
+          "values": [
+            "Residuals divided by one minus leverage",
+            "Small samples"
+          ]
+        },
+        {
+          "name": "HC3",
+          "values": [
+            "Residuals divided by one minus leverage, squared",
+            "Small samples, more conservative"
+          ]
+        }
+      ],
+      "verdict": "In small samples prefer HC2 or HC3; none of them fixes clustering."
+    }
+  ],
+  "workedExamples": [
+    {
+      "title": "Reading dummies and an interaction",
+      "problem": "A model of salary in thousands is $30 + 2\\,\\text{years} + 5\\,\\text{degree} + 1.5\\,\\text{years}\\times\\text{degree}$. Interpret it, and give the degree gap at 0 and 10 years.",
+      "solution": "Without a degree, each year adds **2**. With a degree, each year adds $2 + 1.5 = \\mathbf{3.5}$.\n\nThe degree gap is $5 + 1.5 \\times \\text{years}$: **5** at zero years and **20** at ten years. The coefficient 5 is not \"the effect of a degree\"; it is the gap **at zero years**. Centering years (for example at the average) would make that main coefficient more meaningful."
+    },
+    {
+      "title": "A coefficient that flips sign",
+      "problem": "The true model is sales $= -2 \\cdot \\text{price} + 5 \\cdot \\text{quality}$. Regressing quality on price gives slope 0.6. What does a regression of sales on price alone estimate?",
+      "solution": "$\\beta_1 + \\beta_2\\delta = -2 + 5 \\times 0.6 = \\mathbf{+1}$.\n\nThe short regression says higher prices **raise** sales, because expensive items tend to be better. Adding quality restores the negative price effect. A sign flip when a variable is added is the signature of confounding (or, less happily, of adding a variable that should not be controlled for)."
+    },
+    {
+      "title": "What correlation does to precision",
+      "problem": "By what factor does the standard error of a coefficient grow if its predictor has correlation 0.9, or 0.99, with the one other predictor?",
+      "solution": "With one other predictor, $R^2_j = r^2$. For $r = 0.9$: VIF $= 1/(1 - 0.81) = 5.26$, standard error times $\\sqrt{5.26} = \\mathbf{2.3}$. For $r = 0.99$: VIF $= 50.3$, factor $\\mathbf{7.1}$."
+    }
+  ],
+  "pitfalls": [
+    {
+      "title": "Reading a coefficient as causal",
+      "explanation": "It describes association conditional on the included variables. Causal interpretation needs a design or assumptions about confounding.",
+      "interviewerSignal": "The central judgment in inference."
+    },
+    {
+      "title": "Controlling for everything available",
+      "explanation": "Adjusting for a consequence of the treatment, or for a common effect of two causes, can create bias instead of removing it.",
+      "interviewerSignal": "Understands bad controls."
+    },
+    {
+      "title": "Dropping a variable only because it is not significant",
+      "explanation": "Removing a real confounder changes other coefficients; selection by p-value also invalidates later p-values.",
+      "interviewerSignal": "Disciplined modeling."
+    },
+    {
+      "title": "Comparing raw coefficients across units",
+      "explanation": "A coefficient depends on the predictor's scale; compare standardized effects or meaningful changes.",
+      "interviewerSignal": "Practical interpretation."
+    }
+  ],
+  "animations": [
+    {
+      "id": "omitted-variable-bias",
+      "title": "The hidden variable",
+      "teaches": "Leaving out a variable that drives the outcome and travels with a predictor shifts that predictor's slope, even changing its sign.",
+      "controls": [
+        "Slider: effect of the hidden variable",
+        "Slider: link between the hidden variable and the predictor",
+        "Toggle: include the hidden variable"
+      ],
+      "frames": [
+        "Points colored by the hidden variable form separate bands.",
+        "A single line through all points slopes one way.",
+        "Fitting within the hidden variable gives parallel lines sloping the other way.",
+        "Readouts show the short slope, the long slope and the bias formula."
+      ],
+      "takeaway": "Bias equals the omitted effect times the link between the variables.",
+      "reducedMotion": "Two scatter plots, with and without the hidden variable, with both slopes printed."
+    },
+    {
+      "id": "multicollinearity-wobble",
+      "title": "Two inputs that move together",
+      "teaches": "When predictors are highly correlated, their individual coefficients swing from sample to sample while predictions stay steady.",
+      "controls": [
+        "Slider: correlation between predictors",
+        "Slider: sample size",
+        "Button: draw many samples"
+      ],
+      "frames": [
+        "Each sample gives a pair of fitted coefficients plotted as a dot.",
+        "With little correlation the dots form a round cloud around the truth.",
+        "With high correlation the cloud stretches into a thin diagonal.",
+        "The sum of the coefficients stays stable while each one varies widely."
+      ],
+      "takeaway": "The data pin down the combined effect, not how to split it.",
+      "reducedMotion": "Coefficient clouds for correlation 0, 0.9 and 0.99 with standard errors."
+    }
+  ],
+  "furtherReading": [
+    {
+      "title": "An Introduction to Statistical Learning, ch. 3: linear regression",
+      "url": "https://www.statlearning.com/",
+      "sourceId": "src.islp"
+    },
+    {
+      "title": "statsmodels: regression results and robust covariance",
+      "url": "https://www.statsmodels.org/stable/index.html",
+      "sourceId": "src.statsmodels-docs"
+    },
+    {
+      "title": "Causal Inference: The Mixtape (online edition)",
+      "url": "https://mixtape.scunning.com/",
+      "sourceId": "src.causal-mixtape"
+    }
+  ],
+  "versionNotes": [
+    {
+      "tool": "statsmodels",
+      "version": "0.15.0",
+      "checkedAt": "2026-11-30",
+      "note": "Linear regression results expose HC0 to HC3 heteroskedasticity-robust standard errors."
+    }
+  ],
+  "needsReview": [
+    {
+      "claim": "Cluster-robust errors, bad controls and diagnostic advice",
+      "reason": "The opened statsmodels page covers HC0 to HC3 only",
+      "raisedAt": "2026-11-30"
+    }
+  ],
+  "sources": [
+    "src.islp",
+    "src.openintro-stats",
+    "src.statsmodels-docs",
+    "src.causal-mixtape"
+  ],
+  "lastReviewedAt": "2026-11-30"
+}

@@ -1,0 +1,153 @@
+---
+moduleId: ds.inf.bayesian-computation
+title: Hierarchical Models and Bayesian Computation
+readingMinutes: 24
+updatedAt: "2026-11-30"
+---
+
+## Five hundred small stores
+
+A retailer has 500 stores. Some see thousands of visitors a week, many see a few dozen. One tiny store
+converted 6 of 20 visitors. Is it your best store?
+
+Treat each store separately and the leaderboard is topped by tiny stores that got lucky. Lump them
+together and real differences vanish. **Hierarchical models** sit between, and fitting them is what made
+modern Bayesian computation necessary.
+
+## Three ways to pool
+
+- **No pooling**: estimate each store from its own data. Unbiased for each, very noisy for small ones.
+- **Complete pooling**: one rate for all. Stable, and wrong if stores differ.
+- **Partial pooling**: assume store rates come from a common distribution whose mean and spread are
+  **learned from all stores**, then estimate each store under that prior.
+
+In the normal approximation, a store's estimate is a precision-weighted average:
+
+$$
+\hat\theta_j = \frac{\frac{n_j}{\sigma^2}\bar y_j + \frac{1}{\tau^2}\mu}{\frac{n_j}{\sigma^2} + \frac{1}{\tau^2}} .
+$$
+
+<Animation id="partial-pooling-shrink" />
+
+Small $n_j$ means little data precision, so the estimate leans on the overall mean $\mu$. Large $n_j$
+keeps its own mean. If the true spread $\tau$ between stores is large, even small stores shrink less. In
+the first worked example, the lucky store's 30% becomes about 13%, while a large store at 15% barely
+moves. Averaged over many groups, this usually predicts new data much better than either extreme, which is
+the same bias-variance bargain that regularization makes.
+
+Full Bayesian treatment also puts priors on $\mu$ and $\tau$ and integrates over them, so uncertainty
+about how much stores differ carries into each estimate. With few groups, $\tau$ is poorly determined and
+its prior matters.
+
+Hierarchies suit repeated structure: patients in hospitals, students in schools, advertisers in
+industries, products in categories. They assume the groups are **exchangeable**, similar enough to share a
+distribution, possibly after accounting for covariates.
+
+## Why we need computation
+
+Conjugate updates work for simple models. A hierarchical logistic model with hundreds of parameters has no
+closed-form posterior; the normalizing integral is high-dimensional. Two families of methods dominate.
+
+## Markov chain Monte Carlo
+
+Construct a random walk whose long-run behaviour is the posterior. Record where it goes; those states are
+samples, from which any summary can be computed.
+
+**Metropolis**: from the current point, propose a nearby one. Accept it with probability
+$\min(1, \pi(\theta')/\pi(\theta))$; otherwise stay. Only density **ratios** are needed, so the unknown
+normalizing constant cancels.
+
+<Animation id="mcmc-random-walk" />
+
+Step size matters. Tiny steps are accepted but crawl; huge steps are rejected. **Gibbs sampling** updates
+one block of parameters at a time from its conditional distribution, and struggles when parameters are
+strongly correlated.
+
+### Why high dimension is hard for random walks
+
+In many dimensions, probability mass concentrates in a thin shell away from the mode, the **typical set**,
+because volume grows rapidly with distance. A random walk exploring that shell with local steps moves very
+slowly, and the problem worsens as dimensions increase.
+
+### Hamiltonian Monte Carlo
+
+HMC treats the negative log posterior as a landscape and gives the position a random momentum, then
+simulates motion using the **gradient**. The trajectory follows the shape of the typical set and proposes
+distant points that are still likely to be accepted. A final accept/reject step corrects numerical error.
+The No-U-Turn Sampler chooses the trajectory length automatically and is the default in tools such as Stan.
+It needs gradients and continuous parameters.
+
+When the posterior has regions of sharp curvature, the numerical integrator can blow up: a **divergent
+transition**. Divergences mean parts of the posterior are not being explored, so results may be biased. The
+classic case is the **funnel** in hierarchical models, where the spread parameter near zero squeezes group
+effects together. Writing the model in **non-centered** form, drawing standardized effects and scaling
+them, often fixes it when groups have little data; with lots of data per group the centered form can be
+better.
+
+## Did the sampler work?
+
+1. **Several chains** from different starting points.
+2. **R-hat** compares between-chain and within-chain variation; modern guidance asks for values below 1.01,
+   using the rank-normalized split version.
+3. **Effective sample size** accounts for autocorrelation; recommendations ask for several hundred, for
+   both the center (bulk) and the tails.
+4. **No divergences**, or an explanation.
+5. **Trace plots** that look like stationary, overlapping noise.
+6. **Posterior predictive checks** for the model itself, since a converged sampler can fit a bad model
+   perfectly.
+
+Discard the warm-up period used to tune the sampler. Thinning is rarely useful beyond saving memory. In the
+second worked example, 4,000 strongly autocorrelated draws are worth only about 210 independent ones.
+
+## Variational inference
+
+Choose a family of simple distributions $q$ and find the member closest to the posterior, measured by the
+KL divergence from $q$ to the posterior. Since $\log p(x)$ is fixed,
+
+$$
+\log p(x) = \mathrm{ELBO}(q) + \mathrm{KL}\big(q\,\|\,p(z\mid x)\big),
+$$
+
+so maximizing the **evidence lower bound** minimizes that divergence without computing the posterior.
+**Mean-field** versions assume independence between parameter blocks and update them in turn, or use
+stochastic gradients on mini-batches for large data.
+
+It is much faster than sampling and scales well. The price: the answer is limited by the family, and
+because of the direction of the divergence, simple approximations tend to **underestimate uncertainty** and
+miss correlations or multiple modes. The convergence of the bound does not show that the approximation is
+good.
+
+## Choosing a method
+
+| Situation | Reasonable choice |
+|---|---|
+| Conjugate or tiny models | Exact formulas or grid computation |
+| Moderate models where uncertainty matters | HMC with full diagnostics |
+| Very large data, many models, fast iteration | Variational inference, validated against sampling on a subset |
+| Discrete latent variables | Marginalize them out, or Gibbs-style samplers |
+| Only a point and curvature needed | Mode plus a normal approximation |
+
+## Practical workflow
+
+Start simple and add structure one level at a time. Simulate data from your priors to see whether they imply
+sensible outcomes. Fit to simulated data with known parameters and check recovery. Then fit real data, run
+diagnostics, and compare predictions with observations. Report priors, sampler settings and diagnostics
+with the results.
+
+## The interview angle
+
+*"Estimate conversion for 500 small stores."* Propose a hierarchical model, explain shrinkage with the
+weighted average, mention exchangeability and covariates, and say how you would check it.
+
+*"Why does HMC beat random-walk Metropolis?"* It uses gradients to make long, well-aimed proposals along
+the typical set, with high acceptance, while random walks diffuse slowly in high dimensions.
+
+*"MCMC or variational inference?"* Accuracy against speed and scale, plus the underestimation of variance.
+
+## Summary
+
+- Partial pooling shrinks noisy group estimates toward a learned overall distribution.
+- MCMC samples the posterior using only density ratios; step size and dimension affect mixing.
+- HMC uses gradients and reports divergences when geometry is hard.
+- Check several chains with R-hat, effective sample size and predictive checks.
+- Variational inference is fast and approximate, often too confident.

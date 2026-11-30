@@ -1,0 +1,195 @@
+---
+moduleId: ds.inf.regression-inference
+title: Regression for Inference
+readingMinutes: 22
+updatedAt: "2026-11-30"
+---
+
+## "What does this coefficient mean?"
+
+A regression of monthly spend on loyalty-program membership says members spend 18 more. Marketing wants
+to announce that the program adds 18 per member. The same data, with income added, says 4. Which is it?
+
+In prediction, a coefficient is a means to an end. In **inference**, the coefficient is the answer, so its
+exact meaning, its uncertainty and its assumptions are everything. This module is about reading
+regression output honestly.
+
+## The exact meaning of a coefficient
+
+In $y = \beta_0 + \beta_1 x_1 + \beta_2 x_2 + \varepsilon$, the coefficient $\beta_1$ is the difference in
+the **expected** outcome between observations that differ by one unit in $x_1$ and are **identical in
+$x_2$**. Three parts of that sentence matter.
+
+- It is about the average, not any individual.
+- It is conditional on the other variables **in this model**. Change the model and the question changes.
+- It is an association. "Holding $x_2$ fixed" is a statistical comparison, not an intervention.
+
+Statements about units make this concrete: "among customers with the same income and tenure, each extra
+visit per month goes with 2.3 more in monthly spend".
+
+### Categories, logs and interactions
+
+A categorical variable with $k$ levels enters as $k-1$ **dummy variables**; each coefficient is the gap
+from the reference level. Report which level is the reference.
+
+Logarithms change the reading:
+
+| Form | Reading of the coefficient |
+|---|---|
+| outcome on predictor | units of outcome per unit of predictor |
+| log outcome on predictor | approximate relative change per unit (exactly $e^{\beta}-1$) |
+| outcome on log predictor | units of outcome per 100% change, divided by about 100 per 1% |
+| log outcome on log predictor | elasticity: percent change per percent change |
+
+With an **interaction** $x_1 x_2$, the effect of $x_1$ is $\beta_1 + \beta_3 x_2$. The lone $\beta_1$ is the
+effect only where $x_2 = 0$, which may be a nonsensical point. Center variables so that zero means
+something, and report effects at meaningful values. The first worked example shows a degree gap that grows
+from 5 to 20 over ten years.
+
+## Omitted variable bias
+
+Suppose the truth involves two variables but you include one. The estimate converges to
+
+$$
+\beta_1 + \beta_2\,\delta,
+$$
+
+where $\delta$ is the slope of the omitted variable on the included one. Bias appears only when **both**
+factors are non-zero: the omitted variable affects the outcome **and** moves with the predictor.
+
+<Animation id="omitted-variable-bias" />
+
+This formula lets you reason about direction before measuring anything. If better products cost more
+(positive $\delta$) and quality raises sales (positive $\beta_2$), leaving quality out pushes the price
+coefficient upward, possibly past zero. That explains the classic question, **"a coefficient flipped sign
+after adding a variable"**: the new variable was confounding the relationship. Explanations to check, in
+order, are confounding, strong collinearity making the estimate unstable, and adding a variable that
+should not be controlled at all.
+
+### Good and bad controls
+
+Adjust for common causes of the treatment and the outcome. Do **not** adjust for:
+
+- **mediators**, which lie on the path from the treatment to the outcome (controlling for them removes
+  part of the effect);
+- **colliders**, which are caused by both variables (controlling for them creates a spurious association);
+- anything measured **after** the treatment that it could have influenced.
+
+Drawing a simple causal diagram before fitting is the quickest way to decide.
+
+## Standard errors, intervals and tests
+
+Each coefficient comes with a standard error, a t statistic and an interval. Under the classical
+assumptions,
+
+$$
+\mathrm{SE}(\hat\beta_j) = \frac{\sigma}{\sqrt{(n-1)\mathrm{Var}(x_j)}}\sqrt{\mathrm{VIF}_j}.
+$$
+
+Precision improves with more data, less noise and more variation in the predictor. It worsens when other
+predictors already explain that predictor.
+
+<Animation id="multicollinearity-wobble" />
+
+**Multicollinearity** inflates the variance of individual coefficients. They may swing in sign between
+samples and be individually insignificant while the model fits well and the variables are jointly highly
+significant. It does not bias the estimates, and predictions in the region of the data stay fine. Options:
+collect data where the variables move independently, combine them, drop one if the question allows, or
+shrink them with ridge, accepting bias.
+
+## Assumptions, in order of importance
+
+1. **The sample answers the question**: how rows were selected and measured.
+2. **Linearity in the terms included**: the mean is correctly described. Check residuals against each
+   predictor.
+3. **No omitted confounding**, for a causal reading.
+4. **Independent errors**: repeated measures, time series and clusters break this and usually shrink
+   standard errors falsely.
+5. **Constant variance**: matters for standard errors, not for unbiasedness.
+6. **Normal errors**: matters mainly for exact small-sample inference and prediction intervals.
+
+### Robust standard errors
+
+When variance differs across observations, classical standard errors are wrong. **Heteroskedasticity
+robust** estimators, labeled HC0 to HC3, use each observation's squared residual; HC2 and HC3 adjust for
+leverage and behave better in small samples. For clustered data use **cluster-robust** errors, which need a
+reasonable number of clusters. Robust errors repair uncertainty, not bias from a wrong mean model.
+
+## Influence and diagnostics
+
+Look at residuals versus fitted values, residuals versus each predictor and over time, and a
+leverage-versus-residual view. A few high-leverage points can determine a coefficient. Report results with
+and without them, and explain what they are before deciding anything.
+
+## Reading a regression table, line by line
+
+Suppose a model of weekly spend reports: intercept 12.0, visits 2.3 with standard error 0.4, member 4.0
+with standard error 3.1, income in thousands 0.30 with standard error 0.05, on 800 customers.
+
+- **Intercept.** The expected spend for a non-member with zero visits and zero income. That customer may
+  not exist, so the number mainly anchors the line.
+- **Visits.** Among customers alike in membership and income, one more weekly visit goes with 2.3 more
+  spend. A rough 95% interval is 2.3 plus or minus 1.96 times 0.4, about 1.5 to 3.1.
+- **Member.** The adjusted gap is 4.0, with an interval from about −2.1 to 10.1. The data are compatible
+  with no difference and with a gap of 10. "Not significant" is not "no effect": the study cannot tell.
+- **Income.** Each extra thousand goes with 0.30 more spend, so ten thousand with 3.0. Rescaling a
+  predictor changes the coefficient and its standard error together and leaves the conclusion unchanged.
+
+Then ask what the table does not show: how rows were selected, whether any variable was measured after
+membership began, whether residuals fan out, whether a handful of very large spenders drive the slopes,
+and how much the coefficients move when a plausible variable is added or removed. Stability across
+reasonable specifications is informative; a coefficient that appears only in one arrangement is fragile.
+
+## Overall fit and what it does not say
+
+R squared reports how much of the outcome's variance the model accounts for. A high value does not make a
+coefficient causal or even unbiased, and a low value does not make a well-estimated coefficient useless.
+In inference the question is whether the coefficient of interest is identified and precisely estimated,
+not whether the model predicts individuals well. An experiment may explain one percent of the variance in
+spending and still measure the treatment effect accurately.
+
+The F test asks whether the predictors jointly explain anything. It can be decisive while every
+individual t test is not, which is the signature of correlated predictors.
+
+## Selecting variables without fooling yourself
+
+Choosing predictors by looking at their p-values, then reporting those same p-values, overstates the
+evidence, because the variables that survived are partly those that got lucky. Decide the main
+specification from subject knowledge before looking at results. If you must search, split the data: select
+on one part and estimate on another, or say clearly that the analysis is exploratory.
+
+## Regression and experiments
+
+In a randomized experiment, regressing the outcome on a treatment indicator gives the difference in group
+means. Adding pre-treatment covariates does not remove bias, since randomization already did that, but it
+can reduce noise and narrow the interval. That idea returns in the module on variance reduction. In
+observational data, covariates carry the whole burden of making groups comparable, and unmeasured
+differences remain.
+
+## Reporting
+
+State the question, the model, the reference categories, the sample and exclusions, estimates with
+intervals, the type of standard errors and a sentence about what cannot be concluded. A table of
+coefficients without that context invites exactly the causal misreading you were asked to prevent.
+
+## Answering the loyalty question
+
+Return to the 18 versus 4. Income is a plausible common cause: richer customers join more and spend more.
+The adjusted figure is closer to what you want, but unmeasured motivation to shop still pushes members to
+look better. Say that the data show members spending about 4 more among similar-income customers, that this
+is not proof the program causes spending, and propose an experiment or a staged rollout that would settle
+it.
+
+## The interview angle
+
+Say "holding the other included variables fixed", give units, mention uncertainty, then state whether a
+causal reading is justified. For sign flips, cite omitted variable bias with its formula and mention
+collinearity and bad controls.
+
+## Summary
+
+- A coefficient is a conditional association in a specific model.
+- Dummies compare with a reference; interactions make effects depend on other variables.
+- Omitted variable bias equals the omitted effect times the link to the predictor.
+- Collinearity inflates uncertainty without biasing; robust errors fix uncertainty, not specification.
+- Draw the causal story before choosing controls.

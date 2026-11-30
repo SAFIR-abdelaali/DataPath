@@ -1,0 +1,182 @@
+---
+moduleId: ds.inf.paradoxes
+title: Statistical Paradoxes and Traps
+readingMinutes: 20
+updatedAt: "2026-11-30"
+---
+
+## Better for everyone, worse overall
+
+A new treatment cures a higher share of mild cases than the old one. It also cures a higher share of
+severe cases. Added together, it cures a **lower** share of patients. Nobody made an arithmetic mistake.
+
+Puzzles like this are not tricks. Each comes from a recognizable mechanism in how data is produced,
+grouped or selected, and each appears in product analytics, medicine, hiring and sports. Learn the
+mechanisms and the paradoxes stop being surprising.
+
+## Simpson's paradox
+
+An association in every subgroup can vanish or reverse in the combined data. The ingredients are a third
+variable that is related to **which** option a case received and to **how well** cases do.
+
+<Animation id="simpsons-paradox" />
+
+In the first worked example the new protocol treats mostly severe cases, who fare badly under any
+protocol. Its overall rate is a weighted average dominated by hard cases:
+
+$$
+P(\text{cure}) = \sum_{g} P(\text{cure}\mid g)\,P(g).
+$$
+
+The old protocol's average is dominated by easy cases. Compare the two **at the same mix** of severity and
+the new one leads again.
+
+### Which answer is right?
+
+Not automatically the subgroup one. It depends on what the grouping variable is.
+
+- If severity existed **before** treatment and influenced the choice, it is a **confounder**. Compare
+  within groups, or re-weight to a common mix.
+- If the grouping variable is a **result** of the treatment, such as whether the patient developed a side
+  effect, conditioning on it removes part of the effect or creates bias. Then the overall comparison is the
+  relevant one.
+
+The numbers alone cannot tell you which. A causal diagram, drawn from knowledge of the process, can. In
+experiments, Simpson's paradox can still appear when the allocation ratio changes over time and the
+outcome also varies over time, so pooling periods with different splits misleads.
+
+## Berkson's paradox: selection on a consequence
+
+Imagine that people are admitted to a program if they are talented **or** well connected. In the general
+population the two traits are unrelated. Among those admitted, someone who lacks connections must have
+talent to be there, so the two traits look **negatively** related.
+
+Admission is a **collider**: both traits cause it. Restricting attention to admitted people conditions on
+the collider and manufactures an association. The Mixtape's simulation of talent, beauty and film stardom
+shows a coefficient near zero becoming clearly negative once stardom is controlled for.
+
+Everyday versions:
+
+- Among restaurants that survive, better location seems to go with worse food.
+- Among hospital patients, two unrelated diseases appear linked, because either can lead to admission.
+- Among retained users, heavy usage and satisfaction may look opposed if either keeps people.
+
+The cure is to analyze the population before selection, or to model how selection happened. Adding a
+selection variable as a "control" does the damage rather than repairing it.
+
+## Regression to the mean
+
+Take the worst-performing stores, give them a new manager and watch sales rise. Impressive? Perhaps not.
+Stores chosen for an extreme result were partly unlucky, and luck does not repeat. With standardized
+measurements and correlation $\rho$,
+
+$$
+\mathbb{E}[z_2\mid z_1] = \rho\,z_1 .
+$$
+
+<Animation id="regression-to-mean" />
+
+With $\rho = 0.5$, a score two standard deviations high predicts one standard deviation high next time.
+The "sophomore slump" is the same effect from the other end: the stars of a first season are, as a group,
+partly lucky.
+
+It does not mean every individual declines or that differences disappear over time. The spread of second
+scores is as large as that of first scores; different units become the extreme ones.
+
+The defence is a **comparison group** chosen the same way. Randomly assign the new manager to half of the
+poor stores. Both halves will improve; the difference between them is the effect.
+
+## The ecological fallacy
+
+Regions with higher average income may vote more for one party while, within each region, richer people
+vote **less** for it. Group-level relationships describe groups. Individuals vary within groups, and that
+variation is exactly what aggregates erase. The reverse error, assuming individual patterns must appear in
+aggregates, is just as unsafe. Match the unit of analysis to the unit of the claim.
+
+## The base-rate fallacy
+
+A test is 99% sensitive and 95% specific. A person tests positive for a condition that affects 1 in
+1,000. The chance they have it is about **2%**, because the 5% false positive rate applies to the huge
+healthy majority. Work with counts per 100,000 and the answer becomes obvious. The same arithmetic governs
+fraud alerts and anomaly detection: a very accurate detector of a very rare event produces mostly false
+alarms.
+
+## A shared method
+
+When a result surprises you, ask:
+
+1. **How did cases get into the data?** Look for filtering on outcomes.
+2. **What differs between the groups compared?** Look at their composition.
+3. **Were units chosen for being extreme?** Expect them to move back.
+4. **At what level was the data measured, and at what level is the claim?**
+5. **How common is the thing being detected?**
+6. **Draw the causal story**, then choose which variables to condition on.
+
+## More traps from the same families
+
+**Survivorship bias** is Berkson's cousin: only units that lasted are observed. Funds that closed are
+missing from the performance table, so the average surviving fund looks skilled. Features that users
+abandoned leave no usage data to complain about. Ask what had to happen for a row to exist.
+
+**Immortal time bias** arises when group membership requires surviving long enough to join. Users who
+"upgraded within 90 days" necessarily stayed until they upgraded, so comparing their retention with
+everyone else's credits the upgrade with survival that was a precondition. Define groups at a common
+starting point, or analyze membership as something that changes over time.
+
+**The prosecutor's fallacy** swaps conditional probabilities. The chance of this evidence if the person is
+innocent may be one in a million, but that is not the chance the person is innocent given the evidence;
+the prior and the size of the population searched matter. The base-rate calculation corrects it.
+
+**The winner's curse** appears when you pick the largest of many estimates. The chosen one is likely to
+be an overestimate, so its replication usually disappoints. Shrinkage estimators and fresh confirmation
+data address it.
+
+## Telling paradox from real effect
+
+Suppose churn among users who contacted support is much higher than among those who did not. A naive
+reading says support drives people away. Selection offers another story: people contact support because
+something already went wrong, and the same problem pushes them to leave. The contact is a marker, not the
+cause. To learn whether support helps, compare users with the same problem who did and did not receive
+help, ideally by randomizing something about the response, such as speed or follow-up. If faster replies
+reduce churn in a randomized comparison, support is helping even though contacting it predicts leaving.
+
+This pattern, an association created by whoever needed the treatment, is called **confounding by
+indication** in medicine. It makes many useful interventions look harmful in observational data, from
+discounts offered to wavering customers to extra tutoring given to struggling students.
+
+## Checklist before reporting a comparison
+
+- Say who is in the data and who is missing.
+- Show group composition next to group outcomes.
+- Report both pooled and within-group results when they differ, and explain which answers the question.
+- Where units were selected for extreme values, include a comparison group.
+- State rates with their denominators and base rates.
+- Say plainly which claims need an experiment.
+
+## A product analytics example
+
+A dashboard shows that average order value fell this month while it rose in every country. Check the mix:
+a campaign brought many customers from a country with low order values. Nothing got worse for anyone.
+Report the within-country changes and the shift in composition separately, so that a decision is not made
+on the blended number. If the campaign changed which customers arrived, its effect on revenue per visitor,
+the quantity the business earns, may still be positive or negative, and an experiment would settle it.
+
+None of these checks requires advanced mathematics. They require asking where the rows came from before
+trusting what the columns say, which is often the most valuable sentence an analyst can add to a
+meeting.
+
+## The interview angle
+
+*"Treatment better in every group but worse overall?"* Name Simpson's paradox, explain the mix, say the
+right comparison depends on whether the grouping variable is a confounder or a consequence.
+
+*"A top performer declined after winning an award."* Regression to the mean; ask for a comparison group
+before blaming the award.
+
+## Summary
+
+- Simpson's paradox is a mixing effect; causal structure decides which comparison to trust.
+- Berkson's paradox comes from selecting on a common consequence.
+- Extreme results regress toward the average when measurements are imperfectly correlated.
+- Group-level patterns need not hold for individuals.
+- Ignoring base rates makes rare-event detections look far more reliable than they are.

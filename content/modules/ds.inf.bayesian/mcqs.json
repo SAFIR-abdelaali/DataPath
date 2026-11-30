@@ -1,0 +1,347 @@
+[
+  {
+    "id": "ds.inf.bayesian.q01",
+    "moduleId": "ds.inf.bayesian",
+    "type": "single",
+    "stem": "What is a **conjugate prior**?",
+    "options": [
+      {
+        "id": "a",
+        "text": "A prior for which the posterior belongs to the same family of distributions",
+        "isCorrect": true,
+        "explanation": "Updating then only changes the parameters."
+      },
+      {
+        "id": "b",
+        "text": "A prior that has no effect on the result",
+        "isCorrect": false,
+        "explanation": "Conjugate priors influence the posterior like any other."
+      },
+      {
+        "id": "c",
+        "text": "A prior estimated from the same data as the likelihood",
+        "isCorrect": false,
+        "explanation": "That would use the data twice."
+      },
+      {
+        "id": "d",
+        "text": "A prior that is always uniform",
+        "isCorrect": false,
+        "explanation": "Uniform priors are one choice and need not be conjugate in general."
+      }
+    ],
+    "explanation": "Conjugacy is about the family staying the same after updating.",
+    "difficulty": 1,
+    "tags": [
+      "conjugacy",
+      "definitions"
+    ],
+    "estimatedSeconds": 30,
+    "sourceRefs": [
+      "src.mit-ocw-18-05",
+      "src.thompson-tutorial"
+    ]
+  },
+  {
+    "id": "ds.inf.bayesian.q02",
+    "moduleId": "ds.inf.bayesian",
+    "type": "single",
+    "stem": "A Beta(2, 3) prior meets 10 successes and 5 failures. What is the posterior?",
+    "options": [
+      {
+        "id": "a",
+        "text": "Beta(20, 15)",
+        "isCorrect": false,
+        "explanation": "Parameters are added, not multiplied."
+      },
+      {
+        "id": "b",
+        "text": "Beta(12, 8)",
+        "isCorrect": true,
+        "explanation": "Successes add to the first parameter and failures to the second."
+      },
+      {
+        "id": "c",
+        "text": "Beta(10, 5)",
+        "isCorrect": false,
+        "explanation": "That ignores the prior counts."
+      },
+      {
+        "id": "d",
+        "text": "Beta(7, 13)",
+        "isCorrect": false,
+        "explanation": "The successes and failures are swapped."
+      }
+    ],
+    "explanation": "Beta(a + h, b + n − h).",
+    "difficulty": 2,
+    "tags": [
+      "beta-binomial",
+      "calculation"
+    ],
+    "estimatedSeconds": 45,
+    "sourceRefs": [
+      "src.mit-ocw-18-05",
+      "src.thompson-tutorial"
+    ]
+  },
+  {
+    "id": "ds.inf.bayesian.q03",
+    "moduleId": "ds.inf.bayesian",
+    "type": "single",
+    "stem": "Which statement describes a 95% **credible** interval?",
+    "options": [
+      {
+        "id": "a",
+        "text": "In repeated sampling, 95% of such intervals contain the fixed truth regardless of the prior",
+        "isCorrect": false,
+        "explanation": "That is the coverage property of a confidence interval."
+      },
+      {
+        "id": "b",
+        "text": "It is correct in 95% of models",
+        "isCorrect": false,
+        "explanation": "The probability is conditional on one model."
+      },
+      {
+        "id": "c",
+        "text": "It contains 95% of future observations",
+        "isCorrect": false,
+        "explanation": "That would be a prediction interval."
+      },
+      {
+        "id": "d",
+        "text": "Given the model, prior and data, the parameter lies in it with probability 0.95",
+        "isCorrect": true,
+        "explanation": "It is a probability statement about the parameter."
+      }
+    ],
+    "explanation": "Credible intervals summarize the posterior.",
+    "difficulty": 2,
+    "tags": [
+      "credible-interval"
+    ],
+    "estimatedSeconds": 60,
+    "sourceRefs": [
+      "src.mit-ocw-18-05",
+      "src.thompson-tutorial"
+    ]
+  },
+  {
+    "id": "ds.inf.bayesian.q04",
+    "moduleId": "ds.inf.bayesian",
+    "type": "single",
+    "stem": "Two analysts use priors Beta(1, 1) and Beta(30, 70) for the same rate and see 3 successes in 10 trials. Whose posterior mean is closer to 0.30, and why?",
+    "options": [
+      {
+        "id": "a",
+        "text": "Both give 0.30 regardless of priors",
+        "isCorrect": false,
+        "explanation": "With ten trials priors still matter."
+      },
+      {
+        "id": "b",
+        "text": "Neither can be computed with only ten trials",
+        "isCorrect": false,
+        "explanation": "Beta updating works for any sample size."
+      },
+      {
+        "id": "c",
+        "text": "The strong prior gives 0.30 here, because its mean already equals the observed rate, while the uniform prior gives 0.33",
+        "isCorrect": true,
+        "explanation": "Posterior means are 33/110 and 4/12."
+      },
+      {
+        "id": "d",
+        "text": "The uniform prior gives exactly 0.30, because flat priors return the observed share as the mean",
+        "isCorrect": false,
+        "explanation": "The posterior mean with a uniform prior is (h + 1)/(n + 2)."
+      }
+    ],
+    "explanation": "Mean = (a + h)/(a + b + n).",
+    "difficulty": 3,
+    "tags": [
+      "prior-influence"
+    ],
+    "estimatedSeconds": 90,
+    "sourceRefs": [
+      "src.mit-ocw-18-05",
+      "src.thompson-tutorial"
+    ]
+  },
+  {
+    "id": "ds.inf.bayesian.q05",
+    "moduleId": "ds.inf.bayesian",
+    "type": "multi",
+    "stem": "Which are legitimate uses of the **posterior predictive** distribution? Select all that apply.",
+    "options": [
+      {
+        "id": "a",
+        "text": "Checking whether simulated data resemble the observed data",
+        "isCorrect": true,
+        "explanation": "Mismatches reveal problems with the model."
+      },
+      {
+        "id": "b",
+        "text": "Replacing the need for a prior",
+        "isCorrect": false,
+        "explanation": "The posterior it uses depends on the prior."
+      },
+      {
+        "id": "c",
+        "text": "Forecasting new observations while accounting for parameter uncertainty",
+        "isCorrect": true,
+        "explanation": "It averages the data model over the posterior."
+      },
+      {
+        "id": "d",
+        "text": "Showing that predictions are wider than those from a single point estimate when parameters are uncertain",
+        "isCorrect": true,
+        "explanation": "Uncertainty about the parameter adds spread."
+      },
+      {
+        "id": "e",
+        "text": "Proving the model is true",
+        "isCorrect": false,
+        "explanation": "Passing checks only means no detected conflict."
+      }
+    ],
+    "explanation": "Predict and check with the same distribution.",
+    "difficulty": 3,
+    "tags": [
+      "posterior-predictive"
+    ],
+    "estimatedSeconds": 90,
+    "sourceRefs": [
+      "src.d2l",
+      "src.mit-ocw-18-05"
+    ]
+  },
+  {
+    "id": "ds.inf.bayesian.q06",
+    "moduleId": "ds.inf.bayesian",
+    "type": "single",
+    "stem": "A prior assigns probability zero to conversion rates above 10%. Data overwhelmingly suggest 15%. What does the posterior do?",
+    "options": [
+      {
+        "id": "a",
+        "text": "The computation always fails with an error",
+        "isCorrect": false,
+        "explanation": "It computes, but gives a misleading answer."
+      },
+      {
+        "id": "b",
+        "text": "It still assigns zero probability above 10%, piling up near the boundary",
+        "isCorrect": true,
+        "explanation": "Multiplying by zero cannot be undone by the likelihood."
+      },
+      {
+        "id": "c",
+        "text": "It moves to 15% once enough data arrive",
+        "isCorrect": false,
+        "explanation": "No amount of data revives regions with zero prior mass."
+      },
+      {
+        "id": "d",
+        "text": "It becomes uniform",
+        "isCorrect": false,
+        "explanation": "The posterior concentrates at the allowed values closest to the data."
+      }
+    ],
+    "explanation": "Avoid hard zeros unless impossibility is certain.",
+    "difficulty": 3,
+    "tags": [
+      "zero-prior"
+    ],
+    "estimatedSeconds": 90,
+    "sourceRefs": [
+      "src.mit-ocw-18-05",
+      "src.thompson-tutorial"
+    ]
+  },
+  {
+    "id": "ds.inf.bayesian.q07",
+    "moduleId": "ds.inf.bayesian",
+    "type": "single",
+    "stem": "A team peeks at a Bayesian dashboard every hour and ships the first time P(B > A) exceeds 95%, with a flat prior and no minimum sample. What is a fair criticism?",
+    "options": [
+      {
+        "id": "a",
+        "text": "Bayesian posteriors become invalid when looked at twice",
+        "isCorrect": false,
+        "explanation": "Each posterior is valid under the model; the issue is the decision rule."
+      },
+      {
+        "id": "b",
+        "text": "There is no problem, since Bayesian methods cannot make errors",
+        "isCorrect": false,
+        "explanation": "Any decision rule can be wrong."
+      },
+      {
+        "id": "c",
+        "text": "The rule can ship wrong variants far more often than the 95% suggests, so its operating behaviour should be simulated and a plan fixed in advance",
+        "isCorrect": true,
+        "explanation": "Repeated chances to cross a threshold affect how often decisions are wrong."
+      },
+      {
+        "id": "d",
+        "text": "The dashboard should use a p-value instead",
+        "isCorrect": false,
+        "explanation": "Repeatedly testing p-values has the same hazard without correction."
+      }
+    ],
+    "explanation": "Inference being valid does not make every stopping rule safe.",
+    "difficulty": 4,
+    "tags": [
+      "stopping-rule"
+    ],
+    "estimatedSeconds": 90,
+    "sourceRefs": [
+      "src.mit-ocw-18-05",
+      "src.thompson-tutorial"
+    ]
+  },
+  {
+    "id": "ds.inf.bayesian.q08",
+    "moduleId": "ds.inf.bayesian",
+    "type": "single",
+    "stem": "A new store has 4 purchases from 10 visitors. Hundreds of similar stores average 5% with most between 2% and 9%. Which estimate is most useful for planning, and why?",
+    "options": [
+      {
+        "id": "a",
+        "text": "5%, ignoring the new store's data",
+        "isCorrect": false,
+        "explanation": "The new data should move the estimate, even if only a little."
+      },
+      {
+        "id": "b",
+        "text": "No estimate until 10,000 visits arrive",
+        "isCorrect": false,
+        "explanation": "Decisions can be made now with honest uncertainty."
+      },
+      {
+        "id": "c",
+        "text": "40%, because it is the observed rate and therefore objective",
+        "isCorrect": false,
+        "explanation": "Ten visits are far too few to override a well documented range."
+      },
+      {
+        "id": "d",
+        "text": "A posterior that combines an informative prior from similar stores with the 10 visits, reported with its interval",
+        "isCorrect": true,
+        "explanation": "The history carries real information that ten visits cannot replace, and the interval shows what remains uncertain."
+      }
+    ],
+    "explanation": "Use relevant prior knowledge and let data update it.",
+    "difficulty": 5,
+    "tags": [
+      "judgment",
+      "prior-choice"
+    ],
+    "estimatedSeconds": 150,
+    "sourceRefs": [
+      "src.mit-ocw-18-05",
+      "src.openintro-stats"
+    ]
+  }
+]

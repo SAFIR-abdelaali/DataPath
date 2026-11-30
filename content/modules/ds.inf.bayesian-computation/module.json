@@ -1,0 +1,329 @@
+{
+  "moduleId": "ds.inf.bayesian-computation",
+  "status": "drafted",
+  "definitions": [
+    {
+      "term": "Partial pooling",
+      "definition": "Estimating group parameters under a shared prior learned from all groups, so each estimate is a compromise between its own data and the overall pattern.",
+      "plain": "Small groups borrow strength from the rest.",
+      "related": [
+        "hierarchical model",
+        "shrinkage"
+      ]
+    },
+    {
+      "term": "Hierarchical model",
+      "definition": "A model in which parameters have their own distribution with further parameters (hyperparameters) estimated from data.",
+      "plain": "Parameters about parameters.",
+      "related": [
+        "multilevel model"
+      ]
+    },
+    {
+      "term": "Markov chain Monte Carlo (MCMC)",
+      "definition": "Methods that construct a Markov chain whose long-run distribution is the posterior, then use the visited states as dependent samples from it.",
+      "plain": "A random walk that spends time in places in proportion to how probable they are.",
+      "related": [
+        "Metropolis",
+        "Gibbs"
+      ]
+    },
+    {
+      "term": "Hamiltonian Monte Carlo",
+      "definition": "An MCMC method that uses the gradient of the log posterior to simulate trajectories and propose distant states with high acceptance.",
+      "plain": "Rolling across the probability landscape instead of stumbling around it.",
+      "related": [
+        "NUTS",
+        "leapfrog"
+      ]
+    },
+    {
+      "term": "Effective sample size",
+      "definition": "The number of independent draws that would give the same precision as the correlated draws obtained.",
+      "plain": "How much information the chain really contains.",
+      "related": [
+        "autocorrelation"
+      ]
+    },
+    {
+      "term": "R-hat",
+      "definition": "A convergence diagnostic comparing variation between chains with variation within them; values close to 1 suggest the chains agree.",
+      "plain": "Do independent runs tell the same story?",
+      "related": [
+        "split R-hat"
+      ]
+    },
+    {
+      "term": "Divergent transition",
+      "definition": "A warning in Hamiltonian Monte Carlo that the numerical trajectory departed badly from the true one, usually in regions of high curvature, which biases results.",
+      "plain": "The sampler lost its footing.",
+      "related": [
+        "funnel",
+        "reparameterization"
+      ]
+    },
+    {
+      "term": "Variational inference",
+      "definition": "Approximating the posterior by the closest member of a simpler family, found by optimization.",
+      "plain": "Fit a manageable shape to the posterior.",
+      "related": [
+        "ELBO",
+        "mean field"
+      ]
+    }
+  ],
+  "formulas": [
+    {
+      "name": "Precision-weighted partial pooling (normal case)",
+      "latex": "\\hat\\theta_j = \\frac{\\tfrac{n_j}{\\sigma^2}\\,\\bar y_j + \\tfrac{1}{\\tau^2}\\,\\mu}{\\tfrac{n_j}{\\sigma^2} + \\tfrac{1}{\\tau^2}}",
+      "symbols": [
+        {
+          "symbol": "\\bar y_j, n_j",
+          "meaning": "mean and size of group j"
+        },
+        {
+          "symbol": "\\sigma^2",
+          "meaning": "within-group variance"
+        },
+        {
+          "symbol": "\\mu, \\tau^2",
+          "meaning": "mean and variance of the group effects"
+        }
+      ],
+      "intuition": "Large groups keep their own mean; small groups move toward the overall one."
+    },
+    {
+      "name": "Metropolis acceptance probability (symmetric proposal)",
+      "latex": "\\alpha = \\min\\Big(1,\\; \\frac{\\pi(\\theta')}{\\pi(\\theta)}\\Big)",
+      "symbols": [
+        {
+          "symbol": "\\pi",
+          "meaning": "target density, known up to a constant"
+        },
+        {
+          "symbol": "\\theta'",
+          "meaning": "proposed point"
+        }
+      ],
+      "intuition": "Always move uphill; move downhill with probability equal to the density ratio."
+    },
+    {
+      "name": "Effective sample size",
+      "latex": "\\mathrm{ESS} = \\frac{N}{1 + 2\\sum_{t=1}^{\\infty} \\rho_t}",
+      "symbols": [
+        {
+          "symbol": "N",
+          "meaning": "number of draws"
+        },
+        {
+          "symbol": "\\rho_t",
+          "meaning": "autocorrelation at lag t"
+        }
+      ],
+      "intuition": "Highly correlated draws are worth far fewer independent ones."
+    },
+    {
+      "name": "Evidence lower bound",
+      "latex": "\\mathrm{ELBO}(q) = \\mathbb{E}_q[\\log p(z, x)] - \\mathbb{E}_q[\\log q(z)], \\qquad \\log p(x) = \\mathrm{ELBO}(q) + \\mathrm{KL}\\big(q \\,\\|\\, p(z\\mid x)\\big)",
+      "symbols": [
+        {
+          "symbol": "q",
+          "meaning": "approximating distribution"
+        },
+        {
+          "symbol": "z",
+          "meaning": "unknown quantities"
+        }
+      ],
+      "intuition": "Raising the bound is the same as shrinking the divergence from the posterior."
+    }
+  ],
+  "comparisons": [
+    {
+      "title": "MCMC vs variational inference",
+      "dimensions": [
+        "What it produces",
+        "Accuracy",
+        "Speed and scale",
+        "Uncertainty",
+        "Diagnostics"
+      ],
+      "items": [
+        {
+          "name": "MCMC",
+          "values": [
+            "Correlated samples from the posterior",
+            "Asymptotically exact",
+            "Slower; harder on huge data",
+            "Usually faithful when chains have converged",
+            "R-hat, effective sample size, divergences"
+          ]
+        },
+        {
+          "name": "Variational inference",
+          "values": [
+            "A fitted approximating distribution",
+            "Limited by the chosen family",
+            "Fast and scalable",
+            "Often too narrow with simple families",
+            "Convergence of the bound; compare with sampling on a subset"
+          ]
+        }
+      ],
+      "verdict": "Use MCMC when accurate uncertainty matters and the model is moderate in size; use variational methods for very large data or many models, and validate them."
+    },
+    {
+      "title": "Complete, no and partial pooling",
+      "dimensions": [
+        "Estimate for a group",
+        "Small groups",
+        "Large groups"
+      ],
+      "items": [
+        {
+          "name": "No pooling",
+          "values": [
+            "Its own data only",
+            "Very noisy",
+            "Accurate"
+          ]
+        },
+        {
+          "name": "Complete pooling",
+          "values": [
+            "The overall estimate",
+            "Ignores real differences",
+            "Ignores real differences"
+          ]
+        },
+        {
+          "name": "Partial pooling",
+          "values": [
+            "A weighted compromise",
+            "Pulled toward the overall value",
+            "Close to own data"
+          ]
+        }
+      ],
+      "verdict": "Partial pooling adapts the amount of borrowing to each group's information and to how much groups really differ."
+    }
+  ],
+  "workedExamples": [
+    {
+      "title": "Shrinking small stores",
+      "problem": "Store conversion rates vary around μ = 0.10 with standard deviation τ = 0.03; use within-store variance 0.09. Estimate a store with 6 conversions in 20 visits and one with 300 in 2,000.",
+      "solution": "Precision of the prior: $1/\\tau^2 = 1{,}111$.\n\n**Small store**: raw 0.30, data precision $20/0.09 = 222$. Weight on own data $222/(222 + 1111) = 0.167$, estimate $0.10 + 0.167 \\times 0.20 = \\mathbf{0.133}$.\n\n**Large store**: raw 0.15, precision $2000/0.09 = 22{,}222$, weight $0.952$, estimate $\\mathbf{0.148}$.\n\nThe small store's spectacular 30% is mostly attributed to chance; the large store's rate is believed. (The normal approximation to binomial data is used for simplicity.)"
+    },
+    {
+      "title": "What autocorrelation costs",
+      "problem": "A chain of 4,000 draws behaves like a first-order autoregression with lag-one correlation 0.9. About how many independent draws is it worth?",
+      "solution": "With $\\rho_t = 0.9^t$, $1 + 2\\sum \\rho_t = (1 + 0.9)/(1 - 0.9) = 19$. ESS $\\approx 4000/19 \\approx \\mathbf{210}$.\n\nThat is below the 400 that current recommendations ask for, so run longer or reparameterize."
+    }
+  ],
+  "pitfalls": [
+    {
+      "title": "Trusting a single chain",
+      "explanation": "One chain can sit in one region and look stable. Run several from dispersed starts and compare them.",
+      "interviewerSignal": "Knows how convergence is judged."
+    },
+    {
+      "title": "Ignoring divergences because R-hat looks fine",
+      "explanation": "Divergences signal regions the sampler cannot explore, which biases estimates. Reparameterize or reduce the step size.",
+      "interviewerSignal": "Practical modeling experience."
+    },
+    {
+      "title": "Thinning to improve quality",
+      "explanation": "Discarding draws loses information; thinning mainly saves memory.",
+      "interviewerSignal": "Avoids folklore."
+    },
+    {
+      "title": "Treating variational uncertainty as exact",
+      "explanation": "Common factorized approximations underestimate posterior variance.",
+      "interviewerSignal": "Knows the trade-off."
+    }
+  ],
+  "animations": [
+    {
+      "id": "partial-pooling-shrink",
+      "title": "Pulled toward the group",
+      "teaches": "Estimates for small groups move toward the overall mean more than those for large groups.",
+      "controls": [
+        "Slider: spread of true group effects",
+        "Slider: typical group size",
+        "Choose pooling: none, complete, partial",
+        "Button: new groups"
+      ],
+      "frames": [
+        "Each group's raw rate is plotted with a mark showing its size.",
+        "The overall mean is drawn as a line.",
+        "Partial pooling moves each estimate toward the line, small groups farthest.",
+        "A readout compares the error of the three approaches against the known truth."
+      ],
+      "takeaway": "Borrowing strength helps most where data are thinnest.",
+      "reducedMotion": "A table of raw, pooled and partially pooled estimates for small and large groups with total errors."
+    },
+    {
+      "id": "mcmc-random-walk",
+      "title": "A walk through the posterior",
+      "teaches": "A Metropolis chain explores a distribution by proposing steps and accepting them by the density ratio; the step size controls how well it mixes.",
+      "controls": [
+        "Slider: proposal step size",
+        "Button: take one step",
+        "Button: run 500 steps",
+        "Button: restart elsewhere"
+      ],
+      "frames": [
+        "A target density with two humps.",
+        "A proposed point is accepted or rejected with the acceptance probability shown.",
+        "A trace and a histogram of visited points build up.",
+        "Tiny steps crawl, huge steps are mostly rejected, and a middle size covers the target."
+      ],
+      "takeaway": "Mixing depends on the step size, and a stuck chain misleads.",
+      "reducedMotion": "Traces and histograms after 2,000 steps for small, good and large step sizes with acceptance rates."
+    }
+  ],
+  "furtherReading": [
+    {
+      "title": "Stan documentation: posterior analysis and efficiency tuning",
+      "url": "https://mc-stan.org/docs/",
+      "sourceId": "src.stan-docs"
+    },
+    {
+      "title": "Betancourt: A Conceptual Introduction to Hamiltonian Monte Carlo",
+      "url": "https://arxiv.org/abs/1701.02434",
+      "sourceId": "src.hmc-paper"
+    },
+    {
+      "title": "Blei et al.: Variational Inference: A Review for Statisticians",
+      "url": "https://arxiv.org/abs/1601.00670",
+      "sourceId": "src.vi-review"
+    },
+    {
+      "title": "Vehtari et al.: an improved R-hat",
+      "url": "https://arxiv.org/abs/1903.08008",
+      "sourceId": "src.rhat-paper"
+    }
+  ],
+  "versionNotes": [
+    {
+      "tool": "Stan",
+      "version": "2.40 documentation",
+      "checkedAt": "2026-11-30",
+      "note": "The reference manual recommends an R-hat threshold of 1.01 following Vehtari et al., and notes that thinning mainly saves memory."
+    }
+  ],
+  "needsReview": [
+    {
+      "claim": "Gibbs sampling, the autoregressive effective sample size shortcut and random-walk scaling remarks",
+      "reason": "Derived or established; not confirmed in the opened text",
+      "raisedAt": "2026-11-30"
+    }
+  ],
+  "sources": [
+    "src.stan-docs",
+    "src.hmc-paper",
+    "src.vi-review",
+    "src.rhat-paper"
+  ],
+  "lastReviewedAt": "2026-11-30"
+}

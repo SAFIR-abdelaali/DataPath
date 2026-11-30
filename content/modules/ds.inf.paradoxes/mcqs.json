@@ -1,0 +1,349 @@
+[
+  {
+    "id": "ds.inf.paradoxes.q01",
+    "moduleId": "ds.inf.paradoxes",
+    "type": "single",
+    "stem": "What is **Simpson's paradox**?",
+    "options": [
+      {
+        "id": "a",
+        "text": "A model that fits training data better than test data",
+        "isCorrect": false,
+        "explanation": "That is overfitting."
+      },
+      {
+        "id": "b",
+        "text": "A test that becomes more accurate when the condition is rarer",
+        "isCorrect": false,
+        "explanation": "Accuracy rates do not improve with rarity."
+      },
+      {
+        "id": "c",
+        "text": "An association seen within every subgroup that vanishes or reverses when the subgroups are combined",
+        "isCorrect": true,
+        "explanation": "It arises from differences in the mix of cases between the things compared."
+      },
+      {
+        "id": "d",
+        "text": "A result that is significant in one study and not in the next",
+        "isCorrect": false,
+        "explanation": "That is ordinary sampling variability or a replication failure."
+      }
+    ],
+    "explanation": "Pooling can reverse subgroup comparisons.",
+    "difficulty": 1,
+    "tags": [
+      "simpson",
+      "definitions"
+    ],
+    "estimatedSeconds": 30,
+    "sourceRefs": [
+      "src.openintro-stats",
+      "src.causal-mixtape"
+    ]
+  },
+  {
+    "id": "ds.inf.paradoxes.q02",
+    "moduleId": "ds.inf.paradoxes",
+    "type": "single",
+    "stem": "A condition affects 1% of people. A test has 90% sensitivity and 90% specificity. Among positives, about what share have the condition?",
+    "options": [
+      {
+        "id": "a",
+        "text": "90%",
+        "isCorrect": false,
+        "explanation": "That is the sensitivity, which conditions on having the condition."
+      },
+      {
+        "id": "b",
+        "text": "1%",
+        "isCorrect": false,
+        "explanation": "The positive result raises the probability above the base rate."
+      },
+      {
+        "id": "c",
+        "text": "About 8%",
+        "isCorrect": true,
+        "explanation": "Of 10,000 people, 90 true positives and 990 false positives give 90/1,080."
+      },
+      {
+        "id": "d",
+        "text": "50%",
+        "isCorrect": false,
+        "explanation": "Equal error rates do not imply even odds when the condition is rare."
+      }
+    ],
+    "explanation": "Positive predictive value depends strongly on prevalence.",
+    "difficulty": 2,
+    "tags": [
+      "base-rate",
+      "calculation"
+    ],
+    "estimatedSeconds": 60,
+    "sourceRefs": [
+      "src.openintro-stats",
+      "src.causal-mixtape"
+    ]
+  },
+  {
+    "id": "ds.inf.paradoxes.q03",
+    "moduleId": "ds.inf.paradoxes",
+    "type": "single",
+    "stem": "Students with the lowest scores on a first test, with no intervention, are retested. What do you expect on average?",
+    "options": [
+      {
+        "id": "a",
+        "text": "Their average moves up toward the overall mean",
+        "isCorrect": true,
+        "explanation": "Some of their low scores reflected bad luck that is unlikely to repeat."
+      },
+      {
+        "id": "b",
+        "text": "Their average falls further",
+        "isCorrect": false,
+        "explanation": "There is no reason for luck to worsen systematically."
+      },
+      {
+        "id": "c",
+        "text": "No change, because nothing was done",
+        "isCorrect": false,
+        "explanation": "Selection on extreme values itself produces movement."
+      },
+      {
+        "id": "d",
+        "text": "Every student improves",
+        "isCorrect": false,
+        "explanation": "The statement is about the group average, not each individual."
+      }
+    ],
+    "explanation": "Extreme groups regress toward the mean.",
+    "difficulty": 2,
+    "tags": [
+      "regression-to-mean"
+    ],
+    "estimatedSeconds": 45,
+    "sourceRefs": [
+      "src.openintro-stats",
+      "src.causal-mixtape"
+    ]
+  },
+  {
+    "id": "ds.inf.paradoxes.q04",
+    "moduleId": "ds.inf.paradoxes",
+    "type": "single",
+    "stem": "A dataset contains only people who were hired, and hiring required strong skills **or** strong referrals. Among hires, skills and referrals are negatively correlated. What is the best explanation?",
+    "options": [
+      {
+        "id": "a",
+        "text": "The sample is too small for correlations to be meaningful",
+        "isCorrect": false,
+        "explanation": "The mechanism operates at any sample size."
+      },
+      {
+        "id": "b",
+        "text": "Skills confound referrals and hiring",
+        "isCorrect": false,
+        "explanation": "Hiring is caused by both; it is not a common cause of them."
+      },
+      {
+        "id": "c",
+        "text": "Selecting on hiring, which both traits influence, creates the correlation even if they are unrelated among applicants",
+        "isCorrect": true,
+        "explanation": "This is conditioning on a collider."
+      },
+      {
+        "id": "d",
+        "text": "Referrals reduce people's skills",
+        "isCorrect": false,
+        "explanation": "The pattern does not require any causal effect between them."
+      }
+    ],
+    "explanation": "Selection on a common effect distorts associations.",
+    "difficulty": 3,
+    "tags": [
+      "berkson",
+      "collider"
+    ],
+    "estimatedSeconds": 90,
+    "sourceRefs": [
+      "src.openintro-stats",
+      "src.causal-mixtape"
+    ]
+  },
+  {
+    "id": "ds.inf.paradoxes.q05",
+    "moduleId": "ds.inf.paradoxes",
+    "type": "single",
+    "stem": "Hospital A has lower survival overall but higher survival than B for both high-risk and low-risk patients. A takes mostly high-risk patients, whose risk is set before admission. Which comparison better reflects care quality?",
+    "options": [
+      {
+        "id": "a",
+        "text": "Neither can say anything",
+        "isCorrect": false,
+        "explanation": "Adjusting for a pre-treatment confounder gives a meaningful comparison."
+      },
+      {
+        "id": "b",
+        "text": "The comparison with the larger sample",
+        "isCorrect": false,
+        "explanation": "Sample size does not decide which variables to condition on."
+      },
+      {
+        "id": "c",
+        "text": "The overall comparison, which favors B",
+        "isCorrect": false,
+        "explanation": "It mixes quality with the difficulty of the patients."
+      },
+      {
+        "id": "d",
+        "text": "The within-risk comparison, which favors A",
+        "isCorrect": true,
+        "explanation": "Pre-existing risk affects both the hospital attended and survival, so it should be adjusted for."
+      }
+    ],
+    "explanation": "Condition on confounders that precede the treatment.",
+    "difficulty": 3,
+    "tags": [
+      "simpson",
+      "confounder"
+    ],
+    "estimatedSeconds": 90,
+    "sourceRefs": [
+      "src.openintro-stats",
+      "src.causal-mixtape"
+    ]
+  },
+  {
+    "id": "ds.inf.paradoxes.q06",
+    "moduleId": "ds.inf.paradoxes",
+    "type": "multi",
+    "stem": "Which situations are likely to be **regression to the mean** unless a control group shows otherwise? Select all that apply.",
+    "options": [
+      {
+        "id": "a",
+        "text": "Sites with the most accidents last year had fewer after a camera was installed",
+        "isCorrect": true,
+        "explanation": "They were chosen for an extreme count."
+      },
+      {
+        "id": "b",
+        "text": "Patients enrolled during a flare-up reported feeling better a month later",
+        "isCorrect": true,
+        "explanation": "Enrolment happened at an unusually bad moment."
+      },
+      {
+        "id": "c",
+        "text": "Average temperature is higher in summer than in winter every year",
+        "isCorrect": false,
+        "explanation": "This is a stable seasonal difference."
+      },
+      {
+        "id": "d",
+        "text": "The best-selling salesperson of one quarter sold less the next",
+        "isCorrect": true,
+        "explanation": "A first place usually includes some luck."
+      },
+      {
+        "id": "e",
+        "text": "A randomly assigned treatment group improved more than the randomly assigned control group",
+        "isCorrect": false,
+        "explanation": "Both groups regress equally, so their difference is not explained by it."
+      }
+    ],
+    "explanation": "Selection on extremes invites regression.",
+    "difficulty": 3,
+    "tags": [
+      "traps",
+      "recognition"
+    ],
+    "estimatedSeconds": 90,
+    "sourceRefs": [
+      "src.openintro-stats",
+      "src.causal-mixtape"
+    ]
+  },
+  {
+    "id": "ds.inf.paradoxes.q07",
+    "moduleId": "ds.inf.paradoxes",
+    "type": "single",
+    "stem": "Across countries, higher average chocolate consumption goes with more prizes per person. A columnist advises individuals to eat chocolate to win one. What is the error?",
+    "options": [
+      {
+        "id": "a",
+        "text": "The data would be fine with more decimal places",
+        "isCorrect": false,
+        "explanation": "Precision does not change the level of analysis."
+      },
+      {
+        "id": "b",
+        "text": "The correlation must be zero because countries vary",
+        "isCorrect": false,
+        "explanation": "A group-level correlation can be real while the individual inference is unjustified."
+      },
+      {
+        "id": "c",
+        "text": "Inferring an individual effect from country-level aggregates, which may reflect wealth and other differences between countries",
+        "isCorrect": true,
+        "explanation": "Group patterns need not hold for people within groups, and countries differ in many ways."
+      },
+      {
+        "id": "d",
+        "text": "Prizes cause chocolate consumption, so the advice is merely reversed",
+        "isCorrect": false,
+        "explanation": "Reverse causation is not established either."
+      }
+    ],
+    "explanation": "This is the ecological fallacy, with confounding on top.",
+    "difficulty": 4,
+    "tags": [
+      "ecological"
+    ],
+    "estimatedSeconds": 90,
+    "sourceRefs": [
+      "src.openintro-stats"
+    ]
+  },
+  {
+    "id": "ds.inf.paradoxes.q08",
+    "moduleId": "ds.inf.paradoxes",
+    "type": "single",
+    "stem": "A drug lowers blood pressure, which prevents strokes. Comparing treated and untreated patients **with the same blood pressure after treatment**, the drug seems useless. What should the analyst conclude?",
+    "options": [
+      {
+        "id": "a",
+        "text": "The paradox shows that randomized trials are unreliable",
+        "isCorrect": false,
+        "explanation": "The problem is the choice of adjustment, not randomization."
+      },
+      {
+        "id": "b",
+        "text": "Conditioning on a mediator removes the drug's main pathway; compare without adjusting for post-treatment blood pressure to estimate the total effect",
+        "isCorrect": true,
+        "explanation": "The variable lies between the treatment and the outcome, so controlling for it blocks the effect of interest."
+      },
+      {
+        "id": "c",
+        "text": "Blood pressure is a confounder and must always be controlled",
+        "isCorrect": false,
+        "explanation": "It is affected by treatment, so it is not a confounder of it."
+      },
+      {
+        "id": "d",
+        "text": "The drug has no effect, since the adjusted comparison is the careful one",
+        "isCorrect": false,
+        "explanation": "More adjustment is not automatically better."
+      }
+    ],
+    "explanation": "Which variables to condition on follows from the causal order.",
+    "difficulty": 5,
+    "tags": [
+      "judgment",
+      "mediator"
+    ],
+    "estimatedSeconds": 150,
+    "sourceRefs": [
+      "src.causal-mixtape",
+      "src.hernan-robins"
+    ]
+  }
+]
