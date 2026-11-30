@@ -5454,37 +5454,37 @@
       "id": "vector-transform-playground",
       "moduleId": "fnd.math.linear-algebra-intuition",
       "engine": "linalg",
-      "status": "planned"
+      "status": "built"
     },
     {
       "id": "dot-product-projection",
       "moduleId": "fnd.math.linear-algebra-intuition",
       "engine": "linalg",
-      "status": "planned"
+      "status": "built"
     },
     {
       "id": "tangent-slope",
       "moduleId": "fnd.math.calculus-intuition",
       "engine": "curve",
-      "status": "planned"
+      "status": "built"
     },
     {
       "id": "gradient-field",
       "moduleId": "fnd.math.calculus-intuition",
       "engine": "landscape",
-      "status": "planned"
+      "status": "built"
     },
     {
       "id": "eigen-stretch",
       "moduleId": "fnd.math.linear-algebra-ml",
       "engine": "linalg",
-      "status": "planned"
+      "status": "built"
     },
     {
       "id": "svd-decomposition",
       "moduleId": "fnd.math.linear-algebra-ml",
       "engine": "linalg",
-      "status": "planned"
+      "status": "built"
     },
     {
       "id": "gradient-descent-landscape",
@@ -5496,121 +5496,121 @@
       "id": "learning-rate-race",
       "moduleId": "fnd.math.optimization",
       "engine": "landscape",
-      "status": "planned"
+      "status": "built"
     },
     {
       "id": "entropy-bits",
       "moduleId": "fnd.math.information-theory",
       "engine": "bars",
-      "status": "planned"
+      "status": "built"
     },
     {
       "id": "kl-divergence-overlap",
       "moduleId": "fnd.math.information-theory",
       "engine": "bars",
-      "status": "planned"
+      "status": "built"
     },
     {
       "id": "skew-mean-median",
       "moduleId": "fnd.stats.descriptive",
       "engine": "distribution",
-      "status": "planned"
+      "status": "built"
     },
     {
       "id": "box-plot-builder",
       "moduleId": "fnd.stats.descriptive",
       "engine": "distribution",
-      "status": "planned"
+      "status": "built"
     },
     {
       "id": "probability-tree",
       "moduleId": "fnd.stats.probability-basics",
       "engine": "graph",
-      "status": "planned"
+      "status": "built"
     },
     {
       "id": "venn-events",
       "moduleId": "fnd.stats.probability-basics",
       "engine": "grid",
-      "status": "planned"
+      "status": "built"
     },
     {
       "id": "pdf-cdf-link",
       "moduleId": "fnd.stats.random-variables",
       "engine": "curve",
-      "status": "planned"
+      "status": "built"
     },
     {
       "id": "expectation-balance",
       "moduleId": "fnd.stats.random-variables",
       "engine": "distribution",
-      "status": "planned"
+      "status": "built"
     },
     {
       "id": "distribution-explorer",
       "moduleId": "fnd.stats.distributions",
       "engine": "distribution",
-      "status": "planned"
+      "status": "built"
     },
     {
       "id": "distribution-family-map",
       "moduleId": "fnd.stats.distributions",
       "engine": "graph",
-      "status": "planned"
+      "status": "built"
     },
     {
       "id": "bayes-grid",
       "moduleId": "fnd.stats.conditional-bayes",
       "engine": "grid",
-      "status": "planned"
+      "status": "built"
     },
     {
       "id": "base-rate-population",
       "moduleId": "fnd.stats.conditional-bayes",
       "engine": "grid",
-      "status": "planned"
+      "status": "built"
     },
     {
       "id": "clt-sampler",
       "moduleId": "fnd.stats.sampling-clt",
       "engine": "distribution",
-      "status": "planned"
+      "status": "built"
     },
     {
       "id": "lln-convergence",
       "moduleId": "fnd.stats.sampling-clt",
       "engine": "distribution",
-      "status": "planned"
+      "status": "built"
     },
     {
       "id": "correlation-scatter",
       "moduleId": "fnd.stats.joint-multivariate",
       "engine": "plot2d",
-      "status": "planned"
+      "status": "built"
     },
     {
       "id": "bivariate-normal",
       "moduleId": "fnd.stats.joint-multivariate",
       "engine": "distribution",
-      "status": "planned"
+      "status": "built"
     },
     {
       "id": "null-distribution-pvalue",
       "moduleId": "fnd.stats.hypothesis-testing",
       "engine": "distribution",
-      "status": "planned"
+      "status": "built"
     },
     {
       "id": "type1-type2-tradeoff",
       "moduleId": "fnd.stats.hypothesis-testing",
       "engine": "curve",
-      "status": "planned"
+      "status": "built"
     },
     {
       "id": "ci-coverage-rain",
       "moduleId": "fnd.stats.confidence-intervals",
       "engine": "distribution",
-      "status": "planned"
+      "status": "built"
     },
     {
       "id": "data-shapes",

@@ -33,6 +33,8 @@ export function Plot2D({
   xLabel,
   yLabel,
   ticks = 5,
+  xTicks,
+  yTicks,
   children,
   ariaLabel,
   onPointerDown,
@@ -44,6 +46,10 @@ export function Plot2D({
   xLabel?: string;
   yLabel?: string;
   ticks?: number;
+  /** Explicit x tick positions, for axes whose ends are not themselves meaningful values. */
+  xTicks?: number[];
+  /** Explicit y tick positions; an empty list hides a scale that carries no meaning. */
+  yTicks?: number[];
   children: React.ReactNode;
   ariaLabel: string;
   onPointerDown?: (data: { x: number; y: number }) => void;
@@ -78,14 +84,12 @@ export function Plot2D({
     onPointerDown({ x: scales.ix(p.x), y: scales.iy(p.y) });
   };
 
-  const tx = Array.from(
-    { length: ticks + 1 },
-    (_, i) => domain.x[0] + ((domain.x[1] - domain.x[0]) * i) / ticks,
-  );
-  const ty = Array.from(
-    { length: ticks + 1 },
-    (_, i) => domain.y[0] + ((domain.y[1] - domain.y[0]) * i) / ticks,
-  );
+  const tx =
+    xTicks ??
+    Array.from({ length: ticks + 1 }, (_, i) => domain.x[0] + ((domain.x[1] - domain.x[0]) * i) / ticks);
+  const ty =
+    yTicks ??
+    Array.from({ length: ticks + 1 }, (_, i) => domain.y[0] + ((domain.y[1] - domain.y[0]) * i) / ticks);
   // tick precision follows the step size so small ranges (e.g. MSE 0–0.05) stay readable
   const decimals = (lo: number, hi: number) => {
     const base = Math.max(0, Math.min(3, Math.ceil(-Math.log10((hi - lo) / ticks))));
@@ -97,7 +101,9 @@ export function Plot2D({
     return base;
   };
   const label = (v: number, d: number) => (Number(v.toFixed(d)) || 0).toFixed(d);
-  const dx = decimals(domain.x[0], domain.x[1]);
+  const dx = xTicks
+    ? Math.max(0, ...xTicks.map((v) => (String(v).split(".")[1] ?? "").length))
+    : decimals(domain.x[0], domain.x[1]);
   const dy = decimals(domain.y[0], domain.y[1]);
 
   return (
