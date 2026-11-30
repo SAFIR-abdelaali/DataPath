@@ -1,0 +1,114 @@
+{
+  "id": "llm",
+  "name": "Large Language Model",
+  "aliases": [
+    "LLM",
+    "foundation language model"
+  ],
+  "moduleId": "ds.dl.llms",
+  "family": "neural",
+  "tasks": [
+    "generation",
+    "representation",
+    "classification"
+  ],
+  "paradigm": "self-supervised",
+  "type": "parametric",
+  "approach": "generative",
+  "oneLiner": "A large transformer trained to predict text, then often tuned to follow instructions.",
+  "intuition": "A very well-read next-word predictor that can be steered by what it is given.",
+  "howItWorks": "1. Tokenize text.\n2. Pretrain to predict the next token.\n3. Tune on instructions and preferences.\n4. Generate token by token with a decoding rule, optionally using retrieved documents.",
+  "objective": {
+    "name": "Next-token cross-entropy",
+    "latex": "-\\frac{1}{T}\\sum_t \\log p_\\theta(x_t \\mid x_{<t})",
+    "symbols": [
+      {
+        "symbol": "x_t",
+        "meaning": "token at position t"
+      }
+    ],
+    "intuition": "Predict each token from those before."
+  },
+  "decisionBoundary": "Probability distributions over text conditioned on context.",
+  "assumptions": [
+    "The needed knowledge is in the weights or supplied in the context"
+  ],
+  "hyperparameters": [
+    {
+      "name": "temperature",
+      "effect": "Randomness of sampling",
+      "whenIncreased": "More varied, less predictable"
+    },
+    {
+      "name": "nucleus threshold",
+      "effect": "How much of the tail is allowed",
+      "whenIncreased": "More diversity"
+    },
+    {
+      "name": "context length",
+      "effect": "Information available",
+      "whenIncreased": "Higher cost and memory"
+    }
+  ],
+  "strengths": [
+    "Handles many language tasks through instructions",
+    "Transfers broad knowledge"
+  ],
+  "weaknesses": [
+    "Can state falsehoods fluently",
+    "Expensive to train and serve"
+  ],
+  "whenToUse": [
+    "Open-ended language tasks",
+    "Prototyping before building a specialised model"
+  ],
+  "whenToAvoid": [
+    "Exact computation or guaranteed facts without checks",
+    "Simple tasks a small model handles"
+  ],
+  "ratings": {
+    "interpretability": 1,
+    "accuracyOnTabular": 1,
+    "trainingSpeed": 1,
+    "predictionSpeed": 2,
+    "smallDataFriendliness": 5,
+    "highDimensionality": 5,
+    "robustnessToOutliers": 3,
+    "easeOfTuning": 1
+  },
+  "practical": {
+    "needsFeatureScaling": false,
+    "handlesMissingNatively": false,
+    "handlesCategoricalNatively": false,
+    "outputsCalibratedProbabilities": "no",
+    "canExtrapolate": false,
+    "trainingComplexity": "Enormous: grows with parameters times training tokens",
+    "predictionComplexity": "Per generated token, proportional to model size and context"
+  },
+  "comparesWith": [
+    {
+      "modelId": "transformer",
+      "difference": "The architecture underneath."
+    },
+    {
+      "modelId": "tf-idf",
+      "difference": "A tiny, transparent baseline for classification and search."
+    }
+  ],
+  "interviewQuestions": [
+    "What is instruction tuning?",
+    "Retrieval or fine-tuning?",
+    "What do temperature and top-p do?"
+  ],
+  "sourceRefs": [
+    "src.gpt3-paper",
+    "src.instructgpt-paper"
+  ],
+  "needsReview": [
+    {
+      "claim": "Ratings, strengths, weaknesses and guidance in this profile",
+      "reason": "Editorial judgment based on established practice; not measured or checked against an opened comparison study",
+      "raisedAt": "2026-11-30"
+    }
+  ]
+}

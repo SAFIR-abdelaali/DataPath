@@ -1,0 +1,251 @@
+{
+  "moduleId": "ds.app.recsys-at-scale",
+  "status": "drafted",
+  "definitions": [
+    {
+      "term": "Multi-stage ranking",
+      "definition": "Narrowing a large catalogue through successively more expensive models.",
+      "plain": "A funnel of filters.",
+      "related": [
+        "retrieval",
+        "ranking"
+      ]
+    },
+    {
+      "term": "Re-ranking",
+      "definition": "Adjusting a ranked list for diversity, freshness or rules.",
+      "plain": "Final arrangement.",
+      "related": [
+        "constraints"
+      ]
+    },
+    {
+      "term": "Multi-objective ranking",
+      "definition": "Ordering by a combination of several predicted outcomes.",
+      "plain": "Balance clicks, purchases and satisfaction.",
+      "related": [
+        "weights"
+      ]
+    },
+    {
+      "term": "Feedback loop",
+      "definition": "A cycle in which a model's outputs shape the data it later learns from.",
+      "plain": "The model teaches itself its own habits.",
+      "related": [
+        "bias"
+      ]
+    },
+    {
+      "term": "Exploration",
+      "definition": "Showing some uncertain items to learn about them.",
+      "plain": "Give newcomers a chance.",
+      "related": [
+        "bandit"
+      ]
+    },
+    {
+      "term": "Feature store",
+      "definition": "A system that serves the same features to training and to online prediction.",
+      "plain": "One source for inputs.",
+      "related": [
+        "skew"
+      ]
+    },
+    {
+      "term": "Training-serving skew",
+      "definition": "A difference between feature values or processing at training and at serving.",
+      "plain": "The model sees something else online.",
+      "related": [
+        "logging"
+      ]
+    },
+    {
+      "term": "Guardrail",
+      "definition": "A metric that must not worsen.",
+      "plain": "A limit that protects.",
+      "related": [
+        "experiment"
+      ]
+    }
+  ],
+  "formulas": [
+    {
+      "name": "Funnel latency",
+      "latex": "T = t_\\text{retrieval} + t_\\text{features} + n_\\text{cand} \\cdot t_\\text{rank} + t_\\text{rerank}",
+      "symbols": [
+        {
+          "symbol": "n_\\text{cand}",
+          "meaning": "candidates scored by the ranker, assuming sequential scoring"
+        }
+      ],
+      "intuition": "The candidate count is a latency dial."
+    },
+    {
+      "name": "Combined score",
+      "latex": "s = \\sum_k w_k\\, \\hat p_k",
+      "symbols": [
+        {
+          "symbol": "\\hat p_k",
+          "meaning": "predicted probability or value of outcome k"
+        },
+        {
+          "symbol": "w_k",
+          "meaning": "business weight"
+        }
+      ],
+      "intuition": "A transparent way to trade objectives."
+    }
+  ],
+  "comparisons": [
+    {
+      "title": "Stages of a ranking system",
+      "dimensions": [
+        "Candidates",
+        "Model cost",
+        "Optimizes"
+      ],
+      "items": [
+        {
+          "name": "Retrieval",
+          "values": [
+            "Millions to hundreds",
+            "Low",
+            "Recall"
+          ]
+        },
+        {
+          "name": "Ranking",
+          "values": [
+            "Hundreds",
+            "High per item",
+            "Predicted outcomes"
+          ]
+        },
+        {
+          "name": "Re-ranking",
+          "values": [
+            "Tens",
+            "Rules and list-level logic",
+            "Quality of the whole list"
+          ]
+        }
+      ],
+      "verdict": "Spend expensive computation only where few items remain."
+    },
+    {
+      "title": "Combining objectives",
+      "dimensions": [
+        "How",
+        "Trade-off control"
+      ],
+      "items": [
+        {
+          "name": "Weighted sum",
+          "values": [
+            "Fixed weights",
+            "Direct, needs tuning"
+          ]
+        },
+        {
+          "name": "Constraints",
+          "values": [
+            "Optimize one subject to limits on others",
+            "Explicit guarantees"
+          ]
+        }
+      ],
+      "verdict": "Constraints suit hard limits; weights suit smooth trade-offs."
+    }
+  ],
+  "workedExamples": [
+    {
+      "title": "A latency budget",
+      "problem": "Retrieval takes 15 ms, features 20 ms, re-ranking 5 ms and ranking costs 0.2 ms per candidate. How many candidates fit within 100 ms if scored one after another?",
+      "solution": "Remaining $100 - 40 = 60$ ms, so $60/0.2 = \\mathbf{300}$ candidates."
+    },
+    {
+      "title": "Combining predictions",
+      "problem": "Weights are 1 for click, 10 for purchase, −5 for complaint. Item A has probabilities 0.10, 0.01, 0.001; item B 0.06, 0.02, 0.002. Which ranks higher?",
+      "solution": "A: $0.10 + 0.10 - 0.005 = \\mathbf{0.195}$. B: $0.06 + 0.20 - 0.01 = \\mathbf{0.25}$. B ranks higher despite fewer clicks."
+    }
+  ],
+  "pitfalls": [
+    {
+      "title": "Optimizing each stage without end-to-end measurement",
+      "explanation": "Items lost early can never be recovered.",
+      "interviewerSignal": "Funnel thinking."
+    },
+    {
+      "title": "Computing features differently online",
+      "explanation": "Offline gains vanish.",
+      "interviewerSignal": "Skew awareness."
+    },
+    {
+      "title": "Leaving no exploration",
+      "explanation": "The system cannot learn about what it never shows.",
+      "interviewerSignal": "Feedback loop sense."
+    },
+    {
+      "title": "Judging only by short-term engagement",
+      "explanation": "Long-term satisfaction may fall.",
+      "interviewerSignal": "Holdouts and guardrails."
+    }
+  ],
+  "animations": [
+    {
+      "id": "multi-stage-funnel",
+      "title": "Millions to a handful",
+      "teaches": "Successive stages narrow candidates while spending more computation per item.",
+      "controls": [
+        "Slider: catalogue size",
+        "Slider: candidates kept after retrieval",
+        "Slider: latency budget"
+      ],
+      "frames": [
+        "A large pool of items.",
+        "Retrieval keeps a few hundred.",
+        "Ranking orders them.",
+        "Re-ranking shapes the final list within the time budget."
+      ],
+      "takeaway": "Each stage trades coverage for precision under a time limit.",
+      "reducedMotion": "A table of counts and time at each stage."
+    }
+  ],
+  "furtherReading": [
+    {
+      "title": "Covington et al.: YouTube recommendations",
+      "url": "https://research.google/pubs/deep-neural-networks-for-youtube-recommendations/",
+      "sourceId": "src.youtube-recsys-paper"
+    },
+    {
+      "title": "Yi et al.: Two-tower retrieval at scale",
+      "url": "https://research.google/pubs/sampling-bias-corrected-neural-modeling-for-large-corpus-item-recommendations/",
+      "sourceId": "src.two-tower-paper"
+    },
+    {
+      "title": "Joachims et al.: learning from biased feedback",
+      "url": "https://arxiv.org/abs/1608.04468",
+      "sourceId": "src.unbiased-ltr-paper"
+    },
+    {
+      "title": "Slivkins: Introduction to Multi-Armed Bandits",
+      "url": "https://arxiv.org/abs/1904.07272",
+      "sourceId": "src.slivkins-bandits"
+    }
+  ],
+  "versionNotes": [],
+  "needsReview": [
+    {
+      "claim": "System design guidance, feature stores, feedback loop remedies and objective weighting",
+      "reason": "Established practice; only abstracts were read for the recommendation papers",
+      "raisedAt": "2026-11-30"
+    }
+  ],
+  "sources": [
+    "src.youtube-recsys-paper",
+    "src.two-tower-paper",
+    "src.unbiased-ltr-paper",
+    "src.slivkins-bandits"
+  ],
+  "lastReviewedAt": "2026-11-30"
+}

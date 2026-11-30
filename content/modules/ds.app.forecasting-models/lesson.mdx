@@ -1,0 +1,180 @@
+---
+moduleId: ds.app.forecasting-models
+title: "Forecasting Models: ARIMA to Deep Learning"
+readingMinutes: 30
+updatedAt: "2026-11-30"
+---
+
+## Forecasts serve decisions
+
+A forecast is never the end product. It feeds an order of stock, a staffing roster, a budget or a capacity plan.
+The decision sets the horizon, the level of detail, how often forecasts are refreshed and which errors are
+expensive. Under-forecasting perishable goods wastes sales; over-forecasting wastes food. Settle these before
+choosing a model, because they decide what "better" means.
+
+## Benchmarks
+
+Start with the simple methods: the mean, the **naive** last value, the **seasonal naive** value from the same
+point in the previous season and the **drift** method. They cost nothing, are easy to explain and are
+surprisingly strong. Every later model is judged against them on a time-ordered backtest. If a complex method
+does not beat the seasonal naive forecast by a useful margin, ship the simple one.
+
+## Exponential smoothing
+
+**Simple exponential smoothing** keeps a running level:
+
+$$
+\ell_t = \alpha y_t + (1-\alpha)\ell_{t-1}
+$$
+
+Unrolled, this is a weighted average of all past values with weights that shrink geometrically. A weight near one
+reacts quickly and follows noise; near zero it is smooth and slow. The weight is usually estimated by minimizing
+one-step errors. The first worked example updates a level twice. The forecast is **flat**.
+
+**Holt's** method adds a smoothed **trend**. Because extrapolating a slope forever tends to overshoot, a
+**damped** version shrinks the trend with each step ahead, $\hat y_{t+h} = \ell_t + (\phi + \dots + \phi^h)b_t$,
+as in the second worked example. **Holt-Winters** adds a seasonal component, additive or multiplicative. The whole
+family, often called **ETS** for error, trend and season, can be written as state space models, which yields
+likelihoods, model selection and intervals.
+
+## ARIMA
+
+ARIMA models describe how a series depends on its own past. It combines three ideas.
+
+- **Differencing**, $d$ times, to remove changing level.
+- **Autoregression**, order $p$: the value depends on its previous $p$ values.
+- **Moving average**, order $q$: it depends on the previous $q$ forecast errors.
+
+$$
+(1 - \phi_1 B - \dots - \phi_p B^p)(1-B)^d y_t = c + (1 + \theta_1 B + \dots + \theta_q B^q)\varepsilon_t
+$$
+
+where $B$ shifts the series back one step. **Seasonal** versions add the same three kinds of terms at the seasonal
+lag. Choose $d$ first, using plots or unit root tests; then compare orders with an information criterion, which
+automated routines do by searching. Check that residuals show no remaining autocorrelation. External variables can
+enter as regressors with ARIMA errors, provided their future values are available or forecast.
+
+## ETS or ARIMA
+
+The two families overlap: some smoothing methods have an equivalent ARIMA form. Neither contains the other. ETS
+describes level, trend and season directly and tends to be robust; ARIMA is flexible about correlation structure.
+Try both and let the backtest decide. A simple **average** of a few good forecasts often beats each of them.
+
+<Animation id="forecast-fan" />
+
+## Regression and boosting with lags
+
+Turn forecasting into supervised learning: predict the next value from **lag features**, rolling statistics,
+calendar variables, prices, promotions and weather. Gradient boosting handles nonlinear effects and interactions
+well and scales to many series in one model. Cautions: trees cannot extrapolate beyond the target values they
+have seen, so model differences or ratios when there is a trend; features must be available at forecast time; and
+multi-step forecasts need either a model applied recursively, which accumulates errors, or separate models for
+each horizon.
+
+## Local and global models
+
+A **local** model is fitted to one series. A **global** model learns one set of parameters from many series. With
+thousands of related, often short series, pooling shares knowledge of seasonality and promotions. It needs
+attention to scale, since a product selling thousands and one selling three should not be treated alike; scaling
+each series by its own average is common. Include identifiers or descriptive features so the model can tell series
+apart.
+
+## Deep forecasters
+
+**DeepAR**, from Salinas and colleagues, trains an autoregressive recurrent network across many series and outputs
+a **probability distribution** for each future step, with samples giving intervals. The authors report accuracy
+gains of around 15% over the methods they compared with. **N-BEATS**, from Oreshkin and colleagues, uses deep
+stacks of fully connected layers with residual links for single series, and reported beating the winner of a large
+forecasting competition by a few per cent on that benchmark. Deep models need data, tuning and infrastructure.
+Published gains are measured on particular datasets; repeat the comparison on yours.
+
+<ModelCompare ids={["exponential-smoothing", "arima", "gradient-boosting", "lstm"]} />
+
+## Hierarchies
+
+Sales add up from product to category to total, and from store to region to country. Forecasts made separately
+will not add up. **Bottom-up** forecasting sums the lowest level and can be noisy; **top-down** splits the total
+by historical shares and tends to introduce bias. **Reconciliation** methods forecast every level and then adjust
+them to be consistent, often improving accuracy as well as coherence.
+
+## Intermittent and new items
+
+Many items sell rarely, with long runs of zeros. Percentage errors break down, and specialized methods or a model
+of the probability and size of demand work better. Items with no history need forecasts from similar items and
+attributes, updated quickly as data arrive. Recall that recorded sales understate demand when stock runs out.
+
+## Measuring accuracy
+
+Mean absolute error is interpretable in units. Root mean squared error punishes large misses. Percentage errors
+fail near zero and treat over and under forecasts unequally. The **mean absolute scaled error** divides by the
+error of a naive method on the training data, allowing comparison across series; the third worked example gets
+0.8. For quantile forecasts use the **pinball loss** and check interval coverage. Weight series by their business
+importance.
+
+## Operating forecasts
+
+Store every forecast with its date and model version, so that accuracy can be measured later against what was
+known at the time. Monitor bias, which causes steady over or under stocking even when absolute error looks fine.
+Provide a way for people to adjust forecasts for events the data cannot know, and measure whether adjustments help.
+Fall back to a simple method when a pipeline fails.
+
+## A worked design: demand for a retail chain
+
+A chain wants daily forecasts for 8,000 products in 120 stores, two weeks ahead, to drive replenishment. Nearly a
+million series is too many to inspect, and most are sparse.
+
+The decision comes first. Shelves run out when demand is underestimated and perishables spoil when it is
+overestimated, so a single point is not enough: the ordering system needs the quantile that matches each product's
+cost ratio. A high-margin staple might order to the 95th percentile of demand and fresh fish to the 60th.
+
+The benchmark is the same weekday averaged over the last four weeks. The first candidate is one boosted model
+trained across all series, with lags, rolling means, price, promotion flags, holidays, weather forecasts and
+product and store descriptors, optimizing the pinball loss at several quantiles. Sales are scaled by each series'
+recent average so that large and small items share one model. Days with empty shelves are marked, since recorded
+sales then understate demand.
+
+Backtests roll over a year of weekly origins, using the promotion plan and weather forecast that existed on each
+origin date. Results are broken down by sales volume. The global model beats the benchmark clearly on regular
+sellers and barely on very slow ones, so slow items keep a simple intermittent-demand rule. New products borrow
+from similar items for their first weeks. Store forecasts are reconciled with warehouse totals so that supply
+planning and shop ordering agree.
+
+In operation the team tracks bias and quantile coverage weekly, stores every forecast, lets planners override with
+a recorded reason and reviews whether overrides helped. When a data feed fails, the system falls back to the
+benchmark and says so.
+
+## Combining forecasts
+
+Averaging the outputs of different methods is one of the most reliable improvements available. Errors that differ
+partly cancel. A plain average of a smoothing model, an ARIMA model and a boosted model often rivals elaborate
+weighting schemes, because estimated weights are themselves uncertain. Combine methods that are individually
+reasonable and genuinely different, and check intervals again after combining, since averaging point forecasts
+does not average their uncertainty correctly.
+
+## Horizon matters
+
+A method that wins one day ahead may lose four weeks ahead. Recent lags dominate short horizons; season, trend and
+planned events dominate long ones. Evaluate each horizon separately and do not hesitate to use different models for
+different ranges. Report accuracy at the horizon the decision actually uses, which is the lead time of the order,
+not the next day.
+
+Write down these choices with the date they were made, so that when accuracy changes the team can tell whether
+demand, data or the model moved.
+
+Review that record each quarter.
+
+## What an interviewer is listening for
+
+*"Forecast demand for 10,000 products."* Decision and horizon, benchmarks, a global boosting or deep model with
+lags and known drivers, hierarchy, intermittent items, quantiles, backtests and monitoring.
+
+*"ETS or ARIMA?"* Different descriptions that overlap; compare by backtest and consider averaging.
+
+## Summary
+
+- Let the decision define horizon and loss.
+- Simple benchmarks come first.
+- Smoothing and ARIMA are strong statistical choices.
+- Global machine learning models help with many related series.
+- Reconcile hierarchies and forecast uncertainty.
+- Backtest honestly and monitor bias.

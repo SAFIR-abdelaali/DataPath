@@ -1,0 +1,272 @@
+{
+  "moduleId": "ds.dl.reinforcement-learning",
+  "status": "drafted",
+  "definitions": [
+    {
+      "term": "Markov decision process",
+      "definition": "A model of sequential decisions with states, actions, transition probabilities and rewards, where the next state depends only on the current state and action.",
+      "plain": "Situations, choices, consequences.",
+      "related": [
+        "Markov property"
+      ]
+    },
+    {
+      "term": "Policy",
+      "definition": "A rule that chooses an action, possibly at random, in each state.",
+      "plain": "What to do when.",
+      "related": [
+        "stochastic"
+      ]
+    },
+    {
+      "term": "Return",
+      "definition": "The sum of future rewards, usually discounted.",
+      "plain": "The long-run score.",
+      "related": [
+        "discount"
+      ]
+    },
+    {
+      "term": "Value function",
+      "definition": "The expected return from a state, or from a state and action, when following a policy.",
+      "plain": "How good it is to be here.",
+      "related": [
+        "Q-value"
+      ]
+    },
+    {
+      "term": "Q-learning",
+      "definition": "A method that updates estimates of action values toward the observed reward plus the best value of the next state.",
+      "plain": "Learn what each choice is worth.",
+      "related": [
+        "off-policy"
+      ]
+    },
+    {
+      "term": "Policy gradient",
+      "definition": "A method that adjusts policy parameters in the direction that increases expected return.",
+      "plain": "Do more of what worked.",
+      "related": [
+        "actor-critic"
+      ]
+    },
+    {
+      "term": "Exploration",
+      "definition": "Choosing actions to learn about them rather than to maximize immediate reward.",
+      "plain": "Try things.",
+      "related": [
+        "epsilon-greedy"
+      ]
+    },
+    {
+      "term": "Reward hacking",
+      "definition": "Behaviour that scores well on the specified reward while missing its intent.",
+      "plain": "Gaming the scoreboard.",
+      "related": [
+        "alignment"
+      ]
+    }
+  ],
+  "formulas": [
+    {
+      "name": "Discounted return",
+      "latex": "G_t = \\sum_{k=0}^{\\infty} \\gamma^k r_{t+k+1}",
+      "symbols": [
+        {
+          "symbol": "\\gamma",
+          "meaning": "discount factor between 0 and 1"
+        },
+        {
+          "symbol": "r",
+          "meaning": "rewards"
+        }
+      ],
+      "intuition": "Nearer rewards count more."
+    },
+    {
+      "name": "Bellman optimality equation",
+      "latex": "Q^*(s, a) = \\mathbb{E}\\big[r + \\gamma \\max_{a'} Q^*(s', a')\\big]",
+      "symbols": [
+        {
+          "symbol": "s'",
+          "meaning": "next state"
+        }
+      ],
+      "intuition": "The value of a choice is its reward plus the best that follows."
+    },
+    {
+      "name": "Q-learning update",
+      "latex": "Q(s, a) \\leftarrow Q(s, a) + \\alpha \\big(r + \\gamma \\max_{a'} Q(s', a') - Q(s, a)\\big)",
+      "symbols": [
+        {
+          "symbol": "\\alpha",
+          "meaning": "step size"
+        }
+      ],
+      "intuition": "Move the estimate toward a one-step better guess."
+    },
+    {
+      "name": "Policy gradient",
+      "latex": "\\nabla_\\theta J = \\mathbb{E}\\big[\\nabla_\\theta \\log \\pi_\\theta(a \\mid s)\\, \\big(G - b(s)\\big)\\big]",
+      "symbols": [
+        {
+          "symbol": "\\pi_\\theta",
+          "meaning": "parameterized policy"
+        },
+        {
+          "symbol": "b(s)",
+          "meaning": "baseline that reduces variance"
+        }
+      ],
+      "intuition": "Raise the probability of actions that did better than expected."
+    }
+  ],
+  "comparisons": [
+    {
+      "title": "Value-based, policy-based and actor-critic",
+      "dimensions": [
+        "Learns",
+        "Actions",
+        "Typical trait"
+      ],
+      "items": [
+        {
+          "name": "Value-based",
+          "values": [
+            "Action values",
+            "Discrete, small sets",
+            "Sample reuse; can be unstable with networks"
+          ]
+        },
+        {
+          "name": "Policy-based",
+          "values": [
+            "The policy directly",
+            "Also continuous",
+            "Simple idea; high variance"
+          ]
+        },
+        {
+          "name": "Actor-critic",
+          "values": [
+            "Policy plus a value estimate",
+            "Both",
+            "Lower variance, two models to train"
+          ]
+        }
+      ],
+      "verdict": "Choose by action space and data collection cost; many practical methods are actor-critic."
+    },
+    {
+      "title": "Bandits and full reinforcement learning",
+      "dimensions": [
+        "State changes with actions",
+        "Credit"
+      ],
+      "items": [
+        {
+          "name": "Bandit",
+          "values": [
+            "No",
+            "Immediate reward"
+          ]
+        },
+        {
+          "name": "Reinforcement learning",
+          "values": [
+            "Yes",
+            "Delayed over many steps"
+          ]
+        }
+      ],
+      "verdict": "Use a bandit when actions do not change what comes next."
+    }
+  ],
+  "workedExamples": [
+    {
+      "title": "One update",
+      "problem": "Current $Q(s,a) = 2$, reward 1, next state's best value 5, $\\gamma = 0.9$, $\\alpha = 0.5$. What is the new value?",
+      "solution": "Target $= 1 + 0.9 \\times 5 = 5.5$. New value $= 2 + 0.5 \\times (5.5 - 2) = \\mathbf{3.75}$."
+    },
+    {
+      "title": "Discounting",
+      "problem": "Rewards of 0, 0 and 10 arrive over the next three steps with $\\gamma = 0.9$. What is the return?",
+      "solution": "$0 + 0.9 \\times 0 + 0.81 \\times 10 = \\mathbf{8.1}$."
+    }
+  ],
+  "pitfalls": [
+    {
+      "title": "Using reinforcement learning where a supervised model or bandit suffices",
+      "explanation": "It adds cost and instability.",
+      "interviewerSignal": "Problem framing."
+    },
+    {
+      "title": "Writing a reward that can be gamed",
+      "explanation": "The agent optimizes exactly what is written.",
+      "interviewerSignal": "Safety thinking."
+    },
+    {
+      "title": "Evaluating on training episodes only",
+      "explanation": "Policies overfit their environment.",
+      "interviewerSignal": "Honest testing."
+    },
+    {
+      "title": "Ignoring the cost of exploration in real systems",
+      "explanation": "Bad actions affect real users.",
+      "interviewerSignal": "Responsibility."
+    }
+  ],
+  "animations": [
+    {
+      "id": "gridworld-q",
+      "title": "Learning a map of values",
+      "teaches": "Q-learning spreads value backward from rewards as an agent explores a grid.",
+      "controls": [
+        "Button: run one episode",
+        "Button: run fifty episodes",
+        "Slider: exploration rate",
+        "Slider: discount factor"
+      ],
+      "frames": [
+        "A grid with a goal and a penalty.",
+        "The agent moves and updates one value at a time.",
+        "Values spread backward from the goal.",
+        "Arrows show the greedy action in each cell."
+      ],
+      "takeaway": "Delayed rewards propagate step by step.",
+      "reducedMotion": "A table of values and greedy actions after many episodes."
+    }
+  ],
+  "furtherReading": [
+    {
+      "title": "Mnih et al.: Playing Atari with Deep Reinforcement Learning",
+      "url": "https://arxiv.org/abs/1312.5602",
+      "sourceId": "src.dqn-paper"
+    },
+    {
+      "title": "Schulman et al.: Proximal Policy Optimization",
+      "url": "https://arxiv.org/abs/1707.06347",
+      "sourceId": "src.ppo-paper"
+    },
+    {
+      "title": "Slivkins: Introduction to Multi-Armed Bandits",
+      "url": "https://arxiv.org/abs/1904.07272",
+      "sourceId": "src.slivkins-bandits"
+    }
+  ],
+  "versionNotes": [],
+  "needsReview": [
+    {
+      "claim": "The equations, method comparison, offline reinforcement learning and safety practice",
+      "reason": "Standard material; only abstracts were read for the deep reinforcement learning papers",
+      "raisedAt": "2026-11-30"
+    }
+  ],
+  "sources": [
+    "src.dqn-paper",
+    "src.ppo-paper",
+    "src.slivkins-bandits",
+    "src.d2l"
+  ],
+  "lastReviewedAt": "2026-11-30"
+}

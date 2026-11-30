@@ -1,0 +1,193 @@
+---
+moduleId: ds.dl.autoencoders-vae
+title: Autoencoders and Variational Autoencoders
+readingMinutes: 26
+updatedAt: "2026-11-30"
+---
+
+## Learning without labels
+
+Suppose you have a million sensor readings, images or transactions and almost no labels. Can a network still
+learn something useful from them? An **autoencoder** gives itself a task that needs no annotation: take the
+input, compress it and rebuild it. To do this well through a narrow passage, the network has to discover the
+regularities in the data.
+
+## Encoder, code and decoder
+
+An autoencoder has two halves. The **encoder** $f_\phi$ maps an input $x$ to a code $z$. The **decoder**
+$g_\theta$ maps the code back to a reconstruction $\hat x$. Training minimizes the difference between $x$ and
+$\hat x$, with squared error for real values or cross-entropy for values between zero and one:
+
+$$
+\min_{\theta,\phi} \sum_i \lVert x_i - g_\theta(f_\phi(x_i)) \rVert^2
+$$
+
+Nothing is gained if the network can simply copy. Something must make copying impossible or unattractive.
+
+## Kinds of constraint
+
+- **Undercomplete** autoencoders use a code smaller than the input. The bottleneck forces a summary.
+- **Denoising** autoencoders corrupt the input, with noise or by hiding parts, and ask for the clean original.
+  The model must learn how the pieces of an input depend on each other.
+- **Sparse** autoencoders allow a large code but penalize having many active units, so each input is explained
+  by a few parts. Such codes have recently been used to study what large networks represent.
+- **Weight penalties** and other regularizers limit how sharply the code can respond to the input.
+
+## The link with PCA
+
+If the encoder and decoder are linear and the loss is squared error, the best autoencoder projects onto the
+same subspace that **principal component analysis** finds, although its axes need not be the ordered,
+perpendicular components. Nonlinear layers let the code follow curved structure that a linear projection
+misses. The price is that training is iterative, results depend on settings and the code's axes carry no
+natural order. When a linear method is enough, it is simpler to explain and reproduce.
+
+## Anomaly detection
+
+Train an autoencoder on normal data only. It learns to rebuild typical patterns well. An unusual input
+reconstructs badly, so its **reconstruction error** serves as an anomaly score. Choose a threshold from the
+errors on held-out normal data, according to how many false alarms are tolerable; the first worked example
+applies one.
+
+The method has traps. A powerful network may reconstruct anomalies too, especially simple ones. Contaminating
+the training data with the very faults you want to find teaches the model to rebuild them. Rare but legitimate
+cases also score high. And the total error can hide which features are wrong, so report per-feature errors to
+make alerts understandable. Compare against simpler detectors, such as distance-based methods or isolation
+forests, before adopting a network.
+
+## Why a plain autoencoder is a poor generator
+
+Could we create new data by picking a random code and decoding it? Usually not. A plain autoencoder places
+codes wherever helps reconstruction. The codes form irregular clumps with large empty regions, and a decoder
+asked about an empty region produces nonsense. To generate, we need a latent space whose shape we know and
+which is filled.
+
+## The variational autoencoder
+
+Kingma and Welling framed the problem as a **latent variable model**: a code $z$ is drawn from a simple
+**prior**, usually a standard normal, and the decoder describes how data arise from it. Learning requires the
+posterior of the code given the data, which is intractable. They approximate it with the encoder, which now
+outputs the **mean** and **spread** of a distribution over codes, and maximize a lower bound on the log
+likelihood:
+
+$$
+\mathcal{L} = \mathbb{E}_{q_\phi(z \mid x)}\big[\log p_\theta(x \mid z)\big]
+- \mathrm{KL}\big(q_\phi(z \mid x) \,\Vert\, p(z)\big)
+$$
+
+The first term rewards **reconstruction**. The second measures how far each input's code distribution is from
+the prior and pushes it back. This bound is often called the **evidence lower bound**.
+
+The two terms pull in opposite directions, and their balance is the model. Reconstruction wants each input to
+have its own precise, distinct code. The divergence term wants all codes to look like the prior. The
+compromise is a space in which codes overlap smoothly and nearby points decode to similar outputs.
+
+<Animation id="latent-space-walk" />
+
+The second worked example computes the divergence for one dimension. It is zero only when the mean is zero and
+the standard deviation is one.
+
+## The reparameterization trick
+
+Training needs gradients through a random sampling step. Drawing $z$ from a distribution defined by $\mu$ and
+$\sigma$ seems to block them. The remedy is to write the sample as
+
+$$
+z = \mu + \sigma \odot \epsilon, \qquad \epsilon \sim \mathcal{N}(0, I)
+$$
+
+The randomness now lives in $\epsilon$, which has no parameters, and $z$ is an ordinary differentiable function
+of $\mu$ and $\sigma$. Backpropagation proceeds as usual. This estimator is the central practical idea of the
+paper and reappears in many other models.
+
+## Generating and interpolating
+
+After training, discard the encoder to generate: draw $z$ from the prior and decode. Walking between the codes
+of two inputs produces gradual transitions. Individual latent dimensions sometimes correspond to recognizable
+factors, but nothing guarantees it, and methods that weight the divergence term more heavily trade
+reconstruction quality for more separated factors without ensuring them.
+
+## Known weaknesses
+
+Image samples from basic variational autoencoders tend to be **blurry**, partly because a simple per-pixel
+likelihood rewards averaging over uncertainty. A second failure is **posterior collapse**: with a very strong
+decoder, the model ignores the code, the divergence term falls to zero and the latent variables carry no
+information. Common countermeasures raise the weight of that term gradually during training or limit the
+decoder. Monitor both terms separately, not just their sum.
+
+<ModelCompare ids={["autoencoder", "vae", "pca"]} />
+
+## Where they are used
+
+Autoencoders appear in compression, denoising, anomaly detection and pretraining. Variational autoencoders
+serve as generative models in science and design, and, importantly, as the compressor inside latent diffusion
+systems, where an autoencoder shrinks images to a compact latent space in which another model generates.
+
+## Practical checks
+
+Inspect reconstructions, not only the loss. Compare the code size by downstream usefulness. For anomaly work,
+test with known faults held out from training. For generation, look at many random samples and at their
+diversity. And record preprocessing, since reconstruction error depends directly on the scale of each feature:
+a feature with large units will dominate the loss unless scaled.
+
+## A worked story: monitoring machines
+
+A plant records vibration, temperature and current from pumps every minute. Failures are rare and varied, so
+there are almost no labelled examples of them. The team trains an autoencoder on windows from periods that
+engineers confirm were healthy. Each window is standardized per sensor with statistics from the training
+period only.
+
+On new data the reconstruction error rises for some windows. The first version raises too many alarms after
+every restart, because start-up behaviour was missing from training; adding healthy restarts to the training
+set removes them. A second problem appears in summer, when ambient temperature shifts the baseline and errors
+creep upward everywhere. The team adds ambient temperature as an input and schedules periodic retraining on
+verified healthy data. Alerts show which sensors contribute most to the error, which lets a technician judge
+them quickly.
+
+To evaluate, they replay past incidents that were held out of training and measure how early each would have
+been flagged and how many false alarms occurred per week. A plain threshold on each sensor turns out to catch
+the obvious failures just as early; the network adds value on faults that show up only as unusual
+combinations. Both are kept.
+
+## Choosing the code size
+
+The width of the bottleneck controls what is kept. Plot validation reconstruction error against code size and
+look for the point where further width stops helping much. For anomaly detection the best size for
+reconstruction is not necessarily best for detection: a generous code can rebuild faults too. If any labelled
+faults exist, select the size by detection performance on a validation set of them, then report results on a
+separate set.
+
+## Likelihoods and scores
+
+A variational model offers a bound on how likely each input is, which seems a natural anomaly score. Use it
+with care. Deep generative models can assign high likelihood to inputs unlike their training data, for
+instance very smooth or simple ones. Compare the bound, the reconstruction error and a simple baseline on
+real examples of what you need to detect, and keep whichever performs, instead of assuming that the most
+principled score is the most useful.
+
+## Beyond Gaussians
+
+The choice of decoder likelihood encodes assumptions about the data. Squared error corresponds to Gaussian
+noise with fixed spread; cross-entropy suits binary values; counts and categories need their own forms. A
+mismatch shows up as systematically poor reconstruction of some features. Discrete latent codes, chosen from a
+learned codebook, are another popular variant: they compress images and audio into tokens that a sequence model
+can then learn to generate, linking these models to the transformers of earlier modules.
+
+## What an interviewer is listening for
+
+*"How would you use an autoencoder for anomaly detection?"* Train on clean normal data, score by
+reconstruction error, set a threshold from validation data and evaluate on known anomalies.
+
+*"Autoencoder or VAE?"* A VAE encodes distributions and regularizes them toward a prior, so it can generate;
+a plain autoencoder only reconstructs.
+
+*"Explain the reparameterization trick."* Express the sample as mean plus spread times independent noise so
+gradients pass.
+
+## Summary
+
+- Autoencoders learn representations by reconstructing inputs under a constraint.
+- Linear ones recover the principal subspace.
+- Reconstruction error can score anomalies, with careful validation.
+- A VAE maximizes reconstruction minus divergence from a prior.
+- Reparameterization makes sampling differentiable.
+- Watch for blurry samples and posterior collapse.

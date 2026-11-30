@@ -1,0 +1,345 @@
+[
+  {
+    "id": "ds.dl.choosing-architecture.q01",
+    "moduleId": "ds.dl.choosing-architecture",
+    "type": "single",
+    "stem": "What is a strong default for a medium-sized **tabular** prediction problem?",
+    "options": [
+      {
+        "id": "a",
+        "text": "A generative adversarial network",
+        "isCorrect": false,
+        "explanation": "It generates data; it is not a default predictor."
+      },
+      {
+        "id": "b",
+        "text": "A large transformer trained from scratch",
+        "isCorrect": false,
+        "explanation": "Too much capacity and effort for typical tables."
+      },
+      {
+        "id": "c",
+        "text": "A convolutional network over the column order",
+        "isCorrect": false,
+        "explanation": "Column order has no spatial meaning."
+      },
+      {
+        "id": "d",
+        "text": "Gradient boosted trees compared against a linear baseline",
+        "isCorrect": true,
+        "explanation": "They are accurate with little preprocessing."
+      }
+    ],
+    "explanation": "Trees first.",
+    "difficulty": 1,
+    "tags": [
+      "tabular"
+    ],
+    "estimatedSeconds": 40,
+    "sourceRefs": [
+      "src.d2l",
+      "src.google-rules-of-ml"
+    ]
+  },
+  {
+    "id": "ds.dl.choosing-architecture.q02",
+    "moduleId": "ds.dl.choosing-architecture",
+    "type": "single",
+    "stem": "Why build a simple baseline **first**?",
+    "options": [
+      {
+        "id": "a",
+        "text": "It guarantees the best accuracy",
+        "isCorrect": false,
+        "explanation": "It is a reference point."
+      },
+      {
+        "id": "b",
+        "text": "It removes the need for a test set",
+        "isCorrect": false,
+        "explanation": "Evaluation is still required."
+      },
+      {
+        "id": "c",
+        "text": "It is required by the training library",
+        "isCorrect": false,
+        "explanation": "It is good practice, not a technical need."
+      },
+      {
+        "id": "d",
+        "text": "It shows whether added complexity is worth anything and often exposes data problems",
+        "isCorrect": true,
+        "explanation": "Every later model is judged against it."
+      }
+    ],
+    "explanation": "A bar to clear.",
+    "difficulty": 2,
+    "tags": [
+      "baselines"
+    ],
+    "estimatedSeconds": 60,
+    "sourceRefs": [
+      "src.d2l",
+      "src.google-rules-of-ml"
+    ]
+  },
+  {
+    "id": "ds.dl.choosing-architecture.q03",
+    "moduleId": "ds.dl.choosing-architecture",
+    "type": "single",
+    "stem": "A team has 1,500 labelled product photographs. What is a sensible start?",
+    "options": [
+      {
+        "id": "a",
+        "text": "A linear model on raw pixels only",
+        "isCorrect": false,
+        "explanation": "It ignores spatial structure."
+      },
+      {
+        "id": "b",
+        "text": "A very deep network from random weights",
+        "isCorrect": false,
+        "explanation": "Too little data."
+      },
+      {
+        "id": "c",
+        "text": "A recurrent network over pixels",
+        "isCorrect": false,
+        "explanation": "A poor match for images."
+      },
+      {
+        "id": "d",
+        "text": "A pretrained image model with a new output layer",
+        "isCorrect": true,
+        "explanation": "It reuses general visual features."
+      }
+    ],
+    "explanation": "Transfer.",
+    "difficulty": 2,
+    "tags": [
+      "images"
+    ],
+    "estimatedSeconds": 60,
+    "sourceRefs": [
+      "src.d2l",
+      "src.google-rules-of-ml"
+    ]
+  },
+  {
+    "id": "ds.dl.choosing-architecture.q04",
+    "moduleId": "ds.dl.choosing-architecture",
+    "type": "multi",
+    "stem": "Which factors can rightly outweigh a small accuracy gain?",
+    "options": [
+      {
+        "id": "a",
+        "text": "A latency limit that the larger model breaks",
+        "isCorrect": true,
+        "explanation": "The product would not work."
+      },
+      {
+        "id": "b",
+        "text": "A requirement to explain individual decisions",
+        "isCorrect": true,
+        "explanation": "Some settings demand it."
+      },
+      {
+        "id": "c",
+        "text": "The novelty of the architecture",
+        "isCorrect": false,
+        "explanation": "Novelty is not a requirement."
+      },
+      {
+        "id": "d",
+        "text": "Serving cost that grows with traffic",
+        "isCorrect": true,
+        "explanation": "The gain may not pay for it."
+      }
+    ],
+    "explanation": "Constraints are part of the problem.",
+    "difficulty": 3,
+    "tags": [
+      "constraints"
+    ],
+    "estimatedSeconds": 75,
+    "sourceRefs": [
+      "src.d2l",
+      "src.google-rules-of-ml"
+    ]
+  },
+  {
+    "id": "ds.dl.choosing-architecture.q05",
+    "moduleId": "ds.dl.choosing-architecture",
+    "type": "single",
+    "stem": "A model needs 20 ms per request and receives 1.8 million requests a month, one at a time. About how many machine-hours of computation is that?",
+    "options": [
+      {
+        "id": "a",
+        "text": "100 hours",
+        "isCorrect": false,
+        "explanation": "Ten times too high."
+      },
+      {
+        "id": "b",
+        "text": "10 hours",
+        "isCorrect": true,
+        "explanation": "1,800,000 × 0.02 s = 36,000 s."
+      },
+      {
+        "id": "c",
+        "text": "1 hour",
+        "isCorrect": false,
+        "explanation": "Ten times too low."
+      },
+      {
+        "id": "d",
+        "text": "36,000 hours",
+        "isCorrect": false,
+        "explanation": "That is the number of seconds."
+      }
+    ],
+    "explanation": "Requests × seconds / 3,600.",
+    "difficulty": 3,
+    "tags": [
+      "cost",
+      "calculation"
+    ],
+    "estimatedSeconds": 90,
+    "sourceRefs": [
+      "src.d2l",
+      "src.google-rules-of-ml"
+    ]
+  },
+  {
+    "id": "ds.dl.choosing-architecture.q06",
+    "moduleId": "ds.dl.choosing-architecture",
+    "type": "single",
+    "stem": "A new architecture beats the current one by less than the variation across data splits. What should you conclude?",
+    "options": [
+      {
+        "id": "a",
+        "text": "The new model is clearly better",
+        "isCorrect": false,
+        "explanation": "The difference is within noise."
+      },
+      {
+        "id": "b",
+        "text": "The gain is not established; gather more evidence or keep the simpler option",
+        "isCorrect": true,
+        "explanation": "Noise can explain it."
+      },
+      {
+        "id": "c",
+        "text": "The old model is clearly better",
+        "isCorrect": false,
+        "explanation": "Nor is that shown."
+      },
+      {
+        "id": "d",
+        "text": "Splits should be hidden",
+        "isCorrect": false,
+        "explanation": "That removes the information needed."
+      }
+    ],
+    "explanation": "Compare against variability.",
+    "difficulty": 3,
+    "tags": [
+      "significance"
+    ],
+    "estimatedSeconds": 75,
+    "sourceRefs": [
+      "src.d2l",
+      "src.google-rules-of-ml"
+    ]
+  },
+  {
+    "id": "ds.dl.choosing-architecture.q07",
+    "moduleId": "ds.dl.choosing-architecture",
+    "type": "single",
+    "stem": "Which situation most favours a neural network over trees for a business problem?",
+    "options": [
+      {
+        "id": "a",
+        "text": "2,000 rows of numeric columns",
+        "isCorrect": false,
+        "explanation": "Trees or linear models are usually preferable."
+      },
+      {
+        "id": "b",
+        "text": "Predictions must combine product images, descriptions and numeric fields",
+        "isCorrect": true,
+        "explanation": "One network can learn from all of them together."
+      },
+      {
+        "id": "c",
+        "text": "No compute budget",
+        "isCorrect": false,
+        "explanation": "That argues against networks."
+      },
+      {
+        "id": "d",
+        "text": "A strict need for simple rules",
+        "isCorrect": false,
+        "explanation": "Neither favours a network."
+      }
+    ],
+    "explanation": "Multimodal inputs.",
+    "difficulty": 4,
+    "tags": [
+      "multimodal"
+    ],
+    "estimatedSeconds": 90,
+    "sourceRefs": [
+      "src.d2l",
+      "src.google-rules-of-ml"
+    ]
+  },
+  {
+    "id": "ds.dl.choosing-architecture.q08",
+    "moduleId": "ds.dl.choosing-architecture",
+    "type": "ordering",
+    "stem": "Order a sensible selection process.",
+    "options": [
+      {
+        "id": "a",
+        "text": "Study the data type, volume and quality",
+        "isCorrect": true,
+        "explanation": "Choose candidates that fit."
+      },
+      {
+        "id": "b",
+        "text": "Add complexity only while it pays for itself",
+        "isCorrect": true,
+        "explanation": "Stop when gains no longer justify cost."
+      },
+      {
+        "id": "c",
+        "text": "Build a simple baseline",
+        "isCorrect": true,
+        "explanation": "Establish the reference."
+      },
+      {
+        "id": "d",
+        "text": "Define the decision, metric and constraints",
+        "isCorrect": true,
+        "explanation": "Know what good means."
+      }
+    ],
+    "correctOrder": [
+      "d",
+      "a",
+      "c",
+      "b"
+    ],
+    "explanation": "Problem, data, baseline, complexity.",
+    "difficulty": 2,
+    "tags": [
+      "process"
+    ],
+    "estimatedSeconds": 60,
+    "sourceRefs": [
+      "src.d2l",
+      "src.google-rules-of-ml"
+    ]
+  }
+]

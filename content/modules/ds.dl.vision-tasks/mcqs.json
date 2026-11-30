@@ -1,0 +1,342 @@
+[
+  {
+    "id": "ds.dl.vision-tasks.q01",
+    "moduleId": "ds.dl.vision-tasks",
+    "type": "single",
+    "stem": "Which task assigns a class to **every pixel** without separating individual objects?",
+    "options": [
+      {
+        "id": "a",
+        "text": "Image classification",
+        "isCorrect": false,
+        "explanation": "It labels the whole image."
+      },
+      {
+        "id": "b",
+        "text": "Instance segmentation",
+        "isCorrect": false,
+        "explanation": "It separates individual objects."
+      },
+      {
+        "id": "c",
+        "text": "Object detection",
+        "isCorrect": false,
+        "explanation": "It outputs boxes."
+      },
+      {
+        "id": "d",
+        "text": "Semantic segmentation",
+        "isCorrect": true,
+        "explanation": "Pixels of the same class share one label."
+      }
+    ],
+    "explanation": "A class per pixel.",
+    "difficulty": 1,
+    "tags": [
+      "tasks"
+    ],
+    "estimatedSeconds": 40,
+    "sourceRefs": [
+      "src.faster-rcnn-paper",
+      "src.yolo-paper",
+      "src.vit-paper"
+    ]
+  },
+  {
+    "id": "ds.dl.vision-tasks.q02",
+    "moduleId": "ds.dl.vision-tasks",
+    "type": "single",
+    "stem": "Two boxes of area 10 each overlap in an area of 5. What is their intersection over union?",
+    "options": [
+      {
+        "id": "a",
+        "text": "0.5",
+        "isCorrect": false,
+        "explanation": "This divides by one box's area."
+      },
+      {
+        "id": "b",
+        "text": "1",
+        "isCorrect": false,
+        "explanation": "They are not identical."
+      },
+      {
+        "id": "c",
+        "text": "One third",
+        "isCorrect": true,
+        "explanation": "5 / (10 + 10 − 5)."
+      },
+      {
+        "id": "d",
+        "text": "0.25",
+        "isCorrect": false,
+        "explanation": "This divides by the sum of areas."
+      }
+    ],
+    "explanation": "Overlap over union.",
+    "difficulty": 2,
+    "tags": [
+      "iou",
+      "calculation"
+    ],
+    "estimatedSeconds": 60,
+    "sourceRefs": [
+      "src.faster-rcnn-paper",
+      "src.yolo-paper",
+      "src.vit-paper"
+    ]
+  },
+  {
+    "id": "ds.dl.vision-tasks.q03",
+    "moduleId": "ds.dl.vision-tasks",
+    "type": "single",
+    "stem": "What does **non-maximum suppression** remove?",
+    "options": [
+      {
+        "id": "a",
+        "text": "The highest-scoring box",
+        "isCorrect": false,
+        "explanation": "It is kept first."
+      },
+      {
+        "id": "b",
+        "text": "Lower-scoring boxes that overlap strongly with a kept box of the same class",
+        "isCorrect": true,
+        "explanation": "They are treated as duplicates."
+      },
+      {
+        "id": "c",
+        "text": "All boxes with low overlap",
+        "isCorrect": false,
+        "explanation": "Those are likely different objects."
+      },
+      {
+        "id": "d",
+        "text": "Pixels with low intensity",
+        "isCorrect": false,
+        "explanation": "It acts on detections."
+      }
+    ],
+    "explanation": "Remove duplicates.",
+    "difficulty": 2,
+    "tags": [
+      "nms"
+    ],
+    "estimatedSeconds": 60,
+    "sourceRefs": [
+      "src.faster-rcnn-paper",
+      "src.yolo-paper",
+      "src.vit-paper"
+    ]
+  },
+  {
+    "id": "ds.dl.vision-tasks.q04",
+    "moduleId": "ds.dl.vision-tasks",
+    "type": "single",
+    "stem": "How did **YOLO** frame detection?",
+    "options": [
+      {
+        "id": "a",
+        "text": "As captioning the image",
+        "isCorrect": false,
+        "explanation": "It outputs boxes."
+      },
+      {
+        "id": "b",
+        "text": "As clustering pixels without labels",
+        "isCorrect": false,
+        "explanation": "It is supervised."
+      },
+      {
+        "id": "c",
+        "text": "As a single regression from the image to boxes and class probabilities",
+        "isCorrect": true,
+        "explanation": "One network, one evaluation."
+      },
+      {
+        "id": "d",
+        "text": "As proposing regions and then classifying each separately",
+        "isCorrect": false,
+        "explanation": "That is the two-stage approach."
+      }
+    ],
+    "explanation": "One pass.",
+    "difficulty": 2,
+    "tags": [
+      "detectors"
+    ],
+    "estimatedSeconds": 60,
+    "sourceRefs": [
+      "src.yolo-paper"
+    ]
+  },
+  {
+    "id": "ds.dl.vision-tasks.q05",
+    "moduleId": "ds.dl.vision-tasks",
+    "type": "single",
+    "stem": "What does the **region proposal network** in Faster R-CNN contribute?",
+    "options": [
+      {
+        "id": "a",
+        "text": "Image augmentation",
+        "isCorrect": false,
+        "explanation": "It is part of the model."
+      },
+      {
+        "id": "b",
+        "text": "The final class labels only",
+        "isCorrect": false,
+        "explanation": "The detection head classifies."
+      },
+      {
+        "id": "c",
+        "text": "Removal of convolutions",
+        "isCorrect": false,
+        "explanation": "It is convolutional."
+      },
+      {
+        "id": "d",
+        "text": "Proposals computed from features shared with the detector, at little extra cost",
+        "isCorrect": true,
+        "explanation": "This replaced a slow separate step."
+      }
+    ],
+    "explanation": "Cheap learned proposals.",
+    "difficulty": 3,
+    "tags": [
+      "faster-rcnn"
+    ],
+    "estimatedSeconds": 75,
+    "sourceRefs": [
+      "src.faster-rcnn-paper"
+    ]
+  },
+  {
+    "id": "ds.dl.vision-tasks.q06",
+    "moduleId": "ds.dl.vision-tasks",
+    "type": "single",
+    "stem": "A 192 by 192 image is cut into 16 by 16 patches. How long is the patch sequence?",
+    "options": [
+      {
+        "id": "a",
+        "text": "256",
+        "isCorrect": false,
+        "explanation": "That is the number of pixels in one patch."
+      },
+      {
+        "id": "b",
+        "text": "144",
+        "isCorrect": true,
+        "explanation": "(192 / 16)² = 12²."
+      },
+      {
+        "id": "c",
+        "text": "192",
+        "isCorrect": false,
+        "explanation": "That is the side length."
+      },
+      {
+        "id": "d",
+        "text": "12",
+        "isCorrect": false,
+        "explanation": "That is the count along one side."
+      }
+    ],
+    "explanation": "H·W / P².",
+    "difficulty": 3,
+    "tags": [
+      "patches",
+      "calculation"
+    ],
+    "estimatedSeconds": 90,
+    "sourceRefs": [
+      "src.faster-rcnn-paper",
+      "src.yolo-paper",
+      "src.vit-paper"
+    ]
+  },
+  {
+    "id": "ds.dl.vision-tasks.q07",
+    "moduleId": "ds.dl.vision-tasks",
+    "type": "multi",
+    "stem": "Which statements about vision transformers are reasonable?",
+    "options": [
+      {
+        "id": "a",
+        "text": "With large-scale pretraining they can match or exceed strong convolutional networks",
+        "isCorrect": true,
+        "explanation": "The original study showed this on transfer tasks."
+      },
+      {
+        "id": "b",
+        "text": "They build in less spatial structure than convolutions",
+        "isCorrect": true,
+        "explanation": "Patches interact through attention."
+      },
+      {
+        "id": "c",
+        "text": "They always beat convolutional networks on small datasets trained from scratch",
+        "isCorrect": false,
+        "explanation": "Less built-in bias tends to need more data."
+      },
+      {
+        "id": "d",
+        "text": "They cannot be fine-tuned",
+        "isCorrect": false,
+        "explanation": "Fine-tuning is common."
+      }
+    ],
+    "explanation": "Data and pretraining decide.",
+    "difficulty": 3,
+    "tags": [
+      "vit"
+    ],
+    "estimatedSeconds": 75,
+    "sourceRefs": [
+      "src.vit-paper"
+    ]
+  },
+  {
+    "id": "ds.dl.vision-tasks.q08",
+    "moduleId": "ds.dl.vision-tasks",
+    "type": "single",
+    "stem": "A detector misses people standing close together although it scores them highly before post-processing. What should you check first?",
+    "options": [
+      {
+        "id": "a",
+        "text": "The learning rate used in training",
+        "isCorrect": false,
+        "explanation": "The boxes were predicted before removal."
+      },
+      {
+        "id": "b",
+        "text": "The colour order of the images",
+        "isCorrect": false,
+        "explanation": "Detection scores are already high."
+      },
+      {
+        "id": "c",
+        "text": "The number of classes",
+        "isCorrect": false,
+        "explanation": "The problem is within one class."
+      },
+      {
+        "id": "d",
+        "text": "Whether the suppression threshold removes neighbouring true boxes",
+        "isCorrect": true,
+        "explanation": "Strongly overlapping real objects can be suppressed."
+      }
+    ],
+    "explanation": "Tune or soften suppression.",
+    "difficulty": 4,
+    "tags": [
+      "crowds"
+    ],
+    "estimatedSeconds": 90,
+    "sourceRefs": [
+      "src.faster-rcnn-paper",
+      "src.yolo-paper",
+      "src.vit-paper"
+    ]
+  }
+]

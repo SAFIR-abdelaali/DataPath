@@ -1,0 +1,172 @@
+---
+moduleId: ds.dl.efficiency
+title: Efficient Deep Learning
+readingMinutes: 28
+updatedAt: "2026-11-30"
+---
+
+## The bill arrives after training
+
+A model that is trained once may serve millions of requests every day for years. At that point the cost of
+answering dwarfs the cost of learning, and latency decides whether the product feels usable. "Make it ten times
+cheaper" is a routine engineering request. Answering it well means knowing what the cost consists of and which
+tools reduce each part.
+
+## What you are paying for
+
+Four quantities matter. **Memory**: the weights, plus working data such as cached keys and values. **Computation**:
+arithmetic per request. **Data movement**: reading weights from memory, often the true bottleneck for large
+models generating one token at a time. **Idle capacity**: hardware you pay for but do not keep busy.
+
+Also separate **latency**, the time for one request, from **throughput**, the number handled per second. Batching
+raises throughput and can lengthen latency. State both targets, with the percentile that matters, because the
+slowest few percent of requests shape the experience.
+
+## Measure first
+
+Profile before changing anything. Where is the time: preprocessing, the network, waiting in a queue,
+post-processing or moving data? A surprising share of "slow model" problems are slow pipelines. Record a baseline
+of quality, latency, memory and cost on realistic traffic, and agree how much quality may be traded.
+
+## Free improvements
+
+Some changes cost no accuracy. **Batch** requests together. **Cache** repeated work, such as identical requests,
+shared prompt prefixes or embeddings of unchanged items. Use an optimized inference runtime that fuses
+operations. Turn off gradient tracking. Match the hardware to the model, and scale the number of machines with
+traffic.
+
+## Lower precision
+
+Weights are often trained in 32 or 16 bits. Using fewer saves memory in direct proportion, as the first worked
+example shows: a seven billion parameter model needs 28 gigabytes at 32 bits and 7 at 8. Less memory means less
+movement and often faster arithmetic.
+
+**Quantization** maps real values to small integers with a **scale** and **zero point**, $r = s(q - z)$; the
+second worked example encodes one value with an error of 0.02. Jacob and colleagues described a scheme that
+performs inference with integer arithmetic only, together with a training procedure that simulates the rounding so
+that accuracy is preserved.
+
+- **Post-training** quantization converts a finished model, using a sample of representative inputs to choose
+  ranges. It is quick.
+- **Quantization-aware training** includes the rounding during training or fine-tuning and usually recovers more
+  accuracy.
+
+Very low precision saves more and risks more. Rare, large activations are the usual casualty.
+
+## Pruning
+
+Many weights contribute little. **Pruning** removes them. Frankle and Carbin found that, in the networks they
+studied, pruning could remove more than ninety per cent of parameters without losing accuracy, and that some
+sparse sub-networks, trained from their original starting values, could match the full network.
+
+Removing individual weights gives the highest sparsity, yet ordinary hardware computes the irregular result much
+like a dense one, so speed may not improve without specialized support. **Structured** pruning removes whole
+channels, attention heads or layers, which shrinks the actual computation. Pruning usually needs some retraining
+afterwards.
+
+## Distillation
+
+**Knowledge distillation** trains a small **student** to imitate a large **teacher**. Hinton, Vinyals and Dean
+motivated it as a way to compress an ensemble or large model into one that is practical to deploy. The student
+learns from the teacher's output probabilities, which say more than a single label: that this picture is a dog,
+somewhat like a wolf and nothing like a car. Raising a **temperature** in the softmax makes these small
+probabilities visible, as the third worked example shows.
+
+<Animation id="distillation-teacher-student" />
+
+The teacher can also label large amounts of unlabeled data. Distillation often delivers the largest speed gains,
+since the student can be far smaller, at the cost of a training project. Check licences: some model providers
+restrict using outputs to train other models.
+
+## Architecture choices
+
+Sometimes the best compression is a better design: compact convolutional families, shared or low-rank weights, and
+attention that limits which positions interact. **Mixture of experts** keeps many sub-networks and a gate that
+sends each input to only a few. Shazeer and colleagues showed such layers with thousands of experts could raise
+capacity enormously with modest extra computation. The model remains large in memory, and balancing load across
+experts is an engineering task of its own.
+
+## Generation-specific tools
+
+For text generation, the weights are read once for every new token, so lower precision pays directly. Caching keys
+and values avoids repeating work. Grouping requests that are at different stages keeps hardware busy. A small
+**draft** model can propose several tokens that the large model verifies together, speeding output without
+changing the large model's distribution when done correctly. Shorter prompts and answers are the simplest saving
+of all.
+
+## Routing
+
+Not every request needs the biggest model. A **cascade** sends requests to a small model first and escalates when
+confidence is low or a check fails. The saving depends on how often escalation happens and how reliable the
+confidence signal is. Measure the quality of the whole system, since the errors of the router are part of it.
+
+## Training efficiently
+
+The same ideas help training: mixed precision, accumulating gradients, checkpointing activations to save memory,
+and parameter-efficient fine-tuning that adds small low-rank modules instead of updating everything. These reduce
+cost and make larger models reachable on modest hardware.
+
+## Evaluate what you changed
+
+Compression rarely harms all cases equally. Average accuracy may fall by half a point while performance on a rare
+class or language falls by ten. Compare predictions of old and new models on the same inputs and read the
+disagreements. Measure latency on the **target hardware** with realistic batch sizes; theoretical operation counts
+are a poor guide. Keep the original model available for rollback.
+
+## A worked plan
+
+A team must cut serving cost by ten times for a text classifier built on a large model. They find that a third of
+requests are repeats, so caching saves a third at once. Batching raises utilization. Sixteen-bit and then
+eight-bit weights cut memory and time with a drop of two tenths of a point. The remaining gap closes by distilling
+into a model a twentieth of the size, trained on a few hundred thousand teacher-labelled messages, with the large
+model kept for low-confidence cases. They report the saving, the quality on every category and the share of
+requests escalated.
+
+## What to refuse
+
+Say no to compression that cannot be evaluated. If there is no trusted test set covering the important cases, build
+one first, because otherwise the saving is bought with unknown damage.
+
+## Arithmetic worth doing early
+
+Before choosing a technique, estimate the limits. A model of 7 billion parameters at 16 bits occupies about 14
+gigabytes. If generating a token requires reading all of those weights once and the hardware moves 1,000
+gigabytes per second, then no software trick can exceed roughly 70 tokens per second for a single request.
+Halving the precision roughly doubles that ceiling, and processing many requests together shares each reading of
+the weights among them, which is why batching raises throughput so dramatically. The cache of keys and values
+grows with every active conversation and may soon exceed the weights. Rough sums of this kind show which of
+precision, batching or shorter context will help, before any experiment is run.
+
+The same habit applies to small models on devices. Multiply the operations per input by the inputs per second
+and compare with what the processor sustains in practice, which is often a fraction of its advertised peak. Add
+the energy budget for anything running on a battery.
+
+## Combining methods
+
+Techniques stack, but their errors can stack too. A common order is to distill into a smaller architecture,
+prune what is still redundant, retrain briefly and quantize last, evaluating after each stage against the
+original and against the previous stage. If quality drops sharply at one stage, fix that stage before going on.
+Keep a record of every variant with its data, settings and measurements, so that a later regression can be traced
+to the step that introduced it, and automate the evaluation so that running it is never the reason to skip it.
+
+Finally, write down the quality that was given up, in terms a product owner understands, such as how many more
+messages in a thousand are routed wrongly, so that the trade is accepted knowingly by the people who live with
+it.
+
+## What an interviewer is listening for
+
+*"Make this model ten times cheaper."* Measure, use batching and caching, quantize, distill or route, and verify
+quality by segment.
+
+*"What is distillation?"* Training a student on a teacher's softened outputs.
+
+*"What is a mixture of experts?"* Sparse routing among many sub-networks.
+
+## Summary
+
+- Know whether memory, computation, movement or idle time dominates.
+- Batching and caching come first.
+- Quantization and pruning shrink the model; structure matters for speed.
+- Distillation trains a smaller replacement.
+- Sparse experts and routing spend computation where needed.
+- Verify quality on the cases that matter, on the target hardware.

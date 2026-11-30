@@ -1,0 +1,185 @@
+---
+moduleId: ds.dl.diffusion
+title: Diffusion Models
+readingMinutes: 26
+updatedAt: "2026-11-30"
+---
+
+## Creating by cleaning
+
+It is hard to teach a network to paint a picture from nothing in one stroke. It is much easier to teach it to
+make a slightly noisy picture slightly less noisy. **Diffusion models** are built on that observation. Destroy
+data gradually with noise, learn to undo one small step of destruction, and then apply the learned step again
+and again, starting from pure noise.
+
+## The forward process
+
+Take a clean example $x_0$. At each of many steps, shrink it a little and add a little Gaussian noise:
+
+$$
+q(x_t \mid x_{t-1}) = \mathcal{N}\big(\sqrt{1-\beta_t}\,x_{t-1},\; \beta_t I\big)
+$$
+
+The numbers $\beta_t$ form the **noise schedule**. After enough steps almost nothing of the original remains.
+This process is fixed; nothing is learned. In the paper by Ho, Jain and Abbeel there were 1,000 steps, with
+the noise variance rising linearly from 0.0001 to 0.02.
+
+A convenient property makes training efficient. Because adding Gaussian noise repeatedly is still adding
+Gaussian noise, we can jump directly to any step:
+
+$$
+x_t = \sqrt{\bar\alpha_t}\,x_0 + \sqrt{1-\bar\alpha_t}\,\epsilon, \qquad \bar\alpha_t = \prod_{s\le t}(1-\beta_s)
+$$
+
+The first worked example computes the remaining signal after fifty steps with a constant schedule: about 36% of
+the variance, so the clean image is scaled by 0.6 and the noise by 0.8.
+
+## The reverse process
+
+If we knew how to remove one step of noise, we could start from random static and walk back to a clean sample.
+The reverse of each small step is approximately Gaussian, and a neural network learns its mean. The form used
+in the paper that popularized these models is simple to state: train the network to **predict the noise** that
+was added.
+
+$$
+L = \mathbb{E}_{t,\,x_0,\,\epsilon}\,\big\lVert \epsilon - \epsilon_\theta(x_t, t) \big\rVert^2
+$$
+
+<Animation id="noise-denoise" />
+
+## Training
+
+One training step is short. Pick a clean example. Pick a random step $t$. Draw noise. Form the noisy version
+with the jump formula. Ask the network, which is told $t$, to predict the noise. Take a gradient step on the
+squared error. There is no adversary and no delicate balance: it is a regression problem repeated at every
+noise level. The authors report that this simplified objective gave their best sample quality.
+
+The network is usually a convolutional encoder and decoder with skip connections, or a transformer working on
+patches. It must handle every noise level, from nearly clean to nearly pure noise, and what it learns differs
+across them: at high noise it decides overall layout, at low noise fine detail.
+
+## Sampling
+
+Generation starts from Gaussian noise and applies the model step by step, subtracting the predicted noise and,
+in the basic method, adding a small fresh amount. Each step is a full pass through the network, so a thousand
+steps cost a thousand passes. This is the main weakness. **Faster samplers** treat generation as solving a
+differential equation and need only tens of steps; distillation can compress the process to a few steps, with
+some loss of quality or diversity.
+
+## A connection worth knowing
+
+Predicting noise is closely related to estimating the **score**, the direction in which the density of noisy
+data increases. Moving along that direction, with some randomness, draws samples. This view links diffusion to
+score-based modeling and explains why many samplers can share one trained network.
+
+## Conditioning and guidance
+
+To generate what is asked, give the network a condition, such as a class or a text embedding. Often the model
+follows the condition only loosely. **Guidance** strengthens it. An early approach used a separate classifier
+on noisy images. Ho and Salimans proposed **classifier-free guidance**: train one network both with and without
+the condition, then at sampling time combine the two predictions, pushing in the direction that the condition
+adds:
+
+$$
+\hat\epsilon = \epsilon_\theta(x_t) + w\big(\epsilon_\theta(x_t, c) - \epsilon_\theta(x_t)\big)
+$$
+
+With a weight of one this is the conditional prediction; larger weights extrapolate. The second worked example
+computes a case. Stronger guidance follows the prompt more faithfully and reduces **diversity**; too much gives
+oversaturated or distorted images. Conventions for the weight differ between sources, so check which formula a
+tool uses. Guidance also doubles the network evaluations per step.
+
+## Latent diffusion
+
+Generating a large image pixel by pixel level is expensive; Rombach and colleagues noted that training such
+models could take hundreds of processor days. Their remedy is to first train an autoencoder that compresses
+images into a much smaller **latent** representation, run diffusion in that space and decode the result. The
+costly iterative part works on small arrays, while the decoder restores detail. They added attention layers that
+let text or other inputs condition the process. The trade-off is that the autoencoder limits what fine detail,
+such as small text or faces, can be reconstructed.
+
+## Compared with other generators
+
+<ModelCompare ids={["diffusion-model", "gan", "vae"]} />
+
+Adversarial models generate in one pass but are hard to train and can miss parts of the data. Variational
+autoencoders train stably with a single bound, with blurrier results in their basic form. Diffusion models
+train stably, cover diverse data and reach high quality, paying with slow sampling. That balance explains why
+they became dominant for image generation, helped by flexible conditioning.
+
+## Uses beyond pictures
+
+The same recipe applies wherever noise can be added and removed: audio synthesis, video, three-dimensional
+shapes, molecules and protein structures, and time series. Editing is natural. To fill a hole in an image,
+keep the known pixels consistent at every step while generating the rest. To transform an existing image, add
+noise part of the way and denoise under a new condition; more noise means more change.
+
+## Evaluating and using responsibly
+
+Quality and diversity are measured with feature-based scores, precision and recall style measures and human
+studies, with the number of samples, steps and guidance weight reported, since all affect results. Check for
+reproduction of training images, which raises privacy and copyright concerns. Generated media can mislead, so
+label it, and examine how output varies across groups, since training collections carry imbalances.
+
+## Practical notes
+
+Sampling cost is usually the binding constraint in a product. Try fewer steps with a better sampler before
+changing the model, run in a latent space, cache what does not change between steps and measure quality on your
+own prompts. For training, the noise schedule and the weighting across steps matter more than they appear.
+
+## A worked story: replacing backgrounds
+
+A shop wants product photographs with clean, varied backgrounds. A diffusion model that can fill a masked
+region is a natural fit: keep the product pixels fixed and generate everything outside them from a text
+description.
+
+The first results look impressive and reveal three problems on inspection. The model sometimes alters the
+product's edge or invents a second handle, so the team composites the original product pixels back over the
+result and checks the mask boundary. Strong guidance produces vivid but implausible scenes; lowering the weight
+gives calmer, more varied ones. And generation takes many seconds per image. Switching to a better sampler with
+far fewer steps, running in a compressed latent space and producing images in batches overnight brings cost
+within budget without retraining anything.
+
+Evaluation uses a fixed set of products and prompts, with reviewers marking whether the product is unchanged,
+the scene plausible and the prompt followed. The share of images passing all three is tracked for every model or
+setting change. A feature-based distance score is recorded too, but the pass rate decides. The team also checks
+that generated scenes do not reproduce recognizable training photographs or brand marks, and labels images as
+edited where customers could be misled about the product.
+
+## Why many steps help
+
+A single network pass from pure noise must choose among countless possible images at once, and a model trained
+with squared error will hedge by predicting their average, which is blurry. Splitting generation into steps lets
+the model commit gradually: early steps settle coarse layout, and each later step makes a smaller decision
+conditioned on what has already been decided. The distribution of possibilities at each step is narrow enough for
+a simple prediction to be accurate. Distilled few-step samplers work by teaching a network to make larger jumps
+that follow the many-step path.
+
+## Training considerations
+
+Weighting across noise levels affects which details the model learns well, since errors at very low noise and
+very high noise matter differently for perception. Predicting the noise, the clean image or a combination are
+equivalent in principle with suitable weighting, yet behave differently numerically. Keeping a slowly updated
+average of the weights for sampling usually improves quality. As with other large models, starting from a
+pretrained one and adapting it, for example with a small low-rank addition for a particular style or object, is
+far cheaper than training from scratch.
+
+## What an interviewer is listening for
+
+*"Describe the forward and reverse processes."* Fixed gradual noising; learned gradual denoising, trained by
+predicting noise.
+
+*"What is classifier-free guidance?"* Combining conditional and unconditional predictions with a weight, trading
+diversity for fidelity.
+
+*"Why did diffusion overtake GANs?"* Stable training, coverage and flexible conditioning, with sampling cost
+addressed by latent spaces and faster samplers.
+
+## Summary
+
+- A fixed process adds noise; a learned one removes it.
+- Any noise level can be sampled directly for training.
+- The usual objective predicts the added noise.
+- Sampling takes many steps unless accelerated.
+- Guidance trades diversity for adherence.
+- Latent diffusion cuts cost by working in a compressed space.

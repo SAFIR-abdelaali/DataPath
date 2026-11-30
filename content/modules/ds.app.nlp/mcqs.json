@@ -1,0 +1,331 @@
+[
+  {
+    "id": "ds.app.nlp.q01",
+    "moduleId": "ds.app.nlp",
+    "type": "single",
+    "stem": "What information does a **bag-of-words** representation discard?",
+    "options": [
+      {
+        "id": "a",
+        "text": "Word order",
+        "isCorrect": true,
+        "explanation": "Only counts remain."
+      },
+      {
+        "id": "b",
+        "text": "Document identity",
+        "isCorrect": false,
+        "explanation": "Each document has its own vector."
+      },
+      {
+        "id": "c",
+        "text": "How often they occur",
+        "isCorrect": false,
+        "explanation": "Counts are kept."
+      },
+      {
+        "id": "d",
+        "text": "Which words occur",
+        "isCorrect": false,
+        "explanation": "That is what it keeps."
+      }
+    ],
+    "explanation": "No order.",
+    "difficulty": 1,
+    "tags": [
+      "bow"
+    ],
+    "estimatedSeconds": 40,
+    "sourceRefs": [
+      "src.sklearn-docs"
+    ]
+  },
+  {
+    "id": "ds.app.nlp.q02",
+    "moduleId": "ds.app.nlp",
+    "type": "single",
+    "stem": "What happens to the weight of a word that appears in **every** document under inverse document frequency weighting?",
+    "options": [
+      {
+        "id": "a",
+        "text": "Its count becomes negative",
+        "isCorrect": false,
+        "explanation": "Weights stay nonnegative."
+      },
+      {
+        "id": "b",
+        "text": "It is always deleted",
+        "isCorrect": false,
+        "explanation": "Smoothed versions keep a minimum weight."
+      },
+      {
+        "id": "c",
+        "text": "It receives the highest weight",
+        "isCorrect": false,
+        "explanation": "Rare words do."
+      },
+      {
+        "id": "d",
+        "text": "It receives the lowest idf, so it contributes little distinctiveness",
+        "isCorrect": true,
+        "explanation": "It does not separate documents."
+      }
+    ],
+    "explanation": "Common words weigh less.",
+    "difficulty": 2,
+    "tags": [
+      "idf"
+    ],
+    "estimatedSeconds": 60,
+    "sourceRefs": [
+      "src.sklearn-docs"
+    ]
+  },
+  {
+    "id": "ds.app.nlp.q03",
+    "moduleId": "ds.app.nlp",
+    "type": "single",
+    "stem": "Why add **two-word phrases** to the features?",
+    "options": [
+      {
+        "id": "a",
+        "text": "They remove the need for labels",
+        "isCorrect": false,
+        "explanation": "Labels are still needed."
+      },
+      {
+        "id": "b",
+        "text": "They shrink the vocabulary",
+        "isCorrect": false,
+        "explanation": "They enlarge it."
+      },
+      {
+        "id": "c",
+        "text": "They make vectors dense",
+        "isCorrect": false,
+        "explanation": "Vectors stay sparse."
+      },
+      {
+        "id": "d",
+        "text": "They keep some local order, such as \"not good\"",
+        "isCorrect": true,
+        "explanation": "Single words lose that."
+      }
+    ],
+    "explanation": "Local context.",
+    "difficulty": 2,
+    "tags": [
+      "ngram"
+    ],
+    "estimatedSeconds": 60,
+    "sourceRefs": [
+      "src.sklearn-docs"
+    ]
+  },
+  {
+    "id": "ds.app.nlp.q04",
+    "moduleId": "ds.app.nlp",
+    "type": "single",
+    "stem": "When should the vocabulary and idf weights be computed?",
+    "options": [
+      {
+        "id": "a",
+        "text": "On the test data only",
+        "isCorrect": false,
+        "explanation": "Training would not match."
+      },
+      {
+        "id": "b",
+        "text": "Separately for each document at prediction with no stored weights",
+        "isCorrect": false,
+        "explanation": "Weights come from training."
+      },
+      {
+        "id": "c",
+        "text": "On the training data only, then applied to validation and test",
+        "isCorrect": true,
+        "explanation": "Otherwise information leaks."
+      },
+      {
+        "id": "d",
+        "text": "On all data including test",
+        "isCorrect": false,
+        "explanation": "Leakage."
+      }
+    ],
+    "explanation": "Fit on training.",
+    "difficulty": 3,
+    "tags": [
+      "leakage"
+    ],
+    "estimatedSeconds": 75,
+    "sourceRefs": [
+      "src.sklearn-docs"
+    ]
+  },
+  {
+    "id": "ds.app.nlp.q05",
+    "moduleId": "ds.app.nlp",
+    "type": "single",
+    "stem": "Precision is 0.6 and recall 0.6. What is F1?",
+    "options": [
+      {
+        "id": "a",
+        "text": "0.36",
+        "isCorrect": false,
+        "explanation": "That is their product."
+      },
+      {
+        "id": "b",
+        "text": "0.3",
+        "isCorrect": false,
+        "explanation": "That halves it."
+      },
+      {
+        "id": "c",
+        "text": "1.2",
+        "isCorrect": false,
+        "explanation": "Scores cannot exceed one."
+      },
+      {
+        "id": "d",
+        "text": "0.6",
+        "isCorrect": true,
+        "explanation": "The harmonic mean of equal values is that value."
+      }
+    ],
+    "explanation": "2PR/(P+R).",
+    "difficulty": 2,
+    "tags": [
+      "f1",
+      "calculation"
+    ],
+    "estimatedSeconds": 60,
+    "sourceRefs": [
+      "src.sklearn-docs"
+    ]
+  },
+  {
+    "id": "ds.app.nlp.q06",
+    "moduleId": "ds.app.nlp",
+    "type": "single",
+    "stem": "You have 2,000 labelled support messages in eight categories. What should come first?",
+    "options": [
+      {
+        "id": "a",
+        "text": "A TF-IDF linear classifier as a baseline, then a pretrained transformer compared on the same split",
+        "isCorrect": true,
+        "explanation": "Cheap baseline before costlier models."
+      },
+      {
+        "id": "b",
+        "text": "A topic model used directly as the classifier",
+        "isCorrect": false,
+        "explanation": "Topics need not match categories."
+      },
+      {
+        "id": "c",
+        "text": "Manual rules only with no evaluation",
+        "isCorrect": false,
+        "explanation": "Performance would be unknown."
+      },
+      {
+        "id": "d",
+        "text": "A transformer trained from random weights",
+        "isCorrect": false,
+        "explanation": "Far too little data."
+      }
+    ],
+    "explanation": "Baseline, then pretrained.",
+    "difficulty": 3,
+    "tags": [
+      "choice"
+    ],
+    "estimatedSeconds": 90,
+    "sourceRefs": [
+      "src.sklearn-docs"
+    ]
+  },
+  {
+    "id": "ds.app.nlp.q07",
+    "moduleId": "ds.app.nlp",
+    "type": "multi",
+    "stem": "Which statements about **topic models** are correct?",
+    "options": [
+      {
+        "id": "a",
+        "text": "They require labelled documents",
+        "isCorrect": false,
+        "explanation": "They are unsupervised."
+      },
+      {
+        "id": "b",
+        "text": "Topics need human interpretation",
+        "isCorrect": true,
+        "explanation": "They are word distributions."
+      },
+      {
+        "id": "c",
+        "text": "The number of topics is chosen by the analyst or a criterion",
+        "isCorrect": true,
+        "explanation": "It shapes the result."
+      },
+      {
+        "id": "d",
+        "text": "They give the same result on every run regardless of settings",
+        "isCorrect": false,
+        "explanation": "Fits vary."
+      }
+    ],
+    "explanation": "Exploratory tools.",
+    "difficulty": 3,
+    "tags": [
+      "topics"
+    ],
+    "estimatedSeconds": 90,
+    "sourceRefs": [
+      "src.sklearn-docs"
+    ]
+  },
+  {
+    "id": "ds.app.nlp.q08",
+    "moduleId": "ds.app.nlp",
+    "type": "single",
+    "stem": "In which case is a contextual transformer most clearly worth its cost over bag-of-words?",
+    "options": [
+      {
+        "id": "a",
+        "text": "When a few keywords determine the label",
+        "isCorrect": false,
+        "explanation": "Counts suffice."
+      },
+      {
+        "id": "b",
+        "text": "When meaning depends on order, negation or paraphrase that word counts cannot capture",
+        "isCorrect": true,
+        "explanation": "Context is what it adds."
+      },
+      {
+        "id": "c",
+        "text": "When documents are lists of product codes",
+        "isCorrect": false,
+        "explanation": "Little language structure."
+      },
+      {
+        "id": "d",
+        "text": "When there is no compute budget",
+        "isCorrect": false,
+        "explanation": "Cost argues against it."
+      }
+    ],
+    "explanation": "Context matters.",
+    "difficulty": 4,
+    "tags": [
+      "transformers"
+    ],
+    "estimatedSeconds": 90,
+    "sourceRefs": [
+      "src.sklearn-docs"
+    ]
+  }
+]

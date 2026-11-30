@@ -1,0 +1,351 @@
+[
+  {
+    "id": "ds.app.recsys-at-scale.q01",
+    "moduleId": "ds.app.recsys-at-scale",
+    "type": "single",
+    "stem": "In a multi-stage ranker, which stage uses the **most expensive** model per item?",
+    "options": [
+      {
+        "id": "a",
+        "text": "Logging",
+        "isCorrect": false,
+        "explanation": "It is not a model stage."
+      },
+      {
+        "id": "b",
+        "text": "Retrieval over the whole catalogue",
+        "isCorrect": false,
+        "explanation": "It must be cheap."
+      },
+      {
+        "id": "c",
+        "text": "Data ingestion",
+        "isCorrect": false,
+        "explanation": "Not ranking."
+      },
+      {
+        "id": "d",
+        "text": "The later ranking stage over a small candidate set",
+        "isCorrect": true,
+        "explanation": "Few items remain."
+      }
+    ],
+    "explanation": "Cost rises as the set shrinks.",
+    "difficulty": 1,
+    "tags": [
+      "funnel"
+    ],
+    "estimatedSeconds": 40,
+    "sourceRefs": [
+      "src.youtube-recsys-paper",
+      "src.two-tower-paper",
+      "src.slivkins-bandits"
+    ]
+  },
+  {
+    "id": "ds.app.recsys-at-scale.q02",
+    "moduleId": "ds.app.recsys-at-scale",
+    "type": "single",
+    "stem": "Why must the retrieval stage have high **recall**?",
+    "options": [
+      {
+        "id": "a",
+        "text": "Items it drops cannot be recovered later",
+        "isCorrect": true,
+        "explanation": "Later stages only reorder candidates."
+      },
+      {
+        "id": "b",
+        "text": "Recall is the only metric that exists",
+        "isCorrect": false,
+        "explanation": "There are others."
+      },
+      {
+        "id": "c",
+        "text": "It is the slowest stage by design",
+        "isCorrect": false,
+        "explanation": "It is meant to be fast."
+      },
+      {
+        "id": "d",
+        "text": "It decides the final order",
+        "isCorrect": false,
+        "explanation": "Later stages do."
+      }
+    ],
+    "explanation": "No second chance.",
+    "difficulty": 2,
+    "tags": [
+      "recall"
+    ],
+    "estimatedSeconds": 60,
+    "sourceRefs": [
+      "src.youtube-recsys-paper",
+      "src.two-tower-paper",
+      "src.slivkins-bandits"
+    ]
+  },
+  {
+    "id": "ds.app.recsys-at-scale.q03",
+    "moduleId": "ds.app.recsys-at-scale",
+    "type": "single",
+    "stem": "Ranking takes 0.5 ms per candidate and 50 ms remain in the budget. How many candidates can be scored sequentially?",
+    "options": [
+      {
+        "id": "a",
+        "text": "50",
+        "isCorrect": false,
+        "explanation": "Each takes half a millisecond."
+      },
+      {
+        "id": "b",
+        "text": "100",
+        "isCorrect": true,
+        "explanation": "50 / 0.5."
+      },
+      {
+        "id": "c",
+        "text": "500",
+        "isCorrect": false,
+        "explanation": "Ten times too many."
+      },
+      {
+        "id": "d",
+        "text": "25",
+        "isCorrect": false,
+        "explanation": "That is half."
+      }
+    ],
+    "explanation": "Budget over cost.",
+    "difficulty": 2,
+    "tags": [
+      "latency",
+      "calculation"
+    ],
+    "estimatedSeconds": 60,
+    "sourceRefs": [
+      "src.youtube-recsys-paper",
+      "src.two-tower-paper",
+      "src.slivkins-bandits"
+    ]
+  },
+  {
+    "id": "ds.app.recsys-at-scale.q04",
+    "moduleId": "ds.app.recsys-at-scale",
+    "type": "single",
+    "stem": "Offline metrics improve but online results do not, and logged serving features differ from training features. What is this?",
+    "options": [
+      {
+        "id": "a",
+        "text": "Over-smoothing",
+        "isCorrect": false,
+        "explanation": "A graph network effect."
+      },
+      {
+        "id": "b",
+        "text": "Mode collapse",
+        "isCorrect": false,
+        "explanation": "A generative effect."
+      },
+      {
+        "id": "c",
+        "text": "Simpson's paradox necessarily",
+        "isCorrect": false,
+        "explanation": "The described mismatch is in features."
+      },
+      {
+        "id": "d",
+        "text": "Training-serving skew",
+        "isCorrect": true,
+        "explanation": "The model sees different inputs online."
+      }
+    ],
+    "explanation": "Align features.",
+    "difficulty": 3,
+    "tags": [
+      "skew"
+    ],
+    "estimatedSeconds": 90,
+    "sourceRefs": [
+      "src.youtube-recsys-paper",
+      "src.two-tower-paper",
+      "src.slivkins-bandits"
+    ]
+  },
+  {
+    "id": "ds.app.recsys-at-scale.q05",
+    "moduleId": "ds.app.recsys-at-scale",
+    "type": "single",
+    "stem": "Why include a small amount of **exploration**?",
+    "options": [
+      {
+        "id": "a",
+        "text": "To reduce latency",
+        "isCorrect": false,
+        "explanation": "Unrelated."
+      },
+      {
+        "id": "b",
+        "text": "To maximize immediate clicks",
+        "isCorrect": false,
+        "explanation": "It usually costs some."
+      },
+      {
+        "id": "c",
+        "text": "To avoid logging",
+        "isCorrect": false,
+        "explanation": "Logging is essential."
+      },
+      {
+        "id": "d",
+        "text": "To collect evidence on items the model would otherwise never show",
+        "isCorrect": true,
+        "explanation": "It counters feedback loops."
+      }
+    ],
+    "explanation": "Learn about the unseen.",
+    "difficulty": 3,
+    "tags": [
+      "exploration"
+    ],
+    "estimatedSeconds": 75,
+    "sourceRefs": [
+      "src.slivkins-bandits"
+    ]
+  },
+  {
+    "id": "ds.app.recsys-at-scale.q06",
+    "moduleId": "ds.app.recsys-at-scale",
+    "type": "multi",
+    "stem": "Which are reasonable ways to combine several goals?",
+    "options": [
+      {
+        "id": "a",
+        "text": "Penalizing predicted negative outcomes such as complaints",
+        "isCorrect": true,
+        "explanation": "Protects users."
+      },
+      {
+        "id": "b",
+        "text": "A weighted sum of predicted outcomes with weights tested online",
+        "isCorrect": true,
+        "explanation": "Transparent trade-off."
+      },
+      {
+        "id": "c",
+        "text": "Optimizing one metric under limits on others",
+        "isCorrect": true,
+        "explanation": "Guarantees on guardrails."
+      },
+      {
+        "id": "d",
+        "text": "Choosing whichever metric rose after the experiment",
+        "isCorrect": false,
+        "explanation": "That is post-hoc selection."
+      }
+    ],
+    "explanation": "State the trade-off.",
+    "difficulty": 3,
+    "tags": [
+      "objectives"
+    ],
+    "estimatedSeconds": 90,
+    "sourceRefs": [
+      "src.youtube-recsys-paper",
+      "src.two-tower-paper",
+      "src.slivkins-bandits"
+    ]
+  },
+  {
+    "id": "ds.app.recsys-at-scale.q07",
+    "moduleId": "ds.app.recsys-at-scale",
+    "type": "single",
+    "stem": "How can a team check that engagement gains are not harming users over time?",
+    "options": [
+      {
+        "id": "a",
+        "text": "Raise the exploration rate to 100%",
+        "isCorrect": false,
+        "explanation": "That abandons ranking."
+      },
+      {
+        "id": "b",
+        "text": "Remove all guardrails",
+        "isCorrect": false,
+        "explanation": "The opposite of protection."
+      },
+      {
+        "id": "c",
+        "text": "Look at the first day's clicks only",
+        "isCorrect": false,
+        "explanation": "Too short."
+      },
+      {
+        "id": "d",
+        "text": "Keep a long-term holdout and track satisfaction and retention guardrails",
+        "isCorrect": true,
+        "explanation": "Slow effects need slow measurement."
+      }
+    ],
+    "explanation": "Measure the long run.",
+    "difficulty": 4,
+    "tags": [
+      "long-term"
+    ],
+    "estimatedSeconds": 90,
+    "sourceRefs": [
+      "src.youtube-recsys-paper",
+      "src.two-tower-paper",
+      "src.slivkins-bandits"
+    ]
+  },
+  {
+    "id": "ds.app.recsys-at-scale.q08",
+    "moduleId": "ds.app.recsys-at-scale",
+    "type": "ordering",
+    "stem": "Order the processing of one request.",
+    "options": [
+      {
+        "id": "a",
+        "text": "Fetch features for them",
+        "isCorrect": true,
+        "explanation": "Inputs for ranking."
+      },
+      {
+        "id": "b",
+        "text": "Retrieve candidates from several sources",
+        "isCorrect": true,
+        "explanation": "Cast a wide net."
+      },
+      {
+        "id": "c",
+        "text": "Score and order with the ranking model",
+        "isCorrect": true,
+        "explanation": "Predict outcomes."
+      },
+      {
+        "id": "d",
+        "text": "Re-rank for diversity and rules, then log what was shown",
+        "isCorrect": true,
+        "explanation": "Finalize and record."
+      }
+    ],
+    "correctOrder": [
+      "b",
+      "a",
+      "c",
+      "d"
+    ],
+    "explanation": "Retrieve, enrich, rank, arrange.",
+    "difficulty": 2,
+    "tags": [
+      "request"
+    ],
+    "estimatedSeconds": 60,
+    "sourceRefs": [
+      "src.youtube-recsys-paper",
+      "src.two-tower-paper",
+      "src.slivkins-bandits"
+    ]
+  }
+]

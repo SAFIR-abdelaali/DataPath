@@ -1,0 +1,178 @@
+---
+moduleId: ds.dl.gnns
+title: Graph Neural Networks
+readingMinutes: 26
+updatedAt: "2026-11-30"
+---
+
+## When the links are the data
+
+A transaction on its own may look ordinary. The same transaction between accounts that share a device with
+twenty others, which all send money to one place, does not. Much real data is **relational**: users and the
+items they touch, molecules made of bonded atoms, road networks, citations. A table with one row per item
+discards the connections. **Graph neural networks** keep them.
+
+## Graphs and tasks
+
+A graph has **nodes** and **edges**, each possibly with features. Three kinds of prediction are common. **Node**
+tasks label items, such as whether an account is fraudulent. **Edge** or link tasks predict whether two nodes
+should be connected, as in recommendation. **Graph** tasks label a whole graph, such as whether a molecule has
+a property.
+
+Graphs differ from images and sequences. Nodes have varying numbers of neighbours and no natural order. A useful
+model must give the same answer however the neighbours are listed.
+
+## Message passing
+
+Almost all graph networks follow one pattern. Each node holds a vector. In each layer, every node **gathers
+messages** from its neighbours, **aggregates** them with an order-independent function such as a sum, mean or
+maximum, and **updates** its own vector:
+
+$$
+h_v^{(k)} = \phi\Big(h_v^{(k-1)},\; \bigoplus_{u\in N(v)} \psi\big(h_u^{(k-1)}\big)\Big)
+$$
+
+The same learned functions are shared by all nodes, much as a convolution shares filters across positions.
+
+<Animation id="message-passing" />
+
+After one layer a node knows about its immediate neighbours. After two, about neighbours of neighbours. The
+number of layers sets the radius of what each node can see.
+
+The choice of aggregation matters. A **mean** describes the typical neighbour and ignores how many there are. A
+**sum** preserves counts, which matters when "twenty connections" is itself the signal. A **maximum** picks out
+the most extreme neighbour.
+
+## Graph convolutional networks
+
+Kipf and Welling proposed a particularly simple layer, motivated as an approximation to convolution in the
+graph's spectral domain. Add a self-loop to each node, then replace each node's features by a normalized
+average over itself and its neighbours, followed by a learned linear map and a nonlinearity:
+
+$$
+H' = \sigma\big(\tilde D^{-1/2}\tilde A\tilde D^{-1/2} H W\big)
+$$
+
+The normalization divides by the square root of both degrees, so that very connected nodes do not dominate. The
+two worked examples compute a plain average and one normalized weight. The cost grows linearly with the number
+of edges. In its original form the method processes the whole graph at once and was evaluated in a
+semi-supervised setting, labelling many nodes from a few.
+
+## GraphSAGE
+
+Many graphs grow: new users and new items appear daily. Hamilton and colleagues designed **GraphSAGE** to be
+**inductive**: instead of learning a separate vector for each node, it learns a function that builds a node's
+representation from its features and a **sample** of its neighbours. The function applies to nodes, and even
+entire graphs, never seen in training. Sampling a fixed number of neighbours also bounds the cost per node,
+which makes training on large graphs practical, at the price of some noise.
+
+## Graph attention
+
+Not all neighbours matter equally. **Graph attention networks**, by Veličković and colleagues, compute a score
+between a node and each neighbour, normalize the scores with a softmax and take a weighted sum. The mechanism
+is attention restricted to the graph's edges. It needs no costly matrix decomposition or prior knowledge of the
+whole graph, and several heads can run in parallel. The learned weights are not automatically explanations.
+
+<ModelCompare ids={["gnn", "gradient-boosting", "transformer"]} />
+
+## The depth problem
+
+Image networks gain from many layers. Graph networks often get **worse** beyond a few. Li and colleagues showed
+that the graph convolution is a form of **smoothing**: each layer pulls a node's features toward those of its
+neighbours. That is why it helps when neighbours share labels, and why stacking many layers makes nodes in a
+connected region nearly **indistinguishable**. This is **over-smoothing**. A related effect, sometimes called
+over-squashing, arises because the number of nodes within a few hops grows very fast and their information must
+squeeze into one vector.
+
+Practical remedies include using two or three layers, adding residual connections, keeping each layer's output
+and combining them, or separating propagation from transformation.
+
+## When neighbours disagree
+
+The smoothing assumption, that connected nodes are similar, is called **homophily**. Some graphs violate it:
+fraudsters connect to victims, not to other fraudsters. Averaging neighbours can then blur the signal. Models
+that keep a node's own features separate from its neighbourhood summary, and treat edge types differently, cope
+better. Check how often connected nodes share labels before choosing a design.
+
+## Scaling
+
+Real graphs can have billions of edges. A node's neighbourhood expands rapidly with each layer, so naive
+mini-batching pulls in much of the graph. Systems sample neighbours, partition the graph into clusters or
+precompute smoothed features. Hubs with enormous degree need explicit limits. Serving is its own problem:
+fresh predictions require fresh neighbourhoods, which demands a store that can fetch them quickly.
+
+## Splits and leakage
+
+Evaluation on graphs is easy to get wrong. A random split of nodes lets information from test nodes' neighbours,
+including later events, flow into training. For anything that unfolds over time, split by time and build each
+node's neighbourhood only from edges that existed then. For link prediction, remove the target edges from the
+graph used for message passing. Report both the setting where all nodes are known and the one where new nodes
+arrive, if the product will see new ones.
+
+## Start with features
+
+Before building a graph network, compute simple graph features such as degree, counts of risky neighbours, shared
+attributes and connected-component size, and give them to boosted trees. This often captures much of the signal,
+is easy to explain and fast to serve. A graph network is justified when it improves on that baseline by a margin
+that pays for the added infrastructure.
+
+## A fraud example
+
+Accounts are nodes; shared devices, addresses and payments are typed edges. The baseline uses account features
+plus neighbour counts. The network, two layers with sampled neighbours, finds rings in which no single account
+looks unusual. Labels arrive weeks late, so training uses only mature periods. Investigators receive, with each
+alert, the connected accounts that contributed most, which they verify before acting, since a shared address can
+be innocent.
+
+## A worked look at two rounds
+
+Take four accounts in a line, A, B, C and D, where only D carries a risk signal of 1 and the others 0, and let
+each layer average a node with its neighbours. After one round C, which neighbours D, becomes one third, since
+it averages 0, 0 and 1; D becomes one half; A and B remain zero. After a second round B receives some of C's
+value and becomes about 0.11, while A is still zero. Information moves one hop per round. Continue for many
+rounds and all four values drift toward a common number: the signal that distinguished D has been spread thinly
+over everyone. The same arithmetic explains both the usefulness of two or three layers and the damage done by
+twenty.
+
+## Edge types and time
+
+Real graphs rarely have one kind of node and edge. A marketplace has buyers, sellers, items and payments.
+Heterogeneous designs learn separate message functions for each relation, so that "bought" and "reported" are
+not averaged together. Edge features, such as amount or recency, can enter the messages. When interactions are
+timed, temporal graph models process them in order and avoid using later information, which also gives an honest
+evaluation.
+
+## Debugging a graph model
+
+When a graph network underperforms, check these in order. Compare with a model that uses only node features: if
+the graph adds nothing, the edges may be uninformative or noisy. Inspect degree distributions, since a few hubs
+can dominate. Measure how often neighbours share labels. Try fewer layers. Verify that no future edges or labels
+leak through messages, which would make validation look excellent and production disappointing. And confirm that
+training samples neighbourhoods the same way that serving builds them, because a mismatch between the two is a
+frequent and quiet source of lost accuracy.
+
+## Explaining a prediction
+
+People acting on a graph model's output need to know why it fired. Useful explanations name the neighbours,
+edge types and features that mattered, found by removing them and watching the score change. Treat such
+explanations as evidence about the model, which may differ from the truth about the world: a link can influence
+a prediction merely because it was common among past positive cases. Review a sample of explanations with domain
+experts before relying on them, and record which edges are sensitive enough that they should not be used at all.
+
+## What an interviewer is listening for
+
+*"What is message passing?"* Aggregate neighbour vectors with an order-independent function and update each node.
+
+*"Compare GCN, GraphSAGE and GAT."* Normalized averaging; sampled inductive aggregation; learned attention
+weights.
+
+*"What is over-smoothing?"* Too many layers make node representations alike.
+
+## Summary
+
+- Graph networks learn from connections as well as features.
+- Each layer aggregates neighbours and widens the view by one hop.
+- GCN, GraphSAGE and GAT differ in how they aggregate.
+- Depth is limited by over-smoothing.
+- Time-aware splits are essential.
+- Compare with engineered graph features first.

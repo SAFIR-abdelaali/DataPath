@@ -8,11 +8,11 @@ this file is the human view of what is done, pending and under review.
 |                       | Count               |
 | --------------------- | ------------------- |
 | Modules in curriculum | 170                 |
-| Modules drafted       | 67                  |
-| MCQs                  | 567                 |
-| Model profiles        | 37 of 50 referenced |
+| Modules drafted       | 84                  |
+| MCQs                  | 703                 |
+| Model profiles        | 50 of 50 referenced |
 | Case studies          | 14                  |
-| Sources               | 122                 |
+| Sources               | 160                 |
 
 ## Batch 1: Classical ML models (complete)
 
@@ -120,6 +120,31 @@ and the constant boundary of 2.41, are reproduced in `tests/unit/animation-infer
 
 Scenes (20) and case studies for this batch are deferred until every module is written (owner
 request, 2026-11-30); until then each animation shows its static storyboard. Seven model profiles were written. Most papers were read only as abstracts; each module's `needsReview` says what was not checked.
+
+## Batch 6: Advanced deep learning and applied domains (lessons drafted 2026-11-30)
+
+| Module                         | Status  | MCQs | Sources (ids without `src.`)                                                                             |
+| ------------------------------ | ------- | ---- | -------------------------------------------------------------------------------------------------------- |
+| `ds.dl.transfer-learning`      | drafted | 8    | feature-transfer-paper, lora-paper, ewc-paper, d2l                                                       |
+| `ds.dl.autoencoders-vae`       | drafted | 8    | vae-paper, d2l, esl                                                                                      |
+| `ds.dl.gans`                   | drafted | 8    | gan-paper, wgan-paper, d2l                                                                               |
+| `ds.dl.vision-tasks`           | drafted | 8    | faster-rcnn-paper, yolo-paper, vit-paper, d2l                                                            |
+| `ds.dl.choosing-architecture`  | drafted | 8    | d2l, vit-paper, google-rules-of-ml, sklearn-docs                                                         |
+| `ds.dl.self-supervised`        | drafted | 8    | simclr-paper, clip-paper, mae-paper, bert-paper                                                          |
+| `ds.dl.llms`                   | drafted | 8    | gpt3-paper, instructgpt-paper, dpo-paper, scaling-laws-paper, chinchilla-paper, rag-paper, nucleus-paper |
+| `ds.dl.diffusion`              | drafted | 8    | ddpm-paper, cfg-paper, latent-diffusion-paper                                                            |
+| `ds.dl.gnns`                   | drafted | 8    | gcn-paper, graphsage-paper, gat-paper, oversmoothing-paper                                               |
+| `ds.dl.reinforcement-learning` | drafted | 8    | dqn-paper, ppo-paper, slivkins-bandits, d2l                                                              |
+| `ds.dl.efficiency`             | drafted | 8    | distillation-paper, quantization-paper, lottery-ticket-paper, moe-paper, lora-paper                      |
+| `ds.app.time-series`           | drafted | 8    | fpp3, statsmodels-docs                                                                                   |
+| `ds.app.forecasting-models`    | drafted | 8    | fpp3, statsmodels-docs, deepar-paper, nbeats-paper                                                       |
+| `ds.app.nlp`                   | drafted | 8    | sklearn-docs, word2vec-paper, bert-paper, islp                                                           |
+| `ds.app.recsys`                | drafted | 8    | bpr-paper, youtube-recsys-paper, two-tower-paper, d2l                                                    |
+| `ds.app.search-ranking`        | drafted | 8    | lambdamart-report, unbiased-ltr-paper, sklearn-docs                                                      |
+| `ds.app.recsys-at-scale`       | drafted | 8    | youtube-recsys-paper, two-tower-paper, unbiased-ltr-paper, slivkins-bandits                              |
+
+Scenes (21) and case studies for this batch are deferred until every module is written (owner
+request, 2026-11-30); until then each animation shows its static storyboard. Thirteen model profiles were written, completing all fifty. Most papers were read only as abstracts; each module's `needsReview` says what was not checked.
 
 ## Case studies
 

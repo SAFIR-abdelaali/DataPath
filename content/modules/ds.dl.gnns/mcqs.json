@@ -1,0 +1,340 @@
+[
+  {
+    "id": "ds.dl.gnns.q01",
+    "moduleId": "ds.dl.gnns",
+    "type": "single",
+    "stem": "In message passing, how is a node's representation updated?",
+    "options": [
+      {
+        "id": "a",
+        "text": "From its own vector and an aggregation of its neighbours' vectors",
+        "isCorrect": true,
+        "explanation": "One layer reaches one hop."
+      },
+      {
+        "id": "b",
+        "text": "From its position in a list",
+        "isCorrect": false,
+        "explanation": "Graphs have no natural order."
+      },
+      {
+        "id": "c",
+        "text": "From all nodes in the graph equally",
+        "isCorrect": false,
+        "explanation": "It uses neighbours."
+      },
+      {
+        "id": "d",
+        "text": "From its label alone",
+        "isCorrect": false,
+        "explanation": "Features and structure are used."
+      }
+    ],
+    "explanation": "Gather and update.",
+    "difficulty": 1,
+    "tags": [
+      "message-passing"
+    ],
+    "estimatedSeconds": 40,
+    "sourceRefs": [
+      "src.gcn-paper",
+      "src.graphsage-paper",
+      "src.gat-paper"
+    ]
+  },
+  {
+    "id": "ds.dl.gnns.q02",
+    "moduleId": "ds.dl.gnns",
+    "type": "single",
+    "stem": "Why must neighbour aggregation be **permutation invariant**?",
+    "options": [
+      {
+        "id": "a",
+        "text": "Neighbours form a set with no natural order",
+        "isCorrect": true,
+        "explanation": "The result should not depend on listing order."
+      },
+      {
+        "id": "b",
+        "text": "To make training faster",
+        "isCorrect": false,
+        "explanation": "The reason is correctness."
+      },
+      {
+        "id": "c",
+        "text": "To remove self-loops",
+        "isCorrect": false,
+        "explanation": "Unrelated."
+      },
+      {
+        "id": "d",
+        "text": "Because graphs always have equal degrees",
+        "isCorrect": false,
+        "explanation": "Degrees vary."
+      }
+    ],
+    "explanation": "Order must not matter.",
+    "difficulty": 2,
+    "tags": [
+      "invariance"
+    ],
+    "estimatedSeconds": 60,
+    "sourceRefs": [
+      "src.gcn-paper",
+      "src.graphsage-paper",
+      "src.gat-paper"
+    ]
+  },
+  {
+    "id": "ds.dl.gnns.q03",
+    "moduleId": "ds.dl.gnns",
+    "type": "single",
+    "stem": "How far can information travel to a node in a **three-layer** message passing network?",
+    "options": [
+      {
+        "id": "a",
+        "text": "Zero hops",
+        "isCorrect": false,
+        "explanation": "Neighbours are used."
+      },
+      {
+        "id": "b",
+        "text": "One hop",
+        "isCorrect": false,
+        "explanation": "That is a single layer."
+      },
+      {
+        "id": "c",
+        "text": "The whole graph regardless of distance",
+        "isCorrect": false,
+        "explanation": "Reach is limited by depth."
+      },
+      {
+        "id": "d",
+        "text": "Up to three hops",
+        "isCorrect": true,
+        "explanation": "Each layer extends the reach by one."
+      }
+    ],
+    "explanation": "One hop per layer.",
+    "difficulty": 2,
+    "tags": [
+      "layers"
+    ],
+    "estimatedSeconds": 60,
+    "sourceRefs": [
+      "src.gcn-paper",
+      "src.graphsage-paper",
+      "src.gat-paper"
+    ]
+  },
+  {
+    "id": "ds.dl.gnns.q04",
+    "moduleId": "ds.dl.gnns",
+    "type": "single",
+    "stem": "Which design was introduced to handle **unseen nodes** by sampling and aggregating neighbourhoods?",
+    "options": [
+      {
+        "id": "a",
+        "text": "A recurrent network over node ids",
+        "isCorrect": false,
+        "explanation": "Not designed for graphs."
+      },
+      {
+        "id": "b",
+        "text": "A fixed lookup table of node vectors",
+        "isCorrect": false,
+        "explanation": "It cannot place new nodes."
+      },
+      {
+        "id": "c",
+        "text": "Principal component analysis",
+        "isCorrect": false,
+        "explanation": "Not a graph model of this kind."
+      },
+      {
+        "id": "d",
+        "text": "GraphSAGE",
+        "isCorrect": true,
+        "explanation": "It learns an aggregation function."
+      }
+    ],
+    "explanation": "Inductive aggregation.",
+    "difficulty": 3,
+    "tags": [
+      "inductive"
+    ],
+    "estimatedSeconds": 75,
+    "sourceRefs": [
+      "src.graphsage-paper"
+    ]
+  },
+  {
+    "id": "ds.dl.gnns.q05",
+    "moduleId": "ds.dl.gnns",
+    "type": "single",
+    "stem": "What does a **graph attention** layer learn that a plain degree-normalized average does not?",
+    "options": [
+      {
+        "id": "a",
+        "text": "The number of layers",
+        "isCorrect": false,
+        "explanation": "That is a design choice."
+      },
+      {
+        "id": "b",
+        "text": "New edges between all nodes",
+        "isCorrect": false,
+        "explanation": "It attends over existing neighbours."
+      },
+      {
+        "id": "c",
+        "text": "Different weights for different neighbours based on their features",
+        "isCorrect": true,
+        "explanation": "Importance is learned."
+      },
+      {
+        "id": "d",
+        "text": "Node labels without training",
+        "isCorrect": false,
+        "explanation": "Training is required."
+      }
+    ],
+    "explanation": "Learned neighbour importance.",
+    "difficulty": 3,
+    "tags": [
+      "attention"
+    ],
+    "estimatedSeconds": 75,
+    "sourceRefs": [
+      "src.gat-paper"
+    ]
+  },
+  {
+    "id": "ds.dl.gnns.q06",
+    "moduleId": "ds.dl.gnns",
+    "type": "single",
+    "stem": "What is **over-smoothing**?",
+    "options": [
+      {
+        "id": "a",
+        "text": "Edges being removed during training",
+        "isCorrect": false,
+        "explanation": "Not the phenomenon."
+      },
+      {
+        "id": "b",
+        "text": "The loss becoming too small",
+        "isCorrect": false,
+        "explanation": "Not the definition."
+      },
+      {
+        "id": "c",
+        "text": "Features being scaled twice",
+        "isCorrect": false,
+        "explanation": "Unrelated."
+      },
+      {
+        "id": "d",
+        "text": "Node representations becoming alike after many layers",
+        "isCorrect": true,
+        "explanation": "Repeated averaging erases differences."
+      }
+    ],
+    "explanation": "Too much averaging.",
+    "difficulty": 3,
+    "tags": [
+      "oversmoothing"
+    ],
+    "estimatedSeconds": 90,
+    "sourceRefs": [
+      "src.oversmoothing-paper"
+    ]
+  },
+  {
+    "id": "ds.dl.gnns.q07",
+    "moduleId": "ds.dl.gnns",
+    "type": "single",
+    "stem": "A fraud model on a transaction graph is split by randomly assigning nodes to train and test. Why is the result suspect?",
+    "options": [
+      {
+        "id": "a",
+        "text": "Fraud has no structure",
+        "isCorrect": false,
+        "explanation": "It often does."
+      },
+      {
+        "id": "b",
+        "text": "Random splits are too small",
+        "isCorrect": false,
+        "explanation": "Size is not the issue."
+      },
+      {
+        "id": "c",
+        "text": "Graphs cannot be split",
+        "isCorrect": false,
+        "explanation": "They can, with care."
+      },
+      {
+        "id": "d",
+        "text": "Edges can carry information from later events and test neighbours into training",
+        "isCorrect": true,
+        "explanation": "Split by time and restrict edges to the past."
+      }
+    ],
+    "explanation": "Respect time.",
+    "difficulty": 4,
+    "tags": [
+      "leakage"
+    ],
+    "estimatedSeconds": 90,
+    "sourceRefs": [
+      "src.gcn-paper",
+      "src.graphsage-paper",
+      "src.gat-paper"
+    ]
+  },
+  {
+    "id": "ds.dl.gnns.q08",
+    "moduleId": "ds.dl.gnns",
+    "type": "single",
+    "stem": "A node with value 1 has two neighbours with values 3 and 5. A mean over the node and neighbours gives",
+    "options": [
+      {
+        "id": "a",
+        "text": "4",
+        "isCorrect": false,
+        "explanation": "That averages only the neighbours."
+      },
+      {
+        "id": "b",
+        "text": "9",
+        "isCorrect": false,
+        "explanation": "That is the sum."
+      },
+      {
+        "id": "c",
+        "text": "1",
+        "isCorrect": false,
+        "explanation": "That ignores the neighbours."
+      },
+      {
+        "id": "d",
+        "text": "3",
+        "isCorrect": true,
+        "explanation": "(1 + 3 + 5) / 3."
+      }
+    ],
+    "explanation": "Mean of three values.",
+    "difficulty": 2,
+    "tags": [
+      "calculation"
+    ],
+    "estimatedSeconds": 60,
+    "sourceRefs": [
+      "src.gcn-paper",
+      "src.graphsage-paper",
+      "src.gat-paper"
+    ]
+  }
+]

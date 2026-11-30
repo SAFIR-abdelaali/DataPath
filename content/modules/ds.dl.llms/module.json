@@ -1,0 +1,316 @@
+{
+  "moduleId": "ds.dl.llms",
+  "status": "drafted",
+  "definitions": [
+    {
+      "term": "Token",
+      "definition": "A unit of text, often a word piece, that a language model reads and predicts.",
+      "plain": "The model's alphabet of chunks.",
+      "related": [
+        "tokenizer"
+      ]
+    },
+    {
+      "term": "Pretraining",
+      "definition": "Training a model to predict text at large scale before any task-specific tuning.",
+      "plain": "Reading a vast library.",
+      "related": [
+        "next-token"
+      ]
+    },
+    {
+      "term": "Scaling law",
+      "definition": "An empirical relationship describing how loss changes with model size, data and compute.",
+      "plain": "A fitted curve for what more resources buy.",
+      "related": [
+        "compute"
+      ]
+    },
+    {
+      "term": "Instruction tuning",
+      "definition": "Supervised fine-tuning on examples of instructions and good responses.",
+      "plain": "Teach it to answer requests.",
+      "related": [
+        "SFT"
+      ]
+    },
+    {
+      "term": "Preference optimization",
+      "definition": "Adjusting a model using comparisons that say which of two responses is better.",
+      "plain": "Learn from rankings.",
+      "related": [
+        "RLHF",
+        "DPO"
+      ]
+    },
+    {
+      "term": "Retrieval-augmented generation",
+      "definition": "Fetching relevant documents and giving them to the model as context before it answers.",
+      "plain": "Look it up, then write.",
+      "related": [
+        "grounding"
+      ]
+    },
+    {
+      "term": "Hallucination",
+      "definition": "Fluent output that is false or unsupported by the available information.",
+      "plain": "Confidently making things up.",
+      "related": [
+        "evaluation"
+      ]
+    },
+    {
+      "term": "Nucleus sampling",
+      "definition": "Sampling the next token only from the smallest set of tokens whose probability reaches a threshold.",
+      "plain": "Cut off the unlikely tail.",
+      "related": [
+        "top-p"
+      ]
+    }
+  ],
+  "formulas": [
+    {
+      "name": "Next-token loss",
+      "latex": "\\mathcal{L} = -\\frac{1}{T} \\sum_{t=1}^{T} \\log p_\\theta(x_t \\mid x_{<t})",
+      "symbols": [
+        {
+          "symbol": "x_t",
+          "meaning": "token at position t"
+        },
+        {
+          "symbol": "T",
+          "meaning": "number of predicted tokens"
+        }
+      ],
+      "intuition": "Reward probability on the token that actually came next."
+    },
+    {
+      "name": "Temperature sampling",
+      "latex": "p_i = \\frac{\\exp(z_i / T)}{\\sum_j \\exp(z_j / T)}",
+      "symbols": [
+        {
+          "symbol": "z_i",
+          "meaning": "score of token i"
+        },
+        {
+          "symbol": "T",
+          "meaning": "temperature"
+        }
+      ],
+      "intuition": "Below one sharpens, above one flattens."
+    },
+    {
+      "name": "Perplexity",
+      "latex": "\\mathrm{PPL} = \\exp(\\mathcal{L})",
+      "symbols": [
+        {
+          "symbol": "\\mathcal{L}",
+          "meaning": "average negative log likelihood per token, natural log"
+        }
+      ],
+      "intuition": "The effective number of equally likely choices."
+    }
+  ],
+  "comparisons": [
+    {
+      "title": "Ways to adapt behaviour",
+      "dimensions": [
+        "What changes",
+        "Best for",
+        "Cost"
+      ],
+      "items": [
+        {
+          "name": "Prompting",
+          "values": [
+            "The input only",
+            "Trying ideas quickly",
+            "Per request"
+          ]
+        },
+        {
+          "name": "Retrieval",
+          "values": [
+            "Context from documents",
+            "Current or private facts",
+            "Index upkeep"
+          ]
+        },
+        {
+          "name": "Fine-tuning",
+          "values": [
+            "Weights",
+            "Consistent style or task format",
+            "Training and re-evaluation"
+          ]
+        }
+      ],
+      "verdict": "Use retrieval for knowledge that changes, fine-tuning for behaviour, and prompting first."
+    },
+    {
+      "title": "RLHF and direct preference optimization",
+      "dimensions": [
+        "Reward model",
+        "Optimization"
+      ],
+      "items": [
+        {
+          "name": "RLHF",
+          "values": [
+            "Trained separately from comparisons",
+            "Reinforcement learning on the policy"
+          ]
+        },
+        {
+          "name": "DPO",
+          "values": [
+            "Folded into the loss",
+            "A classification-style objective on preference pairs"
+          ]
+        }
+      ],
+      "verdict": "DPO is simpler to run; both depend on the quality of the preference data."
+    }
+  ],
+  "workedExamples": [
+    {
+      "title": "Temperature",
+      "problem": "Two tokens have scores 2 and 0. Give the probability of the first at temperatures 1 and 2.",
+      "solution": "At $T = 1$: $e^2/(e^2 + 1) = 7.389/8.389 = \\mathbf{0.881}$. At $T = 2$: $e^1/(e^1 + 1) = 2.718/3.718 = \\mathbf{0.731}$."
+    },
+    {
+      "title": "Nucleus cut",
+      "problem": "Next-token probabilities are 0.5, 0.25, 0.15, 0.07 and 0.03. Which tokens remain with top-p 0.9, and what is the first token's new probability?",
+      "solution": "Cumulative: 0.50, 0.75, 0.90. The first **three** reach 0.9. Renormalized, the first has $0.5/0.9 = \\mathbf{0.556}$."
+    },
+    {
+      "title": "Perplexity",
+      "problem": "A model's average next-token loss is 2.0 nats. What is its perplexity?",
+      "solution": "$e^{2} = \\mathbf{7.39}$: as uncertain as choosing among about seven equally likely tokens."
+    }
+  ],
+  "pitfalls": [
+    {
+      "title": "Trusting fluent answers",
+      "explanation": "Fluency is unrelated to truth.",
+      "interviewerSignal": "Verification mindset."
+    },
+    {
+      "title": "Fine-tuning to inject changing facts",
+      "explanation": "Weights go stale and are hard to audit.",
+      "interviewerSignal": "Chooses retrieval."
+    },
+    {
+      "title": "Evaluating on a few examples by eye",
+      "explanation": "Regressions go unnoticed.",
+      "interviewerSignal": "Builds an evaluation set."
+    },
+    {
+      "title": "Putting untrusted text into prompts without care",
+      "explanation": "Instructions hidden in documents can hijack behaviour.",
+      "interviewerSignal": "Security awareness."
+    }
+  ],
+  "animations": [
+    {
+      "id": "next-token-sampling",
+      "title": "Choosing the next word",
+      "teaches": "Temperature and truncation reshape the distribution the next token is drawn from.",
+      "controls": [
+        "Slider: temperature",
+        "Slider: top-p",
+        "Slider: top-k",
+        "Button: sample a token"
+      ],
+      "frames": [
+        "Bars show candidate token probabilities.",
+        "Temperature sharpens or flattens them.",
+        "Truncation removes the tail.",
+        "A token is drawn from what remains."
+      ],
+      "takeaway": "Decoding settings change behaviour without changing the model.",
+      "reducedMotion": "A table of probabilities before and after the settings."
+    },
+    {
+      "id": "scaling-laws",
+      "title": "What more resources buy",
+      "teaches": "Loss falls as a power law with compute, and size and data should grow together.",
+      "controls": [
+        "Slider: compute budget",
+        "Slider: model size",
+        "Toggle: show the compute-optimal line"
+      ],
+      "frames": [
+        "Loss against compute on log axes.",
+        "Curves for several model sizes.",
+        "A fixed budget picks a size and amount of data.",
+        "The balanced choice lies on the optimal line."
+      ],
+      "takeaway": "For a budget there is a balance between size and training data.",
+      "reducedMotion": "A table of loss for several sizes at fixed budgets."
+    },
+    {
+      "id": "rag-flow",
+      "title": "Look up, then answer",
+      "teaches": "A question retrieves passages that are placed in the prompt for the model to use.",
+      "controls": [
+        "Choose a question",
+        "Slider: number of passages",
+        "Toggle: retrieval on or off"
+      ],
+      "frames": [
+        "A question is embedded.",
+        "The nearest passages are found.",
+        "They join the prompt.",
+        "The answer cites what was retrieved."
+      ],
+      "takeaway": "Retrieval supplies facts at answer time.",
+      "reducedMotion": "A list of the retrieved passages and the resulting prompt."
+    }
+  ],
+  "furtherReading": [
+    {
+      "title": "Brown et al.: Language Models are Few-Shot Learners",
+      "url": "https://arxiv.org/abs/2005.14165",
+      "sourceId": "src.gpt3-paper"
+    },
+    {
+      "title": "Hoffmann et al.: Training Compute-Optimal Large Language Models",
+      "url": "https://arxiv.org/abs/2203.15556",
+      "sourceId": "src.chinchilla-paper"
+    },
+    {
+      "title": "Ouyang et al.: InstructGPT",
+      "url": "https://arxiv.org/abs/2203.02155",
+      "sourceId": "src.instructgpt-paper"
+    },
+    {
+      "title": "Rafailov et al.: Direct Preference Optimization",
+      "url": "https://arxiv.org/abs/2305.18290",
+      "sourceId": "src.dpo-paper"
+    },
+    {
+      "title": "Lewis et al.: Retrieval-Augmented Generation",
+      "url": "https://arxiv.org/abs/2005.11401",
+      "sourceId": "src.rag-paper"
+    }
+  ],
+  "versionNotes": [],
+  "needsReview": [
+    {
+      "claim": "Tokenization details, prompt injection, evaluation practice and perplexity",
+      "reason": "Established knowledge; only abstracts were read for the language model papers",
+      "raisedAt": "2026-11-30"
+    }
+  ],
+  "sources": [
+    "src.gpt3-paper",
+    "src.instructgpt-paper",
+    "src.dpo-paper",
+    "src.scaling-laws-paper",
+    "src.chinchilla-paper",
+    "src.rag-paper",
+    "src.nucleus-paper"
+  ],
+  "lastReviewedAt": "2026-11-30"
+}

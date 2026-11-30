@@ -1,0 +1,343 @@
+[
+  {
+    "id": "ds.app.search-ranking.q01",
+    "moduleId": "ds.app.search-ranking",
+    "type": "single",
+    "stem": "Which approach learns from the relative order of **two** results?",
+    "options": [
+      {
+        "id": "a",
+        "text": "Clustering",
+        "isCorrect": false,
+        "explanation": "Not a ranking approach."
+      },
+      {
+        "id": "b",
+        "text": "Pairwise",
+        "isCorrect": true,
+        "explanation": "It compares pairs."
+      },
+      {
+        "id": "c",
+        "text": "Dimensionality reduction",
+        "isCorrect": false,
+        "explanation": "Not ranking."
+      },
+      {
+        "id": "d",
+        "text": "Pointwise",
+        "isCorrect": false,
+        "explanation": "It scores each alone."
+      }
+    ],
+    "explanation": "Pairs.",
+    "difficulty": 1,
+    "tags": [
+      "approaches"
+    ],
+    "estimatedSeconds": 40,
+    "sourceRefs": [
+      "src.lambdamart-report",
+      "src.unbiased-ltr-paper"
+    ]
+  },
+  {
+    "id": "ds.app.search-ranking.q02",
+    "moduleId": "ds.app.search-ranking",
+    "type": "single",
+    "stem": "The first relevant result is at position 5. What is the reciprocal rank?",
+    "options": [
+      {
+        "id": "a",
+        "text": "0.2",
+        "isCorrect": true,
+        "explanation": "One divided by five."
+      },
+      {
+        "id": "b",
+        "text": "0.5",
+        "isCorrect": false,
+        "explanation": "That would be position two."
+      },
+      {
+        "id": "c",
+        "text": "5",
+        "isCorrect": false,
+        "explanation": "That is the position."
+      },
+      {
+        "id": "d",
+        "text": "1",
+        "isCorrect": false,
+        "explanation": "Only for position one."
+      }
+    ],
+    "explanation": "1/rank.",
+    "difficulty": 2,
+    "tags": [
+      "mrr",
+      "calculation"
+    ],
+    "estimatedSeconds": 60,
+    "sourceRefs": [
+      "src.lambdamart-report",
+      "src.unbiased-ltr-paper"
+    ]
+  },
+  {
+    "id": "ds.app.search-ranking.q03",
+    "moduleId": "ds.app.search-ranking",
+    "type": "single",
+    "stem": "What does an NDCG of 1.0 mean?",
+    "options": [
+      {
+        "id": "a",
+        "text": "All users clicked",
+        "isCorrect": false,
+        "explanation": "It is not a click measure."
+      },
+      {
+        "id": "b",
+        "text": "There is one result only",
+        "isCorrect": false,
+        "explanation": "Not required."
+      },
+      {
+        "id": "c",
+        "text": "Every result is highly relevant",
+        "isCorrect": false,
+        "explanation": "A perfect order can contain weak results."
+      },
+      {
+        "id": "d",
+        "text": "The results are in the ideal order for their relevance grades up to the cut-off",
+        "isCorrect": true,
+        "explanation": "Actual gain equals ideal gain."
+      }
+    ],
+    "explanation": "Ideal ordering.",
+    "difficulty": 2,
+    "tags": [
+      "ndcg"
+    ],
+    "estimatedSeconds": 60,
+    "sourceRefs": [
+      "src.lambdamart-report",
+      "src.unbiased-ltr-paper"
+    ]
+  },
+  {
+    "id": "ds.app.search-ranking.q04",
+    "moduleId": "ds.app.search-ranking",
+    "type": "single",
+    "stem": "Why can training directly on clicks mislead a ranker?",
+    "options": [
+      {
+        "id": "a",
+        "text": "Clicks are never related to relevance",
+        "isCorrect": false,
+        "explanation": "They are partly related."
+      },
+      {
+        "id": "b",
+        "text": "Clicks cannot be stored",
+        "isCorrect": false,
+        "explanation": "They are."
+      },
+      {
+        "id": "c",
+        "text": "Rankers require text labels only",
+        "isCorrect": false,
+        "explanation": "Clicks can be used with correction."
+      },
+      {
+        "id": "d",
+        "text": "Higher positions are examined more, so clicks reflect placement as well as relevance",
+        "isCorrect": true,
+        "explanation": "The model reinforces the current order."
+      }
+    ],
+    "explanation": "Position confounds.",
+    "difficulty": 3,
+    "tags": [
+      "position-bias"
+    ],
+    "estimatedSeconds": 75,
+    "sourceRefs": [
+      "src.lambdamart-report",
+      "src.unbiased-ltr-paper"
+    ]
+  },
+  {
+    "id": "ds.app.search-ranking.q05",
+    "moduleId": "ds.app.search-ranking",
+    "type": "single",
+    "stem": "In inverse propensity weighting, which click receives a **larger** weight?",
+    "options": [
+      {
+        "id": "a",
+        "text": "One at the top position",
+        "isCorrect": false,
+        "explanation": "It is examined often."
+      },
+      {
+        "id": "b",
+        "text": "One at a position that is rarely examined",
+        "isCorrect": true,
+        "explanation": "It was less likely to be observed."
+      },
+      {
+        "id": "c",
+        "text": "The most recent click",
+        "isCorrect": false,
+        "explanation": "Time is not the weighting factor."
+      },
+      {
+        "id": "d",
+        "text": "A click on a popular item",
+        "isCorrect": false,
+        "explanation": "Popularity is not the factor."
+      }
+    ],
+    "explanation": "Weight by 1/propensity.",
+    "difficulty": 3,
+    "tags": [
+      "ipw"
+    ],
+    "estimatedSeconds": 90,
+    "sourceRefs": [
+      "src.unbiased-ltr-paper"
+    ]
+  },
+  {
+    "id": "ds.app.search-ranking.q06",
+    "moduleId": "ds.app.search-ranking",
+    "type": "single",
+    "stem": "What is **LambdaMART**?",
+    "options": [
+      {
+        "id": "a",
+        "text": "A convolutional network for images",
+        "isCorrect": false,
+        "explanation": "Not related."
+      },
+      {
+        "id": "b",
+        "text": "A clustering method",
+        "isCorrect": false,
+        "explanation": "It ranks."
+      },
+      {
+        "id": "c",
+        "text": "A dimensionality reduction technique",
+        "isCorrect": false,
+        "explanation": "It is supervised ranking."
+      },
+      {
+        "id": "d",
+        "text": "Gradient boosted trees trained with ranking-aware pair gradients",
+        "isCorrect": true,
+        "explanation": "It builds on LambdaRank and RankNet."
+      }
+    ],
+    "explanation": "Boosted ranking.",
+    "difficulty": 3,
+    "tags": [
+      "lambdamart"
+    ],
+    "estimatedSeconds": 75,
+    "sourceRefs": [
+      "src.lambdamart-report"
+    ]
+  },
+  {
+    "id": "ds.app.search-ranking.q07",
+    "moduleId": "ds.app.search-ranking",
+    "type": "single",
+    "stem": "How should data be split for learning to rank?",
+    "options": [
+      {
+        "id": "a",
+        "text": "By relevance grade",
+        "isCorrect": false,
+        "explanation": "Test data must contain all grades."
+      },
+      {
+        "id": "b",
+        "text": "Not split at all",
+        "isCorrect": false,
+        "explanation": "Evaluation needs held-out data."
+      },
+      {
+        "id": "c",
+        "text": "By query or session, and ideally by time, keeping a query's results together",
+        "isCorrect": true,
+        "explanation": "Otherwise information leaks within groups."
+      },
+      {
+        "id": "d",
+        "text": "By individual results at random",
+        "isCorrect": false,
+        "explanation": "Results of one query would appear on both sides."
+      }
+    ],
+    "explanation": "Group splits.",
+    "difficulty": 4,
+    "tags": [
+      "split"
+    ],
+    "estimatedSeconds": 90,
+    "sourceRefs": [
+      "src.lambdamart-report",
+      "src.unbiased-ltr-paper"
+    ]
+  },
+  {
+    "id": "ds.app.search-ranking.q08",
+    "moduleId": "ds.app.search-ranking",
+    "type": "ordering",
+    "stem": "Order the steps to compute NDCG.",
+    "options": [
+      {
+        "id": "a",
+        "text": "Divide the first sum by the ideal one",
+        "isCorrect": true,
+        "explanation": "Normalize."
+      },
+      {
+        "id": "b",
+        "text": "Compute each result's gain from its grade",
+        "isCorrect": true,
+        "explanation": "Start with relevance."
+      },
+      {
+        "id": "c",
+        "text": "Do the same for the best possible order",
+        "isCorrect": true,
+        "explanation": "This is the ideal."
+      },
+      {
+        "id": "d",
+        "text": "Divide each gain by the logarithmic discount of its position and sum",
+        "isCorrect": true,
+        "explanation": "This is DCG."
+      }
+    ],
+    "correctOrder": [
+      "b",
+      "d",
+      "c",
+      "a"
+    ],
+    "explanation": "Gain, discount, ideal, ratio.",
+    "difficulty": 3,
+    "tags": [
+      "dcg"
+    ],
+    "estimatedSeconds": 75,
+    "sourceRefs": [
+      "src.lambdamart-report",
+      "src.unbiased-ltr-paper"
+    ]
+  }
+]

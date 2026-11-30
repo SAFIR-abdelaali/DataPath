@@ -1,0 +1,116 @@
+{
+  "id": "gan",
+  "name": "Generative Adversarial Network",
+  "aliases": [
+    "GAN"
+  ],
+  "moduleId": "ds.dl.gans",
+  "family": "neural",
+  "tasks": [
+    "generation",
+    "representation"
+  ],
+  "paradigm": "unsupervised",
+  "type": "parametric",
+  "approach": "generative",
+  "oneLiner": "Trains a generator against a discriminator until generated samples resemble the data.",
+  "intuition": "A forger and a detective who keep improving each other.",
+  "howItWorks": "1. Sample noise and generate examples.\n2. Train the discriminator on real and generated examples.\n3. Update the generator to fool it.\n4. Alternate, monitoring quality and diversity.",
+  "objective": {
+    "name": "Minimax game",
+    "latex": "\\min_G \\max_D \\mathbb{E}_{x}[\\log D(x)] + \\mathbb{E}_{z}[\\log(1 - D(G(z)))]",
+    "symbols": [
+      {
+        "symbol": "G",
+        "meaning": "generator"
+      },
+      {
+        "symbol": "D",
+        "meaning": "discriminator"
+      }
+    ],
+    "intuition": "Detect against deceive."
+  },
+  "decisionBoundary": "A learned mapping from noise to samples.",
+  "assumptions": [
+    "The two networks can be kept in useful balance"
+  ],
+  "hyperparameters": [
+    {
+      "name": "learning rates",
+      "effect": "Balance of the two players",
+      "whenIncreased": "Faster change, more instability"
+    },
+    {
+      "name": "discriminator steps",
+      "effect": "How strong the judge is",
+      "whenIncreased": "Better signal up to a point"
+    },
+    {
+      "name": "noise dimension",
+      "effect": "Variety available",
+      "whenIncreased": "More factors to vary"
+    }
+  ],
+  "strengths": [
+    "Sharp samples",
+    "Generation in one pass"
+  ],
+  "weaknesses": [
+    "Unstable training and mode collapse",
+    "No likelihood"
+  ],
+  "whenToUse": [
+    "Fast image or signal synthesis",
+    "Image translation and enhancement"
+  ],
+  "whenToAvoid": [
+    "Coverage of all data types matters most",
+    "Limited tuning time"
+  ],
+  "ratings": {
+    "interpretability": 1,
+    "accuracyOnTabular": 2,
+    "trainingSpeed": 2,
+    "predictionSpeed": 4,
+    "smallDataFriendliness": 2,
+    "highDimensionality": 4,
+    "robustnessToOutliers": 2,
+    "easeOfTuning": 1
+  },
+  "practical": {
+    "needsFeatureScaling": true,
+    "handlesMissingNatively": false,
+    "handlesCategoricalNatively": false,
+    "outputsCalibratedProbabilities": "n/a",
+    "canExtrapolate": false,
+    "trainingComplexity": "Two networks, often many iterations",
+    "predictionComplexity": "One generator pass"
+  },
+  "comparesWith": [
+    {
+      "modelId": "vae",
+      "difference": "Stable single objective with an encoder, usually blurrier."
+    },
+    {
+      "modelId": "diffusion-model",
+      "difference": "More stable and diverse, slower to sample."
+    }
+  ],
+  "interviewQuestions": [
+    "Explain the minimax objective.",
+    "What is mode collapse?",
+    "Why is training unstable?"
+  ],
+  "sourceRefs": [
+    "src.gan-paper",
+    "src.wgan-paper"
+  ],
+  "needsReview": [
+    {
+      "claim": "Ratings, strengths, weaknesses and guidance in this profile",
+      "reason": "Editorial judgment based on established practice; not measured or checked against an opened comparison study",
+      "raisedAt": "2026-11-30"
+    }
+  ]
+}

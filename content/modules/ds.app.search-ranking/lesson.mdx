@@ -1,0 +1,175 @@
+---
+moduleId: ds.app.search-ranking
+title: Learning to Rank
+readingMinutes: 28
+updatedAt: "2026-11-30"
+---
+
+## The order is the product
+
+A search engine that finds the right page and puts it ninth has failed. In ranking problems the individual scores
+do not matter; what matters is which items come **first**. Learning to rank is the part of machine learning that
+trains models with that goal.
+
+## The setup
+
+For each **query** there is a set of candidate **documents** or items. Each pair has features: text match scores,
+popularity, freshness, price, personal signals. Some pairs have **relevance** labels, either graded judgements from
+people, say zero to four, or signals inferred from behaviour. The model learns a scoring function, and results are
+sorted by score.
+
+Ranking usually follows retrieval. A fast first stage returns a few hundred candidates; the learned ranker orders
+them. If the right item is not among the candidates, no ranker can help, so measure retrieval separately.
+
+## Three families
+
+**Pointwise** methods predict a relevance score or click probability for each item independently, using ordinary
+regression or classification. They are simple and give interpretable scores, but they spend effort getting
+absolute values right when only order matters, and queries with many candidates dominate the loss.
+
+**Pairwise** methods look at two items for the same query and learn which should rank higher. This targets order
+directly. RankNet, a neural model, used a logistic loss on the score difference. A weakness is that swapping items at
+positions one and two costs the same as swapping those at ninety-nine and one hundred.
+
+**Listwise** methods define the objective on the whole list or use the ranking metric to weight learning.
+
+## From RankNet to LambdaMART
+
+Ranking metrics change in jumps as items swap places, so they have no useful gradient. The **LambdaRank** idea
+sidesteps this: define the gradient for each pair directly, and scale it by how much **swapping** the two would
+change the metric. Pairs whose wrong order costs most pull hardest. **LambdaMART** combines these gradients with
+**boosted trees**. Burges's overview traces the line from RankNet to LambdaRank to LambdaMART and notes that an
+ensemble of such rankers won a track of a well-known public ranking challenge. It remains a strong default for
+feature-rich ranking, and common boosting libraries include ranking objectives.
+
+<ModelCompare ids={["lambdamart", "gradient-boosting", "logistic-regression"]} />
+
+## Measuring a ranking
+
+Good results near the top matter most. **Discounted cumulative gain** gives each result a gain from its grade,
+discounted by position:
+
+$$
+\mathrm{DCG@}k=\sum_{i=1}^{k}\frac{2^{rel_i}-1}{\log_2(i+1)}
+$$
+
+Dividing by the DCG of the ideal order gives **NDCG**, between zero and one, comparable across queries with
+different numbers of relevant items. The first worked example scores a list with grades one, three, zero at 0.71.
+Libraries differ in the gain formula, some using the grade itself, so check before comparing numbers.
+
+<Animation id="ranking-metrics" />
+
+**Mean reciprocal rank** averages one over the position of the first relevant result, as in the second worked
+example. It suits tasks with one right answer, such as finding a specific page. **Precision at k** counts the share
+of relevant items among the top k and ignores their order within it. Average across queries, and also report slices:
+rare queries often behave very differently from frequent ones.
+
+## Where labels come from
+
+Human judges give controlled labels but are costly, may not share users' intent and age as content changes. Written
+guidelines and agreement checks matter. Behavioural logs are abundant and reflect real use, but they are **biased**.
+
+## Position bias
+
+People look at the top results far more than the lower ones. A high result collects clicks partly because it is
+high. A model trained on raw clicks learns to repeat the current ranking, and offline tests on those logs reward it
+for doing so. Joachims and colleagues described a counterfactual approach: estimate the probability that each
+position is **examined**, the propensity, and weight every click by its inverse,
+
+$$
+\hat R=\sum_{\text{clicked}}\frac{\ell(\text{result})}{p(\text{examined at its position})}
+$$
+
+A click at a rarely seen position counts for more. The third worked example shows equal raw clicks becoming a
+five-fold difference. Propensities can be estimated by randomizing positions for a small share of traffic or with
+models of user behaviour. Very small propensities create large, noisy weights, usually capped at the cost of some
+bias. Other biases, such as trust in the engine, attractive snippets and the fact that users never saw items that
+were not retrieved, remain.
+
+## Features and splits
+
+Useful features compare query and item, describe the item and describe the context. Compute them the same way in
+training and serving. Log the features at the time of ranking, or reconstruction later will use future information.
+Split data **by query or session** and by **time**; results from one query must never straddle training and test.
+
+## Testing online
+
+Offline metrics guide development. Users decide. **A/B tests** measure click through, successful sessions,
+reformulated queries, purchases and long-term return. **Interleaving** mixes results from two rankers into one list
+and sees which collects more interactions; it detects preference with far less traffic, and does not measure every
+business outcome. Set guardrails such as latency and complaints.
+
+## Multiple goals
+
+A shop wants relevance, margin, delivery speed and fairness to sellers. Combine predicted outcomes with explicit
+weights, or optimize relevance subject to limits on the others. Make the weights visible and test them; hidden
+blending is hard to debug.
+
+## A design sketch
+
+For product search: a keyword and embedding retrieval stage; a LambdaMART ranker with text match, popularity,
+price, availability and personal features; labels from judged queries plus debiased clicks and purchases; NDCG
+offline with slices for rare queries; interleaving, then an A/B test on purchase and return; monitoring of latency,
+empty results and feature freshness.
+
+## Failure modes
+
+Common causes of poor ranking include stale features, a retrieval stage that misses items, labels dominated by head
+queries, leakage from click counts that include the evaluation period and a model that learned popularity in place
+of relevance. Examine individual queries regularly; metrics averaged over millions hide embarrassing results.
+
+## A worked comparison of two rankings
+
+For one query, three results have grades three, two and zero. Ranker A orders them two, three, zero; ranker B orders
+them three, zero, two. With gains of two to the grade minus one, the values are 7, 3 and 0. A scores 3 plus 7 divided
+by the logarithm of three, about 7.42. B scores 7 plus 0 plus 3 divided by the logarithm of four, which is 8.50. The
+ideal order, three, two, zero, gives about 8.89. B therefore reaches about 0.96 and A about 0.83: putting the best
+result first matters more than keeping the second best second. With reciprocal rank, counting any grade above zero
+as relevant, both score one, which shows how a binary first-hit measure can miss real differences.
+
+## Query understanding
+
+Many ranking failures start before the ranker. Spelling correction, synonyms, recognizing a product code or a brand,
+and detecting whether a query asks for a specific page or a broad category all change which candidates are fetched
+and which features apply. Log queries with no results or immediate reformulations and review them regularly; fixing
+the top recurring ones often improves satisfaction more than a new model.
+
+## Cold documents
+
+New items have no clicks, so rankers that lean on popularity bury them. Use content features, smooth behavioural
+rates toward a prior so that one click on two views does not look like a fifty per cent rate, and give new items a
+controlled amount of exposure. Smoothing of this kind is the same partial pooling met in the Bayesian modules.
+
+## Guarding against feedback
+
+Because the ranker decides what is seen and clicks train the ranker, its errors can persist. Keep a small share of
+traffic with perturbed orderings, which also yields the propensity estimates used for correction. Compare models on
+judged queries that do not come from logs, so that at least one measure is independent of what was previously shown.
+Record every model version beside the impressions it produced.
+
+## Keeping judgements useful
+
+A judged query set ages. New products appear, intent shifts with seasons and earlier grades stop matching what
+users want. Refresh it on a schedule, sample queries from recent traffic across popular and rare ones, include
+queries that failed in the past and keep a stable core so that scores remain comparable over time. Record which
+guideline version produced each grade. A few hundred well judged and maintained queries reveal more than millions
+of unexamined clicks, and they give the team a shared, concrete picture of what a good result looks like.
+
+Share that picture often with designers and product owners, and revise it together when disagreements about relevance appear, as they will.
+
+## What an interviewer is listening for
+
+*"Pointwise, pairwise or listwise?"* Say what each optimizes and why order matters.
+
+*"Explain NDCG."* Discounted graded gain over the ideal.
+
+*"What is position bias and what do you do?"* Clicks depend on position; estimate propensities, weight and verify
+online.
+
+## Summary
+
+- Ranking cares about order, especially at the top.
+- Losses range from per-item to whole-list; LambdaMART weights pairs by metric impact.
+- NDCG and reciprocal rank measure different things.
+- Clicks are biased and need correction.
+- Split by query and time, and confirm online.

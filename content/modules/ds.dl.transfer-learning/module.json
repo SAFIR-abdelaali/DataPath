@@ -1,0 +1,250 @@
+{
+  "moduleId": "ds.dl.transfer-learning",
+  "status": "drafted",
+  "definitions": [
+    {
+      "term": "Transfer learning",
+      "definition": "Reusing knowledge learned on one task or dataset to improve learning on another.",
+      "plain": "Start from what a model already knows.",
+      "related": [
+        "pretraining"
+      ]
+    },
+    {
+      "term": "Feature extraction",
+      "definition": "Keeping the pretrained network frozen and training only a new output layer on its features.",
+      "plain": "Borrow the eyes, teach a new answer.",
+      "related": [
+        "linear probe"
+      ]
+    },
+    {
+      "term": "Fine-tuning",
+      "definition": "Continuing to train some or all pretrained weights on the new task, usually with a small learning rate.",
+      "plain": "Adjust what was learned to the new job.",
+      "related": [
+        "unfreezing"
+      ]
+    },
+    {
+      "term": "Catastrophic forgetting",
+      "definition": "The loss of earlier abilities when a network is trained on new data or tasks.",
+      "plain": "Learning the new erases the old.",
+      "related": [
+        "continual learning"
+      ]
+    },
+    {
+      "term": "Parameter-efficient fine-tuning",
+      "definition": "Adapting a model by training a small number of added or selected parameters while the rest stay frozen.",
+      "plain": "Small add-ons instead of rewriting everything.",
+      "related": [
+        "adapters",
+        "LoRA"
+      ]
+    },
+    {
+      "term": "Low-rank adaptation",
+      "definition": "Adding to a frozen weight matrix a trainable product of two thin matrices.",
+      "plain": "A small correction of limited rank.",
+      "related": [
+        "LoRA"
+      ]
+    },
+    {
+      "term": "Domain shift",
+      "definition": "A difference between the distribution of the source data and that of the target data.",
+      "plain": "The new world does not look like the old one.",
+      "related": [
+        "transfer distance"
+      ]
+    }
+  ],
+  "formulas": [
+    {
+      "name": "Low-rank update",
+      "latex": "W' = W + B A, \\qquad A \\in \\mathbb{R}^{r \\times d_\\text{in}},\\; B \\in \\mathbb{R}^{d_\\text{out} \\times r}",
+      "symbols": [
+        {
+          "symbol": "W",
+          "meaning": "frozen pretrained weight"
+        },
+        {
+          "symbol": "r",
+          "meaning": "rank, much smaller than the matrix dimensions"
+        },
+        {
+          "symbol": "A, B",
+          "meaning": "trainable matrices"
+        }
+      ],
+      "intuition": "Only the thin matrices learn, so the change is cheap to store and train."
+    },
+    {
+      "name": "Parameters trained by a low-rank update",
+      "latex": "r\\,(d_\\text{in} + d_\\text{out})",
+      "symbols": [
+        {
+          "symbol": "d_\\text{in}, d_\\text{out}",
+          "meaning": "dimensions of the adapted matrix"
+        }
+      ],
+      "intuition": "Compare with the product of the two dimensions for full fine-tuning."
+    }
+  ],
+  "comparisons": [
+    {
+      "title": "Ways to adapt a pretrained model",
+      "dimensions": [
+        "Weights trained",
+        "Data needed",
+        "Main risk"
+      ],
+      "items": [
+        {
+          "name": "Feature extraction",
+          "values": [
+            "New head only",
+            "Least",
+            "Features may not fit the task"
+          ]
+        },
+        {
+          "name": "Partial fine-tuning",
+          "values": [
+            "Head and upper layers",
+            "Moderate",
+            "Overfitting if too many are unfrozen"
+          ]
+        },
+        {
+          "name": "Full fine-tuning",
+          "values": [
+            "All",
+            "Most",
+            "Forgetting and overfitting"
+          ]
+        },
+        {
+          "name": "Low-rank or adapter tuning",
+          "values": [
+            "Small added modules",
+            "Small to moderate",
+            "Limited capacity for large shifts"
+          ]
+        }
+      ],
+      "verdict": "Start with the frozen baseline and unfreeze more only when validation results justify it."
+    },
+    {
+      "title": "Training from scratch and transfer",
+      "dimensions": [
+        "Data and compute",
+        "When it makes sense"
+      ],
+      "items": [
+        {
+          "name": "From scratch",
+          "values": [
+            "Large",
+            "Abundant data unlike any pretrained source"
+          ]
+        },
+        {
+          "name": "Transfer",
+          "values": [
+            "Modest",
+            "A related pretrained model exists"
+          ]
+        }
+      ],
+      "verdict": "Transfer is the default for images, text and audio when a suitable model is available."
+    }
+  ],
+  "workedExamples": [
+    {
+      "title": "Counting low-rank parameters",
+      "problem": "A square weight matrix of size 4,096 by 4,096 is adapted with rank 8. How many parameters are trained, and what share of the matrix is that?",
+      "solution": "$8 \\times (4096 + 4096) = \\mathbf{65{,}536}$. The full matrix has $4096^2 = 16{,}777{,}216$ entries, so the update trains **0.39%** of that number."
+    },
+    {
+      "title": "Which strategy?",
+      "problem": "A team has 800 labelled photographs of manufacturing defects and an image model pretrained on everyday photographs. Outline a plan.",
+      "solution": "Train a new head on **frozen** features first and record validation results with a split by production batch. Then unfreeze the last stage with a learning rate perhaps ten times smaller, with augmentation matching real variation and early stopping. Keep the change only if it beats the frozen baseline beyond the uncertainty from so few images."
+    }
+  ],
+  "pitfalls": [
+    {
+      "title": "Fine-tuning everything with the original large learning rate",
+      "explanation": "Pretrained features are destroyed in the first steps.",
+      "interviewerSignal": "Practical care."
+    },
+    {
+      "title": "Preprocessing differently from pretraining",
+      "explanation": "Features expect the original scaling and tokenization.",
+      "interviewerSignal": "Detail awareness."
+    },
+    {
+      "title": "Skipping the frozen baseline",
+      "explanation": "There is no way to tell whether fine-tuning helped.",
+      "interviewerSignal": "Experimental discipline."
+    },
+    {
+      "title": "Ignoring licence and data provenance of the pretrained model",
+      "explanation": "Terms and training data can restrict use.",
+      "interviewerSignal": "Responsible engineering."
+    }
+  ],
+  "animations": [
+    {
+      "id": "freeze-unfreeze",
+      "title": "How much to retrain",
+      "teaches": "Freezing keeps pretrained knowledge while unfreezing lets it adapt, with more data needed as more is unfrozen.",
+      "controls": [
+        "Slider: number of unfrozen layers",
+        "Slider: amount of target data",
+        "Slider: similarity of the tasks"
+      ],
+      "frames": [
+        "A stack of pretrained layers with a new head.",
+        "Frozen layers are marked.",
+        "Unfreezing more adds trainable parameters.",
+        "A sketch of validation error changes with data and similarity."
+      ],
+      "takeaway": "Unfreeze as far as the data can support.",
+      "reducedMotion": "A table of trainable parameters and a suggested strategy for each setting."
+    }
+  ],
+  "furtherReading": [
+    {
+      "title": "Yosinski et al.: How Transferable Are Features?",
+      "url": "https://arxiv.org/abs/1411.1792",
+      "sourceId": "src.feature-transfer-paper"
+    },
+    {
+      "title": "Hu et al.: LoRA",
+      "url": "https://arxiv.org/abs/2106.09685",
+      "sourceId": "src.lora-paper"
+    },
+    {
+      "title": "Kirkpatrick et al.: Overcoming Catastrophic Forgetting",
+      "url": "https://arxiv.org/abs/1612.00796",
+      "sourceId": "src.ewc-paper"
+    }
+  ],
+  "versionNotes": [],
+  "needsReview": [
+    {
+      "claim": "Strategy guidance by data size, discriminative learning rates and licensing remarks",
+      "reason": "Established practice; only abstracts were read",
+      "raisedAt": "2026-11-30"
+    }
+  ],
+  "sources": [
+    "src.feature-transfer-paper",
+    "src.lora-paper",
+    "src.ewc-paper",
+    "src.d2l"
+  ],
+  "lastReviewedAt": "2026-11-30"
+}

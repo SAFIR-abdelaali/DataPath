@@ -1,0 +1,180 @@
+---
+moduleId: ds.app.time-series
+title: Time Series Foundations
+readingMinutes: 28
+updatedAt: "2026-11-30"
+---
+
+## Order changes everything
+
+Daily sales, hourly electricity demand, monthly sign-ups: measurements taken over time depend on one another.
+Yesterday tells you about today. That dependence is a gift, because it allows prediction, and a trap, because
+many standard methods assume independent observations. This module covers the vocabulary and checks needed before
+any forecasting model.
+
+## Look first
+
+Plot the series. Then plot it by season: overlay each week or year. Look for gaps, sudden jumps, changes in how
+the data were collected and values that cannot be right. Ask what calendar events matter. A chart often reveals
+that a "trend" is a one-off step caused by a new product or a changed definition, which no model will extrapolate
+sensibly.
+
+## Components
+
+Three patterns recur.
+
+- **Trend**: a long-term rise or fall.
+- **Seasonality**: a pattern with a **fixed, known period**, such as day of week or month of year.
+- **Cycles**: rises and falls without a fixed period, such as business cycles.
+
+What remains is the **remainder**. A series can be written additively, $y_t = T_t + S_t + R_t$, when the seasonal
+swing stays about the same size, or multiplicatively when it grows with the level. Taking logarithms turns a
+multiplicative pattern into an additive one for positive data.
+
+<Animation id="seasonal-decompose" />
+
+**Decomposition** separates these parts, for example by smoothing to estimate the trend and then averaging the
+detrended values at each position in the season. It helps to understand a series, adjust for season and spot
+unusual remainders. The smoothed trend is least reliable at the ends, which is where forecasting begins.
+
+## Autocorrelation
+
+How strongly does the series resemble itself $k$ steps earlier? The **autocorrelation** at lag $k$ is
+
+$$
+r_k = \frac{\sum_{t=k+1}^{T}(y_t-\bar y)(y_{t-k}-\bar y)}{\sum_{t=1}^{T}(y_t-\bar y)^2}
+$$
+
+Plotting $r_k$ against $k$ gives the **ACF**. Its shape is informative. A trend produces large, slowly decaying
+values. Seasonality produces peaks at the period and its multiples. For **white noise**, a series with nothing to
+predict, about 95% of the values fall within $\pm 1.96/\sqrt{T}$; the first worked example applies this band. With
+many lags, one or two values outside it are expected by chance.
+
+<Animation id="acf-plot" />
+
+## Partial autocorrelation
+
+Correlation at lag two may arise only because lag one links today to yesterday and yesterday to the day before.
+The **partial autocorrelation** at lag $k$ measures the relationship after removing the influence of the shorter
+lags; it equals the last coefficient in a regression on $k$ past values. Together the two plots suggest model
+orders: a sharp cut-off in the partial plot after lag $p$ hints at an autoregressive structure of order $p$, while
+a sharp cut-off in the ACF hints at moving-average terms. Real series are rarely so clean, and information
+criteria usually settle the choice.
+
+## Stationarity
+
+A series is **stationary** when its statistical behaviour does not depend on when you observe it: constant mean,
+constant variance and correlations that depend only on the gap. Many classical models need this, because they
+estimate fixed relationships from the past and assume they continue. A trending or seasonal series is not
+stationary. Cycles without a fixed period can still be stationary.
+
+## Differencing
+
+The usual remedy for a changing level is to model **changes**. The **first difference** $y_t - y_{t-1}$ removes a
+linear trend. A **seasonal difference** $y_t - y_{t-m}$ removes a stable seasonal pattern. The second and third
+worked examples show a quadratic-like trend becoming constant after two differences and a seasonal series becoming
+flat after one seasonal difference. A random walk, where each value is the previous one plus noise, becomes white
+noise after differencing, which tells you the best forecast is simply the last value.
+
+Do not over-difference: each extra difference adds noise and artificial negative correlation. Stabilize variance
+first, with a logarithm or similar transform, when swings grow with level. Statistical tests help decide; the KPSS
+test, for example, takes stationarity as its null hypothesis, so a small p-value suggests differencing.
+
+## Spurious relationships
+
+Two unrelated series that both trend upward will correlate strongly. Regressing one on the other produces
+impressive, meaningless fits with residuals that are far from random. Difference or detrend both, or use methods
+designed for series that share a long-run relationship, before claiming a connection.
+
+## Simple benchmarks
+
+Before any model, compute the simple forecasts.
+
+- **Mean**: the average of history.
+- **Naive**: the last value.
+- **Seasonal naive**: the value from the same point in the previous season.
+- **Drift**: the last value plus the average historical change.
+
+They are hard to beat on many series. A sophisticated method that loses to seasonal naive has not earned its place.
+
+## Backtesting
+
+Random train and test splits let a model learn from the future and report accuracy it will never achieve. Use
+**time-ordered** evaluation. Train up to a date, forecast the next horizon, record the errors, move the date forward
+and repeat. This **rolling-origin** backtest averages over several periods, including awkward ones. Match the real
+setting: the same horizon, the same delay in data arrival and only the information that would have been known,
+including forecasts of external drivers instead of their eventual values.
+
+## Errors and residuals
+
+Report error in the unit of the series, such as mean absolute error, and a scale-free measure for comparisons
+across series, taking care with percentage errors near zero. Check the residuals of a fitted model: they should
+have zero mean and no autocorrelation. Remaining correlation means predictable structure is still unused.
+Portmanteau tests, such as Ljung-Box, check several lags together.
+
+## Intervals
+
+A single number hides uncertainty. Forecast **intervals** usually widen with the horizon; for the naive method
+their width grows with the square root of the number of steps ahead. Check coverage in backtests: a 95% interval
+should contain about 95% of outcomes.
+
+## Hazards in practice
+
+Missing periods are not zeros. Holidays move between dates. Stock-outs make sales understate demand. A change in
+tracking creates a step that looks like growth. Time zones and daylight saving shift daily boundaries. Aggregation
+level matters: weekly data hide weekday patterns but are far less noisy. Record these facts with the data.
+
+## A worked reading of a daily series
+
+Suppose three years of daily orders for a food service. The plot shows a slow rise, a sharp weekly pattern with
+weekends well above weekdays, a dip every late December and one flat week caused by a logging outage. The swings
+between weekend and weekday grow as volume rises, so a logarithm is taken first, after which the weekly pattern
+keeps a roughly constant size.
+
+The autocorrelation of the logged series decays slowly and has peaks at lags 7, 14 and 21: trend plus weekly
+season. A seasonal difference with period 7 turns each value into the change from the same weekday last week.
+The slow decay disappears. Some correlation remains at lag one, because a busy week tends to be followed by a
+busy one, which a model can use. Differencing once more would be tempting and is unnecessary if the series now
+fluctuates around a stable level.
+
+Before modelling, the team marks the outage as missing instead of zero, adds an indicator for public holidays and
+records that a delivery area was added halfway through the second year. They set the seasonal naive forecast,
+last week's value on the same day, as the bar to beat, and design a backtest of twelve origins spaced a month
+apart, each forecasting fourteen days, so that both ordinary months and December are represented.
+
+## Multiple seasonalities and irregular time
+
+Hourly data can carry daily, weekly and yearly patterns at once, and yearly patterns of weekly data do not fit a
+whole number of weeks. Methods handle these with several seasonal terms, smooth periodic features such as sines
+and cosines, or calendar variables given to a regression. Irregularly spaced events need a choice of aggregation:
+too fine leaves mostly zeros, too coarse hides the pattern you care about. Intermittent demand, long runs of
+zeros with occasional sales, behaves differently from smooth series and calls for methods and error measures
+designed for it.
+
+## Anomalies and breaks
+
+A forecast model also serves as a monitor: values far outside the predicted interval deserve a look. A lasting
+shift, such as a pricing change, is a **structural break**. Older data may then mislead, so shorten the history,
+add an indicator for the new regime or use methods that adapt quickly. Always ask whether the change is real or a
+change in how it was measured.
+
+State which of these facts you know and which you are assuming, because forecasts inherit every unnoticed
+assumption in the history.
+
+## What an interviewer is listening for
+
+*"Why not shuffle for cross-validation?"* It trains on the future; use rolling origins.
+
+*"What is stationarity and why care?"* Stable behaviour over time, which many models assume; achieve it by
+transforming and differencing.
+
+*"Read these plots."* Describe trend, season and short-lag structure from ACF and PACF.
+
+## Summary
+
+- Plot the series and learn its calendar and collection history.
+- Separate trend, season and remainder.
+- ACF and PACF describe dependence on the past.
+- Transform and difference toward stationarity without overdoing it.
+- Beat simple benchmarks in a time-ordered backtest.
+- Report uncertainty and check residuals.

@@ -1,0 +1,340 @@
+[
+  {
+    "id": "ds.dl.self-supervised.q01",
+    "moduleId": "ds.dl.self-supervised",
+    "type": "single",
+    "stem": "Where do the targets come from in **self-supervised** learning?",
+    "options": [
+      {
+        "id": "a",
+        "text": "From human annotators for each example",
+        "isCorrect": false,
+        "explanation": "That is supervised learning."
+      },
+      {
+        "id": "b",
+        "text": "From random labels",
+        "isCorrect": false,
+        "explanation": "Targets are meaningful parts of the data."
+      },
+      {
+        "id": "c",
+        "text": "From a reward signal in an environment",
+        "isCorrect": false,
+        "explanation": "That is reinforcement learning."
+      },
+      {
+        "id": "d",
+        "text": "From the data themselves",
+        "isCorrect": true,
+        "explanation": "For example hidden parts or paired views."
+      }
+    ],
+    "explanation": "The data supervise.",
+    "difficulty": 1,
+    "tags": [
+      "definition"
+    ],
+    "estimatedSeconds": 40,
+    "sourceRefs": [
+      "src.simclr-paper",
+      "src.clip-paper",
+      "src.mae-paper"
+    ]
+  },
+  {
+    "id": "ds.dl.self-supervised.q02",
+    "moduleId": "ds.dl.self-supervised",
+    "type": "single",
+    "stem": "In contrastive image learning, what is a typical **positive pair**?",
+    "options": [
+      {
+        "id": "a",
+        "text": "Two augmented views of the same image",
+        "isCorrect": true,
+        "explanation": "They should have similar representations."
+      },
+      {
+        "id": "b",
+        "text": "Two identical copies without any change",
+        "isCorrect": false,
+        "explanation": "Nothing nontrivial would be learned."
+      },
+      {
+        "id": "c",
+        "text": "Two random images",
+        "isCorrect": false,
+        "explanation": "Those are negatives."
+      },
+      {
+        "id": "d",
+        "text": "An image and a random number",
+        "isCorrect": false,
+        "explanation": "Not a meaningful pair."
+      }
+    ],
+    "explanation": "Same source, different views.",
+    "difficulty": 2,
+    "tags": [
+      "contrastive"
+    ],
+    "estimatedSeconds": 60,
+    "sourceRefs": [
+      "src.simclr-paper",
+      "src.clip-paper",
+      "src.mae-paper"
+    ]
+  },
+  {
+    "id": "ds.dl.self-supervised.q03",
+    "moduleId": "ds.dl.self-supervised",
+    "type": "multi",
+    "stem": "Which factors did the SimCLR authors report as important?",
+    "options": [
+      {
+        "id": "a",
+        "text": "Larger batches and longer training",
+        "isCorrect": true,
+        "explanation": "They helped contrastive learning."
+      },
+      {
+        "id": "b",
+        "text": "A memory bank of all past examples",
+        "isCorrect": false,
+        "explanation": "Their method did not need one."
+      },
+      {
+        "id": "c",
+        "text": "A learnable nonlinear projection before the loss",
+        "isCorrect": true,
+        "explanation": "It improved the representations."
+      },
+      {
+        "id": "d",
+        "text": "The combination of data augmentations",
+        "isCorrect": true,
+        "explanation": "It was critical."
+      }
+    ],
+    "explanation": "Augment, project, scale.",
+    "difficulty": 3,
+    "tags": [
+      "simclr"
+    ],
+    "estimatedSeconds": 75,
+    "sourceRefs": [
+      "src.simclr-paper"
+    ]
+  },
+  {
+    "id": "ds.dl.self-supervised.q04",
+    "moduleId": "ds.dl.self-supervised",
+    "type": "single",
+    "stem": "What was **CLIP** trained to do?",
+    "options": [
+      {
+        "id": "a",
+        "text": "Translate between languages",
+        "isCorrect": false,
+        "explanation": "Not its task."
+      },
+      {
+        "id": "b",
+        "text": "Match images with their accompanying text among many candidates",
+        "isCorrect": true,
+        "explanation": "Both are embedded in a shared space."
+      },
+      {
+        "id": "c",
+        "text": "Generate images from noise",
+        "isCorrect": false,
+        "explanation": "It is not a generator."
+      },
+      {
+        "id": "d",
+        "text": "Segment every pixel",
+        "isCorrect": false,
+        "explanation": "Its objective is image-text matching."
+      }
+    ],
+    "explanation": "Pair images and captions.",
+    "difficulty": 2,
+    "tags": [
+      "clip"
+    ],
+    "estimatedSeconds": 60,
+    "sourceRefs": [
+      "src.clip-paper"
+    ]
+  },
+  {
+    "id": "ds.dl.self-supervised.q05",
+    "moduleId": "ds.dl.self-supervised",
+    "type": "single",
+    "stem": "What do **masked autoencoders** for images do?",
+    "options": [
+      {
+        "id": "a",
+        "text": "Remove colour and predict the label",
+        "isCorrect": false,
+        "explanation": "Not the method."
+      },
+      {
+        "id": "b",
+        "text": "Pair images with captions",
+        "isCorrect": false,
+        "explanation": "That is CLIP."
+      },
+      {
+        "id": "c",
+        "text": "Hide a single pixel and classify the image",
+        "isCorrect": false,
+        "explanation": "The masking is extensive."
+      },
+      {
+        "id": "d",
+        "text": "Hide a large share of patches and reconstruct them",
+        "isCorrect": true,
+        "explanation": "The encoder sees only the visible ones."
+      }
+    ],
+    "explanation": "Reconstruct masked patches.",
+    "difficulty": 3,
+    "tags": [
+      "mae"
+    ],
+    "estimatedSeconds": 75,
+    "sourceRefs": [
+      "src.mae-paper"
+    ]
+  },
+  {
+    "id": "ds.dl.self-supervised.q06",
+    "moduleId": "ds.dl.self-supervised",
+    "type": "single",
+    "stem": "In a contrastive softmax, what does **lowering** the temperature do?",
+    "options": [
+      {
+        "id": "a",
+        "text": "Sharpens the distribution, weighting the most similar candidates more strongly",
+        "isCorrect": true,
+        "explanation": "Differences in similarity are magnified."
+      },
+      {
+        "id": "b",
+        "text": "Removes negatives",
+        "isCorrect": false,
+        "explanation": "They remain in the denominator."
+      },
+      {
+        "id": "c",
+        "text": "Makes all candidates equally likely",
+        "isCorrect": false,
+        "explanation": "A high temperature does that."
+      },
+      {
+        "id": "d",
+        "text": "Changes the vectors' dimension",
+        "isCorrect": false,
+        "explanation": "Only the scores are scaled."
+      }
+    ],
+    "explanation": "Sharper preferences.",
+    "difficulty": 3,
+    "tags": [
+      "temperature"
+    ],
+    "estimatedSeconds": 90,
+    "sourceRefs": [
+      "src.simclr-paper",
+      "src.clip-paper",
+      "src.mae-paper"
+    ]
+  },
+  {
+    "id": "ds.dl.self-supervised.q07",
+    "moduleId": "ds.dl.self-supervised",
+    "type": "single",
+    "stem": "What does a **linear probe** measure?",
+    "options": [
+      {
+        "id": "a",
+        "text": "The size of the model",
+        "isCorrect": false,
+        "explanation": "Not a quality measure of features."
+      },
+      {
+        "id": "b",
+        "text": "The reconstruction error",
+        "isCorrect": false,
+        "explanation": "That is the pretext objective in some methods."
+      },
+      {
+        "id": "c",
+        "text": "How well a simple linear classifier performs on frozen representations",
+        "isCorrect": true,
+        "explanation": "It tests what the features already make easy."
+      },
+      {
+        "id": "d",
+        "text": "The accuracy after retraining all layers",
+        "isCorrect": false,
+        "explanation": "That is fine-tuning."
+      }
+    ],
+    "explanation": "Frozen features, linear head.",
+    "difficulty": 3,
+    "tags": [
+      "probe"
+    ],
+    "estimatedSeconds": 75,
+    "sourceRefs": [
+      "src.simclr-paper",
+      "src.clip-paper",
+      "src.mae-paper"
+    ]
+  },
+  {
+    "id": "ds.dl.self-supervised.q08",
+    "moduleId": "ds.dl.self-supervised",
+    "type": "single",
+    "stem": "A team learns representations with heavy colour changes as augmentation, then must classify fruit ripeness. Results are poor. Why might that be?",
+    "options": [
+      {
+        "id": "a",
+        "text": "The model learned to ignore colour, which the task depends on",
+        "isCorrect": true,
+        "explanation": "Augmentations define invariances."
+      },
+      {
+        "id": "b",
+        "text": "Linear probes always fail",
+        "isCorrect": false,
+        "explanation": "They often work."
+      },
+      {
+        "id": "c",
+        "text": "Contrastive learning cannot be used on fruit",
+        "isCorrect": false,
+        "explanation": "It can."
+      },
+      {
+        "id": "d",
+        "text": "The batch was too large",
+        "isCorrect": false,
+        "explanation": "Larger batches usually help this method."
+      }
+    ],
+    "explanation": "Choose invariances to match the task.",
+    "difficulty": 4,
+    "tags": [
+      "augmentation"
+    ],
+    "estimatedSeconds": 90,
+    "sourceRefs": [
+      "src.simclr-paper",
+      "src.clip-paper",
+      "src.mae-paper"
+    ]
+  }
+]

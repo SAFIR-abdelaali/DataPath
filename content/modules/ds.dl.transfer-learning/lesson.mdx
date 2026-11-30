@@ -1,0 +1,184 @@
+---
+moduleId: ds.dl.transfer-learning
+title: Transfer Learning and Fine-Tuning
+readingMinutes: 24
+updatedAt: "2026-11-30"
+---
+
+## Standing on earlier training
+
+Training a large network from random weights takes enormous amounts of data and computation. Most teams have
+neither. They do have something almost as good: models that others have already trained on millions of images
+or billions of words. **Transfer learning** reuses that knowledge. It is the reason a few hundred labelled
+examples can now produce a useful model, and it is the default starting point for vision, language and audio.
+
+## Why reuse works
+
+A network trained on a broad task learns intermediate features that are useful well beyond it. Yosinski and
+colleagues measured this in image networks. Features in the first layers, such as oriented edges and colour
+blobs, were general. Features became increasingly **specific** to the original task toward the final layers.
+Transferability declined as the new task grew more different from the source, yet even features from a distant
+task beat random ones. They also found that initializing with transferred features could improve
+generalization even after all layers were retrained.
+
+The practical reading: the lower part of a pretrained network is usually worth keeping, the upper part may
+need to change and the final output layer almost always does, because the new task has different outputs.
+
+## The first move: feature extraction
+
+Replace the output layer with one suited to your task, **freeze** everything else and train only the new
+head. Equivalently, compute the pretrained features once and fit a simple classifier on them. This is fast,
+needs little data, rarely overfits badly and gives a baseline that every later step must beat. If it already
+meets the requirement, stop. A frozen model is also the cheapest to maintain.
+
+## Fine-tuning
+
+If the baseline falls short, let some pretrained weights move. Common choices are to unfreeze the last stage
+or the top few layers, then possibly more. Three habits matter.
+
+- Use a **learning rate much smaller** than the one used in pretraining, often by an order of magnitude or
+  more, so that good features are adjusted rather than overwritten. Some practitioners give lower layers
+  smaller rates than upper ones.
+- Train the new head first for a few steps. A randomly initialized head produces large, uninformative
+  gradients that can disturb the body.
+- Stop early and keep a validation set that resembles the production inputs.
+
+<Animation id="freeze-unfreeze" />
+
+The more you unfreeze, the more data you need. With a few hundred examples, unfreezing everything usually
+overfits. With hundreds of thousands, full fine-tuning is often best.
+
+## Preparing inputs
+
+A pretrained model expects inputs prepared exactly as during pretraining: the same tokenizer for text, the
+same input size, channel order and normalization for images, the same sampling rate for audio. A mismatch
+silently moves every input away from what the features understand. Check this before anything else when
+results are poor. Layers with running statistics need a decision too: with a small new dataset, updating them
+can damage the model, so they are often kept fixed.
+
+## Forgetting
+
+Training on new data changes weights that earlier abilities relied on. This is **catastrophic forgetting**.
+For a model that only needs to do the new task, it matters little. For a model that must keep general skills,
+or learn a series of tasks, it matters a great deal. Remedies include mixing some old examples into new
+training, keeping learning rates low, penalizing movement of weights that were important before, as in
+elastic weight consolidation proposed by Kirkpatrick and colleagues, and confining changes to small added
+modules so that the original weights are untouched.
+
+## Parameter-efficient fine-tuning
+
+Large models make full fine-tuning expensive: every weight needs gradients and optimizer state, and every
+task produces another full copy. **Parameter-efficient** methods train only a small set of new parameters.
+
+- **Adapters** insert small layers between existing ones.
+- **Prompt or prefix tuning** learns extra input vectors.
+- **Low-rank adaptation**, introduced by Hu and colleagues as LoRA, leaves each chosen weight matrix $W$
+  frozen and adds a product $BA$ of two thin matrices of rank $r$.
+
+The first worked example counts the parameters: for a large square matrix, rank eight trains well under one
+percent of its entries. The authors report that on their largest model this cut trainable parameters by a
+factor of ten thousand and memory by about three, matching full fine-tuning quality on the models they tested,
+with no added delay at prediction time because the product can be merged into the weight. The limit is
+capacity: a very large shift in task may need more than a low-rank correction.
+
+## Choosing a strategy
+
+Two questions guide the choice: how much labelled target data do you have, and how similar is the new task to
+the pretraining task?
+
+- Little data, similar task: freeze and train a head.
+- Little data, different task: freeze the lower layers, train from an intermediate level, augment heavily and
+  consider a closer pretrained model.
+- Much data, similar task: fine-tune most or all layers.
+- Much data, different task: fine-tune everything, and compare with training from scratch.
+
+The second worked example turns this into a plan for a small set of defect photographs.
+
+## Pretraining choices
+
+Not all pretrained models are equal for your purpose. Prefer one trained on data close to yours, such as a
+biomedical language model for clinical text or an image model trained on aerial photographs for satellite
+work. Models pretrained without labels, discussed in the self-supervised module, often transfer widely.
+Check the licence, the permitted uses, the training data description and known biases: the model brings all of
+these with it.
+
+## Evaluating honestly
+
+Small target datasets make comparisons noisy. Use cross-validation or repeated splits, group related examples
+on one side of each split and report the spread across runs. Compare against the frozen baseline and against a
+simple non-deep method. Look at errors by class and subgroup, since a pretrained model may perform unevenly.
+And watch for leakage through public data: a benchmark item that appeared in pretraining will look easier than
+fresh data.
+
+## Operating the result
+
+Record which base model and version you started from, how you prepared inputs and which layers changed. If the
+base model is updated, the adaptation must be redone and re-evaluated. With adapter methods, many task
+variants can share one base model in memory and swap small modules, which simplifies serving. Monitor the
+deployed model for drift in the input data, since fine-tuning on a narrow sample can leave it brittle.
+
+## A worked story: classifying support messages
+
+A company wants to route incoming support messages into twelve categories and has two thousand labelled
+examples, unevenly spread. The team begins with a baseline that uses no deep learning: word and character
+frequencies fed to a linear classifier. It takes an afternoon and sets the bar. Next they take a pretrained
+language model, turn each message into a fixed vector with the model frozen and train a linear head. Accuracy
+rises on the common categories and barely moves on the rare ones.
+
+Reading the errors explains why. Two categories are separated by company-specific product names that mean
+little to a general model. They now fine-tune the upper layers with a small learning rate, using class
+weights, and stop on validation performance measured by the average across categories, so that rare ones
+count. The common categories improve slightly and the confused pair improves a great deal. A rank-limited
+adaptation of the same model reaches nearly the same result while keeping the base weights shared with another
+team's task, so they choose it.
+
+The split was made by customer and by time, because several messages from one customer share wording and the
+product changes from month to month. A random split had suggested noticeably better numbers than the honest
+one. Before release they add a route to a human for low-confidence predictions and agree to relabel a sample
+each month.
+
+## How much is enough
+
+A learning curve answers whether more labels are worth buying. Train on increasing fractions of the labelled
+data, plot validation performance for the frozen and fine-tuned versions and see where each flattens. If both
+are still climbing, labelling more is the best investment. If the curves have flattened below the target, more
+of the same data will not close the gap: look at label quality, ambiguous categories or a better matched base
+model. The crossing point, where fine-tuning overtakes the frozen head, tells you which strategy to use as the
+dataset grows.
+
+## Combining sources
+
+When several related datasets exist, pretraining on a large general corpus, then on a medium domain corpus,
+then on the small target set often helps, each stage with a smaller learning rate than the last. Multi-task
+training, which learns several related targets at once with a shared body, is another form of transfer and can
+protect against forgetting. In both cases the risk is **negative transfer**: a source that differs in the
+wrong way makes results worse. Only a comparison against the simpler route reveals it.
+
+## Serving many tasks
+
+Organizations soon accumulate dozens of adapted models. If each is a full copy, memory, deployment and
+updates multiply. Keeping one frozen base and storing a small module per task lets a server load the base once
+and switch modules per request. It also isolates changes: retraining one task cannot disturb another. The cost
+is dependence on the shared base, so upgrading it becomes a coordinated event that requires re-evaluating every
+task built on it. Plan that evaluation before the first upgrade, with a fixed test set for each task and an
+agreed tolerance for regressions.
+
+## What an interviewer is listening for
+
+*"You have a small labelled dataset. What do you do?"* Find a related pretrained model, match preprocessing,
+train a head on frozen features, then unfreeze carefully with a small rate, augment, and validate with a
+sound split.
+
+*"What is catastrophic forgetting?"* Loss of earlier abilities during new training, with replay, small rates,
+weight penalties or adapters as remedies.
+
+*"What does LoRA do?"* Adds a trainable low-rank update to frozen weights.
+
+## Summary
+
+- Pretrained features transfer, more in lower layers than upper ones.
+- Start with a frozen baseline; unfreeze as data allow.
+- Small learning rates and matching preprocessing protect the features.
+- Forgetting is a risk when old abilities matter.
+- Low-rank and adapter methods train a small fraction of parameters.
+- Evaluate against baselines with care on small datasets.

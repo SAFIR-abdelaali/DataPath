@@ -1,0 +1,181 @@
+---
+moduleId: ds.dl.gans
+title: Generative Adversarial Networks
+readingMinutes: 24
+updatedAt: "2026-11-30"
+---
+
+## A game as a training signal
+
+How do you tell a network that a generated face looks wrong? Comparing it pixel by pixel with a particular
+photograph makes no sense, since a convincing new face matches none of them. Goodfellow and colleagues
+proposed an unusual answer: train a second network to judge. One network forges, the other detects, and each
+improves because the other does.
+
+## The two players
+
+The **generator** $G$ takes random noise $z$ and turns it into a sample. The **discriminator** $D$ receives
+either a real example or a generated one and outputs the probability that it is real. The discriminator is
+trained to be right. The generator is trained to make it wrong. The original objective is a single expression
+that one side maximizes and the other minimizes:
+
+$$
+\min_G \max_D \; \mathbb{E}_{x \sim p_\text{data}}[\log D(x)] + \mathbb{E}_{z \sim p_z}[\log(1 - D(G(z)))]
+$$
+
+The first term is large when real examples are judged real. The second is large when fakes are judged fake,
+and the generator can only influence that one.
+
+## Where the game ends
+
+For a fixed generator, the best discriminator outputs $p_\text{data}(x) / (p_\text{data}(x) + p_g(x))$,
+where $p_g$ is the density of generated samples. The first worked example evaluates it. At the ideal solution
+the generator's distribution equals the data distribution, the two densities cancel and the discriminator can
+do no better than **one half** everywhere. At that point, as the paper states, the generator has recovered the
+data distribution. The theorem assumes unlimited capacity and perfect optimization. Real training provides
+neither.
+
+## Alternating updates
+
+In practice the two networks are updated in turn: a few steps on the discriminator with a batch of real and
+generated samples, then a step on the generator, using gradients that flow through the discriminator into the
+generator's weights.
+
+<Animation id="gan-duel" />
+
+Early in training the generator is poor and the discriminator rejects its samples with confidence. In that
+region the original generator loss, $\log(1 - D(G(z)))$, is nearly flat, so the generator learns little just
+when it needs to learn most. The common remedy is to have the generator **maximize** $\log D(G(z))$ instead.
+The second worked example shows how much stronger that signal is.
+
+## Why training is difficult
+
+A normal training run minimizes one function and progress shows in its value. A GAN is a **game**: each
+player's objective changes as the other moves. Several things go wrong.
+
+- **Oscillation**: the players chase each other without settling.
+- **Imbalance**: a discriminator that becomes too strong gives uninformative gradients; one that is too weak
+  gives no useful guidance.
+- **Uninformative losses**: the numbers can look steady while samples deteriorate, or fluctuate while samples
+  improve.
+- **Sensitivity**: small changes in architecture, learning rates or batch size can decide success or failure.
+
+## Mode collapse
+
+The generator's only goal is to fool the current discriminator. If one convincing kind of output does the job,
+it may produce that and little else. This is **mode collapse**: the data contain many types, and the model
+covers a few. The discriminator eventually learns to reject the favoured output, the generator jumps to
+another and the pattern can repeat. Collapse is easy to miss, because each individual sample looks fine.
+
+Countermeasures give the discriminator a view of whole batches, so that identical outputs become detectable,
+change the objective or constrain the discriminator.
+
+## The Wasserstein variant
+
+Arjovsky and colleagues argued that the original objective behaves badly when the real and generated
+distributions barely overlap, which is common early on. Their **Wasserstein GAN** replaces the classifier with
+a **critic** that estimates a distance between the distributions, under a constraint on how sharply the critic
+can change. The authors reported more stable training, relief from mode collapse and a loss that correlates
+usefully with progress, which helps with tuning. Later work enforces the constraint in better ways, such as a
+gradient penalty or normalization of the weights. Stability improves; the need for care does not vanish.
+
+## Variants worth knowing
+
+- **Convolutional** GANs adapt the architecture to images.
+- **Conditional** GANs give both players a label or an image, so the output can be requested.
+- **Image-to-image translation** maps sketches to photographs or summer to winter, with or without paired
+  examples.
+- **Style-based** generators control attributes at different scales and produced highly realistic faces.
+
+## Evaluating generators
+
+There is no single correct metric. Useful measures compare **statistics of features** from real and generated
+sets, such as the Fréchet inception distance, where lower is better. Precision and recall style measures
+separate **quality** from **coverage**. Human judgement helps but invites selection bias. Always examine many
+random samples, check for near copies of training items and, if the samples feed another model, measure that
+model's performance.
+
+Report the sample size and preprocessing with any score, since both change the numbers, and avoid comparing
+values computed in different ways.
+
+## Compared with other generators
+
+<ModelCompare ids={["gan", "vae", "diffusion-model"]} />
+
+GANs generate in a **single forward pass**, which is fast, and often produce sharp images. They give no
+likelihood, are harder to train and may miss parts of the distribution. Variational autoencoders train stably
+and offer an encoder, with blurrier images in their basic form. Diffusion models, covered later, train stably
+and cover diverse data well, at the cost of many steps to generate. For large-scale image generation much
+current work has moved to diffusion, while adversarial losses remain useful inside other systems, for example
+to sharpen the output of compressors and speech synthesizers.
+
+## Responsible use
+
+Realistic synthetic media can deceive. Generators can reproduce training examples, which matters when the data
+are personal, and they inherit and can amplify imbalances: groups that are rare in training become rarer or
+distorted in output. Synthetic data are not automatically anonymous. State where generated content is used,
+check subgroup coverage and do not present synthetic records as real.
+
+## Practical advice
+
+Start from an established architecture and settings. Keep the two networks of comparable strength. Save sample
+grids from a fixed set of noise vectors at regular intervals, so progress can be seen directly. Track a
+diversity measure alongside quality. And ask first whether a simpler or more stable model meets the need.
+
+## A worked story: augmenting rare defects
+
+A factory has thousands of images of good parts and a few hundred of a rare scratch defect. Someone suggests
+generating more scratches with an adversarial model to balance the classifier's training data. Before doing
+so, the team asks what the generator can learn from a few hundred examples: mostly variations on the scratches
+it has seen. It cannot invent a new kind of defect that never appeared.
+
+They run a fair comparison. One classifier trains on real data with class weighting and ordinary augmentation
+such as flips, rotations and lighting changes. A second adds generated defects, produced by a model trained
+only on the training split, so that no test information leaks in. Both are evaluated on real, held-out defects.
+In many such trials the simple approach is competitive, and the generated images help only if they add
+realistic variety. The team also checks that generated samples are not near copies of training images and that
+the classifier is not learning artifacts peculiar to the generator, for example a faint texture that appears
+only in synthetic scratches. The decision rests on recall of real defects at an acceptable false alarm rate.
+
+## Conditioning and control
+
+Plain generators give no control over what appears. A **conditional** version supplies a label, a sketch or
+another image to both players: the generator must produce a sample that matches the condition, and the
+discriminator judges realism and agreement together. Translating between image domains without paired examples
+adds a consistency requirement, that mapping to the other domain and back should recover the original. This
+constraint prevents the generator from producing a realistic image unrelated to its input, though it does not
+guarantee that the correspondence is the one a person intends.
+
+## Latent space
+
+The noise vector acts as a code. Small changes in it produce small changes in the output, and moving along some
+directions alters recognizable properties. Finding such directions allows editing, and also inspection: if a
+direction that changes age also changes another attribute, the model has linked them because the data did.
+There is no encoder in the basic design, so recovering the code of a real image requires a separate
+optimization or an added network.
+
+## When the budget is small
+
+Training a generator from scratch is expensive and fragile. With limited data, start from a pretrained
+generator and fine-tune it, apply augmentations to both real and generated images before the discriminator
+sees them, and watch for the discriminator memorizing the training set, which shows as a growing gap between
+its scores on training and held-out real images.
+
+## What an interviewer is listening for
+
+*"Explain the minimax objective."* The discriminator maximizes the log probability of correct judgements and
+the generator tries to reduce it; at the ideal the discriminator outputs one half.
+
+*"Why are GANs hard to train?"* Moving targets, weak gradients when one side dominates, mode collapse and
+losses that do not measure quality.
+
+*"What is mode collapse?"* Limited variety that still fools the discriminator.
+
+## Summary
+
+- A generator and discriminator train against each other.
+- At the ideal, generated and real data are indistinguishable.
+- A non-saturating generator loss gives better early gradients.
+- Instability and mode collapse are the characteristic failures.
+- The Wasserstein objective improves stability and monitoring.
+- Evaluate quality and diversity on many samples.

@@ -1,0 +1,288 @@
+{
+  "moduleId": "ds.dl.vision-tasks",
+  "status": "drafted",
+  "definitions": [
+    {
+      "term": "Image classification",
+      "definition": "Assigning one or more labels to a whole image.",
+      "plain": "What is in the picture.",
+      "related": [
+        "labels"
+      ]
+    },
+    {
+      "term": "Object detection",
+      "definition": "Locating each object with a bounding box and a class.",
+      "plain": "What and where.",
+      "related": [
+        "bounding box"
+      ]
+    },
+    {
+      "term": "Semantic segmentation",
+      "definition": "Assigning a class to every pixel, without separating instances.",
+      "plain": "Colour each pixel by category.",
+      "related": [
+        "instance segmentation"
+      ]
+    },
+    {
+      "term": "Instance segmentation",
+      "definition": "Producing a separate pixel mask for every object.",
+      "plain": "Outline each individual thing.",
+      "related": [
+        "panoptic"
+      ]
+    },
+    {
+      "term": "Intersection over union",
+      "definition": "The area shared by two regions divided by the area covered by either.",
+      "plain": "How much two boxes agree.",
+      "related": [
+        "matching"
+      ]
+    },
+    {
+      "term": "Non-maximum suppression",
+      "definition": "Removing detections that overlap strongly with a higher-scoring detection of the same class.",
+      "plain": "Keep the best box and drop its duplicates.",
+      "related": [
+        "post-processing"
+      ]
+    },
+    {
+      "term": "Anchor box",
+      "definition": "A predefined reference box of a given size and shape that a detector adjusts.",
+      "plain": "A starting guess to refine.",
+      "related": [
+        "anchor-free"
+      ]
+    },
+    {
+      "term": "Vision transformer",
+      "definition": "A transformer applied to a sequence of image patches.",
+      "plain": "Treat patches like words.",
+      "related": [
+        "attention"
+      ]
+    }
+  ],
+  "formulas": [
+    {
+      "name": "Intersection over union",
+      "latex": "\\mathrm{IoU}(A, B) = \\frac{|A \\cap B|}{|A \\cup B|}",
+      "symbols": [
+        {
+          "symbol": "A, B",
+          "meaning": "two regions such as boxes or masks"
+        }
+      ],
+      "intuition": "One for identical regions, zero for disjoint ones."
+    },
+    {
+      "name": "Union of two boxes",
+      "latex": "|A \\cup B| = |A| + |B| - |A \\cap B|",
+      "symbols": [
+        {
+          "symbol": "A, B",
+          "meaning": "two regions"
+        }
+      ],
+      "intuition": "Subtract the overlap so it is not counted twice."
+    },
+    {
+      "name": "Number of patches",
+      "latex": "N = \\frac{H \\cdot W}{P^2}",
+      "symbols": [
+        {
+          "symbol": "H, W",
+          "meaning": "image height and width"
+        },
+        {
+          "symbol": "P",
+          "meaning": "patch side length"
+        }
+      ],
+      "intuition": "The sequence length a vision transformer processes."
+    }
+  ],
+  "comparisons": [
+    {
+      "title": "Vision task types",
+      "dimensions": [
+        "Output",
+        "Typical metric"
+      ],
+      "items": [
+        {
+          "name": "Classification",
+          "values": [
+            "Labels for the image",
+            "Accuracy or area under a curve"
+          ]
+        },
+        {
+          "name": "Detection",
+          "values": [
+            "Boxes with classes and scores",
+            "Average precision at overlap thresholds"
+          ]
+        },
+        {
+          "name": "Semantic segmentation",
+          "values": [
+            "A class per pixel",
+            "Mean intersection over union"
+          ]
+        },
+        {
+          "name": "Instance segmentation",
+          "values": [
+            "A mask per object",
+            "Mask average precision"
+          ]
+        }
+      ],
+      "verdict": "Choose the cheapest output that answers the question, since labelling cost rises sharply with detail."
+    },
+    {
+      "title": "Two-stage and one-stage detectors",
+      "dimensions": [
+        "Approach",
+        "Typical trade-off"
+      ],
+      "items": [
+        {
+          "name": "Two-stage (Faster R-CNN)",
+          "values": [
+            "Propose regions, then classify and refine them",
+            "Often more accurate and slower"
+          ]
+        },
+        {
+          "name": "One-stage (YOLO)",
+          "values": [
+            "Predict boxes and classes in one pass",
+            "Fast, historically more localization errors"
+          ]
+        }
+      ],
+      "verdict": "Modern designs have narrowed the gap, so compare current models on your data and latency budget."
+    },
+    {
+      "title": "Convolutional networks and vision transformers",
+      "dimensions": [
+        "Built-in bias",
+        "Data appetite"
+      ],
+      "items": [
+        {
+          "name": "CNN",
+          "values": [
+            "Locality and translation structure",
+            "Works with less data"
+          ]
+        },
+        {
+          "name": "Vision transformer",
+          "values": [
+            "Little spatial bias; global attention",
+            "Benefits from large pretraining"
+          ]
+        }
+      ],
+      "verdict": "With strong pretraining both perform well; from scratch on small data convolutions are usually safer."
+    }
+  ],
+  "workedExamples": [
+    {
+      "title": "Overlap of two boxes",
+      "problem": "Box A spans x from 0 to 4 and y from 0 to 4. Box B spans x from 2 to 6 and y from 1 to 5. Compute IoU.",
+      "solution": "Overlap: width $4 - 2 = 2$, height $4 - 1 = 3$, area 6. Each box has area 16. Union $= 16 + 16 - 6 = 26$. IoU $= 6/26 = \\mathbf{0.23}$."
+    },
+    {
+      "title": "Suppressing duplicates",
+      "problem": "Three boxes for one class score 0.9, 0.8 and 0.7. Box 2 overlaps box 1 with IoU 0.75; box 3 overlaps box 1 with IoU 0.1. With threshold 0.5, which remain?",
+      "solution": "Keep box 1. Box 2 exceeds the threshold with it and is **removed**. Box 3 does not, so it **stays**. Result: boxes 1 and 3."
+    },
+    {
+      "title": "Patches in an image",
+      "problem": "How many patches does a 224 by 224 image give with 16 by 16 patches, and how many with 8 by 8?",
+      "solution": "$224^2/16^2 = \\mathbf{196}$; with 8 by 8, **784**. Attention scores grow from about 38,000 to about 615,000 per head, sixteen times."
+    }
+  ],
+  "pitfalls": [
+    {
+      "title": "Reporting accuracy for detection",
+      "explanation": "Detection needs matching by overlap and precision-recall.",
+      "interviewerSignal": "Task-appropriate metrics."
+    },
+    {
+      "title": "Ignoring the overlap threshold in comparisons",
+      "explanation": "Scores at 0.5 and at stricter thresholds differ widely.",
+      "interviewerSignal": "Reads benchmarks carefully."
+    },
+    {
+      "title": "Letting suppression delete crowded objects",
+      "explanation": "A low threshold removes true neighbours.",
+      "interviewerSignal": "Understands the post-processing."
+    },
+    {
+      "title": "Labelling boxes inconsistently",
+      "explanation": "Annotation noise caps performance.",
+      "interviewerSignal": "Data-first thinking."
+    }
+  ],
+  "animations": [
+    {
+      "id": "bbox-iou",
+      "title": "Overlap and suppression",
+      "teaches": "Intersection over union measures agreement between boxes and decides which duplicates are removed.",
+      "controls": [
+        "Slider: horizontal offset",
+        "Slider: vertical offset",
+        "Slider: suppression threshold"
+      ],
+      "frames": [
+        "A true box and a predicted box.",
+        "Their overlap is shaded.",
+        "The ratio updates as the box moves.",
+        "Extra predictions above the threshold are removed."
+      ],
+      "takeaway": "One ratio drives both matching and duplicate removal.",
+      "reducedMotion": "A table of overlap and suppression results for the chosen positions."
+    }
+  ],
+  "furtherReading": [
+    {
+      "title": "Ren et al.: Faster R-CNN",
+      "url": "https://arxiv.org/abs/1506.01497",
+      "sourceId": "src.faster-rcnn-paper"
+    },
+    {
+      "title": "Redmon et al.: You Only Look Once",
+      "url": "https://arxiv.org/abs/1506.02640",
+      "sourceId": "src.yolo-paper"
+    },
+    {
+      "title": "Dosovitskiy et al.: Vision Transformer",
+      "url": "https://arxiv.org/abs/2010.11929",
+      "sourceId": "src.vit-paper"
+    }
+  ],
+  "versionNotes": [],
+  "needsReview": [
+    {
+      "claim": "Metric definitions, anchor-free methods, segmentation architectures and labelling advice",
+      "reason": "Established knowledge; only abstracts were read for the detection and transformer papers",
+      "raisedAt": "2026-11-30"
+    }
+  ],
+  "sources": [
+    "src.faster-rcnn-paper",
+    "src.yolo-paper",
+    "src.vit-paper",
+    "src.d2l"
+  ],
+  "lastReviewedAt": "2026-11-30"
+}

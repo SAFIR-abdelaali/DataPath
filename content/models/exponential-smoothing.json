@@ -1,0 +1,116 @@
+{
+  "id": "exponential-smoothing",
+  "name": "Exponential Smoothing",
+  "aliases": [
+    "ETS",
+    "Holt-Winters"
+  ],
+  "moduleId": "ds.app.forecasting-models",
+  "family": "time-series",
+  "tasks": [
+    "forecasting"
+  ],
+  "paradigm": "supervised",
+  "type": "parametric",
+  "approach": "generative",
+  "oneLiner": "Forecasts from level, trend and seasonal components that are updated with exponentially decaying weights.",
+  "intuition": "Trust recent observations most and let older ones fade.",
+  "howItWorks": "1. Choose trend and seasonal forms.\n2. Update level, trend and season after each observation.\n3. Fit smoothing weights by minimizing one-step errors or likelihood.\n4. Project the components forward.",
+  "objective": {
+    "name": "Simple exponential smoothing",
+    "latex": "\\ell_t = \\alpha y_t + (1 - \\alpha) \\ell_{t-1}",
+    "symbols": [
+      {
+        "symbol": "\\alpha",
+        "meaning": "smoothing weight between 0 and 1"
+      },
+      {
+        "symbol": "\\ell_t",
+        "meaning": "level"
+      }
+    ],
+    "intuition": "A weighted average that forgets gradually."
+  },
+  "decisionBoundary": "Projections of level, trend and seasonality.",
+  "assumptions": [
+    "The future resembles recent level, trend and seasonal pattern"
+  ],
+  "hyperparameters": [
+    {
+      "name": "level weight",
+      "effect": "Responsiveness",
+      "whenIncreased": "Reacts faster, noisier"
+    },
+    {
+      "name": "trend weight",
+      "effect": "Slope adaptation",
+      "whenIncreased": "Follows changes quickly"
+    },
+    {
+      "name": "damping",
+      "effect": "Trend decay",
+      "whenIncreased": "Values near one damp less"
+    }
+  ],
+  "strengths": [
+    "Fast, robust and easy to explain",
+    "Strong baseline for many series"
+  ],
+  "weaknesses": [
+    "Limited use of external variables",
+    "One series at a time"
+  ],
+  "whenToUse": [
+    "Many seasonal business series",
+    "Quick reliable baselines"
+  ],
+  "whenToAvoid": [
+    "Strong effects of known drivers",
+    "Sudden structural breaks"
+  ],
+  "ratings": {
+    "interpretability": 5,
+    "accuracyOnTabular": 2,
+    "trainingSpeed": 5,
+    "predictionSpeed": 5,
+    "smallDataFriendliness": 4,
+    "highDimensionality": 1,
+    "robustnessToOutliers": 2,
+    "easeOfTuning": 3
+  },
+  "practical": {
+    "needsFeatureScaling": false,
+    "handlesMissingNatively": false,
+    "handlesCategoricalNatively": false,
+    "outputsCalibratedProbabilities": "n/a",
+    "canExtrapolate": true,
+    "trainingComplexity": "Linear in series length for each candidate",
+    "predictionComplexity": "Constant per horizon step"
+  },
+  "comparesWith": [
+    {
+      "modelId": "arima",
+      "difference": "Models autocorrelation of differenced data; the two families overlap but are not identical."
+    },
+    {
+      "modelId": "gradient-boosting",
+      "difference": "Learns across many series with external features."
+    }
+  ],
+  "interviewQuestions": [
+    "What does alpha control?",
+    "What is a damped trend?",
+    "When would you prefer it to ARIMA?"
+  ],
+  "sourceRefs": [
+    "src.fpp3",
+    "src.statsmodels-docs"
+  ],
+  "needsReview": [
+    {
+      "claim": "Ratings, strengths, weaknesses and guidance in this profile",
+      "reason": "Editorial judgment based on established practice; not measured or checked against an opened comparison study",
+      "raisedAt": "2026-11-30"
+    }
+  ]
+}

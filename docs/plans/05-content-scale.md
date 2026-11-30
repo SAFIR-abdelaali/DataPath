@@ -30,7 +30,8 @@ The counts in this table come from the generated appendix. Re-run `npm run plans
 | 3     | 2026-11-30 | Drafted: 14 modules, 116 questions, 26 new scenes, 1 case. Second review pending                      |
 | 4     | 2026-11-30 | Drafted: 18 modules, 144 questions, 30 scenes, 5 new cases. Review pass R1 pending                    |
 | 5     | 2026-11-30 | Lessons drafted: 12 modules, 96 questions. Scenes and cases deferred                                  |
-| 6–10  |            | Not started                                                                                           |
+| 6     | 2026-11-30 | Lessons drafted: 17 modules, 136 questions. Scenes and cases deferred                                 |
+| 7–10  |            | Not started                                                                                           |
 
 Batch 2 has four cases instead of the two planned, so that every level 2 module is covered. Their ids
 differ from the earlier list: `case.ds.delivery-promises` and `case.ds.customer-segments` are new.

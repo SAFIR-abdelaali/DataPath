@@ -1,0 +1,348 @@
+[
+  {
+    "id": "ds.dl.reinforcement-learning.q01",
+    "moduleId": "ds.dl.reinforcement-learning",
+    "type": "single",
+    "stem": "What does a **policy** specify?",
+    "options": [
+      {
+        "id": "a",
+        "text": "The next state",
+        "isCorrect": false,
+        "explanation": "The environment determines it."
+      },
+      {
+        "id": "b",
+        "text": "Which action to take in each state, possibly with probabilities",
+        "isCorrect": true,
+        "explanation": "It is the agent's behaviour."
+      },
+      {
+        "id": "c",
+        "text": "The reward the environment gives",
+        "isCorrect": false,
+        "explanation": "That is the reward function."
+      },
+      {
+        "id": "d",
+        "text": "The dataset used",
+        "isCorrect": false,
+        "explanation": "Policies are decision rules."
+      }
+    ],
+    "explanation": "State to action.",
+    "difficulty": 1,
+    "tags": [
+      "basics"
+    ],
+    "estimatedSeconds": 40,
+    "sourceRefs": [
+      "src.dqn-paper",
+      "src.ppo-paper",
+      "src.slivkins-bandits"
+    ]
+  },
+  {
+    "id": "ds.dl.reinforcement-learning.q02",
+    "moduleId": "ds.dl.reinforcement-learning",
+    "type": "single",
+    "stem": "Rewards of 1 arrive at each of the next two steps with discount 0.5. What is the discounted return?",
+    "options": [
+      {
+        "id": "a",
+        "text": "1",
+        "isCorrect": false,
+        "explanation": "The second reward counts."
+      },
+      {
+        "id": "b",
+        "text": "1.5",
+        "isCorrect": true,
+        "explanation": "1 + 0.5 × 1."
+      },
+      {
+        "id": "c",
+        "text": "2",
+        "isCorrect": false,
+        "explanation": "This ignores discounting."
+      },
+      {
+        "id": "d",
+        "text": "0.75",
+        "isCorrect": false,
+        "explanation": "This discounts the first reward too."
+      }
+    ],
+    "explanation": "r1 + γ r2.",
+    "difficulty": 2,
+    "tags": [
+      "return",
+      "calculation"
+    ],
+    "estimatedSeconds": 60,
+    "sourceRefs": [
+      "src.dqn-paper",
+      "src.ppo-paper",
+      "src.slivkins-bandits"
+    ]
+  },
+  {
+    "id": "ds.dl.reinforcement-learning.q03",
+    "moduleId": "ds.dl.reinforcement-learning",
+    "type": "single",
+    "stem": "Q = 0, reward 10, the next state's best value is 0, step size 0.1. What is the new Q?",
+    "options": [
+      {
+        "id": "a",
+        "text": "10",
+        "isCorrect": false,
+        "explanation": "The step size limits the change."
+      },
+      {
+        "id": "b",
+        "text": "0.1",
+        "isCorrect": false,
+        "explanation": "That is the step size itself."
+      },
+      {
+        "id": "c",
+        "text": "1",
+        "isCorrect": true,
+        "explanation": "0 + 0.1 × (10 − 0)."
+      },
+      {
+        "id": "d",
+        "text": "9",
+        "isCorrect": false,
+        "explanation": "This subtracts in the wrong way."
+      }
+    ],
+    "explanation": "Move a fraction toward the target.",
+    "difficulty": 3,
+    "tags": [
+      "q-learning",
+      "calculation"
+    ],
+    "estimatedSeconds": 75,
+    "sourceRefs": [
+      "src.dqn-paper",
+      "src.ppo-paper",
+      "src.slivkins-bandits"
+    ]
+  },
+  {
+    "id": "ds.dl.reinforcement-learning.q04",
+    "moduleId": "ds.dl.reinforcement-learning",
+    "type": "single",
+    "stem": "When is a **bandit** formulation enough?",
+    "options": [
+      {
+        "id": "a",
+        "text": "When the environment's state depends on past actions",
+        "isCorrect": false,
+        "explanation": "Bandits ignore that."
+      },
+      {
+        "id": "b",
+        "text": "When rewards arrive after many dependent steps",
+        "isCorrect": false,
+        "explanation": "That calls for the sequential formulation."
+      },
+      {
+        "id": "c",
+        "text": "When actions do not change the situations faced next",
+        "isCorrect": true,
+        "explanation": "There is no long-term state to manage."
+      },
+      {
+        "id": "d",
+        "text": "When there is only one action",
+        "isCorrect": false,
+        "explanation": "Then there is nothing to choose."
+      }
+    ],
+    "explanation": "No state transitions.",
+    "difficulty": 2,
+    "tags": [
+      "bandits"
+    ],
+    "estimatedSeconds": 60,
+    "sourceRefs": [
+      "src.dqn-paper",
+      "src.ppo-paper",
+      "src.slivkins-bandits"
+    ]
+  },
+  {
+    "id": "ds.dl.reinforcement-learning.q05",
+    "moduleId": "ds.dl.reinforcement-learning",
+    "type": "single",
+    "stem": "Which combines a learned **policy** with a learned **value estimate**?",
+    "options": [
+      {
+        "id": "a",
+        "text": "Uniform random action choice",
+        "isCorrect": false,
+        "explanation": "Nothing is learned."
+      },
+      {
+        "id": "b",
+        "text": "Actor-critic",
+        "isCorrect": true,
+        "explanation": "The critic reduces variance in the actor's updates."
+      },
+      {
+        "id": "c",
+        "text": "Linear regression",
+        "isCorrect": false,
+        "explanation": "Not a control method."
+      },
+      {
+        "id": "d",
+        "text": "Pure tabular Q-learning",
+        "isCorrect": false,
+        "explanation": "It learns values only."
+      }
+    ],
+    "explanation": "Actor and critic.",
+    "difficulty": 3,
+    "tags": [
+      "families"
+    ],
+    "estimatedSeconds": 75,
+    "sourceRefs": [
+      "src.dqn-paper",
+      "src.ppo-paper",
+      "src.slivkins-bandits"
+    ]
+  },
+  {
+    "id": "ds.dl.reinforcement-learning.q06",
+    "moduleId": "ds.dl.reinforcement-learning",
+    "type": "multi",
+    "stem": "Which statements about **exploration** are correct?",
+    "options": [
+      {
+        "id": "a",
+        "text": "Without it the agent may never discover better actions",
+        "isCorrect": true,
+        "explanation": "Estimates for untried actions stay poor."
+      },
+      {
+        "id": "b",
+        "text": "It is unnecessary once any positive reward is found",
+        "isCorrect": false,
+        "explanation": "Better actions may remain."
+      },
+      {
+        "id": "c",
+        "text": "In real systems it can affect users and has a cost",
+        "isCorrect": true,
+        "explanation": "It must be limited and monitored."
+      },
+      {
+        "id": "d",
+        "text": "It means always choosing the best-known action",
+        "isCorrect": false,
+        "explanation": "That is exploitation."
+      }
+    ],
+    "explanation": "Learn by trying, carefully.",
+    "difficulty": 3,
+    "tags": [
+      "exploration"
+    ],
+    "estimatedSeconds": 90,
+    "sourceRefs": [
+      "src.dqn-paper",
+      "src.ppo-paper",
+      "src.slivkins-bandits"
+    ]
+  },
+  {
+    "id": "ds.dl.reinforcement-learning.q07",
+    "moduleId": "ds.dl.reinforcement-learning",
+    "type": "single",
+    "stem": "An agent rewarded for time spent in an app learns to send confusing notifications. This is an example of",
+    "options": [
+      {
+        "id": "a",
+        "text": "label noise",
+        "isCorrect": false,
+        "explanation": "The reward was followed exactly."
+      },
+      {
+        "id": "b",
+        "text": "reward hacking",
+        "isCorrect": true,
+        "explanation": "The proxy is maximized at the expense of the intent."
+      },
+      {
+        "id": "c",
+        "text": "over-smoothing",
+        "isCorrect": false,
+        "explanation": "A graph network issue."
+      },
+      {
+        "id": "d",
+        "text": "mode collapse",
+        "isCorrect": false,
+        "explanation": "A generative model issue."
+      }
+    ],
+    "explanation": "The reward was the wrong target.",
+    "difficulty": 3,
+    "tags": [
+      "reward"
+    ],
+    "estimatedSeconds": 75,
+    "sourceRefs": [
+      "src.dqn-paper",
+      "src.ppo-paper",
+      "src.slivkins-bandits"
+    ]
+  },
+  {
+    "id": "ds.dl.reinforcement-learning.q08",
+    "moduleId": "ds.dl.reinforcement-learning",
+    "type": "single",
+    "stem": "A team wants to set prices from historical logs without experimenting on customers. What is the main difficulty?",
+    "options": [
+      {
+        "id": "a",
+        "text": "Policies cannot be trained from data at all",
+        "isCorrect": false,
+        "explanation": "They can, with caution."
+      },
+      {
+        "id": "b",
+        "text": "The logs only show outcomes for actions the old policy chose, so other actions are poorly estimated",
+        "isCorrect": true,
+        "explanation": "Offline evaluation is limited by coverage."
+      },
+      {
+        "id": "c",
+        "text": "Rewards cannot be numeric",
+        "isCorrect": false,
+        "explanation": "They are."
+      },
+      {
+        "id": "d",
+        "text": "Prices cannot be actions",
+        "isCorrect": false,
+        "explanation": "They can."
+      }
+    ],
+    "explanation": "Limited coverage in logged data.",
+    "difficulty": 4,
+    "tags": [
+      "framing"
+    ],
+    "estimatedSeconds": 90,
+    "sourceRefs": [
+      "src.dqn-paper",
+      "src.ppo-paper",
+      "src.slivkins-bandits"
+    ]
+  }
+]

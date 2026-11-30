@@ -1,0 +1,117 @@
+{
+  "id": "arima",
+  "name": "ARIMA",
+  "aliases": [
+    "SARIMA",
+    "Box-Jenkins model"
+  ],
+  "moduleId": "ds.app.forecasting-models",
+  "family": "time-series",
+  "tasks": [
+    "forecasting"
+  ],
+  "paradigm": "supervised",
+  "type": "parametric",
+  "approach": "generative",
+  "oneLiner": "Models a differenced series with autoregressive and moving-average terms, optionally seasonal.",
+  "intuition": "Remove the drift, then predict from recent values and recent surprises.",
+  "howItWorks": "1. Difference until the series looks stationary.\n2. Choose orders using information criteria and diagnostics.\n3. Estimate coefficients.\n4. Check residuals and forecast with intervals.",
+  "objective": {
+    "name": "ARIMA in backshift form",
+    "latex": "(1 - \\phi_1 B - \\dots - \\phi_p B^p)(1 - B)^d y_t = c + (1 + \\theta_1 B + \\dots + \\theta_q B^q)\\varepsilon_t",
+    "symbols": [
+      {
+        "symbol": "B",
+        "meaning": "backshift operator"
+      },
+      {
+        "symbol": "\\phi, \\theta",
+        "meaning": "autoregressive and moving-average coefficients"
+      }
+    ],
+    "intuition": "Past values and past errors explain the present."
+  },
+  "decisionBoundary": "Linear functions of past values and errors of the differenced series.",
+  "assumptions": [
+    "The differenced series is stationary",
+    "Residuals behave like uncorrelated noise"
+  ],
+  "hyperparameters": [
+    {
+      "name": "p",
+      "effect": "Autoregressive order",
+      "whenIncreased": "More memory of values"
+    },
+    {
+      "name": "d",
+      "effect": "Differencing order",
+      "whenIncreased": "Removes trend, adds uncertainty"
+    },
+    {
+      "name": "q",
+      "effect": "Moving-average order",
+      "whenIncreased": "More memory of errors"
+    }
+  ],
+  "strengths": [
+    "Principled intervals and diagnostics",
+    "Works well on single series with autocorrelation"
+  ],
+  "weaknesses": [
+    "Needs care with orders and stationarity",
+    "Linear and one series at a time"
+  ],
+  "whenToUse": [
+    "A few important series with clear autocorrelation",
+    "Interpretable statistical forecasts"
+  ],
+  "whenToAvoid": [
+    "Thousands of short related series",
+    "Strong nonlinear driver effects"
+  ],
+  "ratings": {
+    "interpretability": 4,
+    "accuracyOnTabular": 2,
+    "trainingSpeed": 4,
+    "predictionSpeed": 5,
+    "smallDataFriendliness": 3,
+    "highDimensionality": 1,
+    "robustnessToOutliers": 2,
+    "easeOfTuning": 2
+  },
+  "practical": {
+    "needsFeatureScaling": false,
+    "handlesMissingNatively": false,
+    "handlesCategoricalNatively": false,
+    "outputsCalibratedProbabilities": "n/a",
+    "canExtrapolate": true,
+    "trainingComplexity": "Iterative likelihood fitting per series and order",
+    "predictionComplexity": "Recursive, linear in horizon"
+  },
+  "comparesWith": [
+    {
+      "modelId": "exponential-smoothing",
+      "difference": "Describes level, trend and season directly instead of autocorrelations."
+    },
+    {
+      "modelId": "linear-regression",
+      "difference": "Regression on lags without moving-average error terms."
+    }
+  ],
+  "interviewQuestions": [
+    "What do p, d and q mean?",
+    "How do you choose d?",
+    "ARIMA or exponential smoothing?"
+  ],
+  "sourceRefs": [
+    "src.fpp3",
+    "src.statsmodels-docs"
+  ],
+  "needsReview": [
+    {
+      "claim": "Ratings, strengths, weaknesses and guidance in this profile",
+      "reason": "Editorial judgment based on established practice; not measured or checked against an opened comparison study",
+      "raisedAt": "2026-11-30"
+    }
+  ]
+}

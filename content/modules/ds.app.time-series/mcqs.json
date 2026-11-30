@@ -1,0 +1,337 @@
+[
+  {
+    "id": "ds.app.time-series.q01",
+    "moduleId": "ds.app.time-series",
+    "type": "single",
+    "stem": "A pattern repeating every seven days in daily data is",
+    "options": [
+      {
+        "id": "a",
+        "text": "an outlier",
+        "isCorrect": false,
+        "explanation": "It is regular."
+      },
+      {
+        "id": "b",
+        "text": "trend",
+        "isCorrect": false,
+        "explanation": "A trend is a long-term direction."
+      },
+      {
+        "id": "c",
+        "text": "seasonality",
+        "isCorrect": true,
+        "explanation": "It has a fixed known period."
+      },
+      {
+        "id": "d",
+        "text": "white noise",
+        "isCorrect": false,
+        "explanation": "Noise has no repeating pattern."
+      }
+    ],
+    "explanation": "Fixed period.",
+    "difficulty": 1,
+    "tags": [
+      "components"
+    ],
+    "estimatedSeconds": 40,
+    "sourceRefs": [
+      "src.fpp3"
+    ]
+  },
+  {
+    "id": "ds.app.time-series.q02",
+    "moduleId": "ds.app.time-series",
+    "type": "single",
+    "stem": "Why should time series validation **not** shuffle observations?",
+    "options": [
+      {
+        "id": "a",
+        "text": "Shuffling changes the number of observations",
+        "isCorrect": false,
+        "explanation": "The count is the same."
+      },
+      {
+        "id": "b",
+        "text": "Libraries forbid it",
+        "isCorrect": false,
+        "explanation": "It is a statistical error."
+      },
+      {
+        "id": "c",
+        "text": "It makes training slower",
+        "isCorrect": false,
+        "explanation": "Speed is not the issue."
+      },
+      {
+        "id": "d",
+        "text": "The model would be trained on information from after the period it is tested on",
+        "isCorrect": true,
+        "explanation": "The estimate becomes optimistic."
+      }
+    ],
+    "explanation": "No peeking at the future.",
+    "difficulty": 2,
+    "tags": [
+      "cross-validation"
+    ],
+    "estimatedSeconds": 60,
+    "sourceRefs": [
+      "src.fpp3"
+    ]
+  },
+  {
+    "id": "ds.app.time-series.q03",
+    "moduleId": "ds.app.time-series",
+    "type": "single",
+    "stem": "With 400 observations, what is the approximate 95% band for white-noise autocorrelations?",
+    "options": [
+      {
+        "id": "a",
+        "text": "±0.049",
+        "isCorrect": false,
+        "explanation": "Too narrow."
+      },
+      {
+        "id": "b",
+        "text": "±0.196",
+        "isCorrect": false,
+        "explanation": "That is for 100 observations."
+      },
+      {
+        "id": "c",
+        "text": "±0.098",
+        "isCorrect": true,
+        "explanation": "1.96 / 20."
+      },
+      {
+        "id": "d",
+        "text": "±1.96",
+        "isCorrect": false,
+        "explanation": "Divide by the square root of the length."
+      }
+    ],
+    "explanation": "1.96/√T.",
+    "difficulty": 2,
+    "tags": [
+      "band",
+      "calculation"
+    ],
+    "estimatedSeconds": 60,
+    "sourceRefs": [
+      "src.fpp3"
+    ]
+  },
+  {
+    "id": "ds.app.time-series.q04",
+    "moduleId": "ds.app.time-series",
+    "type": "single",
+    "stem": "What does a first difference of 5, 8, 12 give?",
+    "options": [
+      {
+        "id": "a",
+        "text": "3, 4",
+        "isCorrect": true,
+        "explanation": "Successive changes."
+      },
+      {
+        "id": "b",
+        "text": "5, 8",
+        "isCorrect": false,
+        "explanation": "Those are original values."
+      },
+      {
+        "id": "c",
+        "text": "1",
+        "isCorrect": false,
+        "explanation": "That is the second difference."
+      },
+      {
+        "id": "d",
+        "text": "13, 20",
+        "isCorrect": false,
+        "explanation": "Those are sums."
+      }
+    ],
+    "explanation": "y_t − y_{t−1}.",
+    "difficulty": 2,
+    "tags": [
+      "differencing"
+    ],
+    "estimatedSeconds": 60,
+    "sourceRefs": [
+      "src.fpp3"
+    ]
+  },
+  {
+    "id": "ds.app.time-series.q05",
+    "moduleId": "ds.app.time-series",
+    "type": "single",
+    "stem": "An autocorrelation plot falls very slowly from near 1. What does that suggest?",
+    "options": [
+      {
+        "id": "a",
+        "text": "White noise",
+        "isCorrect": false,
+        "explanation": "Noise has small autocorrelations."
+      },
+      {
+        "id": "b",
+        "text": "Too much differencing",
+        "isCorrect": false,
+        "explanation": "Over-differencing often gives a negative first spike."
+      },
+      {
+        "id": "c",
+        "text": "A pure seasonal pattern with period 2",
+        "isCorrect": false,
+        "explanation": "That would alternate."
+      },
+      {
+        "id": "d",
+        "text": "A trend or non-stationarity, so differencing may help",
+        "isCorrect": true,
+        "explanation": "Persistent correlation signals it."
+      }
+    ],
+    "explanation": "Slow decay signals trend.",
+    "difficulty": 3,
+    "tags": [
+      "acf"
+    ],
+    "estimatedSeconds": 75,
+    "sourceRefs": [
+      "src.fpp3"
+    ]
+  },
+  {
+    "id": "ds.app.time-series.q06",
+    "moduleId": "ds.app.time-series",
+    "type": "multi",
+    "stem": "Which series are typically **non-stationary**?",
+    "options": [
+      {
+        "id": "a",
+        "text": "One with strong yearly seasonality",
+        "isCorrect": true,
+        "explanation": "Its distribution depends on the time of year."
+      },
+      {
+        "id": "b",
+        "text": "One with a rising trend",
+        "isCorrect": true,
+        "explanation": "Its mean changes."
+      },
+      {
+        "id": "c",
+        "text": "One whose variance grows over time",
+        "isCorrect": true,
+        "explanation": "Its spread changes."
+      },
+      {
+        "id": "d",
+        "text": "Independent noise with constant mean and variance",
+        "isCorrect": false,
+        "explanation": "It is stationary."
+      }
+    ],
+    "explanation": "Properties that depend on time.",
+    "difficulty": 3,
+    "tags": [
+      "stationarity"
+    ],
+    "estimatedSeconds": 90,
+    "sourceRefs": [
+      "src.fpp3"
+    ]
+  },
+  {
+    "id": "ds.app.time-series.q07",
+    "moduleId": "ds.app.time-series",
+    "type": "single",
+    "stem": "Two unrelated series both rise over ten years and correlate at 0.95. What is the likely explanation?",
+    "options": [
+      {
+        "id": "a",
+        "text": "One causes the other",
+        "isCorrect": false,
+        "explanation": "Correlation of trends shows no such thing."
+      },
+      {
+        "id": "b",
+        "text": "A shared trend produces spurious correlation",
+        "isCorrect": true,
+        "explanation": "Compare changes or detrended series."
+      },
+      {
+        "id": "c",
+        "text": "The sample is too large",
+        "isCorrect": false,
+        "explanation": "Size does not create it."
+      },
+      {
+        "id": "d",
+        "text": "Correlation cannot be computed for series",
+        "isCorrect": false,
+        "explanation": "It can, misleadingly."
+      }
+    ],
+    "explanation": "Trends deceive.",
+    "difficulty": 3,
+    "tags": [
+      "spurious"
+    ],
+    "estimatedSeconds": 75,
+    "sourceRefs": [
+      "src.fpp3"
+    ]
+  },
+  {
+    "id": "ds.app.time-series.q08",
+    "moduleId": "ds.app.time-series",
+    "type": "ordering",
+    "stem": "Order a rolling-origin backtest.",
+    "options": [
+      {
+        "id": "a",
+        "text": "Train on data up to a cut-off date",
+        "isCorrect": true,
+        "explanation": "Only the past."
+      },
+      {
+        "id": "b",
+        "text": "Forecast the following horizon",
+        "isCorrect": true,
+        "explanation": "As in production."
+      },
+      {
+        "id": "c",
+        "text": "Move the cut-off forward and repeat",
+        "isCorrect": true,
+        "explanation": "Average over several origins."
+      },
+      {
+        "id": "d",
+        "text": "Record the errors against what happened",
+        "isCorrect": true,
+        "explanation": "Measure."
+      }
+    ],
+    "correctOrder": [
+      "a",
+      "b",
+      "d",
+      "c"
+    ],
+    "explanation": "Train, forecast, score, roll.",
+    "difficulty": 3,
+    "tags": [
+      "backtest"
+    ],
+    "estimatedSeconds": 90,
+    "sourceRefs": [
+      "src.fpp3"
+    ]
+  }
+]

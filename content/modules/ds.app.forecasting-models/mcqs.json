@@ -1,0 +1,331 @@
+[
+  {
+    "id": "ds.app.forecasting-models.q01",
+    "moduleId": "ds.app.forecasting-models",
+    "type": "single",
+    "stem": "What does the **seasonal naive** method predict for next Monday in daily data with a weekly season?",
+    "options": [
+      {
+        "id": "a",
+        "text": "The average of all history",
+        "isCorrect": false,
+        "explanation": "That is the mean method."
+      },
+      {
+        "id": "b",
+        "text": "Yesterday's value",
+        "isCorrect": false,
+        "explanation": "That is the naive method."
+      },
+      {
+        "id": "c",
+        "text": "The value observed last Monday",
+        "isCorrect": true,
+        "explanation": "Same point in the previous season."
+      },
+      {
+        "id": "d",
+        "text": "A straight-line trend",
+        "isCorrect": false,
+        "explanation": "That is a drift or trend method."
+      }
+    ],
+    "explanation": "Same weekday last week.",
+    "difficulty": 1,
+    "tags": [
+      "benchmark"
+    ],
+    "estimatedSeconds": 40,
+    "sourceRefs": [
+      "src.fpp3"
+    ]
+  },
+  {
+    "id": "ds.app.forecasting-models.q02",
+    "moduleId": "ds.app.forecasting-models",
+    "type": "single",
+    "stem": "With smoothing weight 0.5, previous level 40 and a new observation 60, what is the new level?",
+    "options": [
+      {
+        "id": "a",
+        "text": "50",
+        "isCorrect": true,
+        "explanation": "0.5 × 60 + 0.5 × 40."
+      },
+      {
+        "id": "b",
+        "text": "60",
+        "isCorrect": false,
+        "explanation": "That would need a weight of one."
+      },
+      {
+        "id": "c",
+        "text": "100",
+        "isCorrect": false,
+        "explanation": "The weights sum to one."
+      },
+      {
+        "id": "d",
+        "text": "40",
+        "isCorrect": false,
+        "explanation": "That would need a weight of zero."
+      }
+    ],
+    "explanation": "Weighted average.",
+    "difficulty": 2,
+    "tags": [
+      "smoothing",
+      "calculation"
+    ],
+    "estimatedSeconds": 60,
+    "sourceRefs": [
+      "src.fpp3"
+    ]
+  },
+  {
+    "id": "ds.app.forecasting-models.q03",
+    "moduleId": "ds.app.forecasting-models",
+    "type": "single",
+    "stem": "What does a smoothing weight close to **one** do?",
+    "options": [
+      {
+        "id": "a",
+        "text": "Damps the trend",
+        "isCorrect": false,
+        "explanation": "That is another parameter."
+      },
+      {
+        "id": "b",
+        "text": "Follows recent observations closely, with little memory",
+        "isCorrect": true,
+        "explanation": "The forecast reacts quickly and is noisier."
+      },
+      {
+        "id": "c",
+        "text": "Removes seasonality",
+        "isCorrect": false,
+        "explanation": "It does not model season."
+      },
+      {
+        "id": "d",
+        "text": "Gives all history equal weight",
+        "isCorrect": false,
+        "explanation": "Small weights approach that."
+      }
+    ],
+    "explanation": "Short memory.",
+    "difficulty": 2,
+    "tags": [
+      "alpha"
+    ],
+    "estimatedSeconds": 60,
+    "sourceRefs": [
+      "src.fpp3"
+    ]
+  },
+  {
+    "id": "ds.app.forecasting-models.q04",
+    "moduleId": "ds.app.forecasting-models",
+    "type": "single",
+    "stem": "In ARIMA(p, d, q), what is **d**?",
+    "options": [
+      {
+        "id": "a",
+        "text": "The number of autoregressive terms",
+        "isCorrect": false,
+        "explanation": "That is p."
+      },
+      {
+        "id": "b",
+        "text": "The number of moving-average terms",
+        "isCorrect": false,
+        "explanation": "That is q."
+      },
+      {
+        "id": "c",
+        "text": "The number of times the series is differenced",
+        "isCorrect": true,
+        "explanation": "It handles non-stationary level."
+      },
+      {
+        "id": "d",
+        "text": "The seasonal period",
+        "isCorrect": false,
+        "explanation": "That is written separately."
+      }
+    ],
+    "explanation": "Differencing order.",
+    "difficulty": 2,
+    "tags": [
+      "arima"
+    ],
+    "estimatedSeconds": 60,
+    "sourceRefs": [
+      "src.fpp3"
+    ]
+  },
+  {
+    "id": "ds.app.forecasting-models.q05",
+    "moduleId": "ds.app.forecasting-models",
+    "type": "single",
+    "stem": "A retailer must forecast 20,000 products, many with short histories. What is a strong approach to test?",
+    "options": [
+      {
+        "id": "a",
+        "text": "A global model trained across products, compared with per-series benchmarks",
+        "isCorrect": true,
+        "explanation": "It shares information between related series."
+      },
+      {
+        "id": "b",
+        "text": "Hand-tuned individual ARIMA models only",
+        "isCorrect": false,
+        "explanation": "Costly and weak for short series."
+      },
+      {
+        "id": "c",
+        "text": "No benchmark, since deep models always win",
+        "isCorrect": false,
+        "explanation": "Benchmarks remain essential."
+      },
+      {
+        "id": "d",
+        "text": "One forecast for all products",
+        "isCorrect": false,
+        "explanation": "It ignores differences."
+      }
+    ],
+    "explanation": "Pool and compare.",
+    "difficulty": 3,
+    "tags": [
+      "global"
+    ],
+    "estimatedSeconds": 90,
+    "sourceRefs": [
+      "src.fpp3"
+    ]
+  },
+  {
+    "id": "ds.app.forecasting-models.q06",
+    "moduleId": "ds.app.forecasting-models",
+    "type": "multi",
+    "stem": "Which make a backtest **unrealistic**?",
+    "options": [
+      {
+        "id": "a",
+        "text": "Ignoring the delay before data arrive",
+        "isCorrect": true,
+        "explanation": "It assumes fresher data than reality."
+      },
+      {
+        "id": "b",
+        "text": "Repeating over several origins",
+        "isCorrect": false,
+        "explanation": "That is good practice."
+      },
+      {
+        "id": "c",
+        "text": "Using actual future promotions that would not have been known",
+        "isCorrect": true,
+        "explanation": "Unavailable information."
+      },
+      {
+        "id": "d",
+        "text": "Training on data from after the forecast origin",
+        "isCorrect": true,
+        "explanation": "Direct leakage."
+      }
+    ],
+    "explanation": "Only what was known then.",
+    "difficulty": 3,
+    "tags": [
+      "leakage"
+    ],
+    "estimatedSeconds": 90,
+    "sourceRefs": [
+      "src.fpp3"
+    ]
+  },
+  {
+    "id": "ds.app.forecasting-models.q07",
+    "moduleId": "ds.app.forecasting-models",
+    "type": "single",
+    "stem": "Forecasts for regions do not add up to the national forecast. What technique addresses this?",
+    "options": [
+      {
+        "id": "a",
+        "text": "Reconciliation across the hierarchy",
+        "isCorrect": true,
+        "explanation": "Forecasts are adjusted to be coherent."
+      },
+      {
+        "id": "b",
+        "text": "Differencing",
+        "isCorrect": false,
+        "explanation": "It handles trends."
+      },
+      {
+        "id": "c",
+        "text": "Dropping the national series",
+        "isCorrect": false,
+        "explanation": "That avoids the problem without solving it."
+      },
+      {
+        "id": "d",
+        "text": "Raising the smoothing weight",
+        "isCorrect": false,
+        "explanation": "It does not enforce sums."
+      }
+    ],
+    "explanation": "Make totals consistent.",
+    "difficulty": 3,
+    "tags": [
+      "hierarchy"
+    ],
+    "estimatedSeconds": 75,
+    "sourceRefs": [
+      "src.fpp3"
+    ]
+  },
+  {
+    "id": "ds.app.forecasting-models.q08",
+    "moduleId": "ds.app.forecasting-models",
+    "type": "single",
+    "stem": "Why use a **damped** trend for long horizons?",
+    "options": [
+      {
+        "id": "a",
+        "text": "It makes intervals zero",
+        "isCorrect": false,
+        "explanation": "Uncertainty remains."
+      },
+      {
+        "id": "b",
+        "text": "It doubles the slope",
+        "isCorrect": false,
+        "explanation": "It reduces its influence."
+      },
+      {
+        "id": "c",
+        "text": "It removes the level",
+        "isCorrect": false,
+        "explanation": "The level remains."
+      },
+      {
+        "id": "d",
+        "text": "Extrapolating a trend indefinitely tends to overshoot, and damping lets it level off",
+        "isCorrect": true,
+        "explanation": "Forecasts approach a limit."
+      }
+    ],
+    "explanation": "Trends fade.",
+    "difficulty": 4,
+    "tags": [
+      "damping"
+    ],
+    "estimatedSeconds": 90,
+    "sourceRefs": [
+      "src.fpp3"
+    ]
+  }
+]
