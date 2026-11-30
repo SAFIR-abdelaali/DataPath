@@ -10,6 +10,7 @@ phase has its own plan file with tasks, file paths and acceptance criteria. The 
 | [04-practice-engine.md](04-practice-engine.md)                   | Prompt 4: MCQ engine, scoring, SRS, case-study engine, question bank         |
 | [05-content-scale.md](05-content-scale.md)                       | Prompt 5: authoring the remaining 161 modules in 10 batches, review passes   |
 | [06-launch.md](06-launch.md)                                     | SEO, audits, error reporting, Vercel and Supabase go-live checklist          |
+| [07-completion-plan.md](07-completion-plan.md)                   | Audit after batch 3 and the phased plan for everything still missing         |
 | [generated/content-batches.md](generated/content-batches.md)     | Every module by batch, with prerequisites and animations                     |
 | [generated/animation-catalog.md](generated/animation-catalog.md) | Every animation by engine                                                    |
 
