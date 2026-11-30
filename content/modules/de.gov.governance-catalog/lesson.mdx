@@ -1,0 +1,126 @@
+---
+moduleId: de.gov.governance-catalog
+title: Governance, Catalogs and Compliance
+readingMinutes: 30
+updatedAt: "2026-11-30"
+---
+
+## Who decides, and how do we know?
+
+As data spread, simple questions become hard. What does this column mean? Who may see it? How long do we keep it? Where else is it copied? Can we delete one person's records? **Data governance** is the set of roles, rules and processes that makes such questions answerable. It succeeds when it lives in systems and daily habits, not only in documents.
+
+## Roles
+
+An **owner** is accountable for a data set and decides about access, quality and retention. A **steward** looks after definitions and metadata. A **platform team** operates systems and technical controls. **Consumers** use data within the rules. Name real teams for each. A data set without an owner has no one to fix or retire it.
+
+## Catalog
+
+A **data catalog** is a searchable inventory: data sets, columns, descriptions, owners, classification, freshness, usage and lineage. It helps people find existing data instead of rebuilding it and judge whether to trust it. The second worked example measures coverage at 30% and suggests starting with the most used and most sensitive.
+
+## Keeping metadata alive
+
+Manually entered catalogs decay. Collect structure, lineage, usage and quality results automatically; require owners and descriptions when data sets are published; show catalog information inside the tools people use; and review stale entries. A wrong description is worse than none.
+
+## Lineage
+
+**Lineage** records how data flow from sources to uses, by table and sometimes by column. It supports impact analysis before changes, investigation after faults, audit questions and finding the copies of sensitive data. It can be gathered from transformation code, query history and events using open standards. Manual exports often escape it.
+
+## Definitions
+
+Maintain a glossary of business terms with owners, linked to the data sets and metrics that implement them. Resolve conflicts explicitly: two legitimate meanings need two names.
+
+## Access governance
+
+Provide a way to request access with a stated purpose, approval by the owner, automatic provisioning through roles, expiry and periodic recertification. Record decisions. A slow process pushes people toward copies and shared accounts, so make the proper path quick.
+
+## Retention
+
+A **retention schedule** states for each category how long data are kept, why, and what happens afterwards: delete, aggregate or archive. Storage limitation principles require not keeping identifiable data longer than needed, while other laws may require keeping some records. A **legal hold** suspends deletion. Automate expiry, and verify it runs.
+
+## The right to erasure
+
+The GDPR gives people a right to have personal data erased on defined grounds, such as when no longer necessary or consent is withdrawn, with exceptions including legal obligations and certain public-interest purposes. Whether a request applies is a legal decision; carrying it out is largely engineering.
+
+<Animation id="erasure-propagation" />
+
+## Finding every copy
+
+A person's data may sit in source databases, raw files, event logs, warehouse tables, feature stores, search indexes, exports and backups. The third worked example counts five places. Lineage and a map of identifiers show where to act. Stop pipelines from restoring deleted data from an untouched source.
+
+## Erasure in analytical storage
+
+Table formats and columnar files do not delete in place. A delete writes new files while old ones remain for history. Complete removal requires deleting rows, ensuring change records are merged, expiring old versions and cleaning files. The first worked example adds delays of seventeen days. Append-only event logs need retention limits or compaction, and backups follow their own documented cycle, with deletions reapplied after restoration.
+
+## Designing for deletion
+
+Keep identifying attributes in few places and reference people by surrogate keys elsewhere, so that removing the mapping anonymizes much downstream data, subject to assessment. **Crypto-shredding** encrypts each subject's data with a separate key and destroys the key to render it unreadable, including in copies, if keys were scoped and managed correctly.
+
+## Verification and records
+
+After erasure, search known locations and record what was done and when, without recreating the data in the record. Keep evidence for auditors.
+
+## Audit
+
+An **audit log** shows who accessed or changed what. Protect it from alteration by the people it records, keep it for the required period and review it. Be ready to show access rules, their approvals, retention execution and lineage on request.
+
+## Proportion and adoption
+
+Heavy processes get bypassed. Start with the sensitive and important data, automate evidence, make compliant paths the easiest and measure: coverage, access request time, overdue reviews, retention failures and erasure completion time.
+
+## An erasure request, followed
+
+A verified request arrives for one customer. The responsible team confirms that erasure applies and notes anything that must be retained, such as invoices required by law. Engineering looks up every identifier the person has in each system, since email, account number and device identifiers may differ. The catalog and lineage list the data sets derived from those sources.
+
+The source application deletes or anonymizes the record. Change capture carries that deletion into raw and current tables. A job removes the person's rows from raw event files and modeled tables, then rewrites affected files. Old table versions expire after their retention period and cleanup deletes the files. Search indexes, feature stores and caches are updated. Known exports are recalled or deleted. A suppression record containing only what is necessary prevents a later reload from restoring the data. Backups age out on their schedule, and the restoration procedure reapplies deletions.
+
+Each step is logged with date and result. A verification query confirms absence in the live stores. The request is closed within the deadline, with the retained items and their reasons recorded.
+
+Where this takes weeks of manual work, the design is the problem: identifiers scattered, lineage missing, copies unmanaged. Improving those pays off at every later request.
+
+## Starting a governance effort
+
+Choose one business area. List its important data sets, assign owners, describe them, classify sensitive columns, set retention and collect lineage automatically where possible. Run one access review and one deletion test. Report what was found, which is usually surprising enough to justify the next area. Policies written first, without this evidence, tend to describe an organization that does not exist.
+
+## Measuring usefulness
+
+Count how often people search the catalog and find an answer, how long an access request takes, how many incidents involved unclear ownership and how long erasure takes. Governance that improves these earns its place; documentation nobody reads does not.
+
+## Reviewing access
+
+Periodically ask each owner to confirm who still needs access to their data, showing when each person last used it. Remove what is unused and unconfirmed. Make the review small and frequent, since a yearly list of thousands of entries is approved without being read. Record the outcome as evidence. Access that accumulates without review is one of the most common audit findings and one of the easiest to prevent with automation and a short, regular habit.
+
+## When rules conflict
+
+Retention duties may require keeping a record that a person asks to have erased. Privacy rules may restrict a use that analysts value. Governance does not remove such conflicts; it gives them a place to be decided by accountable people, with advice, and a record of the reasoning. Engineers contribute the facts: where the data are, what each option would require and what would break. They should not be left to settle legal questions by default inside a pipeline's code.
+
+## Keeping it small
+
+Every rule needs an owner and a way to check it. Remove rules that have neither, merge overlapping ones and publish the short list in the place where people create data sets, which is the moment when the guidance can still change what they do.
+
+## Making metadata part of publishing
+
+The cheapest moment to record who owns a data set, what it means, how sensitive it is and how long it should live is when it is created. Require those four fields in the same change that creates the table, check them automatically and fill everything else, such as structure, lineage and usage, from the systems themselves. Later campaigns to document thousands of existing tables are expensive and incomplete. Where a backlog already exists, work through it by use, retiring unused data sets instead of describing them, which reduces both the work and the exposure. Review the backlog monthly until it is gone.
+
+## Honest status
+
+Show in the catalog whether a data set is certified, experimental or deprecated, so that people can choose with their eyes open and stop relying on abandoned copies.
+
+## In short
+
+Give each data set an owner, record where it flows, decide how long it lives and prove that a deletion reaches every place the data went.
+
+## What an interviewer is listening for
+
+*"Delete one user's data everywhere."* Identify the person across systems, use lineage, delete or shred in each store, handle history, logs and backups, block reintroduction and verify.
+
+*"How would you design retention?"* Categories, purposes, durations, holds, automation and proof.
+
+*"What is a catalog for?"* Discovery, meaning, ownership, trust and impact.
+
+## Summary
+
+- Governance assigns decisions to named owners.
+- Catalogs and lineage make data findable and traceable, if automated.
+- Retention must be defined and executed.
+- Erasure has to reach every copy, history and backup.
+- Make correct behaviour the easy path.

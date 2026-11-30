@@ -1,0 +1,338 @@
+[
+  {
+    "id": "de.gov.governance-catalog.q01",
+    "moduleId": "de.gov.governance-catalog",
+    "type": "single",
+    "stem": "What is a data catalog for?",
+    "options": [
+      {
+        "id": "a",
+        "text": "Storing every row",
+        "isCorrect": false,
+        "explanation": "Storage does."
+      },
+      {
+        "id": "b",
+        "text": "Replacing access control",
+        "isCorrect": false,
+        "explanation": "Controls remain."
+      },
+      {
+        "id": "c",
+        "text": "Executing transformations",
+        "isCorrect": false,
+        "explanation": "Pipelines do that."
+      },
+      {
+        "id": "d",
+        "text": "Helping people find and understand data sets and their owners",
+        "isCorrect": true,
+        "explanation": "An inventory with metadata."
+      }
+    ],
+    "explanation": "Discovery and understanding.",
+    "difficulty": 1,
+    "tags": [
+      "catalog"
+    ],
+    "estimatedSeconds": 40,
+    "sourceRefs": [
+      "src.gdpr-art17",
+      "src.openmetadata-lineage"
+    ]
+  },
+  {
+    "id": "de.gov.governance-catalog.q02",
+    "moduleId": "de.gov.governance-catalog",
+    "type": "single",
+    "stem": "Why is a single delete statement often insufficient for erasure?",
+    "options": [
+      {
+        "id": "a",
+        "text": "Databases cannot find rows",
+        "isCorrect": false,
+        "explanation": "They can."
+      },
+      {
+        "id": "b",
+        "text": "Copies, raw files, history and backups may still hold the data",
+        "isCorrect": true,
+        "explanation": "All must be handled."
+      },
+      {
+        "id": "c",
+        "text": "Delete statements never work",
+        "isCorrect": false,
+        "explanation": "They do for the target."
+      },
+      {
+        "id": "d",
+        "text": "Erasure forbids deleting",
+        "isCorrect": false,
+        "explanation": "The opposite."
+      }
+    ],
+    "explanation": "Many copies.",
+    "difficulty": 2,
+    "tags": [
+      "erasure"
+    ],
+    "estimatedSeconds": 60,
+    "sourceRefs": [
+      "src.gdpr-art17",
+      "src.openmetadata-lineage"
+    ]
+  },
+  {
+    "id": "de.gov.governance-catalog.q03",
+    "moduleId": "de.gov.governance-catalog",
+    "type": "single",
+    "stem": "Delete applied in 2 days, history kept 14 days, cleanup every 7 days. Longest time to physical removal?",
+    "options": [
+      {
+        "id": "a",
+        "text": "23 days",
+        "isCorrect": true,
+        "explanation": "2 + 14 + 7."
+      },
+      {
+        "id": "b",
+        "text": "2 days",
+        "isCorrect": false,
+        "explanation": "Only the logical delete."
+      },
+      {
+        "id": "c",
+        "text": "14 days",
+        "isCorrect": false,
+        "explanation": "Ignores other steps."
+      },
+      {
+        "id": "d",
+        "text": "16 days",
+        "isCorrect": false,
+        "explanation": "Ignores cleanup."
+      }
+    ],
+    "explanation": "Add the stages.",
+    "difficulty": 3,
+    "tags": [
+      "timeline"
+    ],
+    "estimatedSeconds": 75,
+    "sourceRefs": [
+      "src.gdpr-art17",
+      "src.openmetadata-lineage"
+    ]
+  },
+  {
+    "id": "de.gov.governance-catalog.q04",
+    "moduleId": "de.gov.governance-catalog",
+    "type": "single",
+    "stem": "75 of 300 data sets are documented. Coverage?",
+    "options": [
+      {
+        "id": "a",
+        "text": "75%",
+        "isCorrect": false,
+        "explanation": "Not the ratio."
+      },
+      {
+        "id": "b",
+        "text": "33%",
+        "isCorrect": false,
+        "explanation": "Wrong denominator."
+      },
+      {
+        "id": "c",
+        "text": "4%",
+        "isCorrect": false,
+        "explanation": "Inverted."
+      },
+      {
+        "id": "d",
+        "text": "25%",
+        "isCorrect": true,
+        "explanation": "75 / 300."
+      }
+    ],
+    "explanation": "Documented over total.",
+    "difficulty": 3,
+    "tags": [
+      "coverage"
+    ],
+    "estimatedSeconds": 75,
+    "sourceRefs": [
+      "src.gdpr-art17",
+      "src.openmetadata-lineage"
+    ]
+  },
+  {
+    "id": "de.gov.governance-catalog.q05",
+    "moduleId": "de.gov.governance-catalog",
+    "type": "single",
+    "stem": "What does the GDPR right to erasure include?",
+    "options": [
+      {
+        "id": "a",
+        "text": "A ban on any retention",
+        "isCorrect": false,
+        "explanation": "Retention can be lawful."
+      },
+      {
+        "id": "b",
+        "text": "Grounds on which deletion applies, along with exceptions",
+        "isCorrect": true,
+        "explanation": "It is not absolute."
+      },
+      {
+        "id": "c",
+        "text": "Deletion of anything on any request without limits",
+        "isCorrect": false,
+        "explanation": "Exceptions exist."
+      },
+      {
+        "id": "d",
+        "text": "Deletion only of paper records",
+        "isCorrect": false,
+        "explanation": "Medium does not limit it."
+      }
+    ],
+    "explanation": "Conditional right.",
+    "difficulty": 2,
+    "tags": [
+      "exception"
+    ],
+    "estimatedSeconds": 60,
+    "sourceRefs": [
+      "src.gdpr-art17",
+      "src.openmetadata-lineage"
+    ]
+  },
+  {
+    "id": "de.gov.governance-catalog.q06",
+    "moduleId": "de.gov.governance-catalog",
+    "type": "multi",
+    "stem": "Which design choices make erasure easier?",
+    "options": [
+      {
+        "id": "a",
+        "text": "Keeping identifying attributes in few, known places",
+        "isCorrect": true,
+        "explanation": "Less to find."
+      },
+      {
+        "id": "b",
+        "text": "Untracked exports to personal devices",
+        "isCorrect": false,
+        "explanation": "Cannot be erased reliably."
+      },
+      {
+        "id": "c",
+        "text": "Lineage that records where data are copied",
+        "isCorrect": true,
+        "explanation": "Copies can be located."
+      },
+      {
+        "id": "d",
+        "text": "Free-text copies of identifiers everywhere",
+        "isCorrect": false,
+        "explanation": "Hard to find."
+      }
+    ],
+    "explanation": "Know and limit copies.",
+    "difficulty": 3,
+    "tags": [
+      "design"
+    ],
+    "estimatedSeconds": 90,
+    "sourceRefs": [
+      "src.gdpr-art17",
+      "src.openmetadata-lineage"
+    ]
+  },
+  {
+    "id": "de.gov.governance-catalog.q07",
+    "moduleId": "de.gov.governance-catalog",
+    "type": "single",
+    "stem": "What does crypto-shredding rely on?",
+    "options": [
+      {
+        "id": "a",
+        "text": "Renaming the files",
+        "isCorrect": false,
+        "explanation": "Data remain readable."
+      },
+      {
+        "id": "b",
+        "text": "Physically destroying every disk",
+        "isCorrect": false,
+        "explanation": "Not needed."
+      },
+      {
+        "id": "c",
+        "text": "Compressing the data twice",
+        "isCorrect": false,
+        "explanation": "Still readable."
+      },
+      {
+        "id": "d",
+        "text": "Destroying the key so encrypted data cannot be read",
+        "isCorrect": true,
+        "explanation": "Keys must be scoped appropriately."
+      }
+    ],
+    "explanation": "Destroy the key.",
+    "difficulty": 3,
+    "tags": [
+      "shred"
+    ],
+    "estimatedSeconds": 90,
+    "sourceRefs": [
+      "src.gdpr-art17",
+      "src.openmetadata-lineage"
+    ]
+  },
+  {
+    "id": "de.gov.governance-catalog.q08",
+    "moduleId": "de.gov.governance-catalog",
+    "type": "single",
+    "stem": "A catalog launched a year ago is ignored. What is most likely to help?",
+    "options": [
+      {
+        "id": "a",
+        "text": "Require everyone to type every field by hand",
+        "isCorrect": false,
+        "explanation": "Decays quickly."
+      },
+      {
+        "id": "b",
+        "text": "Hide the catalog further",
+        "isCorrect": false,
+        "explanation": "Less use."
+      },
+      {
+        "id": "c",
+        "text": "Automate metadata, assign owners and show it where people already work",
+        "isCorrect": true,
+        "explanation": "Useful and current."
+      },
+      {
+        "id": "d",
+        "text": "Delete the data sets without entries",
+        "isCorrect": false,
+        "explanation": "Destructive."
+      }
+    ],
+    "explanation": "Make it current and convenient.",
+    "difficulty": 4,
+    "tags": [
+      "adopt"
+    ],
+    "estimatedSeconds": 90,
+    "sourceRefs": [
+      "src.gdpr-art17",
+      "src.openmetadata-lineage"
+    ]
+  }
+]

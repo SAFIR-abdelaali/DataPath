@@ -1,0 +1,132 @@
+---
+moduleId: de.gov.de-strategy
+title: Data Engineering Strategy
+readingMinutes: 28
+updatedAt: "2026-11-30"
+---
+
+## Choosing, not only building
+
+At senior levels the question shifts from how to build a pipeline to **which work is worth doing**, in what order and how anyone will know it helped. **Strategy** is a small set of choices under constraints: the problems to solve, those to leave and the reasons. A list of tools is not a strategy.
+
+## Start with discovery
+
+Before planning, learn. Talk with the people who use data and those who produce it. What are they trying to do? Where do they wait or distrust figures? Collect facts: incidents, missed deadlines, cost by system, time to deliver a new source, duplicated work, systems nobody understands. Look at what already works and should be kept.
+
+## A first period
+
+In the first months in a senior role, a sensible pattern is: listen and measure; fix a small, visible pain to earn trust and learn the system; identify the main risks, such as a fragile critical pipeline or uncontrolled access; then propose priorities with evidence. Avoid announcing a rewrite before understanding why things are as they are.
+
+## From problems to outcomes
+
+State each priority as an **outcome**: "finance closes the month a day sooner because figures reconcile automatically", not "migrate to a new orchestrator". Outcomes allow several solutions, can be measured and keep the team from mistaking activity for progress.
+
+## Prioritizing
+
+Estimate value, confidence and effort. The second worked example scores a modest, certain project above a large, uncertain one. Treat such scores as conversation aids: consider dependencies, risk reduction, urgency and strategic value, and spend a little to raise confidence in big bets.
+
+## The roadmap
+
+<Animation id="platform-roadmap" />
+
+A **roadmap** places work in horizons. **Now**: specific, owned and measurable. **Next**: problems being shaped. **Later**: directions. Show dependencies and what is deliberately not planned. Revisit regularly; changing the plan in light of evidence is success, not failure.
+
+## Balancing kinds of work
+
+Reserve capacity for operating what exists, paying **technical debt**, reducing risk and delivering new capability. A plan that allocates everything to new features ends in incidents that consume the capacity anyway. Describe debt by its consequence: hours lost, failures, blocked changes.
+
+## Cost governance
+
+Make spend visible and owned: attribute by team and workload, set budgets and alerts, review the largest items and stop waste such as unused data sets and idle compute. Track **unit cost**. The first worked example shows total spend rising 30% while cost per run falls by more than a third, which calls for a different conversation than the total alone.
+
+Optimize with **guardrails**: watch reliability, freshness and delivery speed while cutting. Present trade-offs to decision makers rather than hiding them.
+
+## Measuring success
+
+Choose a few measures of each kind. Outcomes: time from request to trusted data, share of critical data meeting objectives, decisions or products enabled. **Adoption**: share of eligible teams using a capability, as in the third worked example. Reliability: incidents, time to detect and recover. Efficiency: unit costs. Experience: what users report. Beware measures that are easy to inflate, such as counts of pipelines.
+
+## Reliability objectives
+
+Agree objectives for the most important data with their consumers. Error budgets give a shared rule for when to favour change and when stability, and turn arguments about priority into evidence.
+
+## Stakeholders and communication
+
+Different audiences need different detail. Leadership wants outcomes, risks, cost and decisions needed. Users want what changes for them and when. The team wants reasons. Write short documents, state assumptions, report progress and misses honestly and ask for specific decisions.
+
+## Build, buy and retire
+
+Judge new capability over several years including people and exit. Equally, decide what to stop: duplicated tools, unused data, custom systems replaced by adequate products. Retiring frees capacity but needs a plan and a deadline.
+
+## People
+
+Strategy is carried out by people. Match plans to skills, invest in learning, spread knowledge so no system depends on one person, keep on-call sustainable and give teams problems with room to decide.
+
+## Governance without paralysis
+
+Set a few standards that prevent expensive inconsistency, enforce them automatically and review exceptions quickly. Leave other choices to teams.
+
+## Revisiting
+
+Each quarter compare results with expectations. What did we learn? Which assumption failed? What should stop? Record decisions and reasons, so that the next review starts from facts.
+
+## A worked outline
+
+A company finds frequent metric disputes, a slow path for new sources and rising cost. The year's choices: define ten critical metrics once with owners; make adding a common source a self-service task; attribute and cut waste with guardrails. Explicitly postponed: a streaming platform, which no current decision needs. Measures, owners and review dates accompany each.
+
+## Writing the strategy page
+
+Keep it short enough to be read. State the situation in a few facts: for example, how long a new source takes, how often critical data are late and how cost has moved. Name the two or three problems that matter most and why. For each, give the outcome sought, the approach, the measure, the owner and the date it will be reviewed. List what will not be done this year and the risks that follow. End with the decisions you need from others.
+
+Test it on three readers: someone who funds the work, someone who uses the data and someone who will build it. Each should be able to say what changes for them. If a reader sees only a list of technologies, rewrite it around their problem.
+
+## Handling disagreement
+
+Priorities compete because different groups feel different pains. Make the criteria explicit, show the evidence and let the accountable person decide trade-offs openly. Record dissent and the conditions that would reopen the question. Quiet compromises that fund everything a little tend to finish nothing.
+
+## Capacity honesty
+
+Estimate how much of the team's time goes to support and incidents, which is often large, and plan with what remains. A roadmap sized for the whole team guarantees slipping, and repeated slipping costs the trust that future proposals depend on. Finishing a smaller set of items and reporting them with their measured effect builds that trust.
+
+## When to change course
+
+A new regulation, a major incident, an acquisition or evidence that an assumption was wrong are reasons to revise. Agree in advance who can reorder the near-term work and how it is communicated, so that urgency is handled deliberately and not by whoever asks most insistently. Afterwards, note what the interruption displaced and when it will return, so that postponed work is not silently forgotten.
+
+## Learning from outcomes
+
+For each completed item, compare the measured result with what was claimed when it was chosen. Some will deliver more and some nothing. Both teach how to estimate better and which kinds of work are worth more of the team's limited time next year.
+
+## A conversation about cost
+
+A director says the platform is too expensive. Begin by agreeing what the figure includes and how it has moved relative to use. Show spend by team and workload and the few items that dominate. Separate waste, which can be removed with little consequence, from spending that buys speed or reliability, where reducing it is a choice with effects. Present those effects concretely: a report an hour later, less history online, slower queries at month end. Ask which the business accepts. Then assign owners, set a target and a date and report against it. This turns a complaint into a decision and prevents quiet cuts that surface later as incidents.
+
+## Building trust early
+
+Deliver something small and useful soon, report one miss openly and keep a promise about when you will return with an answer. Strategy is accepted from people who have shown they understand the current system and tell the truth about it. That credibility is earned in weeks of ordinary work and spent when a harder change, such as retiring a favourite system, has to be proposed.
+
+## Keeping score in public
+
+Publish the few agreed measures with their history, including the ones moving the wrong way, with a short note on what is being done. A visible scoreboard keeps priorities steady between reviews, shows teams that their work matters and makes it harder to redefine success after the fact. Keep it small enough that updating it is automatic, and retire a measure once it no longer informs any decision.
+
+## One page, revisited
+
+Return to the strategy page each quarter, mark what changed and why, and keep the old versions, because the record of changed minds is part of what the next planner needs.
+
+## In short
+
+Choose a few problems worth solving, say what will wait, measure whether users are better off and change the plan openly when the evidence changes.
+
+## What an interviewer is listening for
+
+*"Your first ninety days."* Listen, measure, quick fix, risk assessment, prioritized plan with outcomes.
+
+*"How do you control cost?"* Attribution, unit cost, waste removal, guardrails and ownership.
+
+*"How do you measure platform success?"* Outcomes, adoption, reliability, efficiency and user experience.
+
+## Summary
+
+- Strategy is choosing problems and saying what will not be done.
+- Discover and measure before planning.
+- Express priorities as outcomes in time horizons.
+- Govern cost through visibility and guardrails.
+- Measure adoption and results, and revise openly.

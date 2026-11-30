@@ -1,0 +1,132 @@
+---
+moduleId: de.dq.observability
+title: Observability and Incident Response
+readingMinutes: 30
+updatedAt: "2026-11-30"
+---
+
+## Green jobs, wrong numbers
+
+Every task succeeded, and the dashboard shows half of yesterday's revenue. A partner's file was empty, a filter excluded a new category or a source stopped writing one field. Monitoring that watches only whether jobs ran cannot see this. **Data observability** watches the data themselves, so that faults are detected quickly, located and explained.
+
+## What to watch
+
+**Freshness**: has the table updated, and how old is its newest event? **Volume**: is the number of rows or bytes within the expected range? **Schema**: were columns added, removed or retyped? **Distribution**: have null shares, ranges, category mixes or averages moved unusually? And **lineage**: what feeds this, and what does it feed?
+
+Each sees one kind of fault. A table can be on time, of normal size and filled with wrong values.
+
+## Freshness first
+
+Freshness checks are cheap and catch the most embarrassing failure, silence. Tools can compare the latest load time with warning and error limits. Check at least twice as often as the tightest promise requires, so that there is time to act.
+
+## Volume and distribution
+
+Counts and values vary by weekday, season and growth. A fixed limit either misses real problems or alerts on every holiday. Compare with recent history, ideally the same weekday. The first worked example uses a score based on the median and median absolute deviation, which previous outliers disturb little, and finds a day about four deviations low.
+
+## Fixed rules and learned ranges
+
+Rules express known requirements and are easy to explain. Learned ranges catch the unexpected without manual setup, and can slowly accept decay as normal. Use rules for what must hold, learned ranges for surveillance, and let people mark false alarms to improve them.
+
+## Choosing what to monitor
+
+Monitoring everything produces noise and cost. Begin with data that drive important decisions, then their upstream sources. Give each monitor an owner and a severity based on consumer impact. Route urgent alerts to a person and the rest to a queue reviewed daily.
+
+## Lineage
+
+**Lineage** records how data sets are derived from one another, from sources through transformations to dashboards and applications, sometimes down to columns. It can be collected from transformation code, query logs or events emitted by tools; open standards such as OpenLineage describe datasets, jobs and runs in a common form.
+
+<Animation id="lineage-blast-radius" />
+
+## Using lineage
+
+Downstream, lineage gives the **blast radius**: who is affected and must be told. The third worked example counts nine items. Upstream, it narrows the search for the cause to the chain that feeds the faulty data. Before a change, it shows what to test. Lineage is only as complete as its collection; manual exports and spreadsheets often fall outside it.
+
+## An incident, step by step
+
+1. **Detect and confirm.** Check that the alert is real and how severe.
+2. **Communicate.** Tell affected consumers what is wrong, what not to rely on and when the next update comes.
+3. **Contain.** Pause downstream publication or label outputs so the fault does not spread.
+4. **Locate.** Walk the lineage upstream, comparing counts and values at each step and looking at recent changes.
+5. **Repair.** Fix the cause, rebuild affected data with repeatable jobs.
+6. **Verify.** Reconcile with the source before declaring recovery.
+7. **Review.** Record causes, impact and actions without blaming people.
+
+## Roles
+
+For a serious incident, one person coordinates, one communicates and others investigate. Small teams combine roles but should still name a coordinator, so that updates continue while others dig.
+
+## Measuring response
+
+Track the time from the start of a fault to detection and from detection to resolution. The second worked example shows seven and a half hours before detection and ninety minutes to fix: better detection would help most. Also track who detected it. Reports from consumers before alerts indicate missing monitors.
+
+## Severity
+
+Define levels by harm: wrong figures used for decisions or sent outside the organization rank above a delayed internal table. Severity determines urgency, who is told and whether a written review is required.
+
+## Past decisions
+
+Fixing the table does not fix what was done with wrong numbers. Tell people which period and figures were affected, provide corrected values and note whether reports sent externally must be reissued.
+
+## Prevention
+
+Each review should produce a small number of actions with owners: a check at the source, a contract with a producer, a safer deployment, an earlier alert. Track completion. Repeated incidents with the same cause signal that actions are not being done.
+
+## Cost
+
+Monitoring queries and tools cost money. Compute statistics during pipeline runs where possible, restrict heavy profiling to important data and retire monitors that never lead to action.
+
+## An incident, narrated
+
+At 08:30 a finance analyst reports that yesterday's revenue looks low. The on-call engineer confirms it against the source system: the warehouse total is a fifth short. A message goes to the dashboard's users within minutes stating that yesterday's figures are incomplete and when the next update will follow. Lineage shows the dashboard depends on a sales mart, two intermediate models and three sources. Row counts by stage point to one source, where yesterday's rows stop at 01:00. The ingestion job succeeded, but the partner's file had been split in two and only the first part was picked up.
+
+The engineer loads the second part, reruns the affected models, which overwrite their dates, and compares totals with the source until they match. Users are told the figures are corrected, and the analyst is asked whether any report left the company in the meantime. The review notes that no volume monitor existed on that source, that detection came from a person after seven hours and that the ingestion logic assumed one file per day. Three actions follow: a volume check per source, handling of multiple files with a completeness marker and an alert on short files, each with an owner and date.
+
+## Why detection came late
+
+The job's success signal was true and useless. A comparison of the day's row count with the same weekday in recent weeks would have fired at 01:30, before any user saw the number. Monitoring placed at the earliest point where a fault is visible shortens exposure far more than faster repair does.
+
+## Keeping alerts credible
+
+After each month, list alerts by monitor, how many were real and what was done. Remove or tune those that never led to action. Group related alerts so that one upstream fault produces one notification, with the affected downstream items listed from lineage, and not a flood from every dependent table that buries the message pointing to the cause.
+
+## Building coverage in stages
+
+Begin with the handful of data sets whose failure would be noticed by leadership or customers. For each, add freshness and volume monitors, name an owner and write the first steps for responding. Next, collect lineage for their upstream chain, so that an alert comes with a likely starting point. Then add schema change detection on sources and distribution monitors on the few columns that drive calculations. Only after these work reliably is wide, automatic monitoring worth its noise.
+
+At each stage measure whether incidents are being detected by monitors before people report them. That share is the clearest sign of progress. A rising number of monitors with a falling share of self-detected incidents means effort is going to the wrong places.
+
+## Connecting to deployment
+
+Many incidents follow a change. Record deployments of pipelines and source systems on the same time line as data monitors, so that the question of what changed can be answered at a glance. Where possible, compare a proposed change's output with current production before release and show reviewers the differences in row counts and key totals.
+
+## Making status visible
+
+Consumers should not have to ask whether data are healthy. Show the freshness and any open incident beside the dashboard or table itself, with the owner's name. A visible, accurate status reduces duplicate reports during an incident and builds confidence on ordinary days, because people can see that someone is watching and knows whom to contact when something looks odd to them.
+
+## Learning from quiet periods
+
+When nothing fires for weeks, confirm that monitors still run and receive data. A silently disabled monitor looks exactly like good health, so watch the watchers with a periodic deliberate test and an alert on monitors that stop reporting.
+
+## Closing the loop
+
+Tell the person who reported a problem how it was resolved and what will detect it next time.
+
+## One owner
+
+Every alert needs exactly one team that answers it.
+
+## What an interviewer is listening for
+
+*"The revenue dashboard is wrong."* Confirm, communicate, contain, trace lineage with stage comparisons, repair, verify, correct downstream use and prevent.
+
+*"What would you monitor?"* Freshness, volume, schema and distributions, prioritized by consumers.
+
+*"What is lineage for?"* Impact analysis, cause finding and safe change.
+
+## Summary
+
+- Watch the data, not only the jobs.
+- Freshness, volume, schema and distribution monitors complement each other.
+- Lineage locates causes and affected users.
+- Run incidents with clear communication and verification.
+- Measure detection and repair, and finish the follow-up actions.

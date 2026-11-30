@@ -1,0 +1,338 @@
+[
+  {
+    "id": "de.sd.ml-data.q01",
+    "moduleId": "de.sd.ml-data",
+    "type": "single",
+    "stem": "Which store serves features at prediction time with low latency?",
+    "options": [
+      {
+        "id": "a",
+        "text": "A source code repository",
+        "isCorrect": false,
+        "explanation": "Holds code."
+      },
+      {
+        "id": "b",
+        "text": "The online store",
+        "isCorrect": true,
+        "explanation": "Current values by key."
+      },
+      {
+        "id": "c",
+        "text": "A log of builds",
+        "isCorrect": false,
+        "explanation": "Unrelated."
+      },
+      {
+        "id": "d",
+        "text": "The offline store",
+        "isCorrect": false,
+        "explanation": "History for training."
+      }
+    ],
+    "explanation": "Online for serving.",
+    "difficulty": 1,
+    "tags": [
+      "online"
+    ],
+    "estimatedSeconds": 40,
+    "sourceRefs": [
+      "src.feast-pit",
+      "src.openlineage"
+    ]
+  },
+  {
+    "id": "de.sd.ml-data.q02",
+    "moduleId": "de.sd.ml-data",
+    "type": "single",
+    "stem": "A point-in-time join attaches to each example",
+    "options": [
+      {
+        "id": "a",
+        "text": "the newest values existing today",
+        "isCorrect": false,
+        "explanation": "Leaks the future."
+      },
+      {
+        "id": "b",
+        "text": "only values from the first day",
+        "isCorrect": false,
+        "explanation": "Stale and wrong."
+      },
+      {
+        "id": "c",
+        "text": "random historical values",
+        "isCorrect": false,
+        "explanation": "Meaningless."
+      },
+      {
+        "id": "d",
+        "text": "feature values available at the example's time",
+        "isCorrect": true,
+        "explanation": "No future information."
+      }
+    ],
+    "explanation": "As of then.",
+    "difficulty": 2,
+    "tags": [
+      "pit"
+    ],
+    "estimatedSeconds": 60,
+    "sourceRefs": [
+      "src.feast-pit",
+      "src.openlineage"
+    ]
+  },
+  {
+    "id": "de.sd.ml-data.q03",
+    "moduleId": "de.sd.ml-data",
+    "type": "single",
+    "stem": "Values: 10 on 2 May, 14 on 9 May. An example is dated 7 May with a generous limit. Which value?",
+    "options": [
+      {
+        "id": "a",
+        "text": "24",
+        "isCorrect": false,
+        "explanation": "Values are not summed."
+      },
+      {
+        "id": "b",
+        "text": "10",
+        "isCorrect": true,
+        "explanation": "The latest not after 7 May."
+      },
+      {
+        "id": "c",
+        "text": "12",
+        "isCorrect": false,
+        "explanation": "Interpolation uses the future."
+      },
+      {
+        "id": "d",
+        "text": "14",
+        "isCorrect": false,
+        "explanation": "It was recorded later."
+      }
+    ],
+    "explanation": "Latest at or before.",
+    "difficulty": 3,
+    "tags": [
+      "select"
+    ],
+    "estimatedSeconds": 75,
+    "sourceRefs": [
+      "src.feast-pit",
+      "src.openlineage"
+    ]
+  },
+  {
+    "id": "de.sd.ml-data.q04",
+    "moduleId": "de.sd.ml-data",
+    "type": "single",
+    "stem": "A feature value is 10 days older than an example and the limit is 7 days. What happens?",
+    "options": [
+      {
+        "id": "a",
+        "text": "The example's date is changed",
+        "isCorrect": false,
+        "explanation": "Dates are not altered."
+      },
+      {
+        "id": "b",
+        "text": "A future value replaces it",
+        "isCorrect": false,
+        "explanation": "That leaks."
+      },
+      {
+        "id": "c",
+        "text": "It is used anyway",
+        "isCorrect": false,
+        "explanation": "The limit forbids it."
+      },
+      {
+        "id": "d",
+        "text": "It is not joined",
+        "isCorrect": true,
+        "explanation": "Too old to use."
+      }
+    ],
+    "explanation": "Outside the limit.",
+    "difficulty": 3,
+    "tags": [
+      "ttl"
+    ],
+    "estimatedSeconds": 75,
+    "sourceRefs": [
+      "src.feast-pit",
+      "src.openlineage"
+    ]
+  },
+  {
+    "id": "de.sd.ml-data.q05",
+    "moduleId": "de.sd.ml-data",
+    "type": "single",
+    "stem": "Training-serving skew is",
+    "options": [
+      {
+        "id": "a",
+        "text": "a very large training set",
+        "isCorrect": false,
+        "explanation": "Size is not skew."
+      },
+      {
+        "id": "b",
+        "text": "a difference between feature values or logic in training and in serving",
+        "isCorrect": true,
+        "explanation": "The model sees something else."
+      },
+      {
+        "id": "c",
+        "text": "a slow network only",
+        "isCorrect": false,
+        "explanation": "Latency is separate."
+      },
+      {
+        "id": "d",
+        "text": "class imbalance by itself",
+        "isCorrect": false,
+        "explanation": "A different issue."
+      }
+    ],
+    "explanation": "Inconsistent inputs.",
+    "difficulty": 2,
+    "tags": [
+      "skew"
+    ],
+    "estimatedSeconds": 60,
+    "sourceRefs": [
+      "src.feast-pit",
+      "src.openlineage"
+    ]
+  },
+  {
+    "id": "de.sd.ml-data.q06",
+    "moduleId": "de.sd.ml-data",
+    "type": "multi",
+    "stem": "Which reduce skew?",
+    "options": [
+      {
+        "id": "a",
+        "text": "Writing each feature twice in different languages without tests",
+        "isCorrect": false,
+        "explanation": "Invites drift."
+      },
+      {
+        "id": "b",
+        "text": "Logging served values and comparing them with offline ones",
+        "isCorrect": true,
+        "explanation": "Detects differences."
+      },
+      {
+        "id": "c",
+        "text": "Ignoring when data became available",
+        "isCorrect": false,
+        "explanation": "Creates leakage."
+      },
+      {
+        "id": "d",
+        "text": "One feature definition used for both paths",
+        "isCorrect": true,
+        "explanation": "Same logic."
+      }
+    ],
+    "explanation": "Share and verify.",
+    "difficulty": 3,
+    "tags": [
+      "prevent"
+    ],
+    "estimatedSeconds": 90,
+    "sourceRefs": [
+      "src.feast-pit",
+      "src.openlineage"
+    ]
+  },
+  {
+    "id": "de.sd.ml-data.q07",
+    "moduleId": "de.sd.ml-data",
+    "type": "single",
+    "stem": "Offline accuracy is excellent but live accuracy is poor. A feature was computed with data from after the prediction time. What is this?",
+    "options": [
+      {
+        "id": "a",
+        "text": "Underfitting only",
+        "isCorrect": false,
+        "explanation": "Offline results were high."
+      },
+      {
+        "id": "b",
+        "text": "A storage format problem",
+        "isCorrect": false,
+        "explanation": "Not the cause."
+      },
+      {
+        "id": "c",
+        "text": "Too much regularization",
+        "isCorrect": false,
+        "explanation": "Not indicated."
+      },
+      {
+        "id": "d",
+        "text": "Leakage",
+        "isCorrect": true,
+        "explanation": "The future entered training."
+      }
+    ],
+    "explanation": "Future information.",
+    "difficulty": 3,
+    "tags": [
+      "leak"
+    ],
+    "estimatedSeconds": 90,
+    "sourceRefs": [
+      "src.feast-pit",
+      "src.openlineage"
+    ]
+  },
+  {
+    "id": "de.sd.ml-data.q08",
+    "moduleId": "de.sd.ml-data",
+    "type": "single",
+    "stem": "When is a full feature store most justified?",
+    "options": [
+      {
+        "id": "a",
+        "text": "A static report",
+        "isCorrect": false,
+        "explanation": "No model serving."
+      },
+      {
+        "id": "b",
+        "text": "One monthly batch model with a few features",
+        "isCorrect": false,
+        "explanation": "Simple tables suffice."
+      },
+      {
+        "id": "c",
+        "text": "Many models share features and need consistent low latency serving and correct history",
+        "isCorrect": true,
+        "explanation": "Shared infrastructure pays off."
+      },
+      {
+        "id": "d",
+        "text": "A prototype with no users",
+        "isCorrect": false,
+        "explanation": "Too early."
+      }
+    ],
+    "explanation": "Scale and reuse justify it.",
+    "difficulty": 4,
+    "tags": [
+      "need"
+    ],
+    "estimatedSeconds": 90,
+    "sourceRefs": [
+      "src.feast-pit",
+      "src.openlineage"
+    ]
+  }
+]

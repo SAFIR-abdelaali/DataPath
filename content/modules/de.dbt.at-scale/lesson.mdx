@@ -1,0 +1,133 @@
+---
+moduleId: de.dbt.at-scale
+title: dbt at Scale
+readingMinutes: 28
+updatedAt: "2026-11-30"
+---
+
+## When one project becomes everyone's
+
+A few dozen models are easy to run and understand. Several hundred, maintained by many teams, bring new problems: builds take hours, a small change requires waiting for everything, one team's refactoring breaks another's dashboard and nobody
+knows who may use which table. Scaling a transformation project is about **building less** and **promising clearly**.
+
+## State comparison
+
+dbt writes artifacts describing a project and its run. Comparing the current project with the artifacts from production reveals which models are new or **modified**. Selection can then target exactly those, and everything **downstream** of them,
+since a change can alter their results.
+
+## Slim CI
+
+A continuous integration check that builds and tests only modified models and their descendants is often called **slim CI**. The first worked example builds sixteen of six hundred models; the second turns a three hour wait into nine minutes. Each
+proposed change builds into its own temporary schema, so checks do not interfere, and dbt's platform cancels a stale run when a newer commit arrives.
+
+<Animation id="slim-ci-state" />
+
+## Defer
+
+A modified model needs its parents. Building them all would defeat the purpose. With **defer**, a reference to a model that is not selected and not present in the check's schema resolves to the existing object in another environment, usually
+production. The check reads real upstream tables and builds only the change.
+
+## What slim checks miss
+
+Selective checks rely on the dependency graph and detected modifications. They may miss effects through hard-coded names, changes in source data, packages, warehouse settings or logic whose problem appears only with different data. Keep scheduled
+full builds or wider checks, forbid hard-coded references and compare key totals between the check and production.
+
+## Reducing build time
+
+Find the **critical path** and the most expensive models. Convert large rebuilds to incremental models where safe, remove unused models, avoid long chains of views that recompute the same work, filter early, adjust the number of parallel threads and
+schedule different parts at different frequencies according to consumer need. Running everything hourly because one table needs it wastes the rest.
+
+## Contracts
+
+A model others depend on is an interface. An enforced **model contract** declares every column's name and type, and the build fails if the query does not match. Certain constraints can be declared; enforcement depends on the platform. Removing a
+column, changing a type or removing a constraint counts as a breaking change.
+
+A contract checks shape, not meaning. A column can keep its type and change its definition. Pair contracts with data tests, unit tests and written definitions.
+
+## Versions
+
+When a breaking change is necessary, publish a new **version** of the model. Consumers can keep referencing the old one, or pin a version, while unpinned references follow the declared latest. Announce a deprecation date, help consumers move and remove
+the old version when none remain, as the third worked example tracks. Versions add maintenance, so use them for interfaces that others depend on, not for every internal change.
+
+## Access and groups
+
+**Groups** assign models to owning teams. **Access** levels state who may reference a model: **private** within its group, **protected** within the project, which is the default, and **public** to other groups, packages and projects. Publishing should be
+a deliberate act accompanied by documentation, tests, an owner and a contract.
+
+## Multiple projects
+
+Large organizations may split into several projects, for example by domain, so that teams build and deploy independently. A project then refers to a **public** model of another with a two-part reference. dbt offers this cross-project dependency in its
+Enterprise plans, and the upstream must have a production run that publishes the needed information. Alternatives include installing one project as a package inside another, which brings the code along.
+
+## Splitting carefully
+
+Split along ownership boundaries with narrow interfaces. Splitting too early adds coordination without benefit; splitting along technical layers can leave every change crossing projects. Before splitting, make groups and access explicit in one project and
+observe which references cross the lines.
+
+## Exposures
+
+**Exposures** declare the dashboards, applications, notebooks or machine learning uses that depend on models, with an owner and type. They complete the lineage past the warehouse, so a change's reach includes the people to notify, and allow building
+everything a given report needs.
+
+## Governance without bottleneck
+
+Automate rules: marts need descriptions and owners, public models need contracts and key tests, naming follows conventions. Require review from the owning group for changes to public models. Let teams change private models freely.
+
+## Environments and releases
+
+Separate development, checks and production with permissions. Deploy from the main branch, keep the previous artifacts for comparison and know how to roll back: reverting code does not revert data already built, so plan rebuilds.
+
+## Cost control
+
+Report time and cost per model and per team. Review the top items monthly, delete unused models after confirming through usage logs and exposures, and require a stated freshness need for frequent schedules.
+
+## A worked improvement
+
+A nightly run takes three hours. Analysis finds one chain dominating, two large tables rebuilt in full and forty models with no readers. The team makes the two incremental, splits a heavy model, removes the unused ones, runs hourly only the four models that
+need it and adds slim checks. The run drops under an hour and review feedback under ten minutes.
+
+## A change that crosses teams
+
+The finance domain wants to rename an amount column in a public orders model owned by the sales domain. In a small project someone would rename it and fix the references. Here, eight consumers in three projects use the model. The owning team proposes version two with the new name, keeps version one unchanged, marks a deprecation date two months ahead and lists the exposures affected, which include a board dashboard. Consumers pin version one until they are ready. A view that always points to the latest version helps tools that cannot specify one. The old version is removed only when usage logs and references show no readers.
+
+The cost is real: two models to build and test for two months. It buys independence, since no team had to deploy on another team's schedule, and it leaves a record of why the interface changed.
+
+## Keeping checks trustworthy
+
+Selective checks are only as good as the state they compare against. If production artifacts are stale, models appear modified when they are not, or the reverse. Publish artifacts after every successful production run and use the latest. When a check passes but production later fails, ask which assumption differed: data volume, permissions, a source change or an undeclared dependency, and add the missing coverage.
+
+## Platform conventions
+
+At scale, small conventions matter: one naming scheme, one way to declare owners, shared macros for money and time zones and a template for new marts with tests and documentation included. Provide them as a package that projects install and upgrade. Review adoption instead of mandating by memo, and retire conventions that no longer earn their keep. Newcomers should be able to make a correct change in their first week by copying a good example.
+
+## Measuring improvement
+
+Before changing anything, record the full run time, the duration of the longest chain, the typical check time for a proposed change, the number of models without identified readers and monthly compute cost. After each change, record them again. These five figures tell whether the work helped and where to look next. A faster run achieved by dropping tests or freshness guarantees is not an improvement, so report failed tests and late deliveries beside the speed figures. Share the results with the teams who own the models, since most further gains depend on their decisions about what is still needed and how fresh it must be.
+
+## Retiring models
+
+Deletion deserves a procedure: confirm no references, exposures or queries for an agreed period, announce the date, disable the schedule first, then remove the model and finally drop the stored object after a grace period.
+
+## Communicating interfaces
+
+Publish a short page for each public model: purpose, grain, owner, freshness promise, contract, current version and deprecation dates. Link it from the generated documentation. Most cross-team breakage comes from assumptions that nobody wrote down, and a page that answers the usual six questions removes many of them before any automated check is needed. Review these pages when versions change, so that they remain the place people actually look first and trust.
+
+## Review rhythm
+
+Look at build time, cost and ownership gaps on a fixed monthly date, so that drift is noticed early.
+
+## What an interviewer is listening for
+
+*"The run takes three hours."* Measure the critical path and top costs, build less, incrementalize, schedule by need and use selective checks.
+
+*"Explain slim CI."* State comparison selects modified models and descendants; defer supplies unchanged parents.
+
+*"How do teams share models safely?"* Access levels, contracts, versions, owners and exposures.
+
+## Summary
+
+- Compare state to build only what changed and its descendants.
+- Defer reuses existing upstream objects.
+- Contracts fix shape; versions manage breaking change.
+- Access and groups make interfaces deliberate.
+- Measure build time and cost and remove what nobody uses.

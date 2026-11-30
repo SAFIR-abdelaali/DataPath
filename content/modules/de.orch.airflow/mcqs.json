@@ -1,0 +1,346 @@
+[
+  {
+    "id": "de.orch.airflow.q01",
+    "moduleId": "de.orch.airflow",
+    "type": "single",
+    "stem": "Which component decides which task instances are ready to run?",
+    "options": [
+      {
+        "id": "a",
+        "text": "An XCom",
+        "isCorrect": false,
+        "explanation": "It passes values."
+      },
+      {
+        "id": "b",
+        "text": "The scheduler",
+        "isCorrect": true,
+        "explanation": "It hands them to an executor."
+      },
+      {
+        "id": "c",
+        "text": "The metadata database",
+        "isCorrect": false,
+        "explanation": "It stores state."
+      },
+      {
+        "id": "d",
+        "text": "A sensor",
+        "isCorrect": false,
+        "explanation": "It is itself a task."
+      }
+    ],
+    "explanation": "Scheduler decides.",
+    "difficulty": 1,
+    "tags": [
+      "scheduler"
+    ],
+    "estimatedSeconds": 40,
+    "sourceRefs": [
+      "src.airflow-overview",
+      "src.airflow-sensors",
+      "src.airflow-dag-run"
+    ]
+  },
+  {
+    "id": "de.orch.airflow.q02",
+    "moduleId": "de.orch.airflow",
+    "type": "single",
+    "stem": "What are XComs meant for?",
+    "options": [
+      {
+        "id": "a",
+        "text": "Passing small values between tasks",
+        "isCorrect": true,
+        "explanation": "Such as identifiers or paths."
+      },
+      {
+        "id": "b",
+        "text": "Authenticating users",
+        "isCorrect": false,
+        "explanation": "Unrelated."
+      },
+      {
+        "id": "c",
+        "text": "Scheduling Dags",
+        "isCorrect": false,
+        "explanation": "Not their role."
+      },
+      {
+        "id": "d",
+        "text": "Storing large data sets",
+        "isCorrect": false,
+        "explanation": "They belong in external storage."
+      }
+    ],
+    "explanation": "Small messages.",
+    "difficulty": 2,
+    "tags": [
+      "xcom"
+    ],
+    "estimatedSeconds": 60,
+    "sourceRefs": [
+      "src.airflow-overview",
+      "src.airflow-sensors",
+      "src.airflow-dag-run"
+    ]
+  },
+  {
+    "id": "de.orch.airflow.q03",
+    "moduleId": "de.orch.airflow",
+    "type": "single",
+    "stem": "A sensor in poke mode",
+    "options": [
+      {
+        "id": "a",
+        "text": "runs inside the database",
+        "isCorrect": false,
+        "explanation": "It runs as a task."
+      },
+      {
+        "id": "b",
+        "text": "holds a worker slot for its whole wait",
+        "isCorrect": true,
+        "explanation": "Capacity is occupied."
+      },
+      {
+        "id": "c",
+        "text": "never checks its condition",
+        "isCorrect": false,
+        "explanation": "It checks repeatedly."
+      },
+      {
+        "id": "d",
+        "text": "releases its slot between checks",
+        "isCorrect": false,
+        "explanation": "That is reschedule mode."
+      }
+    ],
+    "explanation": "Waiting that occupies.",
+    "difficulty": 2,
+    "tags": [
+      "sensor"
+    ],
+    "estimatedSeconds": 60,
+    "sourceRefs": [
+      "src.airflow-overview",
+      "src.airflow-sensors",
+      "src.airflow-dag-run"
+    ]
+  },
+  {
+    "id": "de.orch.airflow.q04",
+    "moduleId": "de.orch.airflow",
+    "type": "single",
+    "stem": "20 poke sensors per hour each wait 30 minutes. Average slots held?",
+    "options": [
+      {
+        "id": "a",
+        "text": "600",
+        "isCorrect": false,
+        "explanation": "Mixes units."
+      },
+      {
+        "id": "b",
+        "text": "20",
+        "isCorrect": false,
+        "explanation": "Ignores the wait fraction."
+      },
+      {
+        "id": "c",
+        "text": "10",
+        "isCorrect": true,
+        "explanation": "20 × 0.5."
+      },
+      {
+        "id": "d",
+        "text": "1",
+        "isCorrect": false,
+        "explanation": "Far too few."
+      }
+    ],
+    "explanation": "Rate times duration.",
+    "difficulty": 3,
+    "tags": [
+      "calculation"
+    ],
+    "estimatedSeconds": 75,
+    "sourceRefs": [
+      "src.airflow-overview",
+      "src.airflow-sensors",
+      "src.airflow-dag-run"
+    ]
+  },
+  {
+    "id": "de.orch.airflow.q05",
+    "moduleId": "de.orch.airflow",
+    "type": "single",
+    "stem": "With catchup disabled, what happens to old missed schedule times when a Dag is first enabled?",
+    "options": [
+      {
+        "id": "a",
+        "text": "The Dag is deleted",
+        "isCorrect": false,
+        "explanation": "Nothing is deleted."
+      },
+      {
+        "id": "b",
+        "text": "Time stops for the scheduler",
+        "isCorrect": false,
+        "explanation": "Meaningless."
+      },
+      {
+        "id": "c",
+        "text": "They are not all created automatically",
+        "isCorrect": true,
+        "explanation": "Backfill them deliberately if needed."
+      },
+      {
+        "id": "d",
+        "text": "All are created at once",
+        "isCorrect": false,
+        "explanation": "That is catchup."
+      }
+    ],
+    "explanation": "Catchup is opt-in.",
+    "difficulty": 2,
+    "tags": [
+      "catchup"
+    ],
+    "estimatedSeconds": 60,
+    "sourceRefs": [
+      "src.airflow-overview",
+      "src.airflow-sensors",
+      "src.airflow-dag-run"
+    ]
+  },
+  {
+    "id": "de.orch.airflow.q06",
+    "moduleId": "de.orch.airflow",
+    "type": "multi",
+    "stem": "Which are good Dag practices?",
+    "options": [
+      {
+        "id": "a",
+        "text": "Share data through a worker's local disk between tasks",
+        "isCorrect": false,
+        "explanation": "Tasks may run elsewhere."
+      },
+      {
+        "id": "b",
+        "text": "Make tasks safe to rerun",
+        "isCorrect": true,
+        "explanation": "Retries and backfills happen."
+      },
+      {
+        "id": "c",
+        "text": "Store credentials in the Dag file",
+        "isCorrect": false,
+        "explanation": "Use managed connections."
+      },
+      {
+        "id": "d",
+        "text": "Keep top-level code light",
+        "isCorrect": true,
+        "explanation": "It runs at every parse."
+      }
+    ],
+    "explanation": "Light, idempotent, secure.",
+    "difficulty": 3,
+    "tags": [
+      "practice"
+    ],
+    "estimatedSeconds": 90,
+    "sourceRefs": [
+      "src.airflow-overview",
+      "src.airflow-sensors",
+      "src.airflow-dag-run"
+    ]
+  },
+  {
+    "id": "de.orch.airflow.q07",
+    "moduleId": "de.orch.airflow",
+    "type": "single",
+    "stem": "A branch skips one path, and the task joining both paths is skipped too. Why?",
+    "options": [
+      {
+        "id": "a",
+        "text": "XComs are too large",
+        "isCorrect": false,
+        "explanation": "Unrelated."
+      },
+      {
+        "id": "b",
+        "text": "The scheduler ignores branches",
+        "isCorrect": false,
+        "explanation": "It honours them."
+      },
+      {
+        "id": "c",
+        "text": "Joins are impossible in a Dag",
+        "isCorrect": false,
+        "explanation": "They are common."
+      },
+      {
+        "id": "d",
+        "text": "The default rule requires all upstream tasks to succeed",
+        "isCorrect": true,
+        "explanation": "A skipped one does not count as success."
+      }
+    ],
+    "explanation": "Change the trigger rule.",
+    "difficulty": 3,
+    "tags": [
+      "trigger"
+    ],
+    "estimatedSeconds": 90,
+    "sourceRefs": [
+      "src.airflow-overview",
+      "src.airflow-sensors",
+      "src.airflow-dag-run"
+    ]
+  },
+  {
+    "id": "de.orch.airflow.q08",
+    "moduleId": "de.orch.airflow",
+    "type": "single",
+    "stem": "A month must be reprocessed without disturbing today's runs. What is a sound approach?",
+    "options": [
+      {
+        "id": "a",
+        "text": "Clear every run at once with no limits",
+        "isCorrect": false,
+        "explanation": "Overloads the system."
+      },
+      {
+        "id": "b",
+        "text": "Change tasks to use the current date",
+        "isCorrect": false,
+        "explanation": "Processes the wrong periods."
+      },
+      {
+        "id": "c",
+        "text": "Backfill with limited concurrency or a dedicated pool, with idempotent tasks",
+        "isCorrect": true,
+        "explanation": "Capacity and safety are protected."
+      },
+      {
+        "id": "d",
+        "text": "Delete the Dag and recreate it",
+        "isCorrect": false,
+        "explanation": "Loses history."
+      }
+    ],
+    "explanation": "Controlled replay.",
+    "difficulty": 4,
+    "tags": [
+      "backfill"
+    ],
+    "estimatedSeconds": 90,
+    "sourceRefs": [
+      "src.airflow-overview",
+      "src.airflow-sensors",
+      "src.airflow-dag-run"
+    ]
+  }
+]

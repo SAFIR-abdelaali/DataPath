@@ -1,0 +1,338 @@
+[
+  {
+    "id": "de.cloud.fundamentals.q01",
+    "moduleId": "de.cloud.fundamentals",
+    "type": "single",
+    "stem": "How is an item identified in object storage?",
+    "options": [
+      {
+        "id": "a",
+        "text": "By the processor that wrote it",
+        "isCorrect": false,
+        "explanation": "Not an identifier."
+      },
+      {
+        "id": "b",
+        "text": "By its row number in a table",
+        "isCorrect": false,
+        "explanation": "That belongs to databases."
+      },
+      {
+        "id": "c",
+        "text": "By the time of day only",
+        "isCorrect": false,
+        "explanation": "Not unique."
+      },
+      {
+        "id": "d",
+        "text": "By its key within a bucket",
+        "isCorrect": true,
+        "explanation": "A unique name."
+      }
+    ],
+    "explanation": "Bucket and key.",
+    "difficulty": 1,
+    "tags": [
+      "object"
+    ],
+    "estimatedSeconds": 40,
+    "sourceRefs": [
+      "src.s3-intro",
+      "src.iam-best-practices"
+    ]
+  },
+  {
+    "id": "de.cloud.fundamentals.q02",
+    "moduleId": "de.cloud.fundamentals",
+    "type": "single",
+    "stem": "Least privilege means",
+    "options": [
+      {
+        "id": "a",
+        "text": "removing all access from everyone",
+        "isCorrect": false,
+        "explanation": "Work must be possible."
+      },
+      {
+        "id": "b",
+        "text": "granting only the permissions a task needs",
+        "isCorrect": true,
+        "explanation": "Limit the damage of mistakes and leaks."
+      },
+      {
+        "id": "c",
+        "text": "sharing one account among a team",
+        "isCorrect": false,
+        "explanation": "Accountability is lost."
+      },
+      {
+        "id": "d",
+        "text": "giving every user administrator rights",
+        "isCorrect": false,
+        "explanation": "The opposite."
+      }
+    ],
+    "explanation": "Just enough.",
+    "difficulty": 2,
+    "tags": [
+      "privilege"
+    ],
+    "estimatedSeconds": 60,
+    "sourceRefs": [
+      "src.s3-intro",
+      "src.iam-best-practices"
+    ]
+  },
+  {
+    "id": "de.cloud.fundamentals.q03",
+    "moduleId": "de.cloud.fundamentals",
+    "type": "single",
+    "stem": "Which is preferred for a workload that reads storage?",
+    "options": [
+      {
+        "id": "a",
+        "text": "The root account keys",
+        "isCorrect": false,
+        "explanation": "Far too powerful."
+      },
+      {
+        "id": "b",
+        "text": "A role providing temporary credentials",
+        "isCorrect": true,
+        "explanation": "No long-lived secret to leak."
+      },
+      {
+        "id": "c",
+        "text": "A public bucket",
+        "isCorrect": false,
+        "explanation": "Anyone could read it."
+      },
+      {
+        "id": "d",
+        "text": "A personal password in the code",
+        "isCorrect": false,
+        "explanation": "Dangerous."
+      }
+    ],
+    "explanation": "Roles.",
+    "difficulty": 2,
+    "tags": [
+      "creds"
+    ],
+    "estimatedSeconds": 60,
+    "sourceRefs": [
+      "src.s3-intro",
+      "src.iam-best-practices"
+    ]
+  },
+  {
+    "id": "de.cloud.fundamentals.q04",
+    "moduleId": "de.cloud.fundamentals",
+    "type": "single",
+    "stem": "10 TB hot at 20 per TB and 90 TB cold at 5 per TB cost per month",
+    "options": [
+      {
+        "id": "a",
+        "text": "650",
+        "isCorrect": true,
+        "explanation": "200 + 450."
+      },
+      {
+        "id": "b",
+        "text": "2,000",
+        "isCorrect": false,
+        "explanation": "Prices everything hot."
+      },
+      {
+        "id": "c",
+        "text": "250",
+        "isCorrect": false,
+        "explanation": "Ignores part of the data."
+      },
+      {
+        "id": "d",
+        "text": "500",
+        "isCorrect": false,
+        "explanation": "Prices everything cold."
+      }
+    ],
+    "explanation": "Sum by class.",
+    "difficulty": 3,
+    "tags": [
+      "calculation"
+    ],
+    "estimatedSeconds": 75,
+    "sourceRefs": [
+      "src.s3-intro",
+      "src.iam-best-practices"
+    ]
+  },
+  {
+    "id": "de.cloud.fundamentals.q05",
+    "moduleId": "de.cloud.fundamentals",
+    "type": "single",
+    "stem": "According to Amazon S3 documentation, after a successful write of an object, a later read",
+    "options": [
+      {
+        "id": "a",
+        "text": "fails until the next day",
+        "isCorrect": false,
+        "explanation": "No such rule."
+      },
+      {
+        "id": "b",
+        "text": "returns a random version",
+        "isCorrect": false,
+        "explanation": "Not so."
+      },
+      {
+        "id": "c",
+        "text": "may return old data for days",
+        "isCorrect": false,
+        "explanation": "Not the documented behaviour."
+      },
+      {
+        "id": "d",
+        "text": "returns the new data",
+        "isCorrect": true,
+        "explanation": "Strong read-after-write consistency."
+      }
+    ],
+    "explanation": "Strong consistency.",
+    "difficulty": 2,
+    "tags": [
+      "consistency"
+    ],
+    "estimatedSeconds": 60,
+    "sourceRefs": [
+      "src.s3-intro",
+      "src.iam-best-practices"
+    ]
+  },
+  {
+    "id": "de.cloud.fundamentals.q06",
+    "moduleId": "de.cloud.fundamentals",
+    "type": "multi",
+    "stem": "Which describe object storage compared with a database?",
+    "options": [
+      {
+        "id": "a",
+        "text": "No atomic update across several objects in S3",
+        "isCorrect": true,
+        "explanation": "Single-key atomicity only."
+      },
+      {
+        "id": "b",
+        "text": "Updates single rows in place",
+        "isCorrect": false,
+        "explanation": "Objects are replaced."
+      },
+      {
+        "id": "c",
+        "text": "Suited to large files at low cost",
+        "isCorrect": true,
+        "explanation": "Its strength."
+      },
+      {
+        "id": "d",
+        "text": "Offers joins between objects natively",
+        "isCorrect": false,
+        "explanation": "Query engines do that."
+      }
+    ],
+    "explanation": "Files, not rows.",
+    "difficulty": 3,
+    "tags": [
+      "objectdb"
+    ],
+    "estimatedSeconds": 90,
+    "sourceRefs": [
+      "src.s3-intro",
+      "src.iam-best-practices"
+    ]
+  },
+  {
+    "id": "de.cloud.fundamentals.q07",
+    "moduleId": "de.cloud.fundamentals",
+    "type": "single",
+    "stem": "An occasional ten-minute job runs twice a day. Which option likely minimizes idle cost?",
+    "options": [
+      {
+        "id": "a",
+        "text": "A permanently running cluster",
+        "isCorrect": false,
+        "explanation": "Idle most of the time."
+      },
+      {
+        "id": "b",
+        "text": "Ten servers on standby",
+        "isCorrect": false,
+        "explanation": "More idle cost."
+      },
+      {
+        "id": "c",
+        "text": "A large server running all day",
+        "isCorrect": false,
+        "explanation": "Mostly idle."
+      },
+      {
+        "id": "d",
+        "text": "Pay-per-use or serverless execution",
+        "isCorrect": true,
+        "explanation": "Nothing runs between jobs."
+      }
+    ],
+    "explanation": "Match billing to use.",
+    "difficulty": 3,
+    "tags": [
+      "compute"
+    ],
+    "estimatedSeconds": 90,
+    "sourceRefs": [
+      "src.s3-intro",
+      "src.iam-best-practices"
+    ]
+  },
+  {
+    "id": "de.cloud.fundamentals.q08",
+    "moduleId": "de.cloud.fundamentals",
+    "type": "single",
+    "stem": "A pipeline's access policy allows all actions on all storage \"to avoid errors\". What should be done?",
+    "options": [
+      {
+        "id": "a",
+        "text": "Keep it, since it works",
+        "isCorrect": false,
+        "explanation": "Exposure remains."
+      },
+      {
+        "id": "b",
+        "text": "Remove every permission immediately",
+        "isCorrect": false,
+        "explanation": "Breaks the pipeline."
+      },
+      {
+        "id": "c",
+        "text": "Narrow it to the needed actions on the needed locations, using access analysis and tests",
+        "isCorrect": true,
+        "explanation": "Least privilege with evidence."
+      },
+      {
+        "id": "d",
+        "text": "Share the credentials more widely",
+        "isCorrect": false,
+        "explanation": "Increases risk."
+      }
+    ],
+    "explanation": "Narrow deliberately.",
+    "difficulty": 4,
+    "tags": [
+      "judgment"
+    ],
+    "estimatedSeconds": 90,
+    "sourceRefs": [
+      "src.s3-intro",
+      "src.iam-best-practices"
+    ]
+  }
+]

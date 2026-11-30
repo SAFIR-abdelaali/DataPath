@@ -1,0 +1,283 @@
+{
+  "moduleId": "de.sd.framework",
+  "status": "drafted",
+  "definitions": [
+    {
+      "term": "Functional requirement",
+      "definition": "What a system must do, such as which data it delivers and which questions it answers.",
+      "plain": "The features.",
+      "related": [
+        "non-functional"
+      ]
+    },
+    {
+      "term": "Non-functional requirement",
+      "definition": "How well it must do it, such as latency, availability, correctness, security and cost.",
+      "plain": "The qualities.",
+      "related": [
+        "objective"
+      ]
+    },
+    {
+      "term": "Capacity estimate",
+      "definition": "A rough calculation of volumes, rates and storage.",
+      "plain": "Sizes on the back of an envelope.",
+      "related": [
+        "peak"
+      ]
+    },
+    {
+      "term": "Source of truth",
+      "definition": "The place whose version of a fact is authoritative.",
+      "plain": "Where to settle disputes.",
+      "related": [
+        "lineage"
+      ]
+    },
+    {
+      "term": "Serving layer",
+      "definition": "The stores and interfaces through which consumers read results.",
+      "plain": "Where answers come from.",
+      "related": [
+        "access pattern"
+      ]
+    },
+    {
+      "term": "Access pattern",
+      "definition": "How data will be read and written: which keys, filters, sizes and frequencies.",
+      "plain": "How it will be used.",
+      "related": [
+        "storage choice"
+      ]
+    },
+    {
+      "term": "Trade-off",
+      "definition": "A choice that improves one property at the expense of another.",
+      "plain": "You cannot have everything.",
+      "related": [
+        "requirement"
+      ]
+    },
+    {
+      "term": "Failure mode",
+      "definition": "A particular way a component can fail, with its effect and response.",
+      "plain": "How it breaks.",
+      "related": [
+        "recovery"
+      ]
+    }
+  ],
+  "formulas": [
+    {
+      "name": "Daily data volume",
+      "latex": "V = e \\times s",
+      "symbols": [
+        {
+          "symbol": "e",
+          "meaning": "events per day"
+        },
+        {
+          "symbol": "s",
+          "meaning": "bytes per event"
+        }
+      ],
+      "intuition": "The starting point for storage, compute and network estimates."
+    },
+    {
+      "name": "Peak rate",
+      "latex": "r_{peak} = \\frac{e}{86{,}400} \\times k",
+      "symbols": [
+        {
+          "symbol": "e",
+          "meaning": "events per day"
+        },
+        {
+          "symbol": "k",
+          "meaning": "ratio of peak to average"
+        }
+      ],
+      "intuition": "Systems must handle peaks, not averages."
+    },
+    {
+      "name": "Retained storage",
+      "latex": "S = V \\times d \\times f \\div c",
+      "symbols": [
+        {
+          "symbol": "d",
+          "meaning": "days kept"
+        },
+        {
+          "symbol": "f",
+          "meaning": "number of copies"
+        },
+        {
+          "symbol": "c",
+          "meaning": "compression ratio"
+        }
+      ],
+      "intuition": "Retention, replication and compression change the figure greatly."
+    }
+  ],
+  "comparisons": [
+    {
+      "title": "Questions by stage",
+      "dimensions": [
+        "Ask",
+        "Typical decision"
+      ],
+      "items": [
+        {
+          "name": "Sources",
+          "values": [
+            "Who produces what, how fast",
+            "Extraction method"
+          ]
+        },
+        {
+          "name": "Ingestion",
+          "values": [
+            "How fresh, how reliable",
+            "Batch, change capture or streaming"
+          ]
+        },
+        {
+          "name": "Storage",
+          "values": [
+            "Query shapes, history",
+            "Lake, warehouse or both"
+          ]
+        },
+        {
+          "name": "Processing",
+          "values": [
+            "Logic, volume, correctness",
+            "Engine and modeling"
+          ]
+        },
+        {
+          "name": "Serving",
+          "values": [
+            "Who reads and how fast",
+            "Tables, interfaces or caches"
+          ]
+        }
+      ],
+      "verdict": "Let requirements choose technology, stage by stage."
+    },
+    {
+      "title": "Functional and non-functional",
+      "dimensions": [
+        "Example",
+        "Drives"
+      ],
+      "items": [
+        {
+          "name": "Functional",
+          "values": [
+            "Daily revenue by region",
+            "Data model and pipelines"
+          ]
+        },
+        {
+          "name": "Non-functional",
+          "values": [
+            "Ready by 06:00 on 99.5% of days",
+            "Redundancy, monitoring and capacity"
+          ]
+        }
+      ],
+      "verdict": "Designs usually differ because of the non-functional requirements."
+    }
+  ],
+  "workedExamples": [
+    {
+      "title": "Volume",
+      "problem": "50 million events a day of 800 bytes. What is the daily volume and the average and peak rate with a peak factor of 4?",
+      "solution": "$50 \\times 10^6 \\times 800 = 4 \\times 10^{10}$ bytes, **40 GB** a day. Average $\\approx$ **579 events a second**; peak $\\approx$ **2,315**."
+    },
+    {
+      "title": "Storage",
+      "problem": "40 GB a day, kept 400 days, 3 copies, compressed 5 to 1. How much storage?",
+      "solution": "$40 \\times 400 \\times 3 / 5 = $ **9,600 GB**, about 9.6 TB."
+    },
+    {
+      "title": "Choosing by latency",
+      "problem": "Results are needed by 06:00 from data complete at midnight; processing takes 90 minutes. Is streaming needed?",
+      "solution": "**No.** A batch starting after midnight finishes around 01:30, leaving 4.5 hours, enough for retries."
+    }
+  ],
+  "pitfalls": [
+    {
+      "title": "Naming tools before requirements",
+      "explanation": "The design answers an unasked question.",
+      "interviewerSignal": "Requirements first."
+    },
+    {
+      "title": "Ignoring failure and recovery",
+      "explanation": "Only the happy path is designed.",
+      "interviewerSignal": "Reliability thinking."
+    },
+    {
+      "title": "Sizing for averages",
+      "explanation": "Peaks overwhelm it.",
+      "interviewerSignal": "Capacity."
+    },
+    {
+      "title": "Not stating trade-offs",
+      "explanation": "Choices look arbitrary.",
+      "interviewerSignal": "Communication."
+    }
+  ],
+  "animations": [
+    {
+      "id": "design-canvas",
+      "title": "From requirements to design",
+      "teaches": "Each requirement points to a choice at a stage, and changing it changes the design.",
+      "controls": [
+        "Set freshness requirement",
+        "Slider: events per day",
+        "Choose consumers"
+      ],
+      "frames": [
+        "Requirements are listed.",
+        "Volumes and rates are estimated.",
+        "Stages are filled with choices.",
+        "A changed requirement highlights the affected choices and cost."
+      ],
+      "takeaway": "A design is a chain of reasons from requirements to components.",
+      "reducedMotion": "A table of requirements against design choices."
+    }
+  ],
+  "furtherReading": [
+    {
+      "title": "Google SRE book: service level objectives",
+      "url": "https://sre.google/sre-book/service-level-objectives/",
+      "sourceId": "src.sre-slo"
+    },
+    {
+      "title": "Kimball Group: four-step design",
+      "url": "https://www.kimballgroup.com/data-warehouse-business-intelligence-resources/kimball-techniques/dimensional-modeling-techniques/four-4-step-design-process/",
+      "sourceId": "src.kimball-4step"
+    },
+    {
+      "title": "Databricks: medallion architecture",
+      "url": "https://docs.databricks.com/aws/en/lakehouse/medallion",
+      "sourceId": "src.databricks-medallion"
+    }
+  ],
+  "versionNotes": [],
+  "needsReview": [
+    {
+      "claim": "Peak factors and event sizes",
+      "reason": "Illustrative assumptions",
+      "raisedAt": "2026-11-30"
+    }
+  ],
+  "sources": [
+    "src.sre-slo",
+    "src.kimball-4step",
+    "src.databricks-medallion",
+    "src.confluent-delivery"
+  ],
+  "lastReviewedAt": "2026-11-30"
+}

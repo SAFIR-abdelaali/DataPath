@@ -1,0 +1,288 @@
+{
+  "moduleId": "de.stream.delivery-semantics",
+  "status": "drafted",
+  "definitions": [
+    {
+      "term": "At-most-once",
+      "definition": "Each record is processed zero or one time, so loss is possible and duplicates are not.",
+      "plain": "Never twice, maybe never.",
+      "related": [
+        "offset commit"
+      ]
+    },
+    {
+      "term": "At-least-once",
+      "definition": "Each record is processed one or more times, so duplicates are possible and loss is avoided.",
+      "plain": "Never lost, maybe repeated.",
+      "related": [
+        "idempotency"
+      ]
+    },
+    {
+      "term": "Exactly-once",
+      "definition": "The effect on the results is as if each record were processed one time, within a stated boundary.",
+      "plain": "Counted once.",
+      "related": [
+        "transaction"
+      ]
+    },
+    {
+      "term": "Effectively-once",
+      "definition": "Achieving an exactly-once effect by combining redelivery with operations that ignore or absorb repeats.",
+      "plain": "Repeats that do no harm.",
+      "related": [
+        "idempotent sink"
+      ]
+    },
+    {
+      "term": "Idempotent producer",
+      "definition": "A producer whose retried writes are detected by the broker and not stored twice.",
+      "plain": "Safe resend.",
+      "related": [
+        "sequence number"
+      ]
+    },
+    {
+      "term": "Transaction",
+      "definition": "A group of writes and offset commits that becomes visible all together or not at all.",
+      "plain": "All or nothing.",
+      "related": [
+        "read committed"
+      ]
+    },
+    {
+      "term": "Idempotent sink",
+      "definition": "A destination where writing the same record again leaves the same state.",
+      "plain": "Writing twice changes nothing.",
+      "related": [
+        "upsert"
+      ]
+    },
+    {
+      "term": "Deduplication key",
+      "definition": "An identifier that lets a consumer recognize a record it has already applied.",
+      "plain": "A receipt number.",
+      "related": [
+        "state"
+      ]
+    }
+  ],
+  "formulas": [
+    {
+      "name": "Expected duplicates under redelivery",
+      "latex": "n_{dup} \\approx c \\, r",
+      "symbols": [
+        {
+          "symbol": "c",
+          "meaning": "crashes or restarts in a period"
+        },
+        {
+          "symbol": "r",
+          "meaning": "records processed but not yet committed at each"
+        }
+      ],
+      "intuition": "Frequent commits shrink the repeated batch."
+    },
+    {
+      "name": "Dedup state size",
+      "latex": "M = \\lambda \\, w \\, b",
+      "symbols": [
+        {
+          "symbol": "\\lambda",
+          "meaning": "records per second"
+        },
+        {
+          "symbol": "w",
+          "meaning": "seconds identifiers are remembered"
+        },
+        {
+          "symbol": "b",
+          "meaning": "bytes per identifier"
+        }
+      ],
+      "intuition": "A longer memory catches later duplicates and costs more."
+    },
+    {
+      "name": "End-to-end guarantee",
+      "latex": "G = \\min_i g_i",
+      "symbols": [
+        {
+          "symbol": "g_i",
+          "meaning": "guarantee of each hop, ordered from weakest to strongest effect"
+        }
+      ],
+      "intuition": "The weakest link decides what the whole path can promise."
+    }
+  ],
+  "comparisons": [
+    {
+      "title": "Delivery guarantees",
+      "dimensions": [
+        "Loss",
+        "Duplicates",
+        "Typical arrangement"
+      ],
+      "items": [
+        {
+          "name": "At-most-once",
+          "values": [
+            "Possible",
+            "No",
+            "Commit before processing"
+          ]
+        },
+        {
+          "name": "At-least-once",
+          "values": [
+            "No",
+            "Possible",
+            "Commit after processing"
+          ]
+        },
+        {
+          "name": "Exactly-once effect",
+          "values": [
+            "No",
+            "No visible effect",
+            "Transactions or idempotent writes"
+          ]
+        }
+      ],
+      "verdict": "Most systems should accept at-least-once delivery and make effects idempotent."
+    },
+    {
+      "title": "Ways to make a sink safe",
+      "dimensions": [
+        "Needs",
+        "Handles"
+      ],
+      "items": [
+        {
+          "name": "Upsert by key",
+          "values": [
+            "A unique key and set semantics",
+            "Repeated and replayed records"
+          ]
+        },
+        {
+          "name": "Transaction with offsets",
+          "values": [
+            "Both stored in one atomic system",
+            "Crashes between write and commit"
+          ]
+        },
+        {
+          "name": "Deduplication table",
+          "values": [
+            "Remembered identifiers",
+            "Actions that cannot be upserted"
+          ]
+        }
+      ],
+      "verdict": "Choose by what the destination can do atomically."
+    }
+  ],
+  "workedExamples": [
+    {
+      "title": "Commit order",
+      "problem": "A consumer reads offsets 100 to 149, writes 30 results and crashes. What happens if it committed 150 before processing, or had not yet committed?",
+      "solution": "Committed first, it resumes at **150** and the 20 unwritten records are **lost**. Not yet committed, it resumes at **100** and rewrites 30 records: **duplicates** unless writes are idempotent."
+    },
+    {
+      "title": "Adding versus setting",
+      "problem": "A balance is 100 and an event \"add 20\" is delivered twice. Compare adding with storing the resulting total keyed by event.",
+      "solution": "Adding gives **140**, wrong. Setting a computed value, or recording the event identifier and applying it once, gives **120**."
+    },
+    {
+      "title": "State for deduplication",
+      "problem": "5,000 records a second, identifiers remembered one hour at 50 bytes each. How much state?",
+      "solution": "$5{,}000 \\times 3{,}600 \\times 50 = $ **900,000,000 bytes**, about 0.9 GB."
+    }
+  ],
+  "pitfalls": [
+    {
+      "title": "Believing a broker setting covers external effects",
+      "explanation": "Emails and payments happen outside its transactions.",
+      "interviewerSignal": "Boundaries."
+    },
+    {
+      "title": "Using increments in a sink",
+      "explanation": "Redelivery inflates totals.",
+      "interviewerSignal": "Idempotent operations."
+    },
+    {
+      "title": "Unbounded deduplication memory",
+      "explanation": "State grows forever.",
+      "interviewerSignal": "Bounded window."
+    },
+    {
+      "title": "Generating a new identifier on each retry",
+      "explanation": "Duplicates cannot be recognized.",
+      "interviewerSignal": "Stable keys from the source."
+    }
+  ],
+  "animations": [
+    {
+      "id": "delivery-guarantees",
+      "title": "Lost, repeated or once",
+      "teaches": "The order of writing and committing, with idempotent writes, determines what a crash does.",
+      "controls": [
+        "Choose commit order",
+        "Toggle: idempotent sink",
+        "Button: crash"
+      ],
+      "frames": [
+        "Records flow from a log to a destination.",
+        "A crash occurs between processing and committing.",
+        "On restart, records are skipped or replayed.",
+        "An idempotent sink absorbs the replay."
+      ],
+      "takeaway": "Pair redelivery with writes that tolerate it.",
+      "reducedMotion": "A table of results after a crash for each setting."
+    }
+  ],
+  "furtherReading": [
+    {
+      "title": "Confluent: delivery semantics",
+      "url": "https://docs.confluent.io/kafka/design/delivery-semantics.html",
+      "sourceId": "src.confluent-delivery"
+    },
+    {
+      "title": "Apache Kafka: design",
+      "url": "https://kafka.apache.org/44/design/design/",
+      "sourceId": "src.kafka-design"
+    },
+    {
+      "title": "Apache Spark: sink guarantees",
+      "url": "https://spark.apache.org/docs/latest/streaming/apis-on-dataframes-and-datasets.html",
+      "sourceId": "src.spark-streaming"
+    },
+    {
+      "title": "Apache Flink: stateful processing and checkpoints",
+      "url": "https://nightlies.apache.org/flink/flink-docs-stable/docs/concepts/stateful-stream-processing/",
+      "sourceId": "src.flink-state"
+    }
+  ],
+  "versionNotes": [
+    {
+      "tool": "Apache Kafka",
+      "version": "4.4 documentation",
+      "checkedAt": "2026-11-30",
+      "note": "Idempotent producers deduplicate by producer identifier and sequence number; read_committed consumers skip aborted transactions"
+    },
+    {
+      "tool": "Apache Spark",
+      "version": "4.3.0 documentation",
+      "checkedAt": "2026-11-30",
+      "note": "The file sink is exactly-once in append mode while Kafka and foreach sinks are at-least-once"
+    }
+  ],
+  "needsReview": [],
+  "sources": [
+    "src.kafka-design",
+    "src.confluent-delivery",
+    "src.spark-streaming",
+    "src.flink-state"
+  ],
+  "lastReviewedAt": "2026-11-30"
+}

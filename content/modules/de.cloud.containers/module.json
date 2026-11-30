@@ -1,0 +1,297 @@
+{
+  "moduleId": "de.cloud.containers",
+  "status": "drafted",
+  "definitions": [
+    {
+      "term": "Container",
+      "definition": "An isolated process with its own filesystem and network view that shares the host's kernel.",
+      "plain": "A packaged running program.",
+      "related": [
+        "image"
+      ]
+    },
+    {
+      "term": "Image",
+      "definition": "An immutable, layered package from which containers are started.",
+      "plain": "The frozen template.",
+      "related": [
+        "registry"
+      ]
+    },
+    {
+      "term": "Registry",
+      "definition": "A service that stores and distributes images.",
+      "plain": "Where images live.",
+      "related": [
+        "tag"
+      ]
+    },
+    {
+      "term": "Pod",
+      "definition": "In Kubernetes, one or more containers scheduled together.",
+      "plain": "The unit that gets placed.",
+      "related": [
+        "node"
+      ]
+    },
+    {
+      "term": "Job",
+      "definition": "A Kubernetes object that runs pods until a required number finish successfully.",
+      "plain": "Run to completion.",
+      "related": [
+        "backoff limit"
+      ]
+    },
+    {
+      "term": "Resource request",
+      "definition": "The amount of processor or memory reserved for a container when it is scheduled.",
+      "plain": "What it is guaranteed.",
+      "related": [
+        "limit"
+      ]
+    },
+    {
+      "term": "Resource limit",
+      "definition": "The most a container may use.",
+      "plain": "Its ceiling.",
+      "related": [
+        "throttling"
+      ]
+    },
+    {
+      "term": "Operator",
+      "definition": "A custom controller with custom resource types that manages an application by continually reconciling actual and desired state.",
+      "plain": "An automated administrator.",
+      "related": [
+        "control loop"
+      ]
+    },
+    {
+      "term": "Control loop",
+      "definition": "Repeatedly comparing actual state with desired state and acting on the difference.",
+      "plain": "Check and correct.",
+      "related": [
+        "operator"
+      ]
+    }
+  ],
+  "formulas": [
+    {
+      "name": "Pods that fit on a node",
+      "latex": "n = \\min\\left( \\left\\lfloor \\frac{C}{c} \\right\\rfloor, \\left\\lfloor \\frac{M}{m} \\right\\rfloor \\right)",
+      "symbols": [
+        {
+          "symbol": "C, M",
+          "meaning": "allocatable processor and memory of a node"
+        },
+        {
+          "symbol": "c, m",
+          "meaning": "requested processor and memory per pod"
+        }
+      ],
+      "intuition": "The scarcer resource decides."
+    },
+    {
+      "name": "Utilization of requests",
+      "latex": "u = \\frac{used}{requested}",
+      "symbols": [
+        {
+          "symbol": "used",
+          "meaning": "actual consumption"
+        },
+        {
+          "symbol": "requested",
+          "meaning": "reserved amount"
+        }
+      ],
+      "intuition": "Low values mean reserved capacity sits idle."
+    },
+    {
+      "name": "Retry delay for failed pods",
+      "latex": "d_k = \\min(c, \\; b \\cdot 2^{k-1})",
+      "symbols": [
+        {
+          "symbol": "b",
+          "meaning": "first delay"
+        },
+        {
+          "symbol": "c",
+          "meaning": "maximum delay"
+        },
+        {
+          "symbol": "k",
+          "meaning": "retry number"
+        }
+      ],
+      "intuition": "Kubernetes Jobs back off exponentially up to a cap."
+    }
+  ],
+  "comparisons": [
+    {
+      "title": "Containers and virtual machines",
+      "dimensions": [
+        "Isolation",
+        "Start-up",
+        "Includes"
+      ],
+      "items": [
+        {
+          "name": "Container",
+          "values": [
+            "Process level, shared kernel",
+            "Fast",
+            "Application and its libraries"
+          ]
+        },
+        {
+          "name": "Virtual machine",
+          "values": [
+            "Own guest kernel",
+            "Slower",
+            "A full operating system"
+          ]
+        }
+      ],
+      "verdict": "Containers package software consistently; virtual machines give stronger separation."
+    },
+    {
+      "title": "Exceeding a limit",
+      "dimensions": [
+        "Effect",
+        "Usual remedy"
+      ],
+      "items": [
+        {
+          "name": "Processor limit",
+          "values": [
+            "The container is throttled",
+            "Raise the limit or reduce work"
+          ]
+        },
+        {
+          "name": "Memory limit",
+          "values": [
+            "The container is terminated for using too much memory",
+            "Set memory from observed peaks"
+          ]
+        }
+      ],
+      "verdict": "Set memory with margin and watch for throttling."
+    }
+  ],
+  "workedExamples": [
+    {
+      "title": "Packing pods",
+      "problem": "A node offers 16 processors and 64 GiB. Each pod requests 2 processors and 12 GiB. How many fit?",
+      "solution": "$\\min(\\lfloor 16/2 \\rfloor, \\lfloor 64/12 \\rfloor) = \\min(8, 5) = $ **5**. Memory is the limit, leaving 6 processors unused."
+    },
+    {
+      "title": "Wasted reservation",
+      "problem": "A job requests 8 GiB and uses 2. What is utilization, and what should be considered?",
+      "solution": "$2/8 = $ **25%**. Lower the request toward observed peaks with a margin, since the unused reservation blocks other work."
+    },
+    {
+      "title": "Backoff",
+      "problem": "With a first delay of 10 s doubling to a cap of 600 s, what are the delays for retries 1, 3 and 8?",
+      "solution": "**10 s**, **40 s** and, since $10 \\times 2^7 = 1{,}280$ exceeds the cap, **600 s**."
+    }
+  ],
+  "pitfalls": [
+    {
+      "title": "Using a mutable tag in production",
+      "explanation": "The same name can later mean different code.",
+      "interviewerSignal": "Pin versions."
+    },
+    {
+      "title": "Writing results inside the container",
+      "explanation": "They vanish with it.",
+      "interviewerSignal": "External storage."
+    },
+    {
+      "title": "No requests or limits",
+      "explanation": "Scheduling and stability suffer.",
+      "interviewerSignal": "Set resources."
+    },
+    {
+      "title": "Running a stateful system without operational knowledge",
+      "explanation": "Failures are hard to recover.",
+      "interviewerSignal": "Operators help but do not replace it."
+    }
+  ],
+  "animations": [
+    {
+      "id": "container-orchestration",
+      "title": "Scheduling pods",
+      "teaches": "Pods are placed on nodes by their requests, retried on failure and bounded by limits.",
+      "controls": [
+        "Slider: memory request",
+        "Slider: pods",
+        "Button: exceed memory"
+      ],
+      "frames": [
+        "An image is pulled to nodes.",
+        "Pods are placed according to requests.",
+        "One exceeds its memory limit and is terminated.",
+        "The job retries after a delay."
+      ],
+      "takeaway": "Requests decide placement and limits decide survival.",
+      "reducedMotion": "A table of nodes with pods, reserved and free resources."
+    }
+  ],
+  "furtherReading": [
+    {
+      "title": "Docker: containers and images",
+      "url": "https://docs.docker.com/get-started/docker-overview/",
+      "sourceId": "src.docker-overview"
+    },
+    {
+      "title": "Kubernetes: Jobs",
+      "url": "https://kubernetes.io/docs/concepts/workloads/controllers/job/",
+      "sourceId": "src.k8s-jobs"
+    },
+    {
+      "title": "Kubernetes: resource management",
+      "url": "https://kubernetes.io/docs/concepts/configuration/manage-resources-containers/",
+      "sourceId": "src.k8s-resources"
+    },
+    {
+      "title": "Kubernetes: operators",
+      "url": "https://kubernetes.io/docs/concepts/extend-kubernetes/operator/",
+      "sourceId": "src.k8s-operator"
+    },
+    {
+      "title": "Apache Spark: running on Kubernetes",
+      "url": "https://spark.apache.org/docs/latest/running-on-kubernetes.html",
+      "sourceId": "src.spark-k8s"
+    }
+  ],
+  "versionNotes": [
+    {
+      "tool": "Kubernetes",
+      "version": "1.37 documentation",
+      "checkedAt": "2026-11-30",
+      "note": "A Job's backoffLimit defaults to 6 and retry delays grow from 10 seconds to a ten minute cap"
+    },
+    {
+      "tool": "Apache Spark",
+      "version": "4.3.0 documentation",
+      "checkedAt": "2026-11-30",
+      "note": "In cluster mode the driver and executors run in pods; Kubernetes 1.34 or later is required"
+    }
+  ],
+  "needsReview": [
+    {
+      "claim": "Flink operator features",
+      "reason": "No Flink operator documentation was opened",
+      "raisedAt": "2026-11-30"
+    }
+  ],
+  "sources": [
+    "src.docker-overview",
+    "src.k8s-jobs",
+    "src.k8s-resources",
+    "src.k8s-operator",
+    "src.spark-k8s"
+  ],
+  "lastReviewedAt": "2026-11-30"
+}

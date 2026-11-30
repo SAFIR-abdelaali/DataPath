@@ -1,0 +1,346 @@
+[
+  {
+    "id": "de.orch.at-scale.q01",
+    "moduleId": "de.orch.at-scale",
+    "type": "single",
+    "stem": "What most commonly makes Dag parsing slow?",
+    "options": [
+      {
+        "id": "a",
+        "text": "Having comments",
+        "isCorrect": false,
+        "explanation": "Comments are skipped when the file runs."
+      },
+      {
+        "id": "b",
+        "text": "Long task names",
+        "isCorrect": false,
+        "explanation": "A name costs almost nothing to read."
+      },
+      {
+        "id": "c",
+        "text": "Using retries",
+        "isCorrect": false,
+        "explanation": "Runtime behaviour."
+      },
+      {
+        "id": "d",
+        "text": "Expensive work in top-level code",
+        "isCorrect": true,
+        "explanation": "It repeats at every parse."
+      }
+    ],
+    "explanation": "Keep definitions cheap.",
+    "difficulty": 2,
+    "tags": [
+      "parse"
+    ],
+    "estimatedSeconds": 60,
+    "sourceRefs": [
+      "src.airflow-scheduler",
+      "src.airflow-assets",
+      "src.airflow-best-practices"
+    ]
+  },
+  {
+    "id": "de.orch.at-scale.q02",
+    "moduleId": "de.orch.at-scale",
+    "type": "single",
+    "stem": "300 files, 0.2 s parse each, every 30 s. Processor load?",
+    "options": [
+      {
+        "id": "a",
+        "text": "45",
+        "isCorrect": false,
+        "explanation": "Not this formula."
+      },
+      {
+        "id": "b",
+        "text": "0.2",
+        "isCorrect": false,
+        "explanation": "One file only."
+      },
+      {
+        "id": "c",
+        "text": "2",
+        "isCorrect": true,
+        "explanation": "300 × 0.2 / 30."
+      },
+      {
+        "id": "d",
+        "text": "60",
+        "isCorrect": false,
+        "explanation": "Omits the interval."
+      }
+    ],
+    "explanation": "Files times time over interval.",
+    "difficulty": 3,
+    "tags": [
+      "calculation"
+    ],
+    "estimatedSeconds": 75,
+    "sourceRefs": [
+      "src.airflow-scheduler",
+      "src.airflow-assets",
+      "src.airflow-best-practices"
+    ]
+  },
+  {
+    "id": "de.orch.at-scale.q03",
+    "moduleId": "de.orch.at-scale",
+    "type": "single",
+    "stem": "60 tasks start per minute, each lasting 4 minutes. Average running?",
+    "options": [
+      {
+        "id": "a",
+        "text": "240",
+        "isCorrect": true,
+        "explanation": "60 × 4."
+      },
+      {
+        "id": "b",
+        "text": "64",
+        "isCorrect": false,
+        "explanation": "Sum."
+      },
+      {
+        "id": "c",
+        "text": "60",
+        "isCorrect": false,
+        "explanation": "Ignores duration."
+      },
+      {
+        "id": "d",
+        "text": "15",
+        "isCorrect": false,
+        "explanation": "Quotient."
+      }
+    ],
+    "explanation": "Rate times duration.",
+    "difficulty": 3,
+    "tags": [
+      "little"
+    ],
+    "estimatedSeconds": 75,
+    "sourceRefs": [
+      "src.airflow-scheduler",
+      "src.airflow-assets",
+      "src.airflow-best-practices"
+    ]
+  },
+  {
+    "id": "de.orch.at-scale.q04",
+    "moduleId": "de.orch.at-scale",
+    "type": "single",
+    "stem": "Why are fixed time offsets between teams fragile?",
+    "options": [
+      {
+        "id": "a",
+        "text": "Offsets forbid retries",
+        "isCorrect": false,
+        "explanation": "They do not."
+      },
+      {
+        "id": "b",
+        "text": "Teams cannot share a calendar",
+        "isCorrect": false,
+        "explanation": "Irrelevant."
+      },
+      {
+        "id": "c",
+        "text": "The downstream job starts even when upstream data are late",
+        "isCorrect": true,
+        "explanation": "Timing is not readiness."
+      },
+      {
+        "id": "d",
+        "text": "Clocks cannot be read by schedulers",
+        "isCorrect": false,
+        "explanation": "They can."
+      }
+    ],
+    "explanation": "Depend on data.",
+    "difficulty": 2,
+    "tags": [
+      "offset"
+    ],
+    "estimatedSeconds": 60,
+    "sourceRefs": [
+      "src.airflow-scheduler",
+      "src.airflow-assets",
+      "src.airflow-best-practices"
+    ]
+  },
+  {
+    "id": "de.orch.at-scale.q05",
+    "moduleId": "de.orch.at-scale",
+    "type": "single",
+    "stem": "What protects daily pipelines from a large backfill?",
+    "options": [
+      {
+        "id": "a",
+        "text": "Separate pools or capacity and concurrency limits",
+        "isCorrect": true,
+        "explanation": "The backfill cannot take everything."
+      },
+      {
+        "id": "b",
+        "text": "Removing all limits",
+        "isCorrect": false,
+        "explanation": "Contention grows."
+      },
+      {
+        "id": "c",
+        "text": "Merging all Dags into one",
+        "isCorrect": false,
+        "explanation": "Isolation worsens."
+      },
+      {
+        "id": "d",
+        "text": "Giving the backfill the highest priority",
+        "isCorrect": false,
+        "explanation": "It would starve others."
+      }
+    ],
+    "explanation": "Limit and separate.",
+    "difficulty": 2,
+    "tags": [
+      "isolation"
+    ],
+    "estimatedSeconds": 60,
+    "sourceRefs": [
+      "src.airflow-scheduler",
+      "src.airflow-assets",
+      "src.airflow-best-practices"
+    ]
+  },
+  {
+    "id": "de.orch.at-scale.q06",
+    "moduleId": "de.orch.at-scale",
+    "type": "multi",
+    "stem": "Which help a platform with many pipelines?",
+    "options": [
+      {
+        "id": "a",
+        "text": "Clear ownership and alerts routed to owners",
+        "isCorrect": true,
+        "explanation": "Problems reach someone."
+      },
+      {
+        "id": "b",
+        "text": "Templates and standards for pipeline definitions",
+        "isCorrect": true,
+        "explanation": "Consistency."
+      },
+      {
+        "id": "c",
+        "text": "No review of new pipelines",
+        "isCorrect": false,
+        "explanation": "Quality drifts."
+      },
+      {
+        "id": "d",
+        "text": "One shared password in every file",
+        "isCorrect": false,
+        "explanation": "Security risk."
+      }
+    ],
+    "explanation": "Standards and ownership.",
+    "difficulty": 3,
+    "tags": [
+      "scale"
+    ],
+    "estimatedSeconds": 90,
+    "sourceRefs": [
+      "src.airflow-scheduler",
+      "src.airflow-assets",
+      "src.airflow-best-practices"
+    ]
+  },
+  {
+    "id": "de.orch.at-scale.q07",
+    "moduleId": "de.orch.at-scale",
+    "type": "single",
+    "stem": "With 1,000 Dags, tasks sit ready for minutes before starting. What should be checked first?",
+    "options": [
+      {
+        "id": "a",
+        "text": "The spelling of Dag names",
+        "isCorrect": false,
+        "explanation": "Names do not consume capacity."
+      },
+      {
+        "id": "b",
+        "text": "The colour theme",
+        "isCorrect": false,
+        "explanation": "Appearance does not delay tasks."
+      },
+      {
+        "id": "c",
+        "text": "Scheduler and parsing metrics, concurrency limits and worker capacity",
+        "isCorrect": true,
+        "explanation": "Find the bottleneck."
+      },
+      {
+        "id": "d",
+        "text": "Whether weekends exist",
+        "isCorrect": false,
+        "explanation": "The calendar does not explain a queue."
+      }
+    ],
+    "explanation": "Measure each stage.",
+    "difficulty": 3,
+    "tags": [
+      "diagnose"
+    ],
+    "estimatedSeconds": 90,
+    "sourceRefs": [
+      "src.airflow-scheduler",
+      "src.airflow-assets",
+      "src.airflow-best-practices"
+    ]
+  },
+  {
+    "id": "de.orch.at-scale.q08",
+    "moduleId": "de.orch.at-scale",
+    "type": "single",
+    "stem": "What is the best interface between a producing and a consuming team's pipelines?",
+    "options": [
+      {
+        "id": "a",
+        "text": "The producer's internal task identifiers",
+        "isCorrect": false,
+        "explanation": "Brittle coupling."
+      },
+      {
+        "id": "b",
+        "text": "A guess at the finishing time",
+        "isCorrect": false,
+        "explanation": "Unreliable."
+      },
+      {
+        "id": "c",
+        "text": "A shared spreadsheet edited by hand",
+        "isCorrect": false,
+        "explanation": "Error prone."
+      },
+      {
+        "id": "d",
+        "text": "A published data set with an agreed contract that signals when it updates",
+        "isCorrect": true,
+        "explanation": "Internals can change freely."
+      }
+    ],
+    "explanation": "Depend on data products.",
+    "difficulty": 4,
+    "tags": [
+      "contract"
+    ],
+    "estimatedSeconds": 90,
+    "sourceRefs": [
+      "src.airflow-scheduler",
+      "src.airflow-assets",
+      "src.airflow-best-practices"
+    ]
+  }
+]

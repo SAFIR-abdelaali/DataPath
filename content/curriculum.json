@@ -4547,7 +4547,7 @@
       ],
       "models": [],
       "batch": 10,
-      "status": "planned"
+      "status": "drafted"
     },
     {
       "id": "de.orch.airflow",
@@ -4575,7 +4575,7 @@
       ],
       "models": [],
       "batch": 10,
-      "status": "planned"
+      "status": "drafted"
     },
     {
       "id": "de.orch.dagster-assets",
@@ -4602,7 +4602,7 @@
       ],
       "models": [],
       "batch": 10,
-      "status": "planned"
+      "status": "drafted"
     },
     {
       "id": "de.orch.at-scale",
@@ -4630,7 +4630,7 @@
       ],
       "models": [],
       "batch": 10,
-      "status": "planned"
+      "status": "drafted"
     },
     {
       "id": "de.dbt.basics",
@@ -4658,7 +4658,7 @@
       ],
       "models": [],
       "batch": 10,
-      "status": "planned"
+      "status": "drafted"
     },
     {
       "id": "de.dbt.testing-incremental",
@@ -4686,7 +4686,7 @@
       ],
       "models": [],
       "batch": 10,
-      "status": "planned"
+      "status": "drafted"
     },
     {
       "id": "de.dbt.at-scale",
@@ -4714,7 +4714,7 @@
       ],
       "models": [],
       "batch": 10,
-      "status": "planned"
+      "status": "drafted"
     },
     {
       "id": "de.stream.batch-vs-streaming",
@@ -4741,7 +4741,7 @@
       ],
       "models": [],
       "batch": 10,
-      "status": "planned"
+      "status": "drafted"
     },
     {
       "id": "de.stream.kafka",
@@ -4769,7 +4769,7 @@
       ],
       "models": [],
       "batch": 10,
-      "status": "planned"
+      "status": "drafted"
     },
     {
       "id": "de.stream.processing",
@@ -4797,7 +4797,7 @@
       ],
       "models": [],
       "batch": 10,
-      "status": "planned"
+      "status": "drafted"
     },
     {
       "id": "de.stream.delivery-semantics",
@@ -4825,7 +4825,7 @@
       ],
       "models": [],
       "batch": 10,
-      "status": "planned"
+      "status": "drafted"
     },
     {
       "id": "de.stream.architecture",
@@ -4853,7 +4853,7 @@
       ],
       "models": [],
       "batch": 10,
-      "status": "planned"
+      "status": "drafted"
     },
     {
       "id": "de.dq.basics",
@@ -4880,7 +4880,7 @@
       ],
       "models": [],
       "batch": 10,
-      "status": "planned"
+      "status": "drafted"
     },
     {
       "id": "de.dq.testing-contracts",
@@ -4908,7 +4908,7 @@
       ],
       "models": [],
       "batch": 10,
-      "status": "planned"
+      "status": "drafted"
     },
     {
       "id": "de.dq.observability",
@@ -4936,7 +4936,7 @@
       ],
       "models": [],
       "batch": 10,
-      "status": "planned"
+      "status": "drafted"
     },
     {
       "id": "de.cloud.fundamentals",
@@ -4963,7 +4963,7 @@
       ],
       "models": [],
       "batch": 10,
-      "status": "planned"
+      "status": "drafted"
     },
     {
       "id": "de.cloud.iac-cicd",
@@ -4990,7 +4990,7 @@
       ],
       "models": [],
       "batch": 10,
-      "status": "planned"
+      "status": "drafted"
     },
     {
       "id": "de.cloud.containers",
@@ -5017,7 +5017,7 @@
       ],
       "models": [],
       "batch": 10,
-      "status": "planned"
+      "status": "drafted"
     },
     {
       "id": "de.sd.framework",
@@ -5046,7 +5046,7 @@
       ],
       "models": [],
       "batch": 10,
-      "status": "planned"
+      "status": "drafted"
     },
     {
       "id": "de.sd.classic-designs",
@@ -5075,7 +5075,7 @@
       ],
       "models": [],
       "batch": 10,
-      "status": "planned"
+      "status": "drafted"
     },
     {
       "id": "de.sd.ml-data",
@@ -5103,7 +5103,7 @@
       ],
       "models": [],
       "batch": 10,
-      "status": "planned"
+      "status": "drafted"
     },
     {
       "id": "de.sd.platform-architecture",
@@ -5132,7 +5132,7 @@
       ],
       "models": [],
       "batch": 10,
-      "status": "planned"
+      "status": "drafted"
     },
     {
       "id": "de.gov.security-privacy",
@@ -5159,7 +5159,7 @@
       ],
       "models": [],
       "batch": 10,
-      "status": "planned"
+      "status": "drafted"
     },
     {
       "id": "de.gov.governance-catalog",
@@ -5187,7 +5187,7 @@
       ],
       "models": [],
       "batch": 10,
-      "status": "planned"
+      "status": "drafted"
     },
     {
       "id": "de.gov.de-strategy",
@@ -5214,7 +5214,7 @@
       ],
       "models": [],
       "batch": 10,
-      "status": "planned"
+      "status": "drafted"
     }
   ],
   "batches": [

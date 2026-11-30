@@ -8,11 +8,11 @@ this file is the human view of what is done, pending and under review.
 |                       | Count               |
 | --------------------- | ------------------- |
 | Modules in curriculum | 170                 |
-| Modules drafted       | 145                 |
-| MCQs                  | 1191                |
+| Modules drafted       | 170                 |
+| MCQs                  | 1391                |
 | Model profiles        | 50 of 50 referenced |
 | Case studies          | 14                  |
-| Sources               | 292                 |
+| Sources               | 359                 |
 
 ## Batch 1: Classical ML models (complete)
 
@@ -49,9 +49,6 @@ this file is the human view of what is done, pending and under review.
 
 Each module has a lesson of at least 1,500 words, definitions, formulas, comparison tables, worked
 examples, pitfalls and its animations.
-
-Profiles written ahead of modules that are still `planned`: gaussian-process, hidden-markov-model,
-isolation-forest, local-outlier-factor, one-class-svm.
 
 ## Batch 3: Math and statistics foundations (drafted 2026-11-30)
 
@@ -231,6 +228,39 @@ request, 2026-11-30); until then each animation shows its static storyboard. 22 
 Scenes (20) and case studies for this batch are deferred until every module is written (owner
 request, 2026-11-30); until then each animation shows its static storyboard. 15 modules; scenes and case studies deferred until all modules are written. Gaps are recorded in needsReview.
 
+## Batch 10: Orchestration, dbt, streaming, quality, cloud, design and governance (lessons drafted 2026-11-30)
+
+| Module                         | Status  | MCQs | Sources (ids without `src.`)                                                                                                                                                |
+| ------------------------------ | ------- | ---- | --------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| `de.orch.scheduling-basics`    | drafted | 8    | crontab, airflow-dags, airflow-dag-run, airflow-tasks, airflow-best-practices                                                                                               |
+| `de.orch.airflow`              | drafted | 8    | airflow-overview, airflow-dags, airflow-tasks, airflow-sensors, airflow-xcoms, airflow-dag-run, airflow-executors, airflow-pools, airflow-best-practices, airflow-deferring |
+| `de.orch.dagster-assets`       | drafted | 8    | dagster-assets, dagster-partitions, dagster-backfills, dagster-automation, airflow-assets, prefect-docs                                                                     |
+| `de.orch.at-scale`             | drafted | 8    | airflow-scheduler, airflow-executors, airflow-pools, airflow-assets, airflow-best-practices, airflow-mapping, airflow-deferring                                             |
+| `de.dbt.basics`                | drafted | 8    | dbt-models, dbt-materializations, dbt-structure, dbt-sources, dbt-seeds, dbt-jinja, dbt-threads                                                                             |
+| `de.dbt.testing-incremental`   | drafted | 8    | dbt-data-tests, dbt-unit-tests, dbt-snapshots, dbt-incremental, dbt-incremental-strategy, dbt-microbatch                                                                    |
+| `de.dbt.at-scale`              | drafted | 8    | dbt-selectors, dbt-defer, dbt-ci, dbt-contracts, dbt-versions, dbt-access, dbt-project-deps, dbt-exposures                                                                  |
+| `de.stream.batch-vs-streaming` | drafted | 8    | flink-time, spark-streaming, flink-state                                                                                                                                    |
+| `de.stream.kafka`              | drafted | 8    | kafka-design, confluent-delivery, confluent-consumer                                                                                                                        |
+| `de.stream.processing`         | drafted | 8    | flink-time, flink-windows, flink-state, spark-streaming                                                                                                                     |
+| `de.stream.delivery-semantics` | drafted | 8    | kafka-design, confluent-delivery, spark-streaming, flink-state                                                                                                              |
+| `de.stream.architecture`       | drafted | 8    | wiki-lambda, kafka-design, flink-state, flink-time, delta-log-blog                                                                                                          |
+| `de.dq.basics`                 | drafted | 8    | wiki-data-quality, gx-overview, dbt-data-tests, dbt-source-freshness, sre-slo                                                                                               |
+| `de.dq.testing-contracts`      | drafted | 8    | odcs, gx-overview, dbt-data-tests, dbt-contracts, confluent-schema-evolution                                                                                                |
+| `de.dq.observability`          | drafted | 8    | openlineage, openmetadata-lineage, dbt-source-freshness, sre-slo, sre-postmortem                                                                                            |
+| `de.cloud.fundamentals`        | drafted | 8    | s3-intro, iam-best-practices, docker-overview, k8s-jobs                                                                                                                     |
+| `de.cloud.iac-cicd`            | drafted | 8    | terraform-intro, terraform-state, iam-best-practices, dbt-ci                                                                                                                |
+| `de.cloud.containers`          | drafted | 8    | docker-overview, k8s-jobs, k8s-resources, k8s-operator, spark-k8s                                                                                                           |
+| `de.sd.framework`              | drafted | 8    | sre-slo, kimball-4step, databricks-medallion, confluent-delivery                                                                                                            |
+| `de.sd.classic-designs`        | drafted | 8    | kafka-design, debezium-postgres, delta-merge, flink-time, wikipedia-semantic-layer, databricks-medallion                                                                    |
+| `de.sd.ml-data`                | drafted | 8    | feast-pit, openlineage, flink-time, kimball-scd2                                                                                                                            |
+| `de.sd.platform-architecture`  | drafted | 8    | data-mesh, sre-slo, iam-best-practices, odcs                                                                                                                                |
+| `de.gov.security-privacy`      | drafted | 8    | gdpr-art4, gdpr-art5, gcp-pseudonymization, postgres-rls, iam-best-practices                                                                                                |
+| `de.gov.governance-catalog`    | drafted | 8    | openmetadata-lineage, openlineage, gdpr-art17, gdpr-art5, delta-utility, iceberg-maintenance, kafka-design                                                                  |
+| `de.gov.de-strategy`           | drafted | 8    | sre-slo, data-mesh, bigquery-costs, sre-postmortem                                                                                                                          |
+
+Scenes (26) and case studies for this batch are deferred until every module is written (owner
+request, 2026-11-30); until then each animation shows its static storyboard. Statements of general practice that no opened page supports are listed in each module's needsReview.
+
 ## Case studies
 
 | Case                               | Level | Covers                                                                                   |
@@ -305,10 +335,14 @@ column on phones were fixed.
   those lessons can be trimmed at review.
 - Link check on 2026-11-30: all batch 2 sources resolve. Twelve older sources were unreachable or
   refused automated requests.
-- Not yet written: Data Engineer questions and cases (they wait for the DE lessons in batch 8).
+- Data engineering questions are written. Data engineering case studies are not.
 
-## Next content batches
+## Remaining work
 
-1. Write every remaining module first, batch 10 in order (owner request, 2026-11-30).
-2. Then build the deferred scenes and case studies from batch 5 onward.
-3. Review passes R1 to R4.
+All 170 modules are written (2026-11-30). Every module is still `drafted`.
+
+1. Build the deferred scenes: 147 of 243 animations show a static storyboard.
+2. Write the deferred case studies for batches 5 to 10, including data engineering cases (14 exist).
+3. Review passes R1 to R4: second-source checks and the 161 `needsReview` entries. Several lessons in
+   batches 8 to 10 explain general practice that no opened page supports; those entries say so.
+4. Some lessons from batches 1 and 3 run between 1,100 and 1,500 words, below the content standard.

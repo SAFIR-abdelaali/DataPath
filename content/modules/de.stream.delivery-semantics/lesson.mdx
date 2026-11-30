@@ -1,0 +1,125 @@
+---
+moduleId: de.stream.delivery-semantics
+title: Delivery Semantics and Exactly-Once
+readingMinutes: 30
+updatedAt: "2026-11-30"
+---
+
+## A reply that never arrives
+
+A producer sends a record and hears nothing. Was it lost on the way, stored but the reply lost, or still in progress? The sender cannot know. It can give up, risking **loss**, or send again, risking a **duplicate**. Every delivery guarantee is a policy about this uncertainty,
+repeated at each hop between systems.
+
+## Three guarantees
+
+**At-most-once**: each record is handled zero or one time. Nothing is repeated; some may disappear. **At-least-once**: each record is handled one or more times. Nothing is lost; repeats happen. **Exactly-once**: the results look as if each record had been handled one time.
+The third is about **effects**, and always within a stated boundary.
+
+## Consumer commit order
+
+A consumer reads records, does work and records its position. If it **commits first**, a crash afterwards skips the unfinished records: at most once. If it **works first**, a crash before committing repeats them: at least once. The first worked example loses twenty records
+in one arrangement and rewrites thirty in the other. Most pipelines prefer repetition, because repetition can be made harmless and loss often cannot be detected.
+
+<Animation id="delivery-guarantees" />
+
+## Producer retries
+
+On the sending side, retrying after a timeout may store a record twice. An **idempotent producer** attaches its identity and a sequence number to batches, so the broker recognizes a repeat and drops it. It removes duplicates caused by those retries into the log. It does not
+recognize a duplicate created by an application that sends the same business event again as a new message.
+
+## Transactions
+
+A **transaction** groups writes to several partitions, including the consumer's position, so that they become visible together or not at all. A processing step that reads, transforms and writes within the log can then fail at any point and restart without visible loss or duplication,
+provided downstream readers are configured to read only committed data. A restarted instance with the same transactional identity ends its predecessor's unfinished transaction, which guards against a stalled old process writing late.
+
+Transactions add latency, since results appear when committed, and coordination cost.
+
+## Boundaries
+
+The guarantee stops where the system's control stops. A transaction in the log cannot recall an email, reverse a call to a payment service or roll back a write to a database that does not take part. Claims of "exactly once" should always be followed by "from where to where?". The
+guarantee of a whole path is limited by its weakest hop.
+
+## Effectively once
+
+The practical recipe is **at-least-once delivery with effects that tolerate repeats**. The result is as if each event counted once, whatever happened in between.
+
+## Idempotent sinks
+
+The simplest destination operation is an **upsert** by a stable key: write the record's values, replacing any earlier version. Writing again changes nothing. Compare with **increments**, as in the second worked example, where a repeated "add 20" corrupts a balance. Prefer writing computed
+values, or record the identifier of each applied event and apply each once, in the same transaction as the update.
+
+Replacing a whole partition or batch identified by a batch number is another repeatable method, and some streaming engines pass a batch identifier to the sink for exactly this.
+
+## Storing position with data
+
+If the destination supports transactions, save the consumed position in the same transaction as the results. After a crash, read the position from the destination and resume there. Data and progress can no longer disagree.
+
+## Deduplication
+
+When writes cannot be made idempotent, keep identifiers of processed events and discard repeats. Identifiers must come from the source and stay the same across retries; one generated at each attempt is useless. Memory is finite: the third worked example holds 0.9 gigabytes to remember an
+hour. A duplicate arriving after the window passes through, so choose the window from observed redelivery delays and keep a second protection downstream where it matters.
+
+## Ordering and old updates
+
+Redelivery can deliver an older version after a newer one. Compare versions or log positions and ignore stale updates, as in change data capture.
+
+## Checkpoints in processing engines
+
+Stream engines recover by restoring saved state and replaying input from the matching position. State then reflects each record once. Output written between the checkpoint and the crash is emitted again unless the sink participates through transactions tied to checkpoints or is idempotent. Sinks differ:
+for instance, Spark documents its file sink as exactly-once in append mode and its Kafka sink as at-least-once.
+
+## External actions
+
+For actions such as payments, send an **idempotency key** that the receiving service uses to execute a request once. If the service offers none, record intent and outcome, check before retrying and accept that some cases need human reconciliation.
+
+## Choosing
+
+Ask what a lost record costs and what a duplicate costs. A metric sample may be dropped. A bank transfer may be neither lost nor repeated. Choose per flow, and prefer the simplest mechanism that gives the needed effect.
+
+## Testing
+
+Guarantees are proved by interrupting. Kill consumers between writing and committing, restart brokers, repeat messages, delay them, and compare results with an undisturbed run. Count inputs and outputs by identifier. Repeat the tests after upgrades and configuration changes.
+
+## Monitoring
+
+Track duplicates detected, rejected stale updates, aborted transactions and reconciliation differences. A sudden rise indicates a change somewhere in the path, even while totals still look plausible.
+
+## An order pipeline, hop by hop
+
+Follow one payment event. The payment service writes it to its database and must publish it. If it writes to the database and then sends a message as two separate actions, a crash between them leaves the two disagreeing. Writing an outbox row in the same database transaction, and capturing that row into the log, removes the gap, with the possibility of publishing it twice.
+
+The log stores it. With an idempotent producer, retries of that send do not add copies, though the capture process restarting may replay it as a new send. A processing job reads it, enriches it and writes the result and its position in one transaction. A warehouse loader consumes the result and merges by payment identifier, updating only when the incoming version is newer. Finally a notification service sends the customer a receipt, recording the payment identifier as sent, in its own database, and passing it as an idempotency key to the email provider if supported.
+
+At every hop the question was the same: what happens if this step runs twice, and what happens if it stops halfway? The answers differ, and the overall behaviour is only as good as the weakest of them. The merge makes the warehouse correct despite any earlier repeats. The receipt is the fragile part, because an email cannot be withdrawn.
+
+## What exactly-once costs
+
+Transactions delay visibility until commit, so latency is bounded below by the commit interval. They need coordination, careful identifiers for producer instances and consumers configured to match. Where an upsert by key already absorbs duplicates, adding transactions may buy little. Where results are sums computed in the stream and written to another topic, transactions are the cleanest protection. Choose per output, and write the reason down.
+
+## Common mistakes in explanations
+
+Saying the network guarantees delivery, that a setting makes the whole system exactly-once or that duplicates cannot happen because they have not been observed. Duplicates appear mostly during failures and deployments, which tests on a quiet day never exercise. Assume them, design for them and then measure how often they occur.
+
+## A short procedure
+
+For any new flow, list each hop, write the failure that can occur between its actions, name the mechanism that covers it and add a test that provokes it. Where no mechanism exists, record the accepted risk and who accepted it.
+
+## Reconciliation as the backstop
+
+Even a careful design benefits from an independent check. Compare, for closed periods, the identifiers recorded at the source with those applied at the destination. Missing identifiers reveal loss; repeated ones reveal duplication that slipped through a window or a new code path. The comparison needs no trust in any intermediate guarantee, which is its value. Run it daily for money and weekly for less critical flows, keep the differences and investigate every one until the causes are understood. When the report stays empty for months, you have evidence, not merely a configuration, that the pipeline behaves as claimed, and when it stops being empty you learn of it before your consumers do.
+
+## What an interviewer is listening for
+
+*"Is exactly-once real?"* Within a bounded system using idempotent producers and transactions, or as an effect through idempotent writes; not for arbitrary external actions.
+
+*"Design an idempotent sink."* Stable keys, upserts or applied-event records in one transaction, version checks.
+
+*"Where can duplicates come from?"* Producer retries, consumer replays, reprocessing and application resends.
+
+## Summary
+
+- Uncertainty after failures forces a choice between loss and repetition.
+- Commit order sets the guarantee.
+- Producers and transactions protect the path inside the system.
+- End to end, rely on idempotent effects and stable identifiers.
+- State the boundary and test by breaking things.

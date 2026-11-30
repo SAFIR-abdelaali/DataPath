@@ -1,0 +1,284 @@
+{
+  "moduleId": "de.orch.at-scale",
+  "status": "drafted",
+  "definitions": [
+    {
+      "term": "Cross-pipeline dependency",
+      "definition": "A requirement that one workflow's work follow another's.",
+      "plain": "My pipeline needs yours.",
+      "related": [
+        "asset"
+      ]
+    },
+    {
+      "term": "Producer and consumer",
+      "definition": "The workflow that updates a data set and the workflow that depends on it.",
+      "plain": "Who makes, who uses.",
+      "related": [
+        "contract"
+      ]
+    },
+    {
+      "term": "Parse time",
+      "definition": "The time spent loading workflow definitions, repeated regularly.",
+      "plain": "Reading the code, again and again.",
+      "related": [
+        "Dag processor"
+      ]
+    },
+    {
+      "term": "Scheduling latency",
+      "definition": "The delay between a task becoming ready and starting.",
+      "plain": "Waiting to begin.",
+      "related": [
+        "scheduler"
+      ]
+    },
+    {
+      "term": "Workload isolation",
+      "definition": "Preventing one group of work from consuming the resources another needs.",
+      "plain": "Separate lanes.",
+      "related": [
+        "pool"
+      ]
+    },
+    {
+      "term": "Dynamic task mapping",
+      "definition": "Creating a variable number of task copies at run time from a list.",
+      "plain": "One task per item.",
+      "related": [
+        "expand"
+      ]
+    },
+    {
+      "term": "Concurrency limit",
+      "definition": "A cap on how many runs or tasks execute at once.",
+      "plain": "Maximum in flight.",
+      "related": [
+        "pool"
+      ]
+    },
+    {
+      "term": "Platform ownership",
+      "definition": "Responsibility for the shared orchestration service and its standards.",
+      "plain": "Who keeps it healthy.",
+      "related": [
+        "team"
+      ]
+    }
+  ],
+  "formulas": [
+    {
+      "name": "Total parse load",
+      "latex": "u = \\frac{n \\, t_p}{I}",
+      "symbols": [
+        {
+          "symbol": "n",
+          "meaning": "workflow files"
+        },
+        {
+          "symbol": "t_p",
+          "meaning": "parse time of each"
+        },
+        {
+          "symbol": "I",
+          "meaning": "interval between parses"
+        }
+      ],
+      "intuition": "A value near or above the available processors means parsing falls behind."
+    },
+    {
+      "name": "Required task slots",
+      "latex": "c = \\lambda \\, d",
+      "symbols": [
+        {
+          "symbol": "\\lambda",
+          "meaning": "tasks starting per minute"
+        },
+        {
+          "symbol": "d",
+          "meaning": "average duration in minutes"
+        }
+      ],
+      "intuition": "Little's law gives the average number running."
+    },
+    {
+      "name": "Worst-case chain delay",
+      "latex": "D = \\sum_{i} (d_i + g_i)",
+      "symbols": [
+        {
+          "symbol": "d_i",
+          "meaning": "duration of stage i"
+        },
+        {
+          "symbol": "g_i",
+          "meaning": "gap before stage i starts"
+        }
+      ],
+      "intuition": "Fixed time offsets between teams add idle gaps to the chain."
+    }
+  ],
+  "comparisons": [
+    {
+      "title": "Linking pipelines",
+      "dimensions": [
+        "Coupling",
+        "Behaviour when upstream is late"
+      ],
+      "items": [
+        {
+          "name": "Time offsets",
+          "values": [
+            "Hidden",
+            "Runs on stale or missing data"
+          ]
+        },
+        {
+          "name": "Waiting sensor",
+          "values": [
+            "Explicit, on tasks",
+            "Waits until timeout"
+          ]
+        },
+        {
+          "name": "Asset-based trigger",
+          "values": [
+            "Explicit, on data",
+            "Runs when the data update"
+          ]
+        }
+      ],
+      "verdict": "Depend on data that teams promise, not on each other's timing or internal task names."
+    },
+    {
+      "title": "One shared platform or several",
+      "dimensions": [
+        "Isolation",
+        "Operating cost"
+      ],
+      "items": [
+        {
+          "name": "One deployment",
+          "values": [
+            "Weaker, relies on limits",
+            "Lower"
+          ]
+        },
+        {
+          "name": "Several deployments",
+          "values": [
+            "Strong",
+            "Higher"
+          ]
+        }
+      ],
+      "verdict": "Split when failure or upgrade of one group must not affect another."
+    }
+  ],
+  "workedExamples": [
+    {
+      "title": "Parse load",
+      "problem": "1,000 files each take 0.6 s to parse and should be reparsed every 30 s. How many processors' worth of work is that?",
+      "solution": "$u = 1000 \\times 0.6 / 30 = $ **20**. Cutting parse time to 0.05 s by removing slow top-level calls reduces it to about **1.7**."
+    },
+    {
+      "title": "Capacity",
+      "problem": "120 tasks start per minute and last 5 minutes on average. How many slots are needed?",
+      "solution": "$c = 120 \\times 5 = $ **600** on average, with more for peaks."
+    },
+    {
+      "title": "Offsets against triggers",
+      "problem": "Team A's job usually ends by 02:00 but sometimes 03:30. Team B starts at 02:30. What happens, and what is better?",
+      "solution": "On slow nights B reads **incomplete data**. Scheduling B on A's published data set starts it as soon as the data are ready, typically earlier than 02:30 and correctly on slow nights."
+    }
+  ],
+  "pitfalls": [
+    {
+      "title": "Calling external services at parse time",
+      "explanation": "Every parse pays and failures break loading.",
+      "interviewerSignal": "Keep definitions light."
+    },
+    {
+      "title": "One enormous workflow shared by teams",
+      "explanation": "Ownership and failure are entangled.",
+      "interviewerSignal": "Boundaries."
+    },
+    {
+      "title": "No limits on concurrency",
+      "explanation": "One backfill starves everything.",
+      "interviewerSignal": "Pools and priorities."
+    },
+    {
+      "title": "Depending on another team's task names",
+      "explanation": "Their refactoring breaks you.",
+      "interviewerSignal": "Depend on data interfaces."
+    }
+  ],
+  "animations": [
+    {
+      "id": "cross-dag-deps",
+      "title": "Pipelines that depend on pipelines",
+      "teaches": "Time offsets break when upstream runs late, while data-based triggers follow it.",
+      "controls": [
+        "Slider: upstream delay",
+        "Choose linking method",
+        "Slider: shared slots"
+      ],
+      "frames": [
+        "Two teams' pipelines on a time line.",
+        "With a fixed offset the second starts on time regardless.",
+        "An upstream delay leaves it with stale data.",
+        "With a data trigger it starts when the data arrive."
+      ],
+      "takeaway": "Express the real dependency and isolate capacity.",
+      "reducedMotion": "A table of start times and data state for each method."
+    }
+  ],
+  "furtherReading": [
+    {
+      "title": "Airflow: the scheduler",
+      "url": "https://airflow.apache.org/docs/apache-airflow/stable/administration-and-deployment/scheduler.html",
+      "sourceId": "src.airflow-scheduler"
+    },
+    {
+      "title": "Airflow: asset-aware scheduling",
+      "url": "https://airflow.apache.org/docs/apache-airflow/stable/authoring-and-scheduling/asset-scheduling.html",
+      "sourceId": "src.airflow-assets"
+    },
+    {
+      "title": "Airflow: best practices",
+      "url": "https://airflow.apache.org/docs/apache-airflow/stable/best-practices.html",
+      "sourceId": "src.airflow-best-practices"
+    },
+    {
+      "title": "Airflow: dynamic task mapping",
+      "url": "https://airflow.apache.org/docs/apache-airflow/stable/authoring-and-scheduling/dynamic-task-mapping.html",
+      "sourceId": "src.airflow-mapping"
+    }
+  ],
+  "versionNotes": [
+    {
+      "tool": "Apache Airflow",
+      "version": "3.4.0 documentation",
+      "checkedAt": "2026-11-30",
+      "note": "Multiple schedulers coordinate through database row locks; max_map_length defaults to 1024"
+    }
+  ],
+  "needsReview": [
+    {
+      "claim": "Capacity figures and parse intervals",
+      "reason": "Illustrative values, not product defaults",
+      "raisedAt": "2026-11-30"
+    }
+  ],
+  "sources": [
+    "src.airflow-scheduler",
+    "src.airflow-executors",
+    "src.airflow-pools",
+    "src.airflow-assets",
+    "src.airflow-best-practices",
+    "src.airflow-mapping",
+    "src.airflow-deferring"
+  ],
+  "lastReviewedAt": "2026-11-30"
+}

@@ -1,0 +1,122 @@
+---
+moduleId: de.sd.classic-designs
+title: Classic Data System Designs
+readingMinutes: 32
+updatedAt: "2026-11-30"
+---
+
+## Three patterns worth knowing
+
+Many data design questions are variations of a few problems: collect user events at scale, mirror an operational database for analysis and make business metrics consistent. These are original teaching designs, not prescriptions. For each, find the hardest requirement and let it shape the rest.
+
+## Clickstream analytics
+
+**Need.** Record what users do in a web or mobile application and analyze funnels, usage and experiments, with some figures within minutes.
+
+**Estimate.** The first worked example, five million daily users at a hundred events each, gives about 17,000 events a second at peak. The second needs at least nine partitions at 2,000 events a second per consumer, and sensibly more.
+
+**Collection.** Clients batch events and send them to a **collector**, which authenticates, validates against a schema, adds a server receipt time and writes to a durable **log**. Each event carries a unique identifier created on the device, its event time and a user or session key. Rejected events go to a dead-letter store with reasons.
+
+**Processing.** One consumer writes raw events to object storage in columnar files, partitioned by event date. A stream job computes the few live figures. Batch transformations deduplicate by identifier, build sessions, join user attributes valid at the time and produce modeled tables.
+
+<Animation id="clickstream-architecture" />
+
+**Difficulties.** Duplicates from retries, late events from offline devices, wrong device clocks, schema changes across app versions that stay installed for months, bots and consent. Reprocessing relies on keeping raw events.
+
+## Change data capture into a lakehouse
+
+**Need.** Keep analytical tables in step with a production database within minutes without loading the database.
+
+**Capture.** A connector snapshots the tables and then reads the transaction log, publishing one ordered stream per table keyed by primary key. Monitor the replication slot's retained log, since a stalled consumer can fill the source's disk.
+
+**Landing.** Append all change events unchanged to a raw table: the history and the means to rebuild.
+
+**Applying.** In short batches, keep the latest event per key by log position and merge into the current table, deleting where the last event is a delete and ignoring older positions. The third worked example weighs batch intervals: ten seconds gives thousands of merges a day, ten minutes far fewer files at higher staleness.
+
+**Maintenance.** Compact small files, expire old versions within the retention policy, handle schema changes by agreement with the database's owners and reconcile counts and totals daily.
+
+**Difficulties.** Ordering, deletes, large transactions, schema change, resnapshotting and personal data erasure reaching raw history.
+
+## A metrics platform
+
+**Need.** Revenue, active users and conversion mean the same in dashboards, notebooks, experiments and applications.
+
+**Definitions.** Each metric is declared once, with its source model, filters, grain, time field, permitted dimensions, aggregation rule, owner and description, reviewed like code.
+
+**Computation.** Modeled fact and dimension tables provide the inputs. A metric layer turns requests for a metric by dimensions into queries; frequently requested combinations are precomputed. Ratios are computed from stored numerators and denominators, and distinct counts from detail or mergeable approximations with stated error.
+
+**Consumption.** Tools query through the layer. Where they cannot, they read tables generated from the same definitions.
+
+**Change.** Version definitions, show old and new together during migrations and record which version produced a published figure.
+
+**Difficulties.** Agreement among teams, consumers bypassing the layer, performance for arbitrary cuts and history when definitions change.
+
+## Shared foundations
+
+All three need a durable record of raw input, stable identifiers, idempotent writes, a way to backfill, quality checks before publication, lineage, access control and monitoring with owners. Showing these in any answer matters more than naming particular products.
+
+## Choosing latency per output
+
+A design rarely has one speed. In a ride-hailing example, driver supply by area may need seconds, operational reports minutes and finance daily figures with full audit. Serve the first from streaming state, the others from stored events, and define shared quantities once.
+
+## Failure walk-through
+
+Take the clickstream design. The collector is overloaded: clients retry with backoff and buffer. The log's consumers stop: events accumulate within retention and are processed later. A faulty app release sends malformed events: they are rejected visibly, an alert fires and the raw rejects can be repaired and replayed. A transformation bug: fix and rebuild affected dates from raw.
+
+## Estimating cost
+
+Multiply volume by retention for storage, peak rate by processing cost for compute and query patterns for the warehouse. Find the largest term and discuss how to reduce it: sampling some event types, shorter retention of raw detail, compression and summaries.
+
+## Adapting a pattern
+
+Do not recite. Ask what differs: regulation, multiple regions, offline operation, very small scale. A small company may implement the same ideas with a scheduled export, a warehouse and one modeled table, which is the right answer when the numbers are small.
+
+## One event's journey
+
+A rider taps a button. The app records an event with a unique identifier, the device time and the session, batching it with others. The collector receives the batch two seconds later, validates each event against its schema, stamps the receipt time and appends it to the log, keyed by user so that one person's events stay ordered. The raw consumer writes it into a file partitioned by the date it occurred. The live job counts it into an area's demand for the current window. At night a batch removes a duplicate copy that arrived after a retry, assigns the event to a visit, attaches the rider's segment as it was that day and loads a fact table. A dashboard reads a summary built from that table.
+
+At each step ask what is lost if it fails and how it is replayed. The answers are the substance of the design: the app buffers when offline, the collector is replicated and stateless, the log retains days of data, raw files allow rebuilding everything downstream and the live figure is labelled as approximate.
+
+## Where designs usually break
+
+Schemas drift as old app versions persist. A popular key overloads a partition. Late events change yesterday's figures without notice. A merge applies a stale change. Two teams define an active user differently. Deleting one person's data turns out to require rewriting months of files. Raising such problems before being asked, with a proportionate remedy for each, distinguishes someone who has operated such systems from someone who has only drawn them.
+
+## Scaling and shrinking
+
+At a hundred times the volume, partitions, collector instances and compaction need attention, sampling may apply to low-value events and precomputed summaries replace ad hoc scans. At a hundredth of the volume, a managed event service writing to a warehouse, with scheduled queries, delivers the same answers with almost nothing to operate. The pattern is the same; the machinery should match the size.
+
+## Privacy from the start
+
+Decide what is collected and why, keep identifiers separate from behaviour where possible, restrict access to raw events, set retention and design deletion before the first event arrives. Retrofitting these is among the hardest changes to a mature event platform.
+
+## Comparing your options
+
+For each classic problem there are at least two reasonable designs. For clickstream: a log with stream and batch consumers, or direct micro-batch loading into a warehouse. For database replication: log-based capture, or periodic incremental queries. For metrics: a dedicated layer, or modeled summary tables with strict ownership. State both, say which requirement separates them and choose. The interviewer learns more from why you rejected an option than from the name of the one you kept.
+
+## Rollout
+
+Introduce any of these systems gradually. Start with one source or one metric, run it beside the existing process, reconcile the two and move consumers once differences are explained. Agree the conditions for retiring the old path and actually retire it, since two systems in parallel indefinitely cost double and breed disagreement.
+
+## Operating questions to answer
+
+Who is paged when events stop arriving? How long can the capture connector be down before the source database is at risk? Who approves a change to a metric definition? How is a schema change in an app announced? What does a consumer see while a table is being rebuilt? These questions have no technical difficulty and are the ones most often unanswered, until an incident forces a hurried answer. Include them in the design document with a named owner for each, and review them when the team or the traffic changes substantially, because answers that were right at launch go stale quickly.
+
+## Practising
+
+Sketch each design from memory, then change one requirement and redraw only what it affects.
+
+## What an interviewer is listening for
+
+*"Design clickstream ingestion."* Collector, schema, identifiers and times, durable log, raw storage, stream and batch paths, late and duplicate handling, scale estimates.
+
+*"CDC into a lakehouse."* Snapshot, log reading, ordered idempotent merge, deletes, compaction, monitoring.
+
+*"A metrics layer."* Single definitions, correct aggregation, serving and change management.
+
+## Summary
+
+- Identify the hardest requirement first.
+- Keep raw data and use stable keys so that everything can be replayed.
+- Order and idempotence make change capture correct.
+- Define metrics once and aggregate correctly.
+- Scale the pattern to the actual need.

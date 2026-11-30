@@ -1,0 +1,338 @@
+[
+  {
+    "id": "de.sd.classic-designs.q01",
+    "moduleId": "de.sd.classic-designs",
+    "type": "single",
+    "stem": "Why place a durable log between event producers and consumers?",
+    "options": [
+      {
+        "id": "a",
+        "text": "It guarantees events are correct",
+        "isCorrect": false,
+        "explanation": "It does not check meaning."
+      },
+      {
+        "id": "b",
+        "text": "It buffers bursts and lets consumers read independently and replay",
+        "isCorrect": true,
+        "explanation": "Decoupling."
+      },
+      {
+        "id": "c",
+        "text": "It removes the need to store data anywhere else",
+        "isCorrect": false,
+        "explanation": "Long-term storage is still used."
+      },
+      {
+        "id": "d",
+        "text": "It eliminates network traffic",
+        "isCorrect": false,
+        "explanation": "Traffic remains."
+      }
+    ],
+    "explanation": "Decouple and replay.",
+    "difficulty": 1,
+    "tags": [
+      "log"
+    ],
+    "estimatedSeconds": 40,
+    "sourceRefs": [
+      "src.kafka-design",
+      "src.delta-merge"
+    ]
+  },
+  {
+    "id": "de.sd.classic-designs.q02",
+    "moduleId": "de.sd.classic-designs",
+    "type": "single",
+    "stem": "Mobile clients retry sends. What prevents double counting?",
+    "options": [
+      {
+        "id": "a",
+        "text": "Disabling retries and losing events",
+        "isCorrect": false,
+        "explanation": "Trades one fault for another."
+      },
+      {
+        "id": "b",
+        "text": "A client-generated event identifier used for deduplication",
+        "isCorrect": true,
+        "explanation": "Stable across retries."
+      },
+      {
+        "id": "c",
+        "text": "A new identifier at each retry",
+        "isCorrect": false,
+        "explanation": "Duplicates become invisible."
+      },
+      {
+        "id": "d",
+        "text": "Counting arrival order",
+        "isCorrect": false,
+        "explanation": "Retries arrive again."
+      }
+    ],
+    "explanation": "Stable identifiers.",
+    "difficulty": 2,
+    "tags": [
+      "dup"
+    ],
+    "estimatedSeconds": 60,
+    "sourceRefs": [
+      "src.kafka-design",
+      "src.delta-merge"
+    ]
+  },
+  {
+    "id": "de.sd.classic-designs.q03",
+    "moduleId": "de.sd.classic-designs",
+    "type": "single",
+    "stem": "2 million users send 50 events a day each. Average per second is about",
+    "options": [
+      {
+        "id": "a",
+        "text": "50",
+        "isCorrect": false,
+        "explanation": "Events per user."
+      },
+      {
+        "id": "b",
+        "text": "1,157",
+        "isCorrect": true,
+        "explanation": "100,000,000 / 86,400."
+      },
+      {
+        "id": "c",
+        "text": "100",
+        "isCorrect": false,
+        "explanation": "Far too low."
+      },
+      {
+        "id": "d",
+        "text": "11,574",
+        "isCorrect": false,
+        "explanation": "Ten times too high."
+      }
+    ],
+    "explanation": "Daily total over seconds.",
+    "difficulty": 3,
+    "tags": [
+      "calculation"
+    ],
+    "estimatedSeconds": 75,
+    "sourceRefs": [
+      "src.kafka-design",
+      "src.delta-merge"
+    ]
+  },
+  {
+    "id": "de.sd.classic-designs.q04",
+    "moduleId": "de.sd.classic-designs",
+    "type": "single",
+    "stem": "In CDC into a lakehouse, how are deletes handled correctly?",
+    "options": [
+      {
+        "id": "a",
+        "text": "Delete the whole table",
+        "isCorrect": false,
+        "explanation": "Loses everything."
+      },
+      {
+        "id": "b",
+        "text": "Apply them in random order",
+        "isCorrect": false,
+        "explanation": "Can resurrect rows."
+      },
+      {
+        "id": "c",
+        "text": "Ignore them since the lake is append only",
+        "isCorrect": false,
+        "explanation": "The table would keep removed rows."
+      },
+      {
+        "id": "d",
+        "text": "Apply delete events by key in log order within the merge",
+        "isCorrect": true,
+        "explanation": "The copy follows the source."
+      }
+    ],
+    "explanation": "Ordered keyed apply.",
+    "difficulty": 3,
+    "tags": [
+      "cdc"
+    ],
+    "estimatedSeconds": 90,
+    "sourceRefs": [
+      "src.kafka-design",
+      "src.delta-merge"
+    ]
+  },
+  {
+    "id": "de.sd.classic-designs.q05",
+    "moduleId": "de.sd.classic-designs",
+    "type": "single",
+    "stem": "A CDC merge every few seconds produces many tiny files. What helps?",
+    "options": [
+      {
+        "id": "a",
+        "text": "Removing the merge key",
+        "isCorrect": false,
+        "explanation": "Breaks correctness."
+      },
+      {
+        "id": "b",
+        "text": "More partitions",
+        "isCorrect": false,
+        "explanation": "Smaller files still."
+      },
+      {
+        "id": "c",
+        "text": "No maintenance",
+        "isCorrect": false,
+        "explanation": "Degrades steadily."
+      },
+      {
+        "id": "d",
+        "text": "Longer batches within the freshness need, plus compaction",
+        "isCorrect": true,
+        "explanation": "Fewer files."
+      }
+    ],
+    "explanation": "Batch and compact.",
+    "difficulty": 3,
+    "tags": [
+      "small"
+    ],
+    "estimatedSeconds": 90,
+    "sourceRefs": [
+      "src.kafka-design",
+      "src.delta-merge"
+    ]
+  },
+  {
+    "id": "de.sd.classic-designs.q06",
+    "moduleId": "de.sd.classic-designs",
+    "type": "multi",
+    "stem": "Which help a metrics platform stay consistent?",
+    "options": [
+      {
+        "id": "a",
+        "text": "Tools querying through that definition",
+        "isCorrect": true,
+        "explanation": "Same computation."
+      },
+      {
+        "id": "b",
+        "text": "Copying formulas into each dashboard",
+        "isCorrect": false,
+        "explanation": "Drift."
+      },
+      {
+        "id": "c",
+        "text": "Letting names collide with different meanings",
+        "isCorrect": false,
+        "explanation": "Confusion."
+      },
+      {
+        "id": "d",
+        "text": "One definition per metric with an owner",
+        "isCorrect": true,
+        "explanation": "Shared meaning."
+      }
+    ],
+    "explanation": "Define once.",
+    "difficulty": 3,
+    "tags": [
+      "metrics"
+    ],
+    "estimatedSeconds": 90,
+    "sourceRefs": [
+      "src.kafka-design",
+      "src.delta-merge"
+    ]
+  },
+  {
+    "id": "de.sd.classic-designs.q07",
+    "moduleId": "de.sd.classic-designs",
+    "type": "single",
+    "stem": "Which timestamps should a clickstream event carry?",
+    "options": [
+      {
+        "id": "a",
+        "text": "The device's event time and the server's receipt time",
+        "isCorrect": true,
+        "explanation": "Order and diagnose clock problems."
+      },
+      {
+        "id": "b",
+        "text": "Only the dashboard's refresh time",
+        "isCorrect": false,
+        "explanation": "Not about the event."
+      },
+      {
+        "id": "c",
+        "text": "No timestamp",
+        "isCorrect": false,
+        "explanation": "Analysis needs time."
+      },
+      {
+        "id": "d",
+        "text": "Only the date of the app release",
+        "isCorrect": false,
+        "explanation": "Not the event's time."
+      }
+    ],
+    "explanation": "Both times.",
+    "difficulty": 3,
+    "tags": [
+      "time"
+    ],
+    "estimatedSeconds": 90,
+    "sourceRefs": [
+      "src.kafka-design",
+      "src.delta-merge"
+    ]
+  },
+  {
+    "id": "de.sd.classic-designs.q08",
+    "moduleId": "de.sd.classic-designs",
+    "type": "single",
+    "stem": "A ride-hailing company needs live driver supply per area and monthly financial reports. What structure is sensible?",
+    "options": [
+      {
+        "id": "a",
+        "text": "Manual spreadsheets",
+        "isCorrect": false,
+        "explanation": "Does not scale."
+      },
+      {
+        "id": "b",
+        "text": "Monthly batch for both",
+        "isCorrect": false,
+        "explanation": "Misses the live need."
+      },
+      {
+        "id": "c",
+        "text": "Streaming only with no history",
+        "isCorrect": false,
+        "explanation": "Finance cannot audit."
+      },
+      {
+        "id": "d",
+        "text": "Streaming aggregates for supply, and stored events with batch modeling for finance",
+        "isCorrect": true,
+        "explanation": "Each need gets a suitable path."
+      }
+    ],
+    "explanation": "Match paths to needs.",
+    "difficulty": 4,
+    "tags": [
+      "judgment"
+    ],
+    "estimatedSeconds": 90,
+    "sourceRefs": [
+      "src.kafka-design",
+      "src.delta-merge"
+    ]
+  }
+]

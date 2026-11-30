@@ -1,0 +1,130 @@
+---
+moduleId: de.sd.framework
+title: Data System Design Framework
+readingMinutes: 30
+updatedAt: "2026-11-30"
+---
+
+## Open questions on purpose
+
+"Design a daily sales reporting pipeline." The question is vague deliberately, in interviews and at work alike. A strong answer is not a list of fashionable tools. It is a **chain of reasons** from what people need to what is built, with the trade-offs visible. A framework keeps that chain in order and stops important parts from being forgotten.
+
+## Step one: functional requirements
+
+Find out what the system must do. Who uses the results, and for which decisions? Which questions and measures, at what level of detail? Which sources provide the data? What history is needed? What outputs: dashboards, tables, an interface, files? What is explicitly out of scope?
+
+## Step two: non-functional requirements
+
+Find out how well. **Freshness** and delivery time. **Correctness** and tolerance for approximation. **Availability** of results. **Volume** now and expected growth. **Security**, privacy and compliance. **Cost** limits. Team skills and existing platforms. These usually decide the architecture. Express them with numbers: "complete by 06:00 on 99.5% of days" can be designed for; "reliable" cannot.
+
+## Step three: estimate
+
+Calculate roughly: events per day, bytes per event, average and **peak** rates, storage over the retention period with copies and compression, query concurrency. The first worked example turns fifty million events into forty gigabytes a day and about 2,300 events a second at peak. The second reaches under ten terabytes for more than a year. Such figures rule options in or out in a minute. State assumptions.
+
+## Step four: sources and ingestion
+
+For each source: who owns it, how it changes, what it can bear and how it fails. Choose full extraction, incremental queries, change data capture, event streams or file delivery from the freshness need and the source's abilities. Decide how duplicates, late data and schema changes are handled.
+
+## Step five: storage
+
+Keep raw data so that history can be rebuilt. Choose where cleaned and modeled data live: object storage with table formats, a warehouse or both, plus serving stores for fast lookups. Pick formats, partitioning and retention from the access patterns.
+
+## Step six: processing and modeling
+
+Decide where transformations run and how often, how they stay correct when rerun and how business logic is defined once. State the data model: grain of the main tables, dimensions, history of changing attributes. Choose batch or streaming from the latency requirement; the third worked example shows a deadline that batch meets with hours to spare.
+
+## Step seven: serving
+
+How do consumers read: analytical queries, lookups by key, exports, an interface? Match each to a suitable store, set access controls and state the freshness consumers can expect.
+
+<Animation id="design-canvas" />
+
+## Step eight: cross-cutting concerns
+
+**Quality**: checks, reconciliation, what blocks publication. **Orchestration**: dependencies, retries, backfills. **Observability**: freshness, volume and alerts with owners. **Security and privacy**: classification, access, masking, deletion. **Governance**: ownership, catalog, lineage. **Cost**: main drivers and controls.
+
+## Step nine: failure
+
+Walk through what happens when each part fails. A source is late. A job dies halfway. A bad release ran last night. A region is unavailable. For each: how it is detected, what consumers see, how it is recovered and whether data are lost. A design without this describes only a good day.
+
+## Step ten: trade-offs and evolution
+
+Say what you chose against and why: simpler batch instead of streaming, a managed warehouse instead of running engines, stronger consistency at some latency. Say what would change your mind, such as a tenfold volume or a new real-time need, and how the design would grow.
+
+## Managing the conversation
+
+Spend the first minutes on requirements and confirm them. Sketch the whole path end to end before detailing any part, then go deep where the interviewer or the risk points. Think aloud, check agreement and adjust. If information is missing, state a reasonable assumption and continue.
+
+## Keeping it simple
+
+Choose the simplest design meeting the requirements. Every component adds failure modes, cost and skills to maintain. Name an upgrade path instead of building it early.
+
+## Common weaknesses
+
+Starting with tools; ignoring consumers; designing for imagined scale; no plan for reruns, late data or schema change; no quality checks; no owner; no cost estimate; claiming exactly-once without saying where.
+
+## A compact worked design
+
+Daily sales reporting for a retailer with a few hundred stores. Need: yesterday by store and product, ready by six, corrections up to a week. Sources: a transactional database and a product file. Change-based extraction each night, raw copies kept, warehouse models at order-line grain, merge covering the last seven days, tests and reconciliation with the source before publication, dashboard on summary tables, alert at five if not ready, rerun safe by date. No streaming, because nobody acts before morning.
+
+## Documenting the decision
+
+Record requirements, estimates, the chosen design, rejected alternatives and open risks on a page or two. Future readers, including you, will need the reasons more than the diagram.
+
+## Asking better questions
+
+Weak questions invite weak answers. "Do you need real time?" will usually be answered yes. Ask instead what happens if the figure is an hour old, who looks at it and when. "How much data?" may draw a shrug, so ask how many orders a day the business takes and derive the rest. "How accurate?" becomes: if the total is off by one percent, who notices and what do they do? Concrete questions reveal requirements that the asker had not formulated.
+
+## Prioritizing requirements
+
+Requirements conflict. Ask which matters most when they do: arriving on time with some late data missing, or complete data later. Freshness against cost. Flexibility of queries against speed. Record the priority, because during an incident it tells the team what to protect.
+
+## Going deep in one place
+
+After the end-to-end sketch, pick the riskiest part and examine it in detail: keys and merge logic for corrections, partitioning for volume, watermarks for late events or access control for personal data. Show how it behaves with a duplicate, a late record and a failed run. Depth in the right place demonstrates judgment more than shallow mention of many technologies.
+
+## Reviewing your own design
+
+Before finishing, trace one record from source to consumer and say where it is stored, who can see it, how a mistake in it would be found and how it would be deleted. Then trace one failure from detection to repair. Gaps usually appear during these two walks. Name those you would address next, in order, which shows that the design is a plan and not a claim of completeness.
+
+## Handing it over
+
+A design is useful when others can build and run it. List the first milestone that delivers value, usually one source to one trusted output, the risks to test early, the people whose agreement is needed and the measures that will show success. Small first steps expose wrong assumptions while they are still cheap to change.
+
+## Writing objectives into the design
+
+Turn each non-functional requirement into something observable. Freshness becomes a monitored age with an alert. Correctness becomes reconciliation against a source with a tolerance. Availability becomes a measured share of successful publications. Cost becomes a budget with an owner. Security becomes access roles and audit logs that someone reviews. When a requirement cannot be observed, nobody will know whether the design met it, and it should be restated until it can.
+
+## Communicating the picture
+
+Draw the flow from left to right: sources, ingestion, storage, processing, serving and consumers, with the cross-cutting concerns beneath. Label each arrow with what moves, how often and how much. Keep the first version to a handful of boxes. Add detail only where discussion goes. A diagram that cannot be explained in two minutes is usually hiding an unmade decision.
+
+## Time management in an interview
+
+Of a forty-five minute discussion, a reasonable plan is several minutes on requirements and estimates, around ten on the end-to-end design, twenty on the two or three hardest areas and the remainder on failure, cost and extensions. Check in with the interviewer at each step. If you are stuck, say what you are weighing and why, which shows judgment better than silence.
+
+## After the meeting
+
+At work, circulate the written decisions and open questions, assign owners and set a date to revisit assumptions that were only guesses.
+
+## A last question
+
+Ask what would make this design wrong a year from now, and which measurement would show it early. The answer tells you what to monitor and which decision to keep easy to reverse.
+
+## Practising aloud
+
+Time yourself explaining one design to a colleague.
+
+## What an interviewer is listening for
+
+*"Design a daily sales reporting pipeline."* Requirements, estimates, end-to-end flow, correctness and recovery, monitoring, security, cost and explicit trade-offs.
+
+*"What if volume grows a hundredfold?"* Which parts break first, shown from the estimates, and how they change.
+
+## Summary
+
+- Start from users and measurable requirements.
+- Estimate volumes and peaks.
+- Design source to serving, then cross-cutting concerns.
+- Plan for failure and rerun.
+- State trade-offs and keep it as simple as the need allows.

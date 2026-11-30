@@ -1,0 +1,289 @@
+{
+  "moduleId": "de.orch.dagster-assets",
+  "status": "drafted",
+  "definitions": [
+    {
+      "term": "Asset",
+      "definition": "A persistent object, such as a table, file or model, that a pipeline produces and maintains.",
+      "plain": "The thing that should exist.",
+      "related": [
+        "materialization"
+      ]
+    },
+    {
+      "term": "Asset definition",
+      "definition": "Code describing which asset to produce, from which upstream assets, and how.",
+      "plain": "The recipe attached to the thing.",
+      "related": [
+        "dependency"
+      ]
+    },
+    {
+      "term": "Materialization",
+      "definition": "Running an asset's code and writing its result.",
+      "plain": "Make or refresh it.",
+      "related": [
+        "asset"
+      ]
+    },
+    {
+      "term": "Asset graph",
+      "definition": "The dependency graph formed by assets and what they are built from.",
+      "plain": "Which data come from which.",
+      "related": [
+        "lineage"
+      ]
+    },
+    {
+      "term": "Task-centric orchestration",
+      "definition": "Defining workflows as steps to execute and their order.",
+      "plain": "What to do.",
+      "related": [
+        "DAG"
+      ]
+    },
+    {
+      "term": "Asset partition",
+      "definition": "A named slice of an asset, such as one day or one region, that can be materialized separately.",
+      "plain": "One piece of the thing.",
+      "related": [
+        "backfill"
+      ]
+    },
+    {
+      "term": "Backfill",
+      "definition": "Materializing a set of past partitions.",
+      "plain": "Fill in history.",
+      "related": [
+        "partition"
+      ]
+    },
+    {
+      "term": "Declarative automation",
+      "definition": "Rules attached to assets that request materialization when conditions are met.",
+      "plain": "Say when it should refresh.",
+      "related": [
+        "freshness"
+      ]
+    },
+    {
+      "term": "Data-aware scheduling",
+      "definition": "Starting work when upstream data update instead of at a fixed time.",
+      "plain": "Run when inputs change.",
+      "related": [
+        "event"
+      ]
+    }
+  ],
+  "formulas": [
+    {
+      "name": "Assets affected by a change",
+      "latex": "A(x) = \\{ y : x \\rightarrow^{+} y \\}",
+      "symbols": [
+        {
+          "symbol": "x",
+          "meaning": "the changed asset"
+        },
+        {
+          "symbol": "x \\rightarrow^{+} y",
+          "meaning": "y depends on x directly or indirectly"
+        }
+      ],
+      "intuition": "The graph answers what must be rebuilt or checked."
+    },
+    {
+      "name": "Partitions in two dimensions",
+      "latex": "N = N_1 \\times N_2",
+      "symbols": [
+        {
+          "symbol": "N_1, N_2",
+          "meaning": "partitions along each dimension"
+        }
+      ],
+      "intuition": "Combined dimensions multiply quickly."
+    },
+    {
+      "name": "Backfill runs",
+      "latex": "R = \\left\\lceil \\frac{N}{b} \\right\\rceil",
+      "symbols": [
+        {
+          "symbol": "N",
+          "meaning": "partitions requested"
+        },
+        {
+          "symbol": "b",
+          "meaning": "partitions handled per run"
+        }
+      ],
+      "intuition": "One partition per run is simple; larger batches mean fewer runs."
+    }
+  ],
+  "comparisons": [
+    {
+      "title": "Task-centric and asset-centric",
+      "dimensions": [
+        "Primary object",
+        "Natural question"
+      ],
+      "items": [
+        {
+          "name": "Task-centric",
+          "values": [
+            "Steps and their order",
+            "Did the job run"
+          ]
+        },
+        {
+          "name": "Asset-centric",
+          "values": [
+            "Data products and dependencies",
+            "Is the data up to date and where does it come from"
+          ]
+        }
+      ],
+      "verdict": "Both build graphs; the difference is which thing you name, monitor and reason about."
+    },
+    {
+      "title": "Automation conditions",
+      "dimensions": [
+        "Requests a run",
+        "Suits"
+      ],
+      "items": [
+        {
+          "name": "On a cron schedule",
+          "values": [
+            "Once per tick after upstream assets have updated",
+            "Daily or hourly publications"
+          ]
+        },
+        {
+          "name": "Eagerly",
+          "values": [
+            "When an upstream asset updates",
+            "Data that should follow changes closely"
+          ]
+        },
+        {
+          "name": "On missing",
+          "values": [
+            "For partitions lacking data once upstreams have them",
+            "Filling new partitions"
+          ]
+        }
+      ],
+      "verdict": "Choose by how fresh consumers need each asset to be."
+    }
+  ],
+  "workedExamples": [
+    {
+      "title": "Impact of a change",
+      "problem": "raw_orders feeds orders, which feeds daily_sales and customer_value; daily_sales feeds a forecast. What is affected if raw_orders is wrong?",
+      "solution": "**orders, daily_sales, customer_value and forecast**: every asset reachable downstream, four in all."
+    },
+    {
+      "title": "Partition count",
+      "problem": "An asset is partitioned by 730 days and 40 countries. How many partitions, and what does it suggest?",
+      "solution": "$730 \\times 40 = $ **29,200**. That is manageable only if each needs separate processing; Dagster's documentation advises keeping to at most 100,000 per asset, and fewer is easier to operate."
+    },
+    {
+      "title": "Batching a backfill",
+      "problem": "730 daily partitions are backfilled one per run, or 30 per run. How many runs in each case?",
+      "solution": "**730 runs** against $\\lceil 730/30 \\rceil = $ **25 runs**. Larger runs reduce overhead and make a single failure cost more."
+    }
+  ],
+  "pitfalls": [
+    {
+      "title": "Defining assets that nobody uses",
+      "explanation": "The graph grows without value.",
+      "interviewerSignal": "Purpose."
+    },
+    {
+      "title": "Over-fine partitions",
+      "explanation": "Thousands of tiny runs overwhelm operations.",
+      "interviewerSignal": "Granularity."
+    },
+    {
+      "title": "Assuming an asset graph checks correctness",
+      "explanation": "It records dependencies, not quality.",
+      "interviewerSignal": "Add checks."
+    },
+    {
+      "title": "Choosing a tool by fashion",
+      "explanation": "Migration costs are large.",
+      "interviewerSignal": "Fit and skills."
+    }
+  ],
+  "animations": [
+    {
+      "id": "asset-graph",
+      "title": "Data as the unit",
+      "teaches": "Updating an upstream asset marks what depends on it as stale and triggers the right refreshes.",
+      "controls": [
+        "Button: update an asset",
+        "Choose automation rule",
+        "Toggle: partitions"
+      ],
+      "frames": [
+        "Assets are connected by dependencies.",
+        "An upstream asset is materialized.",
+        "Downstream assets become stale.",
+        "The chosen rule refreshes them in order."
+      ],
+      "takeaway": "Naming the data makes freshness and impact visible.",
+      "reducedMotion": "A table of assets with last update and state."
+    }
+  ],
+  "furtherReading": [
+    {
+      "title": "Dagster: assets",
+      "url": "https://dagster.io/docs/guides/build/assets",
+      "sourceId": "src.dagster-assets"
+    },
+    {
+      "title": "Dagster: partitioning assets",
+      "url": "https://dagster.io/docs/guides/build/partitions-and-backfills/partitioning-assets",
+      "sourceId": "src.dagster-partitions"
+    },
+    {
+      "title": "Dagster: declarative automation",
+      "url": "https://dagster.io/docs/guides/automate/declarative-automation",
+      "sourceId": "src.dagster-automation"
+    },
+    {
+      "title": "Airflow: asset-aware scheduling",
+      "url": "https://airflow.apache.org/docs/apache-airflow/stable/authoring-and-scheduling/asset-scheduling.html",
+      "sourceId": "src.airflow-assets"
+    }
+  ],
+  "versionNotes": [
+    {
+      "tool": "Dagster",
+      "version": "1.13.31 documentation",
+      "checkedAt": "2026-11-30",
+      "note": "Assets can be partitioned by time, static keys, two dimensions or dynamic keys, with at most 100,000 partitions per asset recommended"
+    },
+    {
+      "tool": "Apache Airflow",
+      "version": "3.4.0 documentation",
+      "checkedAt": "2026-11-30",
+      "note": "Dags can be scheduled on assets updated by producer tasks"
+    }
+  ],
+  "needsReview": [
+    {
+      "claim": "Prefect features",
+      "reason": "Only the documentation landing page was read",
+      "raisedAt": "2026-11-30"
+    }
+  ],
+  "sources": [
+    "src.dagster-assets",
+    "src.dagster-partitions",
+    "src.dagster-backfills",
+    "src.dagster-automation",
+    "src.airflow-assets",
+    "src.prefect-docs"
+  ],
+  "lastReviewedAt": "2026-11-30"
+}

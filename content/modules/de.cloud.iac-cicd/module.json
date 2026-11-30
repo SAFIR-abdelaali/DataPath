@@ -1,0 +1,295 @@
+{
+  "moduleId": "de.cloud.iac-cicd",
+  "status": "drafted",
+  "definitions": [
+    {
+      "term": "Infrastructure as code",
+      "definition": "Defining infrastructure in files that tools apply, instead of configuring it by hand.",
+      "plain": "Servers described in text.",
+      "related": [
+        "declarative"
+      ]
+    },
+    {
+      "term": "Declarative configuration",
+      "definition": "Describing the desired end state and letting the tool determine the steps.",
+      "plain": "Say what, not how.",
+      "related": [
+        "plan"
+      ]
+    },
+    {
+      "term": "Plan",
+      "definition": "A preview of the changes a tool would make to reach the desired state.",
+      "plain": "What will happen.",
+      "related": [
+        "apply"
+      ]
+    },
+    {
+      "term": "Apply",
+      "definition": "Carrying out the planned changes.",
+      "plain": "Make it so.",
+      "related": [
+        "state"
+      ]
+    },
+    {
+      "term": "State",
+      "definition": "The tool's record mapping configuration to real resources.",
+      "plain": "What the tool believes exists.",
+      "related": [
+        "drift"
+      ]
+    },
+    {
+      "term": "Drift",
+      "definition": "Difference between the real infrastructure and what the configuration describes.",
+      "plain": "Reality wandered off.",
+      "related": [
+        "manual change"
+      ]
+    },
+    {
+      "term": "Continuous integration",
+      "definition": "Automatically building and checking each proposed change before it is merged.",
+      "plain": "Test every change.",
+      "related": [
+        "pipeline"
+      ]
+    },
+    {
+      "term": "Continuous delivery",
+      "definition": "Automating the release of checked changes into environments.",
+      "plain": "Ship safely and often.",
+      "related": [
+        "promotion"
+      ]
+    },
+    {
+      "term": "Environment promotion",
+      "definition": "Moving the same versioned change from development through testing to production.",
+      "plain": "Same change, further each time.",
+      "related": [
+        "rollback"
+      ]
+    }
+  ],
+  "formulas": [
+    {
+      "name": "Changes in a plan",
+      "latex": "\\Delta = (D \\setminus A) \\cup (A \\setminus D) \\cup C",
+      "symbols": [
+        {
+          "symbol": "D",
+          "meaning": "desired resources"
+        },
+        {
+          "symbol": "A",
+          "meaning": "actual resources"
+        },
+        {
+          "symbol": "C",
+          "meaning": "resources present in both with differing settings"
+        }
+      ],
+      "intuition": "Create what is missing, remove what is unwanted and update what differs."
+    },
+    {
+      "name": "Change failure rate",
+      "latex": "f = \\frac{n_{failed}}{n_{deployed}}",
+      "symbols": [
+        {
+          "symbol": "n_{failed}",
+          "meaning": "deployments causing a problem"
+        },
+        {
+          "symbol": "n_{deployed}",
+          "meaning": "all deployments"
+        }
+      ],
+      "intuition": "Tracks whether checks are catching problems."
+    },
+    {
+      "name": "Probability a batch of changes contains a fault",
+      "latex": "P = 1 - (1 - q)^{n}",
+      "symbols": [
+        {
+          "symbol": "q",
+          "meaning": "chance one change is faulty"
+        },
+        {
+          "symbol": "n",
+          "meaning": "changes released together"
+        }
+      ],
+      "intuition": "Smaller releases are safer and easier to diagnose."
+    }
+  ],
+  "comparisons": [
+    {
+      "title": "Manual and coded infrastructure",
+      "dimensions": [
+        "Repeatable",
+        "Reviewable",
+        "Records history"
+      ],
+      "items": [
+        {
+          "name": "Manual console changes",
+          "values": [
+            "No",
+            "No",
+            "Poorly"
+          ]
+        },
+        {
+          "name": "Scripts",
+          "values": [
+            "Partly",
+            "Yes",
+            "Through version control"
+          ]
+        },
+        {
+          "name": "Declarative code",
+          "values": [
+            "Yes",
+            "Yes, with a plan",
+            "Through version control and state"
+          ]
+        }
+      ],
+      "verdict": "Define lasting infrastructure declaratively and keep manual changes for emergencies, then reconcile them."
+    },
+    {
+      "title": "Deployment strategies",
+      "dimensions": [
+        "How it limits harm",
+        "Cost"
+      ],
+      "items": [
+        {
+          "name": "Replace in place",
+          "values": [
+            "It does not, so rely on checks and rollback",
+            "Lowest"
+          ]
+        },
+        {
+          "name": "Run old and new side by side",
+          "values": [
+            "Compare before switching",
+            "Double running"
+          ]
+        },
+        {
+          "name": "Gradual rollout",
+          "values": [
+            "Expose a small part first",
+            "Routing and monitoring"
+          ]
+        }
+      ],
+      "verdict": "For data, compare outputs before switching readers."
+    }
+  ],
+  "workedExamples": [
+    {
+      "title": "Reading a plan",
+      "problem": "Configuration lists buckets A, B and C. Actually A, B and D exist, and B's retention differs. What will apply do?",
+      "solution": "**Create C**, **destroy D** and **update B**; A is unchanged. A destroy of a data store deserves a careful look before approval."
+    },
+    {
+      "title": "Release size",
+      "problem": "Each change is faulty with probability 5%. Compare releasing 1 change with releasing 20 together.",
+      "solution": "One: **5%**. Twenty: $1 - 0.95^{20} \\approx $ **64%**, and finding the culprit among twenty is harder."
+    },
+    {
+      "title": "Failure rate",
+      "problem": "3 of 60 deployments in a month caused incidents. What is the change failure rate?",
+      "solution": "$3/60 = $ **5%**. Track it with the time needed to recover."
+    }
+  ],
+  "pitfalls": [
+    {
+      "title": "Storing state files in version control",
+      "explanation": "They can contain secrets and have no locking.",
+      "interviewerSignal": "Remote protected state."
+    },
+    {
+      "title": "Applying without reading the plan",
+      "explanation": "Resources can be destroyed.",
+      "interviewerSignal": "Review."
+    },
+    {
+      "title": "Manual fixes left unrecorded",
+      "explanation": "The next apply reverts or conflicts.",
+      "interviewerSignal": "Handle drift."
+    },
+    {
+      "title": "Assuming a code rollback restores data",
+      "explanation": "Written data remain changed.",
+      "interviewerSignal": "Plan data recovery."
+    }
+  ],
+  "animations": [
+    {
+      "id": "iac-plan-apply",
+      "title": "Desired against actual",
+      "teaches": "A plan compares configuration, state and reality, and apply closes the gap.",
+      "controls": [
+        "Edit the configuration",
+        "Make a manual change",
+        "Button: plan then apply"
+      ],
+      "frames": [
+        "Configuration and real resources side by side.",
+        "The plan lists creates, updates and destroys.",
+        "Apply makes them match and updates the state.",
+        "A manual change appears as drift in the next plan."
+      ],
+      "takeaway": "Review the plan, and let code be the record.",
+      "reducedMotion": "A table of resources with desired, actual and planned action."
+    }
+  ],
+  "furtherReading": [
+    {
+      "title": "Terraform: introduction",
+      "url": "https://developer.hashicorp.com/terraform/intro",
+      "sourceId": "src.terraform-intro"
+    },
+    {
+      "title": "Terraform: state",
+      "url": "https://developer.hashicorp.com/terraform/language/state",
+      "sourceId": "src.terraform-state"
+    },
+    {
+      "title": "dbt: continuous integration",
+      "url": "https://docs.getdbt.com/docs/deploy/continuous-integration",
+      "sourceId": "src.dbt-ci"
+    }
+  ],
+  "versionNotes": [
+    {
+      "tool": "Terraform",
+      "version": "1.17 documentation",
+      "checkedAt": "2026-11-30",
+      "note": "State is stored locally by default and the documentation recommends a remote backend with locking and access control"
+    }
+  ],
+  "needsReview": [
+    {
+      "claim": "Continuous integration and delivery definitions",
+      "reason": "Common definitions that were not checked against a reference page",
+      "raisedAt": "2026-11-30"
+    }
+  ],
+  "sources": [
+    "src.terraform-intro",
+    "src.terraform-state",
+    "src.iam-best-practices",
+    "src.dbt-ci"
+  ],
+  "lastReviewedAt": "2026-11-30"
+}

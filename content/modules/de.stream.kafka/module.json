@@ -1,0 +1,296 @@
+{
+  "moduleId": "de.stream.kafka",
+  "status": "drafted",
+  "definitions": [
+    {
+      "term": "Topic",
+      "definition": "A named stream of records, divided into partitions.",
+      "plain": "A category of messages.",
+      "related": [
+        "partition"
+      ]
+    },
+    {
+      "term": "Partition",
+      "definition": "An ordered, append-only sequence of records within a topic.",
+      "plain": "One lane of the stream.",
+      "related": [
+        "offset"
+      ]
+    },
+    {
+      "term": "Offset",
+      "definition": "The sequential position of a record within a partition.",
+      "plain": "Its line number.",
+      "related": [
+        "commit"
+      ]
+    },
+    {
+      "term": "Producer",
+      "definition": "A client that writes records, often choosing the partition by a key.",
+      "plain": "The sender.",
+      "related": [
+        "key"
+      ]
+    },
+    {
+      "term": "Consumer group",
+      "definition": "Consumers that share the work of a topic, with each partition read by one member at a time.",
+      "plain": "A team of readers.",
+      "related": [
+        "rebalance"
+      ]
+    },
+    {
+      "term": "Leader and follower",
+      "definition": "The replica of a partition that handles writes and the replicas that copy it.",
+      "plain": "One in charge, others copying.",
+      "related": [
+        "in-sync replicas"
+      ]
+    },
+    {
+      "term": "In-sync replica set",
+      "definition": "The replicas that are caught up and eligible to become leader.",
+      "plain": "The up-to-date copies.",
+      "related": [
+        "acks"
+      ]
+    },
+    {
+      "term": "Acks",
+      "definition": "The producer setting for how many acknowledgments a write needs.",
+      "plain": "How sure to be.",
+      "related": [
+        "min.insync.replicas"
+      ]
+    },
+    {
+      "term": "Retention",
+      "definition": "The policy by which old records are removed, by age or size, or compacted by key.",
+      "plain": "How long messages stay.",
+      "related": [
+        "log compaction"
+      ]
+    },
+    {
+      "term": "Consumer lag",
+      "definition": "The distance between the newest offset and a consumer's committed offset.",
+      "plain": "How far behind.",
+      "related": [
+        "throughput"
+      ]
+    }
+  ],
+  "formulas": [
+    {
+      "name": "Consumer lag",
+      "latex": "\\ell = \\sum_{p} (e_p - c_p)",
+      "symbols": [
+        {
+          "symbol": "e_p",
+          "meaning": "latest offset in partition p"
+        },
+        {
+          "symbol": "c_p",
+          "meaning": "committed offset of the group in partition p"
+        }
+      ],
+      "intuition": "Growing lag means consumption is slower than production."
+    },
+    {
+      "name": "Partitions needed for a target rate",
+      "latex": "n \\ge \\max\\left( \\frac{R}{r_p}, \\ \\frac{R}{r_c} \\right)",
+      "symbols": [
+        {
+          "symbol": "R",
+          "meaning": "required rate"
+        },
+        {
+          "symbol": "r_p",
+          "meaning": "write rate one partition sustains"
+        },
+        {
+          "symbol": "r_c",
+          "meaning": "processing rate of one consumer"
+        }
+      ],
+      "intuition": "Measure both rates; a group cannot use more active consumers than partitions."
+    },
+    {
+      "name": "Failures tolerated for writes",
+      "latex": "f = r - m",
+      "symbols": [
+        {
+          "symbol": "r",
+          "meaning": "replication factor"
+        },
+        {
+          "symbol": "m",
+          "meaning": "minimum in-sync replicas required with acks set to all"
+        }
+      ],
+      "intuition": "Writes continue while at least the minimum remain in sync."
+    }
+  ],
+  "comparisons": [
+    {
+      "title": "Acknowledgment settings",
+      "dimensions": [
+        "Waits for",
+        "Risk of loss"
+      ],
+      "items": [
+        {
+          "name": "acks 0",
+          "values": [
+            "Nothing",
+            "Highest"
+          ]
+        },
+        {
+          "name": "acks 1",
+          "values": [
+            "The leader",
+            "If the leader fails before followers copy"
+          ]
+        },
+        {
+          "name": "acks all",
+          "values": [
+            "The in-sync replicas",
+            "Lowest, with a sensible minimum in sync"
+          ]
+        }
+      ],
+      "verdict": "For important data use acks all with a minimum of in-sync replicas above one."
+    },
+    {
+      "title": "Retention modes",
+      "dimensions": [
+        "Keeps",
+        "Suits"
+      ],
+      "items": [
+        {
+          "name": "Time or size based deletion",
+          "values": [
+            "Recent history",
+            "Event streams"
+          ]
+        },
+        {
+          "name": "Log compaction",
+          "values": [
+            "At least the latest value per key",
+            "Changing state such as profiles"
+          ]
+        }
+      ],
+      "verdict": "Choose from whether consumers need history or current state."
+    }
+  ],
+  "workedExamples": [
+    {
+      "title": "Computing lag",
+      "problem": "Three partitions have latest offsets 1,000, 1,500 and 900 and committed offsets 990, 1,200 and 900. What is the lag?",
+      "solution": "$10 + 300 + 0 = $ **310 records**, concentrated in the second partition, which suggests a hot key or a slow consumer."
+    },
+    {
+      "title": "Sizing partitions",
+      "problem": "A topic must carry 120,000 records a second. One partition sustains 20,000 writes and one consumer processes 8,000. How many partitions?",
+      "solution": "$\\max(120/20, 120/8) = \\max(6, 15) = $ **15** at least, plus headroom for growth."
+    },
+    {
+      "title": "Replication guarantees",
+      "problem": "Replication factor 3, minimum in-sync replicas 2, acks all. What happens with one broker down, and with two?",
+      "solution": "With **one** down, two replicas remain and writes continue. With **two** down, only one is in sync, below the minimum, so writes are **rejected** instead of being accepted on a single copy."
+    }
+  ],
+  "pitfalls": [
+    {
+      "title": "Expecting order across partitions",
+      "explanation": "Order holds only within one.",
+      "interviewerSignal": "Key choice."
+    },
+    {
+      "title": "More consumers than partitions",
+      "explanation": "The extras sit idle.",
+      "interviewerSignal": "Parallelism limit."
+    },
+    {
+      "title": "Committing offsets before processing",
+      "explanation": "A crash loses records.",
+      "interviewerSignal": "Commit order."
+    },
+    {
+      "title": "Enabling unclean leader election casually",
+      "explanation": "An out-of-date replica can take over and lose data.",
+      "interviewerSignal": "Trade-off."
+    }
+  ],
+  "animations": [
+    {
+      "id": "kafka-partitions-offsets",
+      "title": "Lanes and readers",
+      "teaches": "Keys choose partitions, offsets mark progress and a group divides the partitions among members.",
+      "controls": [
+        "Slider: partitions",
+        "Slider: consumers",
+        "Button: stop a consumer"
+      ],
+      "frames": [
+        "Records with keys are appended to partitions.",
+        "A consumer group is assigned partitions.",
+        "Offsets advance as records are processed.",
+        "A member leaves and partitions are reassigned from committed offsets."
+      ],
+      "takeaway": "Order lives in a partition and parallelism is bounded by their number.",
+      "reducedMotion": "A table of partitions with latest offset, committed offset and owner."
+    }
+  ],
+  "furtherReading": [
+    {
+      "title": "Apache Kafka: design",
+      "url": "https://kafka.apache.org/44/design/design/",
+      "sourceId": "src.kafka-design"
+    },
+    {
+      "title": "Confluent: delivery semantics",
+      "url": "https://docs.confluent.io/kafka/design/delivery-semantics.html",
+      "sourceId": "src.confluent-delivery"
+    },
+    {
+      "title": "Confluent: consumer design",
+      "url": "https://docs.confluent.io/kafka/design/consumer-design.html",
+      "sourceId": "src.confluent-consumer"
+    }
+  ],
+  "versionNotes": [
+    {
+      "tool": "Apache Kafka",
+      "version": "4.4 documentation",
+      "checkedAt": "2026-11-30",
+      "note": "The committed offset is the next record to read; unclean leader election is disabled by default; a newer consumer rebalance protocol became generally available in 4.0"
+    }
+  ],
+  "needsReview": [
+    {
+      "claim": "Operation of the KRaft metadata quorum",
+      "reason": "Only the design page's remarks on the controller were read",
+      "raisedAt": "2026-11-30"
+    },
+    {
+      "claim": "Share groups",
+      "reason": "Mentioned in the 4.4 design documentation and not covered in this module",
+      "raisedAt": "2026-11-30"
+    }
+  ],
+  "sources": [
+    "src.kafka-design",
+    "src.confluent-delivery",
+    "src.confluent-consumer"
+  ],
+  "lastReviewedAt": "2026-11-30"
+}

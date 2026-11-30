@@ -1,0 +1,338 @@
+[
+  {
+    "id": "de.stream.delivery-semantics.q01",
+    "moduleId": "de.stream.delivery-semantics",
+    "type": "single",
+    "stem": "At-least-once delivery means",
+    "options": [
+      {
+        "id": "a",
+        "text": "records are processed only on Mondays",
+        "isCorrect": false,
+        "explanation": "Meaningless."
+      },
+      {
+        "id": "b",
+        "text": "no record is lost, but some may be processed more than once",
+        "isCorrect": true,
+        "explanation": "Redelivery covers failures."
+      },
+      {
+        "id": "c",
+        "text": "no record is ever processed twice, but some may be lost",
+        "isCorrect": false,
+        "explanation": "That is at-most-once."
+      },
+      {
+        "id": "d",
+        "text": "every record is processed exactly one time automatically",
+        "isCorrect": false,
+        "explanation": "That is a stronger claim."
+      }
+    ],
+    "explanation": "Repeats possible.",
+    "difficulty": 1,
+    "tags": [
+      "atleast"
+    ],
+    "estimatedSeconds": 40,
+    "sourceRefs": [
+      "src.confluent-delivery",
+      "src.kafka-design"
+    ]
+  },
+  {
+    "id": "de.stream.delivery-semantics.q02",
+    "moduleId": "de.stream.delivery-semantics",
+    "type": "single",
+    "stem": "Committing the offset **before** processing gives",
+    "options": [
+      {
+        "id": "a",
+        "text": "at-least-once behaviour",
+        "isCorrect": false,
+        "explanation": "That needs commit after processing."
+      },
+      {
+        "id": "b",
+        "text": "exactly-once behaviour",
+        "isCorrect": false,
+        "explanation": "Loss is possible."
+      },
+      {
+        "id": "c",
+        "text": "no change in behaviour",
+        "isCorrect": false,
+        "explanation": "Order matters."
+      },
+      {
+        "id": "d",
+        "text": "at-most-once behaviour",
+        "isCorrect": true,
+        "explanation": "A crash skips unprocessed records."
+      }
+    ],
+    "explanation": "Commit first risks loss.",
+    "difficulty": 2,
+    "tags": [
+      "order"
+    ],
+    "estimatedSeconds": 60,
+    "sourceRefs": [
+      "src.confluent-delivery",
+      "src.kafka-design"
+    ]
+  },
+  {
+    "id": "de.stream.delivery-semantics.q03",
+    "moduleId": "de.stream.delivery-semantics",
+    "type": "single",
+    "stem": "Which write is idempotent?",
+    "options": [
+      {
+        "id": "a",
+        "text": "Sending a text message",
+        "isCorrect": false,
+        "explanation": "It is sent again."
+      },
+      {
+        "id": "b",
+        "text": "Adding an amount to a counter",
+        "isCorrect": false,
+        "explanation": "Repeats accumulate."
+      },
+      {
+        "id": "c",
+        "text": "Setting a row to a computed value by its key",
+        "isCorrect": true,
+        "explanation": "Repeating gives the same state."
+      },
+      {
+        "id": "d",
+        "text": "Appending a row with a new random identifier",
+        "isCorrect": false,
+        "explanation": "Repeats duplicate."
+      }
+    ],
+    "explanation": "Upsert by key.",
+    "difficulty": 2,
+    "tags": [
+      "sink"
+    ],
+    "estimatedSeconds": 60,
+    "sourceRefs": [
+      "src.confluent-delivery",
+      "src.kafka-design"
+    ]
+  },
+  {
+    "id": "de.stream.delivery-semantics.q04",
+    "moduleId": "de.stream.delivery-semantics",
+    "type": "single",
+    "stem": "A counter at 50 receives \"add 5\" three times because of redelivery, though the event happened once. Value with naive adding?",
+    "options": [
+      {
+        "id": "a",
+        "text": "50",
+        "isCorrect": false,
+        "explanation": "Something was added."
+      },
+      {
+        "id": "b",
+        "text": "53",
+        "isCorrect": false,
+        "explanation": "Adds the wrong amount."
+      },
+      {
+        "id": "c",
+        "text": "55",
+        "isCorrect": false,
+        "explanation": "The correct value, not the naive one."
+      },
+      {
+        "id": "d",
+        "text": "65",
+        "isCorrect": true,
+        "explanation": "Three additions."
+      }
+    ],
+    "explanation": "Increments are not repeatable.",
+    "difficulty": 3,
+    "tags": [
+      "calculation"
+    ],
+    "estimatedSeconds": 75,
+    "sourceRefs": [
+      "src.confluent-delivery",
+      "src.kafka-design"
+    ]
+  },
+  {
+    "id": "de.stream.delivery-semantics.q05",
+    "moduleId": "de.stream.delivery-semantics",
+    "type": "single",
+    "stem": "What does an idempotent producer prevent?",
+    "options": [
+      {
+        "id": "a",
+        "text": "Duplicates in the log caused by retried sends",
+        "isCorrect": true,
+        "explanation": "The broker detects them."
+      },
+      {
+        "id": "b",
+        "text": "Consumer lag",
+        "isCorrect": false,
+        "explanation": "Unrelated."
+      },
+      {
+        "id": "c",
+        "text": "All data loss in every system",
+        "isCorrect": false,
+        "explanation": "Not its promise."
+      },
+      {
+        "id": "d",
+        "text": "Duplicate emails sent by a consumer",
+        "isCorrect": false,
+        "explanation": "Outside its scope."
+      }
+    ],
+    "explanation": "Safe retries to the log.",
+    "difficulty": 2,
+    "tags": [
+      "producer"
+    ],
+    "estimatedSeconds": 60,
+    "sourceRefs": [
+      "src.confluent-delivery",
+      "src.kafka-design"
+    ]
+  },
+  {
+    "id": "de.stream.delivery-semantics.q06",
+    "moduleId": "de.stream.delivery-semantics",
+    "type": "multi",
+    "stem": "Which are needed for exactly-once effects within a Kafka read-process-write flow?",
+    "options": [
+      {
+        "id": "a",
+        "text": "Writing results and offsets in one transaction",
+        "isCorrect": true,
+        "explanation": "Atomic progress."
+      },
+      {
+        "id": "b",
+        "text": "Committing offsets before reading",
+        "isCorrect": false,
+        "explanation": "Loses data."
+      },
+      {
+        "id": "c",
+        "text": "Disabling replication",
+        "isCorrect": false,
+        "explanation": "Reduces durability."
+      },
+      {
+        "id": "d",
+        "text": "Consumers reading only committed data",
+        "isCorrect": true,
+        "explanation": "Aborted writes are skipped."
+      }
+    ],
+    "explanation": "Transaction plus committed reads.",
+    "difficulty": 3,
+    "tags": [
+      "exactly"
+    ],
+    "estimatedSeconds": 90,
+    "sourceRefs": [
+      "src.confluent-delivery",
+      "src.kafka-design"
+    ]
+  },
+  {
+    "id": "de.stream.delivery-semantics.q07",
+    "moduleId": "de.stream.delivery-semantics",
+    "type": "single",
+    "stem": "A job in a transactional pipeline also calls a payment service. What should be assumed?",
+    "options": [
+      {
+        "id": "a",
+        "text": "The payment cannot be repeated by definition",
+        "isCorrect": false,
+        "explanation": "It can."
+      },
+      {
+        "id": "b",
+        "text": "Retries are impossible",
+        "isCorrect": false,
+        "explanation": "They happen."
+      },
+      {
+        "id": "c",
+        "text": "Kafka transactions cancel the payment on failure",
+        "isCorrect": false,
+        "explanation": "They cannot."
+      },
+      {
+        "id": "d",
+        "text": "The call is outside the transaction and needs its own idempotency key",
+        "isCorrect": true,
+        "explanation": "External effects can repeat."
+      }
+    ],
+    "explanation": "Guard external effects.",
+    "difficulty": 3,
+    "tags": [
+      "boundary"
+    ],
+    "estimatedSeconds": 90,
+    "sourceRefs": [
+      "src.confluent-delivery",
+      "src.kafka-design"
+    ]
+  },
+  {
+    "id": "de.stream.delivery-semantics.q08",
+    "moduleId": "de.stream.delivery-semantics",
+    "type": "single",
+    "stem": "A team says their platform is exactly-once, so deduplication in the warehouse is unnecessary. What is the best reply?",
+    "options": [
+      {
+        "id": "a",
+        "text": "Say exactly-once is impossible in every sense",
+        "isCorrect": false,
+        "explanation": "Effects can be achieved within limits."
+      },
+      {
+        "id": "b",
+        "text": "Delete the warehouse keys",
+        "isCorrect": false,
+        "explanation": "Removes protection."
+      },
+      {
+        "id": "c",
+        "text": "Agree without further questions",
+        "isCorrect": false,
+        "explanation": "The claim may be narrow."
+      },
+      {
+        "id": "d",
+        "text": "Ask which hops the guarantee covers, and check producers and sinks outside it",
+        "isCorrect": true,
+        "explanation": "Boundaries decide."
+      }
+    ],
+    "explanation": "Scope the guarantee.",
+    "difficulty": 4,
+    "tags": [
+      "judgment"
+    ],
+    "estimatedSeconds": 90,
+    "sourceRefs": [
+      "src.confluent-delivery",
+      "src.kafka-design"
+    ]
+  }
+]

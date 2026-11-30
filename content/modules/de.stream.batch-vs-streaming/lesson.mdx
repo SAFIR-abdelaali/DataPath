@@ -1,0 +1,122 @@
+---
+moduleId: de.stream.batch-vs-streaming
+title: Batch vs Streaming
+readingMinutes: 28
+updatedAt: "2026-11-30"
+---
+
+## Two relationships with time
+
+Data can be handled after they have collected or while they arrive. **Batch processing** takes a **bounded** set, such as yesterday's orders, computes a result and finishes. **Stream processing** takes an **unbounded** flow, events with no end, and
+updates results continuously. Neither is more advanced than the other. They answer different needs at different costs.
+
+<Animation id="batch-vs-stream-river" />
+
+## What batch does well
+
+A batch job has a clear input and end. It can be rerun on the same data, tested on a sample and checked against totals before publication. Resources are used only while it runs. Failures are handled by running again. Most reporting, model training and
+financial reconciliation fit naturally.
+
+Its weakness is delay. The first worked example computes an average of 35 minutes and a worst case of 65 for an hourly job that takes five. Large nightly windows also leave little room when something fails.
+
+## What streaming adds
+
+A streaming job processes events soon after they occur, enabling decisions while they still matter: blocking fraud, alerting on a fault, adjusting a price, updating a live view. It smooths load across the day, instead of one large peak.
+
+## What streaming costs
+
+The job runs all the time and must be monitored all the time. It keeps **state** between events, which grows and must survive failures. Results are provisional while data may still arrive. Deploying a new version means handling the state of the old one.
+Reprocessing history needs a plan. The third worked example shows an always-on cluster costing ten times an hourly job using a tenth of the time. People with these operating skills are also a cost.
+
+## Micro-batching
+
+Between the two lies **micro-batching**: a stream processed as a quick series of small batches, every few seconds or minutes. It keeps much of the simplicity of batch work, with higher latency than record-at-a-time processing. Spark's Structured Streaming
+expresses streaming queries in the same table operations as batch work and commonly executes them this way. Running an ordinary batch job every few minutes is also a legitimate choice.
+
+## Defining the need
+
+"Real time" means very different things. Ask what decision depends on the data, how quickly someone or something acts and what is lost per minute of delay. A dashboard read each morning needs data once a day. An operations screen watched during a sale may
+need a few minutes. Authorizing a payment needs a fraction of a second, and probably belongs in the application path. Write the requirement as a number with a percentile.
+
+## Event time and processing time
+
+Every event has at least two times. **Event time** is when it happened, recorded by its source. **Processing time** is when the system handles it. They differ because networks delay, devices go offline, systems restart and backlogs build. The second worked
+example places a purchase on Monday or on Tuesday depending on which time is used.
+
+Grouping by processing time is easy and fast, and its results change if the same data are replayed later. Grouping by event time reflects what happened and gives repeatable results, but requires deciding how long to wait for stragglers.
+
+## Lateness exists in batch too
+
+A nightly job that runs just after midnight misses events still in transit. Batch systems handle this by waiting, reprocessing recent days or counting late events in the next run. The problem belongs to the data, not to the processing style.
+
+## Correctness over time
+
+Streaming systems offer ways to produce early results and correct them, or to wait and produce one final result. Consumers must know which they receive. A number that changes after publication surprises people unless it is labelled provisional.
+
+## Sources and sinks
+
+Streaming needs a source that delivers events continuously and can replay them, often a durable log, and destinations that accept frequent writes without creating a flood of tiny files. A daily export from a partner cannot be made real time by the consumer.
+
+## Reprocessing
+
+Logic changes. With batch data you rerun the periods. With streams you either replay from the log, if it retains enough history, or compute history with a batch process and join the results. Decide retention with reprocessing in mind.
+
+## Testing
+
+Batch logic is tested with input tables. Stream logic must also be tested for order, lateness, duplicates, restarts and long runs. Reproducing a fault that depends on timing is harder, which argues for keeping streaming logic small.
+
+## Hybrid designs
+
+Many platforms use both. A stream feeds the few things that need speed, while batch jobs produce the audited history. Beware two implementations of the same rule that drift apart; share definitions or let one path correct the other. Later lessons compare architectures.
+
+## Deciding
+
+Start with batch. Increase frequency if the delay is too long. Move to micro-batches or continuous processing when a stated requirement cannot be met otherwise, when the value exceeds the operating cost and when the team can support it around the clock. Revisit
+the decision as needs change in either direction.
+
+## A worked decision
+
+A retailer wants inventory figures. Store staff restock overnight: a nightly batch is enough. The website must not sell items already gone: that check belongs in the transactional system. A manager watching a promotion wants figures within ten minutes: a
+micro-batch of changes serves it. Three needs, three answers, and no single "real-time platform" required.
+
+## Following a delayed event
+
+A delivery driver's app records a completed delivery at 16:58 while out of signal. It reconnects at 17:20 and sends the event. A batch job that ran at 17:00 did not include it. If the next run selects events by arrival, the delivery is counted in the 17:00 to 18:00 period although it happened before. If it selects by event time and only processes the latest hour, it is never counted. The correct design recomputes recent hours, or maintains hourly results that accept late additions, and shows consumers that figures for recent hours may still rise.
+
+A streaming job faces exactly the same facts. It may already have published the 16:00 to 17:00 count. It then either revises that count or records the event as late. The choice between batch and streaming changes how quickly the first answer appears, not whether corrections are needed.
+
+## Questions that expose the real need
+
+Ask the requester what they would do differently with data one minute old instead of one hour old. Ask how often they look. Ask what happens if the figure is later corrected. Ask who responds at night if the pipeline stops, and how quickly it must resume. Many requests for real-time data become, after these questions, a request for fresher batches and a visible timestamp. Those that remain are clearer to design, because the latency target and the failure expectations are now written down.
+
+## Migrating from batch to streaming
+
+When a stream is justified, run it beside the batch job first. Compare their results for the same event-time periods and explain every difference: late data, duplicates, time zones and definitions. Keep the batch result as the official one until differences are understood and within agreed limits. Plan how to rebuild the streaming state after a logic change, and how to fall back if the stream fails during a critical period.
+
+## Writing the requirement down
+
+A useful latency requirement names the event, the result, the delay, the percentile and the consequence of missing it. For example: ninety-nine percent of completed orders visible on the operations screen within five minutes, around the clock during sales, otherwise staff cannot redirect stock in time. From such a sentence follow the processing style, the monitoring, the on-call expectation and the budget. A sentence saying only "real time" supports none of these. Agree it with the person who bears the consequence, and revisit it when the cost of meeting it is known, because stated needs often relax once their price is visible beside them. Record the decision and its date, so that a later team can see why the pipeline was built that way and when it would be reasonable to change it.
+
+## Revisiting the choice
+
+Review streaming pipelines yearly. If nobody acts on the freshness they provide, a batch replacement may deliver the same value for less money and less night-time work, and saying so is good engineering.
+
+## In one line
+
+Name the decision, the delay it can bear and the person who pays for being faster, then choose the processing style that fits those three.
+
+## What an interviewer is listening for
+
+*"Does this need to be real time?"* The decision, acceptable delay, value, cost and operations, ending in the simplest design meeting it.
+
+*"Event against processing time?"* Occurrence against handling, repeatability and late data.
+
+*"What is micro-batching?"* Frequent small batches balancing latency and simplicity.
+
+## Summary
+
+- Batch handles bounded data; streaming handles unbounded flows.
+- Lower latency brings state, always-on cost and operations.
+- Micro-batches are a practical middle ground.
+- Event time gives repeatable results and needs a lateness rule.
+- Choose the slowest approach that serves the decision.

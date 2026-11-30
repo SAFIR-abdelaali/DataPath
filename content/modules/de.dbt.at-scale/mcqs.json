@@ -1,0 +1,346 @@
+[
+  {
+    "id": "de.dbt.at-scale.q01",
+    "moduleId": "de.dbt.at-scale",
+    "type": "single",
+    "stem": "What does a slim CI run build?",
+    "options": [
+      {
+        "id": "a",
+        "text": "Every model every time",
+        "isCorrect": false,
+        "explanation": "That is a full build."
+      },
+      {
+        "id": "b",
+        "text": "Only the sources",
+        "isCorrect": false,
+        "explanation": "Sources are not built."
+      },
+      {
+        "id": "c",
+        "text": "Models chosen at random",
+        "isCorrect": false,
+        "explanation": "No."
+      },
+      {
+        "id": "d",
+        "text": "Modified models and those downstream of them",
+        "isCorrect": true,
+        "explanation": "The change and its consequences."
+      }
+    ],
+    "explanation": "Changed and affected.",
+    "difficulty": 1,
+    "tags": [
+      "slim"
+    ],
+    "estimatedSeconds": 40,
+    "sourceRefs": [
+      "src.dbt-ci",
+      "src.dbt-contracts",
+      "src.dbt-access"
+    ]
+  },
+  {
+    "id": "de.dbt.at-scale.q02",
+    "moduleId": "de.dbt.at-scale",
+    "type": "single",
+    "stem": "What does defer allow?",
+    "options": [
+      {
+        "id": "a",
+        "text": "Postponing all tests forever",
+        "isCorrect": false,
+        "explanation": "Not its meaning."
+      },
+      {
+        "id": "b",
+        "text": "Running models without a warehouse",
+        "isCorrect": false,
+        "explanation": "A warehouse is needed."
+      },
+      {
+        "id": "c",
+        "text": "Ignoring references",
+        "isCorrect": false,
+        "explanation": "References are resolved differently."
+      },
+      {
+        "id": "d",
+        "text": "Reading unbuilt upstream models from another environment's objects",
+        "isCorrect": true,
+        "explanation": "No need to rebuild parents."
+      }
+    ],
+    "explanation": "Borrow existing parents.",
+    "difficulty": 2,
+    "tags": [
+      "defer"
+    ],
+    "estimatedSeconds": 60,
+    "sourceRefs": [
+      "src.dbt-ci",
+      "src.dbt-contracts",
+      "src.dbt-access"
+    ]
+  },
+  {
+    "id": "de.dbt.at-scale.q03",
+    "moduleId": "de.dbt.at-scale",
+    "type": "single",
+    "stem": "What does an enforced model contract check?",
+    "options": [
+      {
+        "id": "a",
+        "text": "That the model's columns and types match the declaration",
+        "isCorrect": true,
+        "explanation": "The interface is guaranteed."
+      },
+      {
+        "id": "b",
+        "text": "That queries are fast",
+        "isCorrect": false,
+        "explanation": "Performance is separate."
+      },
+      {
+        "id": "c",
+        "text": "That the dashboard looks right",
+        "isCorrect": false,
+        "explanation": "Outside the model."
+      },
+      {
+        "id": "d",
+        "text": "That every value is truthful",
+        "isCorrect": false,
+        "explanation": "Not possible by shape."
+      }
+    ],
+    "explanation": "Shape is enforced.",
+    "difficulty": 2,
+    "tags": [
+      "contract"
+    ],
+    "estimatedSeconds": 60,
+    "sourceRefs": [
+      "src.dbt-ci",
+      "src.dbt-contracts",
+      "src.dbt-access"
+    ]
+  },
+  {
+    "id": "de.dbt.at-scale.q04",
+    "moduleId": "de.dbt.at-scale",
+    "type": "single",
+    "stem": "Which access level allows references from other projects?",
+    "options": [
+      {
+        "id": "a",
+        "text": "private",
+        "isCorrect": false,
+        "explanation": "Same group only."
+      },
+      {
+        "id": "b",
+        "text": "ephemeral",
+        "isCorrect": false,
+        "explanation": "A materialization, not an access level."
+      },
+      {
+        "id": "c",
+        "text": "protected",
+        "isCorrect": false,
+        "explanation": "Same project or package."
+      },
+      {
+        "id": "d",
+        "text": "public",
+        "isCorrect": true,
+        "explanation": "Open beyond the project."
+      }
+    ],
+    "explanation": "Public.",
+    "difficulty": 2,
+    "tags": [
+      "access"
+    ],
+    "estimatedSeconds": 60,
+    "sourceRefs": [
+      "src.dbt-ci",
+      "src.dbt-contracts",
+      "src.dbt-access"
+    ]
+  },
+  {
+    "id": "de.dbt.at-scale.q05",
+    "moduleId": "de.dbt.at-scale",
+    "type": "single",
+    "stem": "A change touches 3 models with 22 distinct descendants. How many models are built?",
+    "options": [
+      {
+        "id": "a",
+        "text": "25",
+        "isCorrect": true,
+        "explanation": "3 + 22."
+      },
+      {
+        "id": "b",
+        "text": "3",
+        "isCorrect": false,
+        "explanation": "Descendants are affected."
+      },
+      {
+        "id": "c",
+        "text": "66",
+        "isCorrect": false,
+        "explanation": "Not a product."
+      },
+      {
+        "id": "d",
+        "text": "22",
+        "isCorrect": false,
+        "explanation": "The modified ones are built too."
+      }
+    ],
+    "explanation": "Modified plus downstream.",
+    "difficulty": 3,
+    "tags": [
+      "calculation"
+    ],
+    "estimatedSeconds": 75,
+    "sourceRefs": [
+      "src.dbt-ci",
+      "src.dbt-contracts",
+      "src.dbt-access"
+    ]
+  },
+  {
+    "id": "de.dbt.at-scale.q06",
+    "moduleId": "de.dbt.at-scale",
+    "type": "multi",
+    "stem": "Which are breaking changes to a contracted model?",
+    "options": [
+      {
+        "id": "a",
+        "text": "Making a build run faster",
+        "isCorrect": false,
+        "explanation": "Interface unchanged."
+      },
+      {
+        "id": "b",
+        "text": "Changing a column's data type",
+        "isCorrect": true,
+        "explanation": "Consumers may fail."
+      },
+      {
+        "id": "c",
+        "text": "Removing a column",
+        "isCorrect": true,
+        "explanation": "Consumers lose it."
+      },
+      {
+        "id": "d",
+        "text": "Improving a model's description",
+        "isCorrect": false,
+        "explanation": "Documentation only."
+      }
+    ],
+    "explanation": "Interface changes break.",
+    "difficulty": 3,
+    "tags": [
+      "break"
+    ],
+    "estimatedSeconds": 90,
+    "sourceRefs": [
+      "src.dbt-ci",
+      "src.dbt-contracts",
+      "src.dbt-access"
+    ]
+  },
+  {
+    "id": "de.dbt.at-scale.q07",
+    "moduleId": "de.dbt.at-scale",
+    "type": "single",
+    "stem": "Why publish a new model version instead of editing in place?",
+    "options": [
+      {
+        "id": "a",
+        "text": "Versions delete history",
+        "isCorrect": false,
+        "explanation": "They do not."
+      },
+      {
+        "id": "b",
+        "text": "Versions make queries free",
+        "isCorrect": false,
+        "explanation": "They add cost."
+      },
+      {
+        "id": "c",
+        "text": "Consumers can migrate at their pace while the old version still works",
+        "isCorrect": true,
+        "explanation": "Breakage is avoided."
+      },
+      {
+        "id": "d",
+        "text": "It removes the need to tell consumers",
+        "isCorrect": false,
+        "explanation": "Communication remains."
+      }
+    ],
+    "explanation": "Parallel run and deprecation.",
+    "difficulty": 3,
+    "tags": [
+      "version"
+    ],
+    "estimatedSeconds": 90,
+    "sourceRefs": [
+      "src.dbt-ci",
+      "src.dbt-contracts",
+      "src.dbt-access"
+    ]
+  },
+  {
+    "id": "de.dbt.at-scale.q08",
+    "moduleId": "de.dbt.at-scale",
+    "type": "single",
+    "stem": "A run takes three hours, and most changes touch a few leaf models. What reduces feedback time with least risk?",
+    "options": [
+      {
+        "id": "a",
+        "text": "Selective checks against production state, plus scheduled fuller builds",
+        "isCorrect": true,
+        "explanation": "Fast checks with a safety net."
+      },
+      {
+        "id": "b",
+        "text": "Combining every model into one",
+        "isCorrect": false,
+        "explanation": "Harder to select and debug."
+      },
+      {
+        "id": "c",
+        "text": "Merging without any check",
+        "isCorrect": false,
+        "explanation": "Errors reach production."
+      },
+      {
+        "id": "d",
+        "text": "Removing all tests",
+        "isCorrect": false,
+        "explanation": "Quality is lost."
+      }
+    ],
+    "explanation": "Build only what changed.",
+    "difficulty": 4,
+    "tags": [
+      "judgment"
+    ],
+    "estimatedSeconds": 90,
+    "sourceRefs": [
+      "src.dbt-ci",
+      "src.dbt-contracts",
+      "src.dbt-access"
+    ]
+  }
+]

@@ -1,0 +1,141 @@
+---
+moduleId: de.orch.airflow
+title: Apache Airflow Concepts
+readingMinutes: 32
+updatedAt: "2026-11-30"
+---
+
+## Workflows as code
+
+**Apache Airflow** is a widely used orchestrator in which workflows are defined in program files. A file declares a Dag (Airflow's spelling), its tasks, their dependencies and its schedule.
+Keeping definitions as code means they can be reviewed, versioned and generated. It also means that mistakes in how that code is written affect the whole platform, so the architecture is worth
+knowing.
+
+## The components
+
+Airflow separates responsibilities. A **Dag processor** reads the workflow files and records the Dags in a **metadata database**, typically PostgreSQL or MySQL. The **scheduler** reads that
+database, creates runs and decides which task instances are ready. An **executor**, which is a setting of the scheduler, determines how those tasks run. **Workers** execute them in remote
+setups. An **API server** serves the interface and programmatic access. An optional **triggerer** waits on behalf of deferred tasks.
+
+In current versions the scheduler does not read workflow files itself, which separates parsing from scheduling.
+
+## Executors
+
+The default **local executor** runs tasks in processes on the scheduler's machine, suitable for modest installations. Queue-based executors send tasks to long-running workers, for example with
+Celery. Container-based executors start a container or pod per task, isolating dependencies and resources at the cost of start-up time. More than one executor can be configured, and individual
+tasks may choose.
+
+## Operators and tasks
+
+A **task** is an instance of work in a Dag. An **operator** is a template for a kind of task, such as running a function or a query; a **sensor** is an operator that waits. Tasks can also be written
+as decorated functions. Each task instance passes through states including scheduled, queued, running, success, failed, up for retry and upstream failed, and these states are what the interface
+shows.
+
+## Retries and timeouts
+
+Tasks take a number of retries and a delay between them, an execution timeout per attempt, and may signal from their code that they should be skipped or fail without further retries. Distinguish
+temporary faults worth retrying from permanent ones that should fail immediately.
+
+## Trigger rules
+
+By default a task runs only when **all** upstream tasks succeeded. Other rules include all done, one failed, one success and none failed. A common surprise follows branching: the unchosen path is
+skipped, and a task joining the paths is skipped too under the default rule. A rule such as "none failed, at least one success" fixes it.
+
+## Sensors and waiting
+
+A sensor checks a condition repeatedly. In the default **poke** mode it holds a worker slot throughout, including the idle time between checks. The second worked example finds forty sensors
+occupying thirty slots on average doing nothing. **Reschedule** mode frees the slot between checks. **Deferrable** operators go further: the task suspends and the triggerer waits asynchronously
+for many tasks at once. Give every wait a timeout.
+
+## XComs
+
+**XComs** let tasks pass small values, identified by Dag, task and key, such as a file path or a row count. They are stored through the metadata database unless another backend is configured, and
+are cleared when a task restarts. They are not a way to move data sets: write data to storage and pass the location.
+
+## Schedules and data intervals
+
+A schedule may be a cron expression, a preset such as daily or a timetable object, and Dags can also be triggered by updates to data **assets**. Each run has a data interval and logical date. Under
+the current default for cron-style schedules, interval start and end both equal the trigger time; timetables based on data intervals give each run a full window. Check which your deployment uses
+before writing filters, and use the interval, never the current time, to select data.
+
+## Catchup and backfill
+
+**Catchup** controls whether the scheduler creates runs for schedule times missed since the start date. It is **disabled by default** in current versions. Enabled with a start date far in the past,
+it creates many runs at once, about ninety for a daily Dag that started ninety days ago, as the first worked example notes.
+
+<Animation id="airflow-catchup" />
+
+A **backfill** runs a chosen historical range deliberately, with a command that offers options such as limiting simultaneous runs, running newest first and deciding how to treat existing runs.
+
+## Controlling concurrency
+
+Settings limit running tasks overall and per Dag, and simultaneous runs per Dag. A **pool** limits how many slots a group of tasks may use, for example five connections to a fragile source. The third
+worked example shows a hundred tasks taking an hour through such a pool, which is the intended protection. A default pool exists, with 128 slots unless changed.
+
+## Dynamic task mapping
+
+When the number of tasks depends on data, such as one per file found, **mapping** expands a task over a list at run time. It has a configured maximum length. Use it instead of generating tasks with
+code that queries systems while the file is parsed.
+
+## Anti-pattern: work at parse time
+
+The Dag processor executes the top-level code of each file repeatedly. A database query, a network call or a heavy import there runs on every parse, slows the platform and fails loading when the
+service is down. Keep top-level code to definitions; do work inside tasks.
+
+## Other anti-patterns
+
+Non-idempotent tasks that append on every retry. Selecting the "latest" data instead of the run's interval. Moving large data through XComs. Storing secrets in files instead of managed connections.
+Relying on local disk between tasks. One enormous task that does everything. Sensors without timeouts occupying all slots, which can stall the very upstream tasks they wait for.
+
+## Testing
+
+Check that files import without errors, inspect load time, test the logic of tasks as ordinary functions and run a Dag locally with test utilities before deployment. Keep transformation logic in
+modules that can be tested without Airflow, and keep Dag files thin.
+
+## Operating Airflow
+
+Monitor scheduler health, parse times, queue lengths, pool usage and metadata database load. Clean old metadata. Upgrade deliberately, since behaviour and defaults change between major versions. A
+managed service reduces operations but not the need for these design habits.
+
+## A design example
+
+A daily Dag extracts three sources in parallel using a pool, validates each, transforms them for the run's interval, publishes atomically and records completion. Retries cover temporary faults, a
+deferrable wait watches for an upstream file with a timeout, a failure callback notifies the owner and catchup stays off, with documented backfill commands.
+
+## Following one run
+
+At the scheduled time the scheduler creates a run for the Dag, using the version the Dag processor recorded. It examines each task: those with no unmet dependency become scheduled, subject to concurrency limits and pool slots. The executor receives them and a worker, process or container starts each. The task runs your code with the run's interval available to it, writes its output, perhaps pushes a small value for the next task and reports success or failure. The scheduler notices and releases the downstream tasks. When the final tasks finish, the run is marked successful or failed according to their states.
+
+Knowing this path turns symptoms into questions. A Dag missing from the interface points to parsing. Tasks stuck as scheduled point to concurrency or pool limits. Tasks stuck as queued point to the executor or worker capacity. A task that fails at once on a worker but passes on a laptop points to environment differences: missing packages, permissions or configuration.
+
+## Writing a robust task
+
+Receive the interval as a parameter and select exactly that data. Write to a location derived from the interval, replacing what is there. Validate the output before declaring success. Return only a reference. Set retries, a delay and an execution timeout suited to the work. Fail immediately, without retry, on errors that cannot succeed. Log counts that help the person reading at night. These habits matter more than any particular operator.
+
+## Version changes
+
+Airflow's major versions changed component responsibilities, defaults and some interfaces, including catchup behaviour and how schedules assign intervals. Tutorials written for an older release may mislead. Confirm behaviour against the documentation of the version you run, and rehearse upgrades with your own Dags before applying them.
+
+## A last check
+
+Before enabling a new Dag in production, confirm its start date and catchup setting, its concurrency limits, the owner who receives alerts and the exact command that backfills one missed day. Five minutes spent here prevents the most common surprises of a first week.
+
+## Keep notes
+
+Record why each non-default setting exists, so that the next maintainer can change it with confidence.
+
+## What an interviewer is listening for
+
+*"Explain the architecture."* Dag processor, scheduler, executor, workers, database, API server and triggerer, with how a task moves through them.
+
+*"Backfill a month."* Idempotent interval-based tasks, the backfill command with concurrency limits, pools and verification.
+
+*"Common anti-patterns?"* Parse-time work, non-idempotent tasks, clock-based filters, XCom misuse and blocking sensors.
+
+## Summary
+
+- Dags are code, parsed by one component and scheduled by another.
+- Executors decide where tasks run.
+- Waiting should release capacity.
+- Intervals, catchup and backfill govern history.
+- Keep files light and tasks repeatable.

@@ -1,0 +1,285 @@
+{
+  "moduleId": "de.dq.observability",
+  "status": "drafted",
+  "definitions": [
+    {
+      "term": "Data observability",
+      "definition": "Continuously watching the health of data and pipelines so that problems are detected and located.",
+      "plain": "Seeing what your data are doing.",
+      "related": [
+        "monitor"
+      ]
+    },
+    {
+      "term": "Freshness monitor",
+      "definition": "A check that data have updated within the expected time.",
+      "plain": "Is it on time.",
+      "related": [
+        "lag"
+      ]
+    },
+    {
+      "term": "Volume monitor",
+      "definition": "A check that the amount of data is within an expected range.",
+      "plain": "Is there as much as usual.",
+      "related": [
+        "anomaly"
+      ]
+    },
+    {
+      "term": "Schema monitor",
+      "definition": "A check that detects changes in columns and types.",
+      "plain": "Has the shape changed.",
+      "related": [
+        "contract"
+      ]
+    },
+    {
+      "term": "Distribution monitor",
+      "definition": "A check on the values themselves, such as null shares, ranges or category proportions.",
+      "plain": "Do values look normal.",
+      "related": [
+        "drift"
+      ]
+    },
+    {
+      "term": "Lineage",
+      "definition": "The record of how data move and are transformed from sources to uses.",
+      "plain": "Where it came from and where it goes.",
+      "related": [
+        "impact analysis"
+      ]
+    },
+    {
+      "term": "Blast radius",
+      "definition": "The set of data sets and consumers affected by a fault.",
+      "plain": "Who is hit.",
+      "related": [
+        "lineage"
+      ]
+    },
+    {
+      "term": "Data incident",
+      "definition": "An event in which data are wrong, missing or late enough to harm their use.",
+      "plain": "When data fail people.",
+      "related": [
+        "postmortem"
+      ]
+    }
+  ],
+  "formulas": [
+    {
+      "name": "Robust anomaly score",
+      "latex": "z = \\frac{x - \\tilde{x}}{1.4826 \\cdot \\mathrm{MAD}}",
+      "symbols": [
+        {
+          "symbol": "x",
+          "meaning": "today's value"
+        },
+        {
+          "symbol": "\\tilde{x}",
+          "meaning": "median of past values"
+        },
+        {
+          "symbol": "\\mathrm{MAD}",
+          "meaning": "median absolute deviation of past values"
+        }
+      ],
+      "intuition": "A score based on medians is not distorted by earlier anomalies."
+    },
+    {
+      "name": "Time to detect and resolve",
+      "latex": "D = t_{detect} - t_{start}, \\quad R = t_{resolve} - t_{detect}",
+      "symbols": [
+        {
+          "symbol": "t_{start}",
+          "meaning": "when the fault began"
+        }
+      ],
+      "intuition": "Their sum is the time consumers were exposed."
+    },
+    {
+      "name": "Blast radius size",
+      "latex": "B = |\\{ y : x \\rightarrow^{+} y \\}|",
+      "symbols": [
+        {
+          "symbol": "x",
+          "meaning": "the faulty data set"
+        },
+        {
+          "symbol": "x \\rightarrow^{+} y",
+          "meaning": "y depends on x directly or indirectly"
+        }
+      ],
+      "intuition": "Lineage turns a fault into a list of who to tell."
+    }
+  ],
+  "comparisons": [
+    {
+      "title": "Monitor types",
+      "dimensions": [
+        "Detects",
+        "Misses"
+      ],
+      "items": [
+        {
+          "name": "Freshness",
+          "values": [
+            "Late or stopped data",
+            "Wrong but timely data"
+          ]
+        },
+        {
+          "name": "Volume",
+          "values": [
+            "Drops and surges",
+            "Wrong values at normal volume"
+          ]
+        },
+        {
+          "name": "Schema",
+          "values": [
+            "Added, removed or retyped columns",
+            "Changed meaning"
+          ]
+        },
+        {
+          "name": "Distribution",
+          "values": [
+            "Unusual values",
+            "Plausible but false values"
+          ]
+        }
+      ],
+      "verdict": "Combine monitors, since each sees one kind of fault."
+    },
+    {
+      "title": "Fixed rules and learned thresholds",
+      "dimensions": [
+        "Strength",
+        "Weakness"
+      ],
+      "items": [
+        {
+          "name": "Fixed rule",
+          "values": [
+            "Clear and explainable",
+            "Needs maintenance and misses seasonality"
+          ]
+        },
+        {
+          "name": "Learned threshold",
+          "values": [
+            "Adapts to patterns",
+            "Harder to explain and can absorb slow decay"
+          ]
+        }
+      ],
+      "verdict": "Use rules for known requirements and learned ranges to catch the unexpected."
+    }
+  ],
+  "workedExamples": [
+    {
+      "title": "Anomaly score",
+      "problem": "Recent daily row counts have median 100,000 and median absolute deviation 2,000. Today has 88,000. Compute the score.",
+      "solution": "$z = (88{,}000 - 100{,}000)/(1.4826 \\times 2{,}000) = -12{,}000/2{,}965 \\approx $ **−4.0**, well outside a threshold of 3."
+    },
+    {
+      "title": "Exposure",
+      "problem": "A fault starts at 01:00, is detected at 08:30 and fixed at 10:00. What are the two durations?",
+      "solution": "Detection takes **7.5 hours** and resolution **1.5 hours**, so consumers were exposed for **9 hours**. Earlier detection offers the largest gain."
+    },
+    {
+      "title": "Blast radius",
+      "problem": "A faulty table feeds 3 models; two of them feed 2 dashboards each and the third feeds 1 model that feeds 1 dashboard. How many downstream items are affected?",
+      "solution": "Models: $3 + 1 = 4$. Dashboards: $2 + 2 + 1 = 5$. In all **9** items."
+    }
+  ],
+  "pitfalls": [
+    {
+      "title": "Alerting on every deviation",
+      "explanation": "Alert fatigue.",
+      "interviewerSignal": "Prioritize by impact."
+    },
+    {
+      "title": "Monitoring jobs but not data",
+      "explanation": "Successful runs can deliver nothing.",
+      "interviewerSignal": "Data monitors."
+    },
+    {
+      "title": "No lineage during incidents",
+      "explanation": "Impact is guessed.",
+      "interviewerSignal": "Collect lineage."
+    },
+    {
+      "title": "Fixing data without telling consumers",
+      "explanation": "Decisions already made stay uncorrected.",
+      "interviewerSignal": "Communication."
+    }
+  ],
+  "animations": [
+    {
+      "id": "lineage-blast-radius",
+      "title": "Tracing the damage",
+      "teaches": "Lineage shows what a faulty data set affects and where the fault came from.",
+      "controls": [
+        "Click a faulty node",
+        "Toggle: upstream or downstream",
+        "Slider: time since fault"
+      ],
+      "frames": [
+        "Sources, tables and dashboards are connected.",
+        "A monitor flags one table.",
+        "Downstream items light up as affected.",
+        "Upstream tracing finds the first faulty step."
+      ],
+      "takeaway": "Lineage locates causes and lists who to warn.",
+      "reducedMotion": "A list of affected items and the suspected origin."
+    }
+  ],
+  "furtherReading": [
+    {
+      "title": "OpenLineage documentation",
+      "url": "https://openlineage.io/docs/",
+      "sourceId": "src.openlineage"
+    },
+    {
+      "title": "OpenMetadata: data lineage",
+      "url": "https://docs.open-metadata.org/v2.1.x/how-to-guides/data-lineage.md",
+      "sourceId": "src.openmetadata-lineage"
+    },
+    {
+      "title": "dbt: source freshness",
+      "url": "https://docs.getdbt.com/docs/deploy/source-freshness",
+      "sourceId": "src.dbt-source-freshness"
+    },
+    {
+      "title": "Google SRE book: postmortem culture",
+      "url": "https://sre.google/sre-book/postmortem-culture/",
+      "sourceId": "src.sre-postmortem"
+    }
+  ],
+  "versionNotes": [
+    {
+      "tool": "OpenLineage",
+      "version": "1.55.0 documentation",
+      "checkedAt": "2026-11-30",
+      "note": "Lineage is described through datasets, jobs and runs with attached facets"
+    }
+  ],
+  "needsReview": [
+    {
+      "claim": "Volume, schema and distribution monitoring practices",
+      "reason": "Common techniques that were not checked against vendor documentation",
+      "raisedAt": "2026-11-30"
+    }
+  ],
+  "sources": [
+    "src.openlineage",
+    "src.openmetadata-lineage",
+    "src.dbt-source-freshness",
+    "src.sre-slo",
+    "src.sre-postmortem"
+  ],
+  "lastReviewedAt": "2026-11-30"
+}

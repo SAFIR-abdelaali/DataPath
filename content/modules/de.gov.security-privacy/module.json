@@ -1,0 +1,306 @@
+{
+  "moduleId": "de.gov.security-privacy",
+  "status": "drafted",
+  "definitions": [
+    {
+      "term": "Personal data",
+      "definition": "In the GDPR, any information relating to an identified or identifiable person, directly or indirectly.",
+      "plain": "Anything that points to someone.",
+      "related": [
+        "identifier"
+      ]
+    },
+    {
+      "term": "Data classification",
+      "definition": "Labelling data by sensitivity so that appropriate controls apply.",
+      "plain": "Know what you hold.",
+      "related": [
+        "PII"
+      ]
+    },
+    {
+      "term": "Encryption",
+      "definition": "Transforming data so that only holders of a key can read it.",
+      "plain": "Locked with a key.",
+      "related": [
+        "key management"
+      ]
+    },
+    {
+      "term": "Masking",
+      "definition": "Hiding or altering values when they are shown to a user who should not see them.",
+      "plain": "Blurred on display.",
+      "related": [
+        "view"
+      ]
+    },
+    {
+      "term": "Tokenization",
+      "definition": "Replacing a sensitive value with a substitute token, with the link held separately or derived with a key.",
+      "plain": "A stand-in value.",
+      "related": [
+        "pseudonymisation"
+      ]
+    },
+    {
+      "term": "Pseudonymisation",
+      "definition": "Processing so that data cannot be attributed to a person without additional information kept separately and protected.",
+      "plain": "Names swapped for codes.",
+      "related": [
+        "token"
+      ]
+    },
+    {
+      "term": "Row-level security",
+      "definition": "Rules that limit which rows a user can see or change.",
+      "plain": "Your rows only.",
+      "related": [
+        "policy"
+      ]
+    },
+    {
+      "term": "Column-level security",
+      "definition": "Rules that limit which columns a user can read.",
+      "plain": "Some fields are closed.",
+      "related": [
+        "masking"
+      ]
+    },
+    {
+      "term": "Data minimisation",
+      "definition": "Collecting and keeping only what is necessary for the stated purpose.",
+      "plain": "Less is safer.",
+      "related": [
+        "purpose"
+      ]
+    }
+  ],
+  "formulas": [
+    {
+      "name": "Smallest group size",
+      "latex": "k = \\min_{g} |g|",
+      "symbols": [
+        {
+          "symbol": "g",
+          "meaning": "groups of records sharing the same values of identifying attributes"
+        }
+      ],
+      "intuition": "Small groups make individuals easy to single out."
+    },
+    {
+      "name": "Guessing a hashed value",
+      "latex": "t = \\frac{N}{r}",
+      "symbols": [
+        {
+          "symbol": "N",
+          "meaning": "number of possible original values"
+        },
+        {
+          "symbol": "r",
+          "meaning": "guesses tried per second"
+        }
+      ],
+      "intuition": "A plain hash of a small value space can be reversed by trying them all."
+    },
+    {
+      "name": "Exposure surface",
+      "latex": "E = \\sum_{d} a_d \\, s_d",
+      "symbols": [
+        {
+          "symbol": "a_d",
+          "meaning": "identities with access to data set d"
+        },
+        {
+          "symbol": "s_d",
+          "meaning": "sensitivity weight of d"
+        }
+      ],
+      "intuition": "Reducing who can reach sensitive data lowers risk."
+    }
+  ],
+  "comparisons": [
+    {
+      "title": "Protection techniques",
+      "dimensions": [
+        "Reversible",
+        "Analysis possible",
+        "Typical use"
+      ],
+      "items": [
+        {
+          "name": "Encryption",
+          "values": [
+            "With the key",
+            "Only after decryption",
+            "Storage and transport"
+          ]
+        },
+        {
+          "name": "Masking",
+          "values": [
+            "Original remains stored",
+            "Limited",
+            "Display to restricted users"
+          ]
+        },
+        {
+          "name": "Deterministic tokenization",
+          "values": [
+            "With key or mapping",
+            "Joins and counts",
+            "Analytics on identifiers"
+          ]
+        },
+        {
+          "name": "Keyed one-way hash",
+          "values": [
+            "No",
+            "Joins and counts",
+            "When re-identification is not needed"
+          ]
+        }
+      ],
+      "verdict": "Choose by who must see the real value and what analysis must still work."
+    },
+    {
+      "title": "Where to enforce access",
+      "dimensions": [
+        "Enforced for",
+        "Weakness"
+      ],
+      "items": [
+        {
+          "name": "In the application",
+          "values": [
+            "That application only",
+            "Other tools bypass it"
+          ]
+        },
+        {
+          "name": "In views",
+          "values": [
+            "Users limited to the views",
+            "Base table access bypasses them"
+          ]
+        },
+        {
+          "name": "In the database or warehouse",
+          "values": [
+            "All queries",
+            "Needs careful policy management"
+          ]
+        }
+      ],
+      "verdict": "Enforce as close to the data as possible."
+    }
+  ],
+  "workedExamples": [
+    {
+      "title": "Small groups",
+      "problem": "A released table groups people by postcode and age band. One group has 1 person. What is the problem?",
+      "solution": "$k = $ **1**: that record singles out an individual even without a name. Coarsen the groups, suppress small ones or restrict access."
+    },
+    {
+      "title": "Reversing a hash",
+      "problem": "Phone numbers have about 10^9 possibilities and an attacker tries 10^8 hashes per second. How long to try all?",
+      "solution": "$10^9/10^8 = $ **10 seconds**. A plain hash does not protect such values; use a keyed method and protect the key."
+    },
+    {
+      "title": "Row policy",
+      "problem": "A policy lets a regional analyst see rows where region equals their own. The table owner runs the same query. What happens by default in PostgreSQL?",
+      "solution": "The analyst sees **only their region**. The **owner bypasses** row security unless it is forced for the table, and superusers always bypass it."
+    }
+  ],
+  "pitfalls": [
+    {
+      "title": "Calling pseudonymised data anonymous",
+      "explanation": "It can be linked back with the extra information.",
+      "interviewerSignal": "Precision."
+    },
+    {
+      "title": "Hashing identifiers without a key",
+      "explanation": "Values can be guessed.",
+      "interviewerSignal": "Attack awareness."
+    },
+    {
+      "title": "Copying production personal data into test systems",
+      "explanation": "Controls are weaker there.",
+      "interviewerSignal": "Masking and synthetic data."
+    },
+    {
+      "title": "Granting analysts the base tables",
+      "explanation": "Views and masks are bypassed.",
+      "interviewerSignal": "Enforce at the data."
+    }
+  ],
+  "animations": [
+    {
+      "id": "masking-rls",
+      "title": "Same query, different answers",
+      "teaches": "Row and column rules show each role only what it may see.",
+      "controls": [
+        "Choose user role",
+        "Toggle: column masking",
+        "Toggle: row policy"
+      ],
+      "frames": [
+        "A table with sensitive columns.",
+        "A role queries it.",
+        "Rows outside the policy disappear.",
+        "Sensitive columns appear masked or tokenized."
+      ],
+      "takeaway": "Enforce rules where every query must pass.",
+      "reducedMotion": "A table of what each role sees."
+    }
+  ],
+  "furtherReading": [
+    {
+      "title": "GDPR Article 4: definitions",
+      "url": "https://gdpr-info.eu/art-4-gdpr/",
+      "sourceId": "src.gdpr-art4"
+    },
+    {
+      "title": "GDPR Article 5: principles",
+      "url": "https://gdpr-info.eu/art-5-gdpr/",
+      "sourceId": "src.gdpr-art5"
+    },
+    {
+      "title": "Google Cloud: pseudonymization",
+      "url": "https://docs.cloud.google.com/sensitive-data-protection/docs/pseudonymization",
+      "sourceId": "src.gcp-pseudonymization"
+    },
+    {
+      "title": "PostgreSQL: row security policies",
+      "url": "https://www.postgresql.org/docs/current/ddl-rowsecurity.html",
+      "sourceId": "src.postgres-rls"
+    }
+  ],
+  "versionNotes": [
+    {
+      "tool": "PostgreSQL",
+      "version": "19 documentation",
+      "checkedAt": "2026-11-30",
+      "note": "With row security enabled and no policy, access is denied by default; table owners bypass unless forced"
+    }
+  ],
+  "needsReview": [
+    {
+      "claim": "Legal obligations in particular jurisdictions",
+      "reason": "This is an engineering overview and not legal advice",
+      "raisedAt": "2026-11-30"
+    },
+    {
+      "claim": "Column-level security and masking features of particular warehouses",
+      "reason": "No warehouse documentation on this was opened",
+      "raisedAt": "2026-11-30"
+    }
+  ],
+  "sources": [
+    "src.gdpr-art4",
+    "src.gdpr-art5",
+    "src.gcp-pseudonymization",
+    "src.postgres-rls",
+    "src.iam-best-practices"
+  ],
+  "lastReviewedAt": "2026-11-30"
+}

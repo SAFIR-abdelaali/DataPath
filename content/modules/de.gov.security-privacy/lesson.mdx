@@ -1,0 +1,134 @@
+---
+moduleId: de.gov.security-privacy
+title: Security and Privacy
+readingMinutes: 30
+updatedAt: "2026-11-30"
+---
+
+## Data about people
+
+Data platforms gather information that can harm people if misused or exposed. Security protects systems and data from unauthorized access and change. **Privacy** concerns whether personal data are collected and used properly, even by authorized people. A data engineer influences both through everyday design choices. This lesson is an engineering overview, not legal advice.
+
+## What counts as personal
+
+The European General Data Protection Regulation defines **personal data** broadly: any information relating to an identified or identifiable person, **directly or indirectly**. Names and emails are obvious. Device identifiers, location trails and combinations such as postcode, birth date and gender can also identify. "Processing" covers essentially any operation, including storage and deletion.
+
+## Principles
+
+The regulation's principles are a good design guide wherever you work: use data for stated purposes; collect only what is **necessary** (data minimisation); keep it accurate; keep it identifiable **no longer than needed** (storage limitation); protect its integrity and confidentiality; and be able to **demonstrate** compliance.
+
+## Classify first
+
+You cannot protect what you have not identified. Label data sets and columns by sensitivity, such as public, internal, personal and highly sensitive, record purpose and owner and let labels drive access, masking and retention. Combine automated scanning with human review, since free text and new columns hide personal data.
+
+## Access control
+
+Apply **least privilege**: roles by job need, temporary credentials, multi-factor authentication, separate duties for powerful actions and periodic review. Log access to sensitive data and watch the logs. Remove access promptly when roles change.
+
+## Encryption
+
+Encrypt data **in transit** and **at rest**. Encryption at rest protects against stolen media and some provider-side exposure; it does not stop a user whose query is authorized, since the system decrypts for them. Manage keys carefully: who can use and delete them, how they rotate and what happens if one is lost.
+
+## Masking
+
+**Masking** shows altered values, such as only the last digits, to users who do not need the originals. It is applied when data are read, so the real values still exist and anyone with access to the underlying table can see them.
+
+## Tokenization and pseudonymisation
+
+**Tokenization** replaces a value with a substitute. A **deterministic** keyed method gives the same token for the same value, so joins and counts still work. Methods differ: some are reversible with the key, some preserve length and character set, and keyed one-way hashing cannot be reversed. Google's documentation describes options of each kind.
+
+Data processed this way is **pseudonymised**: it can still be linked to a person using the key or mapping, so it remains personal data under the regulation and the extra information must be protected separately.
+
+## Hashing is not enough
+
+A plain hash of a value from a small set can be found by trying every possibility: the second worked example covers all phone numbers in ten seconds. Use keyed methods and protect the key.
+
+## Anonymisation
+
+Truly **anonymous** data cannot reasonably be linked to anyone. Achieving it is hard, because other data sets can be combined. The first worked example shows a group of one person singled out without any name. Aggregate, coarsen, suppress small groups and consider formal techniques such as differential privacy for releases, with expert review.
+
+## Row and column security
+
+**Row-level security** limits which rows each user sees, such as their own region. **Column-level security** limits which fields. Enforce in the database or warehouse so that every tool obeys. In PostgreSQL, once row security is enabled and no policy allows access, nothing is visible by default; owners bypass policies unless forced, and superusers always bypass, as the third worked example shows.
+
+<Animation id="masking-rls" />
+
+## Environments and copies
+
+Test systems usually have weaker controls. Use synthetic or masked data there. Control exports, spreadsheets and sandbox copies, which are where data escape policy.
+
+## Secrets
+
+Keep credentials in a secret manager, never in code, logs or tickets. Rotate them and scan repositories. Prefer identities that need no stored secret.
+
+## Pipelines
+
+Pipelines run with broad access, so give each only what it needs, validate inputs, avoid logging sensitive values and protect intermediate files and queues, which are often forgotten.
+
+## Incidents
+
+Prepare for exposure: detection, containment, who is informed, legal notification duties and review. Practise before it is needed.
+
+## Giving analysts access
+
+A frequent task: analysts need insight without identities. Provide modeled tables with identifiers tokenized or removed, mask what must remain, restrict rows where appropriate, enforce at the warehouse, log use and offer a reviewed path for the rare case needing real values.
+
+## Designing access for one data set
+
+A customer table holds identifiers, names, emails, birth dates, city and purchase totals. Start by asking who needs what. Marketing analysts need segments and totals, not identities. Support staff need to find one customer by email. A model needs age bands and history. Auditors need to see who accessed what.
+
+Classify each column. Publish an analytical view with a keyed token in place of the identifier, no names or emails, birth date reduced to an age band and city retained only where groups are large enough. Grant analysts that view and not the base table. Give support staff access to look up individual records through an application that logs each search and limits volume. Feed the model from the analytical view. Restrict the base table to the pipeline's identity and a very small group, with approval and expiry. Record retention for each purpose and make deletion propagate to the view and feature history.
+
+Then test as each role: what can be seen, what is refused and whether any path reveals the raw values, including query errors, sample previews, exports and intermediate tables. Repeat after changes, because a new column added to the base table is often exposed by a view that selects everything.
+
+## Threats worth naming
+
+Most incidents are ordinary: a leaked credential, an overly broad role, a public storage location, a copy on a laptop, a departed employee whose access remained or a vendor with more access than needed. Controls against these are unglamorous and effective: short-lived credentials, narrow roles, blocked public access, controlled exports, automatic removal on departure and periodic review. Add detection, such as alerts on unusual volumes of reading, since prevention will occasionally fail.
+
+## Privacy review
+
+Before collecting something new, write down the purpose, the legal basis as advised by those responsible, who will see it, how long it is kept and how it is protected and deleted. A page written early costs little. The same questions asked after a year of collection may require removing data that many pipelines already depend on.
+
+## Culture
+
+People follow controls that let them work. Provide safe data quickly, explain why restrictions exist and treat reports of mistakes as help.
+
+## Logging without leaking
+
+Logs are copied widely, retained long and read by many people, which makes them a common place for personal data and secrets to escape. Never write passwords, tokens, full payment details or whole records to logs. Record identifiers that help debugging in tokenized form, restrict access to logs that must contain sensitive fields and set short retention. Check error handling in particular, since an exception message may include the very row that failed to load. Automated scanning of logs for patterns such as email addresses finds mistakes early.
+
+## Verifying controls
+
+A control that has never been tested may not work. Periodically attempt, as each role, to read what should be hidden. Confirm that a removed user has lost access in every system, that a public link cannot be created and that an unusual bulk export raises an alert. Keep the results. These checks take an afternoon and regularly find a view, a service account or a copy that escaped the rules.
+
+## Dependencies and vendors
+
+Data often leave your systems for processors and tools. Know which receive personal data, what they may do with it, where it is stored and how it is deleted when the relationship ends. Send the minimum, tokenized where possible, and include these flows in lineage so that erasure and incident response reach them as well.
+
+## Proportion
+
+Apply the strongest controls to the most sensitive data. Treating everything as highly secret exhausts people and encourages workarounds that protect nothing.
+
+## Revisiting access
+
+Review who can read sensitive data on a fixed schedule, using actual usage to propose removals, and make the owner confirm the rest. Access granted for a project often outlives it by years, which is risk carried for no benefit.
+
+## In short
+
+Know which data identify people, keep as few copies as possible, grant the narrowest access that lets the work happen and verify that the rules hold for every role.
+
+## What an interviewer is listening for
+
+*"Analyst access without exposing personal data."* Classification, minimisation, tokenization or removal, row and column controls at the data, audit and exception process.
+
+*"Masking, tokenization or encryption?"* Display alteration, consistent substitutes and key-protected storage, with reversibility.
+
+*"Is hashed data anonymous?"* No; guessable and linkable.
+
+## Summary
+
+- Personal data include indirect identifiers.
+- Classify, minimise and grant least privilege.
+- Encryption, masking and tokenization solve different problems.
+- Pseudonymised data remain personal.
+- Enforce rules where every query passes and guard copies.

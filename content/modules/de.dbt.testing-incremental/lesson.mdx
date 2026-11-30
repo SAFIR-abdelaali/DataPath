@@ -1,0 +1,126 @@
+---
+moduleId: de.dbt.testing-incremental
+title: dbt Tests, Snapshots and Incremental Models
+readingMinutes: 30
+updatedAt: "2026-11-30"
+---
+
+## Three tools for three risks
+
+A transformation project faces three recurring risks. The data may be wrong. The logic may be wrong. And rebuilding everything may become too slow, while processing only the new part invites subtle mistakes. dbt answers with data tests, unit
+tests, snapshots for history and incremental models with explicit strategies.
+
+## Data tests
+
+A **data test** is a query that selects rows breaking an expectation. If it returns any, the test fails. dbt includes four **generic** tests that you attach to columns in a few lines: **unique**, **not null**, **accepted values** and
+**relationships**, which checks that every value exists in another model. A **singular** test is your own query for one specific rule, such as "no order is shipped before it is placed".
+
+Test what would mislead if broken: the key that defines the grain, columns used in joins, categories that drive calculations and totals that must reconcile with a source.
+
+## Severity and thresholds
+
+Not every failure should stop a pipeline. A test can **warn** or **error**, with thresholds on the number of failing rows. The first worked example warns at a failure share of 0.03% and would fail above one tenth of a percent. Blocking
+protects consumers from wrong data; warning preserves availability. Decide per test with the people affected, and make sure someone reads the warnings, because an unread warning is no test at all. Storing failing rows helps investigation.
+
+## Unit tests
+
+Data tests examine whatever arrived. They cannot show that the logic handles a case that has not occurred. A **unit test** supplies small fixed inputs, runs the model's query and compares the output with expected rows. Write cases for the
+awkward situations: nulls, duplicates, a refund larger than a sale, a boundary date, an empty input. They run during development and automated checks, not against production data, and are available in recent dbt versions.
+
+For incremental models, unit tests can exercise both the first build and the incremental path.
+
+## Where tests run
+
+Run unit tests and builds with tests on every proposed change, data tests after each production build and freshness checks on sources. Place tests early, so that a bad source is caught before dozens of models consume it.
+
+## Why incremental
+
+Rebuilding a table of billions of rows to add one day wastes time and money. An **incremental** model builds everything the first time and later selects only new or changed records, filtering inside a block that applies only on incremental
+runs. A full refresh rebuilds from scratch when logic changes.
+
+## Strategies
+
+How the selected rows are applied depends on the **strategy**. **Append** inserts them without checking, so a rerun duplicates. **Merge** matches on a **unique key**, updating existing rows and inserting new ones; without a key it behaves
+like append. **Delete and insert** removes matching rows and writes the new ones. **Insert overwrite** replaces whole partitions. **Microbatch** divides work by an event time into batches that can each be rerun. Warehouses support different
+subsets, so check yours.
+
+<Animation id="incremental-merge" />
+
+## Choosing the unique key
+
+The key must identify a row at the model's grain. If it is not unique among new rows, a merge may fail or produce unpredictable results; deduplicate first with a deterministic rule. Test uniqueness on the final table.
+
+## Late data
+
+The usual filter keeps rows newer than the latest already loaded. A row that arrives late carries an older time and is skipped forever. The second worked example loses four thousand rows a day. Remedies are a **lookback** that rereads a margin,
+combined with merge or overwrite so repeats are harmless, filtering on the time of loading instead of the time of the event where that exists, and periodic full or recent rebuilds. Measure how late data really are before choosing the margin.
+
+## Microbatch details
+
+With microbatch, a model declares its event time, a batch size such as a day, a start date and a lookback, one batch by default. Each batch is processed independently and idempotently; failed batches can be retried alone and a range can be
+reprocessed by giving start and end times. Upstream models need event times too if their data are to be filtered per batch.
+
+## Schema changes
+
+New columns in the source do not automatically appear in an existing incremental table; configuration decides whether to ignore, append, synchronize or fail. After changing logic, old rows keep old results until refreshed.
+
+## Snapshots
+
+Source systems often overwrite values. A **snapshot** compares the source with what was recorded and adds a new version when something changed, keeping validity timestamps: type 2 history. Changes are detected either by an update timestamp or by
+comparing chosen columns. Options decide what happens when a source row disappears.
+
+## Limits of snapshots
+
+A snapshot sees only the state **at each run**. The third worked example loses a gold tier that came and went between monthly runs. Run snapshots often enough for the questions asked, and capture changes from the source's log when every
+intermediate state matters. Snapshot tables are history that cannot be rebuilt from the current source, so protect them: separate schema, restricted permissions and backups.
+
+## A combined design
+
+For an orders model: sources with freshness checks, a staging model tested for key uniqueness and accepted statuses, an incremental fact merged on the order identifier with a three day lookback, a snapshot of the customer table daily,
+unit tests for refund and currency logic, a weekly full refresh of recent months and a reconciliation test against source totals.
+
+## When tests fail
+
+Read the failing rows, trace them upstream, decide whether the data or the expectation is wrong and fix at the source where possible. Loosening a test to make it pass should require the same review as changing the logic.
+
+## A late row, traced
+
+An order created on Monday at 23:50 reaches the warehouse on Wednesday because a partner system was down. Monday's and Tuesday's runs did not see it. Wednesday's incremental run asks for rows with an event time later than the maximum already loaded, which is Tuesday evening, so the order is skipped, and it will be skipped by every later run as well. No error appears. The daily total for Monday is short for good.
+
+Three changes close the gap. Filter on the time the row arrived, if the loading step records it, so that late rows count as new whatever their event time. Or reread three days of event time and merge on the order identifier, which repairs delays up to that length. Add a reconciliation test comparing counts per day with the source, so that anything beyond the window is reported. Finally, document the longest delay the model tolerates, since consumers of Monday's figure should know until when it can still change.
+
+## Testing the incremental path
+
+An incremental model has two behaviours, and the one that runs every day is the harder one. Write a unit test that supplies an existing table, a new batch containing a new row, an update to an old row, an exact duplicate and a late row, and state the expected result. Then, periodically, compare the incrementally maintained table with a full rebuild into a separate schema. Differences point to cases the rules missed, such as deletions, which an incremental filter cannot see unless the source marks them.
+
+## Costs of testing
+
+Tests run queries, and queries cost money. On very large tables, restrict some tests to recent partitions, sample where the risk allows and run exhaustive checks less often. A test that nobody acts on should be fixed or removed, because it costs attention as well as compute and teaches people to ignore the others.
+
+## Choosing what to test first
+
+Rank models by who depends on them. For the most used mart, test its grain, its keys, the categories that drive its measures and one reconciliation against the source. Add a unit test for the rule that people argue about most. Then move down the list. Coverage chosen by consequence finds more real faults than the same effort spread evenly over every column, and it gives consumers a clear statement of what is guaranteed. Review the list after each incident and add the check that would have caught it earlier, removing checks that have never provided a useful signal and cost much to run.
+
+## Reviewing warnings
+
+Set a weekly moment to read warnings, decide which indicate real problems and either promote them to errors, fix their cause or delete them. A warning list that only grows is evidence that nobody is reading it.
+
+## A final habit
+
+After fixing a failure, add the test that would have caught it.
+
+## What an interviewer is listening for
+
+*"An incremental model missed late data."* Explain the filter, measure delay, add lookback with a keyed strategy and reconciliation.
+
+*"Generic or singular tests?"* Reusable parameterized rules against specific queries, and unit tests for logic.
+
+*"How do snapshots work?"* Versioned rows on detected change, with frequency limits.
+
+## Summary
+
+- Data tests check data; unit tests check logic.
+- Choose severity by consequence.
+- Incremental strategies determine whether reruns are safe.
+- Cover late data with lookback and rebuilds.
+- Snapshots record history only as often as they run.

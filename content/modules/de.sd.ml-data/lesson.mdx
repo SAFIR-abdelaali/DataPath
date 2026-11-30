@@ -1,0 +1,116 @@
+---
+moduleId: de.sd.ml-data
+title: Data Infrastructure for ML
+readingMinutes: 30
+updatedAt: "2026-11-30"
+---
+
+## Models are only as good as their inputs
+
+A machine learning model learns from examples and is later asked about new cases. Both moments need **features**, values computed from data: purchases in the last week, account age, average basket. Two things must be right. During training, each example must contain only what was knowable at its time. During prediction, the features must be computed the same way and arrive quickly. Data infrastructure for machine learning exists largely to guarantee those two things.
+
+## Two moments, two needs
+
+Training reads large amounts of history, joining many features to millions of labelled examples. Prediction reads a handful of current values for one entity within milliseconds. One store serves one of these badly, which leads to a pair.
+
+The **offline store**, typically tables in a warehouse or lake, keeps the **history** of feature values. The **online store**, a fast key-value system, keeps the **latest** values for lookup. The third formula shows that the online store is comparatively small, since it holds no history.
+
+<Animation id="feature-store-online-offline" />
+
+## Feature definitions
+
+A **feature store** centres on definitions: for each feature, its entity, source, transformation, timestamp, freshness and owner. From one definition, pipelines compute values into both stores, and training and serving request them by name. This gives reuse across models and a single place to review logic. Some teams achieve the same with disciplined tables and shared code, without a dedicated product.
+
+## Point-in-time correctness
+
+Each training example has a time: the moment the prediction would have been made. Its features must reflect what existed **then**. A **point-in-time join** selects, for every example, the latest value at or before that time, usually within a maximum age called the **time to live**, as the formula and first worked example describe. Feast, an open-source feature store, documents exactly this behaviour, with the age measured from each example's own timestamp.
+
+## Leakage
+
+Joining today's values to old examples lets the future in. The second worked example counts complaints made after the churn date: the model learns that departing customers complain, which it cannot know in advance. Offline results look excellent and live results disappoint. Leakage can be subtle: a value corrected later, a backfill computed with data that arrived afterwards or an aggregate computed over a whole data set.
+
+## Availability time
+
+A value's **event time** says what it describes; its **availability time** says when the system had it. A payment settled on Monday but loaded on Wednesday was not known on Tuesday. Recording when each value was created, and restricting training to values created before the example's time where the tool allows, prevents optimism from late data.
+
+## Training-serving skew
+
+**Skew** is any difference between what the model saw in training and what it sees live: different code, different time windows, units, handling of missing values, stale online data or a population that has changed. Defences are one definition for both paths, logging the values actually served and comparing them with offline computation, as the third worked example does, and monitoring distributions.
+
+## Freshness
+
+Some features change slowly and can be computed nightly. Others, such as the number of attempts in the last ten minutes, need a stream. Some depend on the request itself and are computed at request time. Fresher features cost more and are harder to reproduce in training. Choose by their effect on the decision, measured if possible.
+
+## Backfilling features
+
+A new feature needs history to train on. Compute it over past data with the same logic, as of each moment, and confirm that the sources keep enough history. Streaming definitions require a matching batch computation or a replay, and the two must be compared.
+
+## Training data pipelines
+
+A reproducible training set records the query or definitions used, the time range, the versions of data and code and the resulting snapshot. Keep labels with their own timestamps and wait long enough for outcomes to mature before labelling an example. Check class balance, missing values and duplicates before training.
+
+## Serving paths
+
+**Batch prediction** scores many entities on a schedule and writes results to a table: simple and adequate when decisions are periodic. **Online prediction** answers requests as they come, needing the online store, latency budgets, fallbacks when a feature is missing and protection against overload.
+
+## Missing and stale values
+
+Decide in advance what happens when the online store lacks a value or holds an old one: a default used also in training, a simpler fallback model or refusal. Monitor how often it happens.
+
+## Governance
+
+Features often derive from personal data. Record purpose, restrict access, avoid sensitive attributes and their close substitutes where unfair, and make deletion reach feature history. Lineage from source to model lets you answer what a model used.
+
+## When it is worth it
+
+A single batch model needs well-modeled tables with timestamps. A feature store earns its operation when many models share features, online serving is required and consistency problems recur. Start with correct timestamps and shared definitions; they are useful with or without a product.
+
+## A worked design
+
+A lender scores applications within a second. Features include account age, number of applications in the past hour, average balance over ninety days and current open loans. Account age and balances change slowly and are computed nightly into both stores. Recent application counts must be minutes fresh, so a stream job maintains them online and records every value with its timestamp for history. The request supplies the amount asked.
+
+For training, each past application is a row with its own time. A point-in-time join attaches the nightly features as they stood before that moment and the streamed count as recorded then. Labels, whether the loan defaulted, are attached only to applications old enough for the outcome to be known, and recently approved ones are excluded, since calling them non-defaults would be wrong.
+
+In production the service looks up online features, notes any missing or stale value and applies the agreed fallback. It logs the features it used with the decision. A daily job recomputes those features offline for the same moments and compares; differences above a threshold raise an alert. When one appears, the usual causes are a late source, two implementations of a window and time zones.
+
+Governance questions belong in the same design: which attributes may not be used, who can read feature history, how a person's data are deleted and how a decision can later be explained from the recorded inputs.
+
+## Operating the stores
+
+Monitor the age of each online feature against its promised freshness, lookup latency at high percentiles, the share of requests with missing values and the cost of recomputation. Version definitions: changing a window or a unit creates a new feature, so that models trained on the old one keep receiving what they expect. Retire features that no model reads. Without this housekeeping, the store becomes a collection of similar, undocumented values that nobody dares to remove, which was the problem it set out to solve.
+
+## Starting small
+
+Take one model. Record timestamps correctly, write its feature logic once, build the training set with a time-aware join and compare served values with offline ones. These steps deliver most of the benefit before any new system is installed.
+
+## Explaining a prediction later
+
+Someone will eventually ask why a model decided as it did on a particular day. Answering requires the model version, the feature values actually used and the definitions in force then. Store the served values with each decision, keep model and feature versions identifiable and retain them for as long as decisions may be questioned, within the limits that privacy rules allow. Reconstructing values afterwards from current tables rarely matches, because sources have been corrected since. A small log written at decision time is far more reliable than a clever reconstruction.
+
+## Questions to settle early
+
+Who owns each feature and answers when it looks wrong? What happens to dependent models when a source changes? How is a new feature reviewed for fairness and for leakage before use? Answering these before many models depend on shared values costs little. Answering them afterwards means coordinating every team that built on assumptions nobody wrote down.
+
+## A final check
+
+For any feature, be able to say its definition, its time, its freshness and its owner in one sentence each.
+
+## In short
+
+For every feature, ask what was known at prediction time, whether training and serving compute it the same way and how you would notice if they stopped agreeing.
+
+## What an interviewer is listening for
+
+*"Design a feature store."* Definitions, offline history and online latest values, point-in-time joins, batch and stream computation, serving latency, monitoring of skew and freshness, backfills and governance.
+
+*"What is point-in-time correctness?"* Using only values available at each example's time, and why it prevents leakage.
+
+*"How do you detect skew?"* Log served values, compare with offline computation and monitor distributions.
+
+## Summary
+
+- Training needs history as it was; serving needs current values fast.
+- Define features once and feed both stores.
+- Join by time and record availability to prevent leakage.
+- Measure skew and freshness.
+- Adopt tooling in proportion to the need.

@@ -33,34 +33,34 @@
 | `decision-boundary-gallery` | `ds.ml.choosing-a-model` | 1 | built (storyboard written) |
 | `kmeans-iterations` | `ds.ml.clustering` | 2 | built (storyboard written) |
 | `dbscan-density` | `ds.ml.clustering` | 2 | built (storyboard written) |
-| `em-gmm-fit` | `ds.ml.probabilistic-models` | 7 | planned |
+| `em-gmm-fit` | `ds.ml.probabilistic-models` | 7 | planned (storyboard written) |
 | `lda-qda-boundaries` | `ds.ml.discriminant-analysis` | 2 | built (storyboard written) |
 | `correlation-scatter` | `fnd.stats.joint-multivariate` | 3 | built (storyboard written) |
-| `anscombe-quartet` | `ds.eda.eda-concepts` | 7 | planned |
-| `datasaurus-morph` | `ds.eda.eda-concepts` | 7 | planned |
+| `anscombe-quartet` | `ds.eda.eda-concepts` | 7 | planned (storyboard written) |
+| `datasaurus-morph` | `ds.eda.eda-concepts` | 7 | planned (storyboard written) |
 | `overfit-polynomial` | `ds.ml.generalization` | 2 | built (storyboard written) |
 | `bias-variance-slider` | `ds.ml.bias-variance` | 2 | built (storyboard written) |
 | `boosting-residuals` | `ds.ml.gradient-boosting` | 1 | built (storyboard written) |
-| `isolation-forest-cuts` | `ds.ml.anomaly-detection` | 7 | planned |
-| `imputation-distortion` | `ds.eda.data-quality-missingness` | 7 | planned |
+| `isolation-forest-cuts` | `ds.ml.anomaly-detection` | 7 | planned (storyboard written) |
+| `imputation-distortion` | `ds.eda.data-quality-missingness` | 7 | planned (storyboard written) |
 | `omitted-variable-bias` | `ds.inf.regression-inference` | 4 | built (storyboard written) |
 | `multicollinearity-wobble` | `ds.inf.regression-inference` | 4 | built (storyboard written) |
 | `simpsons-paradox` | `ds.inf.paradoxes` | 4 | built (storyboard written) |
 | `regression-to-mean` | `ds.inf.paradoxes` | 4 | built (storyboard written) |
-| `propensity-overlap` | `ds.causal.matching-weighting` | 7 | planned |
-| `rdd-cutoff` | `ds.causal.quasi-experiments` | 7 | planned |
-| `uplift-segments` | `ds.causal.hte-uplift` | 7 | planned |
+| `propensity-overlap` | `ds.causal.matching-weighting` | 7 | planned (storyboard written) |
+| `rdd-cutoff` | `ds.causal.quasi-experiments` | 7 | planned (storyboard written) |
+| `uplift-segments` | `ds.causal.hte-uplift` | 7 | planned (storyboard written) |
 | `estimator-darts` | `ds.inf.estimation` | 4 | built (storyboard written) |
-| `universal-approx` | `ds.dl.perceptron-mlp` | 5 | planned |
-| `gp-posterior` | `ds.ml.gaussian-processes` | 7 | planned |
+| `universal-approx` | `ds.dl.perceptron-mlp` | 5 | planned (storyboard written) |
+| `gp-posterior` | `ds.ml.gaussian-processes` | 7 | planned (storyboard written) |
 | `tsne-vs-pca` | `ds.ml.dimensionality-reduction` | 2 | built (storyboard written) |
-| `contrastive-pull-push` | `ds.dl.self-supervised` | 6 | planned |
-| `embedding-space` | `ds.dl.embeddings` | 5 | planned |
-| `latent-space-walk` | `ds.dl.autoencoders-vae` | 6 | planned |
-| `drift-shift` | `ds.ml.model-failure-modes` | 7 | planned |
-| `two-tower` | `ds.app.recsys` | 6 | planned |
-| `survivorship-bias` | `ds.eda.bias-leakage` | 7 | planned |
-| `misleading-axis` | `ds.eda.visualization-principles` | 7 | planned |
+| `contrastive-pull-push` | `ds.dl.self-supervised` | 6 | planned (storyboard written) |
+| `embedding-space` | `ds.dl.embeddings` | 5 | planned (storyboard written) |
+| `latent-space-walk` | `ds.dl.autoencoders-vae` | 6 | planned (storyboard written) |
+| `drift-shift` | `ds.ml.model-failure-modes` | 7 | planned (storyboard written) |
+| `two-tower` | `ds.app.recsys` | 6 | planned (storyboard written) |
+| `survivorship-bias` | `ds.eda.bias-leakage` | 7 | planned (storyboard written) |
+| `misleading-axis` | `ds.eda.visualization-principles` | 7 | planned (storyboard written) |
 
 ## curve
 
@@ -71,26 +71,26 @@
 | `power-curve` | `ds.exp.power-sample-size` | 4 | built (storyboard written) |
 | `mde-sample-size` | `ds.exp.power-sample-size` | 4 | built (storyboard written) |
 | `loss-shapes` | `ds.ml.loss-functions` | 2 | built (storyboard written) |
-| `activation-gallery` | `ds.dl.activations-init` | 5 | planned |
-| `vanishing-gradients` | `ds.dl.activations-init` | 5 | planned |
+| `activation-gallery` | `ds.dl.activations-init` | 5 | planned (storyboard written) |
+| `vanishing-gradients` | `ds.dl.activations-init` | 5 | planned (storyboard written) |
 | `roc-pr-curves` | `ds.ml.eval-classification` | 2 | built (storyboard written) |
 | `learning-curves` | `ds.ml.bias-variance` | 2 | built (storyboard written) |
-| `double-descent` | `ds.ml.learning-theory` | 7 | planned |
-| `scaling-laws` | `ds.dl.llms` | 6 | planned |
+| `double-descent` | `ds.ml.learning-theory` | 7 | planned (storyboard written) |
+| `scaling-laws` | `ds.dl.llms` | 6 | planned (storyboard written) |
 | `link-function` | `ds.ml.glms` | 2 | built (storyboard written) |
-| `retention-curve` | `ds.prod.metrics-basics` | 7 | planned |
+| `retention-curve` | `ds.prod.metrics-basics` | 7 | planned (storyboard written) |
 | `regret-curves` | `ds.exp.bandits` | 4 | built (storyboard written) |
-| `lr-schedules` | `ds.dl.optimizers` | 5 | planned |
+| `lr-schedules` | `ds.dl.optimizers` | 5 | planned (storyboard written) |
 | `shrinkage-steps` | `ds.ml.gradient-boosting` | 1 | built (storyboard written) |
 | `calibration-reliability` | `ds.ml.imbalance-calibration` | 2 | built (storyboard written) |
-| `pdp-curve` | `ds.ml.interpretability` | 7 | planned |
+| `pdp-curve` | `ds.ml.interpretability` | 7 | planned (storyboard written) |
 | `coefficient-paths` | `ds.ml.regularization` | 2 | built (storyboard written) |
 | `type1-type2-tradeoff` | `fnd.stats.hypothesis-testing` | 3 | built (storyboard written) |
 | `credible-vs-confidence` | `ds.inf.bayesian` | 4 | built (storyboard written) |
 | `prior-pull` | `ds.inf.likelihood-mle-map` | 4 | built (storyboard written) |
-| `loss-curve-doctor` | `ds.dl.training-diagnostics` | 5 | planned |
+| `loss-curve-doctor` | `ds.dl.training-diagnostics` | 5 | planned (storyboard written) |
 | `residual-metrics` | `ds.ml.eval-regression` | 2 | built (storyboard written) |
-| `goodhart` | `ds.prod.metric-design` | 7 | planned |
+| `goodhart` | `ds.prod.metric-design` | 7 | planned (storyboard written) |
 
 ## distribution
 
@@ -116,9 +116,9 @@
 | `randomization-split` | `ds.exp.ab-fundamentals` | 4 | built (storyboard written) |
 | `paired-vs-unpaired` | `ds.inf.tests-catalog` | 4 | built (storyboard written) |
 | `cuped-shrink` | `ds.exp.variance-reduction` | 4 | built (storyboard written) |
-| `next-token-sampling` | `ds.dl.llms` | 6 | planned |
-| `noise-denoise` | `ds.dl.diffusion` | 6 | planned |
-| `missingness-mechanisms` | `ds.eda.data-quality-missingness` | 7 | planned |
+| `next-token-sampling` | `ds.dl.llms` | 6 | planned (storyboard written) |
+| `noise-denoise` | `ds.dl.diffusion` | 6 | planned (storyboard written) |
+| `missingness-mechanisms` | `ds.eda.data-quality-missingness` | 7 | planned (storyboard written) |
 
 ## landscape
 
@@ -127,7 +127,7 @@
 | `gradient-field` | `fnd.math.calculus-intuition` | 3 | built (storyboard written) |
 | `gradient-descent-landscape` | `fnd.math.optimization` | 3 | built (storyboard written) |
 | `learning-rate-race` | `fnd.math.optimization` | 3 | built (storyboard written) |
-| `optimizer-race` | `ds.dl.optimizers` | 5 | planned |
+| `optimizer-race` | `ds.dl.optimizers` | 5 | planned (storyboard written) |
 | `likelihood-surface` | `ds.inf.likelihood-mle-map` | 4 | built (storyboard written) |
 | `l1-l2-geometry` | `ds.ml.regularization` | 2 | built (storyboard written) |
 
@@ -151,66 +151,66 @@
 | `probability-tree` | `fnd.stats.probability-basics` | 3 | built (storyboard written) |
 | `distribution-family-map` | `fnd.stats.distributions` | 3 | built (storyboard written) |
 | `test-chooser-tree` | `ds.inf.tests-catalog` | 4 | built (storyboard written) |
-| `chart-chooser` | `ds.eda.visualization-principles` | 7 | planned |
+| `chart-chooser` | `ds.eda.visualization-principles` | 7 | planned (storyboard written) |
 | `paradigm-map` | `ds.ml.learning-paradigms` | 2 | built (storyboard written) |
 | `model-decision-tree` | `ds.ml.choosing-a-model` | 1 | built (storyboard written) |
-| `architecture-decision-map` | `ds.dl.choosing-architecture` | 6 | planned |
-| `dag-builder` | `ds.causal.foundations` | 7 | planned |
-| `collider-bias` | `ds.causal.foundations` | 7 | planned |
-| `iv-pathway` | `ds.causal.quasi-experiments` | 7 | planned |
-| `backprop-graph` | `ds.dl.backprop` | 5 | planned |
-| `mlp-forward-pass` | `ds.dl.perceptron-mlp` | 5 | planned |
-| `message-passing` | `ds.dl.gnns` | 6 | planned |
-| `metric-tree-drilldown` | `ds.prod.root-cause` | 7 | planned |
-| `ref-dag` | `de.dbt.basics` | 10 | planned |
-| `spark-dag-stages` | `de.spark.fundamentals` | 9 | planned |
-| `dag-scheduler` | `de.orch.scheduling-basics` | 10 | planned |
-| `asset-graph` | `de.orch.dagster-assets` | 10 | planned |
-| `cross-dag-deps` | `de.orch.at-scale` | 10 | planned |
-| `lineage-blast-radius` | `de.dq.observability` | 10 | planned |
-| `catalyst-phases` | `de.spark.internals` | 9 | planned |
-| `stacking-layers` | `ds.ml.ensembles-stacking` | 7 | planned |
-| `residual-skip` | `ds.dl.cnn-architectures` | 5 | planned |
-| `hmm-states` | `ds.ml.probabilistic-models` | 7 | planned |
-| `lstm-gates` | `ds.dl.rnn-lstm-gru` | 5 | planned |
+| `architecture-decision-map` | `ds.dl.choosing-architecture` | 6 | planned (storyboard written) |
+| `dag-builder` | `ds.causal.foundations` | 7 | planned (storyboard written) |
+| `collider-bias` | `ds.causal.foundations` | 7 | planned (storyboard written) |
+| `iv-pathway` | `ds.causal.quasi-experiments` | 7 | planned (storyboard written) |
+| `backprop-graph` | `ds.dl.backprop` | 5 | planned (storyboard written) |
+| `mlp-forward-pass` | `ds.dl.perceptron-mlp` | 5 | planned (storyboard written) |
+| `message-passing` | `ds.dl.gnns` | 6 | planned (storyboard written) |
+| `metric-tree-drilldown` | `ds.prod.root-cause` | 7 | planned (storyboard written) |
+| `ref-dag` | `de.dbt.basics` | 10 | planned (storyboard written) |
+| `spark-dag-stages` | `de.spark.fundamentals` | 9 | planned (storyboard written) |
+| `dag-scheduler` | `de.orch.scheduling-basics` | 10 | planned (storyboard written) |
+| `asset-graph` | `de.orch.dagster-assets` | 10 | planned (storyboard written) |
+| `cross-dag-deps` | `de.orch.at-scale` | 10 | planned (storyboard written) |
+| `lineage-blast-radius` | `de.dq.observability` | 10 | planned (storyboard written) |
+| `catalyst-phases` | `de.spark.internals` | 9 | planned (storyboard written) |
+| `stacking-layers` | `ds.ml.ensembles-stacking` | 7 | planned (storyboard written) |
+| `residual-skip` | `ds.dl.cnn-architectures` | 5 | planned (storyboard written) |
+| `hmm-states` | `ds.ml.probabilistic-models` | 7 | planned (storyboard written) |
+| `lstm-gates` | `ds.dl.rnn-lstm-gru` | 5 | planned (storyboard written) |
 | `dendrogram-cut` | `ds.ml.clustering` | 2 | built (storyboard written) |
-| `data-mesh-domains` | `de.sd.platform-architecture` | 10 | planned |
-| `erasure-propagation` | `de.gov.governance-catalog` | 10 | planned |
+| `data-mesh-domains` | `de.sd.platform-architecture` | 10 | planned (storyboard written) |
+| `erasure-propagation` | `de.gov.governance-catalog` | 10 | planned (storyboard written) |
 
 ## flow
 
 | Animation | Module | Batch | Status |
 |---|---|---|---|
-| `lifecycle-flow` | `fnd.data.lifecycle` | 8 | planned |
-| `ds-lifecycle-loop` | `ds.eda.role-lifecycle` | 7 | planned |
-| `ml-lifecycle-loop` | `ds.mlsd.lifecycle` | 7 | planned |
-| `data-platform-layers` | `de.pipe.role-lifecycle` | 8 | planned |
-| `pipeline-stages` | `de.pipe.pipeline-anatomy` | 8 | built |
-| `etl-elt-swap` | `de.pipe.etl-vs-elt` | 8 | planned |
-| `medallion-layers` | `de.pipe.etl-vs-elt` | 8 | planned |
-| `cdc-log-replay` | `de.pipe.cdc` | 8 | planned |
-| `retry-dlq` | `de.pipe.reliability` | 8 | planned |
-| `map-shuffle-reduce` | `de.spark.distributed-basics` | 9 | planned |
-| `shuffle-partition-diagram` | `de.spark.shuffles-partitions` | 9 | built |
-| `batch-vs-stream-river` | `de.stream.batch-vs-streaming` | 10 | planned |
-| `kafka-partitions-offsets` | `de.stream.kafka` | 10 | planned |
-| `lambda-vs-kappa` | `de.stream.architecture` | 10 | planned |
-| `rag-flow` | `ds.dl.llms` | 6 | planned |
-| `transformer-block-flow` | `ds.dl.transformers` | 5 | planned |
-| `funnel-flow` | `ds.prod.metrics-basics` | 7 | planned |
-| `multi-stage-funnel` | `ds.app.recsys-at-scale` | 6 | planned |
-| `batch-vs-online-serving` | `ds.mlsd.deploy-monitor` | 7 | planned |
-| `mlsd-canvas` | `ds.mlsd.framework` | 7 | planned |
-| `ads-ctr-architecture` | `ds.mlsd.case-systems` | 7 | planned |
-| `clickstream-architecture` | `de.sd.classic-designs` | 10 | planned |
-| `design-canvas` | `de.sd.framework` | 10 | planned |
-| `feature-store-online-offline` | `de.sd.ml-data` | 10 | planned |
-| `contract-handshake` | `de.dq.testing-contracts` | 10 | planned |
-| `iac-plan-apply` | `de.cloud.iac-cicd` | 10 | planned |
-| `cloud-building-blocks` | `de.cloud.fundamentals` | 10 | planned |
-| `distillation-teacher-student` | `ds.dl.efficiency` | 6 | planned |
-| `gan-duel` | `ds.dl.gans` | 6 | planned |
-| `freeze-unfreeze` | `ds.dl.transfer-learning` | 6 | planned |
+| `lifecycle-flow` | `fnd.data.lifecycle` | 8 | planned (storyboard written) |
+| `ds-lifecycle-loop` | `ds.eda.role-lifecycle` | 7 | planned (storyboard written) |
+| `ml-lifecycle-loop` | `ds.mlsd.lifecycle` | 7 | planned (storyboard written) |
+| `data-platform-layers` | `de.pipe.role-lifecycle` | 8 | planned (storyboard written) |
+| `pipeline-stages` | `de.pipe.pipeline-anatomy` | 8 | built (storyboard written) |
+| `etl-elt-swap` | `de.pipe.etl-vs-elt` | 8 | planned (storyboard written) |
+| `medallion-layers` | `de.pipe.etl-vs-elt` | 8 | planned (storyboard written) |
+| `cdc-log-replay` | `de.pipe.cdc` | 8 | planned (storyboard written) |
+| `retry-dlq` | `de.pipe.reliability` | 8 | planned (storyboard written) |
+| `map-shuffle-reduce` | `de.spark.distributed-basics` | 9 | planned (storyboard written) |
+| `shuffle-partition-diagram` | `de.spark.shuffles-partitions` | 9 | built (storyboard written) |
+| `batch-vs-stream-river` | `de.stream.batch-vs-streaming` | 10 | planned (storyboard written) |
+| `kafka-partitions-offsets` | `de.stream.kafka` | 10 | planned (storyboard written) |
+| `lambda-vs-kappa` | `de.stream.architecture` | 10 | planned (storyboard written) |
+| `rag-flow` | `ds.dl.llms` | 6 | planned (storyboard written) |
+| `transformer-block-flow` | `ds.dl.transformers` | 5 | planned (storyboard written) |
+| `funnel-flow` | `ds.prod.metrics-basics` | 7 | planned (storyboard written) |
+| `multi-stage-funnel` | `ds.app.recsys-at-scale` | 6 | planned (storyboard written) |
+| `batch-vs-online-serving` | `ds.mlsd.deploy-monitor` | 7 | planned (storyboard written) |
+| `mlsd-canvas` | `ds.mlsd.framework` | 7 | planned (storyboard written) |
+| `ads-ctr-architecture` | `ds.mlsd.case-systems` | 7 | planned (storyboard written) |
+| `clickstream-architecture` | `de.sd.classic-designs` | 10 | planned (storyboard written) |
+| `design-canvas` | `de.sd.framework` | 10 | planned (storyboard written) |
+| `feature-store-online-offline` | `de.sd.ml-data` | 10 | planned (storyboard written) |
+| `contract-handshake` | `de.dq.testing-contracts` | 10 | planned (storyboard written) |
+| `iac-plan-apply` | `de.cloud.iac-cicd` | 10 | planned (storyboard written) |
+| `cloud-building-blocks` | `de.cloud.fundamentals` | 10 | planned (storyboard written) |
+| `distillation-teacher-student` | `ds.dl.efficiency` | 6 | planned (storyboard written) |
+| `gan-duel` | `ds.dl.gans` | 6 | planned (storyboard written) |
+| `freeze-unfreeze` | `ds.dl.transfer-learning` | 6 | planned (storyboard written) |
 | `layered-experiments` | `ds.exp.platform-at-scale` | 4 | built (storyboard written) |
 | `marketplace-spillover` | `ds.exp.interference` | 4 | built (storyboard written) |
 
@@ -218,53 +218,53 @@
 
 | Animation | Module | Batch | Status |
 |---|---|---|---|
-| `data-shapes` | `fnd.data.types-measurement` | 8 | planned |
-| `measurement-scales` | `fnd.data.types-measurement` | 8 | planned |
-| `relational-algebra-ops` | `fnd.data.relational-model` | 8 | planned |
-| `query-evaluation-order` | `fnd.data.relational-model` | 8 | planned |
-| `join-row-matcher` | `fnd.data.joins-aggregation` | 8 | built |
-| `group-by-collapse` | `fnd.data.joins-aggregation` | 8 | planned |
-| `null-logic-table` | `fnd.data.joins-aggregation` | 8 | planned |
-| `window-frame-slider` | `fnd.data.window-concepts` | 8 | planned |
-| `rank-ties` | `fnd.data.window-concepts` | 8 | planned |
-| `normalization-split` | `fnd.data.normalization` | 8 | planned |
-| `star-schema-assemble` | `de.dm.dimensional-basics` | 8 | planned |
-| `fanout-explosion` | `de.dm.obt-wide-tables` | 8 | planned |
-| `snapshot-vs-accumulating` | `de.dm.advanced-facts` | 8 | planned |
-| `hub-link-satellite` | `de.dm.data-vault` | 8 | planned |
-| `scd2-timeline` | `de.dm.scd` | 8 | planned |
-| `incremental-merge` | `de.dbt.testing-incremental` | 10 | planned |
-| `idempotent-rerun` | `de.pipe.idempotency-backfills` | 8 | planned |
+| `data-shapes` | `fnd.data.types-measurement` | 8 | planned (storyboard written) |
+| `measurement-scales` | `fnd.data.types-measurement` | 8 | planned (storyboard written) |
+| `relational-algebra-ops` | `fnd.data.relational-model` | 8 | planned (storyboard written) |
+| `query-evaluation-order` | `fnd.data.relational-model` | 8 | planned (storyboard written) |
+| `join-row-matcher` | `fnd.data.joins-aggregation` | 8 | built (storyboard written) |
+| `group-by-collapse` | `fnd.data.joins-aggregation` | 8 | planned (storyboard written) |
+| `null-logic-table` | `fnd.data.joins-aggregation` | 8 | planned (storyboard written) |
+| `window-frame-slider` | `fnd.data.window-concepts` | 8 | planned (storyboard written) |
+| `rank-ties` | `fnd.data.window-concepts` | 8 | planned (storyboard written) |
+| `normalization-split` | `fnd.data.normalization` | 8 | planned (storyboard written) |
+| `star-schema-assemble` | `de.dm.dimensional-basics` | 8 | planned (storyboard written) |
+| `fanout-explosion` | `de.dm.obt-wide-tables` | 8 | planned (storyboard written) |
+| `snapshot-vs-accumulating` | `de.dm.advanced-facts` | 8 | planned (storyboard written) |
+| `hub-link-satellite` | `de.dm.data-vault` | 8 | planned (storyboard written) |
+| `scd2-timeline` | `de.dm.scd` | 8 | planned (storyboard written) |
+| `incremental-merge` | `de.dbt.testing-incremental` | 10 | planned (storyboard written) |
+| `idempotent-rerun` | `de.pipe.idempotency-backfills` | 8 | planned (storyboard written) |
 | `confusion-threshold` | `ds.ml.eval-classification` | 2 | built (storyboard written) |
 | `encoding-gallery` | `ds.ml.feature-engineering` | 2 | built (storyboard written) |
-| `schema-compat` | `de.pipe.serialization-schemas` | 8 | planned |
-| `masking-rls` | `de.gov.security-privacy` | 10 | planned |
-| `tfidf-weights` | `ds.app.nlp` | 6 | planned |
+| `schema-compat` | `de.pipe.serialization-schemas` | 8 | planned (storyboard written) |
+| `masking-rls` | `de.gov.security-privacy` | 10 | planned (storyboard written) |
+| `tfidf-weights` | `ds.app.nlp` | 6 | planned (storyboard written) |
 | `guardrail-dashboard` | `ds.exp.metrics-guardrails` | 4 | built (storyboard written) |
 
 ## timeline
 
 | Animation | Module | Batch | Status |
 |---|---|---|---|
-| `leakage-timeline` | `ds.eda.bias-leakage` | 7 | planned |
-| `watermark-cursor` | `de.pipe.incremental-loads` | 8 | planned |
-| `watermark-late-events` | `de.stream.processing` | 10 | planned |
-| `window-types` | `de.stream.processing` | 10 | planned |
-| `backfill-partitions` | `de.pipe.idempotency-backfills` | 8 | planned |
-| `airflow-catchup` | `de.orch.airflow` | 10 | planned |
+| `leakage-timeline` | `ds.eda.bias-leakage` | 7 | planned (storyboard written) |
+| `watermark-cursor` | `de.pipe.incremental-loads` | 8 | planned (storyboard written) |
+| `watermark-late-events` | `de.stream.processing` | 10 | planned (storyboard written) |
+| `window-types` | `de.stream.processing` | 10 | planned (storyboard written) |
+| `backfill-partitions` | `de.pipe.idempotency-backfills` | 8 | planned (storyboard written) |
+| `airflow-catchup` | `de.orch.airflow` | 10 | planned (storyboard written) |
 | `switchback-schedule` | `ds.exp.interference` | 4 | built (storyboard written) |
 | `alpha-spending` | `ds.exp.sequential-testing` | 4 | built (storyboard written) |
-| `did-parallel-trends` | `ds.causal.quasi-experiments` | 7 | planned |
-| `seasonal-decompose` | `ds.app.time-series` | 6 | planned |
-| `forecast-fan` | `ds.app.forecasting-models` | 6 | planned |
-| `acf-plot` | `ds.app.time-series` | 6 | planned |
+| `did-parallel-trends` | `ds.causal.quasi-experiments` | 7 | planned (storyboard written) |
+| `seasonal-decompose` | `ds.app.time-series` | 6 | planned (storyboard written) |
+| `forecast-fan` | `ds.app.forecasting-models` | 6 | planned (storyboard written) |
+| `acf-plot` | `ds.app.time-series` | 6 | planned (storyboard written) |
 | `timeseries-cv` | `ds.ml.validation-tuning` | 2 | built (storyboard written) |
 | `kfold-rotation` | `ds.ml.validation-tuning` | 2 | built (storyboard written) |
-| `rnn-unroll` | `ds.dl.rnn-lstm-gru` | 5 | planned |
+| `rnn-unroll` | `ds.dl.rnn-lstm-gru` | 5 | planned (storyboard written) |
 | `srm-detector` | `ds.exp.analysis-pitfalls` | 4 | built (storyboard written) |
-| `delivery-guarantees` | `de.stream.delivery-semantics` | 10 | planned |
-| `slim-ci-state` | `de.dbt.at-scale` | 10 | planned |
-| `platform-roadmap` | `de.gov.de-strategy` | 10 | planned |
+| `delivery-guarantees` | `de.stream.delivery-semantics` | 10 | planned (storyboard written) |
+| `slim-ci-state` | `de.dbt.at-scale` | 10 | planned (storyboard written) |
+| `platform-roadmap` | `de.gov.de-strategy` | 10 | planned (storyboard written) |
 
 ## grid
 
@@ -273,45 +273,45 @@
 | `bayes-grid` | `fnd.stats.conditional-bayes` | 3 | built (storyboard written) |
 | `base-rate-population` | `fnd.stats.conditional-bayes` | 3 | built (storyboard written) |
 | `venn-events` | `fnd.stats.probability-basics` | 3 | built (storyboard written) |
-| `convolution-kernel-slide` | `ds.dl.cnn` | 5 | planned |
-| `receptive-field` | `ds.dl.cnn` | 5 | planned |
-| `attention-heatmap` | `ds.dl.attention` | 5 | planned |
-| `causal-mask` | `ds.dl.transformers` | 5 | planned |
-| `positional-encoding` | `ds.dl.transformers` | 5 | planned |
-| `dropout-mask` | `ds.dl.regularization` | 5 | planned |
-| `batchnorm-shift` | `ds.dl.regularization` | 5 | planned |
-| `matrix-factorization` | `ds.app.recsys` | 6 | planned |
-| `bus-matrix` | `de.dm.modeling-at-scale` | 8 | planned |
-| `tradeoff-matrix` | `ds.prod.strategy-cases` | 7 | planned |
-| `row-vs-column-store` | `fnd.data.oltp-olap` | 8 | planned |
-| `row-vs-columnar-file` | `de.pipe.file-formats` | 8 | planned |
-| `gridworld-q` | `ds.dl.reinforcement-learning` | 6 | planned |
-| `bbox-iou` | `ds.dl.vision-tasks` | 6 | planned |
+| `convolution-kernel-slide` | `ds.dl.cnn` | 5 | planned (storyboard written) |
+| `receptive-field` | `ds.dl.cnn` | 5 | planned (storyboard written) |
+| `attention-heatmap` | `ds.dl.attention` | 5 | planned (storyboard written) |
+| `causal-mask` | `ds.dl.transformers` | 5 | planned (storyboard written) |
+| `positional-encoding` | `ds.dl.transformers` | 5 | planned (storyboard written) |
+| `dropout-mask` | `ds.dl.regularization` | 5 | planned (storyboard written) |
+| `batchnorm-shift` | `ds.dl.regularization` | 5 | planned (storyboard written) |
+| `matrix-factorization` | `ds.app.recsys` | 6 | planned (storyboard written) |
+| `bus-matrix` | `de.dm.modeling-at-scale` | 8 | planned (storyboard written) |
+| `tradeoff-matrix` | `ds.prod.strategy-cases` | 7 | planned (storyboard written) |
+| `row-vs-column-store` | `fnd.data.oltp-olap` | 8 | planned (storyboard written) |
+| `row-vs-columnar-file` | `de.pipe.file-formats` | 8 | planned (storyboard written) |
+| `gridworld-q` | `ds.dl.reinforcement-learning` | 6 | planned (storyboard written) |
+| `bbox-iou` | `ds.dl.vision-tasks` | 6 | planned (storyboard written) |
 | `fdr-vs-fwer` | `ds.inf.multiple-testing` | 4 | built (storyboard written) |
-| `ranking-metrics` | `ds.app.search-ranking` | 6 | planned |
-| `quality-dimensions` | `de.dq.basics` | 10 | planned |
+| `ranking-metrics` | `ds.app.search-ranking` | 6 | planned (storyboard written) |
+| `quality-dimensions` | `de.dq.basics` | 10 | planned (storyboard written) |
 
 ## cluster
 
 | Animation | Module | Batch | Status |
 |---|---|---|---|
-| `replication-partition` | `de.dist.fundamentals` | 9 | planned |
-| `hash-ring` | `de.dist.fundamentals` | 9 | planned |
-| `raft-election` | `de.dist.consistency-consensus` | 9 | planned |
-| `quorum-read-write` | `de.dist.consistency-consensus` | 9 | planned |
-| `lsm-compaction` | `de.dist.storage-engines` | 9 | planned |
-| `mpp-fragments` | `de.sqlx.query-engines` | 9 | planned |
-| `skew-hotspot` | `de.sqlx.warehouse-performance` | 9 | planned |
-| `salting-skew` | `de.spark.performance-tuning` | 9 | planned |
-| `broadcast-vs-sortmerge` | `de.spark.shuffles-partitions` | 9 | planned |
-| `hash-join-build-probe` | `de.sqlx.query-optimization` | 9 | planned |
-| `partition-pruning` | `de.sqlx.query-optimization` | 9 | planned |
-| `partition-pruning-files` | `de.wh.partitioning-clustering` | 9 | planned |
-| `storage-compute-separation` | `de.wh.warehouse-concepts` | 9 | planned |
-| `transaction-log-commits` | `de.wh.lakehouse-formats` | 9 | planned |
-| `cow-vs-mor` | `de.wh.lakehouse-formats` | 9 | planned |
-| `compaction-small-files` | `de.wh.storage-compute` | 9 | planned |
-| `container-orchestration` | `de.cloud.containers` | 10 | planned |
+| `replication-partition` | `de.dist.fundamentals` | 9 | planned (storyboard written) |
+| `hash-ring` | `de.dist.fundamentals` | 9 | planned (storyboard written) |
+| `raft-election` | `de.dist.consistency-consensus` | 9 | planned (storyboard written) |
+| `quorum-read-write` | `de.dist.consistency-consensus` | 9 | planned (storyboard written) |
+| `lsm-compaction` | `de.dist.storage-engines` | 9 | planned (storyboard written) |
+| `mpp-fragments` | `de.sqlx.query-engines` | 9 | planned (storyboard written) |
+| `skew-hotspot` | `de.sqlx.warehouse-performance` | 9 | planned (storyboard written) |
+| `salting-skew` | `de.spark.performance-tuning` | 9 | planned (storyboard written) |
+| `broadcast-vs-sortmerge` | `de.spark.shuffles-partitions` | 9 | planned (storyboard written) |
+| `hash-join-build-probe` | `de.sqlx.query-optimization` | 9 | planned (storyboard written) |
+| `partition-pruning` | `de.sqlx.query-optimization` | 9 | planned (storyboard written) |
+| `partition-pruning-files` | `de.wh.partitioning-clustering` | 9 | planned (storyboard written) |
+| `storage-compute-separation` | `de.wh.warehouse-concepts` | 9 | planned (storyboard written) |
+| `transaction-log-commits` | `de.wh.lakehouse-formats` | 9 | planned (storyboard written) |
+| `cow-vs-mor` | `de.wh.lakehouse-formats` | 9 | planned (storyboard written) |
+| `compaction-small-files` | `de.wh.storage-compute` | 9 | planned (storyboard written) |
+| `container-orchestration` | `de.cloud.containers` | 10 | planned (storyboard written) |
 
 ## bars
 
@@ -320,4 +320,4 @@
 | `entropy-bits` | `fnd.math.information-theory` | 3 | built (storyboard written) |
 | `kl-divergence-overlap` | `fnd.math.information-theory` | 3 | built (storyboard written) |
 | `naive-bayes-evidence` | `ds.ml.naive-bayes` | 1 | built (storyboard written) |
-| `shap-waterfall` | `ds.ml.interpretability` | 7 | planned |
+| `shap-waterfall` | `ds.ml.interpretability` | 7 | planned (storyboard written) |

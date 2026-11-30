@@ -1,0 +1,338 @@
+[
+  {
+    "id": "de.stream.kafka.q01",
+    "moduleId": "de.stream.kafka",
+    "type": "single",
+    "stem": "Within what scope does Kafka guarantee record order?",
+    "options": [
+      {
+        "id": "a",
+        "text": "A single partition",
+        "isCorrect": true,
+        "explanation": "Offsets order records there."
+      },
+      {
+        "id": "b",
+        "text": "A consumer group across partitions",
+        "isCorrect": false,
+        "explanation": "No ordering across them."
+      },
+      {
+        "id": "c",
+        "text": "All partitions of a topic",
+        "isCorrect": false,
+        "explanation": "Order is per partition."
+      },
+      {
+        "id": "d",
+        "text": "The whole cluster",
+        "isCorrect": false,
+        "explanation": "No global order."
+      }
+    ],
+    "explanation": "Per partition.",
+    "difficulty": 1,
+    "tags": [
+      "order"
+    ],
+    "estimatedSeconds": 40,
+    "sourceRefs": [
+      "src.kafka-design",
+      "src.confluent-delivery"
+    ]
+  },
+  {
+    "id": "de.stream.kafka.q02",
+    "moduleId": "de.stream.kafka",
+    "type": "single",
+    "stem": "How can all events for one customer stay in order?",
+    "options": [
+      {
+        "id": "a",
+        "text": "Shorten retention",
+        "isCorrect": false,
+        "explanation": "Unrelated."
+      },
+      {
+        "id": "b",
+        "text": "Use a random key per record",
+        "isCorrect": false,
+        "explanation": "They scatter."
+      },
+      {
+        "id": "c",
+        "text": "Add more consumers",
+        "isCorrect": false,
+        "explanation": "Assignment does not order data."
+      },
+      {
+        "id": "d",
+        "text": "Use the customer identifier as the record key",
+        "isCorrect": true,
+        "explanation": "They go to one partition."
+      }
+    ],
+    "explanation": "Key by the entity.",
+    "difficulty": 2,
+    "tags": [
+      "key"
+    ],
+    "estimatedSeconds": 60,
+    "sourceRefs": [
+      "src.kafka-design",
+      "src.confluent-delivery"
+    ]
+  },
+  {
+    "id": "de.stream.kafka.q03",
+    "moduleId": "de.stream.kafka",
+    "type": "single",
+    "stem": "A topic has 6 partitions and a group has 10 consumers. How many consumers receive partitions?",
+    "options": [
+      {
+        "id": "a",
+        "text": "At most 6",
+        "isCorrect": true,
+        "explanation": "One partition goes to one member."
+      },
+      {
+        "id": "b",
+        "text": "None",
+        "isCorrect": false,
+        "explanation": "Six can work."
+      },
+      {
+        "id": "c",
+        "text": "All 10",
+        "isCorrect": false,
+        "explanation": "Partitions limit assignment."
+      },
+      {
+        "id": "d",
+        "text": "60",
+        "isCorrect": false,
+        "explanation": "A product."
+      }
+    ],
+    "explanation": "Partitions bound parallelism.",
+    "difficulty": 2,
+    "tags": [
+      "group"
+    ],
+    "estimatedSeconds": 60,
+    "sourceRefs": [
+      "src.kafka-design",
+      "src.confluent-delivery"
+    ]
+  },
+  {
+    "id": "de.stream.kafka.q04",
+    "moduleId": "de.stream.kafka",
+    "type": "single",
+    "stem": "Latest offsets 500 and 800, committed 480 and 700. Total lag?",
+    "options": [
+      {
+        "id": "a",
+        "text": "120",
+        "isCorrect": true,
+        "explanation": "20 + 100."
+      },
+      {
+        "id": "b",
+        "text": "100",
+        "isCorrect": false,
+        "explanation": "One partition only."
+      },
+      {
+        "id": "c",
+        "text": "1,300",
+        "isCorrect": false,
+        "explanation": "Sum of latest offsets."
+      },
+      {
+        "id": "d",
+        "text": "80",
+        "isCorrect": false,
+        "explanation": "A difference of lags."
+      }
+    ],
+    "explanation": "Sum per partition.",
+    "difficulty": 3,
+    "tags": [
+      "lag"
+    ],
+    "estimatedSeconds": 75,
+    "sourceRefs": [
+      "src.kafka-design",
+      "src.confluent-delivery"
+    ]
+  },
+  {
+    "id": "de.stream.kafka.q05",
+    "moduleId": "de.stream.kafka",
+    "type": "single",
+    "stem": "Replication factor 3, minimum in sync 2, acks all. Two brokers holding replicas are down. What happens to writes?",
+    "options": [
+      {
+        "id": "a",
+        "text": "They are stored on consumers",
+        "isCorrect": false,
+        "explanation": "Not a mechanism."
+      },
+      {
+        "id": "b",
+        "text": "They are rejected until enough replicas are in sync",
+        "isCorrect": true,
+        "explanation": "Safety over availability."
+      },
+      {
+        "id": "c",
+        "text": "They succeed on one replica silently",
+        "isCorrect": false,
+        "explanation": "The minimum forbids it."
+      },
+      {
+        "id": "d",
+        "text": "The topic is deleted",
+        "isCorrect": false,
+        "explanation": "No."
+      }
+    ],
+    "explanation": "Below the minimum, writes fail.",
+    "difficulty": 3,
+    "tags": [
+      "acks"
+    ],
+    "estimatedSeconds": 75,
+    "sourceRefs": [
+      "src.kafka-design",
+      "src.confluent-delivery"
+    ]
+  },
+  {
+    "id": "de.stream.kafka.q06",
+    "moduleId": "de.stream.kafka",
+    "type": "single",
+    "stem": "A compacted topic retains",
+    "options": [
+      {
+        "id": "a",
+        "text": "every record forever",
+        "isCorrect": false,
+        "explanation": "Older values may be removed."
+      },
+      {
+        "id": "b",
+        "text": "only the first value per key",
+        "isCorrect": false,
+        "explanation": "The opposite."
+      },
+      {
+        "id": "c",
+        "text": "at least the latest value for each key",
+        "isCorrect": true,
+        "explanation": "Current state can be rebuilt."
+      },
+      {
+        "id": "d",
+        "text": "nothing after one hour",
+        "isCorrect": false,
+        "explanation": "That is time retention."
+      }
+    ],
+    "explanation": "Latest per key.",
+    "difficulty": 2,
+    "tags": [
+      "compaction"
+    ],
+    "estimatedSeconds": 60,
+    "sourceRefs": [
+      "src.kafka-design",
+      "src.confluent-delivery"
+    ]
+  },
+  {
+    "id": "de.stream.kafka.q07",
+    "moduleId": "de.stream.kafka",
+    "type": "multi",
+    "stem": "Which statements about offset commits are correct?",
+    "options": [
+      {
+        "id": "a",
+        "text": "Committing before processing can lose records after a crash",
+        "isCorrect": true,
+        "explanation": "At most once."
+      },
+      {
+        "id": "b",
+        "text": "Commits delete the records from the log",
+        "isCorrect": false,
+        "explanation": "Retention is separate."
+      },
+      {
+        "id": "c",
+        "text": "Committing after processing can cause reprocessing after a crash",
+        "isCorrect": true,
+        "explanation": "At least once."
+      },
+      {
+        "id": "d",
+        "text": "Commits change record order",
+        "isCorrect": false,
+        "explanation": "Order is fixed."
+      }
+    ],
+    "explanation": "Commit timing sets the guarantee.",
+    "difficulty": 3,
+    "tags": [
+      "commit"
+    ],
+    "estimatedSeconds": 90,
+    "sourceRefs": [
+      "src.kafka-design",
+      "src.confluent-delivery"
+    ]
+  },
+  {
+    "id": "de.stream.kafka.q08",
+    "moduleId": "de.stream.kafka",
+    "type": "single",
+    "stem": "One partition's lag grows while others stay at zero. What is the most likely cause to check?",
+    "options": [
+      {
+        "id": "a",
+        "text": "The topic having a name",
+        "isCorrect": false,
+        "explanation": "Irrelevant."
+      },
+      {
+        "id": "b",
+        "text": "All consumers being equally fast with equal load",
+        "isCorrect": false,
+        "explanation": "Then lag would be even."
+      },
+      {
+        "id": "c",
+        "text": "Too much replication",
+        "isCorrect": false,
+        "explanation": "It affects all similarly."
+      },
+      {
+        "id": "d",
+        "text": "A heavy key or a slow member assigned that partition",
+        "isCorrect": true,
+        "explanation": "Load is uneven."
+      }
+    ],
+    "explanation": "Skew or a slow consumer.",
+    "difficulty": 4,
+    "tags": [
+      "hot"
+    ],
+    "estimatedSeconds": 90,
+    "sourceRefs": [
+      "src.kafka-design",
+      "src.confluent-delivery"
+    ]
+  }
+]

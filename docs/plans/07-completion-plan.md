@@ -8,14 +8,14 @@ still missing, and orders the remaining work into phases with acceptance criteri
 
 | Area              | Done                               | Total       | Notes                                                                       |
 | ----------------- | ---------------------------------- | ----------- | --------------------------------------------------------------------------- |
-| Modules written   | 145                                | 170         | Batches 1–9. All `drafted`; none `in-review` or `published`                 |
-| Questions         | 1191                               | about 1,390 | At least 8 per module; 25 modules still have none                           |
+| Modules written   | 170                                | 170         | Batches 1–10. All `drafted`; none `in-review` or `published`                |
+| Questions         | 1391                               | about 1,390 | At least 8 per module; 0 modules still have none                            |
 | Case studies      | 14                                 | about 28    | Batches 5–10 add theirs after all modules are written                       |
 | Model profiles    | 50                                 | 50          | Written together with their modules                                         |
-| Animation scenes  | 96                                 | 243         | 3 of them are previews for planned modules                                  |
+| Animation scenes  | 96                                 | 243         | The other 147 show their static storyboard                                  |
 | Animation engines | 9                                  | 12          | `timeline` and `cluster` are not separate engines; `curve` reuses `plot2d`  |
 | Sources           | registry in `content/sources.json` |             | About a dozen older sources are unreachable or refuse the link checker      |
-| Review passes     | 0                                  | 4           | R1–R4 in plan 05 have not started; 139 `needsReview` entries across modules |
+| Review passes     | 0                                  | 4           | R1–R4 in plan 05 have not started; 161 `needsReview` entries across modules |
 
 ### Built and working
 

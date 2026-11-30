@@ -1,0 +1,290 @@
+{
+  "moduleId": "de.sd.platform-architecture",
+  "status": "drafted",
+  "definitions": [
+    {
+      "term": "Data platform",
+      "definition": "The shared services and standards with which teams produce and use data.",
+      "plain": "Common ground for data work.",
+      "related": [
+        "self-serve"
+      ]
+    },
+    {
+      "term": "Multi-tenancy",
+      "definition": "Serving several teams or customers on shared infrastructure while keeping them separated.",
+      "plain": "Many tenants, one building.",
+      "related": [
+        "isolation"
+      ]
+    },
+    {
+      "term": "Data mesh",
+      "definition": "An approach in which domains own their data as products, supported by a self-serve platform and federated governance.",
+      "plain": "Decentralized ownership with common rules.",
+      "related": [
+        "data product"
+      ]
+    },
+    {
+      "term": "Domain ownership",
+      "definition": "Assigning responsibility for data to the business areas that know them.",
+      "plain": "Those who know it, own it.",
+      "related": [
+        "data product"
+      ]
+    },
+    {
+      "term": "Data product",
+      "definition": "Data offered to consumers with the code, metadata and infrastructure needed to keep it usable, and an accountable owner.",
+      "plain": "Data treated as something delivered.",
+      "related": [
+        "contract"
+      ]
+    },
+    {
+      "term": "Self-serve platform",
+      "definition": "Tools that let domain teams create and run data products without bespoke help.",
+      "plain": "Do it yourself, safely.",
+      "related": [
+        "platform team"
+      ]
+    },
+    {
+      "term": "Federated governance",
+      "definition": "Shared rules decided jointly and enforced by the platform, with local decisions left to domains.",
+      "plain": "Common law, local choices.",
+      "related": [
+        "policy"
+      ]
+    },
+    {
+      "term": "Showback and chargeback",
+      "definition": "Reporting or billing costs to the teams that cause them.",
+      "plain": "See your bill.",
+      "related": [
+        "cost"
+      ]
+    }
+  ],
+  "formulas": [
+    {
+      "name": "Integrations between teams",
+      "latex": "n = \\frac{t \\, (t - 1)}{2}",
+      "symbols": [
+        {
+          "symbol": "t",
+          "meaning": "teams that may depend on each other"
+        }
+      ],
+      "intuition": "Without common interfaces, possible pairwise arrangements grow quadratically."
+    },
+    {
+      "name": "Fair share of shared cost",
+      "latex": "c_i = C \\, \\frac{u_i}{\\sum_j u_j}",
+      "symbols": [
+        {
+          "symbol": "C",
+          "meaning": "shared cost"
+        },
+        {
+          "symbol": "u_i",
+          "meaning": "usage by team i"
+        }
+      ],
+      "intuition": "Attribution by use makes cost visible."
+    },
+    {
+      "name": "Build or buy comparison",
+      "latex": "C_{build} = d + \\sum_{y} o_y, \\qquad C_{buy} = \\sum_{y} (p_y + i_y)",
+      "symbols": [
+        {
+          "symbol": "d",
+          "meaning": "initial development cost"
+        },
+        {
+          "symbol": "o_y",
+          "meaning": "yearly operation and maintenance"
+        },
+        {
+          "symbol": "p_y",
+          "meaning": "yearly price"
+        },
+        {
+          "symbol": "i_y",
+          "meaning": "yearly integration and administration"
+        }
+      ],
+      "intuition": "Compare over several years and include people."
+    }
+  ],
+  "comparisons": [
+    {
+      "title": "Central, decentralized and mesh",
+      "dimensions": [
+        "Ownership",
+        "Risk"
+      ],
+      "items": [
+        {
+          "name": "Central data team",
+          "values": [
+            "One team builds all pipelines",
+            "Bottleneck and distance from meaning"
+          ]
+        },
+        {
+          "name": "Independent teams",
+          "values": [
+            "Each does as it likes",
+            "Duplication and inconsistency"
+          ]
+        },
+        {
+          "name": "Data mesh",
+          "values": [
+            "Domains own products on a shared platform with common rules",
+            "Needs capable domains and a strong platform"
+          ]
+        }
+      ],
+      "verdict": "Choose by organization size, skills and where the bottleneck is."
+    },
+    {
+      "title": "Isolation levels",
+      "dimensions": [
+        "Separation",
+        "Cost"
+      ],
+      "items": [
+        {
+          "name": "Shared compute with quotas",
+          "values": [
+            "Weakest",
+            "Lowest"
+          ]
+        },
+        {
+          "name": "Separate compute per tenant",
+          "values": [
+            "Moderate",
+            "Moderate"
+          ]
+        },
+        {
+          "name": "Separate accounts or projects",
+          "values": [
+            "Strong",
+            "Higher"
+          ]
+        },
+        {
+          "name": "Separate platforms",
+          "values": [
+            "Strongest",
+            "Highest"
+          ]
+        }
+      ],
+      "verdict": "Match isolation to security, performance and regulatory needs."
+    }
+  ],
+  "workedExamples": [
+    {
+      "title": "Integration count",
+      "problem": "How many team pairs exist among 5 teams and among 20?",
+      "solution": "$5 \\times 4/2 = $ **10** and $20 \\times 19/2 = $ **190**. Common interfaces matter far more as the organization grows."
+    },
+    {
+      "title": "Allocating cost",
+      "problem": "A shared platform costs 60,000 a month. Teams use 500, 300 and 200 compute units. What does each carry?",
+      "solution": "**30,000**, **18,000** and **12,000**, proportional to use."
+    },
+    {
+      "title": "Build or buy",
+      "problem": "Building costs 200,000 once and 80,000 a year. Buying costs 100,000 a year plus 20,000 of integration. Compare over 1 and 5 years.",
+      "solution": "One year: build **280,000**, buy **120,000**. Five years: build **600,000**, buy **600,000**. They meet at five years; strategic value, risk and lock-in decide."
+    }
+  ],
+  "pitfalls": [
+    {
+      "title": "Renaming teams as a mesh without a platform",
+      "explanation": "Domains cannot cope.",
+      "interviewerSignal": "Capabilities first."
+    },
+    {
+      "title": "Central control of every change",
+      "explanation": "The queue defeats the purpose.",
+      "interviewerSignal": "Federate."
+    },
+    {
+      "title": "Ignoring cost attribution",
+      "explanation": "Shared resources are overused.",
+      "interviewerSignal": "Visibility."
+    },
+    {
+      "title": "Building what is not a differentiator",
+      "explanation": "Effort goes to undifferentiated work.",
+      "interviewerSignal": "Build or buy judgment."
+    }
+  ],
+  "animations": [
+    {
+      "id": "data-mesh-domains",
+      "title": "Domains on a shared platform",
+      "teaches": "Domains publish data products through common platform services and rules.",
+      "controls": [
+        "Add a domain",
+        "Toggle: central or domain ownership",
+        "Choose a governance rule"
+      ],
+      "frames": [
+        "A central team receives requests from all domains and a queue grows.",
+        "Domains take ownership of their data products.",
+        "A shared platform supplies storage, pipelines and access.",
+        "Common rules are checked automatically for each product."
+      ],
+      "takeaway": "Decentralize ownership only with a platform and shared rules.",
+      "reducedMotion": "A table of domains, products, owners and rules."
+    }
+  ],
+  "furtherReading": [
+    {
+      "title": "Dehghani: data mesh principles",
+      "url": "https://martinfowler.com/articles/data-mesh-principles.html",
+      "sourceId": "src.data-mesh"
+    },
+    {
+      "title": "Open Data Contract Standard",
+      "url": "https://bitol-io.github.io/open-data-contract-standard/latest/",
+      "sourceId": "src.odcs"
+    },
+    {
+      "title": "AWS IAM: best practices",
+      "url": "https://docs.aws.amazon.com/IAM/latest/UserGuide/best-practices.html",
+      "sourceId": "src.iam-best-practices"
+    }
+  ],
+  "versionNotes": [
+    {
+      "tool": "Data mesh",
+      "version": "article of December 2020",
+      "checkedAt": "2026-11-30",
+      "note": "Four principles: domain ownership, data as a product, self-serve platform and federated computational governance"
+    }
+  ],
+  "needsReview": [
+    {
+      "claim": "Isolation levels, cost allocation and build-or-buy practice",
+      "reason": "General engineering practice; the figures are illustrative",
+      "raisedAt": "2026-11-30"
+    }
+  ],
+  "sources": [
+    "src.data-mesh",
+    "src.sre-slo",
+    "src.iam-best-practices",
+    "src.odcs"
+  ],
+  "lastReviewedAt": "2026-11-30"
+}

@@ -1,0 +1,344 @@
+[
+  {
+    "id": "de.sd.framework.q01",
+    "moduleId": "de.sd.framework",
+    "type": "ordering",
+    "stem": "Order a sensible design discussion.",
+    "options": [
+      {
+        "id": "a",
+        "text": "Clarify requirements",
+        "isCorrect": true,
+        "explanation": "What and how well."
+      },
+      {
+        "id": "b",
+        "text": "Discuss failures, trade-offs and cost",
+        "isCorrect": true,
+        "explanation": "Test the design."
+      },
+      {
+        "id": "c",
+        "text": "Sketch components from source to serving",
+        "isCorrect": true,
+        "explanation": "Choose them."
+      },
+      {
+        "id": "d",
+        "text": "Estimate volumes and rates",
+        "isCorrect": true,
+        "explanation": "Size the problem."
+      }
+    ],
+    "correctOrder": [
+      "a",
+      "d",
+      "c",
+      "b"
+    ],
+    "explanation": "Requirements, estimates, design, scrutiny.",
+    "difficulty": 2,
+    "tags": [
+      "steps"
+    ],
+    "estimatedSeconds": 75,
+    "sourceRefs": [
+      "src.sre-slo",
+      "src.databricks-medallion"
+    ]
+  },
+  {
+    "id": "de.sd.framework.q02",
+    "moduleId": "de.sd.framework",
+    "type": "single",
+    "stem": "Which is a non-functional requirement?",
+    "options": [
+      {
+        "id": "a",
+        "text": "Export a customer list",
+        "isCorrect": false,
+        "explanation": "It is an action users perform."
+      },
+      {
+        "id": "b",
+        "text": "Show sales by region",
+        "isCorrect": false,
+        "explanation": "It names an output the system produces."
+      },
+      {
+        "id": "c",
+        "text": "Join orders with products",
+        "isCorrect": false,
+        "explanation": "It is a processing step."
+      },
+      {
+        "id": "d",
+        "text": "Data available within five minutes",
+        "isCorrect": true,
+        "explanation": "A quality of service."
+      }
+    ],
+    "explanation": "How well.",
+    "difficulty": 1,
+    "tags": [
+      "nonfunctional"
+    ],
+    "estimatedSeconds": 40,
+    "sourceRefs": [
+      "src.sre-slo",
+      "src.databricks-medallion"
+    ]
+  },
+  {
+    "id": "de.sd.framework.q03",
+    "moduleId": "de.sd.framework",
+    "type": "single",
+    "stem": "86.4 million events a day with a peak factor of 5 give a peak of about",
+    "options": [
+      {
+        "id": "a",
+        "text": "200 per second",
+        "isCorrect": false,
+        "explanation": "Divides instead of multiplying."
+      },
+      {
+        "id": "b",
+        "text": "5,000 per second",
+        "isCorrect": true,
+        "explanation": "1,000 × 5."
+      },
+      {
+        "id": "c",
+        "text": "1,000 per second",
+        "isCorrect": false,
+        "explanation": "The average."
+      },
+      {
+        "id": "d",
+        "text": "432 million per second",
+        "isCorrect": false,
+        "explanation": "Wrong units."
+      }
+    ],
+    "explanation": "Average times factor.",
+    "difficulty": 3,
+    "tags": [
+      "calculation"
+    ],
+    "estimatedSeconds": 75,
+    "sourceRefs": [
+      "src.sre-slo",
+      "src.databricks-medallion"
+    ]
+  },
+  {
+    "id": "de.sd.framework.q04",
+    "moduleId": "de.sd.framework",
+    "type": "single",
+    "stem": "20 GB a day for 100 days, 3 copies, 4 to 1 compression. Storage?",
+    "options": [
+      {
+        "id": "a",
+        "text": "1,500 GB",
+        "isCorrect": true,
+        "explanation": "20 × 100 × 3 / 4."
+      },
+      {
+        "id": "b",
+        "text": "6,000 GB",
+        "isCorrect": false,
+        "explanation": "Ignores compression."
+      },
+      {
+        "id": "c",
+        "text": "24,000 GB",
+        "isCorrect": false,
+        "explanation": "Multiplies by compression."
+      },
+      {
+        "id": "d",
+        "text": "500 GB",
+        "isCorrect": false,
+        "explanation": "Ignores copies."
+      }
+    ],
+    "explanation": "Include copies and compression.",
+    "difficulty": 3,
+    "tags": [
+      "storage"
+    ],
+    "estimatedSeconds": 75,
+    "sourceRefs": [
+      "src.sre-slo",
+      "src.databricks-medallion"
+    ]
+  },
+  {
+    "id": "de.sd.framework.q05",
+    "moduleId": "de.sd.framework",
+    "type": "single",
+    "stem": "Asked to design a reporting pipeline, what should you do first?",
+    "options": [
+      {
+        "id": "a",
+        "text": "Ask who uses it, for what decision and how fresh and correct it must be",
+        "isCorrect": true,
+        "explanation": "Requirements drive design."
+      },
+      {
+        "id": "b",
+        "text": "Estimate the logo size",
+        "isCorrect": false,
+        "explanation": "Irrelevant."
+      },
+      {
+        "id": "c",
+        "text": "Draw every cloud service you know",
+        "isCorrect": false,
+        "explanation": "Unfocused."
+      },
+      {
+        "id": "d",
+        "text": "Choose a streaming platform",
+        "isCorrect": false,
+        "explanation": "Premature."
+      }
+    ],
+    "explanation": "Ask first.",
+    "difficulty": 2,
+    "tags": [
+      "first"
+    ],
+    "estimatedSeconds": 60,
+    "sourceRefs": [
+      "src.sre-slo",
+      "src.databricks-medallion"
+    ]
+  },
+  {
+    "id": "de.sd.framework.q06",
+    "moduleId": "de.sd.framework",
+    "type": "multi",
+    "stem": "Which belong in a discussion of failure?",
+    "options": [
+      {
+        "id": "a",
+        "text": "The colour of the architecture diagram",
+        "isCorrect": false,
+        "explanation": "Irrelevant."
+      },
+      {
+        "id": "b",
+        "text": "The assumption that nothing fails",
+        "isCorrect": false,
+        "explanation": "Unrealistic."
+      },
+      {
+        "id": "c",
+        "text": "How a job is safely rerun",
+        "isCorrect": true,
+        "explanation": "Recovery."
+      },
+      {
+        "id": "d",
+        "text": "How late or wrong data are detected and communicated",
+        "isCorrect": true,
+        "explanation": "Observability."
+      }
+    ],
+    "explanation": "Detect and recover.",
+    "difficulty": 3,
+    "tags": [
+      "failure"
+    ],
+    "estimatedSeconds": 90,
+    "sourceRefs": [
+      "src.sre-slo",
+      "src.databricks-medallion"
+    ]
+  },
+  {
+    "id": "de.sd.framework.q07",
+    "moduleId": "de.sd.framework",
+    "type": "single",
+    "stem": "Lowering latency from an hour to seconds usually",
+    "options": [
+      {
+        "id": "a",
+        "text": "raises complexity and operating cost",
+        "isCorrect": true,
+        "explanation": "A trade to justify."
+      },
+      {
+        "id": "b",
+        "text": "makes late data impossible",
+        "isCorrect": false,
+        "explanation": "Lateness remains."
+      },
+      {
+        "id": "c",
+        "text": "removes the need for monitoring",
+        "isCorrect": false,
+        "explanation": "Monitoring matters more."
+      },
+      {
+        "id": "d",
+        "text": "lowers cost in every case",
+        "isCorrect": false,
+        "explanation": "Rarely."
+      }
+    ],
+    "explanation": "State the cost.",
+    "difficulty": 3,
+    "tags": [
+      "tradeoff"
+    ],
+    "estimatedSeconds": 90,
+    "sourceRefs": [
+      "src.sre-slo",
+      "src.databricks-medallion"
+    ]
+  },
+  {
+    "id": "de.sd.framework.q08",
+    "moduleId": "de.sd.framework",
+    "type": "single",
+    "stem": "Requirements are vague and the interviewer says \"just design it\". What is a strong move?",
+    "options": [
+      {
+        "id": "a",
+        "text": "Refuse to continue",
+        "isCorrect": false,
+        "explanation": "Unhelpful."
+      },
+      {
+        "id": "b",
+        "text": "List products without connecting them",
+        "isCorrect": false,
+        "explanation": "No design."
+      },
+      {
+        "id": "c",
+        "text": "Design silently for the largest imaginable scale",
+        "isCorrect": false,
+        "explanation": "Wasteful and unexplained."
+      },
+      {
+        "id": "d",
+        "text": "State reasonable assumptions explicitly, design to them and note what would change",
+        "isCorrect": true,
+        "explanation": "Progress with visible reasoning."
+      }
+    ],
+    "explanation": "Assume openly.",
+    "difficulty": 4,
+    "tags": [
+      "judgment"
+    ],
+    "estimatedSeconds": 90,
+    "sourceRefs": [
+      "src.sre-slo",
+      "src.databricks-medallion"
+    ]
+  }
+]

@@ -1,0 +1,346 @@
+[
+  {
+    "id": "de.orch.dagster-assets.q01",
+    "moduleId": "de.orch.dagster-assets",
+    "type": "single",
+    "stem": "In asset-based orchestration, the main object you define is",
+    "options": [
+      {
+        "id": "a",
+        "text": "a data product and how it is produced",
+        "isCorrect": true,
+        "explanation": "Table, file or model."
+      },
+      {
+        "id": "b",
+        "text": "a server",
+        "isCorrect": false,
+        "explanation": "Infrastructure is separate."
+      },
+      {
+        "id": "c",
+        "text": "a user account",
+        "isCorrect": false,
+        "explanation": "Unrelated."
+      },
+      {
+        "id": "d",
+        "text": "a calendar reminder",
+        "isCorrect": false,
+        "explanation": "Not the concept."
+      }
+    ],
+    "explanation": "Name the data.",
+    "difficulty": 1,
+    "tags": [
+      "asset"
+    ],
+    "estimatedSeconds": 40,
+    "sourceRefs": [
+      "src.dagster-assets",
+      "src.dagster-partitions",
+      "src.dagster-automation"
+    ]
+  },
+  {
+    "id": "de.orch.dagster-assets.q02",
+    "moduleId": "de.orch.dagster-assets",
+    "type": "single",
+    "stem": "Materializing an asset means",
+    "options": [
+      {
+        "id": "a",
+        "text": "moving it to another team",
+        "isCorrect": false,
+        "explanation": "Unrelated."
+      },
+      {
+        "id": "b",
+        "text": "deleting its definition",
+        "isCorrect": false,
+        "explanation": "The opposite."
+      },
+      {
+        "id": "c",
+        "text": "running its code and writing the result",
+        "isCorrect": true,
+        "explanation": "The asset is created or refreshed."
+      },
+      {
+        "id": "d",
+        "text": "printing its name",
+        "isCorrect": false,
+        "explanation": "Nothing is produced."
+      }
+    ],
+    "explanation": "Produce it.",
+    "difficulty": 2,
+    "tags": [
+      "materialize"
+    ],
+    "estimatedSeconds": 60,
+    "sourceRefs": [
+      "src.dagster-assets",
+      "src.dagster-partitions",
+      "src.dagster-automation"
+    ]
+  },
+  {
+    "id": "de.orch.dagster-assets.q03",
+    "moduleId": "de.orch.dagster-assets",
+    "type": "single",
+    "stem": "What does the asset graph show directly?",
+    "options": [
+      {
+        "id": "a",
+        "text": "Who read a dashboard",
+        "isCorrect": false,
+        "explanation": "Usage data are separate."
+      },
+      {
+        "id": "b",
+        "text": "The cost of each query",
+        "isCorrect": false,
+        "explanation": "Not by itself."
+      },
+      {
+        "id": "c",
+        "text": "Whether values are correct",
+        "isCorrect": false,
+        "explanation": "Needs checks."
+      },
+      {
+        "id": "d",
+        "text": "Which data depend on which",
+        "isCorrect": true,
+        "explanation": "Lineage."
+      }
+    ],
+    "explanation": "Dependencies.",
+    "difficulty": 2,
+    "tags": [
+      "graph"
+    ],
+    "estimatedSeconds": 60,
+    "sourceRefs": [
+      "src.dagster-assets",
+      "src.dagster-partitions",
+      "src.dagster-automation"
+    ]
+  },
+  {
+    "id": "de.orch.dagster-assets.q04",
+    "moduleId": "de.orch.dagster-assets",
+    "type": "single",
+    "stem": "An asset has 365 daily and 10 regional partitions combined. How many partitions?",
+    "options": [
+      {
+        "id": "a",
+        "text": "375",
+        "isCorrect": false,
+        "explanation": "A sum."
+      },
+      {
+        "id": "b",
+        "text": "365",
+        "isCorrect": false,
+        "explanation": "Ignores regions."
+      },
+      {
+        "id": "c",
+        "text": "36.5",
+        "isCorrect": false,
+        "explanation": "A quotient."
+      },
+      {
+        "id": "d",
+        "text": "3,650",
+        "isCorrect": true,
+        "explanation": "365 × 10."
+      }
+    ],
+    "explanation": "Dimensions multiply.",
+    "difficulty": 3,
+    "tags": [
+      "calculation"
+    ],
+    "estimatedSeconds": 75,
+    "sourceRefs": [
+      "src.dagster-assets",
+      "src.dagster-partitions",
+      "src.dagster-automation"
+    ]
+  },
+  {
+    "id": "de.orch.dagster-assets.q05",
+    "moduleId": "de.orch.dagster-assets",
+    "type": "single",
+    "stem": "200 partitions are backfilled 25 per run. How many runs?",
+    "options": [
+      {
+        "id": "a",
+        "text": "8",
+        "isCorrect": true,
+        "explanation": "200 / 25."
+      },
+      {
+        "id": "b",
+        "text": "25",
+        "isCorrect": false,
+        "explanation": "Partitions per run."
+      },
+      {
+        "id": "c",
+        "text": "200",
+        "isCorrect": false,
+        "explanation": "One per partition."
+      },
+      {
+        "id": "d",
+        "text": "175",
+        "isCorrect": false,
+        "explanation": "A difference."
+      }
+    ],
+    "explanation": "Ceiling of the quotient.",
+    "difficulty": 3,
+    "tags": [
+      "batch"
+    ],
+    "estimatedSeconds": 75,
+    "sourceRefs": [
+      "src.dagster-assets",
+      "src.dagster-partitions",
+      "src.dagster-automation"
+    ]
+  },
+  {
+    "id": "de.orch.dagster-assets.q06",
+    "moduleId": "de.orch.dagster-assets",
+    "type": "multi",
+    "stem": "Which are sensible automation rules?",
+    "options": [
+      {
+        "id": "a",
+        "text": "Refresh on a schedule once upstreams are ready",
+        "isCorrect": true,
+        "explanation": "Predictable freshness."
+      },
+      {
+        "id": "b",
+        "text": "Refresh before any upstream exists",
+        "isCorrect": false,
+        "explanation": "Nothing to read."
+      },
+      {
+        "id": "c",
+        "text": "Refresh continuously regardless of need",
+        "isCorrect": false,
+        "explanation": "Wasteful."
+      },
+      {
+        "id": "d",
+        "text": "Refresh when upstream data update",
+        "isCorrect": true,
+        "explanation": "Follows changes."
+      }
+    ],
+    "explanation": "Condition on inputs and need.",
+    "difficulty": 3,
+    "tags": [
+      "auto"
+    ],
+    "estimatedSeconds": 90,
+    "sourceRefs": [
+      "src.dagster-assets",
+      "src.dagster-partitions",
+      "src.dagster-automation"
+    ]
+  },
+  {
+    "id": "de.orch.dagster-assets.q07",
+    "moduleId": "de.orch.dagster-assets",
+    "type": "single",
+    "stem": "Which question is asset-centric orchestration especially suited to answer?",
+    "options": [
+      {
+        "id": "a",
+        "text": "How do I compile a program?",
+        "isCorrect": false,
+        "explanation": "Orchestrators do not build software for you."
+      },
+      {
+        "id": "b",
+        "text": "What font does the report use?",
+        "isCorrect": false,
+        "explanation": "Presentation is not tracked by assets."
+      },
+      {
+        "id": "c",
+        "text": "Which office has free desks?",
+        "isCorrect": false,
+        "explanation": "Facilities are outside the data graph."
+      },
+      {
+        "id": "d",
+        "text": "Is this table up to date, and what is it built from?",
+        "isCorrect": true,
+        "explanation": "Data are first-class."
+      }
+    ],
+    "explanation": "Freshness and lineage.",
+    "difficulty": 3,
+    "tags": [
+      "compare"
+    ],
+    "estimatedSeconds": 90,
+    "sourceRefs": [
+      "src.dagster-assets",
+      "src.dagster-partitions",
+      "src.dagster-automation"
+    ]
+  },
+  {
+    "id": "de.orch.dagster-assets.q08",
+    "moduleId": "de.orch.dagster-assets",
+    "type": "single",
+    "stem": "A stable task-based platform works well, and a colleague proposes migrating for the asset view alone. What is a sensible response?",
+    "options": [
+      {
+        "id": "a",
+        "text": "Reject all new ideas",
+        "isCorrect": false,
+        "explanation": "No evaluation."
+      },
+      {
+        "id": "b",
+        "text": "Migrate everything this week",
+        "isCorrect": false,
+        "explanation": "Large untested risk."
+      },
+      {
+        "id": "c",
+        "text": "Run both forever on the same tables",
+        "isCorrect": false,
+        "explanation": "Conflicting ownership."
+      },
+      {
+        "id": "d",
+        "text": "Estimate benefits and migration cost, and consider data-aware features of the current tool first",
+        "isCorrect": true,
+        "explanation": "Evidence before change."
+      }
+    ],
+    "explanation": "Weigh cost against gain.",
+    "difficulty": 4,
+    "tags": [
+      "judgment"
+    ],
+    "estimatedSeconds": 90,
+    "sourceRefs": [
+      "src.dagster-assets",
+      "src.dagster-partitions",
+      "src.dagster-automation"
+    ]
+  }
+]

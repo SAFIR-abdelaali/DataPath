@@ -1,0 +1,126 @@
+---
+moduleId: de.cloud.fundamentals
+title: Cloud Fundamentals for Data
+readingMinutes: 30
+updatedAt: "2026-11-30"
+---
+
+## Renting building blocks
+
+Cloud providers offer computing as services you request and pay for by use: storage, processing, networking, identity and many managed systems built from them. Data engineering in the cloud is mostly combining four of these correctly: **where data sit**, **who may touch them**, **what runs** and **how the parts reach each other**. Product names differ among Amazon Web Services, Google Cloud and Microsoft Azure; the ideas carry across.
+
+<Animation id="cloud-building-blocks" />
+
+## Object storage
+
+**Object storage** is the usual home of files and data lakes. Data are **objects**, each with a **key** and metadata, kept in **buckets**. It scales to enormous sizes, is durable and is cheap compared with disks attached to servers.
+
+It is not a file system, even when tools display folders. Objects are read and written whole or by ranges; changing part of one means writing a new object. A "folder" is typically a shared key prefix, so renaming it means copying objects. There is no general transaction across several objects. Amazon's documentation states that S3 provides strong read-after-write consistency and that updates to a single key are atomic, while updates across keys are not.
+
+These properties explain why table formats exist: they add an atomic, versioned view over many objects.
+
+## Storage classes and lifecycle
+
+Providers offer **storage classes**: frequently accessed, infrequently accessed and archive tiers, with lower storage prices and higher retrieval cost or delay as data get colder. The first worked example cuts an illustrative bill by two thirds by tiering. **Lifecycle rules** move or delete objects automatically by age. Check minimum storage durations and retrieval fees before archiving data that queries will read.
+
+## Layout
+
+Organize keys by data set and partition, such as date, so that engines can list and prune efficiently. Avoid enormous numbers of tiny objects, which cost requests and time. Separate raw, processed and published areas, with different permissions.
+
+## Identity and access
+
+**Identity and access management** states which identities may perform which actions on which resources. Identities include people and **workloads**. Providers recommend that people sign in through a central identity system with temporary credentials and multi-factor authentication, and that applications use **roles** that issue short-lived credentials. Long-lived keys in code or files are a common source of breaches. The account's most powerful identity should be locked away.
+
+## Least privilege
+
+Grant only what a task needs: this job may read these objects and write those. Start from narrow managed policies, refine using records of actual access, remove unused permissions and add conditions such as source network. Broad grants "to make it work" accumulate into an environment where any leaked credential exposes everything. Review access periodically.
+
+## Encryption and exposure
+
+Services offer encryption of stored data and in transit; know who controls the keys. Keep buckets private by default and monitor for public access. Logging of access supports investigation and audits.
+
+## Compute options
+
+**Virtual machines** are rented computers: full control and full responsibility for the operating system and software. **Containers** package an application with its libraries and run on a managed platform, which suits portable services and batch jobs. **Serverless** services run functions or queries without you managing machines, scaling automatically and charging for use. Managed data services, such as warehouses and processing clusters, bundle compute with an engine.
+
+## Paying for compute
+
+Always-on capacity is predictable and wasteful when idle. Pay-per-use avoids idle cost and can be dearer under constant load. The third worked example finds a break-even at 150 busy hours. Discounts exist for commitments and for interruptible capacity, which suits jobs that can restart. Include start-up time and limits when comparing.
+
+## Networking basics
+
+Resources live in **regions**, geographic areas containing isolated zones. A **virtual network** gives you private address space with subnets, routing and firewall rules deciding which connections are allowed. Databases should generally not be reachable from the public internet; use private connections to services and controlled entry points.
+
+Place compute near its data. Moving data between regions or out of a provider takes time, as the second worked example's hours for ten terabytes show, and often money.
+
+## Durability and availability
+
+Durability concerns losing data; availability concerns reaching it now. Copies across zones protect against local failures; copies across regions protect against larger ones at more cost and complexity. Backups protect against mistakes and attacks, which replication faithfully copies. Test restoration.
+
+## Managed against self-run
+
+A managed service removes patching, failover and much scaling work, at higher unit price and with limits on configuration. Running systems yourself gives control and demands skills and on-call time. Compare total cost including people.
+
+## Cost visibility
+
+Tag resources by owner and purpose, set budgets and alerts, delete what is unused and review the largest items regularly. Idle clusters, forgotten disks, old snapshots and cross-region transfers are frequent surprises.
+
+## Shared responsibility
+
+The provider secures the underlying infrastructure; you remain responsible for your data, identities, configurations and much of the network. Most cloud incidents arise from configuration and credentials under the customer's control.
+
+## A small example
+
+A nightly job reads partner files from a bucket, transforms them and writes columnar tables. It runs as a container under a role permitted to read the incoming prefix and write the output prefix, in the same region, on a private network. Lifecycle rules archive raw files after ninety days. A budget alert watches spend.
+
+## Following a permission failure
+
+A job fails with an access denied message. Resist the urge to grant everything. Find which identity the job actually used, since it is often not the one assumed. Read the request that was denied: the action and the resource. Check the identity's permissions, any restriction on the resource itself, organization-wide guardrails and encryption key permissions, which are a frequent hidden cause when reading encrypted data. Grant the missing action on the specific resource, test and record the change in code. The same habit, asking who, what action and which resource, resolves most cloud access problems.
+
+## Designing a data lake's storage
+
+Separate zones for incoming, cleaned and published data, each with its own writers and readers. Only ingestion writes to the incoming zone; only transformation writes cleaned data; consumers read published data and nothing else. Partition by date, keep object sizes reasonably large, enable versioning where recovery from overwrites matters and set lifecycle rules per zone. Decide who owns each prefix and tag costs accordingly. This structure costs little at the start and is expensive to introduce after years of mixed use.
+
+## Estimating a bill
+
+List storage by class and size, requests, compute hours by service, data transferred between regions and out of the provider, and managed service charges. Multiply by current published prices, which differ by region and change over time. Add growth. Then find the largest line and ask whether the design can reduce it: fewer copies, compression, colder tiers, less movement or compute that stops when idle. Compare the estimate with the real bill after a month and explain the gap, which teaches more about the system than the estimate did.
+
+## Failure thinking in the cloud
+
+Services fail, quotas are reached and credentials expire. Set alerts on quota use, retry with backoff, keep recent backups in a separate account or project and know what depends on each region. A design that assumes every managed service is always available will eventually be surprised, usually at an inconvenient hour, and the recovery will be improvised.
+
+## Portability in proportion
+
+Using one provider's managed services gives speed and some dependence. Keeping data in open formats and logic in version control preserves an exit at reasonable cost. Building everything to run identically on three providers rarely repays its price unless the business truly requires it.
+
+## Naming things
+
+Use consistent names and tags for resources, including owner, environment and purpose. Search, cost reports, access reviews and clean-up all depend on them, and adding tags to thousands of existing resources later is tedious and incomplete. Enforce required tags automatically where the platform allows it.
+
+## A final checklist
+
+Before a new data resource goes live, confirm who owns it, who can read and write it, whether it is private, how it is encrypted, how long data are kept, how it is backed up, what it will cost per month and what alert fires if that changes. Eight short answers prevent most unpleasant surprises, and they take a few minutes while the resource is being created.
+
+## Learning safely
+
+Experiment in a separate account with a budget limit, and delete what you create when finished.
+
+## One habit
+
+Delete or stop what you are not using.
+
+## What an interviewer is listening for
+
+*"Object storage or a database?"* Files by key, cheap and durable, without row updates or multi-object transactions, against querying and transactions.
+
+*"Explain least privilege."* Narrow permissions, roles with temporary credentials and review.
+
+*"Which compute?"* Match control, load pattern, start-up and cost.
+
+## Summary
+
+- Object storage holds data cheaply with whole-object semantics.
+- Use roles, temporary credentials and minimal permissions.
+- Choose compute by management effort and load pattern.
+- Keep compute near data and networks private.
+- Watch cost and own your side of security.

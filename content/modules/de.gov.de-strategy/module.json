@@ -1,0 +1,276 @@
+{
+  "moduleId": "de.gov.de-strategy",
+  "status": "drafted",
+  "definitions": [
+    {
+      "term": "Platform roadmap",
+      "definition": "An ordered plan of capabilities and improvements tied to outcomes, revised as evidence arrives.",
+      "plain": "What next and why.",
+      "related": [
+        "outcome"
+      ]
+    },
+    {
+      "term": "Outcome",
+      "definition": "A change in what users can do or in business results, as opposed to work completed.",
+      "plain": "The effect, not the activity.",
+      "related": [
+        "metric"
+      ]
+    },
+    {
+      "term": "Adoption",
+      "definition": "The extent to which intended users actually use a capability.",
+      "plain": "Do people use it.",
+      "related": [
+        "measure"
+      ]
+    },
+    {
+      "term": "Cost governance",
+      "definition": "Practices that make spending visible, owned and kept within agreed limits.",
+      "plain": "Know and control the bill.",
+      "related": [
+        "unit cost"
+      ]
+    },
+    {
+      "term": "Unit cost",
+      "definition": "Cost divided by a meaningful quantity, such as per pipeline run or per query.",
+      "plain": "Price per useful thing.",
+      "related": [
+        "efficiency"
+      ]
+    },
+    {
+      "term": "Technical debt",
+      "definition": "Future cost created by past shortcuts or ageing choices.",
+      "plain": "Interest to be paid later.",
+      "related": [
+        "maintenance"
+      ]
+    },
+    {
+      "term": "Stakeholder",
+      "definition": "A person or group affected by or able to affect the work.",
+      "plain": "Who has a say or feels the result.",
+      "related": [
+        "alignment"
+      ]
+    },
+    {
+      "term": "Guardrail metric",
+      "definition": "A measure watched to ensure that improving one thing does not damage another.",
+      "plain": "Do not break this.",
+      "related": [
+        "balance"
+      ]
+    }
+  ],
+  "formulas": [
+    {
+      "name": "Unit cost",
+      "latex": "u = \\frac{C}{q}",
+      "symbols": [
+        {
+          "symbol": "C",
+          "meaning": "cost in a period"
+        },
+        {
+          "symbol": "q",
+          "meaning": "quantity of useful output"
+        }
+      ],
+      "intuition": "Spending can rise while unit cost falls."
+    },
+    {
+      "name": "Priority score",
+      "latex": "p = \\frac{v \\times c}{e}",
+      "symbols": [
+        {
+          "symbol": "v",
+          "meaning": "estimated value"
+        },
+        {
+          "symbol": "c",
+          "meaning": "confidence in the estimate, from zero to one"
+        },
+        {
+          "symbol": "e",
+          "meaning": "effort"
+        }
+      ],
+      "intuition": "A rough aid for discussion, not a verdict."
+    },
+    {
+      "name": "Adoption rate",
+      "latex": "a = \\frac{n_{active}}{n_{eligible}}",
+      "symbols": [
+        {
+          "symbol": "n_{active}",
+          "meaning": "teams or users actively using the capability"
+        },
+        {
+          "symbol": "n_{eligible}",
+          "meaning": "those who could"
+        }
+      ],
+      "intuition": "Unused capability delivers nothing."
+    }
+  ],
+  "comparisons": [
+    {
+      "title": "Output and outcome measures",
+      "dimensions": [
+        "Example",
+        "Risk if used alone"
+      ],
+      "items": [
+        {
+          "name": "Output",
+          "values": [
+            "Pipelines built",
+            "Rewards volume"
+          ]
+        },
+        {
+          "name": "Outcome",
+          "values": [
+            "Time from request to trusted data",
+            "Harder to measure"
+          ]
+        },
+        {
+          "name": "Guardrail",
+          "values": [
+            "Incidents and cost",
+            "Slows change if over weighted"
+          ]
+        }
+      ],
+      "verdict": "Lead with outcomes, track a few guardrails and treat output as context."
+    },
+    {
+      "title": "Roadmap horizons",
+      "dimensions": [
+        "Detail",
+        "Certainty"
+      ],
+      "items": [
+        {
+          "name": "Now",
+          "values": [
+            "Specific and owned",
+            "High"
+          ]
+        },
+        {
+          "name": "Next",
+          "values": [
+            "Shaped problems",
+            "Medium"
+          ]
+        },
+        {
+          "name": "Later",
+          "values": [
+            "Directions",
+            "Low"
+          ]
+        }
+      ],
+      "verdict": "Commit firmly to the near term and keep later items open to evidence."
+    }
+  ],
+  "workedExamples": [
+    {
+      "title": "Unit cost",
+      "problem": "Spend rose from 40,000 to 52,000 while successful pipeline runs rose from 20,000 to 40,000. What happened to unit cost?",
+      "solution": "From $40{,}000/20{,}000 = $ **2.00** to $52{,}000/40{,}000 = $ **1.30**: spending up 30%, cost per run down 35%."
+    },
+    {
+      "title": "Prioritizing",
+      "problem": "Project A has value 80, confidence 0.5 and effort 4; B has value 30, confidence 0.9 and effort 1. Score both.",
+      "solution": "A: $80 \\times 0.5/4 = $ **10**. B: $30 \\times 0.9/1 = $ **27**. B ranks higher, though A may matter strategically and deserves evidence to raise confidence."
+    },
+    {
+      "title": "Adoption",
+      "problem": "A self-service ingestion tool is used by 6 of 30 eligible teams after six months. What is adoption and what should be asked?",
+      "solution": "$6/30 = $ **20%**. Ask the other teams what blocks them: missing sources, trust, effort to migrate or no awareness."
+    }
+  ],
+  "pitfalls": [
+    {
+      "title": "A roadmap of tools",
+      "explanation": "It lists solutions without problems.",
+      "interviewerSignal": "Outcome focus."
+    },
+    {
+      "title": "Promising dates for distant items",
+      "explanation": "Certainty is false.",
+      "interviewerSignal": "Horizons."
+    },
+    {
+      "title": "Cutting cost without watching reliability",
+      "explanation": "Savings cause incidents.",
+      "interviewerSignal": "Guardrails."
+    },
+    {
+      "title": "Rewriting platforms before listening",
+      "explanation": "Effort misses the real pain.",
+      "interviewerSignal": "Discovery first."
+    }
+  ],
+  "animations": [
+    {
+      "id": "platform-roadmap",
+      "title": "Choosing what comes next",
+      "teaches": "Problems are scored, sequenced into horizons and revised as results arrive.",
+      "controls": [
+        "Adjust value, confidence and effort",
+        "Toggle a dependency",
+        "Button: new evidence"
+      ],
+      "frames": [
+        "A list of problems with estimates.",
+        "Scores and dependencies order them.",
+        "They are placed into now, next and later.",
+        "New evidence changes confidence and the order."
+      ],
+      "takeaway": "A roadmap is a set of current bets that evidence may change.",
+      "reducedMotion": "A table of items with score, horizon and reason."
+    }
+  ],
+  "furtherReading": [
+    {
+      "title": "Google SRE book: service level objectives",
+      "url": "https://sre.google/sre-book/service-level-objectives/",
+      "sourceId": "src.sre-slo"
+    },
+    {
+      "title": "Dehghani: data mesh principles",
+      "url": "https://martinfowler.com/articles/data-mesh-principles.html",
+      "sourceId": "src.data-mesh"
+    },
+    {
+      "title": "BigQuery: controlling costs",
+      "url": "https://docs.cloud.google.com/bigquery/docs/best-practices-costs",
+      "sourceId": "src.bigquery-costs"
+    }
+  ],
+  "versionNotes": [],
+  "needsReview": [
+    {
+      "claim": "Strategy, prioritization and roadmap methods",
+      "reason": "Common management practices offered as aids, not verified standards",
+      "raisedAt": "2026-11-30"
+    }
+  ],
+  "sources": [
+    "src.sre-slo",
+    "src.data-mesh",
+    "src.bigquery-costs",
+    "src.sre-postmortem"
+  ],
+  "lastReviewedAt": "2026-11-30"
+}
