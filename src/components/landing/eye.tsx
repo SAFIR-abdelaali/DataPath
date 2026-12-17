@@ -40,10 +40,8 @@ function Typed({ live }: { live: boolean }) {
   const shown = !live ? n : step <= n ? step : step <= n + HOLD ? n : cycle - step;
 
   return (
-    <p
-      aria-label={PHRASE}
-      className="font-display text-ink m-0 mt-4 min-h-[2.6em] text-center text-[clamp(1.4rem,1rem+1.6vw,2.2rem)] font-semibold [text-shadow:0_0_24px_color-mix(in_oklab,var(--accent)_55%,transparent)]"
-    >
+    <p className="font-display text-ink m-0 mt-4 min-h-[2.6em] text-center text-[clamp(1.4rem,1rem+1.6vw,2.2rem)] font-semibold [text-shadow:0_0_24px_color-mix(in_oklab,var(--accent)_55%,transparent)]">
+      <span className="sr-only">{PHRASE}</span>
       <span aria-hidden>
         {PHRASE.slice(0, shown)}
         {live && <span className="text-accent ml-0.5 animate-pulse">|</span>}

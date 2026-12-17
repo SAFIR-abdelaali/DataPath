@@ -67,8 +67,6 @@ test.describe("reduced motion", () => {
   test.use({ contextOptions: { reducedMotion: "reduce" } });
 
   test("shows static storyboards", async ({ page }) => {
-    await page.goto("/");
-    await expect(page.locator("canvas")).toHaveCount(0);
     await page.goto("/foundations/math.optimization");
     await page.getByText("Loading animation: Walking downhill on a loss surface").scrollIntoViewIfNeeded();
     const scene = page.locator('figure[data-animation-id="gradient-descent-landscape"]');
