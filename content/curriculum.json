@@ -1,5 +1,5 @@
 {
-  "version": "2.0.0",
+  "version": "3.0.0",
   "generatedAt": "2026-11-29",
   "scope": "Concepts, definitions and animations only. No coding drills, no behavioral content.",
   "tracks": [
@@ -8,50 +8,54 @@
       "title": "Shared Foundations",
       "tagline": "The math, statistics and data concepts both careers stand on.",
       "description": "Linear algebra, calculus and optimization intuition, probability and statistics, information theory, and how data is structured and modeled.",
-      "levels": [
+      "chapters": [
         {
-          "level": 0,
-          "name": "Absolute beginner",
-          "description": "No prior background. Builds vocabulary and intuition.",
-          "exitCriteria": [
-            "Can define the core terms in plain language",
-            "Can explain the idea behind each animation without it"
+          "id": "mathematics",
+          "title": "Mathematics",
+          "description": "Vectors, matrices, derivatives and optimization: the language models are written in.",
+          "modules": [
+            "fnd.math.linear-algebra-intuition",
+            "fnd.math.calculus-intuition",
+            "fnd.math.linear-algebra-ml",
+            "fnd.math.optimization"
           ]
         },
         {
-          "level": 1,
-          "name": "Junior",
-          "description": "Knows the standard concepts and can apply them to textbook situations.",
-          "exitCriteria": [
-            "Answers standard concept questions without hints",
-            "Explains why, not only what"
+          "id": "probability",
+          "title": "Describing data and chance",
+          "description": "Summaries, probability, distributions and information.",
+          "modules": [
+            "fnd.stats.descriptive",
+            "fnd.stats.probability-basics",
+            "fnd.stats.random-variables",
+            "fnd.stats.distributions",
+            "fnd.stats.conditional-bayes",
+            "fnd.stats.joint-multivariate",
+            "fnd.math.information-theory"
           ]
         },
         {
-          "level": 2,
-          "name": "Mid",
-          "description": "Chooses between methods and knows their assumptions and failure modes.",
-          "exitCriteria": [
-            "Picks the right method for a scenario and defends it",
-            "Spots when an assumption is violated"
+          "id": "inference",
+          "title": "Reasoning from samples",
+          "description": "How far a sample can be trusted.",
+          "modules": [
+            "fnd.stats.sampling-clt",
+            "fnd.stats.hypothesis-testing",
+            "fnd.stats.confidence-intervals"
           ]
         },
         {
-          "level": 3,
-          "name": "Senior",
-          "description": "Reasons about trade-offs across methods and systems; anticipates subtle failures.",
-          "exitCriteria": [
-            "Compares several approaches on accuracy, cost and risk",
-            "Handles open-ended design and analysis cases"
-          ]
-        },
-        {
-          "level": 4,
-          "name": "Staff / expert",
-          "description": "Research-adjacent depth and organization-scale judgment.",
-          "exitCriteria": [
-            "Explains frontier methods and their limits",
-            "Connects technical choices to strategy"
+          "id": "data-concepts",
+          "title": "How data is structured",
+          "description": "Data types, the relational model, queries and schemas.",
+          "modules": [
+            "fnd.data.types-measurement",
+            "fnd.data.lifecycle",
+            "fnd.data.relational-model",
+            "fnd.data.joins-aggregation",
+            "fnd.data.window-concepts",
+            "fnd.data.normalization",
+            "fnd.data.oltp-olap"
           ]
         }
       ],
@@ -78,50 +82,176 @@
       "title": "Data Scientist",
       "tagline": "Understand every model: how it works, how it fails, and when to use it.",
       "description": "Statistics and inference, experimentation, causal inference, the full classical ML and deep learning model zoo, applied domains, product metrics and ML systems.",
-      "levels": [
+      "chapters": [
         {
-          "level": 0,
-          "name": "Absolute beginner",
-          "description": "No prior background. Builds vocabulary and intuition.",
-          "exitCriteria": [
-            "Can define the core terms in plain language",
-            "Can explain the idea behind each animation without it"
+          "id": "exploring-data",
+          "title": "Exploring data",
+          "description": "Understand the data before modeling it.",
+          "modules": [
+            "ds.eda.role-lifecycle",
+            "ds.eda.eda-concepts",
+            "ds.eda.data-quality-missingness",
+            "ds.eda.visualization-principles",
+            "ds.eda.bias-leakage"
           ]
         },
         {
-          "level": 1,
-          "name": "Junior",
-          "description": "Knows the standard concepts and can apply them to textbook situations.",
-          "exitCriteria": [
-            "Answers standard concept questions without hints",
-            "Explains why, not only what"
+          "id": "first-models",
+          "title": "First machine learning models",
+          "description": "Regression, neighbors, classification and how to judge them.",
+          "modules": [
+            "ds.ml.learning-paradigms",
+            "ds.ml.generalization",
+            "ds.ml.linear-regression",
+            "ds.ml.knn",
+            "ds.ml.logistic-regression",
+            "ds.ml.bias-variance",
+            "ds.ml.regularization",
+            "ds.ml.eval-regression",
+            "ds.ml.eval-classification",
+            "ds.ml.validation-tuning"
           ]
         },
         {
-          "level": 2,
-          "name": "Mid",
-          "description": "Chooses between methods and knows their assumptions and failure modes.",
-          "exitCriteria": [
-            "Picks the right method for a scenario and defends it",
-            "Spots when an assumption is violated"
+          "id": "statistical-inference",
+          "title": "Statistical inference",
+          "description": "Estimation, testing, resampling and Bayesian thinking.",
+          "modules": [
+            "ds.inf.estimation",
+            "ds.inf.likelihood-mle-map",
+            "ds.inf.tests-catalog",
+            "ds.inf.multiple-testing",
+            "ds.inf.resampling",
+            "ds.inf.regression-inference",
+            "ds.inf.paradoxes",
+            "ds.inf.bayesian",
+            "ds.inf.bayesian-computation"
           ]
         },
         {
-          "level": 3,
-          "name": "Senior",
-          "description": "Reasons about trade-offs across methods and systems; anticipates subtle failures.",
-          "exitCriteria": [
-            "Compares several approaches on accuracy, cost and risk",
-            "Handles open-ended design and analysis cases"
+          "id": "model-families",
+          "title": "The model families",
+          "description": "The major models, how they differ and how to choose.",
+          "modules": [
+            "ds.ml.loss-functions",
+            "ds.ml.naive-bayes",
+            "ds.ml.discriminant-analysis",
+            "ds.ml.glms",
+            "ds.ml.svm",
+            "ds.ml.decision-trees",
+            "ds.ml.random-forests",
+            "ds.ml.gradient-boosting",
+            "ds.ml.imbalance-calibration",
+            "ds.ml.feature-engineering",
+            "ds.ml.clustering",
+            "ds.ml.dimensionality-reduction",
+            "ds.ml.choosing-a-model"
           ]
         },
         {
-          "level": 4,
-          "name": "Staff / expert",
-          "description": "Research-adjacent depth and organization-scale judgment.",
-          "exitCriteria": [
-            "Explains frontier methods and their limits",
-            "Connects technical choices to strategy"
+          "id": "advanced-ml",
+          "title": "Advanced machine learning",
+          "description": "Ensembles, probabilistic models, interpretability and theory.",
+          "modules": [
+            "ds.ml.ensembles-stacking",
+            "ds.ml.probabilistic-models",
+            "ds.ml.anomaly-detection",
+            "ds.ml.interpretability",
+            "ds.ml.model-failure-modes",
+            "ds.ml.gaussian-processes",
+            "ds.ml.learning-theory"
+          ]
+        },
+        {
+          "id": "neural-networks",
+          "title": "Neural networks",
+          "description": "From the perceptron to transformers.",
+          "modules": [
+            "ds.dl.perceptron-mlp",
+            "ds.dl.backprop",
+            "ds.dl.activations-init",
+            "ds.dl.optimizers",
+            "ds.dl.regularization",
+            "ds.dl.training-diagnostics",
+            "ds.dl.cnn",
+            "ds.dl.cnn-architectures",
+            "ds.dl.rnn-lstm-gru",
+            "ds.dl.embeddings",
+            "ds.dl.attention",
+            "ds.dl.transformers"
+          ]
+        },
+        {
+          "id": "modern-deep-learning",
+          "title": "Modern deep learning",
+          "description": "Transfer, generative models, language models and efficiency.",
+          "modules": [
+            "ds.dl.transfer-learning",
+            "ds.dl.autoencoders-vae",
+            "ds.dl.gans",
+            "ds.dl.vision-tasks",
+            "ds.dl.choosing-architecture",
+            "ds.dl.self-supervised",
+            "ds.dl.llms",
+            "ds.dl.diffusion",
+            "ds.dl.gnns",
+            "ds.dl.efficiency"
+          ]
+        },
+        {
+          "id": "applied",
+          "title": "Applied domains",
+          "description": "Time series, language, recommendation and ranking.",
+          "modules": [
+            "ds.app.time-series",
+            "ds.app.forecasting-models",
+            "ds.app.nlp",
+            "ds.app.recsys",
+            "ds.app.search-ranking"
+          ]
+        },
+        {
+          "id": "experimentation",
+          "title": "Metrics and experimentation",
+          "description": "Product metrics, A/B tests, bandits and reinforcement learning.",
+          "modules": [
+            "ds.prod.metrics-basics",
+            "ds.prod.metric-design",
+            "ds.prod.root-cause",
+            "ds.exp.ab-fundamentals",
+            "ds.exp.power-sample-size",
+            "ds.exp.analysis-pitfalls",
+            "ds.exp.metrics-guardrails",
+            "ds.exp.variance-reduction",
+            "ds.exp.sequential-testing",
+            "ds.exp.interference",
+            "ds.exp.bandits",
+            "ds.dl.reinforcement-learning",
+            "ds.prod.strategy-cases",
+            "ds.exp.platform-at-scale"
+          ]
+        },
+        {
+          "id": "causal",
+          "title": "Causal inference",
+          "description": "Estimating effects with and beyond randomization.",
+          "modules": [
+            "ds.causal.foundations",
+            "ds.causal.quasi-experiments",
+            "ds.causal.matching-weighting",
+            "ds.causal.hte-uplift"
+          ]
+        },
+        {
+          "id": "production",
+          "title": "Machine learning in production",
+          "description": "Deploying, monitoring and designing whole ML systems.",
+          "modules": [
+            "ds.mlsd.lifecycle",
+            "ds.mlsd.deploy-monitor",
+            "ds.mlsd.framework",
+            "ds.app.recsys-at-scale",
+            "ds.mlsd.case-systems"
           ]
         }
       ],
@@ -178,50 +308,116 @@
       "title": "Data Engineer",
       "tagline": "Understand how data systems move, store and guarantee data.",
       "description": "Pipelines, modeling, distributed systems, warehouses and lakehouses, Spark, orchestration, dbt, streaming, quality, cloud, system design and governance, at the concept level.",
-      "levels": [
+      "chapters": [
         {
-          "level": 0,
-          "name": "Absolute beginner",
-          "description": "No prior background. Builds vocabulary and intuition.",
-          "exitCriteria": [
-            "Can define the core terms in plain language",
-            "Can explain the idea behind each animation without it"
+          "id": "pipelines",
+          "title": "Building pipelines",
+          "description": "Moving data reliably from source to destination.",
+          "modules": [
+            "de.pipe.role-lifecycle",
+            "de.pipe.pipeline-anatomy",
+            "de.pipe.etl-vs-elt",
+            "de.pipe.file-formats",
+            "de.pipe.serialization-schemas",
+            "de.pipe.incremental-loads",
+            "de.pipe.idempotency-backfills",
+            "de.pipe.cdc"
           ]
         },
         {
-          "level": 1,
-          "name": "Junior",
-          "description": "Knows the standard concepts and can apply them to textbook situations.",
-          "exitCriteria": [
-            "Answers standard concept questions without hints",
-            "Explains why, not only what"
+          "id": "modeling-warehouses",
+          "title": "Modeling and warehouses",
+          "description": "Shaping data and querying it efficiently.",
+          "modules": [
+            "de.dm.dimensional-basics",
+            "de.dm.scd",
+            "de.dm.advanced-facts",
+            "de.dm.obt-wide-tables",
+            "de.dm.data-vault",
+            "de.wh.warehouse-concepts",
+            "de.sqlx.query-optimization",
+            "de.wh.partitioning-clustering",
+            "de.sqlx.warehouse-performance",
+            "de.wh.lakehouse-formats"
           ]
         },
         {
-          "level": 2,
-          "name": "Mid",
-          "description": "Chooses between methods and knows their assumptions and failure modes.",
-          "exitCriteria": [
-            "Picks the right method for a scenario and defends it",
-            "Spots when an assumption is violated"
+          "id": "distributed",
+          "title": "Distributed processing",
+          "description": "Spark, distributed systems and what happens under the hood.",
+          "modules": [
+            "de.spark.distributed-basics",
+            "de.spark.fundamentals",
+            "de.spark.shuffles-partitions",
+            "de.dist.fundamentals",
+            "de.dist.consistency-consensus",
+            "de.dist.storage-engines",
+            "de.spark.performance-tuning",
+            "de.sqlx.query-engines",
+            "de.spark.internals",
+            "de.wh.storage-compute"
           ]
         },
         {
-          "level": 3,
-          "name": "Senior",
-          "description": "Reasons about trade-offs across methods and systems; anticipates subtle failures.",
-          "exitCriteria": [
-            "Compares several approaches on accuracy, cost and risk",
-            "Handles open-ended design and analysis cases"
+          "id": "orchestration",
+          "title": "Orchestration and transformation",
+          "description": "Scheduling work and versioning transformations.",
+          "modules": [
+            "de.orch.scheduling-basics",
+            "de.orch.airflow",
+            "de.orch.dagster-assets",
+            "de.pipe.reliability",
+            "de.dbt.basics",
+            "de.dbt.testing-incremental",
+            "de.dm.modeling-at-scale"
           ]
         },
         {
-          "level": 4,
-          "name": "Staff / expert",
-          "description": "Research-adjacent depth and organization-scale judgment.",
-          "exitCriteria": [
-            "Explains frontier methods and their limits",
-            "Connects technical choices to strategy"
+          "id": "cloud",
+          "title": "Cloud and scale",
+          "description": "Infrastructure, deployment and running the stack at scale.",
+          "modules": [
+            "de.cloud.fundamentals",
+            "de.cloud.iac-cicd",
+            "de.dbt.at-scale",
+            "de.cloud.containers",
+            "de.orch.at-scale"
+          ]
+        },
+        {
+          "id": "streaming",
+          "title": "Streaming",
+          "description": "Events, late data and delivery guarantees.",
+          "modules": [
+            "de.stream.batch-vs-streaming",
+            "de.stream.kafka",
+            "de.stream.processing",
+            "de.stream.delivery-semantics",
+            "de.stream.architecture"
+          ]
+        },
+        {
+          "id": "trust",
+          "title": "Quality and governance",
+          "description": "Tests, observability, security and cataloging.",
+          "modules": [
+            "de.dq.basics",
+            "de.dq.testing-contracts",
+            "de.dq.observability",
+            "de.gov.security-privacy",
+            "de.gov.governance-catalog"
+          ]
+        },
+        {
+          "id": "system-design",
+          "title": "System design and strategy",
+          "description": "Putting every piece together.",
+          "modules": [
+            "de.sd.framework",
+            "de.sd.classic-designs",
+            "de.sd.ml-data",
+            "de.sd.platform-architecture",
+            "de.gov.de-strategy"
           ]
         }
       ],
@@ -407,35 +603,6 @@
       "status": "drafted"
     },
     {
-      "id": "fnd.math.information-theory",
-      "track": "foundations",
-      "area": "math",
-      "level": 2,
-      "title": "Information Theory for ML",
-      "summary": "Entropy, cross-entropy, KL divergence and mutual information.",
-      "prerequisites": [
-        "fnd.stats.distributions"
-      ],
-      "objectives": [
-        "Compute and interpret entropy",
-        "Explain cross-entropy as a loss",
-        "Interpret KL divergence and its asymmetry"
-      ],
-      "interviewPatterns": [
-        "Why cross-entropy for classification?",
-        "What is information gain in a decision tree?"
-      ],
-      "estimatedMinutes": 50,
-      "caseStudy": true,
-      "animations": [
-        "entropy-bits",
-        "kl-divergence-overlap"
-      ],
-      "models": [],
-      "batch": 3,
-      "status": "drafted"
-    },
-    {
       "id": "fnd.stats.descriptive",
       "track": "foundations",
       "area": "stats",
@@ -578,35 +745,6 @@
       "status": "drafted"
     },
     {
-      "id": "fnd.stats.sampling-clt",
-      "track": "foundations",
-      "area": "stats",
-      "level": 1,
-      "title": "Sampling, the LLN and the CLT",
-      "summary": "Sampling distributions, standard error, the law of large numbers and the central limit theorem.",
-      "prerequisites": [
-        "fnd.stats.distributions"
-      ],
-      "objectives": [
-        "Explain a sampling distribution",
-        "Distinguish standard deviation and standard error",
-        "State what the CLT does and does not promise"
-      ],
-      "interviewPatterns": [
-        "Why do averages look normal?",
-        "When does the CLT fail?"
-      ],
-      "estimatedMinutes": 55,
-      "caseStudy": false,
-      "animations": [
-        "clt-sampler",
-        "lln-convergence"
-      ],
-      "models": [],
-      "batch": 3,
-      "status": "drafted"
-    },
-    {
       "id": "fnd.stats.joint-multivariate",
       "track": "foundations",
       "area": "stats",
@@ -631,6 +769,64 @@
       "animations": [
         "correlation-scatter",
         "bivariate-normal"
+      ],
+      "models": [],
+      "batch": 3,
+      "status": "drafted"
+    },
+    {
+      "id": "fnd.math.information-theory",
+      "track": "foundations",
+      "area": "math",
+      "level": 2,
+      "title": "Information Theory for ML",
+      "summary": "Entropy, cross-entropy, KL divergence and mutual information.",
+      "prerequisites": [
+        "fnd.stats.distributions"
+      ],
+      "objectives": [
+        "Compute and interpret entropy",
+        "Explain cross-entropy as a loss",
+        "Interpret KL divergence and its asymmetry"
+      ],
+      "interviewPatterns": [
+        "Why cross-entropy for classification?",
+        "What is information gain in a decision tree?"
+      ],
+      "estimatedMinutes": 50,
+      "caseStudy": true,
+      "animations": [
+        "entropy-bits",
+        "kl-divergence-overlap"
+      ],
+      "models": [],
+      "batch": 3,
+      "status": "drafted"
+    },
+    {
+      "id": "fnd.stats.sampling-clt",
+      "track": "foundations",
+      "area": "stats",
+      "level": 1,
+      "title": "Sampling, the LLN and the CLT",
+      "summary": "Sampling distributions, standard error, the law of large numbers and the central limit theorem.",
+      "prerequisites": [
+        "fnd.stats.distributions"
+      ],
+      "objectives": [
+        "Explain a sampling distribution",
+        "Distinguish standard deviation and standard error",
+        "State what the CLT does and does not promise"
+      ],
+      "interviewPatterns": [
+        "Why do averages look normal?",
+        "When does the CLT fail?"
+      ],
+      "estimatedMinutes": 55,
+      "caseStudy": false,
+      "animations": [
+        "clt-sampler",
+        "lln-convergence"
       ],
       "models": [],
       "batch": 3,
@@ -1030,6 +1226,305 @@
       "status": "drafted"
     },
     {
+      "id": "ds.ml.learning-paradigms",
+      "track": "data-scientist",
+      "area": "ml",
+      "level": 1,
+      "title": "The Landscape of Machine Learning",
+      "summary": "Supervised, unsupervised, semi-supervised, self-supervised and reinforcement learning; classification, regression, ranking, clustering.",
+      "prerequisites": [
+        "fnd.stats.descriptive"
+      ],
+      "objectives": [
+        "Classify a problem by paradigm and task",
+        "Explain parametric vs non-parametric models",
+        "Explain generative vs discriminative models"
+      ],
+      "interviewPatterns": [
+        "Is this a classification or ranking problem?",
+        "Generative vs discriminative"
+      ],
+      "estimatedMinutes": 40,
+      "caseStudy": false,
+      "animations": [
+        "paradigm-map"
+      ],
+      "models": [],
+      "batch": 2,
+      "status": "drafted"
+    },
+    {
+      "id": "ds.ml.generalization",
+      "track": "data-scientist",
+      "area": "ml",
+      "level": 1,
+      "title": "Generalization, Overfitting and Data Splits",
+      "summary": "Training, validation and test sets, underfitting and overfitting, and the no-free-lunch idea.",
+      "prerequisites": [
+        "ds.ml.learning-paradigms"
+      ],
+      "objectives": [
+        "Explain why the test set must stay untouched",
+        "Recognize under- and overfitting",
+        "Explain no free lunch"
+      ],
+      "interviewPatterns": [
+        "Train accuracy 99%, test 70%"
+      ],
+      "estimatedMinutes": 40,
+      "caseStudy": false,
+      "animations": [
+        "overfit-polynomial"
+      ],
+      "models": [],
+      "batch": 2,
+      "status": "drafted"
+    },
+    {
+      "id": "ds.ml.linear-regression",
+      "track": "data-scientist",
+      "area": "ml",
+      "level": 1,
+      "title": "Linear Regression",
+      "summary": "Least squares, its geometry, the normal equations, assumptions, residuals and R-squared.",
+      "prerequisites": [
+        "ds.ml.generalization",
+        "fnd.math.linear-algebra-intuition"
+      ],
+      "objectives": [
+        "Explain the least-squares objective and its geometry",
+        "State the Gauss-Markov assumptions",
+        "Interpret residual plots and R-squared"
+      ],
+      "interviewPatterns": [
+        "Assumptions of linear regression",
+        "Why does R-squared always rise?"
+      ],
+      "estimatedMinutes": 60,
+      "caseStudy": false,
+      "animations": [
+        "least-squares-residuals",
+        "projection-geometry"
+      ],
+      "models": [
+        "linear-regression"
+      ],
+      "batch": 1,
+      "status": "drafted"
+    },
+    {
+      "id": "ds.ml.knn",
+      "track": "data-scientist",
+      "area": "ml",
+      "level": 1,
+      "title": "k-Nearest Neighbors",
+      "summary": "Instance-based learning: distance metrics, the role of k, scaling and the curse of dimensionality.",
+      "prerequisites": [
+        "ds.ml.generalization"
+      ],
+      "objectives": [
+        "Explain how kNN predicts",
+        "Explain how k trades bias for variance",
+        "Explain the curse of dimensionality"
+      ],
+      "interviewPatterns": [
+        "Why must features be scaled for kNN?",
+        "kNN in 1,000 dimensions"
+      ],
+      "estimatedMinutes": 40,
+      "caseStudy": false,
+      "animations": [
+        "knn-vote",
+        "curse-of-dimensionality"
+      ],
+      "models": [
+        "knn"
+      ],
+      "batch": 1,
+      "status": "drafted"
+    },
+    {
+      "id": "ds.ml.logistic-regression",
+      "track": "data-scientist",
+      "area": "ml",
+      "level": 1,
+      "title": "Logistic Regression",
+      "summary": "Log-odds, the sigmoid, cross-entropy loss, decision boundaries, odds ratios and multinomial (softmax) regression.",
+      "prerequisites": [
+        "ds.ml.linear-regression",
+        "fnd.math.optimization"
+      ],
+      "objectives": [
+        "Explain why linear regression fails for classification",
+        "Interpret coefficients as log-odds",
+        "Explain the loss and why there is no closed form"
+      ],
+      "interviewPatterns": [
+        "Interpret an odds ratio",
+        "Logistic regression decision boundary shape"
+      ],
+      "estimatedMinutes": 55,
+      "caseStudy": false,
+      "animations": [
+        "sigmoid-boundary"
+      ],
+      "models": [
+        "logistic-regression"
+      ],
+      "batch": 1,
+      "status": "drafted"
+    },
+    {
+      "id": "ds.ml.bias-variance",
+      "track": "data-scientist",
+      "area": "ml",
+      "level": 2,
+      "title": "The Bias-Variance Trade-off",
+      "summary": "Decomposing expected error into bias, variance and noise, and how model complexity moves them.",
+      "prerequisites": [
+        "ds.ml.linear-regression",
+        "ds.ml.knn"
+      ],
+      "objectives": [
+        "State the decomposition",
+        "Place models on the bias-variance spectrum",
+        "Use learning curves to diagnose"
+      ],
+      "interviewPatterns": [
+        "High bias or high variance?",
+        "More data or more features?"
+      ],
+      "estimatedMinutes": 50,
+      "caseStudy": true,
+      "animations": [
+        "bias-variance-slider",
+        "learning-curves"
+      ],
+      "models": [],
+      "batch": 2,
+      "status": "drafted"
+    },
+    {
+      "id": "ds.ml.regularization",
+      "track": "data-scientist",
+      "area": "ml",
+      "level": 2,
+      "title": "Regularization: Ridge, Lasso and Elastic Net",
+      "summary": "Penalized objectives, the geometry of L1 vs L2, sparsity, and the Bayesian view.",
+      "prerequisites": [
+        "ds.ml.bias-variance",
+        "ds.ml.logistic-regression"
+      ],
+      "objectives": [
+        "Explain why L1 produces sparsity",
+        "Compare ridge, lasso and elastic net",
+        "Choose regularization strength"
+      ],
+      "interviewPatterns": [
+        "Ridge vs lasso",
+        "Correlated features under lasso"
+      ],
+      "estimatedMinutes": 55,
+      "caseStudy": true,
+      "animations": [
+        "l1-l2-geometry",
+        "coefficient-paths"
+      ],
+      "models": [
+        "ridge-regression",
+        "lasso-regression",
+        "elastic-net"
+      ],
+      "batch": 2,
+      "status": "drafted"
+    },
+    {
+      "id": "ds.ml.eval-regression",
+      "track": "data-scientist",
+      "area": "ml",
+      "level": 2,
+      "title": "Evaluating Regressors",
+      "summary": "MAE, RMSE, MAPE, R-squared and their failure modes.",
+      "prerequisites": [
+        "ds.ml.linear-regression"
+      ],
+      "objectives": [
+        "Compare MAE and RMSE",
+        "Explain MAPE's problems",
+        "Choose metrics for skewed targets"
+      ],
+      "interviewPatterns": [
+        "RMSE vs MAE for delivery times"
+      ],
+      "estimatedMinutes": 35,
+      "caseStudy": true,
+      "animations": [
+        "residual-metrics"
+      ],
+      "models": [],
+      "batch": 2,
+      "status": "drafted"
+    },
+    {
+      "id": "ds.ml.eval-classification",
+      "track": "data-scientist",
+      "area": "ml",
+      "level": 2,
+      "title": "Evaluating Classifiers",
+      "summary": "Confusion matrices, precision, recall, F-scores, ROC-AUC, PR-AUC, log loss and threshold choice.",
+      "prerequisites": [
+        "ds.ml.logistic-regression"
+      ],
+      "objectives": [
+        "Choose metrics by error costs",
+        "Explain ROC vs PR curves",
+        "Pick a threshold from costs"
+      ],
+      "interviewPatterns": [
+        "Precision vs recall for fraud",
+        "AUC with 1% positives"
+      ],
+      "estimatedMinutes": 60,
+      "caseStudy": true,
+      "animations": [
+        "confusion-threshold",
+        "roc-pr-curves"
+      ],
+      "models": [],
+      "batch": 2,
+      "status": "drafted"
+    },
+    {
+      "id": "ds.ml.validation-tuning",
+      "track": "data-scientist",
+      "area": "ml",
+      "level": 2,
+      "title": "Cross-Validation and Hyperparameter Tuning",
+      "summary": "k-fold, stratified, grouped and time-series CV, nested CV, grid, random and Bayesian search.",
+      "prerequisites": [
+        "ds.ml.generalization",
+        "ds.ml.bias-variance"
+      ],
+      "objectives": [
+        "Pick a CV scheme for the data",
+        "Explain nested CV",
+        "Compare grid, random and Bayesian search"
+      ],
+      "interviewPatterns": [
+        "CV for time series",
+        "Why does tuning on the test set lie?"
+      ],
+      "estimatedMinutes": 55,
+      "caseStudy": true,
+      "animations": [
+        "kfold-rotation",
+        "timeseries-cv"
+      ],
+      "models": [],
+      "batch": 2,
+      "status": "drafted"
+    },
+    {
       "id": "ds.inf.estimation",
       "track": "data-scientist",
       "area": "inf",
@@ -1296,591 +1791,6 @@
       "status": "drafted"
     },
     {
-      "id": "ds.exp.ab-fundamentals",
-      "track": "data-scientist",
-      "area": "exp",
-      "level": 1,
-      "title": "A/B Testing Fundamentals",
-      "summary": "Randomization, control and treatment, randomization units, metrics and the analysis flow.",
-      "prerequisites": [
-        "fnd.stats.sampling-clt"
-      ],
-      "objectives": [
-        "Explain why randomization licenses causal claims",
-        "Choose a randomization unit",
-        "State hypotheses and a decision rule"
-      ],
-      "interviewPatterns": [
-        "Design a test for a new feature",
-        "User vs session randomization"
-      ],
-      "estimatedMinutes": 50,
-      "caseStudy": false,
-      "animations": [
-        "randomization-split"
-      ],
-      "models": [],
-      "batch": 4,
-      "status": "drafted"
-    },
-    {
-      "id": "ds.exp.power-sample-size",
-      "track": "data-scientist",
-      "area": "exp",
-      "level": 2,
-      "title": "Power, MDE and Sample Size",
-      "summary": "Minimum detectable effect, power, variance and test duration.",
-      "prerequisites": [
-        "ds.exp.ab-fundamentals",
-        "fnd.stats.hypothesis-testing"
-      ],
-      "objectives": [
-        "Relate sample size to MDE, variance, alpha and power",
-        "Explain the square-root law",
-        "Estimate test duration"
-      ],
-      "interviewPatterns": [
-        "How long should this test run?",
-        "Halving the MDE"
-      ],
-      "estimatedMinutes": 55,
-      "caseStudy": true,
-      "animations": [
-        "power-curve",
-        "mde-sample-size"
-      ],
-      "models": [],
-      "batch": 4,
-      "status": "drafted"
-    },
-    {
-      "id": "ds.exp.analysis-pitfalls",
-      "track": "data-scientist",
-      "area": "exp",
-      "level": 2,
-      "title": "Experiment Pitfalls",
-      "summary": "Peeking, sample ratio mismatch, novelty and primacy effects, Simpson's paradox and unit-of-analysis mismatch.",
-      "prerequisites": [
-        "ds.exp.power-sample-size"
-      ],
-      "objectives": [
-        "Detect sample ratio mismatch",
-        "Explain why peeking inflates false positives",
-        "Handle novelty effects"
-      ],
-      "interviewPatterns": [
-        "Significant on day 3, ship?",
-        "Treatment has 4% more users than control"
-      ],
-      "estimatedMinutes": 60,
-      "caseStudy": true,
-      "animations": [
-        "peeking-false-positive",
-        "srm-detector"
-      ],
-      "models": [],
-      "batch": 4,
-      "status": "drafted"
-    },
-    {
-      "id": "ds.exp.metrics-guardrails",
-      "track": "data-scientist",
-      "area": "exp",
-      "level": 2,
-      "title": "Experiment Metrics and Guardrails",
-      "summary": "Primary, secondary and guardrail metrics; ratio metrics and the delta method; overall evaluation criteria.",
-      "prerequisites": [
-        "ds.exp.ab-fundamentals",
-        "ds.prod.metrics-basics"
-      ],
-      "objectives": [
-        "Choose a primary metric",
-        "Define guardrails",
-        "Handle ratio metrics correctly"
-      ],
-      "interviewPatterns": [
-        "Clicks up, revenue down",
-        "Click-through as a ratio metric"
-      ],
-      "estimatedMinutes": 50,
-      "caseStudy": true,
-      "animations": [
-        "guardrail-dashboard"
-      ],
-      "models": [],
-      "batch": 4,
-      "status": "drafted"
-    },
-    {
-      "id": "ds.exp.variance-reduction",
-      "track": "data-scientist",
-      "area": "exp",
-      "level": 3,
-      "title": "Variance Reduction: CUPED and Stratification",
-      "summary": "Using pre-period data and stratification to shrink confidence intervals.",
-      "prerequisites": [
-        "ds.exp.analysis-pitfalls",
-        "ds.inf.regression-inference"
-      ],
-      "objectives": [
-        "Explain CUPED",
-        "Explain post-stratification",
-        "Quantify variance reduction from correlation"
-      ],
-      "interviewPatterns": [
-        "Speed up tests without more traffic"
-      ],
-      "estimatedMinutes": 50,
-      "caseStudy": true,
-      "animations": [
-        "cuped-shrink"
-      ],
-      "models": [],
-      "batch": 4,
-      "status": "drafted"
-    },
-    {
-      "id": "ds.exp.sequential-testing",
-      "track": "data-scientist",
-      "area": "exp",
-      "level": 3,
-      "title": "Sequential Testing",
-      "summary": "Group sequential designs, alpha spending and always-valid inference.",
-      "prerequisites": [
-        "ds.exp.analysis-pitfalls"
-      ],
-      "objectives": [
-        "Explain alpha spending",
-        "Compare fixed-horizon and sequential designs",
-        "Choose a monitoring plan"
-      ],
-      "interviewPatterns": [
-        "Can we check results daily?"
-      ],
-      "estimatedMinutes": 50,
-      "caseStudy": true,
-      "animations": [
-        "alpha-spending"
-      ],
-      "models": [],
-      "batch": 4,
-      "status": "drafted"
-    },
-    {
-      "id": "ds.exp.interference",
-      "track": "data-scientist",
-      "area": "exp",
-      "level": 3,
-      "title": "Interference and Network Effects",
-      "summary": "SUTVA violations, marketplaces, cluster and switchback designs.",
-      "prerequisites": [
-        "ds.exp.analysis-pitfalls"
-      ],
-      "objectives": [
-        "Recognize interference",
-        "Choose cluster or switchback randomization",
-        "Discuss the bias-variance trade-off of designs"
-      ],
-      "interviewPatterns": [
-        "Pricing test in a two-sided marketplace"
-      ],
-      "estimatedMinutes": 55,
-      "caseStudy": true,
-      "animations": [
-        "marketplace-spillover",
-        "switchback-schedule"
-      ],
-      "models": [],
-      "batch": 4,
-      "status": "drafted"
-    },
-    {
-      "id": "ds.exp.bandits",
-      "track": "data-scientist",
-      "area": "exp",
-      "level": 3,
-      "title": "Multi-Armed Bandits",
-      "summary": "Exploration vs exploitation, epsilon-greedy, UCB, Thompson sampling, regret and when bandits beat A/B tests.",
-      "prerequisites": [
-        "ds.exp.ab-fundamentals",
-        "ds.inf.bayesian"
-      ],
-      "objectives": [
-        "Explain the exploration-exploitation trade-off",
-        "Compare epsilon-greedy, UCB and Thompson sampling",
-        "Decide between a bandit and an A/B test"
-      ],
-      "interviewPatterns": [
-        "When would you use a bandit instead of an A/B test?"
-      ],
-      "estimatedMinutes": 55,
-      "caseStudy": true,
-      "animations": [
-        "thompson-sampling",
-        "regret-curves"
-      ],
-      "models": [],
-      "batch": 4,
-      "status": "drafted"
-    },
-    {
-      "id": "ds.exp.platform-at-scale",
-      "track": "data-scientist",
-      "area": "exp",
-      "level": 4,
-      "title": "Experimentation at Scale",
-      "summary": "Experiment platforms, overlapping tests, long-term effects, surrogate metrics and decision frameworks.",
-      "prerequisites": [
-        "ds.exp.variance-reduction",
-        "ds.exp.sequential-testing",
-        "ds.exp.interference"
-      ],
-      "objectives": [
-        "Design an experimentation platform",
-        "Handle interacting experiments",
-        "Estimate long-term effects with surrogates and holdouts"
-      ],
-      "interviewPatterns": [
-        "Design experimentation for 1,000 concurrent tests"
-      ],
-      "estimatedMinutes": 70,
-      "caseStudy": true,
-      "animations": [
-        "layered-experiments"
-      ],
-      "models": [],
-      "batch": 4,
-      "status": "drafted"
-    },
-    {
-      "id": "ds.causal.foundations",
-      "track": "data-scientist",
-      "area": "causal",
-      "level": 2,
-      "title": "Causal Inference Foundations",
-      "summary": "Potential outcomes, ATE/ATT, DAGs, confounders, mediators, colliders and identification.",
-      "prerequisites": [
-        "ds.exp.ab-fundamentals",
-        "ds.inf.regression-inference"
-      ],
-      "objectives": [
-        "Define ATE, ATT and CATE",
-        "Find adjustment sets in a DAG",
-        "Spot collider bias"
-      ],
-      "interviewPatterns": [
-        "Did the feature cause retention?"
-      ],
-      "estimatedMinutes": 60,
-      "caseStudy": true,
-      "animations": [
-        "dag-builder",
-        "collider-bias"
-      ],
-      "models": [],
-      "batch": 7,
-      "status": "drafted"
-    },
-    {
-      "id": "ds.causal.quasi-experiments",
-      "track": "data-scientist",
-      "area": "causal",
-      "level": 3,
-      "title": "Quasi-Experiments",
-      "summary": "Difference-in-differences, regression discontinuity, instrumental variables and synthetic control.",
-      "prerequisites": [
-        "ds.causal.foundations"
-      ],
-      "objectives": [
-        "Pick a design for an observational question",
-        "State each method's identifying assumption",
-        "Diagnose parallel trends"
-      ],
-      "interviewPatterns": [
-        "Measure a launch with no A/B test",
-        "City-by-city rollout"
-      ],
-      "estimatedMinutes": 70,
-      "caseStudy": true,
-      "animations": [
-        "did-parallel-trends",
-        "rdd-cutoff",
-        "iv-pathway"
-      ],
-      "models": [],
-      "batch": 7,
-      "status": "drafted"
-    },
-    {
-      "id": "ds.causal.matching-weighting",
-      "track": "data-scientist",
-      "area": "causal",
-      "level": 3,
-      "title": "Matching and Propensity Scores",
-      "summary": "Propensity scores, matching, inverse probability weighting and doubly robust estimators.",
-      "prerequisites": [
-        "ds.causal.foundations",
-        "ds.ml.logistic-regression"
-      ],
-      "objectives": [
-        "Explain the propensity score",
-        "Check balance and overlap",
-        "Compare matching, IPW and doubly robust estimators"
-      ],
-      "interviewPatterns": [
-        "Effect of a loyalty program"
-      ],
-      "estimatedMinutes": 55,
-      "caseStudy": true,
-      "animations": [
-        "propensity-overlap"
-      ],
-      "models": [],
-      "batch": 7,
-      "status": "drafted"
-    },
-    {
-      "id": "ds.causal.hte-uplift",
-      "track": "data-scientist",
-      "area": "causal",
-      "level": 4,
-      "title": "Heterogeneous Effects and Uplift",
-      "summary": "CATE, S/T/X-learners, causal forests, double machine learning and targeting.",
-      "prerequisites": [
-        "ds.causal.matching-weighting",
-        "ds.ml.random-forests"
-      ],
-      "objectives": [
-        "Compare meta-learners",
-        "Explain causal forests and double ML",
-        "Evaluate uplift models with Qini curves"
-      ],
-      "interviewPatterns": [
-        "Who should get the coupon?"
-      ],
-      "estimatedMinutes": 65,
-      "caseStudy": true,
-      "animations": [
-        "uplift-segments"
-      ],
-      "models": [],
-      "batch": 7,
-      "status": "drafted"
-    },
-    {
-      "id": "ds.ml.learning-paradigms",
-      "track": "data-scientist",
-      "area": "ml",
-      "level": 1,
-      "title": "The Landscape of Machine Learning",
-      "summary": "Supervised, unsupervised, semi-supervised, self-supervised and reinforcement learning; classification, regression, ranking, clustering.",
-      "prerequisites": [
-        "fnd.stats.descriptive"
-      ],
-      "objectives": [
-        "Classify a problem by paradigm and task",
-        "Explain parametric vs non-parametric models",
-        "Explain generative vs discriminative models"
-      ],
-      "interviewPatterns": [
-        "Is this a classification or ranking problem?",
-        "Generative vs discriminative"
-      ],
-      "estimatedMinutes": 40,
-      "caseStudy": false,
-      "animations": [
-        "paradigm-map"
-      ],
-      "models": [],
-      "batch": 2,
-      "status": "drafted"
-    },
-    {
-      "id": "ds.ml.generalization",
-      "track": "data-scientist",
-      "area": "ml",
-      "level": 1,
-      "title": "Generalization, Overfitting and Data Splits",
-      "summary": "Training, validation and test sets, underfitting and overfitting, and the no-free-lunch idea.",
-      "prerequisites": [
-        "ds.ml.learning-paradigms"
-      ],
-      "objectives": [
-        "Explain why the test set must stay untouched",
-        "Recognize under- and overfitting",
-        "Explain no free lunch"
-      ],
-      "interviewPatterns": [
-        "Train accuracy 99%, test 70%"
-      ],
-      "estimatedMinutes": 40,
-      "caseStudy": false,
-      "animations": [
-        "overfit-polynomial"
-      ],
-      "models": [],
-      "batch": 2,
-      "status": "drafted"
-    },
-    {
-      "id": "ds.ml.linear-regression",
-      "track": "data-scientist",
-      "area": "ml",
-      "level": 1,
-      "title": "Linear Regression",
-      "summary": "Least squares, its geometry, the normal equations, assumptions, residuals and R-squared.",
-      "prerequisites": [
-        "ds.ml.generalization",
-        "fnd.math.linear-algebra-intuition"
-      ],
-      "objectives": [
-        "Explain the least-squares objective and its geometry",
-        "State the Gauss-Markov assumptions",
-        "Interpret residual plots and R-squared"
-      ],
-      "interviewPatterns": [
-        "Assumptions of linear regression",
-        "Why does R-squared always rise?"
-      ],
-      "estimatedMinutes": 60,
-      "caseStudy": false,
-      "animations": [
-        "least-squares-residuals",
-        "projection-geometry"
-      ],
-      "models": [
-        "linear-regression"
-      ],
-      "batch": 1,
-      "status": "drafted"
-    },
-    {
-      "id": "ds.ml.knn",
-      "track": "data-scientist",
-      "area": "ml",
-      "level": 1,
-      "title": "k-Nearest Neighbors",
-      "summary": "Instance-based learning: distance metrics, the role of k, scaling and the curse of dimensionality.",
-      "prerequisites": [
-        "ds.ml.generalization"
-      ],
-      "objectives": [
-        "Explain how kNN predicts",
-        "Explain how k trades bias for variance",
-        "Explain the curse of dimensionality"
-      ],
-      "interviewPatterns": [
-        "Why must features be scaled for kNN?",
-        "kNN in 1,000 dimensions"
-      ],
-      "estimatedMinutes": 40,
-      "caseStudy": false,
-      "animations": [
-        "knn-vote",
-        "curse-of-dimensionality"
-      ],
-      "models": [
-        "knn"
-      ],
-      "batch": 1,
-      "status": "drafted"
-    },
-    {
-      "id": "ds.ml.logistic-regression",
-      "track": "data-scientist",
-      "area": "ml",
-      "level": 1,
-      "title": "Logistic Regression",
-      "summary": "Log-odds, the sigmoid, cross-entropy loss, decision boundaries, odds ratios and multinomial (softmax) regression.",
-      "prerequisites": [
-        "ds.ml.linear-regression",
-        "fnd.math.optimization"
-      ],
-      "objectives": [
-        "Explain why linear regression fails for classification",
-        "Interpret coefficients as log-odds",
-        "Explain the loss and why there is no closed form"
-      ],
-      "interviewPatterns": [
-        "Interpret an odds ratio",
-        "Logistic regression decision boundary shape"
-      ],
-      "estimatedMinutes": 55,
-      "caseStudy": false,
-      "animations": [
-        "sigmoid-boundary"
-      ],
-      "models": [
-        "logistic-regression"
-      ],
-      "batch": 1,
-      "status": "drafted"
-    },
-    {
-      "id": "ds.ml.bias-variance",
-      "track": "data-scientist",
-      "area": "ml",
-      "level": 2,
-      "title": "The Bias-Variance Trade-off",
-      "summary": "Decomposing expected error into bias, variance and noise, and how model complexity moves them.",
-      "prerequisites": [
-        "ds.ml.linear-regression",
-        "ds.ml.knn"
-      ],
-      "objectives": [
-        "State the decomposition",
-        "Place models on the bias-variance spectrum",
-        "Use learning curves to diagnose"
-      ],
-      "interviewPatterns": [
-        "High bias or high variance?",
-        "More data or more features?"
-      ],
-      "estimatedMinutes": 50,
-      "caseStudy": true,
-      "animations": [
-        "bias-variance-slider",
-        "learning-curves"
-      ],
-      "models": [],
-      "batch": 2,
-      "status": "drafted"
-    },
-    {
-      "id": "ds.ml.regularization",
-      "track": "data-scientist",
-      "area": "ml",
-      "level": 2,
-      "title": "Regularization: Ridge, Lasso and Elastic Net",
-      "summary": "Penalized objectives, the geometry of L1 vs L2, sparsity, and the Bayesian view.",
-      "prerequisites": [
-        "ds.ml.bias-variance",
-        "ds.ml.logistic-regression"
-      ],
-      "objectives": [
-        "Explain why L1 produces sparsity",
-        "Compare ridge, lasso and elastic net",
-        "Choose regularization strength"
-      ],
-      "interviewPatterns": [
-        "Ridge vs lasso",
-        "Correlated features under lasso"
-      ],
-      "estimatedMinutes": 55,
-      "caseStudy": true,
-      "animations": [
-        "l1-l2-geometry",
-        "coefficient-paths"
-      ],
-      "models": [
-        "ridge-regression",
-        "lasso-regression",
-        "elastic-net"
-      ],
-      "batch": 2,
-      "status": "drafted"
-    },
-    {
       "id": "ds.ml.loss-functions",
       "track": "data-scientist",
       "area": "ml",
@@ -2131,92 +2041,6 @@
         "catboost"
       ],
       "batch": 1,
-      "status": "drafted"
-    },
-    {
-      "id": "ds.ml.eval-classification",
-      "track": "data-scientist",
-      "area": "ml",
-      "level": 2,
-      "title": "Evaluating Classifiers",
-      "summary": "Confusion matrices, precision, recall, F-scores, ROC-AUC, PR-AUC, log loss and threshold choice.",
-      "prerequisites": [
-        "ds.ml.logistic-regression"
-      ],
-      "objectives": [
-        "Choose metrics by error costs",
-        "Explain ROC vs PR curves",
-        "Pick a threshold from costs"
-      ],
-      "interviewPatterns": [
-        "Precision vs recall for fraud",
-        "AUC with 1% positives"
-      ],
-      "estimatedMinutes": 60,
-      "caseStudy": true,
-      "animations": [
-        "confusion-threshold",
-        "roc-pr-curves"
-      ],
-      "models": [],
-      "batch": 2,
-      "status": "drafted"
-    },
-    {
-      "id": "ds.ml.eval-regression",
-      "track": "data-scientist",
-      "area": "ml",
-      "level": 2,
-      "title": "Evaluating Regressors",
-      "summary": "MAE, RMSE, MAPE, R-squared and their failure modes.",
-      "prerequisites": [
-        "ds.ml.linear-regression"
-      ],
-      "objectives": [
-        "Compare MAE and RMSE",
-        "Explain MAPE's problems",
-        "Choose metrics for skewed targets"
-      ],
-      "interviewPatterns": [
-        "RMSE vs MAE for delivery times"
-      ],
-      "estimatedMinutes": 35,
-      "caseStudy": true,
-      "animations": [
-        "residual-metrics"
-      ],
-      "models": [],
-      "batch": 2,
-      "status": "drafted"
-    },
-    {
-      "id": "ds.ml.validation-tuning",
-      "track": "data-scientist",
-      "area": "ml",
-      "level": 2,
-      "title": "Cross-Validation and Hyperparameter Tuning",
-      "summary": "k-fold, stratified, grouped and time-series CV, nested CV, grid, random and Bayesian search.",
-      "prerequisites": [
-        "ds.ml.generalization",
-        "ds.ml.bias-variance"
-      ],
-      "objectives": [
-        "Pick a CV scheme for the data",
-        "Explain nested CV",
-        "Compare grid, random and Bayesian search"
-      ],
-      "interviewPatterns": [
-        "CV for time series",
-        "Why does tuning on the test set lie?"
-      ],
-      "estimatedMinutes": 55,
-      "caseStudy": true,
-      "animations": [
-        "kfold-rotation",
-        "timeseries-cv"
-      ],
-      "models": [],
-      "batch": 2,
       "status": "drafted"
     },
     {
@@ -3225,34 +3049,6 @@
       "status": "drafted"
     },
     {
-      "id": "ds.dl.reinforcement-learning",
-      "track": "data-scientist",
-      "area": "dl",
-      "level": 4,
-      "title": "Reinforcement Learning",
-      "summary": "MDPs, value functions, Q-learning, policy gradients, actor-critic and RL in practice.",
-      "prerequisites": [
-        "ds.dl.optimizers",
-        "ds.exp.bandits"
-      ],
-      "objectives": [
-        "Define states, actions, rewards and policies",
-        "Contrast value-based and policy-based methods",
-        "Explain exploration and reward design problems"
-      ],
-      "interviewPatterns": [
-        "Bandits vs full RL"
-      ],
-      "estimatedMinutes": 60,
-      "caseStudy": true,
-      "animations": [
-        "gridworld-q"
-      ],
-      "models": [],
-      "batch": 6,
-      "status": "drafted"
-    },
-    {
       "id": "ds.dl.efficiency",
       "track": "data-scientist",
       "area": "dl",
@@ -3435,34 +3231,6 @@
       "status": "drafted"
     },
     {
-      "id": "ds.app.recsys-at-scale",
-      "track": "data-scientist",
-      "area": "app",
-      "level": 4,
-      "title": "Ranking Systems at Scale",
-      "summary": "Multi-stage ranking, multi-objective optimization, feedback loops and exploration.",
-      "prerequisites": [
-        "ds.app.recsys",
-        "ds.mlsd.framework"
-      ],
-      "objectives": [
-        "Design multi-stage ranking",
-        "Balance multiple objectives",
-        "Handle feedback loops"
-      ],
-      "interviewPatterns": [
-        "Design a feed ranking system"
-      ],
-      "estimatedMinutes": 60,
-      "caseStudy": true,
-      "animations": [
-        "multi-stage-funnel"
-      ],
-      "models": [],
-      "batch": 6,
-      "status": "drafted"
-    },
-    {
       "id": "ds.prod.metrics-basics",
       "track": "data-scientist",
       "area": "prod",
@@ -3546,6 +3314,262 @@
       "status": "drafted"
     },
     {
+      "id": "ds.exp.ab-fundamentals",
+      "track": "data-scientist",
+      "area": "exp",
+      "level": 1,
+      "title": "A/B Testing Fundamentals",
+      "summary": "Randomization, control and treatment, randomization units, metrics and the analysis flow.",
+      "prerequisites": [
+        "fnd.stats.sampling-clt"
+      ],
+      "objectives": [
+        "Explain why randomization licenses causal claims",
+        "Choose a randomization unit",
+        "State hypotheses and a decision rule"
+      ],
+      "interviewPatterns": [
+        "Design a test for a new feature",
+        "User vs session randomization"
+      ],
+      "estimatedMinutes": 50,
+      "caseStudy": false,
+      "animations": [
+        "randomization-split"
+      ],
+      "models": [],
+      "batch": 4,
+      "status": "drafted"
+    },
+    {
+      "id": "ds.exp.power-sample-size",
+      "track": "data-scientist",
+      "area": "exp",
+      "level": 2,
+      "title": "Power, MDE and Sample Size",
+      "summary": "Minimum detectable effect, power, variance and test duration.",
+      "prerequisites": [
+        "ds.exp.ab-fundamentals",
+        "fnd.stats.hypothesis-testing"
+      ],
+      "objectives": [
+        "Relate sample size to MDE, variance, alpha and power",
+        "Explain the square-root law",
+        "Estimate test duration"
+      ],
+      "interviewPatterns": [
+        "How long should this test run?",
+        "Halving the MDE"
+      ],
+      "estimatedMinutes": 55,
+      "caseStudy": true,
+      "animations": [
+        "power-curve",
+        "mde-sample-size"
+      ],
+      "models": [],
+      "batch": 4,
+      "status": "drafted"
+    },
+    {
+      "id": "ds.exp.analysis-pitfalls",
+      "track": "data-scientist",
+      "area": "exp",
+      "level": 2,
+      "title": "Experiment Pitfalls",
+      "summary": "Peeking, sample ratio mismatch, novelty and primacy effects, Simpson's paradox and unit-of-analysis mismatch.",
+      "prerequisites": [
+        "ds.exp.power-sample-size"
+      ],
+      "objectives": [
+        "Detect sample ratio mismatch",
+        "Explain why peeking inflates false positives",
+        "Handle novelty effects"
+      ],
+      "interviewPatterns": [
+        "Significant on day 3, ship?",
+        "Treatment has 4% more users than control"
+      ],
+      "estimatedMinutes": 60,
+      "caseStudy": true,
+      "animations": [
+        "peeking-false-positive",
+        "srm-detector"
+      ],
+      "models": [],
+      "batch": 4,
+      "status": "drafted"
+    },
+    {
+      "id": "ds.exp.metrics-guardrails",
+      "track": "data-scientist",
+      "area": "exp",
+      "level": 2,
+      "title": "Experiment Metrics and Guardrails",
+      "summary": "Primary, secondary and guardrail metrics; ratio metrics and the delta method; overall evaluation criteria.",
+      "prerequisites": [
+        "ds.exp.ab-fundamentals",
+        "ds.prod.metrics-basics"
+      ],
+      "objectives": [
+        "Choose a primary metric",
+        "Define guardrails",
+        "Handle ratio metrics correctly"
+      ],
+      "interviewPatterns": [
+        "Clicks up, revenue down",
+        "Click-through as a ratio metric"
+      ],
+      "estimatedMinutes": 50,
+      "caseStudy": true,
+      "animations": [
+        "guardrail-dashboard"
+      ],
+      "models": [],
+      "batch": 4,
+      "status": "drafted"
+    },
+    {
+      "id": "ds.exp.variance-reduction",
+      "track": "data-scientist",
+      "area": "exp",
+      "level": 3,
+      "title": "Variance Reduction: CUPED and Stratification",
+      "summary": "Using pre-period data and stratification to shrink confidence intervals.",
+      "prerequisites": [
+        "ds.exp.analysis-pitfalls",
+        "ds.inf.regression-inference"
+      ],
+      "objectives": [
+        "Explain CUPED",
+        "Explain post-stratification",
+        "Quantify variance reduction from correlation"
+      ],
+      "interviewPatterns": [
+        "Speed up tests without more traffic"
+      ],
+      "estimatedMinutes": 50,
+      "caseStudy": true,
+      "animations": [
+        "cuped-shrink"
+      ],
+      "models": [],
+      "batch": 4,
+      "status": "drafted"
+    },
+    {
+      "id": "ds.exp.sequential-testing",
+      "track": "data-scientist",
+      "area": "exp",
+      "level": 3,
+      "title": "Sequential Testing",
+      "summary": "Group sequential designs, alpha spending and always-valid inference.",
+      "prerequisites": [
+        "ds.exp.analysis-pitfalls"
+      ],
+      "objectives": [
+        "Explain alpha spending",
+        "Compare fixed-horizon and sequential designs",
+        "Choose a monitoring plan"
+      ],
+      "interviewPatterns": [
+        "Can we check results daily?"
+      ],
+      "estimatedMinutes": 50,
+      "caseStudy": true,
+      "animations": [
+        "alpha-spending"
+      ],
+      "models": [],
+      "batch": 4,
+      "status": "drafted"
+    },
+    {
+      "id": "ds.exp.interference",
+      "track": "data-scientist",
+      "area": "exp",
+      "level": 3,
+      "title": "Interference and Network Effects",
+      "summary": "SUTVA violations, marketplaces, cluster and switchback designs.",
+      "prerequisites": [
+        "ds.exp.analysis-pitfalls"
+      ],
+      "objectives": [
+        "Recognize interference",
+        "Choose cluster or switchback randomization",
+        "Discuss the bias-variance trade-off of designs"
+      ],
+      "interviewPatterns": [
+        "Pricing test in a two-sided marketplace"
+      ],
+      "estimatedMinutes": 55,
+      "caseStudy": true,
+      "animations": [
+        "marketplace-spillover",
+        "switchback-schedule"
+      ],
+      "models": [],
+      "batch": 4,
+      "status": "drafted"
+    },
+    {
+      "id": "ds.exp.bandits",
+      "track": "data-scientist",
+      "area": "exp",
+      "level": 3,
+      "title": "Multi-Armed Bandits",
+      "summary": "Exploration vs exploitation, epsilon-greedy, UCB, Thompson sampling, regret and when bandits beat A/B tests.",
+      "prerequisites": [
+        "ds.exp.ab-fundamentals",
+        "ds.inf.bayesian"
+      ],
+      "objectives": [
+        "Explain the exploration-exploitation trade-off",
+        "Compare epsilon-greedy, UCB and Thompson sampling",
+        "Decide between a bandit and an A/B test"
+      ],
+      "interviewPatterns": [
+        "When would you use a bandit instead of an A/B test?"
+      ],
+      "estimatedMinutes": 55,
+      "caseStudy": true,
+      "animations": [
+        "thompson-sampling",
+        "regret-curves"
+      ],
+      "models": [],
+      "batch": 4,
+      "status": "drafted"
+    },
+    {
+      "id": "ds.dl.reinforcement-learning",
+      "track": "data-scientist",
+      "area": "dl",
+      "level": 4,
+      "title": "Reinforcement Learning",
+      "summary": "MDPs, value functions, Q-learning, policy gradients, actor-critic and RL in practice.",
+      "prerequisites": [
+        "ds.dl.optimizers",
+        "ds.exp.bandits"
+      ],
+      "objectives": [
+        "Define states, actions, rewards and policies",
+        "Contrast value-based and policy-based methods",
+        "Explain exploration and reward design problems"
+      ],
+      "interviewPatterns": [
+        "Bandits vs full RL"
+      ],
+      "estimatedMinutes": 60,
+      "caseStudy": true,
+      "animations": [
+        "gridworld-q"
+      ],
+      "models": [],
+      "batch": 6,
+      "status": "drafted"
+    },
+    {
       "id": "ds.prod.strategy-cases",
       "track": "data-scientist",
       "area": "prod",
@@ -3568,6 +3592,150 @@
       "caseStudy": true,
       "animations": [
         "tradeoff-matrix"
+      ],
+      "models": [],
+      "batch": 7,
+      "status": "drafted"
+    },
+    {
+      "id": "ds.exp.platform-at-scale",
+      "track": "data-scientist",
+      "area": "exp",
+      "level": 4,
+      "title": "Experimentation at Scale",
+      "summary": "Experiment platforms, overlapping tests, long-term effects, surrogate metrics and decision frameworks.",
+      "prerequisites": [
+        "ds.exp.variance-reduction",
+        "ds.exp.sequential-testing",
+        "ds.exp.interference"
+      ],
+      "objectives": [
+        "Design an experimentation platform",
+        "Handle interacting experiments",
+        "Estimate long-term effects with surrogates and holdouts"
+      ],
+      "interviewPatterns": [
+        "Design experimentation for 1,000 concurrent tests"
+      ],
+      "estimatedMinutes": 70,
+      "caseStudy": true,
+      "animations": [
+        "layered-experiments"
+      ],
+      "models": [],
+      "batch": 4,
+      "status": "drafted"
+    },
+    {
+      "id": "ds.causal.foundations",
+      "track": "data-scientist",
+      "area": "causal",
+      "level": 2,
+      "title": "Causal Inference Foundations",
+      "summary": "Potential outcomes, ATE/ATT, DAGs, confounders, mediators, colliders and identification.",
+      "prerequisites": [
+        "ds.exp.ab-fundamentals",
+        "ds.inf.regression-inference"
+      ],
+      "objectives": [
+        "Define ATE, ATT and CATE",
+        "Find adjustment sets in a DAG",
+        "Spot collider bias"
+      ],
+      "interviewPatterns": [
+        "Did the feature cause retention?"
+      ],
+      "estimatedMinutes": 60,
+      "caseStudy": true,
+      "animations": [
+        "dag-builder",
+        "collider-bias"
+      ],
+      "models": [],
+      "batch": 7,
+      "status": "drafted"
+    },
+    {
+      "id": "ds.causal.quasi-experiments",
+      "track": "data-scientist",
+      "area": "causal",
+      "level": 3,
+      "title": "Quasi-Experiments",
+      "summary": "Difference-in-differences, regression discontinuity, instrumental variables and synthetic control.",
+      "prerequisites": [
+        "ds.causal.foundations"
+      ],
+      "objectives": [
+        "Pick a design for an observational question",
+        "State each method's identifying assumption",
+        "Diagnose parallel trends"
+      ],
+      "interviewPatterns": [
+        "Measure a launch with no A/B test",
+        "City-by-city rollout"
+      ],
+      "estimatedMinutes": 70,
+      "caseStudy": true,
+      "animations": [
+        "did-parallel-trends",
+        "rdd-cutoff",
+        "iv-pathway"
+      ],
+      "models": [],
+      "batch": 7,
+      "status": "drafted"
+    },
+    {
+      "id": "ds.causal.matching-weighting",
+      "track": "data-scientist",
+      "area": "causal",
+      "level": 3,
+      "title": "Matching and Propensity Scores",
+      "summary": "Propensity scores, matching, inverse probability weighting and doubly robust estimators.",
+      "prerequisites": [
+        "ds.causal.foundations",
+        "ds.ml.logistic-regression"
+      ],
+      "objectives": [
+        "Explain the propensity score",
+        "Check balance and overlap",
+        "Compare matching, IPW and doubly robust estimators"
+      ],
+      "interviewPatterns": [
+        "Effect of a loyalty program"
+      ],
+      "estimatedMinutes": 55,
+      "caseStudy": true,
+      "animations": [
+        "propensity-overlap"
+      ],
+      "models": [],
+      "batch": 7,
+      "status": "drafted"
+    },
+    {
+      "id": "ds.causal.hte-uplift",
+      "track": "data-scientist",
+      "area": "causal",
+      "level": 4,
+      "title": "Heterogeneous Effects and Uplift",
+      "summary": "CATE, S/T/X-learners, causal forests, double machine learning and targeting.",
+      "prerequisites": [
+        "ds.causal.matching-weighting",
+        "ds.ml.random-forests"
+      ],
+      "objectives": [
+        "Compare meta-learners",
+        "Explain causal forests and double ML",
+        "Evaluate uplift models with Qini curves"
+      ],
+      "interviewPatterns": [
+        "Who should get the coupon?"
+      ],
+      "estimatedMinutes": 65,
+      "caseStudy": true,
+      "animations": [
+        "uplift-segments"
       ],
       "models": [],
       "batch": 7,
@@ -3654,6 +3822,34 @@
       ],
       "models": [],
       "batch": 7,
+      "status": "drafted"
+    },
+    {
+      "id": "ds.app.recsys-at-scale",
+      "track": "data-scientist",
+      "area": "app",
+      "level": 4,
+      "title": "Ranking Systems at Scale",
+      "summary": "Multi-stage ranking, multi-objective optimization, feedback loops and exploration.",
+      "prerequisites": [
+        "ds.app.recsys",
+        "ds.mlsd.framework"
+      ],
+      "objectives": [
+        "Design multi-stage ranking",
+        "Balance multiple objectives",
+        "Handle feedback loops"
+      ],
+      "interviewPatterns": [
+        "Design a feed ranking system"
+      ],
+      "estimatedMinutes": 60,
+      "caseStudy": true,
+      "animations": [
+        "multi-stage-funnel"
+      ],
+      "models": [],
+      "batch": 6,
       "status": "drafted"
     },
     {
@@ -3906,34 +4102,6 @@
       "status": "drafted"
     },
     {
-      "id": "de.pipe.reliability",
-      "track": "data-engineer",
-      "area": "pipe",
-      "level": 3,
-      "title": "Pipeline Reliability",
-      "summary": "Retries with backoff, dead-letter queues, SLAs and SLOs, alerting and postmortems.",
-      "prerequisites": [
-        "de.pipe.idempotency-backfills",
-        "de.orch.airflow"
-      ],
-      "objectives": [
-        "Design retry and DLQ strategies",
-        "Define pipeline SLAs and SLOs",
-        "Run a blameless postmortem"
-      ],
-      "interviewPatterns": [
-        "The 6 a.m. dashboard is stale"
-      ],
-      "estimatedMinutes": 45,
-      "caseStudy": true,
-      "animations": [
-        "retry-dlq"
-      ],
-      "models": [],
-      "batch": 8,
-      "status": "drafted"
-    },
-    {
       "id": "de.dm.dimensional-basics",
       "track": "data-engineer",
       "area": "dm",
@@ -4073,114 +4241,27 @@
       "status": "drafted"
     },
     {
-      "id": "de.dm.modeling-at-scale",
+      "id": "de.wh.warehouse-concepts",
       "track": "data-engineer",
-      "area": "dm",
-      "level": 3,
-      "title": "Modeling at Scale",
-      "summary": "Conformed dimensions, the bus matrix, semantic layers and metric consistency.",
+      "area": "wh",
+      "level": 1,
+      "title": "Cloud Warehouse Concepts",
+      "summary": "Columnar MPP engines, separation of storage and compute, and the Snowflake, BigQuery and Redshift models.",
       "prerequisites": [
-        "de.dm.scd",
-        "de.dm.advanced-facts",
-        "de.dbt.testing-incremental"
-      ],
-      "objectives": [
-        "Build a bus matrix",
-        "Conform dimensions across teams",
-        "Explain semantic layers"
-      ],
-      "interviewPatterns": [
-        "Two dashboards show different revenue"
-      ],
-      "estimatedMinutes": 45,
-      "caseStudy": true,
-      "animations": [
-        "bus-matrix"
-      ],
-      "models": [],
-      "batch": 8,
-      "status": "drafted"
-    },
-    {
-      "id": "de.dist.fundamentals",
-      "track": "data-engineer",
-      "area": "dist",
-      "level": 2,
-      "title": "Distributed Systems Fundamentals",
-      "summary": "Why distribute, replication, partitioning (range, hash), failures, and the CAP and PACELC framings.",
-      "prerequisites": [
-        "de.spark.distributed-basics"
-      ],
-      "objectives": [
-        "Compare replication strategies",
-        "Compare range and hash partitioning",
-        "Explain CAP and PACELC precisely"
-      ],
-      "interviewPatterns": [
-        "What does CAP actually say?",
-        "Hot partitions"
-      ],
-      "estimatedMinutes": 55,
-      "caseStudy": true,
-      "animations": [
-        "replication-partition",
-        "hash-ring"
-      ],
-      "models": [],
-      "batch": 9,
-      "status": "drafted"
-    },
-    {
-      "id": "de.dist.consistency-consensus",
-      "track": "data-engineer",
-      "area": "dist",
-      "level": 3,
-      "title": "Consistency, Consensus and Time",
-      "summary": "Linearizability, eventual and causal consistency, quorums, Raft, clocks and ordering.",
-      "prerequisites": [
-        "de.dist.fundamentals"
-      ],
-      "objectives": [
-        "Distinguish consistency models",
-        "Explain quorum reads and writes",
-        "Explain how Raft elects a leader"
-      ],
-      "interviewPatterns": [
-        "Why are wall clocks dangerous?"
-      ],
-      "estimatedMinutes": 55,
-      "caseStudy": true,
-      "animations": [
-        "raft-election",
-        "quorum-read-write"
-      ],
-      "models": [],
-      "batch": 9,
-      "status": "drafted"
-    },
-    {
-      "id": "de.dist.storage-engines",
-      "track": "data-engineer",
-      "area": "dist",
-      "level": 3,
-      "title": "Storage Engines: B-Trees, LSM Trees and Columnar",
-      "summary": "Page-oriented vs log-structured storage, compaction, write and read amplification, columnar layouts.",
-      "prerequisites": [
-        "de.dist.fundamentals",
         "fnd.data.oltp-olap"
       ],
       "objectives": [
-        "Compare B-trees and LSM trees",
-        "Explain compaction and amplification",
-        "Explain columnar encodings"
+        "Explain columnar MPP execution",
+        "Compare warehouse architectures",
+        "Describe compute scaling models"
       ],
       "interviewPatterns": [
-        "Why is Cassandra fast for writes?"
+        "Snowflake vs BigQuery"
       ],
-      "estimatedMinutes": 50,
-      "caseStudy": true,
+      "estimatedMinutes": 45,
+      "caseStudy": false,
       "animations": [
-        "lsm-compaction"
+        "storage-compute-separation"
       ],
       "models": [],
       "batch": 9,
@@ -4216,28 +4297,28 @@
       "status": "drafted"
     },
     {
-      "id": "de.sqlx.query-engines",
+      "id": "de.wh.partitioning-clustering",
       "track": "data-engineer",
-      "area": "sqlx",
-      "level": 3,
-      "title": "Distributed Query Engines",
-      "summary": "MPP execution, exchanges, vectorized and code-generated execution; Trino/Presto-style engines.",
+      "area": "wh",
+      "level": 2,
+      "title": "Partitioning and Clustering",
+      "summary": "Partition keys, clustering, file sizing and the small-files problem.",
       "prerequisites": [
-        "de.sqlx.query-optimization",
-        "de.dist.fundamentals"
+        "de.wh.warehouse-concepts",
+        "de.pipe.file-formats"
       ],
       "objectives": [
-        "Explain plan fragments and exchanges",
-        "Explain vectorized execution",
-        "Compare engine architectures"
+        "Choose partition keys",
+        "Explain clustering",
+        "Explain the small-files problem"
       ],
       "interviewPatterns": [
-        "Trino vs a warehouse"
+        "Partition by what?"
       ],
-      "estimatedMinutes": 50,
+      "estimatedMinutes": 40,
       "caseStudy": true,
       "animations": [
-        "mpp-fragments"
+        "partition-pruning-files"
       ],
       "models": [],
       "batch": 9,
@@ -4272,61 +4353,6 @@
       "status": "drafted"
     },
     {
-      "id": "de.wh.warehouse-concepts",
-      "track": "data-engineer",
-      "area": "wh",
-      "level": 1,
-      "title": "Cloud Warehouse Concepts",
-      "summary": "Columnar MPP engines, separation of storage and compute, and the Snowflake, BigQuery and Redshift models.",
-      "prerequisites": [
-        "fnd.data.oltp-olap"
-      ],
-      "objectives": [
-        "Explain columnar MPP execution",
-        "Compare warehouse architectures",
-        "Describe compute scaling models"
-      ],
-      "interviewPatterns": [
-        "Snowflake vs BigQuery"
-      ],
-      "estimatedMinutes": 45,
-      "caseStudy": false,
-      "animations": [
-        "storage-compute-separation"
-      ],
-      "models": [],
-      "batch": 9,
-      "status": "drafted"
-    },
-    {
-      "id": "de.wh.partitioning-clustering",
-      "track": "data-engineer",
-      "area": "wh",
-      "level": 2,
-      "title": "Partitioning and Clustering",
-      "summary": "Partition keys, clustering, file sizing and the small-files problem.",
-      "prerequisites": [
-        "de.wh.warehouse-concepts",
-        "de.pipe.file-formats"
-      ],
-      "objectives": [
-        "Choose partition keys",
-        "Explain clustering",
-        "Explain the small-files problem"
-      ],
-      "interviewPatterns": [
-        "Partition by what?"
-      ],
-      "estimatedMinutes": 40,
-      "caseStudy": true,
-      "animations": [
-        "partition-pruning-files"
-      ],
-      "models": [],
-      "batch": 9,
-      "status": "drafted"
-    },
-    {
       "id": "de.wh.lakehouse-formats",
       "track": "data-engineer",
       "area": "wh",
@@ -4350,34 +4376,6 @@
       "animations": [
         "transaction-log-commits",
         "cow-vs-mor"
-      ],
-      "models": [],
-      "batch": 9,
-      "status": "drafted"
-    },
-    {
-      "id": "de.wh.storage-compute",
-      "track": "data-engineer",
-      "area": "wh",
-      "level": 3,
-      "title": "Lakehouse Operations",
-      "summary": "Compaction, vacuum and snapshot expiry, metadata scaling and catalogs.",
-      "prerequisites": [
-        "de.wh.lakehouse-formats",
-        "de.spark.shuffles-partitions"
-      ],
-      "objectives": [
-        "Plan compaction and retention",
-        "Explain metadata bottlenecks",
-        "Choose a catalog"
-      ],
-      "interviewPatterns": [
-        "Queries slowed after months of streaming writes"
-      ],
-      "estimatedMinutes": 40,
-      "caseStudy": true,
-      "animations": [
-        "compaction-small-files"
       ],
       "models": [],
       "batch": 9,
@@ -4468,6 +4466,91 @@
       "status": "drafted"
     },
     {
+      "id": "de.dist.fundamentals",
+      "track": "data-engineer",
+      "area": "dist",
+      "level": 2,
+      "title": "Distributed Systems Fundamentals",
+      "summary": "Why distribute, replication, partitioning (range, hash), failures, and the CAP and PACELC framings.",
+      "prerequisites": [
+        "de.spark.distributed-basics"
+      ],
+      "objectives": [
+        "Compare replication strategies",
+        "Compare range and hash partitioning",
+        "Explain CAP and PACELC precisely"
+      ],
+      "interviewPatterns": [
+        "What does CAP actually say?",
+        "Hot partitions"
+      ],
+      "estimatedMinutes": 55,
+      "caseStudy": true,
+      "animations": [
+        "replication-partition",
+        "hash-ring"
+      ],
+      "models": [],
+      "batch": 9,
+      "status": "drafted"
+    },
+    {
+      "id": "de.dist.consistency-consensus",
+      "track": "data-engineer",
+      "area": "dist",
+      "level": 3,
+      "title": "Consistency, Consensus and Time",
+      "summary": "Linearizability, eventual and causal consistency, quorums, Raft, clocks and ordering.",
+      "prerequisites": [
+        "de.dist.fundamentals"
+      ],
+      "objectives": [
+        "Distinguish consistency models",
+        "Explain quorum reads and writes",
+        "Explain how Raft elects a leader"
+      ],
+      "interviewPatterns": [
+        "Why are wall clocks dangerous?"
+      ],
+      "estimatedMinutes": 55,
+      "caseStudy": true,
+      "animations": [
+        "raft-election",
+        "quorum-read-write"
+      ],
+      "models": [],
+      "batch": 9,
+      "status": "drafted"
+    },
+    {
+      "id": "de.dist.storage-engines",
+      "track": "data-engineer",
+      "area": "dist",
+      "level": 3,
+      "title": "Storage Engines: B-Trees, LSM Trees and Columnar",
+      "summary": "Page-oriented vs log-structured storage, compaction, write and read amplification, columnar layouts.",
+      "prerequisites": [
+        "de.dist.fundamentals",
+        "fnd.data.oltp-olap"
+      ],
+      "objectives": [
+        "Compare B-trees and LSM trees",
+        "Explain compaction and amplification",
+        "Explain columnar encodings"
+      ],
+      "interviewPatterns": [
+        "Why is Cassandra fast for writes?"
+      ],
+      "estimatedMinutes": 50,
+      "caseStudy": true,
+      "animations": [
+        "lsm-compaction"
+      ],
+      "models": [],
+      "batch": 9,
+      "status": "drafted"
+    },
+    {
       "id": "de.spark.performance-tuning",
       "track": "data-engineer",
       "area": "spark",
@@ -4489,6 +4572,34 @@
       "caseStudy": true,
       "animations": [
         "salting-skew"
+      ],
+      "models": [],
+      "batch": 9,
+      "status": "drafted"
+    },
+    {
+      "id": "de.sqlx.query-engines",
+      "track": "data-engineer",
+      "area": "sqlx",
+      "level": 3,
+      "title": "Distributed Query Engines",
+      "summary": "MPP execution, exchanges, vectorized and code-generated execution; Trino/Presto-style engines.",
+      "prerequisites": [
+        "de.sqlx.query-optimization",
+        "de.dist.fundamentals"
+      ],
+      "objectives": [
+        "Explain plan fragments and exchanges",
+        "Explain vectorized execution",
+        "Compare engine architectures"
+      ],
+      "interviewPatterns": [
+        "Trino vs a warehouse"
+      ],
+      "estimatedMinutes": 50,
+      "caseStudy": true,
+      "animations": [
+        "mpp-fragments"
       ],
       "models": [],
       "batch": 9,
@@ -4517,6 +4628,34 @@
       "caseStudy": true,
       "animations": [
         "catalyst-phases"
+      ],
+      "models": [],
+      "batch": 9,
+      "status": "drafted"
+    },
+    {
+      "id": "de.wh.storage-compute",
+      "track": "data-engineer",
+      "area": "wh",
+      "level": 3,
+      "title": "Lakehouse Operations",
+      "summary": "Compaction, vacuum and snapshot expiry, metadata scaling and catalogs.",
+      "prerequisites": [
+        "de.wh.lakehouse-formats",
+        "de.spark.shuffles-partitions"
+      ],
+      "objectives": [
+        "Plan compaction and retention",
+        "Explain metadata bottlenecks",
+        "Choose a catalog"
+      ],
+      "interviewPatterns": [
+        "Queries slowed after months of streaming writes"
+      ],
+      "estimatedMinutes": 40,
+      "caseStudy": true,
+      "animations": [
+        "compaction-small-files"
       ],
       "models": [],
       "batch": 9,
@@ -4605,31 +4744,31 @@
       "status": "drafted"
     },
     {
-      "id": "de.orch.at-scale",
+      "id": "de.pipe.reliability",
       "track": "data-engineer",
-      "area": "orch",
+      "area": "pipe",
       "level": 3,
-      "title": "Orchestration at Scale",
-      "summary": "Cross-team dependencies, scheduler scaling and workload isolation.",
+      "title": "Pipeline Reliability",
+      "summary": "Retries with backoff, dead-letter queues, SLAs and SLOs, alerting and postmortems.",
       "prerequisites": [
-        "de.orch.airflow",
-        "de.cloud.containers"
+        "de.pipe.idempotency-backfills",
+        "de.orch.airflow"
       ],
       "objectives": [
-        "Design cross-team dependencies",
-        "Explain scheduler bottlenecks",
-        "Isolate workloads"
+        "Design retry and DLQ strategies",
+        "Define pipeline SLAs and SLOs",
+        "Run a blameless postmortem"
       ],
       "interviewPatterns": [
-        "1,000 DAGs and the scheduler is slow"
+        "The 6 a.m. dashboard is stale"
       ],
-      "estimatedMinutes": 40,
+      "estimatedMinutes": 45,
       "caseStudy": true,
       "animations": [
-        "cross-dag-deps"
+        "retry-dlq"
       ],
       "models": [],
-      "batch": 10,
+      "batch": 8,
       "status": "drafted"
     },
     {
@@ -4689,6 +4828,89 @@
       "status": "drafted"
     },
     {
+      "id": "de.dm.modeling-at-scale",
+      "track": "data-engineer",
+      "area": "dm",
+      "level": 3,
+      "title": "Modeling at Scale",
+      "summary": "Conformed dimensions, the bus matrix, semantic layers and metric consistency.",
+      "prerequisites": [
+        "de.dm.scd",
+        "de.dm.advanced-facts",
+        "de.dbt.testing-incremental"
+      ],
+      "objectives": [
+        "Build a bus matrix",
+        "Conform dimensions across teams",
+        "Explain semantic layers"
+      ],
+      "interviewPatterns": [
+        "Two dashboards show different revenue"
+      ],
+      "estimatedMinutes": 45,
+      "caseStudy": true,
+      "animations": [
+        "bus-matrix"
+      ],
+      "models": [],
+      "batch": 8,
+      "status": "drafted"
+    },
+    {
+      "id": "de.cloud.fundamentals",
+      "track": "data-engineer",
+      "area": "cloud",
+      "level": 1,
+      "title": "Cloud Fundamentals for Data",
+      "summary": "Object storage, IAM, compute options and networking basics across AWS, GCP and Azure.",
+      "prerequisites": [
+        "fnd.data.lifecycle"
+      ],
+      "objectives": [
+        "Explain object storage semantics",
+        "Explain least-privilege IAM",
+        "Compare compute options"
+      ],
+      "interviewPatterns": [
+        "Object storage vs a database"
+      ],
+      "estimatedMinutes": 40,
+      "caseStudy": false,
+      "animations": [
+        "cloud-building-blocks"
+      ],
+      "models": [],
+      "batch": 10,
+      "status": "drafted"
+    },
+    {
+      "id": "de.cloud.iac-cicd",
+      "track": "data-engineer",
+      "area": "cloud",
+      "level": 2,
+      "title": "Infrastructure as Code and CI/CD",
+      "summary": "Declarative infrastructure, plan and apply, state, environments and CI/CD for pipelines.",
+      "prerequisites": [
+        "de.cloud.fundamentals"
+      ],
+      "objectives": [
+        "Explain declarative IaC and state",
+        "Explain environment promotion",
+        "Explain CI/CD for data"
+      ],
+      "interviewPatterns": [
+        "How do you ship a pipeline change safely?"
+      ],
+      "estimatedMinutes": 40,
+      "caseStudy": true,
+      "animations": [
+        "iac-plan-apply"
+      ],
+      "models": [],
+      "batch": 10,
+      "status": "drafted"
+    },
+    {
       "id": "de.dbt.at-scale",
       "track": "data-engineer",
       "area": "dbt",
@@ -4711,6 +4933,61 @@
       "caseStudy": true,
       "animations": [
         "slim-ci-state"
+      ],
+      "models": [],
+      "batch": 10,
+      "status": "drafted"
+    },
+    {
+      "id": "de.cloud.containers",
+      "track": "data-engineer",
+      "area": "cloud",
+      "level": 3,
+      "title": "Containers and Kubernetes for Data",
+      "summary": "Images and containers, Kubernetes jobs, resources and operators for Spark and Flink.",
+      "prerequisites": [
+        "de.cloud.iac-cicd"
+      ],
+      "objectives": [
+        "Explain images vs containers",
+        "Explain resource requests and limits",
+        "Explain operators"
+      ],
+      "interviewPatterns": [
+        "Why Spark on Kubernetes?"
+      ],
+      "estimatedMinutes": 40,
+      "caseStudy": true,
+      "animations": [
+        "container-orchestration"
+      ],
+      "models": [],
+      "batch": 10,
+      "status": "drafted"
+    },
+    {
+      "id": "de.orch.at-scale",
+      "track": "data-engineer",
+      "area": "orch",
+      "level": 3,
+      "title": "Orchestration at Scale",
+      "summary": "Cross-team dependencies, scheduler scaling and workload isolation.",
+      "prerequisites": [
+        "de.orch.airflow",
+        "de.cloud.containers"
+      ],
+      "objectives": [
+        "Design cross-team dependencies",
+        "Explain scheduler bottlenecks",
+        "Isolate workloads"
+      ],
+      "interviewPatterns": [
+        "1,000 DAGs and the scheduler is slow"
+      ],
+      "estimatedMinutes": 40,
+      "caseStudy": true,
+      "animations": [
+        "cross-dag-deps"
       ],
       "models": [],
       "batch": 10,
@@ -4939,81 +5216,55 @@
       "status": "drafted"
     },
     {
-      "id": "de.cloud.fundamentals",
+      "id": "de.gov.security-privacy",
       "track": "data-engineer",
-      "area": "cloud",
-      "level": 1,
-      "title": "Cloud Fundamentals for Data",
-      "summary": "Object storage, IAM, compute options and networking basics across AWS, GCP and Azure.",
-      "prerequisites": [
-        "fnd.data.lifecycle"
-      ],
-      "objectives": [
-        "Explain object storage semantics",
-        "Explain least-privilege IAM",
-        "Compare compute options"
-      ],
-      "interviewPatterns": [
-        "Object storage vs a database"
-      ],
-      "estimatedMinutes": 40,
-      "caseStudy": false,
-      "animations": [
-        "cloud-building-blocks"
-      ],
-      "models": [],
-      "batch": 10,
-      "status": "drafted"
-    },
-    {
-      "id": "de.cloud.iac-cicd",
-      "track": "data-engineer",
-      "area": "cloud",
+      "area": "gov",
       "level": 2,
-      "title": "Infrastructure as Code and CI/CD",
-      "summary": "Declarative infrastructure, plan and apply, state, environments and CI/CD for pipelines.",
+      "title": "Security and Privacy",
+      "summary": "PII classification, encryption, masking, tokenization, and row- and column-level security.",
       "prerequisites": [
         "de.cloud.fundamentals"
       ],
       "objectives": [
-        "Explain declarative IaC and state",
-        "Explain environment promotion",
-        "Explain CI/CD for data"
+        "Classify PII",
+        "Compare masking, tokenization and encryption",
+        "Explain row- and column-level security"
       ],
       "interviewPatterns": [
-        "How do you ship a pipeline change safely?"
+        "Analyst access without exposing PII"
       ],
       "estimatedMinutes": 40,
       "caseStudy": true,
       "animations": [
-        "iac-plan-apply"
+        "masking-rls"
       ],
       "models": [],
       "batch": 10,
       "status": "drafted"
     },
     {
-      "id": "de.cloud.containers",
+      "id": "de.gov.governance-catalog",
       "track": "data-engineer",
-      "area": "cloud",
+      "area": "gov",
       "level": 3,
-      "title": "Containers and Kubernetes for Data",
-      "summary": "Images and containers, Kubernetes jobs, resources and operators for Spark and Flink.",
+      "title": "Governance, Catalogs and Compliance",
+      "summary": "Catalogs, lineage, retention, the right to erasure and audits.",
       "prerequisites": [
-        "de.cloud.iac-cicd"
+        "de.gov.security-privacy",
+        "de.dq.testing-contracts"
       ],
       "objectives": [
-        "Explain images vs containers",
-        "Explain resource requests and limits",
-        "Explain operators"
+        "Design retention and deletion",
+        "Use catalogs for discovery",
+        "Support erasure in a lakehouse"
       ],
       "interviewPatterns": [
-        "Why Spark on Kubernetes?"
+        "Delete one user's data everywhere"
       ],
       "estimatedMinutes": 40,
       "caseStudy": true,
       "animations": [
-        "container-orchestration"
+        "erasure-propagation"
       ],
       "models": [],
       "batch": 10,
@@ -5135,61 +5386,6 @@
       "status": "drafted"
     },
     {
-      "id": "de.gov.security-privacy",
-      "track": "data-engineer",
-      "area": "gov",
-      "level": 2,
-      "title": "Security and Privacy",
-      "summary": "PII classification, encryption, masking, tokenization, and row- and column-level security.",
-      "prerequisites": [
-        "de.cloud.fundamentals"
-      ],
-      "objectives": [
-        "Classify PII",
-        "Compare masking, tokenization and encryption",
-        "Explain row- and column-level security"
-      ],
-      "interviewPatterns": [
-        "Analyst access without exposing PII"
-      ],
-      "estimatedMinutes": 40,
-      "caseStudy": true,
-      "animations": [
-        "masking-rls"
-      ],
-      "models": [],
-      "batch": 10,
-      "status": "drafted"
-    },
-    {
-      "id": "de.gov.governance-catalog",
-      "track": "data-engineer",
-      "area": "gov",
-      "level": 3,
-      "title": "Governance, Catalogs and Compliance",
-      "summary": "Catalogs, lineage, retention, the right to erasure and audits.",
-      "prerequisites": [
-        "de.gov.security-privacy",
-        "de.dq.testing-contracts"
-      ],
-      "objectives": [
-        "Design retention and deletion",
-        "Use catalogs for discovery",
-        "Support erasure in a lakehouse"
-      ],
-      "interviewPatterns": [
-        "Delete one user's data everywhere"
-      ],
-      "estimatedMinutes": 40,
-      "caseStudy": true,
-      "animations": [
-        "erasure-propagation"
-      ],
-      "models": [],
-      "batch": 10,
-      "status": "drafted"
-    },
-    {
       "id": "de.gov.de-strategy",
       "track": "data-engineer",
       "area": "gov",
@@ -5241,12 +5437,12 @@
         "ds.ml.generalization",
         "ds.ml.bias-variance",
         "ds.ml.regularization",
+        "ds.ml.eval-regression",
+        "ds.ml.eval-classification",
+        "ds.ml.validation-tuning",
         "ds.ml.loss-functions",
         "ds.ml.discriminant-analysis",
         "ds.ml.glms",
-        "ds.ml.eval-classification",
-        "ds.ml.eval-regression",
-        "ds.ml.validation-tuning",
         "ds.ml.imbalance-calibration",
         "ds.ml.feature-engineering",
         "ds.ml.clustering",
@@ -5261,14 +5457,14 @@
         "fnd.math.calculus-intuition",
         "fnd.math.linear-algebra-ml",
         "fnd.math.optimization",
-        "fnd.math.information-theory",
         "fnd.stats.descriptive",
         "fnd.stats.probability-basics",
         "fnd.stats.random-variables",
         "fnd.stats.distributions",
         "fnd.stats.conditional-bayes",
-        "fnd.stats.sampling-clt",
         "fnd.stats.joint-multivariate",
+        "fnd.math.information-theory",
+        "fnd.stats.sampling-clt",
         "fnd.stats.hypothesis-testing",
         "fnd.stats.confidence-intervals"
       ]
@@ -5328,13 +5524,13 @@
         "ds.dl.llms",
         "ds.dl.diffusion",
         "ds.dl.gnns",
-        "ds.dl.reinforcement-learning",
         "ds.dl.efficiency",
         "ds.app.time-series",
         "ds.app.forecasting-models",
         "ds.app.nlp",
         "ds.app.recsys",
         "ds.app.search-ranking",
+        "ds.dl.reinforcement-learning",
         "ds.app.recsys-at-scale"
       ]
     },
@@ -5347,10 +5543,6 @@
         "ds.eda.data-quality-missingness",
         "ds.eda.visualization-principles",
         "ds.eda.bias-leakage",
-        "ds.causal.foundations",
-        "ds.causal.quasi-experiments",
-        "ds.causal.matching-weighting",
-        "ds.causal.hte-uplift",
         "ds.ml.ensembles-stacking",
         "ds.ml.probabilistic-models",
         "ds.ml.anomaly-detection",
@@ -5362,6 +5554,10 @@
         "ds.prod.metric-design",
         "ds.prod.root-cause",
         "ds.prod.strategy-cases",
+        "ds.causal.foundations",
+        "ds.causal.quasi-experiments",
+        "ds.causal.matching-weighting",
+        "ds.causal.hte-uplift",
         "ds.mlsd.lifecycle",
         "ds.mlsd.deploy-monitor",
         "ds.mlsd.framework",
@@ -5387,12 +5583,12 @@
         "de.pipe.incremental-loads",
         "de.pipe.idempotency-backfills",
         "de.pipe.cdc",
-        "de.pipe.reliability",
         "de.dm.dimensional-basics",
         "de.dm.scd",
         "de.dm.advanced-facts",
         "de.dm.obt-wide-tables",
         "de.dm.data-vault",
+        "de.pipe.reliability",
         "de.dm.modeling-at-scale"
       ]
     },
@@ -5400,21 +5596,21 @@
       "batch": 9,
       "title": "Warehouses, query engines, Spark and distributed systems",
       "modules": [
-        "de.dist.fundamentals",
-        "de.dist.consistency-consensus",
-        "de.dist.storage-engines",
-        "de.sqlx.query-optimization",
-        "de.sqlx.query-engines",
-        "de.sqlx.warehouse-performance",
         "de.wh.warehouse-concepts",
+        "de.sqlx.query-optimization",
         "de.wh.partitioning-clustering",
+        "de.sqlx.warehouse-performance",
         "de.wh.lakehouse-formats",
-        "de.wh.storage-compute",
         "de.spark.distributed-basics",
         "de.spark.fundamentals",
         "de.spark.shuffles-partitions",
+        "de.dist.fundamentals",
+        "de.dist.consistency-consensus",
+        "de.dist.storage-engines",
         "de.spark.performance-tuning",
-        "de.spark.internals"
+        "de.sqlx.query-engines",
+        "de.spark.internals",
+        "de.wh.storage-compute"
       ]
     },
     {
@@ -5424,10 +5620,13 @@
         "de.orch.scheduling-basics",
         "de.orch.airflow",
         "de.orch.dagster-assets",
-        "de.orch.at-scale",
         "de.dbt.basics",
         "de.dbt.testing-incremental",
+        "de.cloud.fundamentals",
+        "de.cloud.iac-cicd",
         "de.dbt.at-scale",
+        "de.cloud.containers",
+        "de.orch.at-scale",
         "de.stream.batch-vs-streaming",
         "de.stream.kafka",
         "de.stream.processing",
@@ -5436,15 +5635,12 @@
         "de.dq.basics",
         "de.dq.testing-contracts",
         "de.dq.observability",
-        "de.cloud.fundamentals",
-        "de.cloud.iac-cicd",
-        "de.cloud.containers",
+        "de.gov.security-privacy",
+        "de.gov.governance-catalog",
         "de.sd.framework",
         "de.sd.classic-designs",
         "de.sd.ml-data",
         "de.sd.platform-architecture",
-        "de.gov.security-privacy",
-        "de.gov.governance-catalog",
         "de.gov.de-strategy"
       ]
     }
@@ -5616,31 +5812,31 @@
       "id": "data-shapes",
       "moduleId": "fnd.data.types-measurement",
       "engine": "table",
-      "status": "planned"
+      "status": "built"
     },
     {
       "id": "measurement-scales",
       "moduleId": "fnd.data.types-measurement",
       "engine": "table",
-      "status": "planned"
+      "status": "built"
     },
     {
       "id": "lifecycle-flow",
       "moduleId": "fnd.data.lifecycle",
       "engine": "flow",
-      "status": "planned"
+      "status": "built"
     },
     {
       "id": "relational-algebra-ops",
       "moduleId": "fnd.data.relational-model",
       "engine": "table",
-      "status": "planned"
+      "status": "built"
     },
     {
       "id": "query-evaluation-order",
       "moduleId": "fnd.data.relational-model",
       "engine": "table",
-      "status": "planned"
+      "status": "built"
     },
     {
       "id": "join-row-matcher",
@@ -5652,91 +5848,91 @@
       "id": "group-by-collapse",
       "moduleId": "fnd.data.joins-aggregation",
       "engine": "table",
-      "status": "planned"
+      "status": "built"
     },
     {
       "id": "null-logic-table",
       "moduleId": "fnd.data.joins-aggregation",
       "engine": "table",
-      "status": "planned"
+      "status": "built"
     },
     {
       "id": "window-frame-slider",
       "moduleId": "fnd.data.window-concepts",
       "engine": "table",
-      "status": "planned"
+      "status": "built"
     },
     {
       "id": "rank-ties",
       "moduleId": "fnd.data.window-concepts",
       "engine": "table",
-      "status": "planned"
+      "status": "built"
     },
     {
       "id": "normalization-split",
       "moduleId": "fnd.data.normalization",
       "engine": "table",
-      "status": "planned"
+      "status": "built"
     },
     {
       "id": "row-vs-column-store",
       "moduleId": "fnd.data.oltp-olap",
       "engine": "grid",
-      "status": "planned"
+      "status": "built"
     },
     {
       "id": "ds-lifecycle-loop",
       "moduleId": "ds.eda.role-lifecycle",
       "engine": "flow",
-      "status": "planned"
+      "status": "built"
     },
     {
       "id": "anscombe-quartet",
       "moduleId": "ds.eda.eda-concepts",
       "engine": "plot2d",
-      "status": "planned"
+      "status": "built"
     },
     {
       "id": "datasaurus-morph",
       "moduleId": "ds.eda.eda-concepts",
       "engine": "plot2d",
-      "status": "planned"
+      "status": "built"
     },
     {
       "id": "missingness-mechanisms",
       "moduleId": "ds.eda.data-quality-missingness",
       "engine": "distribution",
-      "status": "planned"
+      "status": "built"
     },
     {
       "id": "imputation-distortion",
       "moduleId": "ds.eda.data-quality-missingness",
       "engine": "plot2d",
-      "status": "planned"
+      "status": "built"
     },
     {
       "id": "chart-chooser",
       "moduleId": "ds.eda.visualization-principles",
       "engine": "graph",
-      "status": "planned"
+      "status": "built"
     },
     {
       "id": "misleading-axis",
       "moduleId": "ds.eda.visualization-principles",
       "engine": "plot2d",
-      "status": "planned"
+      "status": "built"
     },
     {
       "id": "survivorship-bias",
       "moduleId": "ds.eda.bias-leakage",
       "engine": "plot2d",
-      "status": "planned"
+      "status": "built"
     },
     {
       "id": "leakage-timeline",
       "moduleId": "ds.eda.bias-leakage",
       "engine": "timeline",
-      "status": "planned"
+      "status": "built"
     },
     {
       "id": "estimator-darts",
@@ -5922,43 +6118,43 @@
       "id": "dag-builder",
       "moduleId": "ds.causal.foundations",
       "engine": "graph",
-      "status": "planned"
+      "status": "built"
     },
     {
       "id": "collider-bias",
       "moduleId": "ds.causal.foundations",
       "engine": "graph",
-      "status": "planned"
+      "status": "built"
     },
     {
       "id": "did-parallel-trends",
       "moduleId": "ds.causal.quasi-experiments",
       "engine": "timeline",
-      "status": "planned"
+      "status": "built"
     },
     {
       "id": "rdd-cutoff",
       "moduleId": "ds.causal.quasi-experiments",
       "engine": "plot2d",
-      "status": "planned"
+      "status": "built"
     },
     {
       "id": "iv-pathway",
       "moduleId": "ds.causal.quasi-experiments",
       "engine": "graph",
-      "status": "planned"
+      "status": "built"
     },
     {
       "id": "propensity-overlap",
       "moduleId": "ds.causal.matching-weighting",
       "engine": "plot2d",
-      "status": "planned"
+      "status": "built"
     },
     {
       "id": "uplift-segments",
       "moduleId": "ds.causal.hte-uplift",
       "engine": "plot2d",
-      "status": "planned"
+      "status": "built"
     },
     {
       "id": "paradigm-map",
@@ -6180,361 +6376,361 @@
       "id": "stacking-layers",
       "moduleId": "ds.ml.ensembles-stacking",
       "engine": "graph",
-      "status": "planned"
+      "status": "built"
     },
     {
       "id": "em-gmm-fit",
       "moduleId": "ds.ml.probabilistic-models",
       "engine": "plot2d",
-      "status": "planned"
+      "status": "built"
     },
     {
       "id": "hmm-states",
       "moduleId": "ds.ml.probabilistic-models",
       "engine": "graph",
-      "status": "planned"
+      "status": "built"
     },
     {
       "id": "isolation-forest-cuts",
       "moduleId": "ds.ml.anomaly-detection",
       "engine": "plot2d",
-      "status": "planned"
+      "status": "built"
     },
     {
       "id": "shap-waterfall",
       "moduleId": "ds.ml.interpretability",
       "engine": "bars",
-      "status": "planned"
+      "status": "built"
     },
     {
       "id": "pdp-curve",
       "moduleId": "ds.ml.interpretability",
       "engine": "curve",
-      "status": "planned"
+      "status": "built"
     },
     {
       "id": "drift-shift",
       "moduleId": "ds.ml.model-failure-modes",
       "engine": "plot2d",
-      "status": "planned"
+      "status": "built"
     },
     {
       "id": "gp-posterior",
       "moduleId": "ds.ml.gaussian-processes",
       "engine": "plot2d",
-      "status": "planned"
+      "status": "built"
     },
     {
       "id": "double-descent",
       "moduleId": "ds.ml.learning-theory",
       "engine": "curve",
-      "status": "planned"
+      "status": "built"
     },
     {
       "id": "mlp-forward-pass",
       "moduleId": "ds.dl.perceptron-mlp",
       "engine": "graph",
-      "status": "planned"
+      "status": "built"
     },
     {
       "id": "universal-approx",
       "moduleId": "ds.dl.perceptron-mlp",
       "engine": "plot2d",
-      "status": "planned"
+      "status": "built"
     },
     {
       "id": "backprop-graph",
       "moduleId": "ds.dl.backprop",
       "engine": "graph",
-      "status": "planned"
+      "status": "built"
     },
     {
       "id": "activation-gallery",
       "moduleId": "ds.dl.activations-init",
       "engine": "curve",
-      "status": "planned"
+      "status": "built"
     },
     {
       "id": "vanishing-gradients",
       "moduleId": "ds.dl.activations-init",
       "engine": "curve",
-      "status": "planned"
+      "status": "built"
     },
     {
       "id": "optimizer-race",
       "moduleId": "ds.dl.optimizers",
       "engine": "landscape",
-      "status": "planned"
+      "status": "built"
     },
     {
       "id": "lr-schedules",
       "moduleId": "ds.dl.optimizers",
       "engine": "curve",
-      "status": "planned"
+      "status": "built"
     },
     {
       "id": "dropout-mask",
       "moduleId": "ds.dl.regularization",
       "engine": "grid",
-      "status": "planned"
+      "status": "built"
     },
     {
       "id": "batchnorm-shift",
       "moduleId": "ds.dl.regularization",
       "engine": "grid",
-      "status": "planned"
+      "status": "built"
     },
     {
       "id": "loss-curve-doctor",
       "moduleId": "ds.dl.training-diagnostics",
       "engine": "curve",
-      "status": "planned"
+      "status": "built"
     },
     {
       "id": "convolution-kernel-slide",
       "moduleId": "ds.dl.cnn",
       "engine": "grid",
-      "status": "planned"
+      "status": "built"
     },
     {
       "id": "receptive-field",
       "moduleId": "ds.dl.cnn",
       "engine": "grid",
-      "status": "planned"
+      "status": "built"
     },
     {
       "id": "residual-skip",
       "moduleId": "ds.dl.cnn-architectures",
       "engine": "graph",
-      "status": "planned"
+      "status": "built"
     },
     {
       "id": "rnn-unroll",
       "moduleId": "ds.dl.rnn-lstm-gru",
       "engine": "timeline",
-      "status": "planned"
+      "status": "built"
     },
     {
       "id": "lstm-gates",
       "moduleId": "ds.dl.rnn-lstm-gru",
       "engine": "graph",
-      "status": "planned"
+      "status": "built"
     },
     {
       "id": "embedding-space",
       "moduleId": "ds.dl.embeddings",
       "engine": "plot2d",
-      "status": "planned"
+      "status": "built"
     },
     {
       "id": "attention-heatmap",
       "moduleId": "ds.dl.attention",
       "engine": "grid",
-      "status": "planned"
+      "status": "built"
     },
     {
       "id": "transformer-block-flow",
       "moduleId": "ds.dl.transformers",
       "engine": "flow",
-      "status": "planned"
+      "status": "built"
     },
     {
       "id": "positional-encoding",
       "moduleId": "ds.dl.transformers",
       "engine": "grid",
-      "status": "planned"
+      "status": "built"
     },
     {
       "id": "causal-mask",
       "moduleId": "ds.dl.transformers",
       "engine": "grid",
-      "status": "planned"
+      "status": "built"
     },
     {
       "id": "freeze-unfreeze",
       "moduleId": "ds.dl.transfer-learning",
       "engine": "flow",
-      "status": "planned"
+      "status": "built"
     },
     {
       "id": "latent-space-walk",
       "moduleId": "ds.dl.autoencoders-vae",
       "engine": "plot2d",
-      "status": "planned"
+      "status": "built"
     },
     {
       "id": "gan-duel",
       "moduleId": "ds.dl.gans",
       "engine": "flow",
-      "status": "planned"
+      "status": "built"
     },
     {
       "id": "bbox-iou",
       "moduleId": "ds.dl.vision-tasks",
       "engine": "grid",
-      "status": "planned"
+      "status": "built"
     },
     {
       "id": "architecture-decision-map",
       "moduleId": "ds.dl.choosing-architecture",
       "engine": "graph",
-      "status": "planned"
+      "status": "built"
     },
     {
       "id": "contrastive-pull-push",
       "moduleId": "ds.dl.self-supervised",
       "engine": "plot2d",
-      "status": "planned"
+      "status": "built"
     },
     {
       "id": "next-token-sampling",
       "moduleId": "ds.dl.llms",
       "engine": "distribution",
-      "status": "planned"
+      "status": "built"
     },
     {
       "id": "scaling-laws",
       "moduleId": "ds.dl.llms",
       "engine": "curve",
-      "status": "planned"
+      "status": "built"
     },
     {
       "id": "rag-flow",
       "moduleId": "ds.dl.llms",
       "engine": "flow",
-      "status": "planned"
+      "status": "built"
     },
     {
       "id": "noise-denoise",
       "moduleId": "ds.dl.diffusion",
       "engine": "distribution",
-      "status": "planned"
+      "status": "built"
     },
     {
       "id": "message-passing",
       "moduleId": "ds.dl.gnns",
       "engine": "graph",
-      "status": "planned"
+      "status": "built"
     },
     {
       "id": "gridworld-q",
       "moduleId": "ds.dl.reinforcement-learning",
       "engine": "grid",
-      "status": "planned"
+      "status": "built"
     },
     {
       "id": "distillation-teacher-student",
       "moduleId": "ds.dl.efficiency",
       "engine": "flow",
-      "status": "planned"
+      "status": "built"
     },
     {
       "id": "seasonal-decompose",
       "moduleId": "ds.app.time-series",
       "engine": "timeline",
-      "status": "planned"
+      "status": "built"
     },
     {
       "id": "acf-plot",
       "moduleId": "ds.app.time-series",
       "engine": "timeline",
-      "status": "planned"
+      "status": "built"
     },
     {
       "id": "forecast-fan",
       "moduleId": "ds.app.forecasting-models",
       "engine": "timeline",
-      "status": "planned"
+      "status": "built"
     },
     {
       "id": "tfidf-weights",
       "moduleId": "ds.app.nlp",
       "engine": "table",
-      "status": "planned"
+      "status": "built"
     },
     {
       "id": "matrix-factorization",
       "moduleId": "ds.app.recsys",
       "engine": "grid",
-      "status": "planned"
+      "status": "built"
     },
     {
       "id": "two-tower",
       "moduleId": "ds.app.recsys",
       "engine": "plot2d",
-      "status": "planned"
+      "status": "built"
     },
     {
       "id": "ranking-metrics",
       "moduleId": "ds.app.search-ranking",
       "engine": "grid",
-      "status": "planned"
+      "status": "built"
     },
     {
       "id": "multi-stage-funnel",
       "moduleId": "ds.app.recsys-at-scale",
       "engine": "flow",
-      "status": "planned"
+      "status": "built"
     },
     {
       "id": "funnel-flow",
       "moduleId": "ds.prod.metrics-basics",
       "engine": "flow",
-      "status": "planned"
+      "status": "built"
     },
     {
       "id": "retention-curve",
       "moduleId": "ds.prod.metrics-basics",
       "engine": "curve",
-      "status": "planned"
+      "status": "built"
     },
     {
       "id": "goodhart",
       "moduleId": "ds.prod.metric-design",
       "engine": "curve",
-      "status": "planned"
+      "status": "built"
     },
     {
       "id": "metric-tree-drilldown",
       "moduleId": "ds.prod.root-cause",
       "engine": "graph",
-      "status": "planned"
+      "status": "built"
     },
     {
       "id": "tradeoff-matrix",
       "moduleId": "ds.prod.strategy-cases",
       "engine": "grid",
-      "status": "planned"
+      "status": "built"
     },
     {
       "id": "ml-lifecycle-loop",
       "moduleId": "ds.mlsd.lifecycle",
       "engine": "flow",
-      "status": "planned"
+      "status": "built"
     },
     {
       "id": "batch-vs-online-serving",
       "moduleId": "ds.mlsd.deploy-monitor",
       "engine": "flow",
-      "status": "planned"
+      "status": "built"
     },
     {
       "id": "mlsd-canvas",
       "moduleId": "ds.mlsd.framework",
       "engine": "flow",
-      "status": "planned"
+      "status": "built"
     },
     {
       "id": "ads-ctr-architecture",
       "moduleId": "ds.mlsd.case-systems",
       "engine": "flow",
-      "status": "planned"
+      "status": "built"
     },
     {
       "id": "data-platform-layers",
       "moduleId": "de.pipe.role-lifecycle",
       "engine": "flow",
-      "status": "planned"
+      "status": "built"
     },
     {
       "id": "pipeline-stages",
@@ -6546,187 +6742,187 @@
       "id": "etl-elt-swap",
       "moduleId": "de.pipe.etl-vs-elt",
       "engine": "flow",
-      "status": "planned"
+      "status": "built"
     },
     {
       "id": "medallion-layers",
       "moduleId": "de.pipe.etl-vs-elt",
       "engine": "flow",
-      "status": "planned"
+      "status": "built"
     },
     {
       "id": "row-vs-columnar-file",
       "moduleId": "de.pipe.file-formats",
       "engine": "grid",
-      "status": "planned"
+      "status": "built"
     },
     {
       "id": "schema-compat",
       "moduleId": "de.pipe.serialization-schemas",
       "engine": "table",
-      "status": "planned"
+      "status": "built"
     },
     {
       "id": "watermark-cursor",
       "moduleId": "de.pipe.incremental-loads",
       "engine": "timeline",
-      "status": "planned"
+      "status": "built"
     },
     {
       "id": "idempotent-rerun",
       "moduleId": "de.pipe.idempotency-backfills",
       "engine": "table",
-      "status": "planned"
+      "status": "built"
     },
     {
       "id": "backfill-partitions",
       "moduleId": "de.pipe.idempotency-backfills",
       "engine": "timeline",
-      "status": "planned"
+      "status": "built"
     },
     {
       "id": "cdc-log-replay",
       "moduleId": "de.pipe.cdc",
       "engine": "flow",
-      "status": "planned"
+      "status": "built"
     },
     {
       "id": "retry-dlq",
       "moduleId": "de.pipe.reliability",
       "engine": "flow",
-      "status": "planned"
+      "status": "built"
     },
     {
       "id": "star-schema-assemble",
       "moduleId": "de.dm.dimensional-basics",
       "engine": "table",
-      "status": "planned"
+      "status": "built"
     },
     {
       "id": "scd2-timeline",
       "moduleId": "de.dm.scd",
       "engine": "table",
-      "status": "planned"
+      "status": "built"
     },
     {
       "id": "snapshot-vs-accumulating",
       "moduleId": "de.dm.advanced-facts",
       "engine": "table",
-      "status": "planned"
+      "status": "built"
     },
     {
       "id": "fanout-explosion",
       "moduleId": "de.dm.obt-wide-tables",
       "engine": "table",
-      "status": "planned"
+      "status": "built"
     },
     {
       "id": "hub-link-satellite",
       "moduleId": "de.dm.data-vault",
       "engine": "table",
-      "status": "planned"
+      "status": "built"
     },
     {
       "id": "bus-matrix",
       "moduleId": "de.dm.modeling-at-scale",
       "engine": "grid",
-      "status": "planned"
+      "status": "built"
     },
     {
       "id": "replication-partition",
       "moduleId": "de.dist.fundamentals",
       "engine": "cluster",
-      "status": "planned"
+      "status": "built"
     },
     {
       "id": "hash-ring",
       "moduleId": "de.dist.fundamentals",
       "engine": "cluster",
-      "status": "planned"
+      "status": "built"
     },
     {
       "id": "raft-election",
       "moduleId": "de.dist.consistency-consensus",
       "engine": "cluster",
-      "status": "planned"
+      "status": "built"
     },
     {
       "id": "quorum-read-write",
       "moduleId": "de.dist.consistency-consensus",
       "engine": "cluster",
-      "status": "planned"
+      "status": "built"
     },
     {
       "id": "lsm-compaction",
       "moduleId": "de.dist.storage-engines",
       "engine": "cluster",
-      "status": "planned"
+      "status": "built"
     },
     {
       "id": "hash-join-build-probe",
       "moduleId": "de.sqlx.query-optimization",
       "engine": "cluster",
-      "status": "planned"
+      "status": "built"
     },
     {
       "id": "partition-pruning",
       "moduleId": "de.sqlx.query-optimization",
       "engine": "cluster",
-      "status": "planned"
+      "status": "built"
     },
     {
       "id": "mpp-fragments",
       "moduleId": "de.sqlx.query-engines",
       "engine": "cluster",
-      "status": "planned"
+      "status": "built"
     },
     {
       "id": "skew-hotspot",
       "moduleId": "de.sqlx.warehouse-performance",
       "engine": "cluster",
-      "status": "planned"
+      "status": "built"
     },
     {
       "id": "storage-compute-separation",
       "moduleId": "de.wh.warehouse-concepts",
       "engine": "cluster",
-      "status": "planned"
+      "status": "built"
     },
     {
       "id": "partition-pruning-files",
       "moduleId": "de.wh.partitioning-clustering",
       "engine": "cluster",
-      "status": "planned"
+      "status": "built"
     },
     {
       "id": "transaction-log-commits",
       "moduleId": "de.wh.lakehouse-formats",
       "engine": "cluster",
-      "status": "planned"
+      "status": "built"
     },
     {
       "id": "cow-vs-mor",
       "moduleId": "de.wh.lakehouse-formats",
       "engine": "cluster",
-      "status": "planned"
+      "status": "built"
     },
     {
       "id": "compaction-small-files",
       "moduleId": "de.wh.storage-compute",
       "engine": "cluster",
-      "status": "planned"
+      "status": "built"
     },
     {
       "id": "map-shuffle-reduce",
       "moduleId": "de.spark.distributed-basics",
       "engine": "flow",
-      "status": "planned"
+      "status": "built"
     },
     {
       "id": "spark-dag-stages",
       "moduleId": "de.spark.fundamentals",
       "engine": "graph",
-      "status": "planned"
+      "status": "built"
     },
     {
       "id": "shuffle-partition-diagram",
@@ -6738,175 +6934,175 @@
       "id": "broadcast-vs-sortmerge",
       "moduleId": "de.spark.shuffles-partitions",
       "engine": "cluster",
-      "status": "planned"
+      "status": "built"
     },
     {
       "id": "salting-skew",
       "moduleId": "de.spark.performance-tuning",
       "engine": "cluster",
-      "status": "planned"
+      "status": "built"
     },
     {
       "id": "catalyst-phases",
       "moduleId": "de.spark.internals",
       "engine": "graph",
-      "status": "planned"
+      "status": "built"
     },
     {
       "id": "dag-scheduler",
       "moduleId": "de.orch.scheduling-basics",
       "engine": "graph",
-      "status": "planned"
+      "status": "built"
     },
     {
       "id": "airflow-catchup",
       "moduleId": "de.orch.airflow",
       "engine": "timeline",
-      "status": "planned"
+      "status": "built"
     },
     {
       "id": "asset-graph",
       "moduleId": "de.orch.dagster-assets",
       "engine": "graph",
-      "status": "planned"
+      "status": "built"
     },
     {
       "id": "cross-dag-deps",
       "moduleId": "de.orch.at-scale",
       "engine": "graph",
-      "status": "planned"
+      "status": "built"
     },
     {
       "id": "ref-dag",
       "moduleId": "de.dbt.basics",
       "engine": "graph",
-      "status": "planned"
+      "status": "built"
     },
     {
       "id": "incremental-merge",
       "moduleId": "de.dbt.testing-incremental",
       "engine": "table",
-      "status": "planned"
+      "status": "built"
     },
     {
       "id": "slim-ci-state",
       "moduleId": "de.dbt.at-scale",
       "engine": "timeline",
-      "status": "planned"
+      "status": "built"
     },
     {
       "id": "batch-vs-stream-river",
       "moduleId": "de.stream.batch-vs-streaming",
       "engine": "flow",
-      "status": "planned"
+      "status": "built"
     },
     {
       "id": "kafka-partitions-offsets",
       "moduleId": "de.stream.kafka",
       "engine": "flow",
-      "status": "planned"
+      "status": "built"
     },
     {
       "id": "window-types",
       "moduleId": "de.stream.processing",
       "engine": "timeline",
-      "status": "planned"
+      "status": "built"
     },
     {
       "id": "watermark-late-events",
       "moduleId": "de.stream.processing",
       "engine": "timeline",
-      "status": "planned"
+      "status": "built"
     },
     {
       "id": "delivery-guarantees",
       "moduleId": "de.stream.delivery-semantics",
       "engine": "timeline",
-      "status": "planned"
+      "status": "built"
     },
     {
       "id": "lambda-vs-kappa",
       "moduleId": "de.stream.architecture",
       "engine": "flow",
-      "status": "planned"
+      "status": "built"
     },
     {
       "id": "quality-dimensions",
       "moduleId": "de.dq.basics",
       "engine": "grid",
-      "status": "planned"
+      "status": "built"
     },
     {
       "id": "contract-handshake",
       "moduleId": "de.dq.testing-contracts",
       "engine": "flow",
-      "status": "planned"
+      "status": "built"
     },
     {
       "id": "lineage-blast-radius",
       "moduleId": "de.dq.observability",
       "engine": "graph",
-      "status": "planned"
+      "status": "built"
     },
     {
       "id": "cloud-building-blocks",
       "moduleId": "de.cloud.fundamentals",
       "engine": "flow",
-      "status": "planned"
+      "status": "built"
     },
     {
       "id": "iac-plan-apply",
       "moduleId": "de.cloud.iac-cicd",
       "engine": "flow",
-      "status": "planned"
+      "status": "built"
     },
     {
       "id": "container-orchestration",
       "moduleId": "de.cloud.containers",
       "engine": "cluster",
-      "status": "planned"
+      "status": "built"
     },
     {
       "id": "design-canvas",
       "moduleId": "de.sd.framework",
       "engine": "flow",
-      "status": "planned"
+      "status": "built"
     },
     {
       "id": "clickstream-architecture",
       "moduleId": "de.sd.classic-designs",
       "engine": "flow",
-      "status": "planned"
+      "status": "built"
     },
     {
       "id": "feature-store-online-offline",
       "moduleId": "de.sd.ml-data",
       "engine": "flow",
-      "status": "planned"
+      "status": "built"
     },
     {
       "id": "data-mesh-domains",
       "moduleId": "de.sd.platform-architecture",
       "engine": "graph",
-      "status": "planned"
+      "status": "built"
     },
     {
       "id": "masking-rls",
       "moduleId": "de.gov.security-privacy",
       "engine": "table",
-      "status": "planned"
+      "status": "built"
     },
     {
       "id": "erasure-propagation",
       "moduleId": "de.gov.governance-catalog",
       "engine": "graph",
-      "status": "planned"
+      "status": "built"
     },
     {
       "id": "platform-roadmap",
       "moduleId": "de.gov.de-strategy",
       "engine": "timeline",
-      "status": "planned"
+      "status": "built"
     }
   ],
   "graph": {
@@ -6918,10 +7114,6 @@
       {
         "from": "fnd.math.calculus-intuition",
         "to": "fnd.math.optimization"
-      },
-      {
-        "from": "fnd.stats.distributions",
-        "to": "fnd.math.information-theory"
       },
       {
         "from": "fnd.stats.probability-basics",
@@ -6940,16 +7132,20 @@
         "to": "fnd.stats.conditional-bayes"
       },
       {
-        "from": "fnd.stats.distributions",
-        "to": "fnd.stats.sampling-clt"
-      },
-      {
         "from": "fnd.stats.random-variables",
         "to": "fnd.stats.joint-multivariate"
       },
       {
         "from": "fnd.stats.distributions",
         "to": "fnd.stats.joint-multivariate"
+      },
+      {
+        "from": "fnd.stats.distributions",
+        "to": "fnd.math.information-theory"
+      },
+      {
+        "from": "fnd.stats.distributions",
+        "to": "fnd.stats.sampling-clt"
       },
       {
         "from": "fnd.stats.sampling-clt",
@@ -7002,6 +7198,66 @@
       {
         "from": "fnd.stats.sampling-clt",
         "to": "ds.eda.bias-leakage"
+      },
+      {
+        "from": "fnd.stats.descriptive",
+        "to": "ds.ml.learning-paradigms"
+      },
+      {
+        "from": "ds.ml.learning-paradigms",
+        "to": "ds.ml.generalization"
+      },
+      {
+        "from": "ds.ml.generalization",
+        "to": "ds.ml.linear-regression"
+      },
+      {
+        "from": "fnd.math.linear-algebra-intuition",
+        "to": "ds.ml.linear-regression"
+      },
+      {
+        "from": "ds.ml.generalization",
+        "to": "ds.ml.knn"
+      },
+      {
+        "from": "ds.ml.linear-regression",
+        "to": "ds.ml.logistic-regression"
+      },
+      {
+        "from": "fnd.math.optimization",
+        "to": "ds.ml.logistic-regression"
+      },
+      {
+        "from": "ds.ml.linear-regression",
+        "to": "ds.ml.bias-variance"
+      },
+      {
+        "from": "ds.ml.knn",
+        "to": "ds.ml.bias-variance"
+      },
+      {
+        "from": "ds.ml.bias-variance",
+        "to": "ds.ml.regularization"
+      },
+      {
+        "from": "ds.ml.logistic-regression",
+        "to": "ds.ml.regularization"
+      },
+      {
+        "from": "ds.ml.linear-regression",
+        "to": "ds.ml.eval-regression"
+      },
+      {
+        "from": "ds.ml.logistic-regression",
+        "to": "ds.ml.eval-classification"
+      },
+      {
+        "from": "ds.ml.generalization",
+        "to": "ds.ml.validation-tuning"
+      },
+      {
+        "from": "ds.ml.bias-variance",
+        "to": "ds.ml.validation-tuning"
       },
       {
         "from": "fnd.stats.sampling-clt",
@@ -7058,138 +7314,6 @@
       {
         "from": "ds.inf.bayesian",
         "to": "ds.inf.bayesian-computation"
-      },
-      {
-        "from": "fnd.stats.sampling-clt",
-        "to": "ds.exp.ab-fundamentals"
-      },
-      {
-        "from": "ds.exp.ab-fundamentals",
-        "to": "ds.exp.power-sample-size"
-      },
-      {
-        "from": "fnd.stats.hypothesis-testing",
-        "to": "ds.exp.power-sample-size"
-      },
-      {
-        "from": "ds.exp.power-sample-size",
-        "to": "ds.exp.analysis-pitfalls"
-      },
-      {
-        "from": "ds.exp.ab-fundamentals",
-        "to": "ds.exp.metrics-guardrails"
-      },
-      {
-        "from": "ds.prod.metrics-basics",
-        "to": "ds.exp.metrics-guardrails"
-      },
-      {
-        "from": "ds.exp.analysis-pitfalls",
-        "to": "ds.exp.variance-reduction"
-      },
-      {
-        "from": "ds.inf.regression-inference",
-        "to": "ds.exp.variance-reduction"
-      },
-      {
-        "from": "ds.exp.analysis-pitfalls",
-        "to": "ds.exp.sequential-testing"
-      },
-      {
-        "from": "ds.exp.analysis-pitfalls",
-        "to": "ds.exp.interference"
-      },
-      {
-        "from": "ds.exp.ab-fundamentals",
-        "to": "ds.exp.bandits"
-      },
-      {
-        "from": "ds.inf.bayesian",
-        "to": "ds.exp.bandits"
-      },
-      {
-        "from": "ds.exp.variance-reduction",
-        "to": "ds.exp.platform-at-scale"
-      },
-      {
-        "from": "ds.exp.sequential-testing",
-        "to": "ds.exp.platform-at-scale"
-      },
-      {
-        "from": "ds.exp.interference",
-        "to": "ds.exp.platform-at-scale"
-      },
-      {
-        "from": "ds.exp.ab-fundamentals",
-        "to": "ds.causal.foundations"
-      },
-      {
-        "from": "ds.inf.regression-inference",
-        "to": "ds.causal.foundations"
-      },
-      {
-        "from": "ds.causal.foundations",
-        "to": "ds.causal.quasi-experiments"
-      },
-      {
-        "from": "ds.causal.foundations",
-        "to": "ds.causal.matching-weighting"
-      },
-      {
-        "from": "ds.ml.logistic-regression",
-        "to": "ds.causal.matching-weighting"
-      },
-      {
-        "from": "ds.causal.matching-weighting",
-        "to": "ds.causal.hte-uplift"
-      },
-      {
-        "from": "ds.ml.random-forests",
-        "to": "ds.causal.hte-uplift"
-      },
-      {
-        "from": "fnd.stats.descriptive",
-        "to": "ds.ml.learning-paradigms"
-      },
-      {
-        "from": "ds.ml.learning-paradigms",
-        "to": "ds.ml.generalization"
-      },
-      {
-        "from": "ds.ml.generalization",
-        "to": "ds.ml.linear-regression"
-      },
-      {
-        "from": "fnd.math.linear-algebra-intuition",
-        "to": "ds.ml.linear-regression"
-      },
-      {
-        "from": "ds.ml.generalization",
-        "to": "ds.ml.knn"
-      },
-      {
-        "from": "ds.ml.linear-regression",
-        "to": "ds.ml.logistic-regression"
-      },
-      {
-        "from": "fnd.math.optimization",
-        "to": "ds.ml.logistic-regression"
-      },
-      {
-        "from": "ds.ml.linear-regression",
-        "to": "ds.ml.bias-variance"
-      },
-      {
-        "from": "ds.ml.knn",
-        "to": "ds.ml.bias-variance"
-      },
-      {
-        "from": "ds.ml.bias-variance",
-        "to": "ds.ml.regularization"
-      },
-      {
-        "from": "ds.ml.logistic-regression",
-        "to": "ds.ml.regularization"
       },
       {
         "from": "ds.ml.logistic-regression",
@@ -7250,22 +7374,6 @@
       {
         "from": "ds.ml.loss-functions",
         "to": "ds.ml.gradient-boosting"
-      },
-      {
-        "from": "ds.ml.logistic-regression",
-        "to": "ds.ml.eval-classification"
-      },
-      {
-        "from": "ds.ml.linear-regression",
-        "to": "ds.ml.eval-regression"
-      },
-      {
-        "from": "ds.ml.generalization",
-        "to": "ds.ml.validation-tuning"
-      },
-      {
-        "from": "ds.ml.bias-variance",
-        "to": "ds.ml.validation-tuning"
       },
       {
         "from": "ds.ml.eval-classification",
@@ -7552,14 +7660,6 @@
         "to": "ds.dl.gnns"
       },
       {
-        "from": "ds.dl.optimizers",
-        "to": "ds.dl.reinforcement-learning"
-      },
-      {
-        "from": "ds.exp.bandits",
-        "to": "ds.dl.reinforcement-learning"
-      },
-      {
         "from": "ds.dl.transfer-learning",
         "to": "ds.dl.efficiency"
       },
@@ -7612,14 +7712,6 @@
         "to": "ds.app.search-ranking"
       },
       {
-        "from": "ds.app.recsys",
-        "to": "ds.app.recsys-at-scale"
-      },
-      {
-        "from": "ds.mlsd.framework",
-        "to": "ds.app.recsys-at-scale"
-      },
-      {
         "from": "fnd.data.joins-aggregation",
         "to": "ds.prod.metrics-basics"
       },
@@ -7636,12 +7728,108 @@
         "to": "ds.prod.root-cause"
       },
       {
+        "from": "fnd.stats.sampling-clt",
+        "to": "ds.exp.ab-fundamentals"
+      },
+      {
+        "from": "ds.exp.ab-fundamentals",
+        "to": "ds.exp.power-sample-size"
+      },
+      {
+        "from": "fnd.stats.hypothesis-testing",
+        "to": "ds.exp.power-sample-size"
+      },
+      {
+        "from": "ds.exp.power-sample-size",
+        "to": "ds.exp.analysis-pitfalls"
+      },
+      {
+        "from": "ds.exp.ab-fundamentals",
+        "to": "ds.exp.metrics-guardrails"
+      },
+      {
+        "from": "ds.prod.metrics-basics",
+        "to": "ds.exp.metrics-guardrails"
+      },
+      {
+        "from": "ds.exp.analysis-pitfalls",
+        "to": "ds.exp.variance-reduction"
+      },
+      {
+        "from": "ds.inf.regression-inference",
+        "to": "ds.exp.variance-reduction"
+      },
+      {
+        "from": "ds.exp.analysis-pitfalls",
+        "to": "ds.exp.sequential-testing"
+      },
+      {
+        "from": "ds.exp.analysis-pitfalls",
+        "to": "ds.exp.interference"
+      },
+      {
+        "from": "ds.exp.ab-fundamentals",
+        "to": "ds.exp.bandits"
+      },
+      {
+        "from": "ds.inf.bayesian",
+        "to": "ds.exp.bandits"
+      },
+      {
+        "from": "ds.dl.optimizers",
+        "to": "ds.dl.reinforcement-learning"
+      },
+      {
+        "from": "ds.exp.bandits",
+        "to": "ds.dl.reinforcement-learning"
+      },
+      {
         "from": "ds.prod.root-cause",
         "to": "ds.prod.strategy-cases"
       },
       {
         "from": "ds.exp.metrics-guardrails",
         "to": "ds.prod.strategy-cases"
+      },
+      {
+        "from": "ds.exp.variance-reduction",
+        "to": "ds.exp.platform-at-scale"
+      },
+      {
+        "from": "ds.exp.sequential-testing",
+        "to": "ds.exp.platform-at-scale"
+      },
+      {
+        "from": "ds.exp.interference",
+        "to": "ds.exp.platform-at-scale"
+      },
+      {
+        "from": "ds.exp.ab-fundamentals",
+        "to": "ds.causal.foundations"
+      },
+      {
+        "from": "ds.inf.regression-inference",
+        "to": "ds.causal.foundations"
+      },
+      {
+        "from": "ds.causal.foundations",
+        "to": "ds.causal.quasi-experiments"
+      },
+      {
+        "from": "ds.causal.foundations",
+        "to": "ds.causal.matching-weighting"
+      },
+      {
+        "from": "ds.ml.logistic-regression",
+        "to": "ds.causal.matching-weighting"
+      },
+      {
+        "from": "ds.causal.matching-weighting",
+        "to": "ds.causal.hte-uplift"
+      },
+      {
+        "from": "ds.ml.random-forests",
+        "to": "ds.causal.hte-uplift"
       },
       {
         "from": "ds.ml.validation-tuning",
@@ -7662,6 +7850,14 @@
       {
         "from": "ds.ml.choosing-a-model",
         "to": "ds.mlsd.framework"
+      },
+      {
+        "from": "ds.app.recsys",
+        "to": "ds.app.recsys-at-scale"
+      },
+      {
+        "from": "ds.mlsd.framework",
+        "to": "ds.app.recsys-at-scale"
       },
       {
         "from": "ds.mlsd.framework",
@@ -7712,14 +7908,6 @@
         "to": "de.pipe.cdc"
       },
       {
-        "from": "de.pipe.idempotency-backfills",
-        "to": "de.pipe.reliability"
-      },
-      {
-        "from": "de.orch.airflow",
-        "to": "de.pipe.reliability"
-      },
-      {
         "from": "fnd.data.oltp-olap",
         "to": "de.dm.dimensional-basics"
       },
@@ -7748,32 +7936,8 @@
         "to": "de.dm.data-vault"
       },
       {
-        "from": "de.dm.scd",
-        "to": "de.dm.modeling-at-scale"
-      },
-      {
-        "from": "de.dm.advanced-facts",
-        "to": "de.dm.modeling-at-scale"
-      },
-      {
-        "from": "de.dbt.testing-incremental",
-        "to": "de.dm.modeling-at-scale"
-      },
-      {
-        "from": "de.spark.distributed-basics",
-        "to": "de.dist.fundamentals"
-      },
-      {
-        "from": "de.dist.fundamentals",
-        "to": "de.dist.consistency-consensus"
-      },
-      {
-        "from": "de.dist.fundamentals",
-        "to": "de.dist.storage-engines"
-      },
-      {
         "from": "fnd.data.oltp-olap",
-        "to": "de.dist.storage-engines"
+        "to": "de.wh.warehouse-concepts"
       },
       {
         "from": "de.wh.warehouse-concepts",
@@ -7784,26 +7948,6 @@
         "to": "de.sqlx.query-optimization"
       },
       {
-        "from": "de.sqlx.query-optimization",
-        "to": "de.sqlx.query-engines"
-      },
-      {
-        "from": "de.dist.fundamentals",
-        "to": "de.sqlx.query-engines"
-      },
-      {
-        "from": "de.sqlx.query-optimization",
-        "to": "de.sqlx.warehouse-performance"
-      },
-      {
-        "from": "de.wh.partitioning-clustering",
-        "to": "de.sqlx.warehouse-performance"
-      },
-      {
-        "from": "fnd.data.oltp-olap",
-        "to": "de.wh.warehouse-concepts"
-      },
-      {
         "from": "de.wh.warehouse-concepts",
         "to": "de.wh.partitioning-clustering"
       },
@@ -7812,16 +7956,16 @@
         "to": "de.wh.partitioning-clustering"
       },
       {
+        "from": "de.sqlx.query-optimization",
+        "to": "de.sqlx.warehouse-performance"
+      },
+      {
+        "from": "de.wh.partitioning-clustering",
+        "to": "de.sqlx.warehouse-performance"
+      },
+      {
         "from": "de.wh.partitioning-clustering",
         "to": "de.wh.lakehouse-formats"
-      },
-      {
-        "from": "de.wh.lakehouse-formats",
-        "to": "de.wh.storage-compute"
-      },
-      {
-        "from": "de.spark.shuffles-partitions",
-        "to": "de.wh.storage-compute"
       },
       {
         "from": "de.pipe.pipeline-anatomy",
@@ -7840,8 +7984,32 @@
         "to": "de.spark.shuffles-partitions"
       },
       {
+        "from": "de.spark.distributed-basics",
+        "to": "de.dist.fundamentals"
+      },
+      {
+        "from": "de.dist.fundamentals",
+        "to": "de.dist.consistency-consensus"
+      },
+      {
+        "from": "de.dist.fundamentals",
+        "to": "de.dist.storage-engines"
+      },
+      {
+        "from": "fnd.data.oltp-olap",
+        "to": "de.dist.storage-engines"
+      },
+      {
         "from": "de.spark.shuffles-partitions",
         "to": "de.spark.performance-tuning"
+      },
+      {
+        "from": "de.sqlx.query-optimization",
+        "to": "de.sqlx.query-engines"
+      },
+      {
+        "from": "de.dist.fundamentals",
+        "to": "de.sqlx.query-engines"
       },
       {
         "from": "de.spark.performance-tuning",
@@ -7850,6 +8018,14 @@
       {
         "from": "de.sqlx.query-engines",
         "to": "de.spark.internals"
+      },
+      {
+        "from": "de.wh.lakehouse-formats",
+        "to": "de.wh.storage-compute"
+      },
+      {
+        "from": "de.spark.shuffles-partitions",
+        "to": "de.wh.storage-compute"
       },
       {
         "from": "de.pipe.pipeline-anatomy",
@@ -7868,12 +8044,12 @@
         "to": "de.orch.dagster-assets"
       },
       {
-        "from": "de.orch.airflow",
-        "to": "de.orch.at-scale"
+        "from": "de.pipe.idempotency-backfills",
+        "to": "de.pipe.reliability"
       },
       {
-        "from": "de.cloud.containers",
-        "to": "de.orch.at-scale"
+        "from": "de.orch.airflow",
+        "to": "de.pipe.reliability"
       },
       {
         "from": "de.pipe.etl-vs-elt",
@@ -7892,12 +8068,44 @@
         "to": "de.dbt.testing-incremental"
       },
       {
+        "from": "de.dm.scd",
+        "to": "de.dm.modeling-at-scale"
+      },
+      {
+        "from": "de.dm.advanced-facts",
+        "to": "de.dm.modeling-at-scale"
+      },
+      {
+        "from": "de.dbt.testing-incremental",
+        "to": "de.dm.modeling-at-scale"
+      },
+      {
+        "from": "fnd.data.lifecycle",
+        "to": "de.cloud.fundamentals"
+      },
+      {
+        "from": "de.cloud.fundamentals",
+        "to": "de.cloud.iac-cicd"
+      },
+      {
         "from": "de.dbt.testing-incremental",
         "to": "de.dbt.at-scale"
       },
       {
         "from": "de.cloud.iac-cicd",
         "to": "de.dbt.at-scale"
+      },
+      {
+        "from": "de.cloud.iac-cicd",
+        "to": "de.cloud.containers"
+      },
+      {
+        "from": "de.orch.airflow",
+        "to": "de.orch.at-scale"
+      },
+      {
+        "from": "de.cloud.containers",
+        "to": "de.orch.at-scale"
       },
       {
         "from": "de.pipe.etl-vs-elt",
@@ -7948,16 +8156,16 @@
         "to": "de.dq.observability"
       },
       {
-        "from": "fnd.data.lifecycle",
-        "to": "de.cloud.fundamentals"
-      },
-      {
         "from": "de.cloud.fundamentals",
-        "to": "de.cloud.iac-cicd"
+        "to": "de.gov.security-privacy"
       },
       {
-        "from": "de.cloud.iac-cicd",
-        "to": "de.cloud.containers"
+        "from": "de.gov.security-privacy",
+        "to": "de.gov.governance-catalog"
+      },
+      {
+        "from": "de.dq.testing-contracts",
+        "to": "de.gov.governance-catalog"
       },
       {
         "from": "de.pipe.idempotency-backfills",
@@ -8004,18 +8212,6 @@
         "to": "de.sd.platform-architecture"
       },
       {
-        "from": "de.cloud.fundamentals",
-        "to": "de.gov.security-privacy"
-      },
-      {
-        "from": "de.gov.security-privacy",
-        "to": "de.gov.governance-catalog"
-      },
-      {
-        "from": "de.dq.testing-contracts",
-        "to": "de.gov.governance-catalog"
-      },
-      {
         "from": "de.sd.platform-architecture",
         "to": "de.gov.de-strategy"
       }
@@ -8023,62 +8219,49 @@
     "topologicalOrder": [
       "fnd.math.linear-algebra-intuition",
       "fnd.math.calculus-intuition",
-      "fnd.stats.descriptive",
-      "fnd.stats.probability-basics",
-      "fnd.data.types-measurement",
-      "fnd.data.lifecycle",
-      "fnd.data.relational-model",
-      "ds.eda.role-lifecycle",
-      "ds.eda.eda-concepts",
-      "de.pipe.role-lifecycle",
-      "de.pipe.pipeline-anatomy",
       "fnd.math.linear-algebra-ml",
       "fnd.math.optimization",
+      "fnd.stats.descriptive",
+      "fnd.stats.probability-basics",
       "fnd.stats.random-variables",
       "fnd.stats.distributions",
       "fnd.stats.conditional-bayes",
+      "fnd.stats.joint-multivariate",
+      "fnd.math.information-theory",
       "fnd.stats.sampling-clt",
+      "fnd.stats.hypothesis-testing",
+      "fnd.stats.confidence-intervals",
+      "fnd.data.types-measurement",
+      "fnd.data.lifecycle",
+      "fnd.data.relational-model",
       "fnd.data.joins-aggregation",
       "fnd.data.window-concepts",
       "fnd.data.normalization",
       "fnd.data.oltp-olap",
+      "ds.eda.role-lifecycle",
+      "ds.eda.eda-concepts",
       "ds.eda.data-quality-missingness",
       "ds.eda.visualization-principles",
-      "ds.inf.estimation",
-      "ds.exp.ab-fundamentals",
+      "ds.eda.bias-leakage",
       "ds.ml.learning-paradigms",
       "ds.ml.generalization",
       "ds.ml.linear-regression",
       "ds.ml.knn",
       "ds.ml.logistic-regression",
-      "ds.prod.metrics-basics",
-      "de.pipe.etl-vs-elt",
-      "de.pipe.file-formats",
-      "de.dm.dimensional-basics",
-      "de.wh.warehouse-concepts",
-      "de.spark.distributed-basics",
-      "de.orch.scheduling-basics",
-      "de.dbt.basics",
-      "de.stream.batch-vs-streaming",
-      "de.dq.basics",
-      "de.cloud.fundamentals",
-      "fnd.math.information-theory",
-      "fnd.stats.joint-multivariate",
-      "fnd.stats.hypothesis-testing",
-      "fnd.stats.confidence-intervals",
-      "ds.eda.bias-leakage",
+      "ds.ml.bias-variance",
+      "ds.ml.regularization",
+      "ds.ml.eval-regression",
+      "ds.ml.eval-classification",
+      "ds.ml.validation-tuning",
+      "ds.inf.estimation",
       "ds.inf.likelihood-mle-map",
       "ds.inf.tests-catalog",
       "ds.inf.multiple-testing",
       "ds.inf.resampling",
       "ds.inf.regression-inference",
       "ds.inf.paradoxes",
-      "ds.exp.power-sample-size",
-      "ds.exp.analysis-pitfalls",
-      "ds.exp.metrics-guardrails",
-      "ds.causal.foundations",
-      "ds.ml.bias-variance",
-      "ds.ml.regularization",
+      "ds.inf.bayesian",
+      "ds.inf.bayesian-computation",
       "ds.ml.loss-functions",
       "ds.ml.naive-bayes",
       "ds.ml.discriminant-analysis",
@@ -8087,56 +8270,23 @@
       "ds.ml.decision-trees",
       "ds.ml.random-forests",
       "ds.ml.gradient-boosting",
-      "ds.ml.eval-classification",
-      "ds.ml.eval-regression",
-      "ds.ml.validation-tuning",
       "ds.ml.imbalance-calibration",
       "ds.ml.feature-engineering",
       "ds.ml.clustering",
       "ds.ml.dimensionality-reduction",
       "ds.ml.choosing-a-model",
-      "ds.dl.perceptron-mlp",
-      "ds.dl.backprop",
-      "ds.dl.activations-init",
-      "ds.dl.optimizers",
-      "ds.dl.regularization",
-      "ds.app.time-series",
-      "ds.prod.metric-design",
-      "ds.prod.root-cause",
-      "ds.mlsd.lifecycle",
-      "de.pipe.serialization-schemas",
-      "de.pipe.incremental-loads",
-      "de.pipe.idempotency-backfills",
-      "de.pipe.cdc",
-      "de.dm.scd",
-      "de.dm.advanced-facts",
-      "de.dm.obt-wide-tables",
-      "de.dist.fundamentals",
-      "de.sqlx.query-optimization",
-      "de.wh.partitioning-clustering",
-      "de.wh.lakehouse-formats",
-      "de.spark.fundamentals",
-      "de.spark.shuffles-partitions",
-      "de.orch.airflow",
-      "de.orch.dagster-assets",
-      "de.dbt.testing-incremental",
-      "de.stream.kafka",
-      "de.dq.testing-contracts",
-      "de.cloud.iac-cicd",
-      "de.sd.framework",
-      "de.gov.security-privacy",
-      "ds.inf.bayesian",
-      "ds.exp.variance-reduction",
-      "ds.exp.sequential-testing",
-      "ds.exp.interference",
-      "ds.exp.bandits",
-      "ds.causal.quasi-experiments",
-      "ds.causal.matching-weighting",
       "ds.ml.ensembles-stacking",
       "ds.ml.probabilistic-models",
       "ds.ml.anomaly-detection",
       "ds.ml.interpretability",
       "ds.ml.model-failure-modes",
+      "ds.ml.gaussian-processes",
+      "ds.ml.learning-theory",
+      "ds.dl.perceptron-mlp",
+      "ds.dl.backprop",
+      "ds.dl.activations-init",
+      "ds.dl.optimizers",
+      "ds.dl.regularization",
       "ds.dl.training-diagnostics",
       "ds.dl.cnn",
       "ds.dl.cnn-architectures",
@@ -8149,46 +8299,92 @@
       "ds.dl.gans",
       "ds.dl.vision-tasks",
       "ds.dl.choosing-architecture",
-      "ds.app.forecasting-models",
-      "ds.app.nlp",
-      "ds.app.recsys",
-      "ds.prod.strategy-cases",
-      "ds.mlsd.deploy-monitor",
-      "ds.mlsd.framework",
-      "de.pipe.reliability",
-      "de.dm.data-vault",
-      "de.dm.modeling-at-scale",
-      "de.dist.consistency-consensus",
-      "de.dist.storage-engines",
-      "de.sqlx.query-engines",
-      "de.sqlx.warehouse-performance",
-      "de.wh.storage-compute",
-      "de.spark.performance-tuning",
-      "de.cloud.containers",
-      "de.orch.at-scale",
-      "de.dbt.at-scale",
-      "de.stream.processing",
-      "de.stream.delivery-semantics",
-      "de.dq.observability",
-      "de.sd.classic-designs",
-      "de.sd.ml-data",
-      "de.gov.governance-catalog",
-      "ds.inf.bayesian-computation",
-      "ds.exp.platform-at-scale",
-      "ds.causal.hte-uplift",
-      "ds.ml.gaussian-processes",
-      "ds.ml.learning-theory",
       "ds.dl.self-supervised",
       "ds.dl.llms",
       "ds.dl.diffusion",
       "ds.dl.gnns",
-      "ds.dl.reinforcement-learning",
       "ds.dl.efficiency",
+      "ds.app.time-series",
+      "ds.app.forecasting-models",
+      "ds.app.nlp",
+      "ds.app.recsys",
       "ds.app.search-ranking",
+      "ds.prod.metrics-basics",
+      "ds.prod.metric-design",
+      "ds.prod.root-cause",
+      "ds.exp.ab-fundamentals",
+      "ds.exp.power-sample-size",
+      "ds.exp.analysis-pitfalls",
+      "ds.exp.metrics-guardrails",
+      "ds.exp.variance-reduction",
+      "ds.exp.sequential-testing",
+      "ds.exp.interference",
+      "ds.exp.bandits",
+      "ds.dl.reinforcement-learning",
+      "ds.prod.strategy-cases",
+      "ds.exp.platform-at-scale",
+      "ds.causal.foundations",
+      "ds.causal.quasi-experiments",
+      "ds.causal.matching-weighting",
+      "ds.causal.hte-uplift",
+      "ds.mlsd.lifecycle",
+      "ds.mlsd.deploy-monitor",
+      "ds.mlsd.framework",
       "ds.app.recsys-at-scale",
       "ds.mlsd.case-systems",
+      "de.pipe.role-lifecycle",
+      "de.pipe.pipeline-anatomy",
+      "de.pipe.etl-vs-elt",
+      "de.pipe.file-formats",
+      "de.pipe.serialization-schemas",
+      "de.pipe.incremental-loads",
+      "de.pipe.idempotency-backfills",
+      "de.pipe.cdc",
+      "de.dm.dimensional-basics",
+      "de.dm.scd",
+      "de.dm.advanced-facts",
+      "de.dm.obt-wide-tables",
+      "de.dm.data-vault",
+      "de.wh.warehouse-concepts",
+      "de.sqlx.query-optimization",
+      "de.wh.partitioning-clustering",
+      "de.sqlx.warehouse-performance",
+      "de.wh.lakehouse-formats",
+      "de.spark.distributed-basics",
+      "de.spark.fundamentals",
+      "de.spark.shuffles-partitions",
+      "de.dist.fundamentals",
+      "de.dist.consistency-consensus",
+      "de.dist.storage-engines",
+      "de.spark.performance-tuning",
+      "de.sqlx.query-engines",
       "de.spark.internals",
+      "de.wh.storage-compute",
+      "de.orch.scheduling-basics",
+      "de.orch.airflow",
+      "de.orch.dagster-assets",
+      "de.pipe.reliability",
+      "de.dbt.basics",
+      "de.dbt.testing-incremental",
+      "de.dm.modeling-at-scale",
+      "de.cloud.fundamentals",
+      "de.cloud.iac-cicd",
+      "de.dbt.at-scale",
+      "de.cloud.containers",
+      "de.orch.at-scale",
+      "de.stream.batch-vs-streaming",
+      "de.stream.kafka",
+      "de.stream.processing",
+      "de.stream.delivery-semantics",
       "de.stream.architecture",
+      "de.dq.basics",
+      "de.dq.testing-contracts",
+      "de.dq.observability",
+      "de.gov.security-privacy",
+      "de.gov.governance-catalog",
+      "de.sd.framework",
+      "de.sd.classic-designs",
+      "de.sd.ml-data",
       "de.sd.platform-architecture",
       "de.gov.de-strategy"
     ]

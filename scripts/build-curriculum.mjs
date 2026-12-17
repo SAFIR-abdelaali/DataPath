@@ -5,48 +5,6 @@ import { writeFileSync, existsSync, readFileSync, readdirSync } from "node:fs";
 
 const OUT = new URL("../content/curriculum.json", import.meta.url);
 
-const LEVELS = [
-  {
-    level: 0,
-    name: "Absolute beginner",
-    description: "No prior background. Builds vocabulary and intuition.",
-    exitCriteria: [
-      "Can define the core terms in plain language",
-      "Can explain the idea behind each animation without it",
-    ],
-  },
-  {
-    level: 1,
-    name: "Junior",
-    description: "Knows the standard concepts and can apply them to textbook situations.",
-    exitCriteria: ["Answers standard concept questions without hints", "Explains why, not only what"],
-  },
-  {
-    level: 2,
-    name: "Mid",
-    description: "Chooses between methods and knows their assumptions and failure modes.",
-    exitCriteria: [
-      "Picks the right method for a scenario and defends it",
-      "Spots when an assumption is violated",
-    ],
-  },
-  {
-    level: 3,
-    name: "Senior",
-    description: "Reasons about trade-offs across methods and systems; anticipates subtle failures.",
-    exitCriteria: [
-      "Compares several approaches on accuracy, cost and risk",
-      "Handles open-ended design and analysis cases",
-    ],
-  },
-  {
-    level: 4,
-    name: "Staff / expert",
-    description: "Research-adjacent depth and organization-scale judgment.",
-    exitCriteria: ["Explains frontier methods and their limits", "Connects technical choices to strategy"],
-  },
-];
-
 const TRACKS = {
   foundations: {
     prefix: "fnd",
@@ -106,6 +64,346 @@ const TRACKS = {
       gov: ["Governance & Security", "Privacy, access control and compliance."],
     },
   },
+};
+
+// The learning path: chapters in study order. Every module sits in exactly one chapter, after
+// everything it builds on. Foundations come first; the two career paths continue from them.
+const CHAPTERS = {
+  foundations: [
+    {
+      id: "mathematics",
+      title: "Mathematics",
+      description: "Vectors, matrices, derivatives and optimization: the language models are written in.",
+      modules: [
+        "math.linear-algebra-intuition",
+        "math.calculus-intuition",
+        "math.linear-algebra-ml",
+        "math.optimization",
+      ].map((m) => `fnd.${m}`),
+    },
+    {
+      id: "probability",
+      title: "Describing data and chance",
+      description: "Summaries, probability, distributions and information.",
+      modules: [
+        "stats.descriptive",
+        "stats.probability-basics",
+        "stats.random-variables",
+        "stats.distributions",
+        "stats.conditional-bayes",
+        "stats.joint-multivariate",
+        "math.information-theory",
+      ].map((m) => `fnd.${m}`),
+    },
+    {
+      id: "inference",
+      title: "Reasoning from samples",
+      description: "How far a sample can be trusted.",
+      modules: ["stats.sampling-clt", "stats.hypothesis-testing", "stats.confidence-intervals"].map(
+        (m) => `fnd.${m}`,
+      ),
+    },
+    {
+      id: "data-concepts",
+      title: "How data is structured",
+      description: "Data types, the relational model, queries and schemas.",
+      modules: [
+        "data.types-measurement",
+        "data.lifecycle",
+        "data.relational-model",
+        "data.joins-aggregation",
+        "data.window-concepts",
+        "data.normalization",
+        "data.oltp-olap",
+      ].map((m) => `fnd.${m}`),
+    },
+  ],
+  "data-scientist": [
+    {
+      id: "exploring-data",
+      title: "Exploring data",
+      description: "Understand the data before modeling it.",
+      modules: [
+        "eda.role-lifecycle",
+        "eda.eda-concepts",
+        "eda.data-quality-missingness",
+        "eda.visualization-principles",
+        "eda.bias-leakage",
+      ].map((m) => `ds.${m}`),
+    },
+    {
+      id: "first-models",
+      title: "First machine learning models",
+      description: "Regression, neighbors, classification and how to judge them.",
+      modules: [
+        "ml.learning-paradigms",
+        "ml.generalization",
+        "ml.linear-regression",
+        "ml.knn",
+        "ml.logistic-regression",
+        "ml.bias-variance",
+        "ml.regularization",
+        "ml.eval-regression",
+        "ml.eval-classification",
+        "ml.validation-tuning",
+      ].map((m) => `ds.${m}`),
+    },
+    {
+      id: "statistical-inference",
+      title: "Statistical inference",
+      description: "Estimation, testing, resampling and Bayesian thinking.",
+      modules: [
+        "inf.estimation",
+        "inf.likelihood-mle-map",
+        "inf.tests-catalog",
+        "inf.multiple-testing",
+        "inf.resampling",
+        "inf.regression-inference",
+        "inf.paradoxes",
+        "inf.bayesian",
+        "inf.bayesian-computation",
+      ].map((m) => `ds.${m}`),
+    },
+    {
+      id: "model-families",
+      title: "The model families",
+      description: "The major models, how they differ and how to choose.",
+      modules: [
+        "ml.loss-functions",
+        "ml.naive-bayes",
+        "ml.discriminant-analysis",
+        "ml.glms",
+        "ml.svm",
+        "ml.decision-trees",
+        "ml.random-forests",
+        "ml.gradient-boosting",
+        "ml.imbalance-calibration",
+        "ml.feature-engineering",
+        "ml.clustering",
+        "ml.dimensionality-reduction",
+        "ml.choosing-a-model",
+      ].map((m) => `ds.${m}`),
+    },
+    {
+      id: "advanced-ml",
+      title: "Advanced machine learning",
+      description: "Ensembles, probabilistic models, interpretability and theory.",
+      modules: [
+        "ml.ensembles-stacking",
+        "ml.probabilistic-models",
+        "ml.anomaly-detection",
+        "ml.interpretability",
+        "ml.model-failure-modes",
+        "ml.gaussian-processes",
+        "ml.learning-theory",
+      ].map((m) => `ds.${m}`),
+    },
+    {
+      id: "neural-networks",
+      title: "Neural networks",
+      description: "From the perceptron to transformers.",
+      modules: [
+        "dl.perceptron-mlp",
+        "dl.backprop",
+        "dl.activations-init",
+        "dl.optimizers",
+        "dl.regularization",
+        "dl.training-diagnostics",
+        "dl.cnn",
+        "dl.cnn-architectures",
+        "dl.rnn-lstm-gru",
+        "dl.embeddings",
+        "dl.attention",
+        "dl.transformers",
+      ].map((m) => `ds.${m}`),
+    },
+    {
+      id: "modern-deep-learning",
+      title: "Modern deep learning",
+      description: "Transfer, generative models, language models and efficiency.",
+      modules: [
+        "dl.transfer-learning",
+        "dl.autoencoders-vae",
+        "dl.gans",
+        "dl.vision-tasks",
+        "dl.choosing-architecture",
+        "dl.self-supervised",
+        "dl.llms",
+        "dl.diffusion",
+        "dl.gnns",
+        "dl.efficiency",
+      ].map((m) => `ds.${m}`),
+    },
+    {
+      id: "applied",
+      title: "Applied domains",
+      description: "Time series, language, recommendation and ranking.",
+      modules: [
+        "app.time-series",
+        "app.forecasting-models",
+        "app.nlp",
+        "app.recsys",
+        "app.search-ranking",
+      ].map((m) => `ds.${m}`),
+    },
+    {
+      id: "experimentation",
+      title: "Metrics and experimentation",
+      description: "Product metrics, A/B tests, bandits and reinforcement learning.",
+      modules: [
+        "prod.metrics-basics",
+        "prod.metric-design",
+        "prod.root-cause",
+        "exp.ab-fundamentals",
+        "exp.power-sample-size",
+        "exp.analysis-pitfalls",
+        "exp.metrics-guardrails",
+        "exp.variance-reduction",
+        "exp.sequential-testing",
+        "exp.interference",
+        "exp.bandits",
+        "dl.reinforcement-learning",
+        "prod.strategy-cases",
+        "exp.platform-at-scale",
+      ].map((m) => `ds.${m}`),
+    },
+    {
+      id: "causal",
+      title: "Causal inference",
+      description: "Estimating effects with and beyond randomization.",
+      modules: [
+        "causal.foundations",
+        "causal.quasi-experiments",
+        "causal.matching-weighting",
+        "causal.hte-uplift",
+      ].map((m) => `ds.${m}`),
+    },
+    {
+      id: "production",
+      title: "Machine learning in production",
+      description: "Deploying, monitoring and designing whole ML systems.",
+      modules: [
+        "mlsd.lifecycle",
+        "mlsd.deploy-monitor",
+        "mlsd.framework",
+        "app.recsys-at-scale",
+        "mlsd.case-systems",
+      ].map((m) => `ds.${m}`),
+    },
+  ],
+  "data-engineer": [
+    {
+      id: "pipelines",
+      title: "Building pipelines",
+      description: "Moving data reliably from source to destination.",
+      modules: [
+        "pipe.role-lifecycle",
+        "pipe.pipeline-anatomy",
+        "pipe.etl-vs-elt",
+        "pipe.file-formats",
+        "pipe.serialization-schemas",
+        "pipe.incremental-loads",
+        "pipe.idempotency-backfills",
+        "pipe.cdc",
+      ].map((m) => `de.${m}`),
+    },
+    {
+      id: "modeling-warehouses",
+      title: "Modeling and warehouses",
+      description: "Shaping data and querying it efficiently.",
+      modules: [
+        "dm.dimensional-basics",
+        "dm.scd",
+        "dm.advanced-facts",
+        "dm.obt-wide-tables",
+        "dm.data-vault",
+        "wh.warehouse-concepts",
+        "sqlx.query-optimization",
+        "wh.partitioning-clustering",
+        "sqlx.warehouse-performance",
+        "wh.lakehouse-formats",
+      ].map((m) => `de.${m}`),
+    },
+    {
+      id: "distributed",
+      title: "Distributed processing",
+      description: "Spark, distributed systems and what happens under the hood.",
+      modules: [
+        "spark.distributed-basics",
+        "spark.fundamentals",
+        "spark.shuffles-partitions",
+        "dist.fundamentals",
+        "dist.consistency-consensus",
+        "dist.storage-engines",
+        "spark.performance-tuning",
+        "sqlx.query-engines",
+        "spark.internals",
+        "wh.storage-compute",
+      ].map((m) => `de.${m}`),
+    },
+    {
+      id: "orchestration",
+      title: "Orchestration and transformation",
+      description: "Scheduling work and versioning transformations.",
+      modules: [
+        "orch.scheduling-basics",
+        "orch.airflow",
+        "orch.dagster-assets",
+        "pipe.reliability",
+        "dbt.basics",
+        "dbt.testing-incremental",
+        "dm.modeling-at-scale",
+      ].map((m) => `de.${m}`),
+    },
+    {
+      id: "cloud",
+      title: "Cloud and scale",
+      description: "Infrastructure, deployment and running the stack at scale.",
+      modules: [
+        "cloud.fundamentals",
+        "cloud.iac-cicd",
+        "dbt.at-scale",
+        "cloud.containers",
+        "orch.at-scale",
+      ].map((m) => `de.${m}`),
+    },
+    {
+      id: "streaming",
+      title: "Streaming",
+      description: "Events, late data and delivery guarantees.",
+      modules: [
+        "stream.batch-vs-streaming",
+        "stream.kafka",
+        "stream.processing",
+        "stream.delivery-semantics",
+        "stream.architecture",
+      ].map((m) => `de.${m}`),
+    },
+    {
+      id: "trust",
+      title: "Quality and governance",
+      description: "Tests, observability, security and cataloging.",
+      modules: [
+        "dq.basics",
+        "dq.testing-contracts",
+        "dq.observability",
+        "gov.security-privacy",
+        "gov.governance-catalog",
+      ].map((m) => `de.${m}`),
+    },
+    {
+      id: "system-design",
+      title: "System design and strategy",
+      description: "Putting every piece together.",
+      modules: [
+        "sd.framework",
+        "sd.classic-designs",
+        "sd.ml-data",
+        "sd.platform-architecture",
+        "gov.de-strategy",
+      ].map((m) => `de.${m}`),
+    },
+  ],
 };
 
 // [suffix, level, title, prereqs, summary, objectives "|", interview patterns "|", minutes, animations[], models[]?]
@@ -2226,18 +2524,19 @@ for (const m of modules) {
     if (pm.track !== m.track && pm.track !== "foundations") errors.push(`${m.id}: cross-track prereq ${p}`);
   }
 }
-const state = new Map();
-const visit = (id, stack) => {
-  if (state.get(id) === 2) return;
-  if (state.get(id) === 1) {
-    errors.push(`cycle: ${[...stack, id].join(" -> ")}`);
-    return;
-  }
-  state.set(id, 1);
-  for (const p of byId.get(id)?.prerequisites ?? []) visit(p, [...stack, id]);
-  state.set(id, 2);
-};
-modules.forEach((m) => visit(m.id, []));
+// put the modules in path order: a prerequisite must come earlier, which also rules out cycles
+const path = Object.entries(CHAPTERS).flatMap(([track, chapters]) =>
+  chapters.flatMap((c) => c.modules.map((id) => ({ id, track }))),
+);
+const position = new Map(path.map((p, i) => [p.id, i]));
+if (position.size !== path.length) errors.push("a module is listed twice in CHAPTERS");
+for (const { id, track } of path)
+  if (byId.get(id)?.track !== track) errors.push(`CHAPTERS lists ${id} under ${track}, not its track`);
+for (const m of modules) {
+  if (!position.has(m.id)) errors.push(`${m.id} is in no chapter`);
+  for (const p of m.prerequisites)
+    if (position.get(p) >= position.get(m.id)) errors.push(`${m.id} comes before its prerequisite ${p}`);
+}
 if (errors.length) {
   console.error(errors.join("\n"));
   process.exit(1);
@@ -2270,18 +2569,10 @@ const registryTs =
   `};\n`;
 const REGISTRY = new URL("../src/animations/registry.ts", import.meta.url);
 
-const order = [];
-const seen = new Set();
-const topo = (id) => {
-  if (seen.has(id)) return;
-  seen.add(id);
-  byId.get(id).prerequisites.forEach(topo);
-  order.push(id);
-};
-[...modules].sort((a, b) => a.level - b.level).forEach((m) => topo(m.id));
+modules.sort((a, b) => position.get(a.id) - position.get(b.id));
 
 const out = {
-  version: "2.0.0",
+  version: "3.0.0",
   generatedAt: "2026-11-29",
   scope: "Concepts, definitions and animations only. No coding drills, no behavioral content.",
   tracks: Object.entries(TRACKS).map(([id, t]) => ({
@@ -2289,7 +2580,7 @@ const out = {
     title: t.title,
     tagline: t.tagline,
     description: t.description,
-    levels: LEVELS,
+    chapters: CHAPTERS[id],
     areas: Object.entries(t.areas).map(([aid, [title, description]]) => ({ id: aid, title, description })),
   })),
   modules,
@@ -2306,7 +2597,7 @@ const out = {
   })),
   graph: {
     edges: modules.flatMap((m) => m.prerequisites.map((p) => ({ from: p, to: m.id }))),
-    topologicalOrder: order,
+    topologicalOrder: modules.map((m) => m.id),
   },
 };
 const json = JSON.stringify(out, null, 2) + "\n";
