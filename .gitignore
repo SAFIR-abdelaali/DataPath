@@ -11,3 +11,7 @@ test-results/
 .vercel
 # local screenshot runs
 screenshots/
+
+# working documents stay on this computer; only README files are published
+*.md
+!README.md

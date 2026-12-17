@@ -4,15 +4,15 @@ Version 1.0 (2026-11-29). This is the master plan for everything after the archi
 phase has its own plan file with tasks, file paths and acceptance criteria. The two appendices in
 `generated/` are produced from the curriculum (`npm run plans:build`), so they never drift.
 
-| File                                                             | What it covers                                                               |
-| ---------------------------------------------------------------- | ---------------------------------------------------------------------------- |
-| [03-design-and-animation.md](03-design-and-animation.md)         | Prompt 3: design system, components, pages, motion, the 12 animation engines |
-| [04-practice-engine.md](04-practice-engine.md)                   | Prompt 4: MCQ engine, scoring, SRS, case-study engine, question bank         |
-| [05-content-scale.md](05-content-scale.md)                       | Prompt 5: authoring all modules in 10 batches, with review passes            |
-| [06-launch.md](06-launch.md)                                     | SEO, audits, error reporting, open-source go-live checklist                  |
-| [07-completion-plan.md](07-completion-plan.md)                   | Audit after batch 3 and the phased plan for everything still missing         |
-| [generated/content-batches.md](generated/content-batches.md)     | Every module by batch, with prerequisites and animations                     |
-| [generated/animation-catalog.md](generated/animation-catalog.md) | Every animation by engine                                                    |
+| File                             | What it covers                                                               |
+| -------------------------------- | ---------------------------------------------------------------------------- |
+| `03-design-and-animation.md`     | Prompt 3: design system, components, pages, motion, the 12 animation engines |
+| `04-practice-engine.md`          | Prompt 4: MCQ engine, scoring, SRS, case-study engine, question bank         |
+| `05-content-scale.md`            | Prompt 5: authoring all modules in 10 batches, with review passes            |
+| `06-launch.md`                   | SEO, audits, error reporting, open-source go-live checklist                  |
+| `07-completion-plan.md`          | Audit after batch 3 and the phased plan for everything still missing         |
+| `generated/content-batches.md`   | Every module by batch, with prerequisites and animations                     |
+| `generated/animation-catalog.md` | Every animation by engine                                                    |
 
 ## Where we are
 

@@ -9,7 +9,7 @@ There are no accounts and no pricing. Progress is kept in your browser only.
 ## What is inside
 
 - **Lessons** written from trusted sources, each with definitions, formulas, comparison tables,
-  worked examples, pitfalls and animations. Progress is tracked in `CONTENT_STATUS.md`.
+  worked examples, pitfalls and animations.
 - **Practice**: multiple-choice questions in several modes with spaced repetition, and step-by-step
   case studies with model answers.
 - **Model profiles** that compare machine-learning models side by side.
@@ -33,12 +33,10 @@ npm run typecheck && npm run lint && npm test && npm run build && npm run test:e
 
 - Found a mistake? Flag the question in the app, which opens a prefilled GitHub issue, or open an issue
   directly.
-- Writing content: read `CONTENT_SPEC.md` and `CONTENT_PIPELINE.md`. Content must be original, checked
-  against at least two sources, and pass `npm run validate:content`.
-- Architecture and conventions: `ARCHITECTURE.md`, `DESIGN.md` and `CLAUDE.md`. The roadmap is in
-  `docs/plans/`.
+- Writing content: content must be original, checked against at least two sources, and pass
+  `npm run validate:content`. The schemas are in `content/schema.ts`.
 
 ## License
 
 - Code: [MIT](LICENSE).
-- Learning content in `content/`: [CC BY 4.0](LICENSE-CONTENT.md).
+- Learning content in `content/`: [CC BY 4.0](https://creativecommons.org/licenses/by/4.0/).
