@@ -1,0 +1,210 @@
+{
+  "id": "case.de.late-events-streaming",
+  "track": "data-engineer",
+  "level": 3,
+  "moduleIds": [
+    "de.stream.processing",
+    "de.stream.architecture"
+  ],
+  "title": "Counting Clicks That Arrive Late",
+  "role": "You build a live count of clicks per campaign in five minute windows.",
+  "scenario": "Advertisers watch the count during campaigns and are billed from a daily total. Phones sometimes send events long after the click. About **2,000,000** events arrive a day.",
+  "exhibits": [
+    {
+      "id": "delays",
+      "title": "Exhibit 1: arrival delays",
+      "kind": "table",
+      "description": "Share of events that have arrived within a given delay after the click.",
+      "columns": [
+        {
+          "name": "within",
+          "type": "TEXT",
+          "description": "Delay"
+        },
+        {
+          "name": "share",
+          "type": "TEXT",
+          "description": "Share arrived"
+        }
+      ],
+      "rows": [
+        [
+          "1 minute",
+          "97%"
+        ],
+        [
+          "10 minutes",
+          "99%"
+        ],
+        [
+          "2 hours",
+          "99.9%"
+        ],
+        [
+          "2 days",
+          "100%"
+        ]
+      ]
+    }
+  ],
+  "steps": [
+    {
+      "id": "s1",
+      "type": "choice",
+      "prompt": "Which time should define the windows?",
+      "hints": [
+        "Which gives the same answer if the data are replayed?"
+      ],
+      "modelAnswer": "Billing and reporting concern when clicks happened.",
+      "rubric": [
+        {
+          "id": "r1",
+          "criterion": "Chooses event time with a reason",
+          "points": 2,
+          "level": "must"
+        }
+      ],
+      "options": [
+        {
+          "id": "a",
+          "text": "Event time, when the click happened",
+          "isCorrect": true,
+          "explanation": "Results reflect reality and are repeatable."
+        },
+        {
+          "id": "b",
+          "text": "Processing time, when the server saw it",
+          "isCorrect": false,
+          "explanation": "Delays and replays would move clicks between windows."
+        },
+        {
+          "id": "c",
+          "text": "The time the dashboard is opened",
+          "isCorrect": false,
+          "explanation": "Unrelated to the click."
+        },
+        {
+          "id": "d",
+          "text": "The time the job was deployed",
+          "isCorrect": false,
+          "explanation": "Unrelated to the click."
+        }
+      ]
+    },
+    {
+      "id": "s2",
+      "type": "numeric",
+      "prompt": "If windows close with a 10 minute allowance, about how many events a day arrive too late?",
+      "hints": [
+        "One percent arrive after 10 minutes."
+      ],
+      "modelAnswer": "$2{,}000{,}000 \\times 0.01 = 20{,}000$.",
+      "rubric": [
+        {
+          "id": "r1",
+          "criterion": "Quantifies late events",
+          "points": 2,
+          "level": "must"
+        }
+      ],
+      "numeric": {
+        "answer": 20000,
+        "tolerance": 100,
+        "unit": "events"
+      }
+    },
+    {
+      "id": "s3",
+      "type": "design",
+      "prompt": "Design the live computation, including late data.",
+      "hints": [
+        "Advertisers want speed; billing wants completeness."
+      ],
+      "modelAnswer": "Tumbling five minute event-time windows keyed by campaign, with a short watermark delay of about one minute for provisional counts, allowed lateness to update windows for some minutes and a side output for later events. Deduplicate by click identifier for a bounded period, expire state, checkpoint and write by upsert keyed on campaign and window so that revisions and replays are safe. Label recent figures as provisional.",
+      "rubric": [
+        {
+          "id": "r1",
+          "criterion": "Combines windows, watermark, late policy and idempotent output",
+          "points": 3,
+          "level": "must"
+        },
+        {
+          "id": "r2",
+          "criterion": "Handles duplicates and bounds state",
+          "points": 2,
+          "level": "strong"
+        }
+      ]
+    },
+    {
+      "id": "s4",
+      "type": "written",
+      "prompt": "How do you produce the billing total, and does it justify a second code path?",
+      "hints": [
+        "What is complete after two days?"
+      ],
+      "modelAnswer": "Recompute totals from stored raw events after a cut-off such as two days, when practically all have arrived, with the same definition of a billable click, and adjust invoices or state a policy for stragglers. A batch recomputation is a second path: share the definition and compare it with the stream daily, or replay the stream job over retained events if that is fast enough. Choose from history size and team capacity.",
+      "rubric": [
+        {
+          "id": "r1",
+          "criterion": "Reconciles billing from stored events with a cut-off",
+          "points": 2,
+          "level": "must"
+        },
+        {
+          "id": "r2",
+          "criterion": "Weighs duplicated logic against replay",
+          "points": 1,
+          "level": "exceptional"
+        }
+      ]
+    },
+    {
+      "id": "s5",
+      "type": "written",
+      "prompt": "The job falls behind during a big campaign. What do you check?",
+      "hints": [
+        "Look at lag, keys and state."
+      ],
+      "modelAnswer": "Consumer lag per partition, a hot campaign key overloading one task, state size and checkpoint duration, slow writes to the destination and parallelism limits from source partitions. Remedies include pre-aggregating a hot key under sub-keys, batching sink writes and scaling with preserved state.",
+      "rubric": [
+        {
+          "id": "r1",
+          "criterion": "Diagnoses lag with skew, state and sink in view",
+          "points": 2,
+          "level": "strong"
+        }
+      ]
+    }
+  ],
+  "modelAnswer": "Use event-time windows with a short watermark and revisable results for the live view, keep every raw event, and compute billing after the lateness tail has passed, reconciling the two. Bound state, deduplicate, upsert outputs and watch lag and skew.",
+  "strongAnswerStructure": [
+    "Choose event time and quantify lateness",
+    "Separate provisional from final results",
+    "Make output safe under replay",
+    "Operate state and lag"
+  ],
+  "commonMistakes": [
+    "Waiting two days before showing anything",
+    "Dropping late events silently",
+    "Appending revised counts as new rows"
+  ],
+  "interviewerFollowUps": [
+    "How would sliding windows change cost?",
+    "What happens if one partition receives no events?"
+  ],
+  "estimatedMinutes": 35,
+  "sourceRefs": [
+    "src.flink-windows",
+    "src.flink-time",
+    "src.flink-state",
+    "src.spark-streaming"
+  ],
+  "needsReview": [
+    {
+      "claim": "The scenario, figures and exhibits are invented for teaching",
+      "reason": "Original case; no real organization or data",
+      "raisedAt": "2026-11-30"
+    }
+  ]
+}

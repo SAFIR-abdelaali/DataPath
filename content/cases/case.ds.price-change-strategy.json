@@ -1,0 +1,185 @@
+{
+  "id": "case.ds.price-change-strategy",
+  "track": "data-scientist",
+  "level": 3,
+  "moduleIds": [
+    "ds.prod.strategy-cases"
+  ],
+  "title": "Should the Price Go Up?",
+  "role": "You advise a subscription product's leadership on a price change.",
+  "scenario": "The service has **100,000** subscribers paying **10** a month. Leadership proposes **12**. A survey suggests about **8%** would cancel. The decision cannot easily be reversed once announced.",
+  "exhibits": [
+    {
+      "id": "base",
+      "title": "Exhibit 1: current position",
+      "kind": "table",
+      "description": "Figures used for the estimate.",
+      "columns": [
+        {
+          "name": "measure",
+          "type": "TEXT",
+          "description": "Quantity"
+        },
+        {
+          "name": "value",
+          "type": "TEXT",
+          "description": "Current or assumed value"
+        }
+      ],
+      "rows": [
+        [
+          "subscribers",
+          "100,000"
+        ],
+        [
+          "monthly price",
+          "10 now, 12 proposed"
+        ],
+        [
+          "assumed extra cancellations",
+          "8%"
+        ],
+        [
+          "monthly new sign-ups",
+          "4,000"
+        ]
+      ]
+    }
+  ],
+  "steps": [
+    {
+      "id": "s1",
+      "type": "numeric",
+      "prompt": "Ignoring new sign-ups, by how much does monthly revenue change if 8% cancel?",
+      "hints": [
+        "Compare revenue before and after."
+      ],
+      "modelAnswer": "Before: 1,000,000. After: $92{,}000 \\times 12 = 1{,}104{,}000$. The change is +104,000.",
+      "rubric": [
+        {
+          "id": "r1",
+          "criterion": "Computes the revenue change",
+          "points": 2,
+          "level": "must"
+        }
+      ],
+      "numeric": {
+        "answer": 104000,
+        "tolerance": 100
+      }
+    },
+    {
+      "id": "s2",
+      "type": "numeric",
+      "prompt": "What percentage of subscribers could cancel before revenue falls below today's?",
+      "hints": [
+        "Find the share kept at which new revenue equals old revenue."
+      ],
+      "modelAnswer": "$1 - 10/12 \\approx 16.7\\%$.",
+      "rubric": [
+        {
+          "id": "r1",
+          "criterion": "Finds the break-even cancellation share",
+          "points": 2,
+          "level": "must"
+        }
+      ],
+      "numeric": {
+        "answer": 16.7,
+        "tolerance": 0.1,
+        "unit": "percent"
+      }
+    },
+    {
+      "id": "s3",
+      "type": "written",
+      "prompt": "Why might this first calculation mislead?",
+      "hints": [
+        "Think beyond the first month and beyond current subscribers."
+      ],
+      "modelAnswer": "Stated intentions differ from behaviour. Cancellations may build over months, new sign-ups may fall at the higher price, plan downgrades may rise, the customers who leave may be those with the highest lifetime value or influence, competitors may react and trust may suffer. Margin and lifetime value matter more than one month of revenue.",
+      "rubric": [
+        {
+          "id": "r1",
+          "criterion": "Raises delayed effects and acquisition",
+          "points": 2,
+          "level": "must"
+        },
+        {
+          "id": "r2",
+          "criterion": "Considers mix, lifetime value or competitors",
+          "points": 2,
+          "level": "strong"
+        }
+      ]
+    },
+    {
+      "id": "s4",
+      "type": "design",
+      "prompt": "Propose how to learn before committing everywhere.",
+      "hints": [
+        "Which groups can see the new price fairly and measurably?"
+      ],
+      "modelAnswer": "Test the new price on randomly assigned new visitors, or roll out in comparable markets with a comparison group, within legal and fairness limits. Measure conversion, retention over several months, downgrades, support contacts and revenue per visitor. Agree in advance what result leads to rollout, revision or withdrawal and how long to observe. Offer existing customers notice and possibly a grace period.",
+      "rubric": [
+        {
+          "id": "r1",
+          "criterion": "Designs a controlled test with longer-term measures and a decision rule",
+          "points": 3,
+          "level": "must"
+        },
+        {
+          "id": "r2",
+          "criterion": "Addresses fairness, legality and communication",
+          "points": 1,
+          "level": "exceptional"
+        }
+      ]
+    },
+    {
+      "id": "s5",
+      "type": "written",
+      "prompt": "Give your recommendation to leadership in a few sentences.",
+      "hints": [
+        "State the decision, the evidence and the risk."
+      ],
+      "modelAnswer": "Do not roll out to everyone on the survey alone. The arithmetic allows cancellations up to about 17% before revenue falls, which leaves room, but sign-up and long-term retention effects are unknown. Run the test for an agreed period, then raise the price if revenue per visitor and retention meet the thresholds.",
+      "rubric": [
+        {
+          "id": "r1",
+          "criterion": "Gives a clear recommendation with conditions and risk",
+          "points": 2,
+          "level": "strong"
+        }
+      ]
+    }
+  ],
+  "modelAnswer": "The simple arithmetic favours the change if cancellations stay under about 17%, but it ignores acquisition, delayed cancellations and who leaves. Test with a comparison group, decide on pre-agreed long-term measures and communicate carefully, since the step is hard to undo.",
+  "strongAnswerStructure": [
+    "Quantify the immediate effect and break-even",
+    "Challenge the assumptions",
+    "Design a way to learn before committing",
+    "Recommend clearly with conditions"
+  ],
+  "commonMistakes": [
+    "Treating survey intentions as behaviour",
+    "Looking only at the first month",
+    "Giving an analysis with no recommendation"
+  ],
+  "interviewerFollowUps": [
+    "How would an annual plan change the analysis?",
+    "What would make you stop the test early?"
+  ],
+  "estimatedMinutes": 30,
+  "sourceRefs": [
+    "src.kohavi-trustworthy",
+    "src.google-rules-of-ml"
+  ],
+  "needsReview": [
+    {
+      "claim": "The scenario, figures and exhibits are invented for teaching",
+      "reason": "Original case; no real organization or data",
+      "raisedAt": "2026-11-30"
+    }
+  ]
+}

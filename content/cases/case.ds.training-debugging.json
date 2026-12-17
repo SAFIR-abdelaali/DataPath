@@ -1,0 +1,249 @@
+{
+  "id": "case.ds.training-debugging",
+  "track": "data-scientist",
+  "level": 3,
+  "moduleIds": [
+    "ds.dl.perceptron-mlp",
+    "ds.dl.backprop",
+    "ds.dl.activations-init",
+    "ds.dl.optimizers",
+    "ds.dl.regularization",
+    "ds.dl.training-diagnostics"
+  ],
+  "title": "The Network That Would Not Learn",
+  "role": "You are asked to rescue a colleague's training run.",
+  "scenario": "A multilayer perceptron classifies equipment readings into **4** fault types. The training set has 40,000 balanced examples. The network has 12 hidden layers of 256 units with **sigmoid** activations, weights drawn from a normal distribution with standard deviation 1, plain gradient descent with learning rate 0.5 and no normalization. After 20 epochs the loss has barely moved.",
+  "exhibits": [
+    {
+      "id": "log",
+      "title": "Exhibit 1: training log",
+      "kind": "table",
+      "description": "Loss on the training and validation sets, and the size of the gradient at two layers.",
+      "columns": [
+        {
+          "name": "epoch",
+          "type": "INTEGER",
+          "description": "Epoch number"
+        },
+        {
+          "name": "train_loss",
+          "type": "REAL",
+          "description": "Cross-entropy on training data"
+        },
+        {
+          "name": "val_loss",
+          "type": "REAL",
+          "description": "Cross-entropy on validation data"
+        },
+        {
+          "name": "grad_layer_1",
+          "type": "TEXT",
+          "description": "Gradient norm at the first layer"
+        },
+        {
+          "name": "grad_layer_12",
+          "type": "TEXT",
+          "description": "Gradient norm at the last layer"
+        }
+      ],
+      "rows": [
+        [
+          1,
+          1.402,
+          1.405,
+          "3e-9",
+          0.41
+        ],
+        [
+          5,
+          1.389,
+          1.391,
+          "2e-9",
+          0.38
+        ],
+        [
+          20,
+          1.381,
+          1.384,
+          "2e-9",
+          0.36
+        ]
+      ]
+    }
+  ],
+  "steps": [
+    {
+      "id": "s1",
+      "type": "numeric",
+      "prompt": "What cross-entropy loss would a model that predicts equal probabilities for the 4 classes obtain? Use the natural logarithm.",
+      "hints": [
+        "The loss for one example is minus the logarithm of the probability given to the true class."
+      ],
+      "modelAnswer": "$-\\ln(1/4) = \\ln 4 \\approx 1.386$. The run sits at the level of guessing.",
+      "rubric": [
+        {
+          "id": "r1",
+          "criterion": "Computes the loss of uniform guessing",
+          "points": 2,
+          "level": "must"
+        }
+      ],
+      "numeric": {
+        "answer": 1.386,
+        "tolerance": 0.002
+      }
+    },
+    {
+      "id": "s2",
+      "type": "choice",
+      "prompt": "What does the gradient column show?",
+      "hints": [
+        "Compare the first layer with the last."
+      ],
+      "modelAnswer": "Saturating activations and a large initial scale make each layer shrink the backward signal, so the product over twelve layers almost vanishes.",
+      "rubric": [
+        {
+          "id": "r1",
+          "criterion": "Identifies vanishing gradients",
+          "points": 2,
+          "level": "must"
+        }
+      ],
+      "options": [
+        {
+          "id": "a",
+          "text": "Gradients vanish towards the input, so early layers hardly change",
+          "isCorrect": true,
+          "explanation": "Nine orders of magnitude separate the two layers."
+        },
+        {
+          "id": "b",
+          "text": "Gradients explode at the first layer",
+          "isCorrect": false,
+          "explanation": "The first layer's gradient is tiny, not large."
+        },
+        {
+          "id": "c",
+          "text": "The model is overfitting",
+          "isCorrect": false,
+          "explanation": "Training and validation loss are equally high."
+        },
+        {
+          "id": "d",
+          "text": "The validation set is too small",
+          "isCorrect": false,
+          "explanation": "Both losses agree and neither improves."
+        }
+      ]
+    },
+    {
+      "id": "s3",
+      "type": "written",
+      "prompt": "Propose changes in the order you would try them and explain what each one addresses.",
+      "hints": [
+        "Think about activation, initialization, normalization and optimizer separately.",
+        "First confirm the pipeline with a very small subset."
+      ],
+      "modelAnswer": "First check that the network can overfit a few dozen examples, which tests data loading and the loss. Replace sigmoid with ReLU or GELU, which pass gradient for positive inputs. Use an initialization matched to the activation so that signal variance stays roughly constant across layers. Add normalization or residual connections for a stack this deep, or simply use fewer layers. Use an adaptive optimizer or momentum with a rate found by a short range test. Change one group at a time and keep the logs.",
+      "rubric": [
+        {
+          "id": "r1",
+          "criterion": "Replaces the saturating activation and fixes initialization scale",
+          "points": 2,
+          "level": "must"
+        },
+        {
+          "id": "r2",
+          "criterion": "Verifies the pipeline by overfitting a tiny batch first",
+          "points": 2,
+          "level": "strong"
+        },
+        {
+          "id": "r3",
+          "criterion": "Considers normalization, residual connections or less depth",
+          "points": 2,
+          "level": "strong"
+        },
+        {
+          "id": "r4",
+          "criterion": "Changes one thing at a time with a way to attribute the effect",
+          "points": 1,
+          "level": "exceptional"
+        }
+      ]
+    },
+    {
+      "id": "s4",
+      "type": "numeric",
+      "prompt": "The derivative of the sigmoid is at most 0.25. Ignoring weights, what is the largest factor by which the activation derivatives alone can scale a gradient across 12 layers? Give it in units of 10⁻⁸.",
+      "hints": [
+        "Raise 0.25 to the twelfth power."
+      ],
+      "modelAnswer": "$0.25^{12} \\approx 5.96 \\times 10^{-8}$. Weights can offset part of this, but not reliably.",
+      "rubric": [
+        {
+          "id": "r1",
+          "criterion": "Computes the product of derivative bounds",
+          "points": 2,
+          "level": "strong"
+        }
+      ],
+      "numeric": {
+        "answer": 5.96,
+        "tolerance": 0.1
+      }
+    },
+    {
+      "id": "s5",
+      "type": "design",
+      "prompt": "The fixed network reaches training loss 0.05 and validation loss 0.62. Plan the next round.",
+      "hints": [
+        "Which problem is this now?"
+      ],
+      "modelAnswer": "The gap shows overfitting. Look at the learning curve to see whether more data would help. Try early stopping, weight decay and dropout, reduce width or depth and check for duplicates or leakage between splits. Tune on validation data and keep an untouched test set for the final figure. Compare with a gradient boosted tree baseline, which is often strong on tabular readings.",
+      "rubric": [
+        {
+          "id": "r1",
+          "criterion": "Diagnoses overfitting and proposes regularization or more data",
+          "points": 2,
+          "level": "must"
+        },
+        {
+          "id": "r2",
+          "criterion": "Protects a test set and compares against a simple baseline",
+          "points": 2,
+          "level": "strong"
+        }
+      ]
+    }
+  ],
+  "modelAnswer": "The run is at chance level because the backward signal never reaches the early layers: sigmoid activations with a large initial scale in a deep stack. Verify the pipeline on a tiny batch, switch activation and initialization, add normalization or reduce depth and use a sensible optimizer. Once it trains, manage the new problem, overfitting, with regularization, more data and an honest test set, against a tree baseline.",
+  "strongAnswerStructure": [
+    "Recognize chance-level loss and read the gradients",
+    "Fix activation, initialization, normalization and optimizer with reasons",
+    "Test changes one at a time, starting from a tiny overfit check",
+    "Handle generalization once training works"
+  ],
+  "commonMistakes": [
+    "Training longer or raising the rate without looking at gradients",
+    "Changing many settings at once and learning nothing from the result",
+    "Adding regularization while the model cannot yet fit the training data"
+  ],
+  "interviewerFollowUps": [
+    "Why does ReLU help, and what new failure can it introduce?",
+    "How would the diagnosis differ if the loss became NaN?"
+  ],
+  "estimatedMinutes": 35,
+  "sourceRefs": [
+    "src.d2l",
+    "src.he-init-paper",
+    "src.adam-paper"
+  ],
+  "needsReview": [
+    {
+      "claim": "The scenario, figures and exhibits are invented for teaching",
+      "reason": "Original case; no real organization or data",
+      "raisedAt": "2026-11-30"
+    }
+  ]
+}

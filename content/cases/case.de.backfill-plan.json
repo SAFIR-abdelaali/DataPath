@@ -1,0 +1,212 @@
+{
+  "id": "case.de.backfill-plan",
+  "track": "data-engineer",
+  "level": 3,
+  "moduleIds": [
+    "de.pipe.incremental-loads",
+    "de.pipe.idempotency-backfills",
+    "de.pipe.reliability",
+    "de.orch.airflow"
+  ],
+  "title": "Rewriting Eighteen Months of Revenue",
+  "role": "You must apply a corrected revenue rule to history without breaking the daily report.",
+  "scenario": "A tax rule was wrong for **540** days. The daily job takes **6 minutes** per day of data, appends its output and selects orders with a condition on *yesterday's date taken from the clock*. The finance report must be ready by 06:00 every morning.",
+  "exhibits": [
+    {
+      "id": "job",
+      "title": "Exhibit 1: current job behaviour",
+      "kind": "table",
+      "description": "Facts about the pipeline as it runs today.",
+      "columns": [
+        {
+          "name": "aspect",
+          "type": "TEXT",
+          "description": "Property"
+        },
+        {
+          "name": "now",
+          "type": "TEXT",
+          "description": "Current behaviour"
+        }
+      ],
+      "rows": [
+        [
+          "date selection",
+          "current date minus one day"
+        ],
+        [
+          "write method",
+          "append"
+        ],
+        [
+          "retries",
+          "3, no delay"
+        ],
+        [
+          "warehouse capacity",
+          "at most 5 days processed at once"
+        ]
+      ]
+    }
+  ],
+  "steps": [
+    {
+      "id": "s1",
+      "type": "choice",
+      "prompt": "What must change before any backfill is started?",
+      "hints": [
+        "What happens if a past day is run today, or run twice?"
+      ],
+      "modelAnswer": "A clock-based filter processes the wrong day and an append duplicates rows.",
+      "rubric": [
+        {
+          "id": "r1",
+          "criterion": "Parameterizes by interval and makes writes idempotent",
+          "points": 3,
+          "level": "must"
+        }
+      ],
+      "options": [
+        {
+          "id": "a",
+          "text": "Select by the run's data interval and replace that interval's rows",
+          "isCorrect": true,
+          "explanation": "Both reruns and backfills then target the right data without duplicates."
+        },
+        {
+          "id": "b",
+          "text": "Increase retries to ten",
+          "isCorrect": false,
+          "explanation": "More attempts would append more duplicates."
+        },
+        {
+          "id": "c",
+          "text": "Run all 540 days in one query without testing",
+          "isCorrect": false,
+          "explanation": "It risks capacity and hides errors."
+        },
+        {
+          "id": "d",
+          "text": "Delete the report until the work is done",
+          "isCorrect": false,
+          "explanation": "Consumers still need it."
+        }
+      ]
+    },
+    {
+      "id": "s2",
+      "type": "numeric",
+      "prompt": "With 4 days processed in parallel and one slot left for routine work, how many hours does the backfill need in the ideal case?",
+      "hints": [
+        "Days times minutes, divided by parallelism, then by 60."
+      ],
+      "modelAnswer": "$540 \\times 6 / 4 = 810$ minutes, 13.5 hours.",
+      "rubric": [
+        {
+          "id": "r1",
+          "criterion": "Estimates duration with reserved capacity",
+          "points": 2,
+          "level": "must"
+        }
+      ],
+      "numeric": {
+        "answer": 13.5,
+        "tolerance": 0.1,
+        "unit": "hours"
+      }
+    },
+    {
+      "id": "s3",
+      "type": "design",
+      "prompt": "Plan the execution, including validation and publication.",
+      "hints": [
+        "Should readers see a mixture of old and new figures?"
+      ],
+      "modelAnswer": "Check that source data and its shape exist for all 540 days. Run a few sample days, including old ones, and compare with current figures, explaining each difference. Backfill in bounded batches into a separate table, with a concurrency limit or pool, a lower priority and a record of completed days. Validate row counts and totals per batch, then switch readers to the new table at once and keep the old one for a while. Pause around the morning window if needed.",
+      "rubric": [
+        {
+          "id": "r1",
+          "criterion": "Tests samples, runs bounded batches and validates",
+          "points": 2,
+          "level": "must"
+        },
+        {
+          "id": "r2",
+          "criterion": "Builds aside and publishes atomically with a way back",
+          "points": 2,
+          "level": "strong"
+        },
+        {
+          "id": "r3",
+          "criterion": "Protects the daily deadline",
+          "points": 1,
+          "level": "strong"
+        }
+      ]
+    },
+    {
+      "id": "s4",
+      "type": "written",
+      "prompt": "Late corrections to orders arrive for up to 14 days. How should the daily job handle them from now on?",
+      "hints": [
+        "Which days can change after they were first processed?"
+      ],
+      "modelAnswer": "Each run should reprocess the days affected by new or changed orders, either by selecting changes beyond a stored mark with a lookback and merging on the order key, or by rebuilding the last 14 days' partitions. Advance the mark only after a successful write, and reconcile with the source periodically.",
+      "rubric": [
+        {
+          "id": "r1",
+          "criterion": "Handles late changes with a keyed merge or partition rebuild",
+          "points": 2,
+          "level": "must"
+        }
+      ]
+    },
+    {
+      "id": "s5",
+      "type": "written",
+      "prompt": "The morning job fails at 05:10. What should the retry and communication behaviour be?",
+      "hints": [
+        "Not every failure is worth retrying, and silence is costly."
+      ],
+      "modelAnswer": "Retry transient errors a few times with growing delays that fit before the deadline; fail at once on errors that cannot succeed and alert the owner. Tell finance if 06:00 is at risk, show yesterday's report with its date and record the incident. Define the objective and review misses.",
+      "rubric": [
+        {
+          "id": "r1",
+          "criterion": "Distinguishes error types, bounds retries and communicates",
+          "points": 2,
+          "level": "strong"
+        }
+      ]
+    }
+  ],
+  "modelAnswer": "Make the job safe to repeat first. Then rebuild history aside in bounded, validated batches of about half a day's work in total, publish atomically, handle late corrections through merging or rebuilding recent days and protect the deadline with sensible retries and notice.",
+  "strongAnswerStructure": [
+    "Remove clock dependence and appends",
+    "Estimate and throttle the backfill",
+    "Validate and publish safely",
+    "Handle late data and failures afterwards"
+  ],
+  "commonMistakes": [
+    "Backfilling with the job unchanged",
+    "Letting the backfill starve the daily run",
+    "Publishing new history without telling finance"
+  ],
+  "interviewerFollowUps": [
+    "What if source data older than a year have been archived?",
+    "How do you reproduce last quarter's published figure afterwards?"
+  ],
+  "estimatedMinutes": 35,
+  "sourceRefs": [
+    "src.airflow-dag-run",
+    "src.airflow-best-practices",
+    "src.dbt-incremental",
+    "src.sre-slo"
+  ],
+  "needsReview": [
+    {
+      "claim": "The scenario, figures and exhibits are invented for teaching",
+      "reason": "Original case; no real organization or data",
+      "raisedAt": "2026-11-30"
+    }
+  ]
+}

@@ -1,0 +1,212 @@
+{
+  "id": "case.ds.fraud-system-design",
+  "track": "data-scientist",
+  "level": 3,
+  "moduleIds": [
+    "ds.mlsd.framework",
+    "ds.mlsd.lifecycle",
+    "ds.mlsd.deploy-monitor",
+    "ds.mlsd.case-systems",
+    "ds.ml.anomaly-detection",
+    "ds.ml.model-failure-modes"
+  ],
+  "title": "A Fraud System for Card Payments",
+  "role": "You design the fraud detection system of a payment company.",
+  "scenario": "The company processes **2,000,000** card payments a day, of which about **0.1%** are fraudulent. A decision is needed within 100 ms. Analysts can review **500** payments a day. Confirmed fraud labels often arrive weeks later.",
+  "exhibits": [
+    {
+      "id": "capacity",
+      "title": "Exhibit 1: review options",
+      "kind": "table",
+      "description": "Precision of the model among the highest scored payments, measured on a past month.",
+      "columns": [
+        {
+          "name": "sent_to_review",
+          "type": "INTEGER",
+          "description": "Payments reviewed per day"
+        },
+        {
+          "name": "precision",
+          "type": "REAL",
+          "description": "Share of reviewed payments that are fraud"
+        }
+      ],
+      "rows": [
+        [
+          500,
+          0.6
+        ],
+        [
+          1500,
+          0.4
+        ],
+        [
+          5000,
+          0.16
+        ]
+      ]
+    }
+  ],
+  "steps": [
+    {
+      "id": "s1",
+      "type": "numeric",
+      "prompt": "How many fraudulent payments occur on an average day?",
+      "hints": [
+        "Apply the fraud rate to the daily volume."
+      ],
+      "modelAnswer": "$2{,}000{,}000 \\times 0.001 = 2{,}000$.",
+      "rubric": [
+        {
+          "id": "r1",
+          "criterion": "Computes daily fraud volume",
+          "points": 1,
+          "level": "must"
+        }
+      ],
+      "numeric": {
+        "answer": 2000,
+        "tolerance": 1,
+        "unit": "payments"
+      }
+    },
+    {
+      "id": "s2",
+      "type": "numeric",
+      "prompt": "With reviews limited to 500 a day, what percentage of fraud do analysts see?",
+      "hints": [
+        "Multiply reviews by precision, then divide by daily fraud."
+      ],
+      "modelAnswer": "$500 \\times 0.6 = 300$ and $300/2{,}000 = 15\\%$. Automatic decisions must handle more.",
+      "rubric": [
+        {
+          "id": "r1",
+          "criterion": "Links precision and capacity to recall",
+          "points": 2,
+          "level": "must"
+        }
+      ],
+      "numeric": {
+        "answer": 15,
+        "tolerance": 0.1,
+        "unit": "percent"
+      }
+    },
+    {
+      "id": "s3",
+      "type": "design",
+      "prompt": "Design the decision logic and serving path.",
+      "hints": [
+        "Not every payment needs a person, and some rules must apply immediately."
+      ],
+      "modelAnswer": "Score every payment online with features computed from stored history and streaming counts, with the same definitions used in training. Apply a few hard rules, then use two or more thresholds: approve low scores, ask for extra verification in the middle, decline very high ones and queue a limited number of uncertain, high-value cases for review. Choose thresholds from the costs of fraud, friction and review. Keep a fallback when the model or a feature is unavailable.",
+      "rubric": [
+        {
+          "id": "r1",
+          "criterion": "Combines online scoring, several actions and cost-based thresholds",
+          "points": 3,
+          "level": "must"
+        },
+        {
+          "id": "r2",
+          "criterion": "Addresses feature consistency, latency and fallback",
+          "points": 2,
+          "level": "strong"
+        }
+      ]
+    },
+    {
+      "id": "s4",
+      "type": "written",
+      "prompt": "How do delayed labels and your own blocking affect training and evaluation?",
+      "hints": [
+        "What do you never observe once you decline a payment?"
+      ],
+      "modelAnswer": "Recent payments lack final labels, so treating them as legitimate biases training; wait for a maturation window or model the delay. Split by time with the gap respected. Declined payments reveal no outcome, so future data under-represent what the model blocks. Keep a small controlled sample approved under limits, or use review outcomes with care, and record the decision and score with each payment.",
+      "rubric": [
+        {
+          "id": "r1",
+          "criterion": "Handles label delay with time-based evaluation",
+          "points": 2,
+          "level": "must"
+        },
+        {
+          "id": "r2",
+          "criterion": "Addresses the feedback loop created by blocking",
+          "points": 2,
+          "level": "exceptional"
+        }
+      ]
+    },
+    {
+      "id": "s5",
+      "type": "written",
+      "prompt": "Fraud patterns change. What would you monitor, and where could unsupervised anomaly detection help?",
+      "hints": [
+        "Separate what you can see today from what you learn later."
+      ],
+      "modelAnswer": "Immediately: input distributions, missing features, score distribution, approval and review rates, latency and complaints. Later: precision, recall and money lost by segment and by model version. Anomaly detection can surface new clusters of behaviour with no labels yet; send them to analysts as leads instead of declining on that basis alone, since unusual is not the same as fraudulent. Define who responds to which alert and when to retrain or roll back.",
+      "rubric": [
+        {
+          "id": "r1",
+          "criterion": "Monitors both early signals and delayed outcomes",
+          "points": 2,
+          "level": "must"
+        },
+        {
+          "id": "r2",
+          "criterion": "Uses anomaly detection as a lead with its limit stated",
+          "points": 2,
+          "level": "strong"
+        }
+      ]
+    },
+    {
+      "id": "s6",
+      "type": "design",
+      "prompt": "Describe the release process for a new model.",
+      "hints": [
+        "How can you compare it without risking customers?"
+      ],
+      "modelAnswer": "Validate data and the model automatically, compare with the current model on a recent time window by segment, run it in shadow on live traffic, release to a small share with guardrails and expand gradually, with a rehearsed rollback. Version data, code, features and thresholds together.",
+      "rubric": [
+        {
+          "id": "r1",
+          "criterion": "Uses gates, shadow running, gradual release and rollback",
+          "points": 2,
+          "level": "strong"
+        }
+      ]
+    }
+  ],
+  "modelAnswer": "Two thousand frauds a day against 500 reviews means the system must act automatically with graded responses. Score online with consistent features, set thresholds by cost, respect label delay, keep a window into blocked behaviour, monitor early and late signals, use anomaly detection for discovery and release in guarded stages.",
+  "strongAnswerStructure": [
+    "Quantify volume, base rate and capacity",
+    "Design graded online decisions with fallbacks",
+    "Handle delayed and censored labels",
+    "Monitor, discover new patterns and release safely"
+  ],
+  "commonMistakes": [
+    "Reporting accuracy on a 0.1% base rate",
+    "Splitting randomly across time",
+    "Retraining only on payments the old model approved without acknowledging it"
+  ],
+  "interviewerFollowUps": [
+    "How does the threshold change for a very large payment?",
+    "What would you do during a sudden attack?"
+  ],
+  "estimatedMinutes": 45,
+  "sourceRefs": [
+    "src.google-mlops",
+    "src.ml-test-score",
+    "src.ml-tech-debt",
+    "src.islp"
+  ],
+  "needsReview": [
+    {
+      "claim": "The scenario, figures and exhibits are invented for teaching",
+      "reason": "Original case; no real organization or data",
+      "raisedAt": "2026-11-30"
+    }
+  ]
+}

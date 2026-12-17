@@ -1,0 +1,212 @@
+{
+  "id": "case.de.privacy-erasure",
+  "track": "data-engineer",
+  "level": 3,
+  "moduleIds": [
+    "de.gov.security-privacy",
+    "de.gov.governance-catalog",
+    "de.dm.data-vault"
+  ],
+  "title": "Delete Me, and Let Analysts Keep Working",
+  "role": "You redesign how a company handles personal data in its warehouse.",
+  "scenario": "Customer details are copied into raw files, a Data Vault integration layer, marts and exports. Analysts query raw tables to count customers. A person asks to be erased. The company has **30 days**.",
+  "exhibits": [
+    {
+      "id": "copies",
+      "title": "Exhibit 1: where the data are",
+      "kind": "table",
+      "description": "Locations found for one customer.",
+      "columns": [
+        {
+          "name": "location",
+          "type": "TEXT",
+          "description": "Store"
+        },
+        {
+          "name": "delay",
+          "type": "TEXT",
+          "description": "How removal takes effect"
+        }
+      ],
+      "rows": [
+        [
+          "application database",
+          "delete applies within 3 days"
+        ],
+        [
+          "table format history",
+          "old versions kept 14 days"
+        ],
+        [
+          "cleanup job",
+          "runs every 7 days"
+        ],
+        [
+          "analyst exports",
+          "not recorded anywhere"
+        ]
+      ]
+    }
+  ],
+  "steps": [
+    {
+      "id": "s1",
+      "type": "numeric",
+      "prompt": "What is the longest time in days until the table files are physically gone, counting the three recorded delays?",
+      "hints": [
+        "Add the delete delay, retention and the cleanup interval."
+      ],
+      "modelAnswer": "$3 + 14 + 7 = 24$ days, inside 30 only if the later steps do not slip.",
+      "rubric": [
+        {
+          "id": "r1",
+          "criterion": "Adds the delays against the deadline",
+          "points": 2,
+          "level": "must"
+        }
+      ],
+      "numeric": {
+        "answer": 24,
+        "tolerance": 0,
+        "unit": "days"
+      }
+    },
+    {
+      "id": "s2",
+      "type": "choice",
+      "prompt": "What is the most serious gap in the current process?",
+      "hints": [
+        "Which copy cannot be reached?"
+      ],
+      "modelAnswer": "Without lineage and export control, erasure cannot be completed or proven.",
+      "rubric": [
+        {
+          "id": "r1",
+          "criterion": "Identifies untracked copies",
+          "points": 2,
+          "level": "must"
+        }
+      ],
+      "options": [
+        {
+          "id": "a",
+          "text": "Exports are unrecorded, so those copies cannot be found or erased reliably",
+          "isCorrect": true,
+          "explanation": "Unknown copies defeat any deadline."
+        },
+        {
+          "id": "b",
+          "text": "The cleanup job runs weekly",
+          "isCorrect": false,
+          "explanation": "It fits within the limit here."
+        },
+        {
+          "id": "c",
+          "text": "The database deletes in three days",
+          "isCorrect": false,
+          "explanation": "That is a known delay."
+        },
+        {
+          "id": "d",
+          "text": "History is kept at all",
+          "isCorrect": false,
+          "explanation": "It is acceptable if bounded and counted."
+        }
+      ]
+    },
+    {
+      "id": "s3",
+      "type": "design",
+      "prompt": "Give analysts what they need without raw identities.",
+      "hints": [
+        "What does counting customers require?"
+      ],
+      "modelAnswer": "Publish modeled tables with a keyed deterministic token in place of identifiers, no names or contact details, coarsened attributes where groups are large enough and access enforced in the warehouse. Remove analyst access to raw tables, log queries on sensitive data and offer a reviewed route for exceptional needs. Treat tokenized data as personal data, since it can be linked back.",
+      "rubric": [
+        {
+          "id": "r1",
+          "criterion": "Tokenizes, minimizes and enforces access at the data",
+          "points": 3,
+          "level": "must"
+        },
+        {
+          "id": "r2",
+          "criterion": "States that pseudonymized data remain personal",
+          "points": 1,
+          "level": "strong"
+        }
+      ]
+    },
+    {
+      "id": "s4",
+      "type": "written",
+      "prompt": "The integration layer is insert-only. How can it support erasure?",
+      "hints": [
+        "Where do identifying attributes live?"
+      ],
+      "modelAnswer": "Keep identifying attributes in separate satellites with restricted access, so that they can be removed or their encryption keys destroyed without disturbing other history. Hubs whose business key is personal, such as an email, need a surrogate or a keyed value decided at design time. Record the erasure itself without recreating the data, and reapply it after any restore.",
+      "rubric": [
+        {
+          "id": "r1",
+          "criterion": "Isolates personal attributes or uses key destruction",
+          "points": 2,
+          "level": "must"
+        },
+        {
+          "id": "r2",
+          "criterion": "Considers personal business keys and restores",
+          "points": 1,
+          "level": "exceptional"
+        }
+      ]
+    },
+    {
+      "id": "s5",
+      "type": "design",
+      "prompt": "Describe the end to end erasure procedure and its evidence.",
+      "hints": [
+        "Include things that must be kept and things that could bring data back."
+      ],
+      "modelAnswer": "Verify the request and check what must be retained for legal reasons. Find all identifiers and locations through lineage and the catalog. Delete at the source, propagate to raw files, vault, marts, indexes and exports, expire history and clean files, keep a minimal suppression record against reload, handle backups by policy, verify by query and log each step with dates.",
+      "rubric": [
+        {
+          "id": "r1",
+          "criterion": "Covers all copies, history, reload prevention, exceptions and proof",
+          "points": 3,
+          "level": "must"
+        }
+      ]
+    }
+  ],
+  "modelAnswer": "Inventory every copy, stop untracked exports, serve analysts tokenized and minimized data, isolate identifying attributes in the integration layer and run a logged erasure workflow that finishes history cleanup inside the deadline.",
+  "strongAnswerStructure": [
+    "Check timing and find all copies",
+    "Minimize and protect analytical access",
+    "Design storage that can erase",
+    "Execute and prove the procedure"
+  ],
+  "commonMistakes": [
+    "Treating one delete statement as erasure",
+    "Calling tokenized data anonymous",
+    "Leaving a source that reloads the deleted rows"
+  ],
+  "interviewerFollowUps": [
+    "What if invoices must be kept for years?",
+    "How would you find personal data in free text?"
+  ],
+  "estimatedMinutes": 35,
+  "sourceRefs": [
+    "src.gdpr-art17",
+    "src.gdpr-art5",
+    "src.postgres-rls",
+    "src.databricks-data-vault",
+    "src.gcp-pseudonymization"
+  ],
+  "needsReview": [
+    {
+      "claim": "The scenario, figures and exhibits are invented for teaching",
+      "reason": "Original case; no real organization or data",
+      "raisedAt": "2026-11-30"
+    }
+  ]
+}

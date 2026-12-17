@@ -1,0 +1,205 @@
+{
+  "id": "case.de.distributed-store",
+  "track": "data-engineer",
+  "level": 3,
+  "moduleIds": [
+    "de.dist.fundamentals",
+    "de.dist.consistency-consensus",
+    "de.dist.storage-engines"
+  ],
+  "title": "Choosing a Home for Sensor Readings",
+  "role": "You design storage for readings from many devices.",
+  "scenario": "**10** nodes receive a heavy stream of writes keyed by device and time. Operators read one device's recent values. A device's alarm setting, changed rarely, must never be read stale after it has been changed. One node will soon be added.",
+  "exhibits": [
+    {
+      "id": "options",
+      "title": "Exhibit 1: proposed settings",
+      "kind": "table",
+      "description": "Replication factor 3 with two candidate read and write levels for readings.",
+      "columns": [
+        {
+          "name": "setting",
+          "type": "TEXT",
+          "description": "Name"
+        },
+        {
+          "name": "write_acks",
+          "type": "INTEGER",
+          "description": "Replicas acknowledging a write"
+        },
+        {
+          "name": "read_replicas",
+          "type": "INTEGER",
+          "description": "Replicas consulted by a read"
+        }
+      ],
+      "rows": [
+        [
+          "fast",
+          1,
+          1
+        ],
+        [
+          "quorum",
+          2,
+          2
+        ]
+      ]
+    }
+  ],
+  "steps": [
+    {
+      "id": "s1",
+      "type": "choice",
+      "prompt": "Which partition key design suits the access pattern?",
+      "hints": [
+        "Consider where new writes land and how reads are asked."
+      ],
+      "modelAnswer": "Device first, time second.",
+      "rubric": [
+        {
+          "id": "r1",
+          "criterion": "Chooses a key that spreads writes and serves reads",
+          "points": 2,
+          "level": "must"
+        }
+      ],
+      "options": [
+        {
+          "id": "a",
+          "text": "Partition by device, ordered by time within the partition",
+          "isCorrect": true,
+          "explanation": "Writes spread over devices and recent values are a short range read."
+        },
+        {
+          "id": "b",
+          "text": "Partition by timestamp alone",
+          "isCorrect": false,
+          "explanation": "All new writes hit the same range."
+        },
+        {
+          "id": "c",
+          "text": "One partition for all data",
+          "isCorrect": false,
+          "explanation": "One node takes all the load."
+        },
+        {
+          "id": "d",
+          "text": "A random key for each reading",
+          "isCorrect": false,
+          "explanation": "Reading one device would ask every partition."
+        }
+      ]
+    },
+    {
+      "id": "s2",
+      "type": "numeric",
+      "prompt": "With ideal consistent hashing, what percentage of keys should move when the eleventh node is added?",
+      "hints": [
+        "The new node should own its fair share."
+      ],
+      "modelAnswer": "$1/11 \\approx 9.1\\%$. Placement by hash modulo node count would move about 91%.",
+      "rubric": [
+        {
+          "id": "r1",
+          "criterion": "Computes the share moved and contrasts with modulo",
+          "points": 2,
+          "level": "must"
+        }
+      ],
+      "numeric": {
+        "answer": 9.1,
+        "tolerance": 0.1,
+        "unit": "percent"
+      }
+    },
+    {
+      "id": "s3",
+      "type": "written",
+      "prompt": "Compare the two settings for readings and for the alarm setting.",
+      "hints": [
+        "Does a read set always meet a write set?"
+      ],
+      "modelAnswer": "With 1 and 1, the sum 2 does not exceed 3, so reads may be stale; it is fast and available, acceptable for charts. With 2 and 2, sets overlap, which gives fresher reads and tolerates one failed replica. The alarm setting needs stronger guarantees than overlap alone: use a linearizable operation or a consensus-backed store, and accept that during a partition some requests must be refused.",
+      "rubric": [
+        {
+          "id": "r1",
+          "criterion": "Applies the overlap condition",
+          "points": 2,
+          "level": "must"
+        },
+        {
+          "id": "r2",
+          "criterion": "Gives the alarm setting a stronger guarantee and states the availability cost",
+          "points": 2,
+          "level": "strong"
+        }
+      ]
+    },
+    {
+      "id": "s4",
+      "type": "written",
+      "prompt": "Would you choose an LSM or a B-tree engine for the readings?",
+      "hints": [
+        "Weigh write, read and space costs."
+      ],
+      "modelAnswer": "The write-heavy, time-ordered workload suits a log-structured engine: appends to a log and memory, later compaction, with filters for reads. Budget for write amplification, compaction capacity and disk headroom, and expire old readings by time-grouped files. A B-tree would serve varied reads well but pay more per scattered write.",
+      "rubric": [
+        {
+          "id": "r1",
+          "criterion": "Chooses with the amplification trade-off",
+          "points": 2,
+          "level": "must"
+        }
+      ]
+    },
+    {
+      "id": "s5",
+      "type": "design",
+      "prompt": "Describe behaviour under a network partition and what you would monitor.",
+      "hints": [
+        "Which operations should continue?"
+      ],
+      "modelAnswer": "Readings continue to be accepted where replicas are reachable and are repaired later; alarm changes require a majority and fail on the minority side. Monitor per-partition load, hot devices, replica lag or pending repairs, compaction backlog, disk space and latency percentiles, and test partitions deliberately.",
+      "rubric": [
+        {
+          "id": "r1",
+          "criterion": "States per-operation behaviour and monitoring",
+          "points": 2,
+          "level": "strong"
+        }
+      ]
+    }
+  ],
+  "modelAnswer": "Key by device then time, place with consistent hashing so growth moves about a tenth of keys, accept readings with high availability, protect the alarm setting with majority-based strong consistency, use a log-structured engine and watch hot keys, repair and compaction.",
+  "strongAnswerStructure": [
+    "Design keys from access patterns",
+    "Quantify rebalancing and quorum overlap",
+    "Match guarantees to each operation",
+    "Choose an engine and operate it"
+  ],
+  "commonMistakes": [
+    "Using one consistency level for everything without reason",
+    "Claiming quorums make all operations linearizable",
+    "Ordering conflicting writes by device clocks"
+  ],
+  "interviewerFollowUps": [
+    "How would you handle one device that sends a thousand times more data?",
+    "Why does a four node consensus group tolerate no more failures than three?"
+  ],
+  "estimatedMinutes": 35,
+  "sourceRefs": [
+    "src.cassandra-dynamo",
+    "src.cassandra-storage",
+    "src.wiki-cap",
+    "src.wiki-raft",
+    "src.rocksdb-compaction"
+  ],
+  "needsReview": [
+    {
+      "claim": "The scenario, figures and exhibits are invented for teaching",
+      "reason": "Original case; no real organization or data",
+      "raisedAt": "2026-11-30"
+    }
+  ]
+}

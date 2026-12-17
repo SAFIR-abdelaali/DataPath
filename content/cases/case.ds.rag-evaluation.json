@@ -1,0 +1,228 @@
+{
+  "id": "case.ds.rag-evaluation",
+  "track": "data-scientist",
+  "level": 4,
+  "moduleIds": [
+    "ds.dl.embeddings",
+    "ds.dl.attention",
+    "ds.dl.transformers",
+    "ds.dl.llms",
+    "ds.app.nlp"
+  ],
+  "title": "Can the Policy Assistant Be Trusted?",
+  "role": "You own the quality of an internal assistant that answers questions about company policy.",
+  "scenario": "The assistant embeds each question, retrieves the **4** most similar passages from 2,000 policy passages and asks a language model to answer from them. Staff report confident wrong answers. You have 200 test questions with the correct passage and a reference answer for each.",
+  "exhibits": [
+    {
+      "id": "eval",
+      "title": "Exhibit 1: evaluation on 200 questions",
+      "kind": "table",
+      "description": "Each question is placed in one row by whether the correct passage was retrieved and whether the answer was correct.",
+      "columns": [
+        {
+          "name": "retrieved",
+          "type": "TEXT",
+          "description": "Correct passage among the 4 retrieved"
+        },
+        {
+          "name": "correct",
+          "type": "INTEGER",
+          "description": "Answers judged correct"
+        },
+        {
+          "name": "wrong",
+          "type": "INTEGER",
+          "description": "Answers judged wrong"
+        }
+      ],
+      "rows": [
+        [
+          "yes",
+          126,
+          14
+        ],
+        [
+          "no",
+          12,
+          48
+        ]
+      ]
+    }
+  ],
+  "steps": [
+    {
+      "id": "s1",
+      "type": "numeric",
+      "prompt": "What is the retrieval recall at 4, as a percentage?",
+      "hints": [
+        "Count the questions where the correct passage was retrieved."
+      ],
+      "modelAnswer": "$(126 + 14)/200 = 70\\%$.",
+      "rubric": [
+        {
+          "id": "r1",
+          "criterion": "Computes retrieval recall",
+          "points": 2,
+          "level": "must"
+        }
+      ],
+      "numeric": {
+        "answer": 70,
+        "tolerance": 0.5,
+        "unit": "percent"
+      }
+    },
+    {
+      "id": "s2",
+      "type": "numeric",
+      "prompt": "When the correct passage is retrieved, what percentage of answers are correct?",
+      "hints": [
+        "Use only the first row."
+      ],
+      "modelAnswer": "$126/140 = 90\\%$. When it is not retrieved, only $12/60 = 20\\%$ are correct.",
+      "rubric": [
+        {
+          "id": "r1",
+          "criterion": "Computes accuracy conditional on retrieval",
+          "points": 2,
+          "level": "must"
+        }
+      ],
+      "numeric": {
+        "answer": 90,
+        "tolerance": 0.5,
+        "unit": "percent"
+      }
+    },
+    {
+      "id": "s3",
+      "type": "choice",
+      "prompt": "Where should improvement effort go first?",
+      "hints": [
+        "Compare how many wrong answers come from each row."
+      ],
+      "modelAnswer": "Of 62 wrong answers, 48 follow a retrieval miss.",
+      "rubric": [
+        {
+          "id": "r1",
+          "criterion": "Locates the main source of error",
+          "points": 2,
+          "level": "must"
+        }
+      ],
+      "options": [
+        {
+          "id": "a",
+          "text": "Retrieval, which accounts for most wrong answers",
+          "isCorrect": true,
+          "explanation": "48 of the 62 errors occur when the passage is missing."
+        },
+        {
+          "id": "b",
+          "text": "A larger language model only",
+          "isCorrect": false,
+          "explanation": "It cannot quote a passage it never receives."
+        },
+        {
+          "id": "c",
+          "text": "A higher sampling temperature",
+          "isCorrect": false,
+          "explanation": "More randomness does not add missing facts."
+        },
+        {
+          "id": "d",
+          "text": "Removing the retrieved passages",
+          "isCorrect": false,
+          "explanation": "Answers would rest on memory alone."
+        }
+      ]
+    },
+    {
+      "id": "s4",
+      "type": "written",
+      "prompt": "Propose retrieval improvements and explain how each could help.",
+      "hints": [
+        "Think about passage splitting, matching words as well as meaning, and ordering."
+      ],
+      "modelAnswer": "Split passages along headings so that one passage holds one rule, with titles included. Combine embedding similarity with keyword matching, which catches product names and codes that embeddings blur. Retrieve more candidates and rerank them with a stronger model. Check the embedding model on domain vocabulary and consider fine-tuning it on question and passage pairs. Filter by document version and date so that superseded policies are not retrieved.",
+      "rubric": [
+        {
+          "id": "r1",
+          "criterion": "Gives at least two concrete retrieval changes with reasons",
+          "points": 2,
+          "level": "must"
+        },
+        {
+          "id": "r2",
+          "criterion": "Combines lexical and semantic search or adds reranking",
+          "points": 2,
+          "level": "strong"
+        },
+        {
+          "id": "r3",
+          "criterion": "Handles outdated documents and access rights",
+          "points": 1,
+          "level": "exceptional"
+        }
+      ]
+    },
+    {
+      "id": "s5",
+      "type": "design",
+      "prompt": "Design the ongoing evaluation and the behaviour when the assistant is unsure.",
+      "hints": [
+        "Measure the two stages separately."
+      ],
+      "modelAnswer": "Keep a versioned test set that grows from real failures. Track retrieval recall and answer correctness separately, plus whether each answer is supported by the cited passage. Use human review for a sample and calibrate any automatic judge against it. Show citations, instruct the model to say when the passages do not answer and route such cases to a person. Test prompt injection through documents, respect access permissions in retrieval and monitor question types over time.",
+      "rubric": [
+        {
+          "id": "r1",
+          "criterion": "Evaluates retrieval and generation separately on a maintained set",
+          "points": 2,
+          "level": "must"
+        },
+        {
+          "id": "r2",
+          "criterion": "Requires citations and a way to decline",
+          "points": 2,
+          "level": "strong"
+        },
+        {
+          "id": "r3",
+          "criterion": "Covers permissions, injected instructions and judge validation",
+          "points": 2,
+          "level": "exceptional"
+        }
+      ]
+    }
+  ],
+  "modelAnswer": "Most errors come from retrieval: recall at 4 is 70% and answers are right 90% of the time when the passage arrives. Improve passage splitting, hybrid search, reranking and version filtering, measure both stages separately, require citations, allow the assistant to decline and keep humans checking a sample.",
+  "strongAnswerStructure": [
+    "Decompose errors into retrieval and generation",
+    "Fix the larger source first with specific changes",
+    "Build continuing evaluation with grounded answers",
+    "Handle uncertainty, permissions and abuse"
+  ],
+  "commonMistakes": [
+    "Judging only overall accuracy, which hides where failures arise",
+    "Retrieving ever more passages without checking whether they help",
+    "Trusting an automatic judge that was never compared with people"
+  ],
+  "interviewerFollowUps": [
+    "How would you choose the number of passages?",
+    "What if two policies contradict each other?"
+  ],
+  "estimatedMinutes": 40,
+  "sourceRefs": [
+    "src.d2l",
+    "src.rag-paper",
+    "src.transformer-paper"
+  ],
+  "needsReview": [
+    {
+      "claim": "The scenario, figures and exhibits are invented for teaching",
+      "reason": "Original case; no real organization or data",
+      "raisedAt": "2026-11-30"
+    }
+  ]
+}

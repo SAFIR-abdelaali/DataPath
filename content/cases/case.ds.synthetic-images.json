@@ -1,0 +1,223 @@
+{
+  "id": "case.ds.synthetic-images",
+  "track": "data-scientist",
+  "level": 3,
+  "moduleIds": [
+    "ds.dl.autoencoders-vae",
+    "ds.dl.gans",
+    "ds.dl.diffusion"
+  ],
+  "title": "More Pictures of Rare Defects",
+  "role": "You are asked whether generated images can help train a defect detector.",
+  "scenario": "Eight kinds of surface defect occur on a product, several with fewer than 20 real photographs. A team has tried three generators and wants to add **10,000** generated images to the training set.",
+  "exhibits": [
+    {
+      "id": "gen",
+      "title": "Exhibit 1: generator comparison",
+      "kind": "table",
+      "description": "Distance is a score comparing generated with real image statistics, lower being closer. Kinds covered counts defect types that appear in samples.",
+      "columns": [
+        {
+          "name": "generator",
+          "type": "TEXT",
+          "description": "Model family"
+        },
+        {
+          "name": "distance",
+          "type": "INTEGER",
+          "description": "Distance to real images"
+        },
+        {
+          "name": "kinds",
+          "type": "INTEGER",
+          "description": "Defect kinds covered out of 8"
+        },
+        {
+          "name": "seconds",
+          "type": "REAL",
+          "description": "Seconds to generate one image"
+        }
+      ],
+      "rows": [
+        [
+          "variational autoencoder",
+          45,
+          8,
+          0.02
+        ],
+        [
+          "adversarial network",
+          18,
+          4,
+          0.05
+        ],
+        [
+          "diffusion model",
+          12,
+          8,
+          3
+        ]
+      ]
+    }
+  ],
+  "steps": [
+    {
+      "id": "s1",
+      "type": "choice",
+      "prompt": "The adversarial network scores well on distance but covers 4 kinds. What does this suggest?",
+      "hints": [
+        "What can a generator do if some outputs fool the critic more easily?"
+      ],
+      "modelAnswer": "Four kinds are missing from its output, the typical sign of mode collapse.",
+      "rubric": [
+        {
+          "id": "r1",
+          "criterion": "Identifies mode collapse and separates quality from coverage",
+          "points": 2,
+          "level": "must"
+        }
+      ],
+      "options": [
+        {
+          "id": "a",
+          "text": "Mode collapse: it produces a subset of the variety in the data",
+          "isCorrect": true,
+          "explanation": "Quality and coverage are separate properties."
+        },
+        {
+          "id": "b",
+          "text": "It has memorized all eight kinds",
+          "isCorrect": false,
+          "explanation": "Then they would appear in samples."
+        },
+        {
+          "id": "c",
+          "text": "The distance score proves coverage",
+          "isCorrect": false,
+          "explanation": "A single score can hide missing modes."
+        },
+        {
+          "id": "d",
+          "text": "The images are too slow to generate",
+          "isCorrect": false,
+          "explanation": "Speed is not what the coverage column shows."
+        }
+      ]
+    },
+    {
+      "id": "s2",
+      "type": "numeric",
+      "prompt": "How many hours does the diffusion model need for 10,000 images with 4 machines working in parallel?",
+      "hints": [
+        "Total seconds divided by machines, then by 3,600."
+      ],
+      "modelAnswer": "$10{,}000 \\times 3 / 4 = 7{,}500$ s, about 2.08 hours.",
+      "rubric": [
+        {
+          "id": "r1",
+          "criterion": "Computes generation time",
+          "points": 1,
+          "level": "must"
+        }
+      ],
+      "numeric": {
+        "answer": 2.08,
+        "tolerance": 0.05,
+        "unit": "hours"
+      }
+    },
+    {
+      "id": "s3",
+      "type": "written",
+      "prompt": "Explain why each family behaves as in the table.",
+      "hints": [
+        "Think about the training objective and how sampling works."
+      ],
+      "modelAnswer": "A variational autoencoder optimizes a reconstruction term and a prior term; it tends to cover the data and to produce blurrier samples. An adversarial network learns from a critic, giving sharp samples with an unstable game that can ignore modes. A diffusion model learns to reverse gradual noising; it gives good quality and coverage and needs many network evaluations per sample, though working in a compressed latent space reduces the cost.",
+      "rubric": [
+        {
+          "id": "r1",
+          "criterion": "Relates behaviour to each training objective",
+          "points": 2,
+          "level": "strong"
+        },
+        {
+          "id": "r2",
+          "criterion": "Explains the sampling cost of diffusion",
+          "points": 1,
+          "level": "strong"
+        }
+      ]
+    },
+    {
+      "id": "s4",
+      "type": "design",
+      "prompt": "Design an experiment that decides whether the synthetic images should be used.",
+      "hints": [
+        "What is the real goal, and on which images must it be measured?"
+      ],
+      "modelAnswer": "The goal is detecting real defects. Hold out real photographs first, split by production batch, and never let the generator train on them. Train detectors with real data only, with classical augmentation and with synthetic images added at several ratios, repeat with several seeds and compare recall per defect kind with intervals on the held-out real set. Keep synthetic images only where they improve it.",
+      "rubric": [
+        {
+          "id": "r1",
+          "criterion": "Evaluates the downstream detector on untouched real images against baselines",
+          "points": 3,
+          "level": "must"
+        },
+        {
+          "id": "r2",
+          "criterion": "Keeps the generator from seeing test data and reports per kind with uncertainty",
+          "points": 2,
+          "level": "strong"
+        }
+      ]
+    },
+    {
+      "id": "s5",
+      "type": "written",
+      "prompt": "What risks should be checked before release?",
+      "hints": [
+        "Consider copying, artefacts and drift."
+      ],
+      "modelAnswer": "Check whether generated images are near copies of training photographs, whether the detector learns generator artefacts instead of defects, whether wrong labels slip in and whether rare kinds with very few examples are invented unrealistically. Label synthetic data clearly, version generator and dataset and have an expert review samples.",
+      "rubric": [
+        {
+          "id": "r1",
+          "criterion": "Names memorization, artefact learning and expert review",
+          "points": 2,
+          "level": "strong"
+        }
+      ]
+    }
+  ],
+  "modelAnswer": "Distance alone is misleading: the adversarial network drops half the defect kinds. A diffusion model offers the best samples at an affordable batch cost. Use any synthetic data only if a detector trained with them does better on held-out real photographs, per defect kind, and check for copied or unrealistic images.",
+  "strongAnswerStructure": [
+    "Separate sample quality, coverage and speed",
+    "Explain behaviour from training objectives",
+    "Judge by downstream performance on real data",
+    "Control for memorization and artefacts"
+  ],
+  "commonMistakes": [
+    "Choosing a generator by how attractive samples look",
+    "Including synthetic images in the test set",
+    "Expecting a generator to invent knowledge it never saw"
+  ],
+  "interviewerFollowUps": [
+    "When would classical augmentation be enough?",
+    "How does guidance strength trade variety for fidelity?"
+  ],
+  "estimatedMinutes": 30,
+  "sourceRefs": [
+    "src.vae-paper",
+    "src.gan-paper",
+    "src.ddpm-paper",
+    "src.latent-diffusion-paper"
+  ],
+  "needsReview": [
+    {
+      "claim": "The scenario, figures and exhibits are invented for teaching",
+      "reason": "Original case; no real organization or data",
+      "raisedAt": "2026-11-30"
+    }
+  ]
+}

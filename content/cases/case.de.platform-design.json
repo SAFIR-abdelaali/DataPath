@@ -1,0 +1,187 @@
+{
+  "id": "case.de.platform-design",
+  "track": "data-engineer",
+  "level": 4,
+  "moduleIds": [
+    "de.sd.framework",
+    "de.sd.platform-architecture",
+    "de.gov.de-strategy",
+    "de.orch.at-scale",
+    "de.orch.dagster-assets"
+  ],
+  "title": "A Platform for Twelve Domains",
+  "role": "You lead the redesign of a company's data platform.",
+  "scenario": "A central team of 8 builds every pipeline for **12** business domains and has a four month queue. Pipelines of different teams are chained by fixed start times. Events total **300 million** a day of about **1 kB** each, kept **400** days in **3** copies, compressing **5** to 1.",
+  "exhibits": [
+    {
+      "id": "pain",
+      "title": "Exhibit 1: current measurements",
+      "kind": "table",
+      "description": "Figures gathered in the first weeks.",
+      "columns": [
+        {
+          "name": "measure",
+          "type": "TEXT",
+          "description": "What was measured"
+        },
+        {
+          "name": "value",
+          "type": "TEXT",
+          "description": "Today"
+        }
+      ],
+      "rows": [
+        [
+          "time to add a new source",
+          "11 weeks"
+        ],
+        [
+          "critical tables on time",
+          "91% of days"
+        ],
+        [
+          "incidents traced to timing between teams",
+          "14 last quarter"
+        ],
+        [
+          "share of tables with a named owner",
+          "35%"
+        ]
+      ]
+    }
+  ],
+  "steps": [
+    {
+      "id": "s1",
+      "type": "numeric",
+      "prompt": "How much storage do the events need, in terabytes? Use 1 TB = 10^12 bytes.",
+      "hints": [
+        "Events times bytes times days times copies, divided by compression."
+      ],
+      "modelAnswer": "$3 \\times 10^8 \\times 10^3 = 3 \\times 10^{11}$ bytes a day; times 400 and 3, divided by 5, gives $7.2 \\times 10^{13}$ bytes, 72 TB.",
+      "rubric": [
+        {
+          "id": "r1",
+          "criterion": "Estimates storage with retention, copies and compression",
+          "points": 2,
+          "level": "must"
+        }
+      ],
+      "numeric": {
+        "answer": 72,
+        "tolerance": 0.5,
+        "unit": "TB"
+      }
+    },
+    {
+      "id": "s2",
+      "type": "written",
+      "prompt": "Which problems would you tackle first, and what outcomes would you promise?",
+      "hints": [
+        "Tie each priority to a measurement."
+      ],
+      "modelAnswer": "Ownership and reliability of critical tables first, because incidents harm trust; then self-service ingestion, which attacks the queue. Express outcomes such as critical tables on time on 99% of days, a common source added in days and every published table owned. Say what will wait, and agree measures and review dates.",
+      "rubric": [
+        {
+          "id": "r1",
+          "criterion": "Prioritizes with measurable outcomes",
+          "points": 2,
+          "level": "must"
+        },
+        {
+          "id": "r2",
+          "criterion": "States what is postponed",
+          "points": 1,
+          "level": "strong"
+        }
+      ]
+    },
+    {
+      "id": "s3",
+      "type": "design",
+      "prompt": "Propose the ownership and platform model.",
+      "hints": [
+        "Who builds what, and what is shared?"
+      ],
+      "modelAnswer": "Domains own their sources and published data products; a platform team provides templated ingestion, storage, orchestration, catalog, access, quality checks and cost reporting as self-service. A small group agrees shared dimensions, key metrics and security rules, enforced automatically. Start with two willing domains. Isolate compute per domain and separate the most sensitive data.",
+      "rubric": [
+        {
+          "id": "r1",
+          "criterion": "Defines domain ownership, platform services and shared rules",
+          "points": 3,
+          "level": "must"
+        },
+        {
+          "id": "r2",
+          "criterion": "Rolls out gradually with isolation",
+          "points": 2,
+          "level": "strong"
+        }
+      ]
+    },
+    {
+      "id": "s4",
+      "type": "written",
+      "prompt": "Replace the fixed start times between teams. What do you propose and why?",
+      "hints": [
+        "What does a downstream pipeline really depend on?"
+      ],
+      "modelAnswer": "Producers publish data sets and signal when they are complete and checked; consumers are triggered by those updates, as with asset-based scheduling, with deadlines and alerts at each stage. The interface is the data set and its contract, not another team's task names. Make the dependency graph visible so that impact is clear.",
+      "rubric": [
+        {
+          "id": "r1",
+          "criterion": "Moves to data-based triggers with contracts and deadlines",
+          "points": 2,
+          "level": "must"
+        }
+      ]
+    },
+    {
+      "id": "s5",
+      "type": "design",
+      "prompt": "How will you know after a year that the redesign worked, and what could go wrong?",
+      "hints": [
+        "Include adoption and guardrails."
+      ],
+      "modelAnswer": "Track time to a new source, on-time share, self-detected incidents, owned and documented share, adoption by domains, unit cost and user feedback. Risks: domains without engineers, inconsistent definitions, platform used by few, migration running long. Mitigate with embedded help, enforced shared rules, retirement dates and quarterly review.",
+      "rubric": [
+        {
+          "id": "r1",
+          "criterion": "Gives outcome and adoption measures with risks",
+          "points": 2,
+          "level": "must"
+        }
+      ]
+    }
+  ],
+  "modelAnswer": "Relieve the central queue by giving domains ownership on a self-service platform with shared enforced rules, link pipelines through published data, size storage from the estimate, start small and judge by delivery time, reliability, adoption and cost.",
+  "strongAnswerStructure": [
+    "Estimate and measure before designing",
+    "Set outcomes and sequence",
+    "Define ownership and interfaces",
+    "Plan adoption, risk and review"
+  ],
+  "commonMistakes": [
+    "Starting with tool selection",
+    "Declaring a data mesh without a platform or owners",
+    "Migrating all domains at once"
+  ],
+  "interviewerFollowUps": [
+    "What would you do for a domain with no engineer?",
+    "When would you keep a pipeline central?"
+  ],
+  "estimatedMinutes": 45,
+  "sourceRefs": [
+    "src.data-mesh",
+    "src.sre-slo",
+    "src.airflow-assets",
+    "src.dagster-assets"
+  ],
+  "needsReview": [
+    {
+      "claim": "The scenario, figures and exhibits are invented for teaching",
+      "reason": "Original case; no real organization or data",
+      "raisedAt": "2026-11-30"
+    }
+  ]
+}

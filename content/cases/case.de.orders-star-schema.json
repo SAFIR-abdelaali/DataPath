@@ -1,0 +1,223 @@
+{
+  "id": "case.de.orders-star-schema",
+  "track": "data-engineer",
+  "level": 3,
+  "moduleIds": [
+    "de.dm.scd",
+    "de.dm.advanced-facts",
+    "de.dm.obt-wide-tables",
+    "de.dm.modeling-at-scale"
+  ],
+  "title": "Modeling Orders for Three Teams",
+  "role": "You design the analytical model for an online retailer's orders.",
+  "scenario": "Sales wants revenue by product, region and day. Operations wants to know how long orders take to ship and deliver. Finance wants revenue by the region the customer lived in **at the time of the order**. The shop receives **20,000** orders a day with **3** lines on average. Two dashboards currently disagree on revenue.",
+  "exhibits": [
+    {
+      "id": "sample",
+      "title": "Exhibit 1: one order after a naive join",
+      "kind": "table",
+      "description": "Order 501 joined to its lines and its shipments. The order has one shipping fee.",
+      "columns": [
+        {
+          "name": "order_id",
+          "type": "INTEGER",
+          "description": "Order"
+        },
+        {
+          "name": "line",
+          "type": "INTEGER",
+          "description": "Order line"
+        },
+        {
+          "name": "line_amount",
+          "type": "INTEGER",
+          "description": "Amount of the line"
+        },
+        {
+          "name": "shipment",
+          "type": "INTEGER",
+          "description": "Shipment"
+        },
+        {
+          "name": "shipping_fee",
+          "type": "INTEGER",
+          "description": "Fee charged once per order"
+        }
+      ],
+      "rows": [
+        [
+          501,
+          1,
+          40,
+          1,
+          6
+        ],
+        [
+          501,
+          1,
+          40,
+          2,
+          6
+        ],
+        [
+          501,
+          2,
+          25,
+          1,
+          6
+        ],
+        [
+          501,
+          2,
+          25,
+          2,
+          6
+        ]
+      ]
+    }
+  ],
+  "steps": [
+    {
+      "id": "s1",
+      "type": "numeric",
+      "prompt": "Summing line_amount over these rows gives how much?",
+      "hints": [
+        "Each line appears once per shipment."
+      ],
+      "modelAnswer": "$40 + 40 + 25 + 25 = 130$, although the true line total is 65. The fee sums to 24 instead of 6.",
+      "rubric": [
+        {
+          "id": "r1",
+          "criterion": "Computes the inflated total and recognizes fan-out",
+          "points": 2,
+          "level": "must"
+        }
+      ],
+      "numeric": {
+        "answer": 130,
+        "tolerance": 0.5
+      }
+    },
+    {
+      "id": "s2",
+      "type": "design",
+      "prompt": "Declare the grain and the tables you would build for sales analysis.",
+      "hints": [
+        "Choose the process first, then say what one row means."
+      ],
+      "modelAnswer": "A sales fact with one row per order line: date, product, customer and order channel keys, order number as a degenerate dimension, quantity, gross amount, discount and net amount. Conformed date, product and customer dimensions. The shipping fee belongs to the order grain: keep it in an order-level fact or allocate it to lines by a stated rule. Shipments get their own fact, so that they never multiply sales rows.",
+      "rubric": [
+        {
+          "id": "r1",
+          "criterion": "States an atomic line grain with suitable facts and dimensions",
+          "points": 3,
+          "level": "must"
+        },
+        {
+          "id": "r2",
+          "criterion": "Handles the order-level fee and separates shipments",
+          "points": 2,
+          "level": "strong"
+        }
+      ]
+    },
+    {
+      "id": "s3",
+      "type": "numeric",
+      "prompt": "How many order-line fact rows accumulate in a 365 day year, in millions?",
+      "hints": [
+        "Orders times lines times days."
+      ],
+      "modelAnswer": "$20{,}000 \\times 3 \\times 365 = 21{,}900{,}000$.",
+      "rubric": [
+        {
+          "id": "r1",
+          "criterion": "Estimates the table size",
+          "points": 1,
+          "level": "must"
+        }
+      ],
+      "numeric": {
+        "answer": 21.9,
+        "tolerance": 0.05,
+        "unit": "million"
+      }
+    },
+    {
+      "id": "s4",
+      "type": "written",
+      "prompt": "How will you satisfy finance's requirement, and how will operations measure durations?",
+      "hints": [
+        "One concerns history of a description, the other progress through stages."
+      ],
+      "modelAnswer": "Track the customer's region as a type 2 attribute: each change adds a version with its own surrogate key and validity dates, and each fact stores the key valid on the order date. Offer current region as an extra attribute if wanted. For durations, build an accumulating snapshot with one row per order line or shipment, dates for ordered, shipped and delivered and lag measures, updated as milestones arrive.",
+      "rubric": [
+        {
+          "id": "r1",
+          "criterion": "Uses type 2 history with a point-in-time key",
+          "points": 2,
+          "level": "must"
+        },
+        {
+          "id": "r2",
+          "criterion": "Uses an accumulating snapshot for durations",
+          "points": 2,
+          "level": "must"
+        }
+      ]
+    },
+    {
+      "id": "s5",
+      "type": "written",
+      "prompt": "The two revenue dashboards disagree. How do you resolve this, and would you give analysts one wide table?",
+      "hints": [
+        "Separate definition problems from join problems."
+      ],
+      "modelAnswer": "Reconcile one period line by line and name each difference: tax, refunds, order against shipment date, test orders, duplicated joins. Agree named metrics with owners and define each once. A wide table at line grain can then be derived from the star for convenient querying, with a check that its revenue equals the fact; it must not become a second place where rules live.",
+      "rubric": [
+        {
+          "id": "r1",
+          "criterion": "Reconciles definitions and defines metrics once",
+          "points": 2,
+          "level": "strong"
+        },
+        {
+          "id": "r2",
+          "criterion": "Treats a wide table as a derived product at a stated grain",
+          "points": 1,
+          "level": "strong"
+        }
+      ]
+    }
+  ],
+  "modelAnswer": "Model sales at order-line grain with conformed dimensions, keep the fee and shipments at their own grains, version customer region for point-in-time reporting, add an accumulating snapshot for durations, define revenue once and derive any wide table from the model.",
+  "strongAnswerStructure": [
+    "Declare grain before columns",
+    "Prevent fan-out between processes",
+    "Choose history handling and fact types by question",
+    "Make definitions single and verifiable"
+  ],
+  "commonMistakes": [
+    "Joining facts to each other directly",
+    "Overwriting customer region and restating history",
+    "Starting from a dashboard layout instead of the process"
+  ],
+  "interviewerFollowUps": [
+    "How would returns be modeled?",
+    "What if a customer's move is recorded two weeks late?"
+  ],
+  "estimatedMinutes": 40,
+  "sourceRefs": [
+    "src.kimball-grain",
+    "src.kimball-scd2",
+    "src.kimball-accumulating-snapshot",
+    "src.kimball-conformed"
+  ],
+  "needsReview": [
+    {
+      "claim": "The scenario, figures and exhibits are invented for teaching",
+      "reason": "Original case; no real organization or data",
+      "raisedAt": "2026-11-30"
+    }
+  ]
+}

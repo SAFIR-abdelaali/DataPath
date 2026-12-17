@@ -1,0 +1,224 @@
+{
+  "id": "case.ds.notification-policy",
+  "track": "data-scientist",
+  "level": 4,
+  "moduleIds": [
+    "ds.dl.reinforcement-learning",
+    "ds.causal.hte-uplift"
+  ],
+  "title": "Send or Stay Silent",
+  "role": "You design which users receive a daily push notification.",
+  "scenario": "A growth team maximizes opens by notifying everyone daily. Uninstalls have risen. A randomized holdout received no notifications for a month. The business values an open at **1.5** units and an uninstall at **−8** units.",
+  "exhibits": [
+    {
+      "id": "arms",
+      "title": "Exhibit 1: one month results",
+      "kind": "table",
+      "description": "Outcomes per 1,000 users under three randomized policies.",
+      "columns": [
+        {
+          "name": "policy",
+          "type": "TEXT",
+          "description": "Assigned policy"
+        },
+        {
+          "name": "opens",
+          "type": "INTEGER",
+          "description": "Opens per 1,000 users"
+        },
+        {
+          "name": "uninstalls",
+          "type": "INTEGER",
+          "description": "Uninstalls per 1,000 users"
+        }
+      ],
+      "rows": [
+        [
+          "always send",
+          80,
+          12
+        ],
+        [
+          "contextual policy",
+          72,
+          7
+        ],
+        [
+          "never send",
+          0,
+          4
+        ]
+      ]
+    }
+  ],
+  "steps": [
+    {
+      "id": "s1",
+      "type": "numeric",
+      "prompt": "What is the net value per 1,000 users of the contextual policy?",
+      "hints": [
+        "Opens times their value minus uninstalls times their cost."
+      ],
+      "modelAnswer": "$72 \\times 1.5 - 7 \\times 8 = 108 - 56 = 52$. Always sending gives $120 - 96 = 24$ and never sending $-32$.",
+      "rubric": [
+        {
+          "id": "r1",
+          "criterion": "Computes net value including the cost of uninstalls",
+          "points": 2,
+          "level": "must"
+        }
+      ],
+      "numeric": {
+        "answer": 52,
+        "tolerance": 0.5,
+        "unit": "units"
+      }
+    },
+    {
+      "id": "s2",
+      "type": "choice",
+      "prompt": "What was wrong with maximizing opens?",
+      "hints": [
+        "Which consequence did the objective leave out?"
+      ],
+      "modelAnswer": "A proxy reward, pushed hard, moved away from value.",
+      "rubric": [
+        {
+          "id": "r1",
+          "criterion": "Identifies the misspecified reward",
+          "points": 2,
+          "level": "must"
+        }
+      ],
+      "options": [
+        {
+          "id": "a",
+          "text": "The reward ignored delayed harm, so the policy traded long-term users for short-term opens",
+          "isCorrect": true,
+          "explanation": "The measured reward differed from the goal."
+        },
+        {
+          "id": "b",
+          "text": "Opens cannot be measured",
+          "isCorrect": false,
+          "explanation": "They are measured here."
+        },
+        {
+          "id": "c",
+          "text": "Randomization was impossible",
+          "isCorrect": false,
+          "explanation": "It was used."
+        },
+        {
+          "id": "d",
+          "text": "Uninstalls are unrelated to notifications",
+          "isCorrect": false,
+          "explanation": "The arms differ in uninstalls."
+        }
+      ]
+    },
+    {
+      "id": "s3",
+      "type": "written",
+      "prompt": "Is this a bandit problem or a full reinforcement learning problem? Justify your choice and say what you would start with.",
+      "hints": [
+        "Does today's action change tomorrow's situation?"
+      ],
+      "modelAnswer": "Sending today changes fatigue and the chance of remaining a user, so strictly actions affect future states, which is the full sequential setting. A practical start is a contextual bandit or an uplift model with a reward that includes a longer window and a fatigue feature, because it needs less data and is easier to evaluate. Move to sequential methods only if evidence shows that the simpler policy leaves value behind.",
+      "rubric": [
+        {
+          "id": "r1",
+          "criterion": "Explains the role of state and delayed effects",
+          "points": 2,
+          "level": "must"
+        },
+        {
+          "id": "r2",
+          "criterion": "Starts simple with a reason and a condition for moving on",
+          "points": 2,
+          "level": "strong"
+        }
+      ]
+    },
+    {
+      "id": "s4",
+      "type": "numeric",
+      "prompt": "A logged action was taken with probability 0.25 and earned reward 2. The new policy would always take it. What is this record's contribution under inverse propensity weighting, before averaging?",
+      "hints": [
+        "Divide the new probability by the logged one, then multiply by the reward."
+      ],
+      "modelAnswer": "$(1 / 0.25) \\times 2 = 8$. Small logging probabilities create large, noisy weights.",
+      "rubric": [
+        {
+          "id": "r1",
+          "criterion": "Applies the weighting",
+          "points": 2,
+          "level": "strong"
+        }
+      ],
+      "numeric": {
+        "answer": 8,
+        "tolerance": 0.01
+      }
+    },
+    {
+      "id": "s5",
+      "type": "design",
+      "prompt": "Design training, evaluation and safe rollout.",
+      "hints": [
+        "Which users should the policy contact, and how will you keep learning?"
+      ],
+      "modelAnswer": "Estimate for each user the effect of sending on the combined long-term outcome and send only where it is positive. Log the probability of every action and keep some exploration so that future policies can be evaluated. Evaluate candidates offline with weighting and then in a randomized test against the current policy and a holdout. Cap frequency, respect user settings, monitor uninstalls as a guardrail and roll back automatically if they rise.",
+      "rubric": [
+        {
+          "id": "r1",
+          "criterion": "Targets by incremental effect and keeps logged exploration",
+          "points": 2,
+          "level": "must"
+        },
+        {
+          "id": "r2",
+          "criterion": "Uses a long-term guardrail with a randomized comparison",
+          "points": 2,
+          "level": "strong"
+        },
+        {
+          "id": "r3",
+          "criterion": "Limits frequency and respects consent",
+          "points": 1,
+          "level": "exceptional"
+        }
+      ]
+    }
+  ],
+  "modelAnswer": "Value policies by long-term outcome, not opens. The contextual policy is worth about twice always sending. Begin with a contextual or uplift approach that includes fatigue, log action probabilities, evaluate offline and by experiment, protect users with caps and guardrails and consider sequential methods only when justified.",
+  "strongAnswerStructure": [
+    "Define a reward that matches the goal",
+    "Choose the simplest decision framework that fits",
+    "Keep data suitable for evaluation",
+    "Roll out with guardrails"
+  ],
+  "commonMistakes": [
+    "Optimizing an immediate proxy",
+    "Evaluating a new policy on logs without propensities",
+    "Jumping to deep reinforcement learning without a simulator or data"
+  ],
+  "interviewerFollowUps": [
+    "How long should the reward window be?",
+    "What happens if exploration is switched off?"
+  ],
+  "estimatedMinutes": 35,
+  "sourceRefs": [
+    "src.slivkins-bandits",
+    "src.thompson-tutorial",
+    "src.dqn-paper",
+    "src.meta-learners-paper"
+  ],
+  "needsReview": [
+    {
+      "claim": "The scenario, figures and exhibits are invented for teaching",
+      "reason": "Original case; no real organization or data",
+      "raisedAt": "2026-11-30"
+    }
+  ]
+}

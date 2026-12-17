@@ -1,0 +1,208 @@
+{
+  "id": "case.de.clickstream-ml",
+  "track": "data-engineer",
+  "level": 3,
+  "moduleIds": [
+    "de.sd.classic-designs",
+    "de.sd.ml-data"
+  ],
+  "title": "Clicks That Feed a Model",
+  "role": "You design event collection for an app whose recommendations use fresh behaviour.",
+  "scenario": "**8,000,000** daily users send about **60** events each. A model needs *items viewed in the last 10 minutes* at prediction time, and training data built from months of history. Phones may be offline for hours.",
+  "exhibits": [
+    {
+      "id": "feature",
+      "title": "Exhibit 1: one user's recent views",
+      "kind": "table",
+      "description": "Computed values of the 10 minute view count and when each became available.",
+      "columns": [
+        {
+          "name": "computed_at",
+          "type": "TEXT",
+          "description": "Time the value describes"
+        },
+        {
+          "name": "available_at",
+          "type": "TEXT",
+          "description": "Time the system had it"
+        },
+        {
+          "name": "views",
+          "type": "INTEGER",
+          "description": "Items viewed"
+        }
+      ],
+      "rows": [
+        [
+          "12:00",
+          "12:00",
+          3
+        ],
+        [
+          "12:05",
+          "12:20",
+          7
+        ],
+        [
+          "12:15",
+          "12:15",
+          2
+        ]
+      ]
+    }
+  ],
+  "steps": [
+    {
+      "id": "s1",
+      "type": "numeric",
+      "prompt": "With a peak factor of 3, about how many events per second must the collector handle at peak?",
+      "hints": [
+        "Daily events divided by 86,400, then multiplied."
+      ],
+      "modelAnswer": "$8 \\times 10^6 \\times 60 / 86{,}400 \\approx 5{,}556$ on average, times 3 is about 16,667.",
+      "rubric": [
+        {
+          "id": "r1",
+          "criterion": "Estimates peak throughput",
+          "points": 2,
+          "level": "must"
+        }
+      ],
+      "numeric": {
+        "answer": 16667,
+        "tolerance": 100,
+        "unit": "events per second"
+      }
+    },
+    {
+      "id": "s2",
+      "type": "choice",
+      "prompt": "A training example is dated 12:10. Which value was actually usable then, given availability times?",
+      "hints": [
+        "Only values the system had by 12:10 count."
+      ],
+      "modelAnswer": "Using 7 would give the model information it would not have had live.",
+      "rubric": [
+        {
+          "id": "r1",
+          "criterion": "Respects availability time to avoid leakage",
+          "points": 3,
+          "level": "must"
+        }
+      ],
+      "options": [
+        {
+          "id": "a",
+          "text": "3, computed and available at 12:00",
+          "isCorrect": true,
+          "explanation": "The 12:05 value arrived at 12:20."
+        },
+        {
+          "id": "b",
+          "text": "7, because it describes 12:05",
+          "isCorrect": false,
+          "explanation": "The system did not have it until 12:20."
+        },
+        {
+          "id": "c",
+          "text": "2, the latest computed value",
+          "isCorrect": false,
+          "explanation": "It describes a later time."
+        },
+        {
+          "id": "d",
+          "text": "12, the sum of earlier values",
+          "isCorrect": false,
+          "explanation": "Values are not added."
+        }
+      ]
+    },
+    {
+      "id": "s3",
+      "type": "design",
+      "prompt": "Design the path from the app to storage and to the online feature.",
+      "hints": [
+        "Include identifiers, times, duplicates and failure."
+      ],
+      "modelAnswer": "The app batches events with a unique identifier, device event time and user key, buffering when offline. A collector validates against a schema, adds receipt time and writes to a durable partitioned log keyed by user. One consumer stores raw events for history; a stream job maintains the 10 minute count by event time with deduplication, writes it to an online store and appends each value with its availability time to the offline store. Define behaviour when a value is missing or stale.",
+      "rubric": [
+        {
+          "id": "r1",
+          "criterion": "Covers collection, log, raw storage and online feature",
+          "points": 3,
+          "level": "must"
+        },
+        {
+          "id": "r2",
+          "criterion": "Handles duplicates, late events and availability times",
+          "points": 2,
+          "level": "strong"
+        }
+      ]
+    },
+    {
+      "id": "s4",
+      "type": "written",
+      "prompt": "How do you keep training and serving consistent?",
+      "hints": [
+        "Two paths compute or read the same feature."
+      ],
+      "modelAnswer": "One definition for both paths, log the feature values actually served, build training data by point-in-time joins on availability, recompute offline for sampled requests and compare, and alert on distribution or mismatch changes.",
+      "rubric": [
+        {
+          "id": "r1",
+          "criterion": "Uses a shared definition, logging and comparison",
+          "points": 2,
+          "level": "must"
+        }
+      ]
+    },
+    {
+      "id": "s5",
+      "type": "written",
+      "prompt": "Which parts would you simplify for an app a hundred times smaller?",
+      "hints": [
+        "Which requirement forces the stream?"
+      ],
+      "modelAnswer": "The managed event service, the warehouse and perhaps computing the count in the application from a small recent-events store may suffice; the log and stream processor can be much simpler. Keep identifiers, event times, raw history and the training and serving checks.",
+      "rubric": [
+        {
+          "id": "r1",
+          "criterion": "Scales the design to need while keeping correctness",
+          "points": 2,
+          "level": "strong"
+        }
+      ]
+    }
+  ],
+  "modelAnswer": "Collect identified, timestamped events through a validating collector into a log, keep raw history, compute the fresh feature in a stream with availability times, build training data as of each moment, compare served and offline values and size the machinery to the traffic.",
+  "strongAnswerStructure": [
+    "Estimate load",
+    "Design durable collection and processing",
+    "Guarantee point-in-time correctness and consistency",
+    "Scale to the need"
+  ],
+  "commonMistakes": [
+    "Joining the latest feature values to old examples",
+    "Using only server time for offline events",
+    "Building a heavy platform for light traffic"
+  ],
+  "interviewerFollowUps": [
+    "What fallback does the model use when the feature is missing?",
+    "How would a user's deletion request reach these stores?"
+  ],
+  "estimatedMinutes": 35,
+  "sourceRefs": [
+    "src.kafka-design",
+    "src.feast-pit",
+    "src.flink-time",
+    "src.wikipedia-semantic-layer"
+  ],
+  "needsReview": [
+    {
+      "claim": "The scenario, figures and exhibits are invented for teaching",
+      "reason": "Original case; no real organization or data",
+      "raisedAt": "2026-11-30"
+    }
+  ]
+}

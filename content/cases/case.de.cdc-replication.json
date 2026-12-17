@@ -1,0 +1,235 @@
+{
+  "id": "case.de.cdc-replication",
+  "track": "data-engineer",
+  "level": 3,
+  "moduleIds": [
+    "de.pipe.cdc",
+    "de.pipe.serialization-schemas",
+    "de.stream.kafka",
+    "de.stream.delivery-semantics"
+  ],
+  "title": "Mirroring an Orders Database",
+  "role": "You replicate a PostgreSQL orders database into the warehouse within five minutes.",
+  "scenario": "The database writes **4 MB** of log per second at peak and about **30,000** row changes per second. Rows are updated and deleted. The application team adds columns now and then. One loader process applies **4,000** changes per second.",
+  "exhibits": [
+    {
+      "id": "events",
+      "title": "Exhibit 1: events for one order",
+      "kind": "table",
+      "description": "Change events as they arrived at the loader after a restart.",
+      "columns": [
+        {
+          "name": "arrival",
+          "type": "INTEGER",
+          "description": "Order of arrival"
+        },
+        {
+          "name": "log_position",
+          "type": "INTEGER",
+          "description": "Position in the source log"
+        },
+        {
+          "name": "operation",
+          "type": "TEXT",
+          "description": "Change"
+        },
+        {
+          "name": "status",
+          "type": "TEXT",
+          "description": "Order status after the change"
+        }
+      ],
+      "rows": [
+        [
+          1,
+          100,
+          "create",
+          "new"
+        ],
+        [
+          2,
+          120,
+          "update",
+          "paid"
+        ],
+        [
+          3,
+          150,
+          "delete",
+          "none"
+        ],
+        [
+          4,
+          120,
+          "update",
+          "paid"
+        ]
+      ]
+    }
+  ],
+  "steps": [
+    {
+      "id": "s1",
+      "type": "choice",
+      "prompt": "What should the loader do with the fourth event?",
+      "hints": [
+        "Compare its position with what was already applied for this key."
+      ],
+      "modelAnswer": "Delivery is at least once, so apply only events newer than the last applied position per key, remembering deletes.",
+      "rubric": [
+        {
+          "id": "r1",
+          "criterion": "Uses log positions to ignore stale redelivery",
+          "points": 3,
+          "level": "must"
+        }
+      ],
+      "options": [
+        {
+          "id": "a",
+          "text": "Ignore it, because position 120 is older than the applied position 150",
+          "isCorrect": true,
+          "explanation": "Otherwise the deleted order returns."
+        },
+        {
+          "id": "b",
+          "text": "Apply it, because it arrived last",
+          "isCorrect": false,
+          "explanation": "Arrival order is not source order."
+        },
+        {
+          "id": "c",
+          "text": "Stop the pipeline permanently",
+          "isCorrect": false,
+          "explanation": "Redelivery is expected behaviour."
+        },
+        {
+          "id": "d",
+          "text": "Delete the whole table",
+          "isCorrect": false,
+          "explanation": "Nothing calls for that."
+        }
+      ]
+    },
+    {
+      "id": "s2",
+      "type": "numeric",
+      "prompt": "What is the minimum number of partitions if each partition is applied by one loader at 4,000 changes per second?",
+      "hints": [
+        "Divide the change rate by the rate of one loader and round up."
+      ],
+      "modelAnswer": "$30{,}000 / 4{,}000 = 7.5$, so at least 8, with headroom for catching up.",
+      "rubric": [
+        {
+          "id": "r1",
+          "criterion": "Sizes partitions from throughput",
+          "points": 1,
+          "level": "must"
+        }
+      ],
+      "numeric": {
+        "answer": 8,
+        "tolerance": 0,
+        "unit": "partitions"
+      }
+    },
+    {
+      "id": "s3",
+      "type": "numeric",
+      "prompt": "The connector is down for 3 hours at peak write rate. About how many gigabytes of log does the source retain?",
+      "hints": [
+        "Rate times seconds, in MB, then divide by 1,000."
+      ],
+      "modelAnswer": "$4 \\times 10{,}800 = 43{,}200$ MB, about 43.2 GB.",
+      "rubric": [
+        {
+          "id": "r1",
+          "criterion": "Computes retained log and sees the disk risk",
+          "points": 2,
+          "level": "must"
+        }
+      ],
+      "numeric": {
+        "answer": 43.2,
+        "tolerance": 0.5,
+        "unit": "GB"
+      }
+    },
+    {
+      "id": "s4",
+      "type": "design",
+      "prompt": "Design the pipeline from the source to the warehouse table.",
+      "hints": [
+        "Cover the starting state, ordering, storage and applying changes."
+      ],
+      "modelAnswer": "Read the transaction log through a connector with a replication slot, after an initial snapshot. Publish one topic per table keyed by primary key, so that changes to a row stay ordered in one partition. Append raw events to storage as history. Every few minutes keep the latest event per key by position and merge into the current table, deleting where the latest event is a delete. Monitor slot size, lag and apply errors, and reconcile counts and sums daily.",
+      "rubric": [
+        {
+          "id": "r1",
+          "criterion": "Covers snapshot, log reading, keyed ordering and idempotent merge",
+          "points": 3,
+          "level": "must"
+        },
+        {
+          "id": "r2",
+          "criterion": "Keeps raw history and monitors slot and lag",
+          "points": 2,
+          "level": "strong"
+        }
+      ]
+    },
+    {
+      "id": "s5",
+      "type": "written",
+      "prompt": "How will schema changes and delivery guarantees be handled?",
+      "hints": [
+        "What does the connector not tell you, and where can duplicates arise?"
+      ],
+      "modelAnswer": "The PostgreSQL connector does not deliver schema change statements, so agree a process: additive changes with defaults, compatibility checks on message schemas, consumers updated first under backward compatibility and tests before release. Delivery is at least once between source, log and loader, so the merge must be idempotent; transactions in the log do not cover the warehouse write.",
+      "rubric": [
+        {
+          "id": "r1",
+          "criterion": "Plans schema evolution with compatibility",
+          "points": 2,
+          "level": "must"
+        },
+        {
+          "id": "r2",
+          "criterion": "States the boundary of any exactly-once claim",
+          "points": 1,
+          "level": "exceptional"
+        }
+      ]
+    }
+  ],
+  "modelAnswer": "Snapshot then stream the log, key by primary key with at least eight partitions, store raw events, merge idempotently by log position in short batches, manage schema changes by agreement and compatibility checks and watch the replication slot, which can fill the source disk.",
+  "strongAnswerStructure": [
+    "Capture completely including deletes",
+    "Preserve per-key order and apply idempotently",
+    "Plan for schema change",
+    "Monitor the source and reconcile"
+  ],
+  "commonMistakes": [
+    "Polling an updated-at column despite deletes",
+    "Applying events in arrival order",
+    "Forgetting an idle replication slot"
+  ],
+  "interviewerFollowUps": [
+    "How would you re-snapshot one large table without stopping the rest?",
+    "What changes if the target must lag only five seconds?"
+  ],
+  "estimatedMinutes": 40,
+  "sourceRefs": [
+    "src.debezium-postgres",
+    "src.postgres-logical-decoding",
+    "src.kafka-design",
+    "src.confluent-schema-evolution"
+  ],
+  "needsReview": [
+    {
+      "claim": "The scenario, figures and exhibits are invented for teaching",
+      "reason": "Original case; no real organization or data",
+      "raisedAt": "2026-11-30"
+    }
+  ]
+}

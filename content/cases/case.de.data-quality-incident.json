@@ -1,0 +1,216 @@
+{
+  "id": "case.de.data-quality-incident",
+  "track": "data-engineer",
+  "level": 3,
+  "moduleIds": [
+    "de.dq.testing-contracts",
+    "de.dq.observability",
+    "de.dbt.testing-incremental",
+    "de.dbt.at-scale"
+  ],
+  "title": "Revenue Fell Overnight",
+  "role": "You are on call when the finance dashboard shows a sharp drop.",
+  "scenario": "At 08:00 finance reports yesterday's revenue far below normal. Every pipeline run succeeded. An application release went out two days ago. The orders model is incremental, filtering rows **newer than the latest loaded time** and **appending** them.",
+  "exhibits": [
+    {
+      "id": "counts",
+      "title": "Exhibit 1: orders for yesterday by stage",
+      "kind": "table",
+      "description": "Row counts along the lineage.",
+      "columns": [
+        {
+          "name": "stage",
+          "type": "TEXT",
+          "description": "Data set"
+        },
+        {
+          "name": "rows",
+          "type": "INTEGER",
+          "description": "Orders for yesterday"
+        }
+      ],
+      "rows": [
+        [
+          "source database",
+          50000
+        ],
+        [
+          "raw copy",
+          50000
+        ],
+        [
+          "staging model",
+          41000
+        ],
+        [
+          "orders fact",
+          41000
+        ],
+        [
+          "finance dashboard",
+          41000
+        ]
+      ]
+    }
+  ],
+  "steps": [
+    {
+      "id": "s1",
+      "type": "numeric",
+      "prompt": "What is the completeness of the orders fact for yesterday, as a percentage?",
+      "hints": [
+        "Rows present over rows expected."
+      ],
+      "modelAnswer": "$41{,}000 / 50{,}000 = 82\\%$.",
+      "rubric": [
+        {
+          "id": "r1",
+          "criterion": "Computes completeness against the source",
+          "points": 1,
+          "level": "must"
+        }
+      ],
+      "numeric": {
+        "answer": 82,
+        "tolerance": 0.1,
+        "unit": "percent"
+      }
+    },
+    {
+      "id": "s2",
+      "type": "choice",
+      "prompt": "Where is the fault?",
+      "hints": [
+        "Find the first stage where the count drops."
+      ],
+      "modelAnswer": "Counts localize the loss to the staging logic, for example a filter that excludes a new status introduced by the release.",
+      "rubric": [
+        {
+          "id": "r1",
+          "criterion": "Localizes the fault through lineage",
+          "points": 2,
+          "level": "must"
+        }
+      ],
+      "options": [
+        {
+          "id": "a",
+          "text": "In the staging model, the first step where rows disappear",
+          "isCorrect": true,
+          "explanation": "The raw copy still matches the source."
+        },
+        {
+          "id": "b",
+          "text": "In the source database",
+          "isCorrect": false,
+          "explanation": "It holds the expected count."
+        },
+        {
+          "id": "c",
+          "text": "In the dashboard",
+          "isCorrect": false,
+          "explanation": "It matches the fact it reads."
+        },
+        {
+          "id": "d",
+          "text": "In the ingestion copy",
+          "isCorrect": false,
+          "explanation": "Raw has every row."
+        }
+      ]
+    },
+    {
+      "id": "s3",
+      "type": "written",
+      "prompt": "Describe your first thirty minutes.",
+      "hints": [
+        "Who needs to know, and what must stop?"
+      ],
+      "modelAnswer": "Confirm against the source, tell finance the figure is incomplete and not to use it, pause downstream exports, name a coordinator, use lineage to list affected reports, inspect rows present in raw and missing from staging to find what they share and check the recent release with the application team.",
+      "rubric": [
+        {
+          "id": "r1",
+          "criterion": "Communicates, contains and investigates",
+          "points": 2,
+          "level": "must"
+        }
+      ]
+    },
+    {
+      "id": "s4",
+      "type": "design",
+      "prompt": "Repair the data, given how the incremental model works.",
+      "hints": [
+        "Will the next normal run pick up the missing rows?"
+      ],
+      "modelAnswer": "Fix the staging rule. The missing rows are older than the latest loaded time, so a normal incremental run will skip them: rebuild the affected period, by a full refresh or a targeted reprocess with a keyed merge, to avoid duplicates from appending. Change the model to a unique key with a lookback. Rebuild downstream models and reconcile with the source before announcing recovery.",
+      "rubric": [
+        {
+          "id": "r1",
+          "criterion": "Reprocesses safely and sees why append with a strict filter fails",
+          "points": 3,
+          "level": "must"
+        },
+        {
+          "id": "r2",
+          "criterion": "Changes the strategy to prevent recurrence",
+          "points": 1,
+          "level": "strong"
+        }
+      ]
+    },
+    {
+      "id": "s5",
+      "type": "design",
+      "prompt": "Which controls would have caught this, and how do you stop teams breaking each other again?",
+      "hints": [
+        "Think of tests, monitors, contracts and checks on changes."
+      ],
+      "modelAnswer": "A reconciliation test between raw and staging counts, an accepted values test on status that fails on unknown values, a volume monitor comparing with the same weekday, an agreement with the application team that new statuses are announced and checked in their build, contracts on shared models and selective checks on proposed changes that compare key totals with production. Assign owners and review actions.",
+      "rubric": [
+        {
+          "id": "r1",
+          "criterion": "Adds tests, monitoring and a producer agreement",
+          "points": 3,
+          "level": "must"
+        },
+        {
+          "id": "r2",
+          "criterion": "Prioritizes by where detection would be earliest",
+          "points": 1,
+          "level": "exceptional"
+        }
+      ]
+    }
+  ],
+  "modelAnswer": "Communicate first, find the stage where rows vanish, fix the rule and reprocess the affected dates with a keyed strategy, verify, then add reconciliation, value and volume checks and a contract with the application team so that the next new status cannot pass silently.",
+  "strongAnswerStructure": [
+    "Quantify and communicate",
+    "Localize with lineage",
+    "Repair without duplicates and verify",
+    "Prevent with layered controls and agreements"
+  ],
+  "commonMistakes": [
+    "Editing the dashboard number",
+    "Rerunning the incremental model and assuming it is fixed",
+    "Ending without a check that would catch the same fault"
+  ],
+  "interviewerFollowUps": [
+    "Should the new test block or warn?",
+    "How do you correct reports already sent outside the company?"
+  ],
+  "estimatedMinutes": 40,
+  "sourceRefs": [
+    "src.dbt-data-tests",
+    "src.dbt-incremental-strategy",
+    "src.dbt-contracts",
+    "src.openlineage"
+  ],
+  "needsReview": [
+    {
+      "claim": "The scenario, figures and exhibits are invented for teaching",
+      "reason": "Original case; no real organization or data",
+      "raisedAt": "2026-11-30"
+    }
+  ]
+}

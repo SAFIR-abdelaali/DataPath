@@ -1,0 +1,217 @@
+{
+  "id": "case.ds.loyalty-program-effect",
+  "track": "data-scientist",
+  "level": 3,
+  "moduleIds": [
+    "ds.causal.foundations",
+    "ds.causal.quasi-experiments",
+    "ds.causal.matching-weighting",
+    "ds.causal.hte-uplift",
+    "ds.eda.bias-leakage"
+  ],
+  "title": "Do Members Really Spend More?",
+  "role": "You evaluate a retailer's opt-in loyalty program for the finance director.",
+  "scenario": "Six months after launch, the marketing team reports that members spend **50% more** than non-members and proposes enrolling everyone. Membership was voluntary and no experiment was run.",
+  "exhibits": [
+    {
+      "id": "spend",
+      "title": "Exhibit 1: average monthly spend",
+      "kind": "table",
+      "description": "Spend before and after the launch for customers who later joined and who did not.",
+      "columns": [
+        {
+          "name": "group",
+          "type": "TEXT",
+          "description": "Customer group"
+        },
+        {
+          "name": "before",
+          "type": "INTEGER",
+          "description": "Mean monthly spend before launch"
+        },
+        {
+          "name": "after",
+          "type": "INTEGER",
+          "description": "Mean monthly spend after launch"
+        }
+      ],
+      "rows": [
+        [
+          "joined",
+          80,
+          90
+        ],
+        [
+          "did not join",
+          58,
+          60
+        ]
+      ]
+    }
+  ],
+  "steps": [
+    {
+      "id": "s1",
+      "type": "choice",
+      "prompt": "Why is the comparison of 90 with 60 not the effect of the program?",
+      "hints": [
+        "Compare the two groups before the program existed."
+      ],
+      "modelAnswer": "Joiners spent 80 against 58 before launch, so most of the gap predates the program.",
+      "rubric": [
+        {
+          "id": "r1",
+          "criterion": "Identifies self-selection as confounding",
+          "points": 2,
+          "level": "must"
+        }
+      ],
+      "options": [
+        {
+          "id": "a",
+          "text": "People who joined already spent more, so selection is mixed with any effect",
+          "isCorrect": true,
+          "explanation": "The groups differed before treatment."
+        },
+        {
+          "id": "b",
+          "text": "Six months is exactly too long for any analysis",
+          "isCorrect": false,
+          "explanation": "Duration is not the flaw."
+        },
+        {
+          "id": "c",
+          "text": "Averages cannot be compared",
+          "isCorrect": false,
+          "explanation": "They can, with care."
+        },
+        {
+          "id": "d",
+          "text": "Non-members cannot be measured",
+          "isCorrect": false,
+          "explanation": "They are measured."
+        }
+      ]
+    },
+    {
+      "id": "s2",
+      "type": "numeric",
+      "prompt": "What is the difference-in-differences estimate of the effect on monthly spend?",
+      "hints": [
+        "Subtract the change among non-members from the change among members."
+      ],
+      "modelAnswer": "$(90 - 80) - (60 - 58) = 8$.",
+      "rubric": [
+        {
+          "id": "r1",
+          "criterion": "Computes the difference in differences",
+          "points": 2,
+          "level": "must"
+        }
+      ],
+      "numeric": {
+        "answer": 8,
+        "tolerance": 0.1
+      }
+    },
+    {
+      "id": "s3",
+      "type": "written",
+      "prompt": "Which assumption does your estimate need, how could it fail here and how would you probe it?",
+      "hints": [
+        "What would each group have done without the program?"
+      ],
+      "modelAnswer": "Absent the program, both groups' spend would have changed by the same amount. It fails if people join when they expect to spend more, for example before a house move, or if joiners were already on a rising path. Plot several months before launch to compare trends, run a placebo test at an earlier fake launch date and check whether other changes affected one group.",
+      "rubric": [
+        {
+          "id": "r1",
+          "criterion": "States parallel trends",
+          "points": 2,
+          "level": "must"
+        },
+        {
+          "id": "r2",
+          "criterion": "Gives a way it could fail and a diagnostic",
+          "points": 2,
+          "level": "strong"
+        }
+      ]
+    },
+    {
+      "id": "s4",
+      "type": "written",
+      "prompt": "A colleague proposes matching members to non-members on features, including the number of loyalty points earned. Comment.",
+      "hints": [
+        "When is each feature determined, and what remains unmatched?"
+      ],
+      "modelAnswer": "Match only on information fixed before joining, such as prior spend, visit frequency and region. Points earned exist only after joining and depend on spend, so using them leaks the outcome and conditions on a consequence of treatment. Check balance and overlap after matching or weighting, and remember that unmeasured motives remain, so report sensitivity.",
+      "rubric": [
+        {
+          "id": "r1",
+          "criterion": "Rejects post-treatment variables",
+          "points": 2,
+          "level": "must"
+        },
+        {
+          "id": "r2",
+          "criterion": "Checks balance and overlap and notes unmeasured confounding",
+          "points": 2,
+          "level": "strong"
+        }
+      ]
+    },
+    {
+      "id": "s5",
+      "type": "design",
+      "prompt": "The director asks whom to invite next, since each member costs 5 a month in rewards. Design the next step.",
+      "hints": [
+        "Who changes behaviour because of the program?"
+      ],
+      "modelAnswer": "Randomize invitations among customers not yet enrolled, which gives an unbiased effect of inviting. Estimate how the effect differs between segments, with methods that predict uplift, validated on held-out randomized data. Invite where the expected extra margin exceeds the cost, not simply the extra revenue, and where it does not, do not invite.",
+      "rubric": [
+        {
+          "id": "r1",
+          "criterion": "Proposes a randomized encouragement and targets by incremental margin",
+          "points": 3,
+          "level": "must"
+        },
+        {
+          "id": "r2",
+          "criterion": "Validates heterogeneous effects on held-out randomized data",
+          "points": 2,
+          "level": "strong"
+        }
+      ]
+    }
+  ],
+  "modelAnswer": "The headline gap mostly reflects who chose to join. A difference in differences suggests about 8 a month under parallel trends, which must be examined. Adjust only for earlier information, then settle the question with randomized invitations and target by incremental margin against the reward cost.",
+  "strongAnswerStructure": [
+    "Explain the bias in the naive comparison",
+    "Estimate with a design and state its assumption",
+    "Avoid post-treatment adjustment",
+    "Move to a randomized test and targeting by uplift"
+  ],
+  "commonMistakes": [
+    "Calling the raw gap the program's effect",
+    "Adjusting for variables the program causes",
+    "Targeting the customers who spend most instead of those who change most"
+  ],
+  "interviewerFollowUps": [
+    "How does the effect of an invitation differ from the effect of membership?",
+    "How would a threshold rule for gold status change your design?"
+  ],
+  "estimatedMinutes": 40,
+  "sourceRefs": [
+    "src.causal-mixtape",
+    "src.hernan-robins",
+    "src.meta-learners-paper",
+    "src.causal-forest-paper"
+  ],
+  "needsReview": [
+    {
+      "claim": "The scenario, figures and exhibits are invented for teaching",
+      "reason": "Original case; no real organization or data",
+      "raisedAt": "2026-11-30"
+    }
+  ]
+}

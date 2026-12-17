@@ -1,0 +1,219 @@
+{
+  "id": "case.ds.costly-experiments",
+  "track": "data-scientist",
+  "level": 4,
+  "moduleIds": [
+    "ds.ml.gaussian-processes",
+    "ds.ml.learning-theory"
+  ],
+  "title": "Twenty-five Experiments and No More",
+  "role": "You advise a materials lab choosing which mixtures to test next.",
+  "scenario": "Each experiment costs a week. The lab has results for **25** mixtures described by 3 proportions and wants to find the strongest one. A model with thousands of parameters has been proposed because it fits all 25 results exactly.",
+  "exhibits": [
+    {
+      "id": "cand",
+      "title": "Exhibit 1: candidate mixtures",
+      "kind": "table",
+      "description": "Gaussian process predictions of strength for three untested mixtures.",
+      "columns": [
+        {
+          "name": "candidate",
+          "type": "TEXT",
+          "description": "Mixture"
+        },
+        {
+          "name": "mean",
+          "type": "INTEGER",
+          "description": "Predicted strength"
+        },
+        {
+          "name": "sd",
+          "type": "INTEGER",
+          "description": "Standard deviation of the prediction"
+        }
+      ],
+      "rows": [
+        [
+          "A",
+          62,
+          2
+        ],
+        [
+          "B",
+          58,
+          8
+        ],
+        [
+          "C",
+          50,
+          3
+        ]
+      ]
+    }
+  ],
+  "steps": [
+    {
+      "id": "s1",
+      "type": "numeric",
+      "prompt": "Using the rule mean plus 2 standard deviations, what score does candidate B receive?",
+      "hints": [
+        "Add twice the standard deviation to the mean."
+      ],
+      "modelAnswer": "$58 + 2 \\times 8 = 74$, against 66 for A and 56 for C.",
+      "rubric": [
+        {
+          "id": "r1",
+          "criterion": "Computes the upper confidence score",
+          "points": 1,
+          "level": "must"
+        }
+      ],
+      "numeric": {
+        "answer": 74,
+        "tolerance": 0.1
+      }
+    },
+    {
+      "id": "s2",
+      "type": "choice",
+      "prompt": "Why might the lab test B although A has the higher predicted mean?",
+      "hints": [
+        "What could be learned, and what could be gained?"
+      ],
+      "modelAnswer": "The rule rewards both promise and uncertainty.",
+      "rubric": [
+        {
+          "id": "r1",
+          "criterion": "Explains exploration against exploitation",
+          "points": 2,
+          "level": "must"
+        }
+      ],
+      "options": [
+        {
+          "id": "a",
+          "text": "B is uncertain enough that it may well be better, and testing it teaches much",
+          "isCorrect": true,
+          "explanation": "This balances exploring with exploiting."
+        },
+        {
+          "id": "b",
+          "text": "B has the lower mean, which is always preferable",
+          "isCorrect": false,
+          "explanation": "Lower strength is not the aim."
+        },
+        {
+          "id": "c",
+          "text": "The model is certain B is best",
+          "isCorrect": false,
+          "explanation": "Its uncertainty is the largest."
+        },
+        {
+          "id": "d",
+          "text": "A cannot be tested",
+          "isCorrect": false,
+          "explanation": "Nothing prevents it."
+        }
+      ]
+    },
+    {
+      "id": "s3",
+      "type": "written",
+      "prompt": "Why is a Gaussian process a reasonable choice here, and which assumptions deserve checking?",
+      "hints": [
+        "Consider data size, uncertainty and the kernel."
+      ],
+      "modelAnswer": "It works with few observations, gives a predictive distribution and encodes smoothness through its kernel. Check the kernel and length scales, the noise level estimated from repeated mixtures, whether strength varies smoothly or jumps, constraints such as proportions summing to one and calibration by leaving one experiment out. Poor hyperparameters give overconfident bands.",
+      "rubric": [
+        {
+          "id": "r1",
+          "criterion": "Gives reasons tied to small data and uncertainty",
+          "points": 2,
+          "level": "must"
+        },
+        {
+          "id": "r2",
+          "criterion": "Names assumptions and a calibration check",
+          "points": 2,
+          "level": "strong"
+        }
+      ]
+    },
+    {
+      "id": "s4",
+      "type": "written",
+      "prompt": "Respond to the claim that the large model is best because its training error is zero.",
+      "hints": [
+        "What can a flexible model fit?"
+      ],
+      "modelAnswer": "Zero training error shows capacity, not generalization: large models can fit even random labels. Some overparameterized models do generalize well, and test error can fall again beyond the point of exact fit, but that is an empirical property depending on data, architecture and training, and cannot be verified from training error. Compare by leave-one-out error and by whether uncertainty is honest.",
+      "rubric": [
+        {
+          "id": "r1",
+          "criterion": "Separates fitting from generalizing",
+          "points": 2,
+          "level": "must"
+        },
+        {
+          "id": "r2",
+          "criterion": "Discusses overparameterization accurately without overclaiming",
+          "points": 2,
+          "level": "exceptional"
+        }
+      ]
+    },
+    {
+      "id": "s5",
+      "type": "design",
+      "prompt": "Plan the next five weeks, including when to stop.",
+      "hints": [
+        "Each result should update the model."
+      ],
+      "modelAnswer": "Fit the process, choose the candidate by an acquisition rule, run it, add the result and refit, allowing batches if several can run at once. Spend one run repeating a mixture to estimate noise. Stop when the best expected improvement is smaller than what matters to the lab or the budget ends, then confirm the winner with repeats before announcing it.",
+      "rubric": [
+        {
+          "id": "r1",
+          "criterion": "Iterates with an acquisition rule and updates",
+          "points": 2,
+          "level": "must"
+        },
+        {
+          "id": "r2",
+          "criterion": "Estimates noise and confirms the final choice",
+          "points": 1,
+          "level": "strong"
+        }
+      ]
+    }
+  ],
+  "modelAnswer": "With 25 costly observations, use a model that states its uncertainty, choose runs that balance promise and ignorance, check calibration and noise and confirm the winner. Perfect training fit is no evidence of quality.",
+  "strongAnswerStructure": [
+    "Apply the acquisition rule and explain it",
+    "Justify the model and check its assumptions",
+    "Reason correctly about capacity and generalization",
+    "Plan the sequence and stopping"
+  ],
+  "commonMistakes": [
+    "Always testing the highest predicted mean",
+    "Trusting error bars that were never checked",
+    "Judging models by training error"
+  ],
+  "interviewerFollowUps": [
+    "How would the method change with 30 input proportions?",
+    "What does a very short length scale do to exploration?"
+  ],
+  "estimatedMinutes": 35,
+  "sourceRefs": [
+    "src.gpml",
+    "src.double-descent-paper",
+    "src.esl",
+    "src.random-labels-paper"
+  ],
+  "needsReview": [
+    {
+      "claim": "The scenario, figures and exhibits are invented for teaching",
+      "reason": "Original case; no real organization or data",
+      "raisedAt": "2026-11-30"
+    }
+  ]
+}

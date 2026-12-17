@@ -1,0 +1,263 @@
+{
+  "id": "case.ds.image-model-choice",
+  "track": "data-scientist",
+  "level": 3,
+  "moduleIds": [
+    "ds.dl.cnn",
+    "ds.dl.cnn-architectures",
+    "ds.dl.transfer-learning",
+    "ds.dl.vision-tasks",
+    "ds.dl.choosing-architecture",
+    "ds.dl.efficiency"
+  ],
+  "title": "Inspecting Parts on a Factory Line",
+  "role": "You are the data scientist choosing a vision model for quality inspection.",
+  "scenario": "A camera photographs each part. Staff want defects **located** on the image, not only a yes or no. There are 3,000 labelled photographs, of which 150 show a defect. The model must run on a device beside the line within **60 milliseconds** per image.",
+  "exhibits": [
+    {
+      "id": "options",
+      "title": "Exhibit 1: candidate models",
+      "kind": "table",
+      "description": "Results of three candidates on the same validation split of 600 images containing 30 defective parts.",
+      "columns": [
+        {
+          "name": "model",
+          "type": "TEXT",
+          "description": "Candidate"
+        },
+        {
+          "name": "recall",
+          "type": "REAL",
+          "description": "Share of defective parts found"
+        },
+        {
+          "name": "precision",
+          "type": "REAL",
+          "description": "Share of alarms that are real"
+        },
+        {
+          "name": "ms",
+          "type": "INTEGER",
+          "description": "Latency on the device in milliseconds"
+        }
+      ],
+      "rows": [
+        [
+          "large detector, fine-tuned",
+          0.93,
+          0.7,
+          140
+        ],
+        [
+          "small detector, fine-tuned",
+          0.87,
+          0.68,
+          45
+        ],
+        [
+          "small detector, from scratch",
+          0.53,
+          0.4,
+          45
+        ]
+      ]
+    }
+  ],
+  "steps": [
+    {
+      "id": "s1",
+      "type": "choice",
+      "prompt": "Which task formulation matches the request?",
+      "hints": [
+        "The staff want to know where the defect is."
+      ],
+      "modelAnswer": "Detection returns boxes with scores; segmentation returns pixels when size or shape drives the decision.",
+      "rubric": [
+        {
+          "id": "r1",
+          "criterion": "Chooses detection or segmentation for localization",
+          "points": 2,
+          "level": "must"
+        }
+      ],
+      "options": [
+        {
+          "id": "a",
+          "text": "Object detection, or segmentation if the exact shape matters",
+          "isCorrect": true,
+          "explanation": "It returns locations."
+        },
+        {
+          "id": "b",
+          "text": "Whole-image classification",
+          "isCorrect": false,
+          "explanation": "It gives no location."
+        },
+        {
+          "id": "c",
+          "text": "Image generation",
+          "isCorrect": false,
+          "explanation": "Nothing needs to be generated for this need."
+        },
+        {
+          "id": "d",
+          "text": "Optical character recognition",
+          "isCorrect": false,
+          "explanation": "There is no text to read."
+        }
+      ]
+    },
+    {
+      "id": "s2",
+      "type": "numeric",
+      "prompt": "For the small fine-tuned detector, how many of the 30 defective parts are missed?",
+      "hints": [
+        "Recall is the share found."
+      ],
+      "modelAnswer": "$30 \\times (1 - 0.87) = 3.9$, about 4 parts.",
+      "rubric": [
+        {
+          "id": "r1",
+          "criterion": "Applies recall to the count of defective parts",
+          "points": 1,
+          "level": "must"
+        }
+      ],
+      "numeric": {
+        "answer": 3.9,
+        "tolerance": 0.2,
+        "unit": "parts"
+      }
+    },
+    {
+      "id": "s3",
+      "type": "written",
+      "prompt": "Explain why fine-tuning beat training from scratch here, and how you would decide how many layers to unfreeze.",
+      "hints": [
+        "How much labelled data is there?"
+      ],
+      "modelAnswer": "With only 150 defective examples, a network trained from random weights cannot learn general visual features, while a pretrained backbone already has them. Start with the backbone frozen, train the new head, then unfreeze later layers with a small learning rate and watch validation performance. Parts photographed under factory light may differ from the pretraining images, which argues for adapting more layers if the data allow.",
+      "rubric": [
+        {
+          "id": "r1",
+          "criterion": "Links the result to limited data and reusable pretrained features",
+          "points": 2,
+          "level": "must"
+        },
+        {
+          "id": "r2",
+          "criterion": "Gives a staged unfreezing plan judged on validation data",
+          "points": 2,
+          "level": "strong"
+        },
+        {
+          "id": "r3",
+          "criterion": "Notes the gap between pretraining images and factory images",
+          "points": 1,
+          "level": "exceptional"
+        }
+      ]
+    },
+    {
+      "id": "s4",
+      "type": "choice",
+      "prompt": "Only the small fine-tuned detector meets the latency limit with useful recall. What is the best way to close the gap to the large model?",
+      "hints": [
+        "Several techniques move accuracy from a big model into a small one or make a model cheaper."
+      ],
+      "modelAnswer": "Distillation, targeted data and efficient inference improve the trade-off; each must be measured on the real device.",
+      "rubric": [
+        {
+          "id": "r1",
+          "criterion": "Proposes distillation, data or efficiency work within the constraint",
+          "points": 2,
+          "level": "strong"
+        }
+      ],
+      "options": [
+        {
+          "id": "a",
+          "text": "Distil the large model into the small one, add defect-focused augmentation and test quantization on the device",
+          "isCorrect": true,
+          "explanation": "These raise accuracy or lower cost within the limit."
+        },
+        {
+          "id": "b",
+          "text": "Deploy the large model and let the line run slower",
+          "isCorrect": false,
+          "explanation": "It breaks the stated requirement without asking the owners."
+        },
+        {
+          "id": "c",
+          "text": "Lower the detection threshold to zero",
+          "isCorrect": false,
+          "explanation": "Every part would raise an alarm."
+        },
+        {
+          "id": "d",
+          "text": "Train the small model on the validation images as well and report the same score",
+          "isCorrect": false,
+          "explanation": "The score would no longer measure generalization."
+        }
+      ]
+    },
+    {
+      "id": "s5",
+      "type": "design",
+      "prompt": "Design the evaluation and rollout, including how the threshold is chosen.",
+      "hints": [
+        "What does a missed defect cost compared with a false alarm?"
+      ],
+      "modelAnswer": "Agree the cost of a missed defect and of a false alarm, then choose the threshold that minimizes expected cost on validation data. Report recall and precision with intervals, since 30 positives give wide uncertainty, and break results down by defect type, camera and shift. Split by production batch so that near-identical images do not cross splits. Run in shadow mode beside human inspection, then assist before automating, monitor alarm rate and image statistics and collect hard cases for relabelling.",
+      "rubric": [
+        {
+          "id": "r1",
+          "criterion": "Chooses the threshold from error costs",
+          "points": 2,
+          "level": "must"
+        },
+        {
+          "id": "r2",
+          "criterion": "States the uncertainty from few positives and splits to avoid leakage",
+          "points": 2,
+          "level": "strong"
+        },
+        {
+          "id": "r3",
+          "criterion": "Rolls out in shadow mode with monitoring and relabelling",
+          "points": 2,
+          "level": "exceptional"
+        }
+      ]
+    }
+  ],
+  "modelAnswer": "Treat it as detection, start from a pretrained small detector and unfreeze gradually, close the accuracy gap with distillation and better data, and pick the operating threshold from the costs of the two errors. Evaluate by batch with honest uncertainty and introduce the system beside inspectors first.",
+  "strongAnswerStructure": [
+    "Match the task to the output needed",
+    "Use transfer learning given scarce positives",
+    "Respect the latency limit and improve within it",
+    "Set thresholds from costs and roll out carefully"
+  ],
+  "commonMistakes": [
+    "Choosing by accuracy when 95% of parts are good",
+    "Ignoring the device latency until after training",
+    "Splitting near-duplicate photographs across training and validation"
+  ],
+  "interviewerFollowUps": [
+    "What changes if a new defect type appears with five examples?",
+    "How would you detect that the camera had moved?"
+  ],
+  "estimatedMinutes": 35,
+  "sourceRefs": [
+    "src.d2l",
+    "src.feature-transfer-paper",
+    "src.distillation-paper"
+  ],
+  "needsReview": [
+    {
+      "claim": "The scenario, figures and exhibits are invented for teaching",
+      "reason": "Original case; no real organization or data",
+      "raisedAt": "2026-11-30"
+    }
+  ]
+}

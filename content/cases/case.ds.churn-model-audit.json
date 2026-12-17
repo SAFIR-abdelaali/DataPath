@@ -1,0 +1,216 @@
+{
+  "id": "case.ds.churn-model-audit",
+  "track": "data-scientist",
+  "level": 3,
+  "moduleIds": [
+    "ds.ml.ensembles-stacking",
+    "ds.ml.interpretability",
+    "ds.ml.probabilistic-models"
+  ],
+  "title": "Auditing a Suspiciously Good Churn Model",
+  "role": "You review a model before the retention team acts on it.",
+  "scenario": "A colleague reports a stacked model with an offline area under the curve of **0.93** for predicting which subscribers cancel next month. The combiner was trained on the base models' predictions for the same rows they were fitted on. One of the strongest inputs is *number of calls to the cancellation line*.",
+  "exhibits": [
+    {
+      "id": "results",
+      "title": "Exhibit 1: re-evaluation",
+      "kind": "table",
+      "description": "Area under the ROC curve on a later month, for models rebuilt carefully.",
+      "columns": [
+        {
+          "name": "model",
+          "type": "TEXT",
+          "description": "Model and how it was built"
+        },
+        {
+          "name": "auc",
+          "type": "REAL",
+          "description": "Area under the curve"
+        }
+      ],
+      "rows": [
+        [
+          "stack, combiner trained in-fold",
+          0.93
+        ],
+        [
+          "stack, combiner trained out-of-fold",
+          0.84
+        ],
+        [
+          "single gradient boosted model",
+          0.835
+        ],
+        [
+          "stack, out-of-fold, cancellation calls removed",
+          0.76
+        ]
+      ]
+    }
+  ],
+  "steps": [
+    {
+      "id": "s1",
+      "type": "choice",
+      "prompt": "What explains the fall from 0.93 to 0.84?",
+      "hints": [
+        "What did the combiner see when it learned how much to trust each model?"
+      ],
+      "modelAnswer": "In-fold predictions look far more reliable than they are on new rows.",
+      "rubric": [
+        {
+          "id": "r1",
+          "criterion": "Explains in-fold leakage in stacking",
+          "points": 2,
+          "level": "must"
+        }
+      ],
+      "options": [
+        {
+          "id": "a",
+          "text": "The combiner learned from predictions on rows the base models had memorized",
+          "isCorrect": true,
+          "explanation": "Out-of-fold predictions remove this leak."
+        },
+        {
+          "id": "b",
+          "text": "The later month contains no churners",
+          "isCorrect": false,
+          "explanation": "The figures are defined, so there are some."
+        },
+        {
+          "id": "c",
+          "text": "Stacking can never improve results",
+          "isCorrect": false,
+          "explanation": "It sometimes does."
+        },
+        {
+          "id": "d",
+          "text": "Area under the curve cannot compare models",
+          "isCorrect": false,
+          "explanation": "It can rank them on the same data."
+        }
+      ]
+    },
+    {
+      "id": "s2",
+      "type": "numeric",
+      "prompt": "By how much does the honest stack beat the single boosted model?",
+      "hints": [
+        "Subtract the two out-of-sample figures."
+      ],
+      "modelAnswer": "$0.84 - 0.835 = 0.005$, small against the extra complexity.",
+      "rubric": [
+        {
+          "id": "r1",
+          "criterion": "Compares with the simpler model",
+          "points": 1,
+          "level": "must"
+        }
+      ],
+      "numeric": {
+        "answer": 0.005,
+        "tolerance": 0.0005
+      }
+    },
+    {
+      "id": "s3",
+      "type": "written",
+      "prompt": "Discuss the cancellation-line feature using the last row of the table.",
+      "hints": [
+        "When is the value known relative to the decision you want to make?"
+      ],
+      "modelAnswer": "Calling the cancellation line is nearly the event being predicted, and calls made during the prediction month are not known when the model runs. Check the timestamp used to build the feature. Keep only calls before the prediction date, or remove it. The fall to 0.76 shows how much of the apparent skill rested on it; even a valid earlier version identifies people who may already have decided.",
+      "rubric": [
+        {
+          "id": "r1",
+          "criterion": "Checks feature availability at prediction time",
+          "points": 2,
+          "level": "must"
+        },
+        {
+          "id": "r2",
+          "criterion": "Notes actionability for the retention team",
+          "points": 2,
+          "level": "strong"
+        }
+      ]
+    },
+    {
+      "id": "s4",
+      "type": "written",
+      "prompt": "The retention team wants to know why a customer is at risk. What can feature attributions tell them, and what can they not?",
+      "hints": [
+        "An explanation describes the model."
+      ],
+      "modelAnswer": "Attributions such as Shapley values show how each input moved this prediction relative to a baseline. They describe the model, not causes: a high attribution to a price tier does not show that lowering the price would retain the customer. Correlated features share or swap credit. Check stability, phrase them as model reasons and test interventions experimentally.",
+      "rubric": [
+        {
+          "id": "r1",
+          "criterion": "Distinguishes explanation from causation",
+          "points": 2,
+          "level": "must"
+        },
+        {
+          "id": "r2",
+          "criterion": "Mentions correlation and baseline dependence",
+          "points": 1,
+          "level": "strong"
+        }
+      ]
+    },
+    {
+      "id": "s5",
+      "type": "design",
+      "prompt": "Propose what to deploy and how to turn scores into action.",
+      "hints": [
+        "Think about probabilities, segments and whether acting helps."
+      ],
+      "modelAnswer": "Deploy the simpler boosted model without leaking features, calibrate its probabilities on a later period and check calibration by segment. Customers may fall into distinct behaviour groups, which a mixture model can help describe, with the number of groups chosen by held-out likelihood or usefulness. Run a randomized retention offer and measure whether contacting high-risk customers changes churn, then target by effect.",
+      "rubric": [
+        {
+          "id": "r1",
+          "criterion": "Chooses the simpler calibrated model and tests the action",
+          "points": 2,
+          "level": "must"
+        },
+        {
+          "id": "r2",
+          "criterion": "Uses uncertainty or segments sensibly without over-reading them",
+          "points": 1,
+          "level": "exceptional"
+        }
+      ]
+    }
+  ],
+  "modelAnswer": "The headline figure came from two leaks, in-fold stacking and a feature too close to the outcome. The honest gain from stacking is negligible. Deploy a simpler calibrated model on information available at decision time, present attributions as descriptions of the model and test whether retention actions work.",
+  "strongAnswerStructure": [
+    "Find and explain each source of optimism",
+    "Weigh complexity against the real gain",
+    "Explain predictions without claiming causes",
+    "Connect scores to a tested action"
+  ],
+  "commonMistakes": [
+    "Accepting a high score without asking how it was computed",
+    "Treating the strongest feature as the cause to fix",
+    "Acting on uncalibrated scores as probabilities"
+  ],
+  "interviewerFollowUps": [
+    "How would you detect the leak from the data pipeline alone?",
+    "When is stacking worth its cost?"
+  ],
+  "estimatedMinutes": 35,
+  "sourceRefs": [
+    "src.sklearn-docs",
+    "src.shap-paper",
+    "src.interpretable-ml-book",
+    "src.esl"
+  ],
+  "needsReview": [
+    {
+      "claim": "The scenario, figures and exhibits are invented for teaching",
+      "reason": "Original case; no real organization or data",
+      "raisedAt": "2026-11-30"
+    }
+  ]
+}

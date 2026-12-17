@@ -1,0 +1,209 @@
+{
+  "id": "case.de.warehouse-cost",
+  "track": "data-engineer",
+  "level": 3,
+  "moduleIds": [
+    "de.sqlx.query-optimization",
+    "de.sqlx.query-engines",
+    "de.sqlx.warehouse-performance"
+  ],
+  "title": "A Dashboard That Costs a Fortune",
+  "role": "You are asked to cut the cost of a popular sales dashboard.",
+  "scenario": "A dashboard runs **200** queries a day on a **4 TB** events table partitioned by date. Each query reads **0.8 TB** at an illustrative price of **5** per TB. It filters with a function applied to the date column and joins a customer table that contains some duplicated identifiers.",
+  "exhibits": [
+    {
+      "id": "profile",
+      "title": "Exhibit 1: one query profile",
+      "kind": "table",
+      "description": "Figures from a typical run.",
+      "columns": [
+        {
+          "name": "measure",
+          "type": "TEXT",
+          "description": "Metric"
+        },
+        {
+          "name": "value",
+          "type": "TEXT",
+          "description": "Observed"
+        }
+      ],
+      "rows": [
+        [
+          "partitions scanned",
+          "1,095 of 1,095"
+        ],
+        [
+          "days shown on the dashboard",
+          30
+        ],
+        [
+          "join output rows over input rows",
+          1.3
+        ],
+        [
+          "bytes spilled to remote storage",
+          "60 GB"
+        ],
+        [
+          "one task time over median",
+          7
+        ]
+      ]
+    }
+  ],
+  "steps": [
+    {
+      "id": "s1",
+      "type": "numeric",
+      "prompt": "What does the dashboard cost per day?",
+      "hints": [
+        "Queries times terabytes times price."
+      ],
+      "modelAnswer": "$200 \\times 0.8 \\times 5 = 800$.",
+      "rubric": [
+        {
+          "id": "r1",
+          "criterion": "Computes the daily cost",
+          "points": 1,
+          "level": "must"
+        }
+      ],
+      "numeric": {
+        "answer": 800,
+        "tolerance": 1
+      }
+    },
+    {
+      "id": "s2",
+      "type": "numeric",
+      "prompt": "If a corrected filter lets each query read 2% of what it reads now, what is the daily cost?",
+      "hints": [
+        "Take 2% of the previous result."
+      ],
+      "modelAnswer": "$800 \\times 0.02 = 16$, a saving of 784 a day.",
+      "rubric": [
+        {
+          "id": "r1",
+          "criterion": "Quantifies the effect of pruning",
+          "points": 2,
+          "level": "must"
+        }
+      ],
+      "numeric": {
+        "answer": 16,
+        "tolerance": 0.5
+      }
+    },
+    {
+      "id": "s3",
+      "type": "written",
+      "prompt": "Explain why the whole table is scanned and why the join output is larger than its input.",
+      "hints": [
+        "One concerns the optimizer, the other keys."
+      ],
+      "modelAnswer": "Applying a function to the partition column stops the planner from relating the filter to partition bounds, so no partition is pruned. Duplicated customer identifiers match each event more than once, which inflates rows, cost and revenue figures.",
+      "rubric": [
+        {
+          "id": "r1",
+          "criterion": "Explains failed pruning",
+          "points": 2,
+          "level": "must"
+        },
+        {
+          "id": "r2",
+          "criterion": "Explains join multiplication and notes that results are wrong",
+          "points": 2,
+          "level": "must"
+        }
+      ]
+    },
+    {
+      "id": "s4",
+      "type": "design",
+      "prompt": "Give your plan in order, with the expected effect of each step.",
+      "hints": [
+        "Remove waste before adding machinery."
+      ],
+      "modelAnswer": "Compare the raw date column with a range. Fix the customer table's duplicates at their source and test uniqueness. Select only needed columns. Then see whether the repeated queries can use cached results or a daily summary or materialized view within its limits, refreshed as often as readers need. Address skew and spill if they remain, and only then change compute size.",
+      "rubric": [
+        {
+          "id": "r1",
+          "criterion": "Fixes filter and keys first, then reuse of results",
+          "points": 3,
+          "level": "must"
+        },
+        {
+          "id": "r2",
+          "criterion": "Considers skew and spill with proportionate remedies",
+          "points": 1,
+          "level": "strong"
+        }
+      ]
+    },
+    {
+      "id": "s5",
+      "type": "written",
+      "prompt": "A manager suggests moving to a federated query engine to save money. Comment.",
+      "hints": [
+        "Would it change the causes found?"
+      ],
+      "modelAnswer": "The waste comes from query and data problems that any engine would suffer. A federated engine reads data where they are and changes the operating model; its speed depends on file layout and pushdown. Consider it for a real need such as querying several sources, after measuring, and not as a fix for a filter.",
+      "rubric": [
+        {
+          "id": "r1",
+          "criterion": "Separates causes from platform choice",
+          "points": 2,
+          "level": "strong"
+        }
+      ]
+    },
+    {
+      "id": "s6",
+      "type": "design",
+      "prompt": "Which guardrails stop the cost returning?",
+      "hints": [
+        "Think of limits, alerts and review."
+      ],
+      "modelAnswer": "A maximum bytes limit for ad hoc queries, quotas, cost attribution by dashboard, alerts on sudden growth, a review rule that scheduled queries filter partitions and a uniqueness test on dimension keys.",
+      "rubric": [
+        {
+          "id": "r1",
+          "criterion": "Adds limits, attribution and tests",
+          "points": 2,
+          "level": "strong"
+        }
+      ]
+    }
+  ],
+  "modelAnswer": "Restore pruning with a plain range filter, remove duplicate keys, precompute what repeats and add guardrails. These changes cut the cost by roughly fifty times before any hardware or platform change.",
+  "strongAnswerStructure": [
+    "Quantify cost and savings",
+    "Diagnose from the profile",
+    "Fix causes before scaling or migrating",
+    "Prevent recurrence"
+  ],
+  "commonMistakes": [
+    "Buying more compute first",
+    "Removing duplicates with DISTINCT in the dashboard query",
+    "Creating a materialized view that costs more than it saves"
+  ],
+  "interviewerFollowUps": [
+    "How would pricing by capacity change your priorities?",
+    "How do you check the corrected revenue with finance?"
+  ],
+  "estimatedMinutes": 30,
+  "sourceRefs": [
+    "src.bigquery-costs",
+    "src.snowflake-query-profile",
+    "src.snowflake-matviews",
+    "src.postgres-planner"
+  ],
+  "needsReview": [
+    {
+      "claim": "The scenario, figures and exhibits are invented for teaching",
+      "reason": "Original case; no real organization or data",
+      "raisedAt": "2026-11-30"
+    }
+  ]
+}

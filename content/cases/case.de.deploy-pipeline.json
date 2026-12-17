@@ -1,0 +1,206 @@
+{
+  "id": "case.de.deploy-pipeline",
+  "track": "data-engineer",
+  "level": 3,
+  "moduleIds": [
+    "de.cloud.iac-cicd",
+    "de.cloud.containers"
+  ],
+  "title": "Shipping a Batch Job Without Surprises",
+  "role": "You set up how a data team deploys its containerized jobs.",
+  "scenario": "Engineers apply infrastructure changes from their laptops with a **local state file**. Jobs run from the image tag *latest*. A nightly job starts **20** pods that each request **12 GiB** on nodes with **32 GiB** usable. Two failures last month were pods killed for using too much memory.",
+  "exhibits": [
+    {
+      "id": "plan",
+      "title": "Exhibit 1: a plan produced yesterday",
+      "kind": "table",
+      "description": "Actions listed by the infrastructure tool for a small change.",
+      "columns": [
+        {
+          "name": "resource",
+          "type": "TEXT",
+          "description": "Resource"
+        },
+        {
+          "name": "action",
+          "type": "TEXT",
+          "description": "Planned action"
+        }
+      ],
+      "rows": [
+        [
+          "bucket for partner files",
+          "create"
+        ],
+        [
+          "job service role",
+          "update"
+        ],
+        [
+          "production database",
+          "destroy"
+        ]
+      ]
+    }
+  ],
+  "steps": [
+    {
+      "id": "s1",
+      "type": "numeric",
+      "prompt": "How many nodes are needed to run all 20 pods at once by memory?",
+      "hints": [
+        "How many pods fit on one node?"
+      ],
+      "modelAnswer": "$\\lfloor 32/12 \\rfloor = 2$ pods per node, so $20/2 = 10$ nodes.",
+      "rubric": [
+        {
+          "id": "r1",
+          "criterion": "Computes placement from requests",
+          "points": 2,
+          "level": "must"
+        }
+      ],
+      "numeric": {
+        "answer": 10,
+        "tolerance": 0,
+        "unit": "nodes"
+      }
+    },
+    {
+      "id": "s2",
+      "type": "choice",
+      "prompt": "What should happen with this plan?",
+      "hints": [
+        "Read the last line."
+      ],
+      "modelAnswer": "Unexpected destruction usually means drift, a renamed resource or wrong state, and must be resolved first.",
+      "rubric": [
+        {
+          "id": "r1",
+          "criterion": "Blocks the destructive plan and investigates",
+          "points": 2,
+          "level": "must"
+        }
+      ],
+      "options": [
+        {
+          "id": "a",
+          "text": "Stop and find out why the database would be destroyed before applying anything",
+          "isCorrect": true,
+          "explanation": "A small change should not remove data."
+        },
+        {
+          "id": "b",
+          "text": "Apply it, since two of three lines look right",
+          "isCorrect": false,
+          "explanation": "The third line is catastrophic."
+        },
+        {
+          "id": "c",
+          "text": "Delete the state file and apply again",
+          "isCorrect": false,
+          "explanation": "The tool would lose track of resources."
+        },
+        {
+          "id": "d",
+          "text": "Apply only on Friday evening",
+          "isCorrect": false,
+          "explanation": "Timing does not make it safe."
+        }
+      ]
+    },
+    {
+      "id": "s3",
+      "type": "design",
+      "prompt": "Redesign how infrastructure changes are made.",
+      "hints": [
+        "Consider state, review, environments and credentials."
+      ],
+      "modelAnswer": "Remote state with locking and restricted access; changes proposed for review with an automated plan; applies only from the pipeline with a narrow deployment role; separate state and accounts per environment; protection against destroying stateful resources; regular drift detection and imports of hand-made resources.",
+      "rubric": [
+        {
+          "id": "r1",
+          "criterion": "Uses remote locked state, reviewed plans and pipeline applies",
+          "points": 3,
+          "level": "must"
+        },
+        {
+          "id": "r2",
+          "criterion": "Separates environments and protects stateful resources",
+          "points": 1,
+          "level": "strong"
+        }
+      ]
+    },
+    {
+      "id": "s4",
+      "type": "written",
+      "prompt": "Fix the image and memory problems.",
+      "hints": [
+        "What can change without a deployment, and what happens at the memory limit?"
+      ],
+      "modelAnswer": "Build one image per commit with a fixed tag or digest, scan it and promote the same image between environments. Measure peak memory, set requests near it and limits with margin, make sure the runtime's own memory settings fit inside the limit, or process data in smaller chunks. Retries with a limit help only for transient faults.",
+      "rubric": [
+        {
+          "id": "r1",
+          "criterion": "Pins images and sizes memory from measurement",
+          "points": 2,
+          "level": "must"
+        },
+        {
+          "id": "r2",
+          "criterion": "Considers chunking and runtime settings",
+          "points": 1,
+          "level": "strong"
+        }
+      ]
+    },
+    {
+      "id": "s5",
+      "type": "design",
+      "prompt": "A transformation change alters results. How is it released and how is it undone?",
+      "hints": [
+        "Code is not the only thing that changes."
+      ],
+      "modelAnswer": "Test it, run it beside production on the same input and explain differences, promote it, monitor the first runs and keep the previous image. To undo, redeploy the old image and also restore or rebuild the written data, which requires repeatable partition writes or table versions.",
+      "rubric": [
+        {
+          "id": "r1",
+          "criterion": "Plans recovery of data as well as code",
+          "points": 2,
+          "level": "must"
+        }
+      ]
+    }
+  ],
+  "modelAnswer": "Move state to a locked remote backend, apply only reviewed plans from a pipeline, never accept an unexplained destroy, pin and promote images, size memory from measurements and plan data recovery for every release.",
+  "strongAnswerStructure": [
+    "Make infrastructure changes reviewable and safe",
+    "Size and pin workloads",
+    "Release with comparison",
+    "Recover code and data"
+  ],
+  "commonMistakes": [
+    "Keeping state in the repository",
+    "Raising limits repeatedly without measuring",
+    "Assuming a code rollback restores tables"
+  ],
+  "interviewerFollowUps": [
+    "How would an emergency console change be handled?",
+    "When would an operator be worth adopting?"
+  ],
+  "estimatedMinutes": 30,
+  "sourceRefs": [
+    "src.terraform-state",
+    "src.k8s-jobs",
+    "src.k8s-resources",
+    "src.docker-overview"
+  ],
+  "needsReview": [
+    {
+      "claim": "The scenario, figures and exhibits are invented for teaching",
+      "reason": "Original case; no real organization or data",
+      "raisedAt": "2026-11-30"
+    }
+  ]
+}
