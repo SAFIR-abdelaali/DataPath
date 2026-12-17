@@ -1,21 +1,21 @@
 import { expect, test } from "@playwright/test";
 
-test("home lists the three tracks", async ({ page }) => {
+test("the landing page leads into the path", async ({ page }) => {
   await page.goto("/");
-  await expect(page.getByRole("heading", { level: 1 })).toContainText("interview-ready");
-  for (const t of ["Shared Foundations", "Data Scientist", "Data Engineer"])
-    await expect(page.getByRole("heading", { name: t, level: 2 })).toBeVisible();
+  await expect(page.getByRole("heading", { level: 1 })).toHaveText("DataPath");
+  await page.getByRole("link", { name: "Start your journey" }).click();
+  await expect(page).toHaveURL(/\/foundations$/);
 });
 
 test("track roadmap links to authored modules", async ({ page }) => {
   await page.goto("/tracks/data-scientist");
   await expect(page.getByRole("heading", { level: 1 })).toHaveText("Data Scientist");
   await page.getByRole("link", { name: /^Boosting: AdaBoost/ }).click();
-  await expect(page).toHaveURL(/\/data-scientist\/level-2\/ml\.gradient-boosting$/);
+  await expect(page).toHaveURL(/\/data-scientist\/ml\.gradient-boosting$/);
 });
 
 test("module page renders lesson, math, comparisons and animation specs", async ({ page }) => {
-  await page.goto("/data-scientist/level-1/ml.linear-regression");
+  await page.goto("/data-scientist/ml.linear-regression");
   await expect(page.getByRole("heading", { level: 1 })).toHaveText("Linear Regression");
   await expect(page.locator(".katex").first()).toBeVisible();
   await expect(page.getByRole("region", { name: "Model comparison" })).toBeVisible();
@@ -23,7 +23,7 @@ test("module page renders lesson, math, comparisons and animation specs", async 
 });
 
 test("interactive scene loads lazily and responds to controls", async ({ page }) => {
-  await page.goto("/data-scientist/level-1/ml.linear-regression");
+  await page.goto("/data-scientist/ml.linear-regression");
   await page.getByText("Loading animation: Find the line by shrinking the squares").scrollIntoViewIfNeeded();
   const scene = page.locator('figure[data-animation-id="least-squares-residuals"]');
   await expect(scene).toBeVisible({ timeout: 15_000 });
@@ -34,7 +34,7 @@ test("interactive scene loads lazily and responds to controls", async ({ page })
 });
 
 test("naive Bayes scene reproduces the lesson's worked posterior", async ({ page }) => {
-  await page.goto("/data-scientist/level-2/ml.naive-bayes");
+  await page.goto("/data-scientist/ml.naive-bayes");
   await page.getByText("Loading animation: Evidence adds up, one clue at a time").scrollIntoViewIfNeeded();
   const scene = page.locator('figure[data-animation-id="naive-bayes-evidence"]');
   await expect(scene).toBeVisible({ timeout: 15_000 });
@@ -44,7 +44,7 @@ test("naive Bayes scene reproduces the lesson's worked posterior", async ({ page
 });
 
 test("the last module of the roadmap has a lesson", async ({ page }) => {
-  await page.goto("/data-engineer/level-4/gov.de-strategy");
+  await page.goto("/data-engineer/gov.de-strategy");
   await expect(page.getByRole("heading", { level: 1 })).toContainText("Data Engineering Strategy");
   await expect(page.getByRole("heading", { name: "Coming soon" })).toHaveCount(0);
 });
@@ -72,17 +72,7 @@ test("search finds a model", async ({ page }) => {
   await expect(page.getByRole("link", { name: "XGBoost", exact: true })).toBeVisible();
 });
 
-test("dashboard records a visited module (guest mode)", async ({ page }) => {
-  await page.goto("/data-scientist/level-1/ml.knn");
-  // Wait until the client has hydrated and written progress locally.
-  await page.waitForFunction(() =>
-    localStorage.getItem("datapath:v1:module-progress")?.includes("ds.ml.knn"),
-  );
-  await page.goto("/dashboard");
-  await expect(page.getByRole("link", { name: "k-Nearest Neighbors" })).toBeVisible();
-});
-
 test("unknown routes return 404", async ({ page }) => {
-  const res = await page.goto("/data-scientist/level-9/nope");
+  const res = await page.goto("/data-scientist/nope");
   expect(res?.status()).toBe(404);
 });

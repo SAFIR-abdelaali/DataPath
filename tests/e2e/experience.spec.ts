@@ -3,7 +3,7 @@
 import { expect, test } from "@playwright/test";
 
 test("theme toggle cycles and persists across reloads", async ({ page }) => {
-  await page.goto("/");
+  await page.goto("/practice");
   const toggle = page.getByRole("button", { name: /Switch to/ });
   await toggle.click();
   await expect(page.locator("html")).toHaveAttribute("data-theme", "dark");
@@ -14,7 +14,7 @@ test("theme toggle cycles and persists across reloads", async ({ page }) => {
 });
 
 test("command palette finds a model and navigates with the keyboard", async ({ page }) => {
-  await page.goto("/");
+  await page.goto("/practice");
   await page.waitForLoadState("networkidle");
   await page.keyboard.press("Control+k");
   const input = page.getByPlaceholder(/Try:/);
@@ -35,7 +35,7 @@ test("skill tree offers an equivalent list view and area filter", async ({ page 
 });
 
 test("table of contents jumps to a section", async ({ page, isMobile }) => {
-  await page.goto("/data-scientist/level-1/ml.linear-regression");
+  await page.goto("/data-scientist/ml.linear-regression");
   const nav = page.getByRole("navigation", { name: "On this page" }).filter({ visible: true });
   if (isMobile) await nav.getByRole("button", { name: "On this page" }).click();
   await nav.getByRole("link", { name: "Formulas" }).click();
@@ -54,7 +54,7 @@ test("no page scrolls sideways", async ({ page, request }) => {
   test.setTimeout(30_000 + paths.length * widths.length * 2_000);
   for (const width of widths) {
     await page.setViewportSize({ width, height: device.height });
-    for (const path of [...paths, "/dashboard", "/design", "/search"]) {
+    for (const path of [...paths, "/design", "/search"]) {
       await page.goto(path, { waitUntil: "networkidle" });
       // compare with the set width: overflowing content widens window.innerWidth itself
       const scroll = await page.evaluate(() => document.documentElement.scrollWidth);
@@ -66,10 +66,10 @@ test("no page scrolls sideways", async ({ page, request }) => {
 test.describe("reduced motion", () => {
   test.use({ contextOptions: { reducedMotion: "reduce" } });
 
-  test("shows the static hero and static storyboards", async ({ page }) => {
+  test("shows static storyboards", async ({ page }) => {
     await page.goto("/");
     await expect(page.locator("canvas")).toHaveCount(0);
-    await page.goto("/foundations/level-1/math.optimization");
+    await page.goto("/foundations/math.optimization");
     await page.getByText("Loading animation: Walking downhill on a loss surface").scrollIntoViewIfNeeded();
     const scene = page.locator('figure[data-animation-id="gradient-descent-landscape"]');
     await expect(scene).toBeVisible({ timeout: 15_000 });
@@ -105,7 +105,7 @@ test.describe("concept animations", () => {
   });
 
   test("lesson pages show their animation", async ({ page }) => {
-    await page.goto("/data-engineer/level-2/spark.shuffles-partitions");
+    await page.goto("/data-engineer/spark.shuffles-partitions");
     // the wrapper stays in the document while the scene replaces its loading placeholder
     await page.locator(".scene-wrap").first().scrollIntoViewIfNeeded();
     await expect(page.locator('figure[data-animation-id="shuffle-partition-diagram"]')).toBeVisible({

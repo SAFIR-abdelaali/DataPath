@@ -4,18 +4,15 @@ import {
   caseScore,
   currentStep,
   emptyCase,
-  mergeCases,
   parseNumber,
   stepScore,
   type CaseAction,
-  type CaseProgress,
+  type CaseState,
   type StepSpec,
 } from "@/lib/practice/case-session";
 import { bankSearch, matchesBank, parseBankSearch } from "@/lib/practice/bank";
-import { applyAnswer, emptyHistory } from "@/lib/practice/history";
 import type { QuestionMeta } from "@/lib/practice/question";
 
-const NOW = new Date("2026-03-10T12:00:00.000Z");
 const rubric = [
   { id: "r1", criterion: "a", points: 3, level: "must" as const },
   { id: "r2", criterion: "b", points: 2, level: "strong" as const },
@@ -35,8 +32,7 @@ const steps: StepSpec[] = [
   { id: "written", type: "written", rubric, hints: ["h"] },
 ];
 
-const run = (p: CaseProgress, ...actions: CaseAction[]) =>
-  actions.reduce((x, a) => caseReducer(steps, x, a, NOW), p);
+const run = (p: CaseState, ...actions: CaseAction[]) => actions.reduce((x, a) => caseReducer(steps, x, a), p);
 const solveChoice: CaseAction[] = [
   { type: "answer", stepId: "choice", answer: { selected: ["b"] } },
   { type: "submit-step", stepId: "choice" },
@@ -113,24 +109,10 @@ describe("case session", () => {
     expect(run(submitted, { type: "assess", stepId: "written", met: ["r1"] })).toBe(submitted);
   });
 
-  it("clears an answer and stamps every change", () => {
+  it("clears an answer", () => {
     const p = run(emptyCase(), { type: "answer", stepId: "choice", answer: { selected: ["a"] } });
-    expect(p.updatedAt).toBe(NOW.toISOString());
     const cleared = run(p, { type: "answer", stepId: "choice", answer: undefined });
     expect(cleared.steps.choice!.answer).toBeUndefined();
-  });
-
-  it("merges accounts and devices by the newest copy of each case", () => {
-    const at = (updatedAt: string): CaseProgress => ({ ...emptyCase(), updatedAt });
-    const merged = mergeCases(
-      { a: at("2026-01-02"), b: at("2026-01-01") },
-      { a: at("2026-01-01"), b: at("2026-01-03"), c: at("2026-01-01") },
-    );
-    expect(Object.fromEntries(Object.entries(merged).map(([k, v]) => [k, v.updatedAt]))).toEqual({
-      a: "2026-01-02",
-      b: "2026-01-03",
-      c: "2026-01-01",
-    });
   });
 
   it("reads numbers the way people type them", () => {
@@ -157,20 +139,14 @@ describe("question bank filters", () => {
   };
 
   it("round-trips through the URL and ignores unknown keys", () => {
-    const search = bankSearch({ module: "ds.ml.knn", seen: "unseen", level: "1" });
-    expect(parseBankSearch(search)).toEqual({ level: "1", module: "ds.ml.knn", seen: "unseen" });
+    const search = bankSearch({ module: "ds.ml.knn", type: "multi", tag: "knn" });
+    expect(parseBankSearch(search)).toEqual({ module: "ds.ml.knn", tag: "knn", type: "multi" });
     expect(parseBankSearch("?utm=x")).toEqual({});
     expect(bankSearch({})).toBe("");
   });
 
-  it("combines every filter, including seen", () => {
-    const seen = applyAnswer(emptyHistory(), q, { partial: 1 }, NOW);
-    expect(matchesBank(q, { track: "data-scientist", tag: "knn", difficulty: "3" }, emptyHistory())).toBe(
-      true,
-    );
-    expect(matchesBank(q, { difficulty: "2" }, emptyHistory())).toBe(false);
-    expect(matchesBank(q, { seen: "unseen" }, emptyHistory())).toBe(true);
-    expect(matchesBank(q, { seen: "unseen" }, seen)).toBe(false);
-    expect(matchesBank(q, { seen: "seen" }, seen)).toBe(true);
+  it("combines every filter", () => {
+    expect(matchesBank(q, { track: "data-scientist", tag: "knn", difficulty: "3" })).toBe(true);
+    expect(matchesBank(q, { difficulty: "2" })).toBe(false);
   });
 });

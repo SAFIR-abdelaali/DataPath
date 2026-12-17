@@ -1,4 +1,4 @@
-// The case-study engine and the question bank, end to end in guest mode.
+// The case-study engine and the question bank, end to end.
 import AxeBuilder from "@axe-core/playwright";
 import { expect, test, type Page } from "@playwright/test";
 
@@ -54,12 +54,9 @@ test("a whole case: locked steps, hints, grading, self-assessment, submission an
   await expect(two.getByText("Not correct", { exact: true })).toBeVisible();
   await expect(two.getByText("Incorrect, and you picked it")).toBeVisible();
 
-  // 3: written; the draft survives a reload
+  // 3: written
   const three = step(page, 3);
   await three.getByLabel("Your answer").fill("Safari loses treatment visitors before they are logged.");
-  await page.reload();
-  await showWork(page, isMobile);
-  await expect(step(page, 3).getByLabel("Your answer")).toHaveValue(/Safari loses/);
   await step(page, 3).getByRole("button", { name: "Submit and compare" }).click();
   await expect(step(page, 3).getByText("Model answer")).toBeVisible();
   await expect(step(page, 4)).toContainText("Locked");
@@ -88,15 +85,9 @@ test("a whole case: locked steps, hints, grading, self-assessment, submission an
     await expect(page.getByRole("heading", { name: title })).toBeVisible();
   await noSeriousViolations(page);
 
-  await page.goto("/practice/cases");
-  await expect(page.getByRole("listitem").filter({ hasText: "Reading a Checkout" })).toContainText(
-    "Submitted",
-  );
-
-  await page.goto(CASE);
+  // nothing is saved: opening the case again starts it from the first step
+  await page.reload();
   await showWork(page, isMobile);
-  await page.getByRole("button", { name: "Start over" }).click();
-  await page.getByRole("dialog").getByRole("button", { name: "Start over" }).click();
   await expect(step(page, 2)).toContainText("Locked");
 });
 
@@ -133,8 +124,6 @@ test("the question bank filters, keeps its filters in the URL and shows correcti
   await expect(first.getByText("Correct", { exact: true }).first()).toBeVisible();
   await noSeriousViolations(page);
 
-  await page.getByLabel(/^Seen/).selectOption("seen");
-  await expect(page.getByText("No question matches")).toBeVisible();
   await page.getByRole("button", { name: "Clear filters" }).click();
   await expect(count).toContainText(/(\d+) of \1 questions/);
 });

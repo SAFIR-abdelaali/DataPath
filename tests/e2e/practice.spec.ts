@@ -1,4 +1,4 @@
-// The MCQ practice engine, end to end in guest mode.
+// The MCQ practice engine, end to end.
 import AxeBuilder from "@axe-core/playwright";
 import { expect, test, type Page } from "@playwright/test";
 
@@ -59,9 +59,9 @@ async function noSeriousViolations(page: Page) {
   ).toEqual([]);
 }
 
-test("passing a module quiz completes the module and unlocks the next one", async ({ page }) => {
+test("a module quiz asks every question and scores the session", async ({ page }) => {
   const bank = await questions(page, "ds.ml.linear-regression");
-  await page.goto("/data-scientist/level-1/ml.linear-regression");
+  await page.goto("/data-scientist/ml.linear-regression");
   await page.getByRole("link", { name: "Take the module quiz" }).click();
   await expect(page.getByRole("radio", { name: /Module quiz/ })).toBeChecked();
   await start(page);
@@ -73,20 +73,10 @@ test("passing a module quiz completes the module and unlocks the next one", asyn
     await page.getByRole("button", { name: i === bank.length - 1 ? "See results" : "Next question" }).click();
   }
   await expect(page.getByRole("heading", { name: "Module quiz results" })).toBeFocused();
-  await expect(page.getByText("Module completed: Linear Regression")).toBeVisible();
-  await expect(page.getByRole("progressbar", { name: "Session score" })).toHaveAttribute(
-    "aria-valuenow",
-    "100",
-  );
-  await page.goto("/tracks/data-scientist");
-  await expect(page.getByRole("link", { name: /^Linear Regression\s*L1 · Completed/ })).toBeVisible();
-  // Evaluating Regressors needs nothing else; Logistic Regression also needs Optimization
-  await expect(page.getByRole("link", { name: /^Evaluating Regressors\s*L2 · Available/ })).toBeVisible();
-  await expect(page.getByRole("link", { name: /^Logistic Regression\s*L1 · Locked/ })).toBeVisible();
-  // and it can be reopened
-  await page.goto("/data-scientist/level-1/ml.linear-regression");
-  await page.getByRole("button", { name: "Mark as not complete" }).click();
-  await expect(page.getByRole("link", { name: "Take the module quiz" })).toBeVisible();
+  await expect(
+    page.getByRole("status").filter({ hasText: `${bank.length} of ${bank.length} correct` }),
+  ).toBeAttached();
+  await expect(page.getByRole("progressbar")).toHaveCount(0);
 });
 
 test("learn mode explains every option, scores, and offers missed questions again", async ({ page }) => {
@@ -108,15 +98,10 @@ test("learn mode explains every option, scores, and offers missed questions agai
   }
   await expect(page.getByRole("status").filter({ hasText: "4 of 5 correct" })).toBeAttached();
   await noSeriousViolations(page);
-  await page.getByRole("button", { name: "Show as table" }).click();
   await expect(page.getByRole("table")).toContainText("of");
   // an ordering question skipped as "wrong" can come out right by luck, so read the number
   await page.getByRole("button", { name: /^Retry \d+ missed/ }).click();
   await expect(page.getByText("Learn · 1 of 1")).toBeVisible();
-
-  await page.goto("/dashboard");
-  await expect(page.getByRole("heading", { name: "Weak topics" })).toBeVisible();
-  await expect(page.getByRole("link", { name: "Practise weak spots" })).toBeVisible();
 });
 
 test("timed mode counts down, holds corrections to the end and counts skips", async ({ page }) => {
@@ -175,14 +160,14 @@ test("shortcut help, switching shortcuts off, and flagging", async ({ page }) =>
   await expect(page.getByRole("dialog")).toHaveCount(0);
   await page.getByRole("button", { name: "Flag this question" }).click();
   await page.getByRole("radio", { name: "Typo or formatting problem" }).check();
-  await page.getByRole("button", { name: "Save flag" }).click();
-  await expect(page.getByText("Question flagged")).toBeVisible();
-  const flags = await page.evaluate(() => localStorage.getItem("datapath:v1:flags"));
-  expect(flags).toContain('"reason":"typo"');
+  await expect(page.getByRole("link", { name: /Open a GitHub issue/ })).toHaveAttribute(
+    "href",
+    /issues\/new\?title=Question.*Typo/,
+  );
 });
 
 test("a shared result renders a page and a preview image", async ({ page }) => {
-  const query = "score=88&correct=7&total=8&points=190&mode=module&track=data-scientist";
+  const query = "score=88&correct=7&total=8&mode=module&track=data-scientist";
   await page.goto(`/practice/share?${query}`);
   await expect(page.getByRole("img", { name: /88 percent/ })).toBeVisible();
   await expect(page.locator('meta[property="og:image"]')).toHaveAttribute("content", /share\/card\?score=88/);

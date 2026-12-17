@@ -72,15 +72,17 @@ Rules:
 
 ## Decision log
 
-| Date       | Decision                                                                         | Why                                                                        |
-| ---------- | -------------------------------------------------------------------------------- | -------------------------------------------------------------------------- |
-| 2026-11-29 | Concepts only: no coding exercises, no code execution, no behavioral content     | Owner direction                                                            |
-| 2026-11-29 | Deep dive on DS models and statistics first                                      | Owner direction                                                            |
-| 2026-11-29 | Supabase for optional accounts (superseded 2026-11-30)                           | One vendor, native RLS                                                     |
-| 2026-11-29 | MCQ types: single, multi, ordering; case steps: written, choice, numeric, design | Follows the concepts-only scope                                            |
-| 2026-11-29 | 243 animations built from 12 reusable engines                                    | Turns 243 bespoke builds into 12 engines plus small scene configs          |
-| 2026-11-29 | Content authored in 10 batches, DS models and stats first                        | Owner priority; prerequisite order inside each batch                       |
-| $1         | 2026-11-30                                                                       | Open source and free, no login, no server-side user data; Supabase removed | Owner direction: one structured place for the knowledge |
+| Date       | Decision                                                                                                                                              | Why                                                               |
+| ---------- | ----------------------------------------------------------------------------------------------------------------------------------------------------- | ----------------------------------------------------------------- |
+| 2026-11-29 | Concepts only: no coding exercises, no code execution, no behavioral content                                                                          | Owner direction                                                   |
+| 2026-11-29 | Deep dive on DS models and statistics first                                                                                                           | Owner direction                                                   |
+| 2026-11-29 | Supabase for optional accounts (superseded 2026-11-30)                                                                                                | One vendor, native RLS                                            |
+| 2026-11-29 | MCQ types: single, multi, ordering; case steps: written, choice, numeric, design                                                                      | Follows the concepts-only scope                                   |
+| 2026-11-29 | 243 animations built from 12 reusable engines                                                                                                         | Turns 243 bespoke builds into 12 engines plus small scene configs |
+| 2026-11-29 | Content authored in 10 batches, DS models and stats first                                                                                             | Owner priority; prerequisite order inside each batch              |
+| 2026-11-30 | Open source and free, no login, no server-side user data; Supabase removed                                                                            | Owner direction: one structured place for the knowledge           |
+| 2026-12-17 | No progress tracking: dashboard, completion, mastery, spaced review, points and progress bars removed. Older plan text that describes them is history | Owner direction                                                   |
+| 2026-12-17 | Content is one chained path of chapters, not level tiers; lesson URLs drop the level                                                                  | Owner direction                                                   |
 
 ## Risk register
 
