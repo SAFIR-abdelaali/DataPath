@@ -2,15 +2,16 @@ import Link from "next/link";
 import { notFound } from "next/navigation";
 import type { Metadata } from "next";
 import "katex/dist/katex.min.css";
-import { ArrowRight, ChevronRight, ExternalLink, FileQuestion, FlaskConical } from "lucide-react";
+import { ArrowLeft, ArrowRight, ChevronRight, ExternalLink, FileQuestion, FlaskConical } from "lucide-react";
 import {
   getAllModules,
   getModule,
+  getModulesByTrack,
   getModuleContent,
   getLesson,
   getMcqs,
   getCasesForModule,
-  getCurriculum,
+  getPlace,
   getSource,
   getTrack,
   isAuthored,
@@ -18,15 +19,12 @@ import {
   parseModuleParams,
   trackHref,
 } from "@/lib/content";
-import { getPublishedIds, toNode } from "@/lib/content/nodes";
 import { compileLesson, Md } from "@/components/content/mdx";
-import { ModuleProgressTracker } from "@/components/content/module-progress-tracker";
-import { ModuleQuiz, ModuleState, PrerequisiteList } from "@/components/module/progress-controls";
-import { ReadingProgress } from "@/components/module/reading-progress";
+import { Definitions } from "@/components/alive/definitions";
 import { TocCollapsible, TocSidebar, type TocItem } from "@/components/module/toc";
 import { CopyButton } from "@/components/module/copy-button";
 import { FocusableOverflow } from "@/components/ui/focusable-overflow";
-import { LevelBadge } from "@/components/ui/badges";
+import { Badge } from "@/components/ui/badges";
 import { Button } from "@/components/ui/button";
 import { Callout } from "@/components/ui/feedback";
 import { AnimationMount } from "@/animations/runtime/animation-mount";
@@ -34,20 +32,20 @@ import { sceneLoaders } from "@/animations/registry";
 import { showcaseSpecs } from "@/animations/showcase-specs";
 import type { CurriculumModule } from "@content/schema";
 
-type Params = { track: string; level: string; module: string };
+type Params = { track: string; module: string };
 
 export const dynamicParams = false;
 export function generateStaticParams(): Params[] {
   return getAllModules().map((m) => {
-    const [, ...rest] = moduleHref(m).split("/").filter(Boolean);
-    return { track: m.track, level: rest[0]!, module: rest[1]! };
+    const [track, module] = moduleHref(m).split("/").filter(Boolean);
+    return { track: track!, module: module! };
   });
 }
 
 function resolve(p: Params) {
   const parsed = parseModuleParams(p);
   const mod = parsed && getModule(parsed.moduleId);
-  return mod && mod.level === parsed.level && mod.track === parsed.track ? mod : undefined;
+  return mod && mod.track === parsed.track ? mod : undefined;
 }
 
 export async function generateMetadata({ params }: { params: Promise<Params> }): Promise<Metadata> {
@@ -57,19 +55,44 @@ export async function generateMetadata({ params }: { params: Promise<Params> }):
     : {};
 }
 
-/** The next published module in this track: a direct dependent if there is one. */
-function nextModule(mod: CurriculumModule) {
-  const order = getCurriculum().graph.topologicalOrder;
-  const later = order
-    .slice(order.indexOf(mod.id) + 1)
-    .map((id) => getModule(id)!)
-    .filter((m) => m.track === mod.track && isAuthored(m));
-  return later.find((m) => m.prerequisites.includes(mod.id)) ?? later[0];
+/**
+ * The modules before and after this one in the learning path. The foundations are one chain that
+ * then forks: both career paths start where it ends.
+ */
+function neighbors(mod: CurriculumModule) {
+  const published = (track: CurriculumModule["track"]) => getModulesByTrack(track).filter(isAuthored);
+  const own = published(mod.track);
+  const i = own.findIndex((m) => m.id === mod.id);
+  const previous = own[i - 1] ?? (mod.track === "foundations" ? undefined : published("foundations").at(-1));
+  const forks =
+    mod.track === "foundations"
+      ? [published("data-scientist")[0], published("data-engineer")[0]].filter((m) => m !== undefined)
+      : [];
+  return { previous, next: own[i + 1] ? [own[i + 1]!] : forks };
+}
+
+/** A link to a neighboring module in the path. */
+function PathLink({ mod, direction }: { mod: CurriculumModule; direction: "previous" | "next" }) {
+  const Icon = direction === "next" ? ArrowRight : ArrowLeft;
+  return (
+    <Link
+      href={moduleHref(mod)}
+      className="border-line bg-surface-1 hover:border-accent group text-ink flex items-center justify-between gap-4 rounded-lg border p-4 no-underline transition-colors"
+    >
+      <span>
+        <span className="text-ink-muted block font-mono text-[11px] tracking-widest uppercase">
+          {direction === "next" ? "Next module" : "Previous module"}
+        </span>
+        <span className="font-display block text-lg font-semibold">{mod.title}</span>
+      </span>
+      <Icon size={20} aria-hidden className="text-accent shrink-0" />
+    </Link>
+  );
 }
 
 function Header({ mod }: { mod: CurriculumModule }) {
   const track = getTrack(mod.track)!;
-  const area = track.areas.find((a) => a.id === mod.area);
+  const place = getPlace(mod);
   const prereqs = mod.prerequisites
     .map((id) => getModule(id))
     .filter((m) => m !== undefined)
@@ -87,20 +110,34 @@ function Header({ mod }: { mod: CurriculumModule }) {
             </Link>
           </li>
           <ChevronRight size={14} aria-hidden />
-          <li>{area?.title}</li>
+          <li>
+            Chapter {place.number}: {place.chapter.title}
+          </li>
         </ol>
       </nav>
       <h1 className="mt-3 mb-3">{mod.title}</h1>
       <p className="text-ink-secondary m-0 max-w-[62ch] text-lg">{mod.summary}</p>
       <div className="mt-4 flex flex-wrap items-center gap-3">
-        <LevelBadge level={mod.level} />
+        <Badge>
+          Step {place.step} of {place.steps}
+        </Badge>
         <span className="text-ink-muted font-mono text-xs">{mod.estimatedMinutes} min</span>
-        <ModuleState module={toNode(mod)} published={getPublishedIds()} />
       </div>
       {prereqs.length > 0 && (
         <div className="mt-4 flex flex-wrap items-center gap-2">
           <span className="text-ink-muted text-sm">Builds on</span>
-          <PrerequisiteList items={prereqs} />
+          <ul className="m-0 flex list-none flex-wrap gap-2 p-0">
+            {prereqs.map((p) => (
+              <li key={p.id}>
+                <Link
+                  href={p.href}
+                  className="border-line bg-surface-1 text-ink-secondary hover:text-ink inline-flex rounded-full border px-3 py-1 text-xs no-underline"
+                >
+                  {p.title}
+                </Link>
+              </li>
+            ))}
+          </ul>
         </div>
       )}
     </header>
@@ -143,7 +180,7 @@ export default async function ModulePage({ params }: { params: Promise<Params> }
   const mcqs = getMcqs(mod.id);
   const cases = getCasesForModule(mod.id);
   const compiled = await compileLesson(lesson.body, content.animations);
-  const next = nextModule(mod);
+  const { previous, next } = neighbors(mod);
 
   const toc: TocItem[] = [
     { id: "objectives", text: "What you will learn" },
@@ -163,8 +200,6 @@ export default async function ModulePage({ params }: { params: Promise<Params> }
 
   return (
     <div className="lg:grid lg:grid-cols-[minmax(0,1fr)_15rem] lg:gap-10">
-      <ModuleProgressTracker moduleId={mod.id} />
-      <ReadingProgress targetId="module-article" />
       <FocusableOverflow targetId="module-article" />
       <article id="module-article" className="min-w-0">
         <Header mod={mod} />
@@ -195,22 +230,21 @@ export default async function ModulePage({ params }: { params: Promise<Params> }
 
         <section id="definitions" aria-labelledby="definitions-h">
           <h2 id="definitions-h">Key definitions</h2>
-          <dl className="m-0 grid gap-3 xl:grid-cols-2">
-            {content.definitions.map((d) => (
-              <div key={d.term} className="border-line bg-surface-1 rounded-md border p-4">
-                <dt className="font-display font-semibold">
-                  <Md>{d.term}</Md>
-                </dt>
-                <dd className="m-0 text-sm">
+          <Definitions
+            items={content.definitions.map((d) => ({
+              key: d.term,
+              term: <Md>{d.term}</Md>,
+              body: (
+                <>
                   <Md>{d.definition}</Md>
                   <p className="text-ink-secondary border-accent/50 border-l-2 pl-3">
                     <span className="text-ink-muted">In plain words: </span>
                     {d.plain}
                   </p>
-                </dd>
-              </div>
-            ))}
-          </dl>
+                </>
+              ),
+            }))}
+          />
         </section>
 
         {content.formulas.length > 0 && (
@@ -373,25 +407,23 @@ export default async function ModulePage({ params }: { params: Promise<Params> }
         </section>
 
         <footer className="mt-10 grid gap-4">
-          <ModuleQuiz moduleId={mod.id} questions={mcqs.length} />
-          {next && (
-            <Link
-              href={moduleHref(next)}
-              className="border-line bg-surface-1 hover:border-accent group text-ink flex items-center justify-between gap-4 rounded-lg border p-4 no-underline transition-colors"
-            >
-              <span>
-                <span className="text-ink-muted block font-mono text-[11px] tracking-widest uppercase">
-                  Next module
-                </span>
-                <span className="font-display block text-lg font-semibold">{next.title}</span>
-              </span>
-              <ArrowRight
-                size={20}
-                aria-hidden
-                className="text-accent transition-transform group-hover:translate-x-1"
-              />
-            </Link>
-          )}
+          <div className="border-line bg-surface-1 flex flex-wrap items-center justify-between gap-3 rounded-lg border p-4">
+            <div className="min-w-0 flex-1 basis-64">
+              <p className="text-ink m-0 font-semibold">Finished this lesson?</p>
+              <p className="text-ink-secondary m-0 text-sm">
+                Check what you understood with its {mcqs.length}-question quiz.
+              </p>
+            </div>
+            <Button asChild>
+              <Link href={`/practice/mcq?mode=module&module=${mod.id}`} className="no-underline">
+                Take the module quiz <ArrowRight size={16} aria-hidden />
+              </Link>
+            </Button>
+          </div>
+          {previous && <PathLink mod={previous} direction="previous" />}
+          {next.map((m) => (
+            <PathLink key={m.id} mod={m} direction="next" />
+          ))}
         </footer>
       </article>
       <aside className="hidden lg:block">

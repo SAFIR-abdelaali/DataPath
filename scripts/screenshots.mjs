@@ -16,7 +16,6 @@ const PAGES = [
   ["module", "/data-scientist/level-1/ml.linear-regression"],
   ["mcq", "/practice/mcq"],
   ["case", "/practice/cases/case.ds.churn-model-choice"],
-  ["dashboard", "/dashboard"],
   ["design", "/design"],
 ];
 const SIZES = [
@@ -25,41 +24,6 @@ const SIZES = [
   ["desktop", 1440, 900],
 ];
 const THEMES = ["dark", "light"];
-
-// A learner part-way through, so the dashboard and skill tree show real states.
-function seed() {
-  const day = (back) => {
-    const d = new Date(Date.now() - back * 86_400_000);
-    const p = (n) => String(n).padStart(2, "0");
-    return `${d.getFullYear()}-${p(d.getMonth() + 1)}-${p(d.getDate())}`;
-  };
-  const at = new Date().toISOString();
-  const entry = (moduleId, status) => [
-    moduleId,
-    { moduleId, status, progressPct: status === "completed" ? 100 : 10, updatedAt: at },
-  ];
-  localStorage.setItem(
-    "datapath:v1:module-progress",
-    JSON.stringify(
-      Object.fromEntries([
-        entry("ds.ml.linear-regression", "completed"),
-        entry("ds.ml.logistic-regression", "completed"),
-        entry("ds.ml.knn", "in_progress"),
-      ]),
-    ),
-  );
-  localStorage.setItem(
-    "datapath:v1:activity",
-    JSON.stringify(
-      Object.fromEntries(
-        [0, 1, 2, 5, 6, 9, 13, 20, 21, 22, 40, 61].map((b, i) => [
-          day(b),
-          Array.from({ length: (i % 4) + 1 }, (_, k) => `m${k}`),
-        ]),
-      ),
-    ),
-  );
-}
 
 const browser = await chromium.launch();
 const report = [];
@@ -74,7 +38,6 @@ for (const [name, path] of PAGES) {
         isMobile: size === "mobile",
         hasTouch: size === "mobile",
       });
-      await context.addInitScript(seed);
       const page = await context.newPage();
       const errors = [];
       page.on("console", (m) => m.type() === "error" && errors.push(m.text().slice(0, 200)));

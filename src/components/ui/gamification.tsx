@@ -1,62 +1,28 @@
-"use client";
 import Link from "next/link";
-import { motion, useReducedMotion } from "motion/react";
-import { Flame } from "lucide-react";
+import { BookOpen, Circle } from "lucide-react";
 import { cn } from "@/lib/utils";
-import { spring } from "@/styles/motion";
-import { STATE_META, type NodeState } from "./badges";
 
-/** Streak counter. The flame pops when the count changes (static under reduced motion). */
-export function StreakFlame({ days, unit = "day" }: { days: number; unit?: "day" | "in a row" }) {
-  const reduced = useReducedMotion() ?? false;
-  const active = days > 0;
-  return (
-    <span
-      className={cn(
-        "inline-flex items-center gap-1.5 rounded-full border px-3 py-1 font-mono text-sm",
-        active ? "border-warning/40 bg-warning/10 text-ink" : "border-line text-ink-muted",
-      )}
-    >
-      <motion.span
-        key={days}
-        initial={reduced ? false : { scale: 0.6, rotate: -12 }}
-        animate={{ scale: 1, rotate: 0 }}
-        transition={spring.snappy}
-        className={active ? "text-warning" : "text-ink-muted"}
-        aria-hidden
-      >
-        <Flame size={16} strokeWidth={2} fill={active ? "currentColor" : "none"} />
-      </motion.span>
-      {unit === "day" ? `${days} day${days === 1 ? "" : "s"}` : `${days} in a row`}
-      {unit === "day" && <span className="sr-only">streak</span>}
-    </span>
-  );
-}
-
-/** A node in a skill tree. State is conveyed by icon + text + style, never by color alone. */
+/** A node in a skill tree. An unpublished one says so in text, never by style alone. */
 export function SkillNode({
   href,
   title,
-  state,
-  level,
+  published,
+  step,
   track,
 }: {
   href: string;
   title: string;
-  state: NodeState;
-  level: number;
+  published: boolean;
+  step: number;
   track: "ds" | "de" | "fnd";
 }) {
-  const { label, Icon, cls } = STATE_META[state];
-  const dim = state === "locked" || state === "planned";
+  const Icon = published ? BookOpen : Circle;
   return (
     <Link
       href={href}
       className={cn(
-        "group bg-surface-1 text-ink relative flex items-center gap-3 rounded-lg border px-3 py-2.5 no-underline transition-[border-color,transform] duration-150 hover:-translate-y-0.5",
-        dim ? "border-line border-dashed opacity-75" : "border-line hover:border-ink-muted",
-        state === "completed" && "border-good/50",
-        state === "in_progress" && "border-accent/60",
+        "group bg-surface-1 text-ink relative flex items-center gap-3 rounded-lg border px-4 py-3 no-underline transition-[border-color,transform] duration-150 hover:-translate-y-0.5",
+        published ? "border-line hover:border-ink-muted" : "border-line border-dashed opacity-75",
       )}
     >
       <span
@@ -66,13 +32,20 @@ export function SkillNode({
         )}
         aria-hidden
       >
-        <Icon size={15} strokeWidth={2} className={cls} />
+        <Icon size={15} strokeWidth={2} className={published ? "text-ink-secondary" : "text-ink-muted"} />
       </span>
-      <span className="min-w-0">
-        <span className="line-clamp-2 block text-sm leading-snug font-medium">{title}</span>
+      <span className="min-w-0 flex-1">
+        <span className="block text-sm leading-snug font-semibold">{title}</span>
         <span className="text-ink-muted block font-mono text-[11px]">
-          L{level} · {label}
+          Step {step}
+          {!published && " · Coming soon"}
         </span>
+      </span>
+      <span
+        aria-hidden
+        className="border-accent/60 text-accent group-hover:bg-accent group-hover:text-accent-ink hidden shrink-0 rounded-md border px-4 py-1.5 text-xs font-semibold transition-colors sm:inline"
+      >
+        {published ? "Start" : "Preview"}
       </span>
     </Link>
   );

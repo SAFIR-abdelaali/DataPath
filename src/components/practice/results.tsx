@@ -1,30 +1,17 @@
 "use client";
-import { useEffect, useRef, useState } from "react";
+import { useEffect, useRef } from "react";
 import Link from "next/link";
 import { toast } from "sonner";
 import { Check, ChevronDown, CircleSlash, RotateCcw, Share2, X } from "lucide-react";
 import { Button } from "@/components/ui/button";
-import { LevelUp } from "@/components/ui/celebration";
-import { ProgressRing } from "@/components/ui/progress-ring";
 import { CountUp, Reveal } from "@/components/ui/motion-extras";
-import { PASS_MARK, summarize, topicBreakdown, type SessionState } from "@/lib/practice/session";
-import { MODE_LABEL, shareQuery, TRACK_LABEL, type ShareResult } from "@/lib/practice/share";
+import { summarize, topicBreakdown, type SessionState } from "@/lib/practice/session";
+import { MODE_LABEL, shareQuery, type ShareResult } from "@/lib/practice/share";
 import type { PracticeModule } from "@/lib/content/practice";
 import { cn } from "@/lib/utils";
 import { Correction } from "./correction";
 import { Html, plainText } from "./html";
 import { clock } from "./session-view";
-import { TopicBars } from "./topic-bars";
-
-/** What a module quiz did to the module's progress. */
-export interface ModuleOutcome {
-  moduleId: string;
-  passed: boolean;
-  /** Passed, but the lesson has not been opened yet. */
-  needsLesson: boolean;
-  /** Set when passing finished a whole level. */
-  levelUp?: { level: number; trackTitle: string } | undefined;
-}
 
 async function share(result: ShareResult) {
   const url = `${location.origin}/practice/share?${shareQuery(result)}`;
@@ -45,13 +32,11 @@ async function share(result: ShareResult) {
 export function Results({
   state,
   modules,
-  outcome,
   onRetry,
   onAgain,
 }: {
   state: SessionState;
   modules: Map<string, PracticeModule>;
-  outcome: ModuleOutcome | null;
   onRetry: (ids: string[]) => void;
   onAgain: () => void;
 }) {
@@ -59,8 +44,6 @@ export function Results({
   const { by, topics } = topicBreakdown(state);
   const score = Math.round(summary.accuracy * 100);
   const tracks = [...new Set(state.questions.map((q) => q.track))];
-  const quizModule = outcome ? modules.get(outcome.moduleId) : undefined;
-  const [celebrate, setCelebrate] = useState(!!outcome?.levelUp);
   const heading = useRef<HTMLHeadingElement>(null);
   useEffect(() => {
     heading.current?.focus();
@@ -73,18 +56,17 @@ export function Results({
         {MODE_LABEL[state.mode]} results
       </h1>
       <p role="status" className="sr-only">
-        You scored {score} percent: {summary.correct} of {summary.asked} correct, {summary.points} points.
+        You scored {score} percent: {summary.correct} of {summary.asked} correct.
       </p>
 
       {summary.asked === 0 ? (
         <p className="text-ink-secondary">The session ended before any question was answered.</p>
       ) : (
         <Reveal className="border-line bg-surface-1 flex flex-wrap items-center gap-x-8 gap-y-4 rounded-lg border p-5">
-          <ProgressRing value={score} size={120} stroke={10} label="Session score" />
           <dl className="m-0 grid flex-1 grid-cols-2 gap-x-6 gap-y-3 sm:grid-cols-3">
             {[
+              { term: "Score", value: <CountUp value={score} />, of: "%" },
               { term: "Correct", value: <CountUp value={summary.correct} />, of: ` / ${summary.asked}` },
-              { term: "Points", value: <CountUp value={summary.points} /> },
               { term: "Time", value: clock(summary.durationMs) },
             ].map((s) => (
               <div key={s.term}>
@@ -96,36 +78,6 @@ export function Results({
               </div>
             ))}
           </dl>
-        </Reveal>
-      )}
-
-      {outcome && quizModule && (
-        <Reveal
-          index={1}
-          className={cn(
-            "flex flex-wrap items-center gap-3 rounded-lg border-2 p-4",
-            outcome.passed ? "border-good" : "border-warning",
-          )}
-        >
-          {outcome.passed ? (
-            <Check size={22} className="text-good" aria-hidden />
-          ) : (
-            <CircleSlash size={22} className="text-warning" aria-hidden />
-          )}
-          <p className="text-ink m-0 flex-1 text-sm">
-            <span className="block font-semibold">
-              {!outcome.passed
-                ? `Not passed yet. You need ${PASS_MARK * 100}% across every question.`
-                : outcome.needsLesson
-                  ? "Quiz passed. Open the lesson to complete the module."
-                  : `Module completed: ${quizModule.title}`}
-            </span>
-          </p>
-          <Button asChild variant="secondary" size="sm">
-            <Link href={quizModule.href} className="no-underline">
-              {outcome.passed && !outcome.needsLesson ? "Back to the module" : "Open the lesson"}
-            </Link>
-          </Button>
         </Reveal>
       )}
 
@@ -146,7 +98,6 @@ export function Results({
                 score,
                 correct: summary.correct,
                 total: summary.asked,
-                points: summary.points,
                 mode: state.mode,
                 track: tracks.length === 1 ? tracks[0]! : "all",
               })
@@ -156,22 +107,30 @@ export function Results({
           </Button>
         )}
       </div>
-      {tracks.length === 1 && summary.asked > 0 && (
-        <p className="text-ink-muted m-0 text-xs">
-          {TRACK_LABEL[tracks[0]!]}: your <Link href="/dashboard">readiness score</Link> now includes these
-          answers.
-        </p>
-      )}
-
       {topics.length > 0 && (
-        <TopicBars
-          heading={by === "module" ? "Score by module" : "Score by topic"}
-          topics={topics.map((t) => ({
-            label: by === "module" ? (modules.get(t.key)?.title ?? t.key) : t.key.replace(/-/g, " "),
-            score: t.score,
-            total: t.total,
-          }))}
-        />
+        <section aria-labelledby="topics-h">
+          <h3 id="topics-h">{by === "module" ? "Score by module" : "Score by topic"}</h3>
+          <table className="m-0 w-full text-sm">
+            <thead>
+              <tr>
+                <th scope="col">{by === "module" ? "Module" : "Topic"}</th>
+                <th scope="col">Score</th>
+              </tr>
+            </thead>
+            <tbody>
+              {topics.map((t) => (
+                <tr key={t.key}>
+                  <th scope="row" className="font-normal">
+                    {by === "module" ? (modules.get(t.key)?.title ?? t.key) : t.key.replace(/-/g, " ")}
+                  </th>
+                  <td className="font-mono tabular-nums">
+                    {Math.round(t.score * 10) / 10} of {t.total}
+                  </td>
+                </tr>
+              ))}
+            </tbody>
+          </table>
+        </section>
       )}
 
       {state.responses.length > 0 && (
@@ -229,15 +188,6 @@ export function Results({
             })}
           </ol>
         </section>
-      )}
-
-      {outcome?.levelUp && (
-        <LevelUp
-          open={celebrate}
-          onOpenChange={setCelebrate}
-          level={outcome.levelUp.level}
-          trackTitle={outcome.levelUp.trackTitle}
-        />
       )}
     </div>
   );

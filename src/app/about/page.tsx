@@ -19,7 +19,7 @@ export default function AboutPage() {
       </PageHeader>
       <h2>Open source</h2>
       <p>
-        DataPath is free, has no accounts and keeps your progress only in this browser. The code is under the{" "}
+        DataPath is free and open source. The code is under the{" "}
         <a href={`${repoUrl}/blob/main/LICENSE`} rel="noopener noreferrer" target="_blank">
           MIT License
         </a>{" "}

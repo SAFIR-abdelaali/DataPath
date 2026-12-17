@@ -6,7 +6,6 @@ import { ArrowRight, Check, CircleSlash, Clock, ExternalLink, Flag, Keyboard, X 
 import { Button } from "@/components/ui/button";
 import { Badge } from "@/components/ui/badges";
 import { Dialog, DialogContent } from "@/components/ui/primitives";
-import { StreakFlame } from "@/components/ui/gamification";
 import {
   canSubmit,
   currentQuestion,
@@ -19,7 +18,6 @@ import {
 import type { PracticeQuestion } from "@/lib/practice/question";
 import { MODE_LABEL } from "@/lib/practice/share";
 import type { PracticeModule } from "@/lib/content/practice";
-import { recordAnswer } from "@/lib/progress/practice-store";
 import { spring } from "@/styles/motion";
 import { cn } from "@/lib/utils";
 import { Correction } from "./correction";
@@ -78,7 +76,7 @@ function Timer({ deadline, onExpire }: { deadline: number; onExpire: () => void 
   );
 }
 
-function Banner({ response, streak }: { response: Response; streak: number }) {
+function Banner({ response }: { response: Response }) {
   const reduced = useReducedMotion() ?? false;
   const kind = response.correct ? "right" : response.partial > 0 ? "partial" : "wrong";
   const { Icon, label, box, icon } = {
@@ -90,7 +88,7 @@ function Banner({ response, streak }: { response: Response; streak: number }) {
     <motion.div
       initial={reduced ? false : { opacity: 0, y: 8 }}
       animate={{ opacity: 1, y: 0 }}
-      className={cn("bg-surface-1 flex items-center gap-3 rounded-lg border-2 p-3", box)}
+      className={cn("bg-surface-1 relative flex items-center gap-3 rounded-lg border-2 p-3", box)}
     >
       <motion.span
         aria-hidden
@@ -101,11 +99,14 @@ function Banner({ response, streak }: { response: Response; streak: number }) {
       >
         <Icon size={22} strokeWidth={3} />
       </motion.span>
+      {kind === "right" && (
+        <span aria-hidden className="burst">
+          {Array.from({ length: 14 }, (_, i) => (
+            <i key={i} style={{ rotate: `${i * (360 / 14)}deg` }} />
+          ))}
+        </span>
+      )}
       <p className="font-display m-0 text-xl font-semibold">{label}</p>
-      <p className="text-ink-secondary m-0 ml-auto text-right text-sm">
-        <span className="text-ink font-mono font-semibold">+{response.points}</span> points
-        {streak > 1 && <span className="block text-xs">{streak} correct in a row</span>}
-      </p>
     </motion.div>
   );
 }
@@ -175,16 +176,12 @@ export function SessionView({
   const heading = useRef<HTMLHeadingElement>(null);
   const verdict = useRef<HTMLHeadingElement>(null);
 
-  // Side effects live here, in event handlers, so each answer is recorded exactly once.
+  // Actions are applied to a ref, so two key presses before a render cannot grade an answer twice.
   function dispatch(action: SessionAction) {
     const before = latest.current;
     const after = sessionReducer(before, action);
     if (after === before) return;
     latest.current = after;
-    for (const response of after.responses.slice(before.responses.length)) {
-      const question = after.questions.find((q) => q.id === response.questionId)!;
-      if (response.answer) recordAnswer(question, response);
-    }
     if (after.phase === "done") onDone(after);
     else setState(after);
   }
@@ -250,7 +247,6 @@ export function SessionView({
           {state.questions.length}
         </p>
         <div className="ml-auto flex flex-wrap items-center gap-2">
-          {!timed && state.streak > 1 && <StreakFlame days={state.streak} unit="in a row" />}
           {state.deadline !== null && (
             <Timer
               deadline={state.deadline}
@@ -265,20 +261,6 @@ export function SessionView({
           </Button>
         </div>
       </div>
-      <div
-        role="progressbar"
-        aria-label="Session progress"
-        aria-valuemin={0}
-        aria-valuemax={state.questions.length}
-        aria-valuenow={state.responses.length}
-        className="bg-surface-3 mt-2 h-1.5 overflow-hidden rounded-full"
-      >
-        <div
-          className="bg-accent h-full origin-left rounded-full transition-transform duration-300 motion-reduce:transition-none"
-          style={{ transform: `scaleX(${state.responses.length / state.questions.length})` }}
-        />
-      </div>
-
       <article className="mt-5">
         <div className="flex flex-wrap items-center gap-2">
           <h2
@@ -296,10 +278,9 @@ export function SessionView({
         {feedback ? (
           <div className="grid gap-3">
             <h3 ref={verdict} tabIndex={-1} className="sr-only">
-              {feedback.correct ? "Correct" : feedback.partial > 0 ? "Partly correct" : "Not correct"}.{" "}
-              {feedback.points} points.
+              {feedback.correct ? "Correct" : feedback.partial > 0 ? "Partly correct" : "Not correct"}.
             </h3>
-            <Banner response={feedback} streak={state.streak} />
+            <Banner response={feedback} />
             <Correction question={question} answer={feedback.answer} />
             <div className="border-line bg-surface-0/90 sticky bottom-0 flex flex-wrap items-center gap-2 border-t py-3 backdrop-blur">
               <Button onClick={() => dispatch({ type: "next", now: Date.now() })}>

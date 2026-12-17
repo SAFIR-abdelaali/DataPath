@@ -1,7 +1,7 @@
 "use client";
 import { useState, useSyncExternalStore } from "react";
 import Link from "next/link";
-import { ArrowRight, Check, ChevronDown, Circle } from "lucide-react";
+import { ArrowRight, ChevronDown } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { Badge } from "@/components/ui/badges";
 import { EmptyState, Skeleton } from "@/components/ui/feedback";
@@ -9,7 +9,6 @@ import { bankSearch, matchesBank, parseBankSearch, type BankFilter } from "@/lib
 import type { PracticeQuestion, QuestionMeta } from "@/lib/practice/question";
 import { TRACK_LABEL } from "@/lib/practice/share";
 import type { PracticeModule } from "@/lib/content/practice";
-import { usePractice } from "@/lib/progress/use-practice";
 import { Correction } from "./correction";
 import { Html } from "./html";
 import { SelectField } from "./select-field";
@@ -34,15 +33,7 @@ function subscribe(onChange: () => void) {
 const search = () => window.location.search;
 
 /** One question: the stem, then (once opened) its options, then the corrections on request. */
-function Row({
-  item,
-  module: lesson,
-  seen,
-}: {
-  item: BankItem;
-  module?: PracticeModule | undefined;
-  seen: boolean;
-}) {
+function Row({ item, module: lesson }: { item: BankItem; module?: PracticeModule | undefined }) {
   const [question, setQuestion] = useState<PracticeQuestion | null>(null);
   const [failed, setFailed] = useState(false);
   const [answers, setAnswers] = useState(false);
@@ -70,10 +61,6 @@ function Row({
               <Badge>{TYPE_LABEL[item.type]}</Badge>
               <Badge>Difficulty {item.difficulty}/5</Badge>
               {lesson && <Badge>{lesson.title}</Badge>}
-              <Badge>
-                {seen ? <Check size={12} aria-hidden /> : <Circle size={12} aria-hidden />}
-                {seen ? "Seen" : "Unseen"}
-              </Badge>
             </div>
             <Html html={item.stemHtml} className="text-ink mt-2 text-sm" />
           </div>
@@ -131,7 +118,6 @@ export function BankBrowser({
 }) {
   const query = useSyncExternalStore(subscribe, search, () => "");
   const filter = parseBankSearch(query);
-  const { history } = usePractice();
   const [paged, setPaged] = useState({ query: "", count: PAGE });
   // a new filter starts again from the first page
   const count = paged.query === query ? paged.count : PAGE;
@@ -143,7 +129,7 @@ export function BankBrowser({
   }
   const field = (key: keyof BankFilter) => (value: string | undefined) => set({ ...filter, [key]: value });
 
-  const shown = items.filter((q) => matchesBank(q, filter, history));
+  const shown = items.filter((q) => matchesBank(q, filter));
   const unique = <T,>(values: T[]) => [...new Set(values)];
   const inTrack = items.filter((q) => !filter.track || q.track === filter.track);
   const inScope = inTrack.filter(
@@ -172,13 +158,6 @@ export function BankBrowser({
             unique(items.map((q) => q.track)),
             (v) => TRACK_LABEL[v as QuestionMeta["track"]],
           )}
-        />
-        <SelectField
-          label="Level"
-          all="All levels"
-          value={filter.level}
-          onChange={field("level")}
-          options={asOptions(unique(inTrack.map((q) => String(q.level))).sort(), (v) => `Level ${v}`)}
         />
         <SelectField
           label="Area"
@@ -224,16 +203,6 @@ export function BankBrowser({
             (v) => TYPE_LABEL[v as keyof typeof TYPE_LABEL],
           )}
         />
-        <SelectField
-          label="Seen"
-          all="Seen and unseen"
-          value={filter.seen}
-          onChange={field("seen")}
-          options={[
-            { value: "unseen", label: "Not answered yet" },
-            { value: "seen", label: "Answered before" },
-          ]}
-        />
       </form>
       <div className="flex flex-wrap items-center gap-3">
         <p role="status" className="text-ink-secondary m-0 text-sm">
@@ -255,7 +224,7 @@ export function BankBrowser({
       ) : (
         <ol className="m-0 grid list-none gap-3 p-0">
           {shown.slice(0, count).map((q) => (
-            <Row key={q.id} item={q} module={byId.get(q.moduleId)} seen={!!history.stats[q.id]} />
+            <Row key={q.id} item={q} module={byId.get(q.moduleId)} />
           ))}
         </ol>
       )}

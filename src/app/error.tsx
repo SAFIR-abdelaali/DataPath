@@ -12,7 +12,7 @@ export default function ErrorPage({ reset }: { error: Error & { digest?: string 
         title="Something went wrong"
         action={<Button onClick={reset}>Try again</Button>}
       >
-        Your progress is safe in this browser.
+        This page failed to load. Trying again usually fixes it.
       </EmptyState>
     </>
   );

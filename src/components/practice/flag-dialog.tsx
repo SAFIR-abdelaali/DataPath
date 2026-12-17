@@ -1,18 +1,16 @@
 "use client";
 import { useState } from "react";
-import { toast } from "sonner";
 import { Dialog, DialogContent } from "@/components/ui/primitives";
 import { Button } from "@/components/ui/button";
-import { flagQuestion, type FlagReason } from "@/lib/progress/practice-store";
 import { repoUrl } from "@/lib/site";
 
-const REASONS: [FlagReason, string][] = [
+const REASONS = [
   ["wrong-answer", "The marked answer seems wrong"],
   ["unclear", "The question is unclear"],
   ["typo", "Typo or formatting problem"],
   ["outdated", "Out of date"],
   ["other", "Something else"],
-];
+] as const;
 
 export function FlagDialog({
   questionId,
@@ -23,25 +21,16 @@ export function FlagDialog({
   open: boolean;
   onOpenChange: (open: boolean) => void;
 }) {
-  const [reason, setReason] = useState<FlagReason>("unclear");
+  const [reason, setReason] = useState<string>("unclear");
   const [note, setNote] = useState("");
   return (
     <Dialog open={open} onOpenChange={onOpenChange}>
       <DialogContent
         title="Flag this question"
-        description="Your flag is kept in this browser. To get it fixed, open an issue on GitHub as well."
+        description="Reports go to the project's GitHub issues."
         className="max-w-md"
       >
-        <form
-          className="mt-3 grid gap-3"
-          onSubmit={(e) => {
-            e.preventDefault();
-            flagQuestion(questionId, reason, note.trim());
-            setNote("");
-            onOpenChange(false);
-            toast.success("Question flagged");
-          }}
-        >
+        <div className="mt-3 grid gap-3">
           <fieldset className="m-0 grid gap-1 border-0 p-0">
             <legend className="text-ink mb-1 p-0 text-sm font-medium">What is wrong?</legend>
             {REASONS.map(([value, label]) => (
@@ -68,21 +57,24 @@ export function FlagDialog({
               className="border-line bg-surface-1 text-ink rounded-md border p-2"
             />
           </label>
-          <a
-            href={`${repoUrl}/issues/new?title=${encodeURIComponent(`Question ${questionId}: ${REASONS.find(([v]) => v === reason)![1]}`)}&body=${encodeURIComponent(note.trim())}`}
-            target="_blank"
-            rel="noopener noreferrer"
-            className="text-sm"
-          >
-            Open an issue on GitHub (opens in a new tab)
-          </a>
           <div className="flex justify-end gap-2">
-            <Button type="button" variant="ghost" onClick={() => onOpenChange(false)}>
+            <Button variant="ghost" onClick={() => onOpenChange(false)}>
               Cancel
             </Button>
-            <Button type="submit">Save flag</Button>
+            <Button asChild>
+              <a
+                href={`${repoUrl}/issues/new?title=${encodeURIComponent(`Question ${questionId}: ${REASONS.find(([v]) => v === reason)![1]}`)}&body=${encodeURIComponent(note.trim())}`}
+                target="_blank"
+                rel="noopener noreferrer"
+                className="no-underline"
+                onClick={() => onOpenChange(false)}
+              >
+                Open a GitHub issue
+                <span className="sr-only">(opens in a new tab)</span>
+              </a>
+            </Button>
           </div>
-        </form>
+        </div>
       </DialogContent>
     </Dialog>
   );

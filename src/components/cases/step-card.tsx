@@ -14,7 +14,7 @@ import {
   stepPoints,
   stepScore,
   type CaseAction,
-  type StepProgress,
+  type StepState,
 } from "@/lib/practice/case-session";
 import { LEVEL_LABEL, type PreparedStep } from "@/lib/practice/case-view";
 import { cn } from "@/lib/utils";
@@ -32,14 +32,14 @@ const field = "border-line bg-surface-0 text-ink rounded-md border p-2";
 
 function Hints({
   step,
-  progress,
+  work,
   dispatch,
 }: {
   step: PreparedStep;
-  progress: StepProgress;
+  work: StepState;
   dispatch: (a: CaseAction) => void;
 }) {
-  const shown = progress.hintsShown;
+  const shown = work.hintsShown;
   return (
     <div>
       {shown > 0 && (
@@ -53,7 +53,7 @@ function Hints({
           ))}
         </ol>
       )}
-      {!progress.submitted && shown < step.hints.length && (
+      {!work.submitted && shown < step.hints.length && (
         <Button
           type="button"
           variant="ghost"
@@ -71,16 +71,16 @@ function Hints({
 /** The unanswered step: its input, hints and submit button. */
 function AnswerForm({
   step,
-  progress,
+  work,
   dispatch,
 }: {
   step: PreparedStep;
-  progress: StepProgress;
+  work: StepState;
   dispatch: (a: CaseAction) => void;
 }) {
-  const stored = progress.answer;
+  const stored = work.answer;
   const id = useId();
-  // typed text stays local, so the cursor never jumps; every change is also saved
+  // typed text stays local, so the cursor never jumps; every change is also passed up
   const [text, setText] = useState(stored && "text" in stored ? stored.text : "");
   const [number, setNumber] = useState(stored && "value" in stored ? String(stored.value) : "");
   const selected = stored && "selected" in stored ? stored.selected : [];
@@ -180,14 +180,14 @@ function AnswerForm({
             }}
           />
           <p className="text-ink-muted m-0 text-xs">
-            Saved as you type. Next you compare it with a model answer and tick what you covered.
+            Next you compare it with a model answer and tick what you covered.
           </p>
         </div>
       )}
 
-      <Hints step={step} progress={progress} dispatch={dispatch} />
+      <Hints step={step} work={work} dispatch={dispatch} />
       <div>
-        <Button type="submit" disabled={!isAnswered(step, progress.answer)}>
+        <Button type="submit" disabled={!isAnswered(step, work.answer)}>
           {needsSelfAssessment(step) ? "Submit and compare" : "Submit answer"}
         </Button>
       </div>
@@ -238,15 +238,15 @@ function SelfAssessment({ step, dispatch }: { step: PreparedStep; dispatch: (a: 
 /** What a submitted step shows: the verdict or comparison, and the model answer. */
 function Review({
   step,
-  progress,
+  work,
   dispatch,
 }: {
   step: PreparedStep;
-  progress: StepProgress;
+  work: StepState;
   dispatch: (a: CaseAction) => void;
 }) {
-  const answer = progress.answer;
-  const right = progress.autoScore === 1;
+  const answer = work.answer;
+  const right = work.autoScore === 1;
   const verdict = (
     <p
       className={cn(
@@ -309,12 +309,12 @@ function Review({
         <p className="m-0 mt-1 text-sm break-words whitespace-pre-wrap">{text}</p>
       </div>
       {model}
-      {progress.met === undefined ? (
+      {work.met === undefined ? (
         <SelfAssessment step={step} dispatch={dispatch} />
       ) : (
         <ul className="m-0 grid list-none gap-1 p-0" aria-label="Your self-assessment">
           {step.rubric.map((r) => {
-            const met = progress.met!.includes(r.id);
+            const met = work.met!.includes(r.id);
             return (
               <li key={r.id} className="border-line flex items-start gap-2 border-b py-1.5 text-sm">
                 {met ? (
@@ -343,7 +343,7 @@ export function StepCard({
   index,
   locked,
   open,
-  progress,
+  work,
   score,
   dispatch,
 }: {
@@ -352,7 +352,7 @@ export function StepCard({
   locked: boolean;
   /** Finished steps collapse, except the one just finished. */
   open: boolean;
-  progress: StepProgress;
+  work: StepState;
   score: ReturnType<typeof stepScore>;
   dispatch: (a: CaseAction) => void;
 }) {
@@ -379,17 +379,17 @@ export function StepCard({
     );
   }
 
-  const done = isFinished(step, { steps: { [step.id]: progress }, status: "draft", updatedAt: "" });
+  const done = isFinished(step, { steps: { [step.id]: work }, status: "draft" });
   const body = (
     <div className="grid gap-3">
       <Html html={step.promptHtml} className="text-ink" />
-      {progress.submitted ? (
+      {work.submitted ? (
         <>
-          <Review step={step} progress={progress} dispatch={dispatch} />
-          <Hints step={step} progress={progress} dispatch={dispatch} />
+          <Review step={step} work={work} dispatch={dispatch} />
+          <Hints step={step} work={work} dispatch={dispatch} />
         </>
       ) : (
-        <AnswerForm step={step} progress={progress} dispatch={dispatch} />
+        <AnswerForm step={step} work={work} dispatch={dispatch} />
       )}
     </div>
   );

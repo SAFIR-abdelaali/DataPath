@@ -1,19 +1,8 @@
 "use client";
 import { useState } from "react";
 import Link from "next/link";
-import {
-  ArrowRight,
-  CalendarClock,
-  Crosshair,
-  GraduationCap,
-  ListChecks,
-  Shuffle,
-  Target,
-  Timer,
-  type LucideIcon,
-} from "lucide-react";
+import { ArrowRight, GraduationCap, ListChecks, Target, Timer, type LucideIcon } from "lucide-react";
 import { Button } from "@/components/ui/button";
-import { dueIds, type PracticeHistory } from "@/lib/practice/history";
 import type { QuestionMeta, TrackId } from "@/lib/practice/question";
 import { matches, MODES, type Filter, type Mode } from "@/lib/practice/select";
 import { MODE_LABEL, TRACK_LABEL } from "@/lib/practice/share";
@@ -35,12 +24,10 @@ export interface Area {
 }
 
 const MODE_INFO: Record<Mode, { Icon: LucideIcon; blurb: string }> = {
-  learn: { Icon: GraduationCap, blurb: "Corrections after every question. New questions first." },
-  timed: { Icon: Timer, blurb: "One countdown, a time bonus, corrections at the end." },
-  drill: { Icon: Target, blurb: "Stay on one track, area, module or topic." },
-  mixed: { Icon: Shuffle, blurb: "Across your completed modules, due reviews first." },
-  "weak-spots": { Icon: Crosshair, blurb: "Leans toward the topics and questions you miss." },
-  module: { Icon: ListChecks, blurb: "All questions of one module. 70% completes it." },
+  learn: { Icon: GraduationCap, blurb: "Corrections after every question, easiest first." },
+  timed: { Icon: Timer, blurb: "One countdown, corrections at the end." },
+  drill: { Icon: Target, blurb: "Random order, from one track, area, module or topic." },
+  module: { Icon: ListChecks, blurb: "Every question of one module." },
 };
 
 const COUNTS = [5, 10, 20, Infinity];
@@ -100,8 +87,6 @@ export function Setup({
   modules,
   areas,
   initial,
-  history,
-  ready,
   busy,
   onStart,
 }: {
@@ -109,8 +94,6 @@ export function Setup({
   modules: PracticeModule[];
   areas: Area[];
   initial: Config;
-  history: PracticeHistory;
-  ready: boolean;
   busy: boolean;
   onStart: (config: Config) => void;
 }) {
@@ -124,7 +107,6 @@ export function Setup({
   const seconds = matching.length
     ? (matching.reduce((s, q) => s + q.estimatedSeconds, 0) / matching.length) * size * timeFactor
     : 0;
-  const due = ready ? dueIds(history, new Date()).filter((id) => index.some((q) => q.id === id)).length : 0;
 
   const setFilter = (next: Filter) => setEdit((e) => ({ ...e, filter: next }));
   const scopedAreas = areas.filter(
@@ -140,26 +122,6 @@ export function Setup({
 
   return (
     <div className="grid gap-6">
-      {due > 0 && (
-        <div className="border-accent/50 bg-accent-soft flex flex-wrap items-center gap-3 rounded-lg border p-4">
-          <CalendarClock size={20} className="text-accent" aria-hidden />
-          <p className="text-ink m-0 text-sm">
-            <span className="font-semibold">
-              {due} question{due === 1 ? "" : "s"} due for review.
-            </span>{" "}
-            Reviewing them now keeps them in memory.
-          </p>
-          <Button
-            size="sm"
-            className="ml-auto"
-            disabled={busy}
-            onClick={() => onStart({ mode: "mixed", filter: {}, count: Math.min(due, 20), timeFactor: 1 })}
-          >
-            Review due <ArrowRight size={14} aria-hidden />
-          </Button>
-        </div>
-      )}
-
       <form
         className="grid gap-6"
         onSubmit={(e) => {
@@ -169,7 +131,7 @@ export function Setup({
       >
         <fieldset className="m-0 border-0 p-0">
           <legend className="font-display mb-2 p-0 text-lg font-semibold">Mode</legend>
-          <div className="grid gap-2 sm:grid-cols-2 lg:grid-cols-3">
+          <div className="grid gap-2 sm:grid-cols-2 lg:grid-cols-4">
             {MODES.map((m) => {
               const { Icon, blurb } = MODE_INFO[m];
               return (

@@ -7,8 +7,6 @@ export const MODE_LABEL: Record<Mode, string> = {
   learn: "Learn",
   timed: "Timed interview sim",
   drill: "Topic drill",
-  mixed: "Mixed review",
-  "weak-spots": "Weak spots",
   module: "Module quiz",
 };
 
@@ -17,7 +15,6 @@ const ShareResult = z
     score: z.coerce.number().int().min(0).max(100),
     correct: z.coerce.number().int().min(0).max(500),
     total: z.coerce.number().int().min(1).max(500),
-    points: z.coerce.number().int().min(0).max(1_000_000),
     mode: z.enum(MODES),
     track: z.enum(["foundations", "data-scientist", "data-engineer", "all"]),
   })

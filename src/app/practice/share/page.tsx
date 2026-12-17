@@ -33,7 +33,7 @@ export default async function SharePage({ searchParams }: { searchParams: Search
       {result && (
         <Image
           src={`/practice/share/card?${shareQuery(result)}`}
-          alt={`${MODE_LABEL[result.mode]}, ${TRACK_LABEL[result.track]}: ${result.score} percent, ${result.correct} of ${result.total} correct, ${result.points} points.`}
+          alt={`${MODE_LABEL[result.mode]}, ${TRACK_LABEL[result.track]}: ${result.score} percent, ${result.correct} of ${result.total} correct.`}
           width={1200}
           height={630}
           unoptimized

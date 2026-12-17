@@ -33,19 +33,3 @@ export interface CaseStepPlugin {
   type: CaseStep["type"];
   grade(step: GradableStep, a: CaseStepAnswer): { autoScore?: number; needsSelfAssessment: boolean };
 }
-
-export interface ScoreInput {
-  difficulty: number; // 1–5
-  partial: number; // 0–1
-  timeMs?: number;
-  timeLimitMs?: number; // timed mode only
-  streak: number; // consecutive correct answers before this one
-}
-
-export interface SrsState {
-  ease: number; // ≥ 1.3
-  intervalDays: number;
-  repetitions: number;
-  dueAt: string; // ISO
-}
-export type ReviewQuality = 0 | 1 | 2 | 3 | 4 | 5;

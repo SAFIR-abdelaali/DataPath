@@ -16,7 +16,7 @@ export default function PracticePage() {
     {
       Icon: FileQuestion,
       title: "Practice questions",
-      body: `${getAllMcqs().length} questions in six modes, scored, with an explanation for every option.`,
+      body: `${getAllMcqs().length} questions in four modes, with an explanation for every option.`,
       href: "/practice/mcq",
       cta: "Start a session",
     },
@@ -48,8 +48,7 @@ export default function PracticePage() {
         ))}
       </div>
       <p className="text-ink-muted mt-6 text-sm">
-        Questions you miss come back on a spaced schedule. Prefer reading?{" "}
-        <Link href="/practice/mcq/bank">See the whole question bank</Link>.
+        Prefer reading? <Link href="/practice/mcq/bank">See the whole question bank</Link>.
       </p>
     </>
   );

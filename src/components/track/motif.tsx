@@ -8,7 +8,12 @@ import type { TrackIdT } from "@/lib/content/paths";
 export function TrackMotif({ track, className }: { track: TrackIdT; className?: string }) {
   const color = { foundations: "text-fnd", "data-scientist": "text-ds", "data-engineer": "text-de" }[track];
   return (
-    <svg viewBox="0 0 240 140" aria-hidden className={cn("h-auto w-full", color, className)} fill="none">
+    <svg
+      viewBox="0 0 240 140"
+      aria-hidden
+      className={cn("motif h-auto w-full", color, className)}
+      fill="none"
+    >
       {track === "data-scientist" && (
         <g stroke="currentColor">
           {[1, 0.68, 0.38].map((k) => (

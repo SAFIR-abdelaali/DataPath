@@ -7,7 +7,7 @@ import { getBankItems, getPracticeModules } from "@/lib/content/practice";
 
 export const metadata: Metadata = {
   title: "Question bank",
-  description: "Browse every DataPath question by track, level, topic, difficulty and type.",
+  description: "Browse every DataPath question by track, area, topic, difficulty and type.",
 };
 
 export default function BankPage() {

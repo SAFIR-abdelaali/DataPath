@@ -1,17 +1,17 @@
-// A learner's work on one case study. Pure: every change returns new progress.
+// A learner's work on one case study. Pure: every change returns a new state.
 //
 // Steps unlock in order. A step is finished once submitted and, for written and design steps,
 // once the learner has assessed it against the rubric. The case is submitted when all are finished.
 import { gradeCaseStep } from "./grading";
 import type { CaseStep, CaseStepAnswer, GradableStep } from "./types";
 
-/** The parts of a step that progress and scoring depend on. */
+/** The parts of a step that unlocking and scoring depend on. */
 export type StepSpec = GradableStep &
   Pick<CaseStep, "id" | "rubric"> & {
     hints: readonly unknown[];
   };
 
-export interface StepProgress {
+export interface StepState {
   answer?: CaseStepAnswer | undefined;
   hintsShown: number;
   submitted: boolean;
@@ -21,35 +21,30 @@ export interface StepProgress {
   met?: string[] | undefined;
 }
 
-export interface CaseProgress {
-  steps: Record<string, StepProgress>;
+export interface CaseState {
+  steps: Record<string, StepState>;
   status: "draft" | "submitted";
-  updatedAt: string;
 }
 
 /** Share of a step's points that each revealed hint costs. */
 export const HINT_COST = 0.1;
 export const MAX_ANSWER_CHARS = 20_000;
 
-export const emptyCase = (): CaseProgress => ({
-  steps: {},
-  status: "draft",
-  updatedAt: new Date(0).toISOString(),
-});
+export const emptyCase = (): CaseState => ({ steps: {}, status: "draft" });
 
-export const stepProgress = (p: CaseProgress, id: string): StepProgress =>
+export const stepState = (p: CaseState, id: string): StepState =>
   p.steps[id] ?? { hintsShown: 0, submitted: false };
 
 export const needsSelfAssessment = (step: Pick<StepSpec, "type">) =>
   step.type === "written" || step.type === "design";
 
-export const isFinished = (step: StepSpec, p: CaseProgress) => {
-  const s = stepProgress(p, step.id);
+export const isFinished = (step: StepSpec, p: CaseState) => {
+  const s = stepState(p, step.id);
   return s.submitted && (!needsSelfAssessment(step) || s.met !== undefined);
 };
 
 /** Index of the first unfinished step; equals the step count when every step is finished. */
-export function currentStep(steps: readonly StepSpec[], p: CaseProgress): number {
+export function currentStep(steps: readonly StepSpec[], p: CaseState): number {
   const i = steps.findIndex((s) => !isFinished(s, p));
   return i < 0 ? steps.length : i;
 }
@@ -76,26 +71,21 @@ export type CaseAction =
   | { type: "assess"; stepId: string; met: string[] }
   | { type: "submit-case" };
 
-export function caseReducer(
-  steps: readonly StepSpec[],
-  p: CaseProgress,
-  action: CaseAction,
-  now: Date,
-): CaseProgress {
+export function caseReducer(steps: readonly StepSpec[], p: CaseState, action: CaseAction): CaseState {
   if (p.status === "submitted") return p;
-  const stamp = (next: Partial<CaseProgress>) => ({ ...p, ...next, updatedAt: now.toISOString() });
+  const update = (next: Partial<CaseState>) => ({ ...p, ...next });
 
   if (action.type === "submit-case") {
-    return currentStep(steps, p) === steps.length ? stamp({ status: "submitted" }) : p;
+    return currentStep(steps, p) === steps.length ? update({ status: "submitted" }) : p;
   }
 
   const index = steps.findIndex((s) => s.id === action.stepId);
   const step = steps[index];
   // a locked step accepts nothing
   if (!step || index > currentStep(steps, p)) return p;
-  const mine = stepProgress(p, step.id);
-  const set = (next: Partial<StepProgress>) =>
-    stamp({ steps: { ...p.steps, [step.id]: { ...mine, ...next } } });
+  const mine = stepState(p, step.id);
+  const set = (next: Partial<StepState>) =>
+    update({ steps: { ...p.steps, [step.id]: { ...mine, ...next } } });
 
   switch (action.type) {
     case "answer": {
@@ -126,9 +116,9 @@ export function caseReducer(
 export const stepPoints = (step: Pick<StepSpec, "rubric">) => step.rubric.reduce((s, r) => s + r.points, 0);
 
 /** Points earned on a finished step, after the cost of its hints; 0 until finished. */
-export function stepScore(step: StepSpec, p: CaseProgress): number {
+export function stepScore(step: StepSpec, p: CaseState): number {
   if (!isFinished(step, p)) return 0;
-  const s = stepProgress(p, step.id);
+  const s = stepState(p, step.id);
   const max = stepPoints(step);
   const earned = needsSelfAssessment(step)
     ? step.rubric.filter((r) => s.met!.includes(r.id)).reduce((n, r) => n + r.points, 0)
@@ -136,24 +126,11 @@ export function stepScore(step: StepSpec, p: CaseProgress): number {
   return Math.round(Math.max(0, earned - HINT_COST * s.hintsShown * max) * 10) / 10;
 }
 
-export function caseScore(steps: readonly StepSpec[], p: CaseProgress) {
+export function caseScore(steps: readonly StepSpec[], p: CaseState) {
   const score = steps.reduce((n, s) => n + stepScore(s, p), 0);
   return {
     score: Math.round(score * 10) / 10,
     max: steps.reduce((n, s) => n + stepPoints(s), 0),
     finished: steps.filter((s) => isFinished(s, p)).length,
   };
-}
-
-/** Per case, the copy changed most recently wins. */
-export function mergeCases(
-  a: Record<string, CaseProgress>,
-  b: Record<string, CaseProgress>,
-): Record<string, CaseProgress> {
-  const out = { ...a };
-  for (const [id, theirs] of Object.entries(b)) {
-    const mine = out[id];
-    if (!mine || theirs.updatedAt > mine.updatedAt) out[id] = theirs;
-  }
-  return out;
 }

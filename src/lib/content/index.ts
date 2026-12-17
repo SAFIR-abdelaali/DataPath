@@ -51,6 +51,18 @@ export const getModule = (id: string): CurriculumModule | undefined => moduleInd
 export const getModulesByTrack = (track: TrackIdT) => getAllModules().filter((m) => m.track === track);
 export const isAuthored = (m: CurriculumModule) => m.status !== "planned";
 
+/** Where a module sits in its track's path: its chapter and its step number, both from 1. */
+export function getPlace(m: CurriculumModule) {
+  const chapters = getTrack(m.track)!.chapters;
+  const index = chapters.findIndex((c) => c.modules.includes(m.id));
+  return {
+    chapter: chapters[index]!,
+    number: index + 1,
+    step: getModulesByTrack(m.track).findIndex((x) => x.id === m.id) + 1,
+    steps: getModulesByTrack(m.track).length,
+  };
+}
+
 // ---------- module content ----------
 export const getModuleContent = memoBy((id: string) =>
   existsSync(join(ROOT, "modules", id, "module.json"))

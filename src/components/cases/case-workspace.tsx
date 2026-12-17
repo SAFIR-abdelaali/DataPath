@@ -4,7 +4,6 @@ import Link from "next/link";
 import { RotateCcw, Send } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { Dialog, DialogContent } from "@/components/ui/primitives";
-import { Skeleton } from "@/components/ui/feedback";
 import { Html } from "@/components/practice/html";
 import {
   caseReducer,
@@ -12,30 +11,19 @@ import {
   currentStep,
   emptyCase,
   stepPoints,
-  stepProgress,
+  stepState,
   stepScore,
   type CaseAction,
 } from "@/lib/practice/case-session";
 import type { Debrief, PreparedStep } from "@/lib/practice/case-view";
-import { readCases, resetCase, useCases, writeCase } from "@/lib/progress/case-store";
-import { recordActivity } from "@/lib/progress/store";
 import { StepCard, stepHeadingId } from "./step-card";
 
 const DEBRIEF_ID = "debrief-title";
 
-export function CaseWorkspace({
-  caseId,
-  steps,
-  debrief,
-  moduleId,
-}: {
-  caseId: string;
-  steps: PreparedStep[];
-  debrief: Debrief;
-  /** Credited with the day's activity when a step is submitted. */
-  moduleId: string;
-}) {
-  const { ready, cases } = useCases();
+export function CaseWorkspace({ steps, debrief }: { steps: PreparedStep[]; debrief: Debrief }) {
+  // the work lives only as long as this page: nothing is saved
+  const [work, setWork] = useState(emptyCase);
+  const latest = useRef(work);
   const [restarting, setRestarting] = useState(false);
   const [round, setRound] = useState(0);
   // the element to move focus to once the next render has drawn it
@@ -49,34 +37,22 @@ export function CaseWorkspace({
     el?.scrollIntoView({ block: "nearest" });
   });
 
-  if (!ready) {
-    return (
-      <div role="status" aria-label="Loading your saved work" className="grid gap-4">
-        <Skeleton className="h-8 w-40" />
-        <Skeleton className="h-72" />
-      </div>
-    );
-  }
-
-  const progress = cases[caseId] ?? emptyCase();
-  const current = currentStep(steps, progress);
-  const total = caseScore(steps, progress);
-  const submitted = progress.status === "submitted";
+  const current = currentStep(steps, work);
+  const total = caseScore(steps, work);
+  const submitted = work.status === "submitted";
 
   function dispatch(action: CaseAction) {
-    const before = readCases()[caseId] ?? emptyCase();
-    const after = caseReducer(steps, before, action, new Date());
+    const before = latest.current;
+    const after = caseReducer(steps, before, action);
     if (after === before) return;
-    if (action.type === "submit-step") {
-      recordActivity(moduleId);
-      focus.current = stepHeadingId(action.stepId);
-    }
+    if (action.type === "submit-step") focus.current = stepHeadingId(action.stepId);
     if (action.type === "assess") {
       const next = steps[currentStep(steps, after)];
       focus.current = next ? stepHeadingId(next.id) : "submit-case";
     }
     if (action.type === "submit-case") focus.current = DEBRIEF_ID;
-    writeCase(caseId, after);
+    latest.current = after;
+    setWork(after);
   }
 
   return (
@@ -90,14 +66,14 @@ export function CaseWorkspace({
           </span>{" "}
           points
         </p>
-        {(total.finished > 0 || Object.keys(progress.steps).length > 0) && (
+        {(total.finished > 0 || Object.keys(work.steps).length > 0) && (
           <Button variant="ghost" size="sm" className="ml-auto" onClick={() => setRestarting(true)}>
             <RotateCcw size={14} aria-hidden /> Start over
           </Button>
         )}
       </div>
       <p className="text-ink-muted m-0 text-xs">
-        Your work is saved in this browser as you go, so you can leave and resume.
+        Your work is not saved: leaving or reloading this page starts the case again.
       </p>
 
       <ol className="m-0 grid list-none gap-3 p-0" key={round}>
@@ -108,8 +84,8 @@ export function CaseWorkspace({
             index={i}
             locked={i > current}
             open={!submitted && i === current - 1}
-            progress={stepProgress(progress, step.id)}
-            score={stepScore(step, progress)}
+            work={stepState(work, step.id)}
+            score={stepScore(step, work)}
             dispatch={dispatch}
           />
         ))}
@@ -145,9 +121,9 @@ export function CaseWorkspace({
                   <th scope="row" className="font-normal">
                     Step {i + 1}
                   </th>
-                  <td className="font-mono tabular-nums">{stepProgress(progress, s.id).hintsShown}</td>
+                  <td className="font-mono tabular-nums">{stepState(work, s.id).hintsShown}</td>
                   <td className="font-mono tabular-nums">
-                    {stepScore(s, progress)} / {stepPoints(s)}
+                    {stepScore(s, work)} / {stepPoints(s)}
                   </td>
                 </tr>
               ))}
@@ -193,7 +169,8 @@ export function CaseWorkspace({
             </Button>
             <Button
               onClick={() => {
-                resetCase(caseId);
+                latest.current = emptyCase();
+                setWork(latest.current);
                 setRound((r) => r + 1);
                 setRestarting(false);
               }}

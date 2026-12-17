@@ -5,7 +5,6 @@
 //   any ──finish──▶ done                                                    (quit or time up)
 import { gradeMcq, questionPlugins } from "./grading";
 import type { PracticeQuestion } from "./question";
-import { points } from "./scoring";
 import type { Mode } from "./select";
 import type { McqAnswer } from "./types";
 
@@ -16,7 +15,6 @@ export interface Response {
   correct: boolean;
   partial: number;
   timeMs: number;
-  points: number;
 }
 
 export interface SessionState {
@@ -28,8 +26,6 @@ export interface SessionState {
   /** The unsubmitted answer. For ordering, null means "left as presented". */
   draft: McqAnswer | null;
   responses: Response[];
-  /** Consecutive fully correct answers. */
-  streak: number;
   startedAt: number;
   questionStartedAt: number;
   finishedAt: number | null;
@@ -61,7 +57,6 @@ export function startSession(
     phase: questions.length ? "answering" : "done",
     draft: null,
     responses: [],
-    streak: 0,
     startedAt: now,
     questionStartedAt: now,
     finishedAt: null,
@@ -90,7 +85,6 @@ const unanswered = (q: PracticeQuestion, timeMs: number): Response => ({
   correct: false,
   partial: 0,
   timeMs,
-  points: 0,
 });
 
 function advance(s: SessionState, now: number): SessionState {
@@ -124,30 +118,15 @@ export function sessionReducer(s: SessionState, a: SessionAction): SessionState 
       const answer = effectiveAnswer(s)!;
       const grade = gradeMcq(q, answer);
       const timeMs = Math.max(0, a.now - s.questionStartedAt);
-      const response: Response = {
-        questionId: q.id,
-        answer,
-        ...grade,
-        timeMs,
-        points: points({
-          difficulty: q.difficulty,
-          partial: grade.partial,
-          streak: s.streak,
-          ...(s.mode === "timed" ? { timeMs, timeLimitMs: q.estimatedSeconds * 1000 * s.timeFactor } : {}),
-        }),
-      };
-      const next: SessionState = {
-        ...s,
-        responses: [...s.responses, response],
-        streak: grade.correct ? s.streak + 1 : 0,
-      };
+      const response: Response = { questionId: q.id, answer, ...grade, timeMs };
+      const next: SessionState = { ...s, responses: [...s.responses, response] };
       return s.mode === "timed" ? advance(next, a.now) : { ...next, phase: "feedback" };
     }
 
     case "skip": {
       if (s.phase !== "answering") return s;
       const response = unanswered(q, Math.max(0, a.now - s.questionStartedAt));
-      return advance({ ...s, responses: [...s.responses, response], streak: 0 }, a.now);
+      return advance({ ...s, responses: [...s.responses, response] }, a.now);
     }
 
     case "next":
@@ -168,7 +147,6 @@ export function sessionReducer(s: SessionState, a: SessionAction): SessionState 
 }
 
 // ---------- summary ----------
-export const PASS_MARK = 0.7;
 
 export interface TopicResult {
   key: string;
@@ -185,21 +163,9 @@ export function summarize(s: SessionState) {
     answered: s.responses.filter((r) => r.answer).length,
     /** Mean credit over the questions asked, 0 to 1. */
     accuracy: asked ? credit / asked : 0,
-    points: s.responses.reduce((n, r) => n + r.points, 0),
-    maxBasePoints: s.responses.reduce(
-      (n, r) => n + 10 * (s.questions.find((q) => q.id === r.questionId)?.difficulty ?? 0),
-      0,
-    ),
     durationMs: (s.finishedAt ?? s.startedAt) - s.startedAt,
     missed: s.responses.filter((r) => !r.correct).map((r) => r.questionId),
   };
-}
-
-/** A module quiz passes only when every question was asked and the mean credit reaches the mark. */
-export function passedModuleQuiz(s: SessionState): boolean {
-  return (
-    s.mode === "module" && s.responses.length === s.questions.length && summarize(s).accuracy >= PASS_MARK
-  );
 }
 
 /**

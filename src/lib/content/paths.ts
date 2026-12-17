@@ -10,9 +10,9 @@ const PREFIX: Record<TrackIdT, string> = {
 
 export const isTrackId = (s: string): s is TrackIdT => (TRACK_IDS as readonly string[]).includes(s);
 
-/** `/data-scientist/level-2/ml.gradient-boosting` for module id `ds.ml.gradient-boosting`. */
-export function moduleHref(m: { id: string; track: TrackIdT; level: number }): string {
-  return `/${m.track}/level-${m.level}/${m.id.split(".").slice(1).join(".")}`;
+/** `/data-scientist/ml.gradient-boosting` for module id `ds.ml.gradient-boosting`. */
+export function moduleHref(m: { id: string; track: TrackIdT }): string {
+  return `/${m.track}/${m.id.split(".").slice(1).join(".")}`;
 }
 
 export function trackHref(track: TrackIdT): string {
@@ -20,13 +20,7 @@ export function trackHref(track: TrackIdT): string {
 }
 
 /** Inverse of moduleHref's params. Returns undefined for malformed params. */
-export function parseModuleParams(p: { track: string; level: string; module: string }) {
+export function parseModuleParams(p: { track: string; module: string }) {
   if (!isTrackId(p.track)) return undefined;
-  const m = /^level-([0-4])$/.exec(p.level);
-  if (!m) return undefined;
-  return {
-    track: p.track,
-    level: Number(m[1]),
-    moduleId: `${PREFIX[p.track]}.${decodeURIComponent(p.module)}`,
-  };
+  return { track: p.track, moduleId: `${PREFIX[p.track]}.${decodeURIComponent(p.module)}` };
 }

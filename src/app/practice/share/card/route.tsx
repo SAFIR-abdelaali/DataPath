@@ -5,8 +5,8 @@ import { MODE_LABEL, parseShare, TRACK_LABEL } from "@/lib/practice/share";
 const ACCENT = {
   foundations: "#aab4c3",
   "data-scientist": "#f2a65a",
-  "data-engineer": "#38c6d9",
-  all: "#b8f25c",
+  "data-engineer": "#60a5fa",
+  all: "#2dd4bf",
 } as const;
 
 export function GET(request: Request) {
@@ -26,23 +26,20 @@ export function GET(request: Request) {
         display: "flex",
         flexDirection: "column",
         justifyContent: "space-between",
-        background: "#0b0e13",
+        background: "#07141a",
         padding: 72,
         borderLeft: `16px solid ${ACCENT[result.track]}`,
       }}
     >
       <div style={{ display: "flex", justifyContent: "space-between", fontSize: 32 }}>
-        <div style={{ color: "#b8f25c" }}>DataPath</div>
+        <div style={{ color: "#2dd4bf" }}>DataPath</div>
         <div style={{ color: ACCENT[result.track] }}>{TRACK_LABEL[result.track]}</div>
       </div>
       <div style={{ display: "flex", alignItems: "flex-end", gap: 32 }}>
         <div style={{ fontSize: 220, lineHeight: 1, color: "#e8edf4" }}>{`${result.score}%`}</div>
         <div style={{ fontSize: 40, color: "#aab4c3", paddingBottom: 24 }}>{MODE_LABEL[result.mode]}</div>
       </div>
-      <div style={{ display: "flex", gap: 96 }}>
-        {stat("CORRECT", `${result.correct} / ${result.total}`)}
-        {stat("POINTS", String(result.points))}
-      </div>
+      <div style={{ display: "flex", gap: 96 }}>{stat("CORRECT", `${result.correct} / ${result.total}`)}</div>
     </div>,
     {
       width: 1200,

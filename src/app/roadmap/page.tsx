@@ -1,20 +1,12 @@
 import Link from "next/link";
 import type { Metadata } from "next";
-import {
-  getCurriculum,
-  getModule,
-  getModulesByTrack,
-  getTracks,
-  isAuthored,
-  moduleHref,
-  trackHref,
-} from "@/lib/content";
+import { getCurriculum, getModule, getTracks, isAuthored, moduleHref, trackHref } from "@/lib/content";
 import { PageHeader } from "@/components/layout/page-header";
-import { LEVEL_NAMES, cn } from "@/lib/utils";
+import { cn } from "@/lib/utils";
 
 export const metadata: Metadata = {
   title: "Roadmap",
-  description: "Every DataPath module in prerequisite order.",
+  description: "The DataPath learning path, chapter by chapter.",
 };
 
 const DOT = { foundations: "bg-fnd", "data-scientist": "bg-ds", "data-engineer": "bg-de" } as const;
@@ -25,8 +17,8 @@ export default function RoadmapPage() {
   return (
     <>
       <PageHeader eyebrow="All tracks" title="Roadmap">
-        Every module by track and level. Open a track for its interactive skill tree. Published lessons are
-        marked with a filled dot.
+        Start with the foundations, from the first math onward, then follow either career path. Each chapter
+        builds on the ones before it. Published lessons are marked with a filled dot.
       </PageHeader>
 
       <div className="grid gap-4 lg:grid-cols-3">
@@ -42,13 +34,12 @@ export default function RoadmapPage() {
                 {t.title}
               </Link>
             </h2>
-            {[0, 1, 2, 3, 4].map((level) => {
-              const mods = getModulesByTrack(t.id).filter((m) => m.level === level);
-              if (!mods.length) return null;
+            {t.chapters.map((chapter, index) => {
+              const mods = chapter.modules.map((id) => getModule(id)!);
               return (
-                <details key={level} open={level <= 1} className="border-line border-t py-2">
+                <details key={chapter.id} open={index === 0} className="border-line border-t py-2">
                   <summary className="text-ink cursor-pointer text-sm font-medium">
-                    L{level} · {LEVEL_NAMES[level]}{" "}
+                    {index + 1} · {chapter.title}{" "}
                     <span className="text-ink-muted font-mono text-xs">({mods.length})</span>
                   </summary>
                   <ul className="m-0 list-none p-0 pt-1">
@@ -77,7 +68,7 @@ export default function RoadmapPage() {
 
       <details className="border-line bg-surface-1 mt-6 rounded-lg border p-4">
         <summary className="text-accent cursor-pointer text-sm font-medium">
-          One study order that respects every prerequisite
+          The whole path as one list
         </summary>
         <ol className="text-sm">
           {graph.topologicalOrder.map((id) => {
@@ -85,7 +76,6 @@ export default function RoadmapPage() {
             return (
               <li key={id}>
                 <Link href={moduleHref(m)}>{m.title}</Link>{" "}
-                <span className="text-ink-muted font-mono text-xs">L{m.level}</span>
               </li>
             );
           })}

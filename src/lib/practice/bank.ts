@@ -1,8 +1,7 @@
 // Filters of the question bank, kept in the URL so a view can be bookmarked or shared. Pure.
-import type { PracticeHistory } from "./history";
 import type { QuestionMeta } from "./question";
 
-export const BANK_KEYS = ["track", "level", "area", "module", "tag", "difficulty", "type", "seen"] as const;
+export const BANK_KEYS = ["track", "area", "module", "tag", "difficulty", "type"] as const;
 export type BankKey = (typeof BANK_KEYS)[number];
 export type BankFilter = Partial<Record<BankKey, string>>;
 
@@ -23,15 +22,13 @@ export function bankSearch(filter: BankFilter): string {
   return text ? `?${text}` : "";
 }
 
-export function matchesBank(q: QuestionMeta, f: BankFilter, history: PracticeHistory): boolean {
+export function matchesBank(q: QuestionMeta, f: BankFilter): boolean {
   return (
     (!f.track || q.track === f.track) &&
-    (!f.level || String(q.level) === f.level) &&
     (!f.area || q.area === f.area) &&
     (!f.module || q.moduleId === f.module) &&
     (!f.tag || q.tags.includes(f.tag)) &&
     (!f.difficulty || String(q.difficulty) === f.difficulty) &&
-    (!f.type || q.type === f.type) &&
-    (!f.seen || (f.seen === "seen") === !!history.stats[q.id])
+    (!f.type || q.type === f.type)
   );
 }

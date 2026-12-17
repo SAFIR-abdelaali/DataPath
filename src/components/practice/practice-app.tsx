@@ -3,14 +3,10 @@ import { useMemo, useState, useSyncExternalStore } from "react";
 import { toast } from "sonner";
 import { present, seededRng, type PracticeQuestion, type QuestionMeta } from "@/lib/practice/question";
 import { selectQuestions, type Mode } from "@/lib/practice/select";
-import { passedModuleQuiz, startSession, type SessionState } from "@/lib/practice/session";
+import { startSession, type SessionState } from "@/lib/practice/session";
 import type { PracticeModule } from "@/lib/content/practice";
-import { usePractice } from "@/lib/progress/use-practice";
-import { markPassed, readHistory, saveAttempt } from "@/lib/progress/practice-store";
-import { localProgressStore } from "@/lib/progress/store";
-import { completedIds, completesLevel, type ModuleNode } from "@/lib/progress/derive";
 import { PageHeader } from "@/components/layout/page-header";
-import { Results, type ModuleOutcome } from "./results";
+import { Results } from "./results";
 import { SessionView } from "./session-view";
 import { configFromSearch, Setup, type Area, type Config } from "./setup";
 
@@ -54,23 +50,18 @@ async function loadQuestions(ids: string[], index: QuestionMeta[]): Promise<Prac
 type View =
   | { name: "setup" }
   | { name: "session"; session: SessionState; key: string }
-  | { name: "results"; session: SessionState; outcome: ModuleOutcome | null };
+  | { name: "results"; session: SessionState };
 
 export function PracticeApp({
   index,
   modules,
   areas,
-  nodes,
-  trackTitles,
 }: {
   index: QuestionMeta[];
   modules: PracticeModule[];
   areas: Area[];
-  nodes: ModuleNode[];
-  trackTitles: Record<string, string>;
 }) {
   const search = useSearch();
-  const { ready, history } = usePractice();
   const [view, setView] = useState<View>({ name: "setup" });
   const [busy, setBusy] = useState(false);
   const [timeFactor, setTimeFactor] = useState(1);
@@ -91,70 +82,18 @@ export function PracticeApp({
   }
 
   async function start(config: Config) {
-    const progress = new Map((await localProgressStore.getAll()).map((p) => [p.moduleId, p]));
-    const { ids, note } = selectQuestions({
-      ...config,
-      pool: index,
-      history: readHistory(),
-      completed: completedIds(progress),
-      now: new Date(),
-      rng: seededRng(Date.now()),
-    });
-    if (note) toast.info(note);
+    const ids = selectQuestions({ ...config, pool: index, rng: seededRng(Date.now()) });
     await begin(config.mode, ids, config.timeFactor);
-  }
-
-  async function finish(session: SessionState) {
-    const tracks = new Set(session.questions.map((q) => q.track));
-    saveAttempt({
-      id: uuid(),
-      mode: session.mode,
-      track: tracks.size === 1 ? [...tracks][0] : undefined,
-      startedAt: new Date(session.startedAt).toISOString(),
-      finishedAt: new Date(session.finishedAt ?? Date.now()).toISOString(),
-      maxScore: session.questions.reduce((s, q) => s + 10 * q.difficulty, 0),
-      responses: session.responses.flatMap((r) =>
-        r.answer
-          ? [
-              {
-                id: uuid(),
-                questionId: r.questionId,
-                selected: r.answer,
-                correct: r.correct,
-                partial: r.partial,
-                timeMs: Math.round(r.timeMs),
-                points: r.points,
-              },
-            ]
-          : [],
-      ),
-    });
-
-    let outcome: ModuleOutcome | null = null;
-    const moduleId = session.mode === "module" ? session.questions[0]?.moduleId : undefined;
-    if (moduleId) {
-      const passed = passedModuleQuiz(session);
-      outcome = { moduleId, passed, needsLesson: false };
-      if (passed) {
-        markPassed(moduleId);
-        const progress = new Map((await localProgressStore.getAll()).map((p) => [p.moduleId, p]));
-        const mine = progress.get(moduleId);
-        if (!mine) outcome.needsLesson = true;
-        else if (mine.status !== "completed") {
-          const node = nodes.find((n) => n.id === moduleId);
-          if (node && completesLevel(nodes, moduleId, completedIds(progress))) {
-            outcome.levelUp = { level: node.level, trackTitle: trackTitles[node.track]! };
-          }
-          await localProgressStore.setModule({ moduleId, status: "completed", progressPct: 100 });
-        }
-      }
-    }
-    setView({ name: "results", session, outcome });
   }
 
   if (view.name === "session") {
     return (
-      <SessionView key={view.key} initial={view.session} modules={byId} onDone={(s) => void finish(s)} />
+      <SessionView
+        key={view.key}
+        initial={view.session}
+        modules={byId}
+        onDone={(session) => setView({ name: "results", session })}
+      />
     );
   }
   if (view.name === "results") {
@@ -162,7 +101,6 @@ export function PracticeApp({
       <Results
         state={view.session}
         modules={byId}
-        outcome={view.outcome}
         onRetry={(ids) => void begin("learn", ids, timeFactor)}
         onAgain={() => setView({ name: "setup" })}
       />
@@ -179,8 +117,6 @@ export function PracticeApp({
         modules={modules}
         areas={areas}
         initial={configFromSearch(search, modules)}
-        history={history}
-        ready={ready}
         busy={busy}
         onStart={(config) => void start(config)}
       />

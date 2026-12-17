@@ -87,10 +87,6 @@ async function flow(size, theme) {
   await button("Skip").click();
   await shot("12-timed-results", "12. Timed results");
 
-  await page.goto(`${base}/dashboard`, { waitUntil: "networkidle" });
-  await page.getByRole("heading", { name: "Weak topics" }).scrollIntoViewIfNeeded();
-  await shot("13-weak-topics", "13. Dashboard: weak topics");
-
   await context.close();
   return shots;
 }
@@ -116,7 +112,7 @@ for (const size of Object.keys(SIZES)) {
 // the shared-result card
 const card = await browser.newPage();
 const response = await card.request.get(
-  `${base}/practice/share/card?score=88&correct=7&total=8&points=190&mode=module&track=data-scientist`,
+  `${base}/practice/share/card?score=88&correct=7&total=8&mode=module&track=data-scientist`,
 );
 writeFileSync(join(out, "share-card.png"), await response.body());
 await browser.close();

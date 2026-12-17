@@ -5,7 +5,6 @@ import "katex/dist/katex.min.css";
 import { getAllCases, getCase, getTrack } from "@/lib/content";
 import { prepareCase } from "@/lib/content/practice";
 import { Md } from "@/components/content/mdx";
-import { LevelBadge } from "@/components/ui/badges";
 import { FocusableOverflow } from "@/components/ui/focusable-overflow";
 import { ExhibitChart } from "@/components/charts/exhibit-chart";
 import { CaseLayout } from "@/components/cases/case-layout";
@@ -86,7 +85,6 @@ export default async function CasePage({ params }: { params: Promise<{ case: str
       </nav>
       <h1 className="mt-3">{c.title}</h1>
       <div className="flex flex-wrap items-center gap-3">
-        <LevelBadge level={c.level} />
         <span className="text-ink-muted font-mono text-xs">
           {getTrack(c.track)?.title} · ~{c.estimatedMinutes} min
         </span>
@@ -101,7 +99,7 @@ export default async function CasePage({ params }: { params: Promise<{ case: str
             ))}
           </>
         }
-        workspace={<CaseWorkspace steps={steps} debrief={debrief} caseId={c.id} moduleId={c.moduleIds[0]!} />}
+        workspace={<CaseWorkspace steps={steps} debrief={debrief} />}
       />
     </article>
   );
