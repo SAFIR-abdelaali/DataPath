@@ -10,7 +10,7 @@ type Rows = "small" | "medium" | "large";
 type Pick = { name: string; why: string; href?: string };
 type Advice = { baseline: Pick; strong: Pick; reason: string };
 
-const M = (slug: string, level: number) => `/data-scientist/level-${level}/${slug}`;
+const M = (slug: string) => `/data-scientist/${slug}`;
 
 function advise(
   d: DataKind,
@@ -30,7 +30,7 @@ function advise(
       strong: {
         name: "Fine-tuned deep network (CNN or ViT)",
         why: "Learns task-specific features end to end.",
-        href: M("dl.transfer-learning", 3),
+        href: M("dl.transfer-learning"),
       },
     };
   if (d === "text")
@@ -40,12 +40,12 @@ function advise(
           baseline: {
             name: "Multinomial / complement Naive Bayes on TF-IDF",
             why: "Learns from tiny data in one pass.",
-            href: M("ml.naive-bayes", 2),
+            href: M("ml.naive-bayes"),
           },
           strong: {
             name: "Linear SVM or logistic regression; transformer later",
             why: "Overtake Naive Bayes as labels grow.",
-            href: M("ml.svm", 2),
+            href: M("ml.svm"),
           },
         }
       : {
@@ -53,12 +53,12 @@ function advise(
           baseline: {
             name: "Logistic regression on TF-IDF",
             why: "Fast, calibrated, a hard baseline to beat.",
-            href: M("ml.logistic-regression", 1),
+            href: M("ml.logistic-regression"),
           },
           strong: {
             name: "Fine-tuned transformer",
             why: "Captures meaning beyond word counts.",
-            href: M("dl.transformers", 3),
+            href: M("dl.transformers"),
           },
         };
   if (d === "series")
@@ -71,7 +71,7 @@ function advise(
       strong: {
         name: "Gradient boosting on lag and calendar features",
         why: "Global models across many series often win.",
-        href: M("app.forecasting-models", 3),
+        href: M("app.forecasting-models"),
       },
     };
   // tabular
@@ -81,12 +81,12 @@ function advise(
       baseline: {
         name: "Linear model or GLM with a defensible form",
         why: "Extends a stated trend you can check.",
-        href: M("ml.linear-regression", 1),
+        href: M("ml.linear-regression"),
       },
       strong: {
         name: "Hybrid: parametric trend + boosting on residuals",
         why: "Keeps the trend, adds nonlinear detail.",
-        href: M("ml.gradient-boosting", 2),
+        href: M("ml.gradient-boosting"),
       },
     };
   if (explain)
@@ -95,12 +95,12 @@ function advise(
       baseline: {
         name: "Regularized logistic regression (or a shallow tree)",
         why: "Reason codes straight from the model.",
-        href: M("ml.logistic-regression", 1),
+        href: M("ml.logistic-regression"),
       },
       strong: {
         name: "Monotone-constrained shallow boosting + SHAP",
         why: "More accuracy with auditable behavior.",
-        href: M("ml.gradient-boosting", 2),
+        href: M("ml.gradient-boosting"),
       },
     };
   if (rows === "small")
@@ -109,12 +109,12 @@ function advise(
       baseline: {
         name: "Regularized logistic / linear regression",
         why: "Stable with little data.",
-        href: M("ml.logistic-regression", 1),
+        href: M("ml.logistic-regression"),
       },
       strong: {
         name: "Random forest",
         why: "Strong with almost no tuning; free OOB estimate.",
-        href: M("ml.random-forests", 2),
+        href: M("ml.random-forests"),
       },
     };
   if (categoricals)
@@ -123,12 +123,12 @@ function advise(
       baseline: {
         name: "Logistic regression + out-of-fold target encoding",
         why: "A fair, leak-free baseline.",
-        href: M("ml.logistic-regression", 1),
+        href: M("ml.logistic-regression"),
       },
       strong: {
         name: "CatBoost",
         why: "Ordered target statistics avoid label leakage.",
-        href: M("ml.gradient-boosting", 2),
+        href: M("ml.gradient-boosting"),
       },
     };
   return rows === "large"
@@ -137,12 +137,12 @@ function advise(
         baseline: {
           name: "Logistic / linear regression",
           why: "Scales linearly; sets the bar.",
-          href: M("ml.logistic-regression", 1),
+          href: M("ml.logistic-regression"),
         },
         strong: {
           name: "LightGBM with early stopping",
           why: "Histogram, leaf-wise boosting built for big data.",
-          href: M("ml.gradient-boosting", 2),
+          href: M("ml.gradient-boosting"),
         },
       }
     : {
@@ -150,12 +150,12 @@ function advise(
         baseline: {
           name: "Regularized logistic / linear regression",
           why: "Measures what nonlinearity is worth.",
-          href: M("ml.logistic-regression", 1),
+          href: M("ml.logistic-regression"),
         },
         strong: {
           name: "XGBoost or LightGBM with early stopping",
           why: "Captures interactions and thresholds automatically.",
-          href: M("ml.gradient-boosting", 2),
+          href: M("ml.gradient-boosting"),
         },
       };
 }
