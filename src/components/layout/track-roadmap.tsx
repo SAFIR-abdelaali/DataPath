@@ -1,5 +1,5 @@
 import { getModule, getModulesByTrack, getTrack } from "@/lib/content";
-import { getPublishedIds, toNode } from "@/lib/content/nodes";
+import { toNode } from "@/lib/content/nodes";
 import type { TrackIdT } from "@/lib/content/paths";
 import { SkillTree } from "@/components/track/skill-tree";
 import { TrackMotif } from "@/components/track/motif";
@@ -39,9 +39,8 @@ export function TrackRoadmap({ trackId }: { trackId: TrackIdT }) {
       </header>
       <SkillTree
         modules={modules}
-        levels={track.levels.map(({ level, name, description }) => ({ level, name, description }))}
+        chapters={track.chapters}
         areas={track.areas.map(({ id, title }) => ({ id, title }))}
-        published={getPublishedIds()}
         external={external}
         tone={tone}
         trackTitle={track.title}

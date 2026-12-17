@@ -16,17 +16,9 @@ import {
   TabsTrigger,
   Tooltip,
 } from "@/components/ui/primitives";
-import { ProgressRing } from "@/components/ui/progress-ring";
-import { Meter } from "@/components/ui/meter";
-import { StreakFlame } from "@/components/ui/gamification";
 import { Skeleton } from "@/components/ui/feedback";
-import { LevelUp } from "@/components/ui/celebration";
 import { CountUp, Lift, Reveal } from "@/components/ui/motion-extras";
-import { ActivityHeatmap } from "@/components/charts/activity-heatmap";
-import { TopicMastery } from "@/components/charts/topic-mastery";
-import { heatmap, dayFromNumber, dayNumber, type ActivityLog } from "@/lib/progress/derive";
 import { duration } from "@/styles/motion";
-import { rng } from "@/animations/lib/data";
 
 export function OverlayDemos() {
   return (
@@ -70,36 +62,6 @@ export function OverlayDemos() {
           Error toast
         </Button>
       </div>
-    </div>
-  );
-}
-
-export function ProgressDemos() {
-  const [value, setValue] = useState(62);
-  const [days, setDays] = useState(4);
-  const [party, setParty] = useState(false);
-  return (
-    <div className="grid gap-4">
-      <div className="flex flex-wrap items-center gap-5">
-        <ProgressRing value={value} label="Example progress" />
-        <ProgressRing value={value} tone="ds" label="Data Scientist example" />
-        <ProgressRing value={value} tone="de" label="Data Engineer example" />
-        <StreakFlame days={days} />
-        <StreakFlame days={0} />
-      </div>
-      <Meter value={value} max={100} label="Example meter" className="max-w-sm" />
-      <div className="flex flex-wrap gap-3">
-        <Button size="sm" variant="secondary" onClick={() => setValue((v) => (v >= 100 ? 10 : v + 15))}>
-          Advance progress
-        </Button>
-        <Button size="sm" variant="secondary" onClick={() => setDays((d) => d + 1)}>
-          Add a streak day
-        </Button>
-        <Button size="sm" onClick={() => setParty(true)}>
-          Level-up celebration
-        </Button>
-      </div>
-      <LevelUp open={party} onOpenChange={setParty} level={2} trackTitle="Data Scientist" />
     </div>
   );
 }
@@ -167,40 +129,6 @@ export function MotionDemos() {
             Point at me
           </div>
         </Lift>
-      </div>
-    </div>
-  );
-}
-
-const TODAY = "2026-11-29";
-const SAMPLE_ACTIVITY: ActivityLog = (() => {
-  const r = rng(11);
-  const log: ActivityLog = {};
-  for (let i = 0; i < 126; i++) {
-    const count = r() < 0.45 ? 0 : 1 + Math.floor(r() * r() * 6);
-    if (count) log[dayFromNumber(dayNumber(TODAY) - i)] = Array.from({ length: count }, (_, k) => `m${k}`);
-  }
-  return log;
-})();
-const SAMPLE_TOPICS = [
-  { topic: "Regression", mastery: 0.82 },
-  { topic: "Trees", mastery: 0.71 },
-  { topic: "Boosting", mastery: 0.45 },
-  { topic: "SVM", mastery: 0.38 },
-  { topic: "Bayes", mastery: 0.64 },
-  { topic: "kNN", mastery: 0.9 },
-];
-
-export function ChartDemos() {
-  return (
-    <div className="grid gap-6">
-      <div className="border-line bg-surface-1 rounded-lg border p-4">
-        <h3 className="mt-0 text-base">Activity heatmap (sample data)</h3>
-        <ActivityHeatmap weeks={heatmap(SAMPLE_ACTIVITY, TODAY, 18)} />
-      </div>
-      <div className="border-line bg-surface-1 rounded-lg border p-4">
-        <h3 className="mt-0 text-base">Weak-topic radar (sample data)</h3>
-        <TopicMastery topics={SAMPLE_TOPICS} />
       </div>
     </div>
   );

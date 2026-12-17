@@ -3,6 +3,8 @@ import Link from "next/link";
 import { Analytics } from "@vercel/analytics/next";
 import { SiteHeader } from "@/components/layout/site-header";
 import { siteUrl } from "@/lib/site";
+import { Backdrop } from "@/components/alive/backdrop";
+import { motionInitScript } from "@/components/alive/motion-init";
 import { themeInitScript } from "@/components/layout/theme-toggle";
 import { fontVariables } from "./fonts";
 import { Toaster } from "sonner";
@@ -22,8 +24,10 @@ export default function RootLayout({ children }: { children: React.ReactNode }) 
       <head>
         {/* Applies the stored theme before first paint; data-theme is the only thing it touches. */}
         <script dangerouslySetInnerHTML={{ __html: themeInitScript }} />
+        <script dangerouslySetInnerHTML={{ __html: motionInitScript }} />
       </head>
       <body>
+        <Backdrop />
         <TooltipProvider>
           <SiteHeader />
           <main id="main">{children}</main>

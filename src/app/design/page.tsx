@@ -3,7 +3,7 @@ import { ArrowRight, BookOpen } from "lucide-react";
 import { getAnimationSpec, getCurriculum } from "@/lib/content";
 import { PageHeader } from "@/components/layout/page-header";
 import { Button } from "@/components/ui/button";
-import { Badge, LevelBadge, StateBadge } from "@/components/ui/badges";
+import { Badge } from "@/components/ui/badges";
 import { Card, CardTitle } from "@/components/ui/card";
 import { Callout, EmptyState } from "@/components/ui/feedback";
 import { RatingBar, SkillNode } from "@/components/ui/gamification";
@@ -11,11 +11,11 @@ import { CodeBlock } from "@/components/ui/code-block";
 import { TrackMotif } from "@/components/track/motif";
 import { AnimationMount } from "@/animations/runtime/animation-mount";
 import { showcaseSpecs } from "@/animations/showcase-specs";
-import { ChartDemos, MotionDemos, OverlayDemos, ProgressDemos } from "./demos";
+import { MotionDemos, OverlayDemos } from "./demos";
 
 export const metadata: Metadata = {
   title: "Design system",
-  description: "DataPath tokens, components, charts, motion and concept animations.",
+  description: "DataPath tokens, components, motion and concept animations.",
   robots: { index: false },
 };
 
@@ -47,9 +47,7 @@ const SECTIONS = [
   "Badges",
   "Cards",
   "Overlays",
-  "Progress",
   "Feedback",
-  "Data",
   "Motion",
   "Animations",
 ];
@@ -128,22 +126,13 @@ export default function DesignPage() {
         </div>
       </Section>
 
-      <Section id="badges" title="Badges and levels">
+      <Section id="badges" title="Badges and path nodes">
         <div className="flex flex-wrap items-center gap-3">
           <Badge>Badge</Badge>
-          {[0, 1, 2, 3, 4].map((l) => (
-            <LevelBadge key={l} level={l} />
-          ))}
-        </div>
-        <div className="mt-3 flex flex-wrap gap-3">
-          {(["planned", "locked", "available", "in_progress", "completed"] as const).map((s) => (
-            <StateBadge key={s} state={s} />
-          ))}
         </div>
         <div className="mt-4 grid gap-2 sm:grid-cols-2 lg:grid-cols-5">
-          {(["planned", "locked", "available", "in_progress", "completed"] as const).map((s) => (
-            <SkillNode key={s} href="#badges" title="Skill node" level={2} track="ds" state={s} />
-          ))}
+          <SkillNode href="#badges" title="Published module" step={1} track="ds" published />
+          <SkillNode href="#badges" title="Planned module" step={2} track="de" published={false} />
         </div>
         <div className="mt-4 flex flex-wrap gap-5">
           <RatingBar value={4} label="Example rating" />
@@ -176,10 +165,6 @@ export default function DesignPage() {
         <p className="text-ink-muted text-sm">
           The command palette opens with Ctrl K (⌘K on Mac) or the search button.
         </p>
-      </Section>
-
-      <Section id="progress" title="Progress and celebration">
-        <ProgressDemos />
       </Section>
 
       <Section id="feedback" title="Callouts, tables, code, empty states">
@@ -220,10 +205,6 @@ export default function DesignPage() {
             </EmptyState>
           </div>
         </div>
-      </Section>
-
-      <Section id="data" title="Charts">
-        <ChartDemos />
       </Section>
 
       <Section id="motion" title="Motion">

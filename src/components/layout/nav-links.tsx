@@ -9,7 +9,6 @@ const NAV = [
   ["/tracks/data-engineer", "Data Engineer", "de"],
   ["/practice", "Practice", null],
   ["/roadmap", "Roadmap", null],
-  ["/dashboard", "Dashboard", null],
 ] as const;
 
 const TRACK_PREFIX: Record<string, string> = {
@@ -35,7 +34,9 @@ export function NavLinks({ className }: { className?: string }) {
                 aria-current={active ? "page" : undefined}
                 className={cn(
                   "relative inline-flex h-9 items-center rounded-md px-3 text-sm no-underline transition-colors",
-                  active ? "bg-surface-2 text-ink" : "text-ink-secondary hover:text-ink",
+                  active
+                    ? "text-ink after:bg-accent font-semibold after:absolute after:inset-x-3 after:bottom-0 after:h-0.5 after:rounded-full after:shadow-[0_0_10px_1px_var(--accent)]"
+                    : "text-ink-secondary hover:text-ink",
                 )}
               >
                 {track && (

@@ -1,7 +1,7 @@
 @import "tailwindcss";
 
 /* ==========================================================================
-   DataPath design tokens ("data observatory"). Values and rationale: DESIGN.md.
+   DataPath design tokens ("neon arena"). Values and rationale: DESIGN.md.
    Dark is the default; light is a separately selected palette, not an inversion.
    Theme resolution: [data-theme] on <html> wins; otherwise prefers-color-scheme.
    ========================================================================== */
@@ -9,26 +9,26 @@
 :root {
   color-scheme: dark;
   /* surfaces */
-  --surface-0: #0b0e13; /* page */
-  --surface-1: #11151c; /* cards, chart surface */
-  --surface-2: #171c25; /* raised */
-  --surface-3: #1f2530; /* hover, inputs */
+  --surface-0: #07141a; /* page */
+  --surface-1: #0d2028; /* cards, chart surface */
+  --surface-2: #132a34; /* raised */
+  --surface-3: #1b3843; /* hover, inputs */
   /* ink */
-  --ink-primary: #e8edf4;
-  --ink-secondary: #aab4c3;
-  --ink-muted: #8a94a3;
+  --ink-primary: #ecf8f7;
+  --ink-secondary: #b4d0d0;
+  --ink-muted: #8fb0b2;
   /* lines */
-  --line-grid: #1b212b;
-  --line-axis: #2c3440;
-  --line-border: rgb(255 255 255 / 0.09);
+  --line-grid: #143039;
+  --line-axis: #2a4b55;
+  --line-border: rgb(153 226 220 / 0.14);
   /* accents: UI identity only, never data series */
-  --accent: #b8f25c;
-  --accent-ink: #0b0e13;
-  --accent-soft: rgb(184 242 92 / 0.12);
+  --accent: #2dd4bf;
+  --accent-ink: #042421;
+  --accent-soft: rgb(45 212 191 / 0.13);
   --track-ds: #f2a65a;
-  --track-de: #38c6d9;
+  --track-de: #60a5fa;
   --track-fnd: #aab4c3;
-  --focus: #b8f25c;
+  --focus: #2dd4bf;
   /* status (fixed; always paired with icon + label) */
   --good: #0ca30c;
   --warning: #fab219;
@@ -55,30 +55,35 @@
   --seq-3: #3987e5;
   --seq-4: #86b6ef;
   /* texture overlay for the plot-grid motif */
-  --grid-dot: rgb(255 255 255 / 0.045);
+  --grid-dot: rgb(153 226 220 / 0.06);
+  --eye-in: #10343a;
+  --eye-out: #061218;
+  --eye-mark: #e6fffb;
+  --hero-glow: #0d333a;
+  --pupil-ring: #99f6e4;
 }
 
 :root[data-theme="light"] {
   color-scheme: light;
-  --surface-0: #f6f7f4;
-  --surface-1: #fbfbf9;
+  --surface-0: #eef7f6;
+  --surface-1: #ffffff;
   --surface-2: #ffffff;
-  --surface-3: #eceee9;
-  --ink-primary: #0e1116;
-  --ink-secondary: #47505e;
-  --ink-muted: #5f6775;
-  --line-grid: #e6e7e1;
-  --line-axis: #c3c2b7;
-  --line-border: rgb(11 11 11 / 0.1);
-  --accent: #3f6212;
+  --surface-3: #dff0ee;
+  --ink-primary: #08262a;
+  --ink-secondary: #2f4b4f;
+  --ink-muted: #4d6a6e;
+  --line-grid: #dcebe9;
+  --line-axis: #b3cbc8;
+  --line-border: rgb(8 60 62 / 0.14);
+  --accent: #0f766e;
   --good-ink: #087008;
   --critical-ink: #ad2626;
   --accent-ink: #ffffff;
-  --accent-soft: rgb(63 98 18 / 0.1);
+  --accent-soft: rgb(15 118 110 / 0.11);
   --track-ds: #9a4310;
-  --track-de: #0b6674;
+  --track-de: #1d4ed8;
   --track-fnd: #47505e;
-  --focus: #3f6212;
+  --focus: #0f766e;
   --series-1: #2a78d6;
   --series-2: #eb6834;
   --series-3: #1baf7a;
@@ -95,31 +100,36 @@
   --seq-2: #5598e7;
   --seq-3: #2a78d6;
   --seq-4: #184f95;
-  --grid-dot: rgb(11 11 11 / 0.05);
+  --grid-dot: rgb(8 60 62 / 0.07);
+  --eye-in: #ffffff;
+  --eye-out: #cdeae6;
+  --eye-mark: #e6fffb;
+  --hero-glow: #c4ebe5;
+  --pupil-ring: #ccfbf1;
 }
 
 @media (prefers-color-scheme: light) {
   :root:where(:not([data-theme="dark"])) {
     color-scheme: light;
-    --surface-0: #f6f7f4;
-    --surface-1: #fbfbf9;
+    --surface-0: #eef7f6;
+    --surface-1: #ffffff;
     --surface-2: #ffffff;
-    --surface-3: #eceee9;
-    --ink-primary: #0e1116;
-    --ink-secondary: #47505e;
-    --ink-muted: #5f6775;
-    --line-grid: #e6e7e1;
-    --line-axis: #c3c2b7;
-    --line-border: rgb(11 11 11 / 0.1);
-    --accent: #3f6212;
+    --surface-3: #dff0ee;
+    --ink-primary: #08262a;
+    --ink-secondary: #2f4b4f;
+    --ink-muted: #4d6a6e;
+    --line-grid: #dcebe9;
+    --line-axis: #b3cbc8;
+    --line-border: rgb(8 60 62 / 0.14);
+    --accent: #0f766e;
     --good-ink: #087008;
     --critical-ink: #ad2626;
     --accent-ink: #ffffff;
-    --accent-soft: rgb(63 98 18 / 0.1);
+    --accent-soft: rgb(15 118 110 / 0.11);
     --track-ds: #9a4310;
-    --track-de: #0b6674;
+    --track-de: #1d4ed8;
     --track-fnd: #47505e;
-    --focus: #3f6212;
+    --focus: #0f766e;
     --series-1: #2a78d6;
     --series-2: #eb6834;
     --series-3: #1baf7a;
@@ -136,7 +146,12 @@
     --seq-2: #5598e7;
     --seq-3: #2a78d6;
     --seq-4: #184f95;
-    --grid-dot: rgb(11 11 11 / 0.05);
+    --grid-dot: rgb(8 60 62 / 0.07);
+    --eye-in: #ffffff;
+    --eye-out: #cdeae6;
+    --eye-mark: #e6fffb;
+    --hero-glow: #c4ebe5;
+    --pupil-ring: #ccfbf1;
   }
 }
 
@@ -164,8 +179,8 @@
   --color-critical: var(--critical);
   --color-good-ink: var(--good-ink);
   --color-critical-ink: var(--critical-ink);
-  --font-display: var(--font-bricolage), ui-sans-serif, system-ui, sans-serif;
-  --font-sans: var(--font-plex-sans), ui-sans-serif, system-ui, sans-serif;
+  --font-display: var(--font-open-sans), ui-sans-serif, system-ui, sans-serif;
+  --font-sans: var(--font-open-sans), ui-sans-serif, system-ui, sans-serif;
   --font-mono: var(--font-plex-mono), ui-monospace, monospace;
   --radius-sm: 6px;
   --radius-md: 10px;
@@ -317,13 +332,234 @@
   }
 }
 
-@media (prefers-reduced-motion: reduce) {
-  *,
-  *::before,
-  *::after {
-    animation-duration: 0.01ms !important;
-    animation-iteration-count: 1 !important;
-    transition-duration: 0.01ms !important;
-    scroll-behavior: auto !important;
+/* ---------- glow and motion ---------- */
+@layer components {
+  /* two soft lights drifting behind every page */
+  body {
+    /* keeps the lights above the page background and below the content */
+    isolation: isolate;
   }
+  body::before {
+    content: "";
+    position: fixed;
+    inset: -20vmax;
+    z-index: -1;
+    pointer-events: none;
+    background:
+      radial-gradient(28vmax at 22% 24%, color-mix(in oklab, var(--accent) 11%, transparent), transparent),
+      radial-gradient(34vmax at 80% 70%, color-mix(in oklab, var(--track-de) 10%, transparent), transparent);
+    animation: drift 24s ease-in-out infinite alternate;
+  }
+  /* any bordered box or card lights up under the pointer */
+  main :is(a, li, section, div, figure).rounded-lg.border {
+    transition:
+      border-color 200ms,
+      box-shadow 200ms,
+      transform 200ms;
+  }
+  main :is(a, li, section, div, figure).rounded-lg.border:hover {
+    border-color: color-mix(in oklab, var(--accent) 55%, transparent);
+    box-shadow: 0 0 24px -6px color-mix(in oklab, var(--accent) 55%, transparent);
+  }
+  main > * {
+    animation: rise 500ms cubic-bezier(0.2, 0, 0, 1) backwards;
+  }
+  main h1 {
+    text-shadow: 0 0 24px color-mix(in oklab, var(--accent) 30%, transparent);
+  }
+  .pulse-glow {
+    animation: pulse-glow 2.4s ease-in-out infinite;
+  }
+  /* the landing hero runs edge to edge, with the header above and no footer */
+  body:has([data-landing]) > footer {
+    display: none;
+  }
+  body:has([data-landing]) main {
+    max-width: none;
+    padding: 0;
+  }
+  @keyframes rise {
+    from {
+      opacity: 0;
+      transform: translateY(14px);
+    }
+  }
+  @keyframes drift {
+    to {
+      transform: translate3d(6vmax, -4vmax, 0) scale(1.08);
+    }
+  }
+  @keyframes pulse-glow {
+    0%,
+    100% {
+      box-shadow: 0 0 16px -2px color-mix(in oklab, var(--accent) 55%, transparent);
+    }
+    50% {
+      box-shadow: 0 0 42px 4px color-mix(in oklab, var(--accent) 75%, transparent);
+    }
+  }
+}
+
+/* ---------- ambient life ---------- */
+@layer components {
+  /* a light that travels along the bottom of the header */
+  .flow-line::after {
+    content: "";
+    position: absolute;
+    inset-inline: 0;
+    bottom: -1px;
+    height: 2px;
+    background: linear-gradient(90deg, transparent, var(--accent), var(--track-de), transparent);
+    background-size: 40% 100%;
+    background-repeat: no-repeat;
+    animation: travel 6s linear infinite;
+  }
+  /* the same diagonal shine as the buttons, cut to the shape of the letters */
+  .brand-sheen {
+    position: relative;
+    display: inline-block;
+  }
+  .brand-sheen::after {
+    content: attr(data-text);
+    position: absolute;
+    inset: 0;
+    pointer-events: none;
+    color: transparent;
+    text-shadow: none;
+    background: linear-gradient(
+      100deg,
+      transparent 40%,
+      color-mix(in oklab, var(--accent) 45%, white) 50%,
+      transparent 60%
+    );
+    background-size: 300% 100%;
+    background-position: 100% 0;
+    background-clip: text;
+    animation: letter-sheen 4s ease-in-out infinite;
+  }
+  @keyframes letter-sheen {
+    0%,
+    60% {
+      background-position: 100% 0;
+    }
+    100% {
+      background-position: 0 0;
+    }
+  }
+  /* no glow on the name, unlike other headings */
+  main h1:has(.brand-sheen) {
+    text-shadow: none;
+  }
+  .brand-mark circle {
+    animation: twinkle 2.4s ease-in-out infinite;
+  }
+  .motif circle,
+  .motif rect {
+    animation: twinkle 2.8s ease-in-out infinite;
+  }
+  .motif path,
+  .motif ellipse {
+    stroke-dasharray: 10 6;
+    animation: march 2.4s linear infinite;
+  }
+  :is(.brand-mark, .motif) :nth-child(2n) {
+    animation-delay: -0.9s;
+  }
+  :is(.brand-mark, .motif) :nth-child(3n) {
+    animation-delay: -1.7s;
+  }
+  /* primary buttons catch the light every few seconds */
+  main :is(a, button).bg-accent {
+    position: relative;
+    overflow: hidden;
+  }
+  main :is(a, button).bg-accent::after {
+    content: "";
+    position: absolute;
+    inset-block: 0;
+    left: -60%;
+    width: 40%;
+    background: linear-gradient(100deg, transparent, rgb(255 255 255 / 0.45), transparent);
+    animation: sheen 4s ease-in-out infinite;
+  }
+  /* boxes light up where the pointer is (--mx and --my come from the backdrop's listener) */
+  main :is(a, li, section, div, figure).rounded-lg.border:hover {
+    background-image: radial-gradient(
+      240px circle at var(--mx, 50%) var(--my, 50%),
+      color-mix(in oklab, var(--accent) 14%, transparent),
+      transparent 70%
+    );
+  }
+  main :is(a, li, div).rounded-lg.border:is(a, :has(> a)):hover {
+    transform: translateY(-3px);
+  }
+  .reveal-in {
+    animation: rise 350ms ease-out backwards;
+  }
+  /* sparks around the verdict of a correct answer */
+  .burst {
+    position: absolute;
+    top: 50%;
+    left: 2rem;
+  }
+  .burst i {
+    position: absolute;
+    width: 3px;
+    height: 10px;
+    margin-left: -1.5px;
+    border-radius: 2px;
+    background: var(--accent);
+    opacity: 0;
+    animation: burst 700ms ease-out;
+  }
+  .burst i:nth-child(2n) {
+    background: var(--warning);
+  }
+  @keyframes travel {
+    from {
+      background-position: -70% 0;
+    }
+    to {
+      background-position: 170% 0;
+    }
+  }
+  @keyframes twinkle {
+    50% {
+      opacity: 0.35;
+    }
+  }
+  @keyframes march {
+    to {
+      stroke-dashoffset: -32;
+    }
+  }
+  @keyframes sheen {
+    0%,
+    60% {
+      left: -60%;
+    }
+    100% {
+      left: 130%;
+    }
+  }
+  @keyframes burst {
+    0% {
+      opacity: 1;
+      transform: translateY(-12px);
+    }
+    100% {
+      opacity: 0;
+      transform: translateY(-48px);
+    }
+  }
+}
+
+/* The header's animation switch, not the system setting, stops CSS motion (owner decision). */
+html[data-motion="off"] *,
+html[data-motion="off"] *::before,
+html[data-motion="off"] *::after {
+  animation-duration: 0.01ms !important;
+  animation-iteration-count: 1 !important;
+  transition-duration: 0.01ms !important;
+  scroll-behavior: auto !important;
 }

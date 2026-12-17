@@ -1,12 +1,14 @@
 import Link from "next/link";
 import { ThemeToggle } from "./theme-toggle";
+import { BrandWord } from "@/components/alive/brand-word";
+import { MotionToggle } from "@/components/alive/motion-toggle";
 import { CommandPalette } from "./command-palette";
 import { NavLinks } from "./nav-links";
 
 /** Brand mark: a tiny scatter-to-line glyph (data observatory). */
 function Mark() {
   return (
-    <svg width="22" height="22" viewBox="0 0 22 22" aria-hidden className="shrink-0">
+    <svg width="22" height="22" viewBox="0 0 22 22" aria-hidden className="brand-mark shrink-0">
       <rect
         x="0.5"
         y="0.5"
@@ -32,21 +34,23 @@ function Mark() {
 
 export function SiteHeader() {
   return (
-    <header className="border-line sticky top-0 z-40 border-b bg-[color-mix(in_oklab,var(--surface-0)_82%,transparent)] backdrop-blur-md">
+    <header className="flow-line border-line sticky top-0 z-40 border-b bg-[color-mix(in_oklab,var(--surface-0)_82%,transparent)] shadow-[0_1px_24px_-10px_var(--accent)] backdrop-blur-md">
       <a href="#main" className="skip-link">
         Skip to content
       </a>
       <div className="mx-auto flex h-14 max-w-[76rem] items-center gap-4 px-4">
         <Link
           href="/"
+          aria-label="DataPath"
           className="font-display text-ink flex items-center gap-2 text-[17px] font-bold no-underline"
         >
           <Mark />
-          DataPath
+          <BrandWord />
         </Link>
         <NavLinks className="hidden lg:flex" />
         <div className="ml-auto flex items-center gap-2">
           <CommandPalette />
+          <MotionToggle />
           <ThemeToggle />
         </div>
       </div>
