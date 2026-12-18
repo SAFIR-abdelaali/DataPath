@@ -74,7 +74,7 @@ export default function LeastSquaresResiduals({ spec }: SceneProps) {
       controls={
         <>
           <p className="text-ink-secondary m-0">
-            Drag the two lime handles to move the line, or drag any data point. Arrow keys work too.
+            Drag the two teal handles to move the line, or drag any data point. Arrow keys work too.
           </p>
           <Toggle label="Show squared errors" checked={squares} onChange={setSquares} />
           <Toggle label="Compare absolute-error line" checked={compare} onChange={setCompare} />

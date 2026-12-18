@@ -13,6 +13,7 @@ const STATIC_PATHS = [
   "/practice/mcq/bank",
   "/practice/cases",
   "/about",
+  "/privacy",
 ];
 
 export default function sitemap(): MetadataRoute.Sitemap {

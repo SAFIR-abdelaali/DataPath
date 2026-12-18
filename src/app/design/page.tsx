@@ -65,7 +65,7 @@ export default function DesignPage() {
   return (
     <>
       <PageHeader eyebrow="Internal" title="Design system">
-        The &quot;data observatory&quot; system: deep ink, one lime accent, plot-grid motifs. Switch themes
+        The &quot;data observatory&quot; system: deep ink, one teal accent, plot-grid motifs. Switch themes
         with the toggle in the header. Rationale and measurements live in DESIGN.md.
       </PageHeader>
       <nav aria-label="Sections" className="mb-4">

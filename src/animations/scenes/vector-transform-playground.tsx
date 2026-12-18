@@ -56,7 +56,7 @@ export default function VectorTransformPlayground({ spec }: SceneProps) {
               />
             ),
           )}
-          <p className="text-ink-muted m-0 text-xs">Drag the lime dot to move the test vector v.</p>
+          <p className="text-ink-muted m-0 text-xs">Drag the teal dot to move the test vector v.</p>
         </>
       }
       readout={

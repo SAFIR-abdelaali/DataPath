@@ -16,6 +16,8 @@ export const metadata: Metadata = {
   title: { default: "DataPath: Data Scientist and Data Engineer interview prep", template: "%s · DataPath" },
   description:
     "Learn the concepts behind data science and data engineering, from zero to interview-ready: models, statistics, pipelines and systems, with interactive explanations.",
+  openGraph: { type: "website", siteName: "DataPath" },
+  twitter: { card: "summary_large_image" },
 };
 
 export default function RootLayout({ children }: { children: React.ReactNode }) {
@@ -33,7 +35,7 @@ export default function RootLayout({ children }: { children: React.ReactNode }) 
           <main id="main">{children}</main>
           <footer className="border-line text-ink-muted mt-16 border-t px-4 py-8 text-center text-sm">
             DataPath · original explanations, cross-checked sources ·{" "}
-            <Link href="/about">sources and licenses</Link>
+            <Link href="/about">sources and licenses</Link> · <Link href="/privacy">privacy</Link>
           </footer>
         </TooltipProvider>
         <Toaster

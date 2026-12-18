@@ -63,7 +63,7 @@ export default function CorrelationScatter({ spec }: SceneProps) {
             format={(v) => v.toFixed(2)}
           />
           {hasOutlier && (
-            <p className="text-ink-muted m-0 text-xs">Drag the lime dot, or use the arrow keys.</p>
+            <p className="text-ink-muted m-0 text-xs">Drag the teal dot, or use the arrow keys.</p>
           )}
         </>
       }
@@ -71,7 +71,7 @@ export default function CorrelationScatter({ spec }: SceneProps) {
         <>
           <Stat label="Pearson r" value={show(r)} />
           <Stat label="Spearman" value={show(rank)} />
-          {without !== null && <Stat label="Pearson without the lime dot" value={show(without)} />}
+          {without !== null && <Stat label="Pearson without the teal dot" value={show(without)} />}
           <p className="text-ink-muted m-0 font-sans text-[11px]" role="status">
             {pattern === "ushape"
               ? "A clear pattern that neither coefficient reports"

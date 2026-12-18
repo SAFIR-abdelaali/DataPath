@@ -60,7 +60,7 @@ export default function GradientField({ spec }: SceneProps) {
             format={(v) => `${v}°`}
           />
           <Toggle label="Show downhill arrows" checked={downhill} onChange={setDownhill} />
-          <p className="text-ink-muted m-0 text-xs">Drag the lime dot to move the point.</p>
+          <p className="text-ink-muted m-0 text-xs">Drag the teal dot to move the point.</p>
         </>
       }
       readout={

@@ -17,6 +17,13 @@ export default function AboutPage() {
         questions and case studies are original. Technical claims are checked against at least two of the
         sources below, and version-specific facts record the version and date they were checked.
       </PageHeader>
+      <h2>How far to trust it</h2>
+      <p>
+        All content is drafted and still being reviewed. It was written from the sources below, but no module
+        has yet had a second review by someone other than its author. Scenarios and figures in case studies
+        are invented, and many animation figures are schematic. Check anything that matters against the
+        sources, and report what is wrong on GitHub.
+      </p>
       <h2>Open source</h2>
       <p>
         DataPath is free and open source. The code is under the{" "}

@@ -123,7 +123,7 @@ export default function GradientDescentLandscape({ spec }: SceneProps) {
             }}
           />
           <p className="text-ink-muted m-0 text-xs">
-            Click the surface, or drag the lime dot, to choose where to start.
+            Click the surface, or drag the teal dot, to choose where to start.
           </p>
         </>
       }

@@ -5,6 +5,8 @@
 DataPath is a free, open-source web app of concepts, definitions, formulas, comparisons and interactive
 animations, with practice questions and case studies. No account, no pricing, no code to write.
 
+**Live site: https://datapath-red.vercel.app**
+
 ![The DataPath landing page: the name and a start button beside a large animated eye](docs/images/landing-dark.jpg)
 
 ## Contents
