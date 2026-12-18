@@ -4,6 +4,7 @@ import { Analytics } from "@vercel/analytics/next";
 import { SiteHeader } from "@/components/layout/site-header";
 import { siteUrl } from "@/lib/site";
 import { Backdrop } from "@/components/alive/backdrop";
+import { FaviconEye } from "@/components/alive/favicon-eye";
 import { motionInitScript } from "@/components/alive/motion-init";
 import { themeInitScript } from "@/components/layout/theme-toggle";
 import { fontVariables } from "./fonts";
@@ -30,6 +31,7 @@ export default function RootLayout({ children }: { children: React.ReactNode }) 
       </head>
       <body>
         <Backdrop />
+        <FaviconEye />
         <TooltipProvider>
           <SiteHeader />
           <main id="main">{children}</main>

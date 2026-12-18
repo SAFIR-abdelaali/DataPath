@@ -1,36 +1,10 @@
 import Link from "next/link";
 import { ThemeToggle } from "./theme-toggle";
+import { EyeMark } from "@/components/alive/eye-mark";
 import { BrandWord } from "@/components/alive/brand-word";
 import { MotionToggle } from "@/components/alive/motion-toggle";
 import { CommandPalette } from "./command-palette";
 import { NavLinks } from "./nav-links";
-
-/** Brand mark: a tiny scatter-to-line glyph (data observatory). */
-function Mark() {
-  return (
-    <svg width="22" height="22" viewBox="0 0 22 22" aria-hidden className="brand-mark shrink-0">
-      <rect
-        x="0.5"
-        y="0.5"
-        width="21"
-        height="21"
-        rx="6"
-        fill="var(--surface-2)"
-        stroke="var(--line-border)"
-      />
-      <path d="M4 16 L18 6" stroke="var(--accent)" strokeWidth="1.6" strokeLinecap="round" />
-      {[
-        [6, 13.5],
-        [9, 13],
-        [11, 10.5],
-        [14, 9.5],
-        [16, 6.8],
-      ].map(([x, y]) => (
-        <circle key={`${x}`} cx={x} cy={y} r="1.3" fill="var(--ink-secondary)" />
-      ))}
-    </svg>
-  );
-}
 
 export function SiteHeader() {
   return (
@@ -44,7 +18,7 @@ export function SiteHeader() {
           aria-label="DataPath"
           className="font-display text-ink flex items-center gap-2 text-[17px] font-bold no-underline"
         >
-          <Mark />
+          <EyeMark />
           <BrandWord />
         </Link>
         <NavLinks className="hidden lg:flex" />

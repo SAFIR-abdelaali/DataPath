@@ -450,9 +450,6 @@
   main h1:has(.brand-sheen) {
     text-shadow: none;
   }
-  .brand-mark circle {
-    animation: twinkle 2.4s ease-in-out infinite;
-  }
   .motif circle,
   .motif rect {
     animation: twinkle 2.8s ease-in-out infinite;
@@ -462,10 +459,10 @@
     stroke-dasharray: 10 6;
     animation: march 2.4s linear infinite;
   }
-  :is(.brand-mark, .motif) :nth-child(2n) {
+  .motif :nth-child(2n) {
     animation-delay: -0.9s;
   }
-  :is(.brand-mark, .motif) :nth-child(3n) {
+  .motif :nth-child(3n) {
     animation-delay: -1.7s;
   }
   /* primary buttons catch the light every few seconds */
